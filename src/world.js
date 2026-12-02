@@ -241,7 +241,7 @@ export function buildWorld(scene, renderer) {
     box(x, 0, z, w, 0.18, d, M.light, { cam: false });
   }
   const dg = new THREE.CircleGeometry(1.9, 20); dg.rotateX(-Math.PI / 2); dg.translate(5, 0.045, 11); worldUV(dg, 2);
-  addMesh(dg, M.dirt, { cast: false, cam: false });
+  /* Beet entfernt */
 
   // Baum
   function tree(x, z, s = 1) {
@@ -256,6 +256,45 @@ export function buildWorld(scene, renderer) {
   }
   tree(10, 4, 1.1);
   W.spots.tree = new THREE.Vector3(10, 0, 4);
+
+  // Kieswege über den Rasen (wie im Original-Hof)
+  {
+    const gm = new THREE.MeshStandardMaterial({ map: TX.gravelTexture(), roughness: 1 });
+    gm.userData.scale = 2;
+    for (const [x, z, w, d] of [[8, 6, 12, 1.8], [8, 6, 1.8, 16]]) {
+      const pg = new THREE.PlaneGeometry(w, d); pg.rotateX(-Math.PI / 2); pg.translate(x, 0.05, z); worldUV(pg, 2);
+      addMesh(pg, gm, { cast: false, cam: false });
+    }
+  }
+  // Nadelbäume hinter den Mauern
+  const pineM = new THREE.MeshStandardMaterial({ color: 0x2f4f2a, roughness: 1, flatShading: true });
+  const pineM2 = new THREE.MeshStandardMaterial({ color: 0x3b5e30, roughness: 1, flatShading: true });
+  function pine(x, z, h) {
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.45, h * 0.3, 6), M.bark); tr.position.set(x, h * 0.15, z); scene.add(tr);
+    for (let i = 0; i < 4; i++) {
+      const r = h * (0.28 - i * 0.055), ch = h * 0.38;
+      const c = new THREE.Mesh(new THREE.ConeGeometry(r, ch, 8), i % 2 ? pineM : pineM2);
+      c.position.set(x, h * 0.25 + i * h * 0.17 + ch / 2, z); c.rotation.y = i; c.castShadow = true;
+      scene.add(c);
+    }
+  }
+  for (const [x, z, h] of [[-30, 30, 22], [-12, 34, 18], [14, 33, 20], [30, 28, 24], [36, 10, 19], [-36, -10, 21], [-34, 18, 17], [32, -34, 20], [-30, -36, 23], [26, 44, 22], [-22, 46, 19]]) pine(x, z, h);
+  // Efeu an den Mauern
+  {
+    const ivyT = TX.ivyTexture();
+    const ivyM = new THREE.MeshStandardMaterial({ map: ivyT, transparent: true, alphaTest: 0.4, side: THREE.DoubleSide, roughness: 0.9 });
+    const ivy = (x, y, z, ry, w, h) => {
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ivyM);
+      pl.position.set(x, y, z); pl.rotation.y = ry; pl.receiveShadow = true;
+      scene.add(pl);
+    };
+    ivy(19.95, 4.5, -10, -Math.PI / 2, 2.4, 7);
+    ivy(19.95, 5, 10, -Math.PI / 2, 1.8, 6);
+    ivy(-19.95, 4.6, 6, Math.PI / 2, 2.2, 7);
+    ivy(-8, 4.8, 19.95, Math.PI, 2, 6.4);
+    ivy(16, 4.5, 19.95, Math.PI, 2.6, 7);
+    ivy(-17.5, 11, -22.99, 0, 2.6, 7);
+  }
 
   // Büsche in Kübeln
   function planter(x, z) {

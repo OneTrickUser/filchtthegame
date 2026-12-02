@@ -265,8 +265,8 @@ function W_spot(G) { return G.W.spots.brokenArmor.clone().add(V(0.9, 0, 0)); }
 function spawnTwins(G, ctx) {
   if (ctx.twins) return ctx.twins;
   const scene = G.scene;
-  const fred = makeStudent({ hair: 0xc4521c });
-  const george = makeStudent({ hair: 0xc4521c });
+  const fred = makeStudent({ hair: '#c4521c', freckles: true, seed: 41, letter: 'F' });
+  const george = makeStudent({ hair: '#c4521c', freckles: true, seed: 41, letter: 'G' });
   scene.add(fred, george);
   const crate = new THREE.Group();
   const cb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.45), G.W.M.wood);

@@ -1,5 +1,7 @@
 // Figuren aus Grundformen (Low-Poly, früher-2000er-Stil)
 import * as THREE from 'three';
+import { swayRobe } from './people.js';
+export { makeFilch, makeStudent } from './people.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
 
@@ -43,97 +45,6 @@ function arm(parent, x, y, len, r, sleeveMat, skinMat) {
   piv.userData.hand = hand;
   parent.add(piv);
   return piv;
-}
-
-// ---------------- Filch ----------------
-export function makeFilch() {
-  const root = new THREE.Group();
-  const coat = std(0x4b3727), vest = std(0x6a5436), trousers = std(0x2f2822), shoe = std(0x1b1410, { roughness: 0.5 });
-  const skin = std(0xdcbfa2), hair = std(0x8e8b84), shirt = std(0xcfc4ac);
-  const hipY = 0.82;
-  const legL = leg(root, -0.11, hipY, 0.8, 0.075, trousers, shoe);
-  const legR = leg(root, 0.11, hipY, 0.8, 0.075, trousers, shoe);
-
-  // Mantelschoß (am Becken, kippt nicht mit dem Oberkörper)
-  const skirt = lathe([[0.2, 0.08], [0.25, -0.15], [0.3, -0.38], [0.33, -0.52]], coat, 14);
-  skirt.material = coat.clone(); skirt.material.side = THREE.DoubleSide;
-  skirt.position.y = hipY;
-  root.add(skirt);
-
-  const body = new THREE.Group();
-  body.position.y = hipY;
-  root.add(body);
-  const torso = new THREE.Group();
-  torso.rotation.x = 0.32; // Buckel
-  body.add(torso);
-  const tor = lathe([[0.21, 0], [0.24, 0.18], [0.25, 0.36], [0.23, 0.48], [0.15, 0.6], [0.07, 0.64], [0, 0.65]], coat, 14);
-  torso.add(tor);
-  // Buckel
-  m(new THREE.SphereGeometry(0.2, 10, 8), coat, 0, 0.46, -0.08, torso).scale.set(1.1, 0.8, 0.9);
-  // Weste + Hemdkragen
-  m(new THREE.BoxGeometry(0.2, 0.36, 0.06), vest, 0, 0.32, 0.215, torso);
-  m(new THREE.BoxGeometry(0.1, 0.12, 0.05), shirt, 0, 0.53, 0.19, torso);
-  for (let i = 0; i < 3; i++) m(new THREE.SphereGeometry(0.012, 6, 4), std(0xb09040, { metalness: 0.7 }), 0, 0.2 + i * 0.09, 0.25, torso);
-  // Kopf
-  const head = new THREE.Group();
-  head.position.set(0, 0.7, 0.1);
-  head.rotation.x = -0.25;
-  head.scale.setScalar(1.22);
-  torso.add(head);
-  m(new THREE.CylinderGeometry(0.055, 0.06, 0.12, 8), skin, 0, -0.04, 0, head);
-  const skull = m(new THREE.SphereGeometry(0.13, 14, 12), skin, 0, 0.11, 0.01, head);
-  skull.scale.set(0.95, 1.15, 1.05);
-  // Hängebacken
-  m(new THREE.SphereGeometry(0.06, 8, 6), skin, -0.07, 0.03, 0.06, head);
-  m(new THREE.SphereGeometry(0.06, 8, 6), skin, 0.07, 0.03, 0.06, head);
-  // Nase
-  const nose = m(new THREE.ConeGeometry(0.03, 0.09, 6), std(0xd4a88c), 0, 0.09, 0.15, head);
-  nose.rotation.x = Math.PI / 2;
-  // Glubschaugen
-  eye(head, -0.047, 0.14, 0.105, 0.03, 0x6a5a2a);
-  eye(head, 0.047, 0.14, 0.105, 0.03, 0x6a5a2a);
-  // dunkle Augenringe + Brauen
-  m(new THREE.BoxGeometry(0.05, 0.012, 0.02), std(0x5a5550), -0.047, 0.18, 0.12, head).rotation.z = 0.2;
-  m(new THREE.BoxGeometry(0.05, 0.012, 0.02), std(0x5a5550), 0.047, 0.18, 0.12, head).rotation.z = -0.2;
-  // Mund (missmutig)
-  m(new THREE.BoxGeometry(0.07, 0.01, 0.02), std(0x6a3a30), 0, 0.035, 0.125, head).rotation.z = 0.08;
-  // Ohren
-  m(new THREE.SphereGeometry(0.03, 6, 5), skin, -0.125, 0.11, 0, head).scale.set(0.5, 1, 0.8);
-  m(new THREE.SphereGeometry(0.03, 6, 5), skin, 0.125, 0.11, 0, head).scale.set(0.5, 1, 0.8);
-  // strähniges graues Haar (Glatze oben)
-  const hairCap = m(new THREE.SphereGeometry(0.138, 14, 10, Math.PI * 0.3, Math.PI * 1.4, Math.PI * 0.32, Math.PI * 0.4), hair, 0, 0.11, -0.005, head);
-  hairCap.scale.set(1, 1.15, 1.08);
-  for (let i = 0; i < 16; i++) {
-    const a = Math.PI * 0.25 + (i / 15) * Math.PI * 1.5;
-    const len = 0.18 + (i % 3) * 0.05;
-    const s = m(new THREE.CylinderGeometry(0.012, 0.004, len, 4), hair, Math.sin(a) * 0.125, 0.1 - len / 2 + 0.05, Math.cos(a) * 0.12 - 0.01, head);
-    s.rotation.z = Math.sin(a) * 0.15;
-    s.rotation.x = Math.cos(a) * -0.15;
-  }
-  // Arme
-  const armL = arm(torso, -0.27, 0.52, 0.58, 0.06, coat, skin);
-  const armR = arm(torso, 0.27, 0.52, 0.58, 0.06, coat, skin);
-  armL.rotation.z = -0.08; armR.rotation.z = 0.08;
-
-  // Laterne
-  const lantern = new THREE.Group();
-  const brass = std(0x8a6a2a, { metalness: 0.7, roughness: 0.4 });
-  m(new THREE.CylinderGeometry(0.004, 0.004, 0.1, 4), brass, 0, -0.05, 0, lantern);
-  m(new THREE.ConeGeometry(0.07, 0.06, 6), brass, 0, -0.12, 0, lantern);
-  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.13, 6), new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffa030, emissiveIntensity: 1.4, transparent: true, opacity: 0.85 }));
-  glass.position.y = -0.22; lantern.add(glass);
-  m(new THREE.CylinderGeometry(0.07, 0.07, 0.02, 6), brass, 0, -0.295, 0, lantern);
-  lantern.position.y = -0.62;
-  armR.add(lantern);
-  const lanternLight = new THREE.PointLight(0xffb050, 0, 8, 1.8);
-  lanternLight.position.y = -0.2;
-  lantern.add(lanternLight);
-
-  root.userData = {
-    kind: 'filch', legL, legR, armL, armR, body, torso, head, phase: 0, idleT: 0,
-    lantern, lanternLight, stride: 5.0, limp: true,
-  };
-  return root;
 }
 
 // ---------------- Mrs. Norris ----------------
@@ -231,60 +142,6 @@ export function makePeeves() {
   return root;
 }
 
-// ---------------- Schüler (z. B. die Zwillinge) ----------------
-export function makeStudent(o = {}) {
-  const root = new THREE.Group();
-  const robe = std(0x18181c), trim = std(o.house1 ?? 0x8a1414), gold = std(o.house2 ?? 0xd4a640);
-  const skin = std(o.skin ?? 0xf0caa8), hair = std(o.hair ?? 0xc0501a), trousers = std(0x2a2a30), shoe = std(0x111111, { roughness: 0.5 });
-  const s = o.scale ?? 1;
-  const hipY = 0.82;
-  const legL = leg(root, -0.1, hipY, 0.8, 0.07, trousers, shoe);
-  const legR = leg(root, 0.1, hipY, 0.8, 0.07, trousers, shoe);
-  const skirt = lathe([[0.2, 0.1], [0.27, -0.25], [0.32, -0.62]], robe, 14);
-  skirt.material = robe.clone(); skirt.material.side = THREE.DoubleSide;
-  skirt.position.y = hipY;
-  root.add(skirt);
-  const trimRing = m(new THREE.TorusGeometry(0.32, 0.015, 4, 16), trim, 0, hipY - 0.62, 0, root);
-  trimRing.rotation.x = Math.PI / 2;
-  const body = new THREE.Group(); body.position.y = hipY; root.add(body);
-  const torso = new THREE.Group(); body.add(torso);
-  torso.add(lathe([[0.2, 0], [0.23, 0.2], [0.24, 0.38], [0.2, 0.5], [0.1, 0.58], [0, 0.6]], robe, 14));
-  // Hemd + Krawatte (Hausfarben)
-  m(new THREE.BoxGeometry(0.14, 0.3, 0.04), std(0xeeeeee), 0, 0.38, 0.2, torso);
-  m(new THREE.BoxGeometry(0.04, 0.26, 0.05), trim, 0, 0.36, 0.215, torso);
-  // Schal
-  const scarf = m(new THREE.TorusGeometry(0.1, 0.045, 6, 12), trim, 0, 0.56, 0.02, torso);
-  scarf.rotation.x = Math.PI / 2;
-  for (let i = 0; i < 4; i++) m(new THREE.BoxGeometry(0.08, 0.06, 0.03), i % 2 ? gold : trim, -0.08, 0.48 - i * 0.06, 0.18, torso);
-  // Kopf
-  const head = new THREE.Group(); head.position.set(0, 0.66, 0.02); torso.add(head);
-  m(new THREE.SphereGeometry(0.125, 14, 12), skin, 0, 0.08, 0, head).scale.set(0.95, 1.1, 1);
-  eye(head, -0.042, 0.1, 0.1, 0.022, 0x3a5a8a);
-  eye(head, 0.042, 0.1, 0.1, 0.022, 0x3a5a8a);
-  m(new THREE.ConeGeometry(0.02, 0.05, 5), skin, 0, 0.07, 0.125, head).rotation.x = Math.PI / 2;
-  const smile = m(new THREE.TorusGeometry(0.035, 0.008, 4, 10, Math.PI), std(0x8a3a3a), 0, 0.03, 0.11, head);
-  smile.rotation.z = Math.PI;
-  // Sommersprossen
-  for (let i = 0; i < 6; i++) m(new THREE.SphereGeometry(0.005, 4, 3), std(0xb06a40), (i % 3 - 1) * 0.03 + (i > 2 ? 0 : 0.0), 0.06 + (i > 2 ? 0.01 : 0), 0.118, head);
-  // Haare (wuschelig)
-  const hc = m(new THREE.SphereGeometry(0.135, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), hair, 0, 0.1, -0.01, head);
-  hc.scale.set(1.02, 1.15, 1.1);
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2;
-    m(new THREE.SphereGeometry(0.045, 6, 5), hair, Math.sin(a) * 0.1, 0.2 + (i % 2) * 0.02, Math.cos(a) * 0.08 - 0.02, head);
-  }
-  m(new THREE.BoxGeometry(0.2, 0.05, 0.06), hair, 0, 0.19, 0.1, head).rotation.x = 0.4;
-  const armL = arm(torso, -0.26, 0.48, 0.56, 0.06, robe, skin);
-  const armR = arm(torso, 0.26, 0.48, 0.56, 0.06, robe, skin);
-  armL.rotation.z = -0.1; armR.rotation.z = 0.1;
-  // Zauberstab
-  const wand = m(new THREE.CylinderGeometry(0.008, 0.012, 0.3, 5), std(0x3a2414), 0, -0.68, 0.1, armR);
-  wand.rotation.x = Math.PI / 2;
-  root.scale.setScalar(s);
-  root.userData = { kind: 'student', legL, legR, armL, armR, body, torso, head, phase: 0, stride: 5.5, wand };
-  return root;
-}
-
 // ---------------- Animation ----------------
 export function animateHumanoid(ch, speed, dt, t) {
   const u = ch.userData;
@@ -304,6 +161,7 @@ export function animateHumanoid(ch, speed, dt, t) {
   if (u.limp && moving) bob += (Math.sin(u.phase) > 0 ? 0.025 : 0); // Hinken
   u.body.position.y = 0.82 + bob - (u.crouch || 0) * 0.15;
   u.legL.position.y = u.legR.position.y = 0.82 - (u.crouch || 0) * 0.15;
+  swayRobe(u.robe, moving ? speed : 0, t);
   if (u.kind === 'filch') {
     u.torso.rotation.x = 0.32 + runF * 0.15 + (u.crouch || 0) * 0.35;
     u.torso.rotation.z = moving ? Math.sin(u.phase) * 0.05 : 0;

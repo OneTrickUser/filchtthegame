@@ -1,7 +1,7 @@
 // Filch – Sieben Jahre Hogwarts · Hauptprogramm
 import * as THREE from 'three';
 import { buildWorld } from './world.js';
-import { makeFilch, makeCat, animateHumanoid, animateCat, animatePeeves } from './characters.js';
+import { makeFilch, makeCat, makeStudent, makePeeves, animateHumanoid, animateCat, animatePeeves } from './characters.js';
 import { Audio } from './audio.js';
 import { UI } from './ui.js';
 import { runChapter1, CH1_STEPS } from './chapter1.js';
@@ -94,6 +94,9 @@ class Game {
       if (e.code === 'Space') e.preventDefault();
     });
     addEventListener('keyup', (e) => { this.keys[e.code] = false; });
+    // Schutz: Strg+W / Tab schließen während des Spiels nachfragen
+    addEventListener('beforeunload', (e) => { if (this.state === 'play' || this.state === 'pause') { e.preventDefault(); e.returnValue = ''; } });
+    addEventListener('blur', () => { this.keys = {}; });
     this.canvas.addEventListener('mousedown', () => {
       this.mouse.down = true;
       if (this.ui.dialogActive) this.ui.advance();
@@ -322,7 +325,7 @@ class Game {
       if (k.KeyA) ix -= 1; if (k.KeyD) ix += 1;
     }
     const len = Math.hypot(ix, iz);
-    const sneaking = canMove && (k.KeyC || k.ControlLeft) && a === this.filch;
+    const sneaking = canMove && k.KeyC && a === this.filch;
     let running = canMove && (k.ShiftLeft || k.ShiftRight) && len > 0;
     if (a === this.filch) {
       if (running && this.stamina > 0.02) this.stamina = Math.max(0, this.stamina - dt * 0.22);
@@ -476,4 +479,5 @@ window.addEventListener('DOMContentLoaded', () => {
   const g = new Game();
   window.__game = g;
   window.__steps = CH1_STEPS;
+  window.__mk = { makeStudent, makePeeves, animateHumanoid };
 });

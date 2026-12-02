@@ -370,3 +370,44 @@ export function windowTexture() {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+
+export function gravelTexture(seed = 13) {
+  const s = 256, rand = rng(seed);
+  const c = cnv(s, s), ctx = c.getContext('2d');
+  ctx.fillStyle = '#b39886'; ctx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 2600; i++) {
+    const g = 120 + rand() * 110;
+    ctx.fillStyle = `rgb(${g + 20},${g * 0.85},${g * 0.75})`;
+    ctx.beginPath(); ctx.ellipse(rand() * s, rand() * s, 1 + rand() * 2.5, 1 + rand() * 2, rand() * 3, 0, 7); ctx.fill();
+  }
+  for (let i = 0; i < 500; i++) { ctx.fillStyle = 'rgba(60,40,30,0.35)'; ctx.fillRect(rand() * s, rand() * s, 1.5, 1.5); }
+  addNoise(ctx, s, s, 22, rand);
+  return toTex(c);
+}
+
+export function ivyTexture(seed = 17) {
+  const w = 256, h = 512, rand = rng(seed);
+  const c = cnv(w, h), ctx = c.getContext('2d');
+  // Ranken
+  ctx.strokeStyle = '#3a2e1a'; ctx.lineWidth = 2;
+  const vines = [];
+  for (let v = 0; v < 5; v++) {
+    let x = w * (0.15 + rand() * 0.7), y = 0;
+    ctx.beginPath(); ctx.moveTo(x, y);
+    while (y < h * (0.6 + rand() * 0.4)) { x += (rand() - 0.5) * 18; y += 10; ctx.lineTo(x, y); vines.push([x, y]); }
+    ctx.stroke();
+  }
+  for (const [x, y] of vines) {
+    for (let k = 0; k < 3; k++) {
+      const lx = x + (rand() - 0.5) * 34, ly = y + (rand() - 0.5) * 20, r = 6 + rand() * 7;
+      const g = 70 + rand() * 70;
+      ctx.fillStyle = `rgb(${g * 0.45},${g},${g * 0.3})`;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly - r); ctx.lineTo(lx + r, ly - r * 0.2); ctx.lineTo(lx + r * 0.5, ly + r); ctx.lineTo(lx - r * 0.5, ly + r); ctx.lineTo(lx - r, ly - r * 0.2); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(20,40,10,0.5)'; ctx.lineWidth = 1; ctx.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
