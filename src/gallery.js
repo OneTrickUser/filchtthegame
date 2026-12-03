@@ -68,7 +68,6 @@ export function setupGallery(G) {
     const i2 = W.camBlockers.indexOf(leaf); if (i2 >= 0) W.camBlockers.splice(i2, 1);
     const t0 = G.t;
     G.updaters.push((g) => { const k = Math.min(1, (g.t - t0) / 0.9); hinge.rotation.y = -1.75 * k * k * (3 - 2 * k); return k < 1; });
-    if (!S.built) build();
   };
   const offer = () => G.addInteract({ pos: new THREE.Vector3(3.6, 0, D.z), r: 1.7, actor: 'filch', label: 'Tür öffnen', extra: true, onDone: open });
   offer();
@@ -98,7 +97,7 @@ export function setupGallery(G) {
     const rand = () => ((rnd = (rnd * 16807) % 2147483647) / 2147483647);
     G.updaters.push(() => {
       const j = jobs.shift();
-      if (!j) { S.built = true; return false; }
+      if (!j) { S.built = true; precompile(); return false; }
       const o = makeChar(j.c.spec);
       o.position.set(j.x, j.y, j.z);
       o.rotation.y = -Math.PI / 2 + (rand() - 0.5) * 0.35;
@@ -119,6 +118,18 @@ export function setupGallery(G) {
       return true;
     });
   }
+
+  // Shader und Texturen einmal vorab an die Grafikkarte geben, damit beim ersten Betreten nichts hakt
+  function precompile() {
+    try {
+      const was = S.group.visible; S.group.visible = true;
+      G.renderer.compile(G.scene, G.camera);
+      S.group.traverse((m) => { if (m.isMesh) for (const mt of [].concat(m.material)) if (mt.map) G.renderer.initTexture(mt.map); });
+      S.group.visible = was;
+    } catch (e) { /* nicht schlimm */ }
+  }
+  // Figuren schon im Hintergrund aufbauen (ab dem Titelbild, eine pro Bild), nicht erst beim Öffnen der Tür
+  build();
 
   // --- pro Bild: Sichtbarkeit, Licht, Animation ---
   G.npcs.push({

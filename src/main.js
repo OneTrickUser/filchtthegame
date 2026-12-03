@@ -31,7 +31,7 @@ class Game {
 
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(0xd8bfd0, 70, 320);
-    this.camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.05, 1200);
+    this.camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 1200);
     this.setupFX();
 
     this.audio = new Audio();
@@ -417,9 +417,19 @@ class Game {
     this.updateMarkers(dt);
     this.npcs.forEach((n) => n.update && n.update(dt, t));
     // Sonne folgt der Figur (Schattenbereich)
-    const ap = this.active.obj.position;
-    this.W.sun.target.position.set(ap.x, 0, ap.z);
-    this.W.sun.position.copy(ap).add(this.W.sunOffset).setY(this.W.sunOffset.y);
+    // Schattenbereich folgt der Figur – aber nur in ganzen Schatten-Texeln, sonst "krabbeln" die Schattenkanten (Flimmern)
+    const ap = this.active.obj.position, sun = this.W.sun;
+    if (!this._sh) {
+      const d = this.W.sunOffset.clone().normalize();
+      const r = new THREE.Vector3(0, 1, 0).cross(d).normalize(), u = d.clone().cross(r).normalize();
+      const sc = sun.shadow.camera;
+      this._sh = { d, r, u, texel: (sc.right - sc.left) / sun.shadow.mapSize.x, c: new THREE.Vector3() };
+    }
+    const S = this._sh, snap = (v) => Math.round(v / S.texel) * S.texel;
+    const base = new THREE.Vector3(ap.x, 0, ap.z);
+    S.c.set(0, 0, 0).addScaledVector(S.r, snap(base.dot(S.r))).addScaledVector(S.u, snap(base.dot(S.u))).addScaledVector(S.d, base.dot(S.d));
+    sun.target.position.copy(S.c);
+    sun.position.copy(S.c).add(this.W.sunOffset);
     this.render();
     this.pressed = {};
     this.mouse.dx = this.mouse.dy = 0;

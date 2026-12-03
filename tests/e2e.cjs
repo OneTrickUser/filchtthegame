@@ -47,7 +47,11 @@ async function skipDialogs(t, n = 60) {
     ok('A10 Dialoge lassen sich weiterklicken', await skipDialogs(t));
     // Bewegung
     const p0 = await t.G(() => __game.active.obj.position.toArray());
-    await t.p.keyboard.down('KeyW'); await t.p.waitForTimeout(2500); await t.p.keyboard.up('KeyW');
+    const tw = await t.G(() => __game.t);
+    await t.p.keyboard.down('KeyW');
+    // nach Spielzeit warten statt nach Uhrzeit (Software-Grafik ist sehr langsam)
+    await t.p.waitForFunction((t0) => __game.t - t0 > 1.2, tw, { timeout: 60000 }).catch(() => {});
+    await t.p.keyboard.up('KeyW');
     const p1 = await t.G(() => __game.active.obj.position.toArray());
     const moved = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
     ok('A11 Laufen mit W bewegt Filch', moved > 0.5 && p1[1] > -0.1 && p1[1] < 3, 'Strecke ' + moved.toFixed(2) + ' m');

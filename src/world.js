@@ -227,8 +227,8 @@ export function buildWorld(scene, renderer) {
   }
 
   // ---------- Boden ----------
-  const fl = new THREE.PlaneGeometry(48, 48);
-  fl.rotateX(-Math.PI / 2);
+  const fl = new THREE.PlaneGeometry(48, 46);
+  fl.rotateX(-Math.PI / 2); fl.translate(0, 0, 1); // endet am Torbogen (kein Übereinander mit dem Korridorboden = kein Flimmern)
   worldUV(fl, 4);
   addMesh(fl, M.floor, { cast: false, cam: false });
   const outer = new THREE.Mesh(new THREE.PlaneGeometry(800, 800).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x4f6b3a, roughness: 1 }));
@@ -415,7 +415,11 @@ export function buildWorld(scene, renderer) {
 
   // Hauptgebäude (Norden) über dem Korridor
   box(-14, 0, -46, 18, 15, 46, M.sand, { collide: false, cam: false });
-  box(14, 0, -46, 18, 15, 46, M.sand, { collide: false, cam: false });
+  // Ostflügel mit Aussparung für die Figuren-Galerie (sonst steht seine Außenwand mitten im Raum)
+  box(14, 0, -59.5, 18, 15, 19, M.sand, { collide: false, cam: false });
+  box(14, 0, -29, 18, 15, 12, M.sand, { collide: false, cam: false });
+  box(21.25, 0, -42.5, 3.5, 15, 15, M.sand, { collide: false, cam: false });
+  box(12.25, 5.6, -42.5, 14.5, 9.4, 15, M.sand, { collide: false, cam: false });
   box(0, 7.5, -46, 10, 7.5, 46, M.sand, { collide: false, cam: false });
   box(0, 15, -46, 46.4, 0.5, 46.4, M.trim, { collide: false, cam: false });
   roofAlong(0, 15.5, -23, 0, -1, 46, 23, 9);
@@ -622,6 +626,9 @@ export function buildWorld(scene, renderer) {
   {
     const X0 = 5, X1 = 19, Z0 = -35.5, Z1 = -49.5, RH = 5.2;
     W.galleryRoom = { X0, X1, Z0, Z1 };
+    // Boden im Türdurchgang
+    const df = new THREE.PlaneGeometry(1.1, GD.w); df.rotateX(-Math.PI / 2); df.translate(4.5, 0.01, GD.z); worldUV(df, 4);
+    addMesh(df, M.floorIn, { cast: false, cam: false });
     const gf = new THREE.PlaneGeometry(X1 - X0, Z0 - Z1); gf.rotateX(-Math.PI / 2); gf.translate((X0 + X1) / 2, 0.01, (Z0 + Z1) / 2); worldUV(gf, 4);
     addMesh(gf, M.floorIn, { cast: false, cam: false });
     box((X0 + X1) / 2, 0, Z0 + 0.25, X1 - X0, RH, 0.5, M.sand);
