@@ -324,8 +324,14 @@ class Game {
     }
     return false;
   }
-  // Wie weit reicht der Blick waagerecht in Höhe y? (für den sichtbaren Sichtkegel)
-  sightDist(ox, oz, y, dx, dz, max) {
+  // Hindernis für den Blick? (auf Körperhöhe y, oder – mit Standhöhe base – alles ab Kniehöhe, z. B. Brüstungen, Kübel, Stufen)
+  sightBlocks(c, y, base) {
+    const lo = c.bottom ?? c.minY, hi = c.top ?? c.maxY;
+    if (lo <= y && hi >= y) return true;
+    return base !== undefined && hi > base + 0.45 && lo < base + 1.8;
+  }
+  // Wie weit reicht der Blick waagerecht ab (ox,oz)? Endet an Hindernissen und – wenn der Betrachter erhöht steht – an Kanten nach unten
+  sightDist(ox, oz, y, dx, dz, max, base) {
     let best = max;
     const hit = (minX, maxX, minZ, maxZ) => {
       if (ox > minX && ox < maxX && oz > minZ && oz < maxZ) return; // steht selbst drin
@@ -337,9 +343,20 @@ class Game {
       }
       best = Math.min(best, t0);
     };
-    for (const c of this.W.colliders) if (c.bottom <= y && c.top >= y) hit(c.minX, c.maxX, c.minZ, c.maxZ);
-    for (const c of this.W.sightBoxes || []) if (c.minY <= y && c.maxY >= y) hit(c.minX, c.maxX, c.minZ, c.maxZ);
+    for (const c of this.W.colliders) if (this.sightBlocks(c, y, base)) hit(c.minX, c.maxX, c.minZ, c.maxZ);
+    for (const c of this.W.sightBoxes || []) if (this.sightBlocks(c, y, base)) hit(c.minX, c.maxX, c.minZ, c.maxZ);
+    if (base !== undefined && base > 0.3) {
+      // erhöht (Terrasse): an der Kante endet der Blick auf diesem Boden
+      for (let t = 0.25; t < best; t += 0.25) {
+        if (Math.abs(this.groundAt(ox + dx * t, oz + dz * t, base + 0.1) - base) > 0.45) { best = t - 0.25 + this.edgeT(ox, oz, dx, dz, t - 0.25, t, base); break; }
+      }
+    }
     return best;
+  }
+  edgeT(ox, oz, dx, dz, a, b, base) { // Kante genauer finden (Bisektion)
+    let lo = 0, hi = b - a;
+    for (let k = 0; k < 6; k++) { const m = (lo + hi) / 2; if (Math.abs(this.groundAt(ox + dx * (a + m), oz + dz * (a + m), base + 0.1) - base) > 0.45) hi = m; else lo = m; }
+    return lo;
   }
   // Sichtlinie frei? (Strecke gegen alle festen Hindernisse + reine Sichtblocker wie Büsche)
   sightClear(from, to) {

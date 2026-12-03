@@ -278,19 +278,46 @@ function spawnTwins(G, ctx) {
     s.position.set(-0.2 + i * 0.1, 0.43, (i % 2) * 0.1 - 0.05); crate.add(s);
   }
   scene.add(crate);
-  // Sichtkegel
-  const half = 0.6, R = 10, seg = 40;
-  const pos = [0, 0, 0];
-  for (let i = 0; i <= seg; i++) { const a = -half + (2 * half * i) / seg; pos.push(Math.sin(a) * R, 0, Math.cos(a) * R); }
-  const idx = [];
-  for (let i = 1; i <= seg; i++) idx.push(0, i, i + 1);
+  // Sichtkegel (Sichtbereich als Fächer; wird jedes Bild an Hindernissen abgeschnitten)
+  const half = 0.6, seg = 48, MAXT = 600;
   const cg = new THREE.BufferGeometry();
-  cg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  cg.setIndex(idx);
+  cg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(MAXT * 9), 3).setUsage(THREE.DynamicDrawUsage));
+  cg.setDrawRange(0, 0);
   const coneMat = new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, opacity: 0.18, depthWrite: false, side: THREE.DoubleSide });
   const cone = new THREE.Mesh(cg, coneMat);
+  cone.frustumCulled = false;
   cone.visible = false;
   scene.add(cone);
+  // Blickweite je Winkel; zusätzlich Strahlen genau an Hindernis-Ecken, damit die Schattenkanten sauber sind
+  const view = { yaw: 0, range: 10, gx: 0, gz: 0, hy: 0, base: 0 };
+  const viewDist = (a) => { const wa = a + view.yaw; return G.sightDist(view.gx, view.gz, view.hy, Math.sin(wa), Math.cos(wa), view.range, view.base); };
+  const wrap = (x) => Math.atan2(Math.sin(x), Math.cos(x));
+  function buildCone() {
+    const angs = [];
+    for (let i = 0; i <= seg; i++) angs.push(-half + (2 * half * i) / seg);
+    const eps = 0.0015, R2 = (view.range + 1.5) ** 2;
+    const corners = (minX, maxX, minZ, maxZ) => {
+      for (const [x, z] of [[minX, minZ], [minX, maxZ], [maxX, minZ], [maxX, maxZ]]) {
+        const dx = x - view.gx, dz = z - view.gz;
+        if (dx * dx + dz * dz > R2) continue;
+        const a = wrap(Math.atan2(dx, dz) - view.yaw);
+        if (Math.abs(a) < half) angs.push(a - eps, a + eps);
+      }
+    };
+    for (const c of G.W.colliders) if (G.sightBlocks(c, view.hy, view.base)) corners(c.minX, c.maxX, c.minZ, c.maxZ);
+    for (const c of G.W.sightBoxes) if (G.sightBlocks(c, view.hy, view.base)) corners(c.minX, c.maxX, c.minZ, c.maxZ);
+    angs.sort((p, q) => p - q);
+    const arr = cg.attributes.position.array;
+    let n = 0, pa = null;
+    for (const a of angs) {
+      if (a < -half || a > half) continue;
+      const d = viewDist(a), p = [Math.sin(a) * d, Math.cos(a) * d];
+      if (pa && n < MAXT) { arr.set([0, 0, 0, pa[0], 0, pa[1], p[0], 0, p[1]], n * 9); n++; }
+      pa = p;
+    }
+    cg.setDrawRange(0, n * 3);
+    cg.attributes.position.needsUpdate = true;
+  }
 
   const T = { fred, george, crate, cone, coneMat, spot: 0, state: 'idle', meter: 0, detectOn: false, look: 0, fleeT: 0 };
   T.place = (i) => {
@@ -324,16 +351,8 @@ function spawnTwins(G, ctx) {
         const lookYaw = s.yaw + T.look;
         cone.rotation.y = lookYaw;
         const range = G.sneaking ? 5.5 : 10;
-        // Sichtkegel an Wänden und Hindernissen abschneiden (in Körperhöhe)
-        if (cone.visible) {
-          const pa = cg.attributes.position, gx = george.position.x, gz = george.position.z, hy = george.position.y + 0.9;
-          for (let i = 0; i <= seg; i++) {
-            const a = -half + (2 * half * i) / seg, sx = Math.sin(a), cz = Math.cos(a);
-            const wa = a + lookYaw, d = G.sightDist(gx, gz, hy, Math.sin(wa), Math.cos(wa), range);
-            pa.setXYZ(i + 1, sx * d, 0, cz * d);
-          }
-          pa.needsUpdate = true; cg.computeBoundingSphere();
-        }
+        Object.assign(view, { yaw: lookYaw, range, gx: george.position.x, gz: george.position.z, hy: george.position.y + 0.9, base: george.position.y });
+        if (cone.visible) buildCone();
 
         if (T.detectOn && G.state === 'play' && !G.ui.dialogActive) {
           const f = G.filch.obj.position;
@@ -341,7 +360,8 @@ function spawnTwins(G, ctx) {
           const dist = Math.hypot(dx, dz);
           let diff = Math.atan2(dx, dz) - lookYaw;
           diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-          let seen = dist < range && Math.abs(diff) < 0.62 && Math.abs(f.y - george.position.y) < 2.5;
+          // gesehen nur innerhalb des sichtbaren (abgeschnittenen) Kegels
+          let seen = dist < range && Math.abs(diff) < half && Math.abs(f.y - george.position.y) < 2.5 && dist < viewDist(diff) + 0.25;
           if (seen) {
             // Filch ist nur gesehen, wenn mindestens ein Körperpunkt (Füße, Bauch, Kopf) frei sichtbar ist
             const from = george.position.clone().setY(george.position.y + 1.6);

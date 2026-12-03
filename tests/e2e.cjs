@@ -203,8 +203,8 @@ async function skipDialogs(t, n = 60) {
       await t.p.waitForTimeout(300);
     }
     ok('H1 Taste N erledigt Aufgaben (Korridor + Rüstung)', step >= 3, 'Schritt ' + step + ' nach ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s');
-    const sd = await t.G(() => { const g = __game, a = Math.atan2(2.3, 1.2), b = Math.atan2(0, -1); return [g.sightDist(-18.3, -13.2, 2.1, Math.sin(a), Math.cos(a), 10), g.sightDist(-18.3, -13.2, 2.1, -1, 0, 10)]; });
-    ok('H2 Sichtkegel endet an Statue und Mauer', sd[0] < 3 && sd[1] < 2, sd.map((v) => v.toFixed(2)).join(' / ') + ' m');
+    const sd = await t.G(() => { const g = __game, a = Math.atan2(2.3, 1.2), b = Math.atan2(0, -1); return [g.sightDist(-18.3, -13.2, 2.1, Math.sin(a), Math.cos(a), 10), g.sightDist(-18.3, -13.2, 2.1, -1, 0, 10), g.sightDist(-18.3, -13.2, 2.1, 1, 0, 12, 1.2)]; });
+    ok('H2 Sichtkegel endet an Statue, Mauer und Terrassen-Brüstung', sd[0] < 3 && sd[1] < 2 && sd[2] < 8.2, sd.map((v) => v.toFixed(2)).join(' / ') + ' m');
     ok('H3 Keine Fehler', t.errs.length === 0, t.errs.slice(0, 2).join(' | '));
     await t.ctx.close();
   }
