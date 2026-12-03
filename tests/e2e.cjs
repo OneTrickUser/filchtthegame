@@ -199,7 +199,7 @@ async function skipDialogs(t, n = 60) {
     const p = t.p, G = t.G;
     await p.click('#bNew');
     const start = Date.now(); let lastStep = -1, ended = false;
-    while (Date.now() - start < 560000) {
+    while (Date.now() - start < 900000) {
       const s = await G(() => { const g = __game; const its = g.interactables.filter((i) => i.active && !i.extra && (!i.cond || i.cond())).map((i) => { const q = typeof i.pos === 'function' ? i.pos() : i.pos; return { x: q.x, y: q.y, z: q.z, hold: i.hold, label: typeof i.label === 'function' ? i.label() : i.label, actor: i.actor }; }); return { step: g.save?.step, dlg: g.ui.dialogActive, its, active: g.active.kind, ended: document.getElementById('cardH').textContent }; });
       if (s.step !== lastStep) { console.log('     … Schritt', s.step, ((Date.now() - start) / 1000 | 0) + ' s'); lastStep = s.step; }
       if (s.ended === 'Ende des Prototyps') { ended = true; break; }

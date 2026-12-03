@@ -51,8 +51,8 @@ export function setupGallery(G) {
 
   // --- Licht im Raum (bleibt immer in der Szene, damit keine Shader neu gebaut werden müssen) ---
   const lights = [];
-  for (const z of [R.Z0 - 3.5, R.Z1 + 3.5]) {
-    const l = new THREE.PointLight(0xffd8a0, 0, 16, 1.4); l.position.set((R.X0 + R.X1) / 2 + 1, 4.3, z); scene.add(l); lights.push(l);
+  for (const z of [(R.Z0 + R.Z1) / 2]) { // nur eine Lampe: jedes Licht kostet überall Rechenzeit
+    const l = new THREE.PointLight(0xffd8a0, 0, 20, 1.2); l.position.set((R.X0 + R.X1) / 2 + 1, 4.3, z); scene.add(l); lights.push(l);
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe2a8 }));
     lamp.position.copy(l.position); S.group.add(lamp);
   }
@@ -126,7 +126,7 @@ export function setupGallery(G) {
       const p = G.active.obj.position;
       const vis = S.open && (inRoom(p) || nearDoor(p));
       S.group.visible = vis;
-      for (const l of lights) l.intensity = THREE.MathUtils.lerp(l.intensity, vis ? 22 : 0, Math.min(1, dt * 4));
+      for (const l of lights) l.intensity = THREE.MathUtils.lerp(l.intensity, vis ? 34 : 0, Math.min(1, dt * 4));
       if (!vis) return;
       for (const o of S.chars) animateHumanoid(o, 0, dt, t);
     },
