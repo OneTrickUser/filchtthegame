@@ -1,0 +1,234 @@
+[
+ {
+  "name": "Harry",
+  "file": "g_harry",
+  "year": 1,
+  "adult": false,
+  "width": 1,
+  "scale": 0.93
+ },
+ {
+  "name": "Ron",
+  "file": "g_ron",
+  "year": 1,
+  "adult": false,
+  "width": 1,
+  "scale": 0.95
+ },
+ {
+  "name": "Hermine",
+  "file": "g_hermine",
+  "year": 1,
+  "adult": false,
+  "width": 1,
+  "scale": 0.93
+ },
+ {
+  "name": "Neville",
+  "file": "g_neville",
+  "year": 1,
+  "adult": false,
+  "width": 1,
+  "scale": 0.93
+ },
+ {
+  "name": "Draco",
+  "file": "g_draco",
+  "year": 1,
+  "adult": false,
+  "width": 1,
+  "scale": 0.93
+ },
+ {
+  "name": "Dumbledore",
+  "file": "g_dumbledore",
+  "year": 1,
+  "adult": true,
+  "width": 1,
+  "scale": 1.03
+ },
+ {
+  "name": "McGonagall",
+  "file": "g_mcgonagall",
+  "year": 1,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Snape",
+  "file": "g_snape",
+  "year": 1,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Hagrid",
+  "file": "g_hagrid",
+  "year": 1,
+  "adult": true,
+  "width": 1.45,
+  "scale": 1.38
+ },
+ {
+  "name": "Quirrell",
+  "file": "g_quirrell",
+  "year": 1,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Ginny",
+  "file": "g_ginny",
+  "year": 2,
+  "adult": false,
+  "width": 1,
+  "scale": 0.93
+ },
+ {
+  "name": "Lockhart",
+  "file": "g_lockhart",
+  "year": 2,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Lucius Malfoy",
+  "file": "g_lucius_malfoy",
+  "year": 2,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Dobby",
+  "file": "g_dobby",
+  "year": 2,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Lupin",
+  "file": "g_lupin",
+  "year": 3,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Sirius",
+  "file": "g_sirius",
+  "year": 3,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Pettigrew",
+  "file": "g_pettigrew",
+  "year": 3,
+  "adult": true,
+  "width": 1.15,
+  "scale": 0.85
+ },
+ {
+  "name": "Trelawney",
+  "file": "g_trelawney",
+  "year": 3,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Cedric",
+  "file": "g_cedric",
+  "year": 4,
+  "adult": false,
+  "width": 1,
+  "scale": 1.1
+ },
+ {
+  "name": "Cho",
+  "file": "g_cho",
+  "year": 4,
+  "adult": false,
+  "width": 1,
+  "scale": 1.03
+ },
+ {
+  "name": "Krum",
+  "file": "g_krum",
+  "year": 4,
+  "adult": false,
+  "width": 1.1,
+  "scale": 1.15
+ },
+ {
+  "name": "Fleur",
+  "file": "g_fleur",
+  "year": 4,
+  "adult": false,
+  "width": 1,
+  "scale": 1.08
+ },
+ {
+  "name": "Moody",
+  "file": "g_moody",
+  "year": 4,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Voldemort",
+  "file": "g_voldemort",
+  "year": 4,
+  "adult": true,
+  "width": 1,
+  "scale": 1.04
+ },
+ {
+  "name": "Luna",
+  "file": "g_luna",
+  "year": 5,
+  "adult": false,
+  "width": 1,
+  "scale": 1.0050000000000001
+ },
+ {
+  "name": "Umbridge",
+  "file": "g_umbridge",
+  "year": 5,
+  "adult": true,
+  "width": 1.25,
+  "scale": 0.86
+ },
+ {
+  "name": "Tonks",
+  "file": "g_tonks",
+  "year": 5,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Bellatrix",
+  "file": "g_bellatrix",
+  "year": 5,
+  "adult": true,
+  "width": 1,
+  "scale": 1
+ },
+ {
+  "name": "Slughorn",
+  "file": "g_slughorn",
+  "year": 6,
+  "adult": true,
+  "width": 1.35,
+  "scale": 1
+ }
+]

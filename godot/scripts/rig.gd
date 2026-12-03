@@ -20,6 +20,11 @@ var carrying := false
 var climb_k := 0.0
 var head_yaw := 0.0
 var talk := false
+var tinker := false
+var mopping := false
+var idle_type := ""          # look, arms, wand, sway, tap, hips, scratch, talk, listen
+var idle_rate := 1.0
+var idle_off := randf() * 100.0
 
 func _init(m: Node3D, k: String) -> void:
 	model = m
@@ -69,13 +74,20 @@ func animate(speed: float, dt: float, t: float) -> void:
 		bob += (0.5 + 0.5 * tanh(s * 4.0)) * 0.018 * ga
 	model.position.y = base_y + bob - cr * 0.28
 	# Oberkörper
-	var lean := (run_f * 0.2 if kind == "filch" else run_f * 0.12) + cr * 0.35
+	var lean := (run_f * 0.2 if kind == "filch" else run_f * 0.12) + cr * 0.35 + (0.3 if tinker else 0.0)
 	pose("spine", lean, s * 0.08 if moving else 0.0, 0.0)
 	pose("chest", lean * 0.3, 0.0, s * 0.03 if moving else sin(tt * 1.5) * 0.01)
 	pose("neck", -lean * 0.6, head_yaw * 0.5, 0.0)
 	pose("head", (sin(tt * 7.0) * 0.04 if talk else 0.0), head_yaw * 0.5, 0.0)
 	# Arme
-	if carrying:
+	if mopping:
+		var w := sin(t * 7.0) * 0.18
+		pose("upper_arm.L", -0.55 + w * 0.5, 0, -0.35 + w); pose("forearm.L", -0.7)
+		pose("upper_arm.R", -0.35 - w * 0.5, 0, 0.3 + w); pose("forearm.R", -0.9)
+	elif tinker:
+		pose("upper_arm.L", -1.1 + sin(t * 5.0) * 0.2, 0, -0.15); pose("forearm.L", -0.9)
+		pose("upper_arm.R", -1.0 + cos(t * 5.0) * 0.2, 0, 0.15); pose("forearm.R", -1.0)
+	elif carrying:
 		pose("upper_arm.L", -0.4, 0, -0.25); pose("forearm.L", -0.85)
 		pose("upper_arm.R", -s * a * 0.6, 0, 0.08); pose("forearm.R", -0.25)
 	else:
@@ -87,6 +99,8 @@ func animate(speed: float, dt: float, t: float) -> void:
 		if talk and not moving:
 			var g := sin(tt * 3.1)
 			pose("upper_arm.R", -0.35 + g * 0.15, 0, 0.15); pose("forearm.R", -0.9 + g * 0.2)
+	if idle_type != "" and not moving and not mopping and not tinker and not carrying:
+		_idle(t)
 	# Hochziehen an einer Kante
 	var ck := climb_k
 	if ck > 0.01:
@@ -95,3 +109,58 @@ func animate(speed: float, dt: float, t: float) -> void:
 		pose("thigh.L", -1.2 * ck); pose("shin.L", 1.4 * ck)
 		pose("thigh.R", -0.5 * ck); pose("shin.R", 0.9 * ck)
 		pose("spine", 0.35 * ck)
+
+static func _sm(a: float) -> float:
+	a = clampf(a, 0.0, 1.0)
+	return a * a * (3.0 - 2.0 * a)
+
+func _head(y: float, x := 0.0) -> void:
+	pose("neck", x * 0.5, y * 0.5, 0)
+	pose("head", x * 0.5, y * 0.5, 0)
+
+# Leerlauf-Gesten (wie im Browser): jede Figur mit eigenem Tempo und Versatz
+func _idle(t: float) -> void:
+	var k := t * idle_rate + idle_off
+	var br := sin(k * 1.7)
+	var cyc := fposmod(k * 0.11, 1.0)
+	var g := _sm((sin(cyc * TAU) - 0.1) / 0.5)
+	model.position.y = base_y + br * 0.005
+	pose("chest", br * 0.025, 0, sin(k * 0.6) * 0.015)
+	match idle_type:
+		"look":
+			_head(sin(k * 0.5) * 0.7 * _sm(absf(sin(k * 0.25)) * 1.6) + head_yaw, sin(k * 0.33) * 0.12)
+			pose("spine", 0, sin(k * 0.5) * 0.08, 0)
+		"arms":
+			pose("upper_arm.L", -0.55, 0.25, -0.15); pose("forearm.L", -1.75)
+			pose("upper_arm.R", -0.6, -0.25, 0.15); pose("forearm.R", -1.7)
+			_head(sin(k * 2.2) * 0.18 * g + head_yaw, 0.05)
+		"wand":
+			pose("upper_arm.R", -(0.15 + 1.0 * g), 0, 0.08 + 0.15 * g); pose("forearm.R", -(0.25 + 0.6 * g))
+			pose("hand.R", sin(k * 6.0) * 0.5 * g, cos(k * 6.0) * 0.4 * g, 0)
+			_head(-0.1 * g + head_yaw, -0.12 * g)
+		"sway":
+			pose("spine", 0, 0, sin(k * 0.8) * 0.06)
+			pose("thigh.L", 0, 0, sin(k * 0.8) * 0.05); pose("thigh.R", 0, 0, sin(k * 0.8) * 0.05)
+			_head(sin(k * 0.4) * 0.25 + head_yaw)
+		"tap":
+			pose("foot.R", -maxf(0.0, sin(k * 9.0)) * 0.35 * g)
+			pose("thigh.R", -0.05 * g)
+			_head(sin(k * 0.6) * 0.3 + head_yaw, 0.05)
+		"hips":
+			pose("upper_arm.L", 0.1, 0, -0.55); pose("forearm.L", -1.3, 0.4, 0)
+			pose("upper_arm.R", 0.1, 0, 0.55); pose("forearm.R", -1.3, -0.4, 0)
+			_head(sin(k * 0.45) * 0.4 * g + head_yaw)
+		"talk":
+			var gest := _sm(absf(sin(k * 0.7)) * 1.4)
+			pose("upper_arm.R", -(0.25 + 0.45 * gest + sin(k * 3.1) * 0.12 * gest), 0, 0.12)
+			pose("forearm.R", -(0.6 + 0.5 * gest))
+			pose("upper_arm.L", -(0.1 + 0.25 * gest * maxf(0.0, sin(k * 1.3))), 0, -0.1)
+			pose("forearm.L", -(0.4 + 0.4 * gest))
+			_head(head_yaw + sin(k * 1.9) * 0.12, sin(k * 2.6) * 0.06 * gest)
+		"listen":
+			_head(head_yaw + sin(k * 0.3) * 0.08, maxf(0.0, sin(k * 3.2)) * 0.12 * _sm(sin(k * 0.5) * 2.0))
+			pose("spine", 0, 0, sin(k * 0.7) * 0.03)
+		"scratch":
+			pose("upper_arm.R", -(0.2 + 1.9 * g), 0, 0.25 * g); pose("forearm.R", -(0.3 + 1.5 * g))
+			pose("hand.R", sin(k * 10.0) * 0.25 * g)
+			_head(0.15 * g + head_yaw, 0.15 * g)

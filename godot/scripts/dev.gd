@@ -1,15 +1,13 @@
 # Nur für die Entwicklung: spielt Teile automatisch ab und speichert Bildschirmfotos.
-# Start: godot --path . -- --dev=shots   (Bilder landen in SHOT_DIR oder user://)
+# Start: godot --path . -- --dev=shots|mech|story   (Bilder landen in SHOT_DIR oder user://)
 class_name DevRun
 extends RefCounted
 
 var m
 var dir := ""
-var log_lines: Array = []
 
 func out(s: String) -> void:
 	print("DEV: ", s)
-	log_lines.append(s)
 
 func shot(name: String) -> void:
 	await RenderingServer.frame_post_draw
@@ -20,117 +18,158 @@ func frames(n: int) -> void:
 	for i in n:
 		await m.get_tree().process_frame
 
+func secs(s: float) -> void:
+	await m.get_tree().create_timer(s).timeout
+
 func place(a, pos: Vector3, yaw: float) -> void:
-	a.global_position = pos
-	a.velocity = Vector3.ZERO
-	a.yaw = yaw
-	a.model.rotation.y = yaw
+	m.place_actor(a, pos, yaw)
 
 func cam(yaw: float, pitch: float, dist: float) -> void:
 	m.cam_yaw = yaw
 	m.cam_pitch = pitch
 	m.cam_dist = dist
 	m.spring.spring_length = dist
+	m.cam_pivot.global_position = m.active.global_position + Vector3.UP * 1.55
+
+func auto_advance() -> void:
+	while true:
+		await m.get_tree().create_timer(0.2).timeout
+		if m.ui.dialog_active:
+			m.ui.advance()
 
 func run(main, mode: String) -> void:
 	m = main
+	out("run " + mode)
 	dir = OS.get_environment("SHOT_DIR")
 	if dir == "":
 		dir = OS.get_user_data_dir()
-	m.ui.fade_rect.color.a = 0.0
-	# Dialoge automatisch weiterklicken
-	var auto := func():
-		while true:
-			await m.get_tree().create_timer(0.25).timeout
-			if m.ui.dialog_active:
-				m.ui.advance()
-	auto.call()
+	auto_advance()
 	if mode == "shots":
 		await shots()
 	elif mode == "mech":
 		await mech()
 	elif mode == "story":
 		await story()
+	elif mode == "title":
+		m.show_title()
+		await secs(4.0)
+		await shot("t_title")
 	m.get_tree().quit()
 
-func shots() -> void:
-	await frames(5)
+func castle_mode() -> void:
+	m.load_level("castle")
+	m.state = "play"
+	m.camera.current = true
+	m.ui.show_hud(true)
 	m.ui.fade_rect.color.a = 0.0
-	m.ui.card.modulate.a = 0.0
-	place(m.filch, Vector3(4.5, 0, 26.0), PI)
-	place(m.cat, Vector3(5.3, 0, 26.5), PI)
-	cam(0.25, -0.18, 4.5)
-	await frames(40)
-	await shot("g1_halle")
-	place(m.filch, Vector3(4.5, 0, 15.0), PI)
-	cam(0.5, -0.12, 5.0)
-	await frames(30)
-	await shot("g2_absperrung")
-	place(m.filch, Vector3(5.5, 0, -1.0), PI * 1.25)
-	place(m.cat, Vector3(6.2, 0, -0.5), PI * 1.25)
-	cam(-0.9, -0.15, 6.5)
-	await frames(40)
-	await shot("g3_bahnsteig")
-	place(m.filch, Vector3(0.5, 0, -60.0), -PI / 2)
-	cam(-0.6, -0.05, 7.0)
-	await frames(60)
-	await shot("g4_lok")
-	place(m.filch, Vector3(1.0, 0, -6.0), PI / 2)
-	cam(-1.3, -0.1, 2.4)
-	await frames(30)
-	await shot("g5_filch_nah")
-	place(m.filch, Vector3(7.0, 0, -24.0), 0.3)
-	cam(PI + 0.4, -0.35, 9.0)
-	await frames(30)
-	await shot("g6_nische")
 
-func mech() -> void:
-	await frames(5)
-	m.dev_drive = true
-	m.ui.card.modulate.a = 0.0
-	# 1) Über die Koffer springen
-	place(m.filch, Vector3(4.0, 0, 5.2), PI)
-	await frames(10)
-	m.filch.input_dir = Vector3(0, 0, -1)
-	await m.get_tree().create_timer(0.45).timeout
-	m.filch.jump()
-	await m.get_tree().create_timer(1.2).timeout
-	out("Sprung über Koffer: z=%.2f (soll < 2.4)" % m.filch.global_position.z)
-	# 2) Kistenstapel hochziehen
-	place(m.filch, Vector3(7.5, 0, -3.75), PI)
-	await frames(10)
-	var ok: bool = m.filch.find_ledge()
-	await m.get_tree().create_timer(1.3).timeout
-	out("Hochziehen: Kante gefunden=%s, y=%.2f (soll ~1.7)" % [ok, m.filch.global_position.y])
-	await shot("m1_stapel")
-	# 3) Katze durch die Lücke, Filch nicht
-	place(m.filch, Vector3(9.25, 0, -12.8), PI)
-	place(m.cat, Vector3(8.5, 0, -12.6), PI)
-	m.active = m.cat
-	await frames(5)
+func shots() -> void:
+	castle_mode()
+	m.ui.set_objective("Mach deine Abendrunde durch den Schlosshof.")
+	place(m.filch, Vector3(0, 0, 8), PI)
+	place(m.cat, Vector3(1, 0, 8.5), PI)
+	cam(0.3, -0.2, 6.0)
+	await secs(1.5)
+	await shot("c1_hof")
+	place(m.filch, Vector3(-6, 0, -1), -PI / 2)
+	cam(-PI / 2 + 0.6, -0.25, 7.0)
+	await secs(1.0)
+	await shot("c2_treppe")
+	place(m.filch, Vector3(0, 0, -30), PI)
+	cam(0.0, -0.1, 4.5)
+	await secs(1.2)
+	await shot("c3_korridor")
+	place(m.filch, Vector3(0, 0, -45), PI)
+	cam(PI + 0.2, -0.15, 4.5)
+	await secs(1.0)
+	await shot("c4_korridor_hinten")
+	m.gallery.open()
+	place(m.filch, Vector3(7.0, 0, -42.5), -PI / 2)
+	await secs(6.0)
+	cam(-PI / 2 + 0.3, -0.12, 3.0)
+	place(m.filch, Vector3(10.0, 0, -42.5), -PI / 2)
+	await secs(2.0)
+	await shot("c5_galerie")
+	# Zwillinge mit Sichtkegel
+	var tw := Twins.new()
+	m.lnode(tw)
+	tw.setup(m)
+	tw.cone.visible = true
+	tw.detect_on = true
+	tw.place(1)
+	place(m.filch, Vector3(7.0, 0, 3.0), 0.6)
+	cam(PI + 0.6, -0.45, 7.0)
+	await secs(1.0)
+	await shot("c6_zwillinge")
+	# Bahnhof
+	m.load_level("station")
+	place(m.filch, Vector3(4.5, 0, 14.0), PI)
+	cam(0.3, -0.12, 5.0)
+	await secs(1.0)
+	await shot("s1_halle")
+	place(m.filch, Vector3(5.0, 0, -27.0), PI)
+	cam(0.2, -0.3, 6.0)
+	await secs(1.0)
+	await shot("s2_anschleichen")
+	m.ui.say([["filch", "Ein neues Schuljahr. Dreihundert neue Gründe, warum mein Rücken schmerzt."]])
+	await secs(1.5)
+	await shot("s3_dialog")
+
+func walk_to(a, target: Vector3, sec: float) -> void:
 	var t0 := 0.0
-	while t0 < 2.5:
-		m.cat.input_dir = (Vector3(9.25, 0, -17.0) - m.cat.global_position).normalized()
-		m.filch.input_dir = Vector3(0, 0, -1)
+	while t0 < sec:
+		var d: Vector3 = target - a.global_position
+		d.y = 0
+		a.input_dir = d.normalized() if d.length() > 0.3 else Vector3.ZERO
 		await m.get_tree().process_frame
 		t0 += m.get_process_delta_time()
-	out("Katze in der Nische: z=%.2f (soll < -15)" % m.cat.global_position.z)
-	out("Filch an der Lücke gestoppt: z=%.2f (soll > -14.3)" % m.filch.global_position.z)
-	m.cam_yaw = PI + 0.3
-	await shot("m2_luecke")
+	a.input_dir = Vector3.ZERO
+
+func mech() -> void:
+	castle_mode()
+	m.dev_drive = true
+	# 1) Treppe zur Terrasse hoch
+	place(m.filch, Vector3(-6, 0, -1), -PI / 2)
+	await frames(5)
+	await walk_to(m.filch, Vector3(-12, 0, -1), 4.0)
+	out("Treppe hoch: y=%.2f (soll 1.2)" % m.filch.global_position.y)
+	# 2) Absturz-Sicherung
+	place(m.filch, Vector3(0, 0, 0), 0.0)
+	await frames(10)
+	m.filch.global_position = Vector3(0, -30, 0)
+	await frames(10)
+	out("Sicherheitsnetz: y=%.2f (soll ~0)" % m.filch.global_position.y)
+	# 3) Wegsuche
+	var t0 := Time.get_ticks_msec()
+	var p: Array = m.castle.find_path(Vector3(13, 0, 9.6), Vector3(0, 0, -30), 0.28)
+	out("Wegsuche: %d Punkte in %d ms" % [p.size(), Time.get_ticks_msec() - t0])
+	# 4) Bahnhof: Durchgang ist für Filch eine Wand, Boden ist da
+	m.load_level("station")
+	place(m.filch, Vector3(4.5, 0, 13.5), PI)
+	await frames(5)
+	await walk_to(m.filch, Vector3(4.5, 0, 8.0), 2.0)
+	out("Absperrung: z=%.2f (soll > 11.4), y=%.2f" % [m.filch.global_position.z, m.filch.global_position.y])
+	place(m.filch, Vector3(4.5, 0.5, 10.75), PI)
+	await frames(30)
+	out("Boden im Durchgang: y=%.2f (soll ~0)" % m.filch.global_position.y)
 
 func story() -> void:
-	# Ablauf mit N (überspringen) bis zum Ende durchklicken
-	m.story()
+	# komplettes Spiel mit N (überspringen) durchklicken
+	m.start_game(0, 0, true)
 	var t0 := Time.get_ticks_msec()
 	var last := ""
-	while not m.story_done and Time.get_ticks_msec() - t0 < 120000:
-		await m.get_tree().create_timer(0.8).timeout
-		var o: String = m.ui.obj_text.text
+	var n := 0
+	while not m.story_done and Time.get_ticks_msec() - t0 < 300000:
+		await m.get_tree().create_timer(0.5).timeout
+		var o: String = m.ui.obj_text.text if m.ui.obj_panel.visible else ""
 		if o != last:
 			out("Aufgabe: " + o)
 			last = o
+			n += 1
+			if n % 3 == 0:
+				await shot("st_%02d" % n)
 		if not m.ui.dialog_active:
-			m.skip_requested = true
-	out("Ende erreicht: %s" % m.story_done)
-	await shot("s_end")
+			m.skip_task()
+	out("Ende erreicht: %s · Ansehen %d · Konfisziert %d" % [m.story_done, m.ansehen, m.conf])
+	await secs(2.0)
+	await shot("st_end")

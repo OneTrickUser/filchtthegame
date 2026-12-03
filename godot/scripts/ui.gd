@@ -1,4 +1,4 @@
-# Oberfläche: Dialoge, Aufgabe, Hinweise, Interaktions-Anzeige, Überblendung und Titelkarten.
+# Oberfläche: HUD, Dialoge mit Porträts, Aufgabe, Hinweise, Interaktion, Entdeckt-Anzeige, Menüs, Überblendungen.
 class_name GameUI
 extends CanvasLayer
 
@@ -6,33 +6,65 @@ const SPEAKERS := {
 	"filch": ["Argus Filch", Color(0.85, 0.7, 0.45)],
 	"norris": ["Mrs. Norris", Color(0.75, 0.75, 0.8)],
 	"percy": ["Percy Weasley", Color(0.95, 0.55, 0.3)],
+	"peeves": ["Peeves", Color(1.0, 0.55, 0.15)],
+	"fred": ["Fred Weasley", Color(0.95, 0.5, 0.25)],
+	"george": ["George Weasley", Color(0.95, 0.5, 0.25)],
+	"schueler": ["Schüler", Color(0.4, 0.65, 0.35)],
 	"erzaehler": ["", Color(0.9, 0.88, 0.8)],
 }
+const CONTROLS := [
+	["W A S D", "Laufen"], ["Maus", "Kamera (Klick ins Bild fängt die Maus)"], ["Shift", "Rennen (kostet Puste)"],
+	["C", "Schleichen an/aus"], ["Leertaste", "Springen / an Kanten hochziehen"], ["E (halten)", "Benutzen / Wischen / Aufheben"],
+	["Q", "Wechsel Filch ↔ Mrs. Norris"], ["Leertaste / E / Klick", "Dialog weiter"], ["L", "Laterne an / aus / wegstecken"],
+	["N", "Aufgabe sofort erledigen"], ["M", "Musik an/aus"], ["Mausrad", "Kamera-Abstand"], ["Esc", "Pause"],
+]
+
+var audio: Sfx
+var portraits := {}
 var font_r: Font = load("res://fonts/Caladea-Regular.ttf")
 var font_b: Font = load("res://fonts/Caladea-Bold.ttf")
 var font_i: Font = load("res://fonts/Caladea-Italic.ttf")
+var full: Control
+var hud: Control
 var fade_rect: ColorRect
 var flash_rect: ColorRect
 var card: VBoxContainer
 var card_small: Label
 var card_big: Label
-var card_sub: Label
+var card_sub: RichTextLabel
 var obj_panel: PanelContainer
 var obj_text: RichTextLabel
 var tip_panel: PanelContainer
 var tip_text: RichTextLabel
 var tip_until := 0.0
+var prompt_box: VBoxContainer
 var prompt: Label
+var prompt_bar: ProgressBar
 var dlg: PanelContainer
+var dlg_pt: TextureRect
+var dlg_pt_box: PanelContainer
 var dlg_name: Label
 var dlg_text: RichTextLabel
-var dlg_hint: Label
-var toast_lbl: Label
+var toast_lbl: RichTextLabel
 var toast_until := 0.0
 var help: Label
+var char_name: Label
+var char_pt: TextureRect
+var ans_bar: ProgressBar
+var conf_lbl: Label
+var stam_bar: ProgressBar
+var q_hint: Label
+var detect_ctl: Control
+var detect_f := 0.0
+var title_menu: Control
+var ctrl_screen: Control
+var pause_menu: Control
+var btn_cont: Button
+var btn_music: Button
 var dialog_active := false
 var _advance := false
 var now := 0.0
+signal menu(action: String)
 
 func parchment(alpha := 0.92) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -60,9 +92,8 @@ func rich(size: int, col: Color) -> RichTextLabel:
 	r.add_theme_font_override("normal_font", font_r)
 	r.add_theme_font_override("bold_font", font_b)
 	r.add_theme_font_override("italics_font", font_i)
-	r.add_theme_font_size_override("normal_font_size", size)
-	r.add_theme_font_size_override("bold_font_size", size)
-	r.add_theme_font_size_override("italics_font_size", size)
+	for k in ["normal_font_size", "bold_font_size", "italics_font_size"]:
+		r.add_theme_font_size_override(k, size)
 	r.add_theme_color_override("default_color", col)
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return r
@@ -75,16 +106,66 @@ func lbl(size: int, col: Color, f: Font = null) -> Label:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return l
 
+func outline(c: Control, sz := 8) -> void:
+	c.add_theme_constant_override("outline_size", sz)
+	c.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.04))
+
 func place(c: Control, preset: int, l: float, t: float, r: float, b: float) -> void:
 	c.set_anchors_preset(preset)
 	c.offset_left = l; c.offset_top = t; c.offset_right = r; c.offset_bottom = b
 
+func bar(fg: Color, w: float, h: float) -> ProgressBar:
+	var p := ProgressBar.new()
+	p.show_percentage = false
+	p.custom_minimum_size = Vector2(w, h)
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = Color(0.08, 0.06, 0.05, 0.75)
+	bg.set_corner_radius_all(4)
+	bg.border_color = Color(0.7, 0.55, 0.3, 0.8)
+	bg.set_border_width_all(1)
+	var f := StyleBoxFlat.new()
+	f.bg_color = fg
+	f.set_corner_radius_all(4)
+	p.add_theme_stylebox_override("background", bg)
+	p.add_theme_stylebox_override("fill", f)
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return p
+
+func button(text: String, action: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(360, 58)
+	b.add_theme_font_override("font", font_b)
+	b.add_theme_font_size_override("font_size", 28)
+	var n := parchment(0.95)
+	var h := parchment(1.0)
+	h.bg_color = Color(1.0, 0.95, 0.82)
+	h.border_color = Color(0.75, 0.5, 0.15)
+	h.set_border_width_all(3)
+	var d := parchment(0.6)
+	b.add_theme_stylebox_override("normal", n)
+	b.add_theme_stylebox_override("hover", h)
+	b.add_theme_stylebox_override("focus", h)
+	b.add_theme_stylebox_override("pressed", h)
+	b.add_theme_stylebox_override("disabled", d)
+	for k in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+		b.add_theme_color_override(k, Color(0.3, 0.18, 0.08))
+	b.add_theme_color_override("font_disabled_color", Color(0.5, 0.42, 0.35))
+	b.pressed.connect(func(): menu.emit(action))
+	return b
+
 func _ready() -> void:
 	layer = 10
-	var full := Control.new()
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	full = Control.new()
 	full.set_anchors_preset(Control.PRESET_FULL_RECT)
 	full.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(full)
+	hud = Control.new()
+	hud.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	full.add_child(hud)
+	_build_hud()
 	# Aufgabe (oben rechts)
 	obj_panel = PanelContainer.new()
 	obj_panel.add_theme_stylebox_override("panel", parchment())
@@ -99,70 +180,103 @@ func _ready() -> void:
 	ov.add_child(obj_text)
 	obj_panel.add_child(ov)
 	obj_panel.visible = false
-	full.add_child(obj_panel)
+	hud.add_child(obj_panel)
 	# Hinweis (oben Mitte)
 	tip_panel = PanelContainer.new()
 	tip_panel.add_theme_stylebox_override("panel", dark())
-	place(tip_panel, Control.PRESET_CENTER_TOP, -360, 24, 360, 24)
-	tip_panel.custom_minimum_size = Vector2(720, 0)
+	place(tip_panel, Control.PRESET_CENTER_TOP, -320, 128, 320, 128)
+	tip_panel.custom_minimum_size = Vector2(640, 0)
 	tip_text = rich(19, Color(0.96, 0.92, 0.82))
 	tip_text.custom_minimum_size = Vector2(680, 0)
 	tip_panel.add_child(tip_text)
 	tip_panel.visible = false
-	full.add_child(tip_panel)
+	hud.add_child(tip_panel)
 	# Interaktion (unten Mitte)
+	prompt_box = VBoxContainer.new()
+	place(prompt_box, Control.PRESET_CENTER_BOTTOM, -400, -260, 400, -200)
+	prompt_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	prompt_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prompt = lbl(26, Color(1, 0.96, 0.85), font_b)
-	prompt.add_theme_constant_override("outline_size", 8)
-	prompt.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
-	place(prompt, Control.PRESET_CENTER_BOTTOM, -400, -250, 400, -210)
+	outline(prompt)
 	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	full.add_child(prompt)
+	prompt_box.add_child(prompt)
+	prompt_bar = bar(Color(0.95, 0.75, 0.3), 260, 12)
+	prompt_bar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	prompt_bar.max_value = 1.0
+	prompt_bar.step = 0.0
+	prompt_bar.visible = false
+	prompt_box.add_child(prompt_bar)
+	hud.add_child(prompt_box)
 	# Toast
-	toast_lbl = lbl(24, Color(1, 0.92, 0.7), font_b)
+	toast_lbl = rich(24, Color(1, 0.92, 0.7))
 	toast_lbl.add_theme_constant_override("outline_size", 8)
 	toast_lbl.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
-	place(toast_lbl, Control.PRESET_CENTER, -400, -180, 400, -140)
-	toast_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	place(toast_lbl, Control.PRESET_CENTER, -400, -190, 400, -120)
 	full.add_child(toast_lbl)
+	# Entdeckt-Anzeige
+	detect_ctl = Control.new()
+	detect_ctl.size = Vector2(40, 52)
+	detect_ctl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	detect_ctl.visible = false
+	detect_ctl.draw.connect(_draw_detect)
+	full.add_child(detect_ctl)
 	# Dialog (unten)
 	dlg = PanelContainer.new()
 	dlg.add_theme_stylebox_override("panel", parchment(0.95))
-	place(dlg, Control.PRESET_CENTER_BOTTOM, -560, -230, 560, -40)
-	dlg.custom_minimum_size = Vector2(1120, 150)
+	place(dlg, Control.PRESET_CENTER_BOTTOM, -600, -236, 600, -36)
+	dlg.custom_minimum_size = Vector2(1200, 160)
+	var dh := HBoxContainer.new()
+	dh.add_theme_constant_override("separation", 18)
+	dlg_pt_box = PanelContainer.new()
+	var ps := StyleBoxFlat.new()
+	ps.bg_color = Color(0.29, 0.21, 0.13)
+	ps.border_color = Color(0.45, 0.32, 0.18)
+	ps.set_border_width_all(3)
+	ps.set_corner_radius_all(70)
+	ps.corner_detail = 16
+	dlg_pt_box.add_theme_stylebox_override("panel", ps)
+	dlg_pt_box.custom_minimum_size = Vector2(136, 136)
+	dlg_pt_box.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	dlg_pt = TextureRect.new()
+	dlg_pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	dlg_pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	dlg_pt.custom_minimum_size = Vector2(130, 130)
+	dlg_pt_box.add_child(dlg_pt)
+	dh.add_child(dlg_pt_box)
 	var dv := VBoxContainer.new()
+	dv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	dlg_name = lbl(24, Color(0.55, 0.12, 0.1), font_b)
 	dv.add_child(dlg_name)
-	dlg_text = rich(24, Color(0.18, 0.12, 0.07))
-	dlg_text.custom_minimum_size = Vector2(1080, 70)
+	dlg_text = rich(25, Color(0.18, 0.12, 0.07))
+	dlg_text.custom_minimum_size = Vector2(900, 70)
 	dv.add_child(dlg_text)
-	dlg_hint = lbl(15, Color(0.45, 0.35, 0.25), font_i)
-	dlg_hint.text = "Leertaste / Klick: weiter"
+	var dlg_hint := lbl(15, Color(0.45, 0.35, 0.25), font_i)
+	dlg_hint.text = "Leertaste / E / Klick: weiter"
 	dlg_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	dv.add_child(dlg_hint)
-	dlg.add_child(dv)
+	dh.add_child(dv)
+	dlg.add_child(dh)
 	dlg.visible = false
 	full.add_child(dlg)
-	# Steuerung (unten links)
-	help = lbl(15, Color(1, 0.95, 0.85, 0.75))
-	help.add_theme_constant_override("outline_size", 6)
-	help.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	help.text = "WASD laufen · Maus Kamera · Shift rennen · C schleichen · Leertaste springen/hochziehen · E benutzen · Q Filch ↔ Mrs. Norris · N Aufgabe überspringen · Esc Maus frei"
-	place(help, Control.PRESET_BOTTOM_LEFT, 20, -34, 1500, -10)
-	full.add_child(help)
 	# Titelkarte
 	card = VBoxContainer.new()
-	place(card, Control.PRESET_CENTER, -600, -140, 600, 140)
-	card.custom_minimum_size = Vector2(1200, 240)
+	place(card, Control.PRESET_CENTER, -650, -200, 650, 200)
+	card.custom_minimum_size = Vector2(1300, 400)
 	card.alignment = BoxContainer.ALIGNMENT_CENTER
-	card_small = lbl(26, Color(0.85, 0.7, 0.45), font_b)
-	card_big = lbl(72, Color(0.97, 0.93, 0.82), font_b)
-	card_sub = lbl(26, Color(0.9, 0.85, 0.75), font_i)
-	for l in [card_small, card_big, card_sub]:
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_small = lbl(28, Color(0.85, 0.7, 0.45), font_b)
+	card_big = lbl(76, Color(0.97, 0.93, 0.82), font_b)
+	for l in [card_small, card_big]:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		outline(l, 10)
 		card.add_child(l)
+	card_sub = rich(26, Color(0.92, 0.87, 0.77))
+	card_sub.add_theme_constant_override("outline_size", 8)
+	card_sub.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03))
+	card.add_child(card_sub)
 	card.modulate.a = 0.0
-	# Blitz (Durchgang) + Schwarzblende
+	# Blitz + Schwarzblende
 	flash_rect = ColorRect.new()
 	flash_rect.color = Color(1, 0.97, 0.9, 0)
 	flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -174,6 +288,157 @@ func _ready() -> void:
 	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	full.add_child(fade_rect)
 	full.add_child(card)
+	_build_menus()
+
+func _build_hud() -> void:
+	# oben links: Figur, Ansehen, Konfisziert, Puste
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", dark(0.7))
+	place(p, Control.PRESET_TOP_LEFT, 24, 24, 24, 24)
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 14)
+	var ptb := PanelContainer.new()
+	var ps := StyleBoxFlat.new()
+	ps.bg_color = Color(0.29, 0.21, 0.13)
+	ps.set_corner_radius_all(36)
+	ps.corner_detail = 12
+	ps.border_color = Color(0.7, 0.55, 0.3)
+	ps.set_border_width_all(2)
+	ptb.add_theme_stylebox_override("panel", ps)
+	ptb.custom_minimum_size = Vector2(72, 72)
+	ptb.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	char_pt = TextureRect.new()
+	char_pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	char_pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	char_pt.custom_minimum_size = Vector2(68, 68)
+	ptb.add_child(char_pt)
+	h.add_child(ptb)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	char_name = lbl(22, Color(0.98, 0.92, 0.78), font_b)
+	char_name.text = "Argus Filch"
+	v.add_child(char_name)
+	var r1 := HBoxContainer.new()
+	var al := lbl(15, Color(0.9, 0.82, 0.65))
+	al.text = "Ansehen"
+	al.custom_minimum_size = Vector2(92, 0)
+	r1.add_child(al)
+	ans_bar = bar(Color(0.85, 0.65, 0.2), 170, 14)
+	ans_bar.max_value = 100
+	ans_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r1.add_child(ans_bar)
+	v.add_child(r1)
+	var r2 := HBoxContainer.new()
+	var sl := lbl(15, Color(0.9, 0.82, 0.65))
+	sl.text = "Puste"
+	sl.custom_minimum_size = Vector2(92, 0)
+	r2.add_child(sl)
+	stam_bar = bar(Color(0.45, 0.7, 0.85), 170, 10)
+	stam_bar.max_value = 1.0
+	stam_bar.step = 0.0
+	stam_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r2.add_child(stam_bar)
+	v.add_child(r2)
+	conf_lbl = lbl(16, Color(0.75, 0.95, 0.55), font_b)
+	conf_lbl.text = "Konfisziert: 0"
+	v.add_child(conf_lbl)
+	h.add_child(v)
+	p.add_child(h)
+	hud.add_child(p)
+	# unten links: Hinweise
+	help = lbl(15, Color(1, 0.95, 0.85, 0.75))
+	outline(help, 6)
+	help.text = "[Q] Mrs. Norris · [C] Schleichen · [L] Laterne · [N] Aufgabe überspringen · [Esc] Pause"
+	place(help, Control.PRESET_BOTTOM_LEFT, 20, -34, 1200, -10)
+	hud.add_child(help)
+	q_hint = help
+
+func _build_menus() -> void:
+	# Hauptmenü
+	title_menu = Control.new()
+	title_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var shade := ColorRect.new()
+	shade.color = Color(0.05, 0.03, 0.08, 0.35)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_menu.add_child(shade)
+	var tv := VBoxContainer.new()
+	place(tv, Control.PRESET_CENTER_LEFT, 120, -320, 760, 320)
+	tv.add_theme_constant_override("separation", 14)
+	var t1 := lbl(120, Color(0.98, 0.9, 0.7), font_b)
+	t1.text = "Filch"
+	outline(t1, 14)
+	tv.add_child(t1)
+	var t2 := lbl(38, Color(0.92, 0.82, 0.62), font_i)
+	t2.text = "Sieben Jahre Hogwarts"
+	outline(t2, 10)
+	tv.add_child(t2)
+	var sp := Control.new()
+	sp.custom_minimum_size = Vector2(0, 30)
+	tv.add_child(sp)
+	tv.add_child(button("Neues Spiel", "new"))
+	btn_cont = button("Fortsetzen", "continue")
+	tv.add_child(btn_cont)
+	tv.add_child(button("Steuerung", "controls"))
+	tv.add_child(button("Beenden", "quit"))
+	var note := lbl(16, Color(0.95, 0.9, 0.8, 0.75), font_i)
+	note.text = "Ein inoffizielles, nicht-kommerzielles Fan-Projekt."
+	outline(note, 6)
+	tv.add_child(note)
+	title_menu.add_child(tv)
+	title_menu.visible = false
+	full.add_child(title_menu)
+	# Steuerung
+	ctrl_screen = PanelContainer.new()
+	ctrl_screen.add_theme_stylebox_override("panel", parchment(0.97))
+	place(ctrl_screen, Control.PRESET_CENTER, -440, -380, 440, 380)
+	var cv := VBoxContainer.new()
+	cv.add_theme_constant_override("separation", 10)
+	var ch := lbl(40, Color(0.45, 0.15, 0.08), font_b)
+	ch.text = "Steuerung"
+	cv.add_child(ch)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 30)
+	grid.add_theme_constant_override("v_separation", 6)
+	for c in CONTROLS:
+		var k := lbl(21, Color(0.35, 0.18, 0.06), font_b)
+		k.text = c[0]
+		grid.add_child(k)
+		var d := lbl(21, Color(0.22, 0.15, 0.08))
+		d.text = c[1]
+		grid.add_child(d)
+	cv.add_child(grid)
+	var bb := button("Zurück", "back")
+	bb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	cv.add_child(bb)
+	ctrl_screen.add_child(cv)
+	ctrl_screen.visible = false
+	full.add_child(ctrl_screen)
+	# Pause
+	pause_menu = Control.new()
+	pause_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var ps := ColorRect.new()
+	ps.color = Color(0, 0, 0, 0.55)
+	ps.set_anchors_preset(Control.PRESET_FULL_RECT)
+	pause_menu.add_child(ps)
+	var pv := VBoxContainer.new()
+	place(pv, Control.PRESET_CENTER, -190, -230, 190, 230)
+	pv.add_theme_constant_override("separation", 14)
+	var ph := lbl(54, Color(0.98, 0.9, 0.7), font_b)
+	ph.text = "Pause"
+	ph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	outline(ph, 10)
+	pv.add_child(ph)
+	pv.add_child(button("Weiter", "resume"))
+	btn_music = button("Musik: An", "music")
+	pv.add_child(btn_music)
+	pv.add_child(button("Steuerung", "controls"))
+	pv.add_child(button("Letzter Checkpoint", "checkpoint"))
+	pv.add_child(button("Hauptmenü", "mainmenu"))
+	pause_menu.add_child(pv)
+	pause_menu.visible = false
+	full.add_child(pause_menu)
 
 func _process(dt: float) -> void:
 	now += dt
@@ -192,6 +457,9 @@ func _unhandled_input(e: InputEvent) -> void:
 func advance() -> void:
 	_advance = true
 
+func show_hud(v: bool) -> void:
+	hud.visible = v
+
 func set_objective(t: String) -> void:
 	obj_panel.visible = t != ""
 	obj_text.text = t
@@ -202,11 +470,54 @@ func tip(t: String, sec := 8.0) -> void:
 	tip_until = now + sec
 
 func toast(t: String, sec := 2.0) -> void:
-	toast_lbl.text = t
+	toast_lbl.text = "[center]" + t + "[/center]"
 	toast_until = now + sec
 
-func set_prompt(t: String) -> void:
+func set_prompt(t: String, progress := -1.0) -> void:
 	prompt.text = ("[E]  " + t) if t != "" else ""
+	prompt_bar.visible = t != "" and progress >= 0.0
+	if progress >= 0.0:
+		prompt_bar.value = progress
+
+func set_char(cat: bool) -> void:
+	char_name.text = "Mrs. Norris" if cat else "Argus Filch"
+	char_pt.texture = portraits.get("norris" if cat else "filch")
+	help.text = ("[Q] Filch" if cat else "[Q] Mrs. Norris") + " · [C] Schleichen · [L] Laterne · [N] Aufgabe überspringen · [Esc] Pause"
+
+func set_ansehen(v: float) -> void:
+	ans_bar.value = v
+
+func set_conf(n: int) -> void:
+	conf_lbl.text = "Konfisziert: %d" % n
+
+func set_stamina(f: float) -> void:
+	stam_bar.value = f
+
+func detect(screen, f := 0.0) -> void:
+	if screen == null:
+		detect_ctl.visible = false
+		return
+	detect_ctl.visible = true
+	detect_ctl.position = screen - Vector2(20, 52)
+	detect_f = f
+	detect_ctl.queue_redraw()
+
+func _draw_detect() -> void:
+	# Ausrufezeichen-Tropfen, füllt sich von unten
+	var pts := PackedVector2Array()
+	for i in 25:
+		var a := PI + TAU * i / 24.0
+		pts.append(Vector2(20 + sin(a) * 16, 34 - cos(a) * 16))
+	pts.append(Vector2(20, 0))
+	var col := Color(0.88, 0.16, 0.1) if detect_f > 0.7 else Color(0.91, 0.69, 0.13)
+	detect_ctl.draw_colored_polygon(pts, Color(0.1, 0.07, 0.05, 0.8))
+	var clip := 50.0 - 50.0 * detect_f
+	var fill := PackedVector2Array()
+	for p in pts:
+		fill.append(Vector2(p.x, maxf(p.y, clip)))
+	detect_ctl.draw_colored_polygon(fill, col)
+	detect_ctl.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.1, 0.07, 0.05), 2.5, true)
+	detect_ctl.draw_string(font_b, Vector2(14, 44), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1, 1, 1, 0.95))
 
 func fade(to: float, sec := 1.0) -> void:
 	var tw := create_tween()
@@ -218,37 +529,53 @@ func flash() -> void:
 	tw.tween_property(flash_rect, "color:a", 0.85, 0.12)
 	tw.tween_property(flash_rect, "color:a", 0.0, 0.6)
 
-func show_card(small: String, big: String, sub: String, sec := 3.5) -> void:
+func show_card(small: String, big: String, sub: String, sec := 3.5, keep := false) -> void:
 	card_small.text = small
 	card_big.text = big
-	card_sub.text = sub
+	card_sub.text = "[center]" + sub + "[/center]"
 	var tw := create_tween()
 	tw.tween_property(card, "modulate:a", 1.0, 0.8)
 	tw.tween_interval(sec)
-	tw.tween_property(card, "modulate:a", 0.0, 0.8)
+	if not keep:
+		tw.tween_property(card, "modulate:a", 0.0, 0.8)
 	await tw.finished
+
+func hide_card() -> void:
+	card.modulate.a = 0.0
 
 func say(lines: Array) -> void:
 	dialog_active = true
 	dlg.visible = true
 	prompt.text = ""
+	prompt_bar.visible = false
 	for ln in lines:
-		var sp: Array = SPEAKERS.get(ln[0], [ln[0], Color.WHITE])
+		var who: String = ln[0]
+		var sp: Array = SPEAKERS.get(who, [who.capitalize(), Color.WHITE])
 		dlg_name.text = sp[0]
-		dlg_name.add_theme_color_override("font_color", sp[1].darkened(0.45))
-		dlg_text.text = ln[1]
-		dlg_text.visible_ratio = 0.0
+		dlg_pt_box.visible = who != "erzaehler"
+		dlg_pt.texture = portraits.get(who)
+		var text: String = ln[1]
+		dlg_text.text = ("[i]" + text + "[/i]") if who == "erzaehler" else text
+		dlg_text.visible_characters = 0
+		if who == "norris" and audio:
+			audio.play("meow", -2.0, randf_range(0.95, 1.1))
+		if ln.size() > 2 and ln[2] is Callable:
+			ln[2].call()
 		_advance = false
-		var n := float(ln[1].length())
+		var n := text.length()
 		var shown := 0.0
-		while shown < n:
+		var last := 0
+		while int(shown) < n:
 			await get_tree().process_frame
-			shown += get_process_delta_time() * 55.0
-			dlg_text.visible_ratio = shown / n
+			shown += get_process_delta_time() * 38.0
+			dlg_text.visible_characters = int(shown)
+			if audio and who != "norris" and int(shown) / 2 != last and int(shown) < n and text[int(shown)] != " ":
+				last = int(shown) / 2
+				audio.voice(who)
 			if _advance:
 				_advance = false
 				break
-		dlg_text.visible_ratio = 1.0
+		dlg_text.visible_characters = -1
 		while not _advance:
 			await get_tree().process_frame
 		_advance = false

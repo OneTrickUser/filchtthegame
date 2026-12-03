@@ -1,4 +1,5 @@
 .godot/
 *.import
 export/
-models/*_[0-9].png
+models/*_[0-9]*.png
+world/*_[0-9]*.png

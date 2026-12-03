@@ -24,6 +24,16 @@ var climb := {}
 var carried: Node3D = null
 var frozen := false
 var t := 0.0
+var last_safe := Vector3.ZERO
+var mop: Node3D
+var mop_base: Transform3D
+var lantern: Node3D
+var lantern_glass: MeshInstance3D
+var lantern_light: OmniLight3D
+var mopping := false
+var grab_cd := 0.0
+var lantern_mode := 0   # 0 an, 1 aus, 2 weggesteckt
+var step_h := 0.55
 
 func setup(k: String, scene_path: String) -> void:
 	kind = k
@@ -48,6 +58,20 @@ func setup(k: String, scene_path: String) -> void:
 		cat_anim = CatAnim.new(model)
 	else:
 		rig = Rig.new(model, kind)
+	mop = model.find_child("mop", true, false)
+	if mop:
+		mop_base = mop.transform
+		mop.visible = false
+	lantern = model.find_child("lantern", true, false)
+	lantern_glass = model.find_child("lanternGlass", true, false) as MeshInstance3D
+	if lantern:
+		lantern_light = OmniLight3D.new()
+		lantern_light.light_color = Color(1.0, 0.7, 0.32)
+		lantern_light.omni_range = 7.0
+		lantern_light.light_energy = 0.0
+		lantern_light.shadow_enabled = false
+		lantern_light.position = Vector3(0, -0.2, 0)
+		lantern.add_child(lantern_light)
 	floor_snap_length = 0.35
 	floor_max_angle = deg_to_rad(50)
 	safe_margin = 0.02
@@ -66,6 +90,12 @@ func _physics_process(dt: float) -> void:
 		target = sneak_speed if sneaking else (run_speed if want_run else walk_speed)
 		if carried:
 			target = minf(target, walk_speed * 0.85)
+	grab_cd -= dt
+	if not is_on_floor() and input_dir.length() > 0.3 and velocity.y < 2.5 and grab_cd <= 0.0 and carried == null and not frozen:
+		grab_cd = 0.08
+		if find_ledge(0.15, 1.15 if kind == "filch" else 0.8):
+			_animate(dt)
+			return
 	var hv := input_dir.limit_length(1.0) * target
 	var k := minf(1.0, dt * (10.0 if is_on_floor() else 5.0))
 	velocity.x = lerpf(velocity.x, hv.x, k)
@@ -73,11 +103,37 @@ func _physics_process(dt: float) -> void:
 	if not is_on_floor():
 		velocity.y -= gravity * dt
 	move_and_slide()
+	if is_on_wall() and hv.length() > 0.2:
+		_try_step(hv, dt)
+	if is_on_floor():
+		last_safe = global_position
+	elif global_position.y < last_safe.y - 8.0:
+		# Sicherheitsnetz: ins Leere gefallen -> zurück an die letzte sichere Stelle
+		global_position = last_safe + Vector3.UP * 0.1
+		velocity = Vector3.ZERO
 	speed = Vector2(velocity.x, velocity.z).length()
 	if input_dir.length() > 0.05 and not frozen:
 		yaw = lerp_angle(yaw, atan2(input_dir.x, input_dir.z), minf(1.0, dt * 10.0))
 	model.rotation.y = yaw
 	_animate(dt)
+
+# Treppenstufen: kurz anheben, vorwärts, wieder absetzen
+func _try_step(hv: Vector3, dt: float) -> void:
+	# weit genug nach vorn, dass die Kapsel ganz über der Stufenkante steht
+	var motion := hv.normalized() * maxf(hv.length() * dt, radius * 0.75)
+	var from := global_transform
+	if test_move(from, Vector3.UP * step_h):
+		return
+	var up := from.translated(Vector3.UP * step_h)
+	if test_move(up, motion):
+		return
+	var moved := up.translated(motion)
+	var kc := KinematicCollision3D.new()
+	if test_move(moved, Vector3.DOWN * (step_h + 0.05), kc) and kc.get_normal().y > 0.7:
+		var np := moved.origin + kc.get_travel()
+		if np.y > global_position.y + 0.02:
+			global_position = np
+			velocity.y = 0.0
 
 func _animate(dt: float) -> void:
 	var air := not is_on_floor() and climb.is_empty()
@@ -85,43 +141,63 @@ func _animate(dt: float) -> void:
 		rig.air = air
 		rig.crouch = lerpf(rig.crouch, 1.0 if sneaking else 0.0, minf(1.0, dt * 8.0))
 		rig.carrying = carried != null
+		rig.mopping = mopping
 		rig.animate(speed, dt, t)
+		if mop:
+			mop.visible = mopping
+			if mopping:
+				var w := sin(t * 7.0)
+				mop.transform = mop_base
+				mop.position.x += w * 0.18
+				mop.rotate_object_local(Vector3(0, 0, 1), -w * 0.25)
+		if lantern:
+			lantern.visible = not mopping and lantern_mode != 2
 	elif cat_anim:
 		cat_anim.air = air
 		cat_anim.crouch = lerpf(cat_anim.crouch, 1.0 if sneaking else 0.0, minf(1.0, dt * 8.0))
 		cat_anim.animate(speed, dt, t)
 
 # Springen – oder, wenn vorne eine passende Kante ist, hochziehen
-func jump() -> void:
+func jump() -> bool:
 	if not climb.is_empty() or frozen:
-		return
-	if find_ledge():
-		return
-	if is_on_floor() and carried == null:
+		return false
+	if is_on_floor() and find_ledge():
+		return true
+	if is_on_floor():
 		velocity.y = jump_v
+		return true
+	return false
 
-func find_ledge() -> bool:
+func find_ledge(lmin := -1.0, lmax := -1.0) -> bool:
 	if carried != null:
 		return false
+	if lmin < 0.0:
+		lmin = ledge_min
+	if lmax < 0.0:
+		lmax = ledge_max
 	var space := get_world_3d().direct_space_state
 	var p := global_position
 	var f := forward()
 	# 1) Wand vor uns?
-	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * (ledge_min * 0.6), p + Vector3.UP * (ledge_min * 0.6) + f * (radius + 0.55), 1)
+	var wy := maxf(0.1, lmin * 0.6)
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * wy, p + Vector3.UP * wy + f * (radius + 0.55), 1)
+	q.exclude = [get_rid()]
 	var wall := space.intersect_ray(q)
 	if wall.is_empty():
 		return false
 	# 2) Oberkante suchen
 	var probe := Vector3(wall.position.x, p.y, wall.position.z) + f * 0.3
-	q = PhysicsRayQueryParameters3D.create(probe + Vector3.UP * (ledge_max + 0.3), probe + Vector3.UP * (ledge_min - 0.05), 1)
+	q = PhysicsRayQueryParameters3D.create(probe + Vector3.UP * (lmax + 0.3), probe + Vector3.UP * (lmin - 0.05), 1)
+	q.exclude = [get_rid()]
 	var top := space.intersect_ray(q)
 	if top.is_empty() or top.normal.y < 0.7:
 		return false
 	var h: float = top.position.y - p.y
-	if h < ledge_min or h > ledge_max:
+	if h < lmin or h > lmax:
 		return false
 	# 3) Platz oben?
 	q = PhysicsRayQueryParameters3D.create(top.position + Vector3.UP * 0.05, top.position + Vector3.UP * (height * 0.9), 1)
+	q.exclude = [get_rid()]
 	if not space.intersect_ray(q).is_empty():
 		return false
 	var dest: Vector3 = top.position + f * (radius + 0.05)

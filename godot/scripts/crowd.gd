@@ -1,0 +1,191 @@
+# Schüler (und ein paar Erwachsene) in Schloss und Bahnhof: Gruppen unterhalten sich, Einzelne stehen herum,
+# Läufer gehen Routen ab (Wegsuche), Filch kann ermahnen, Sprüche im Vorbeigehen, ein kleines Easter Egg.
+class_name Crowd
+extends Node
+
+const SCOLD := ["Nicht rennen in den Gängen!", "Hände weg von den Rüstungen!", "Schuhe abtreten! Hier wurde gewischt!", "Ich hab dich im Auge, Bürschchen.",
+	"Nach der Sperrstunde gehört ihr in die Betten!", "Wer hat hier Kaugummi hingeklebt?!"]
+const REPLY := ["Ja, Mr. Filch.", "Wir gehen ja schon!", "'Tschuldigung …", "Ich hab gar nichts gemacht!", "*murmelt* Alter Griesgram …", "Kommt nicht wieder vor."]
+const PASS_FILCH := ["Psst – Filch!", "Guten Abend, Mr. Filch …", "Schnell, weg hier.", "Bloß nicht auffallen.", "Der hat schon wieder schlechte Laune.", "Schinken."]
+const PASS_CAT := ["Ist das seine Katze?", "Die Katze petzt alles!", "Mrs. Norris … dann ist er nicht weit.", "Miez, miez … lieber nicht."]
+
+var g
+var npcs: Array = []     # { npc, group, route, leg, wait, say_t, cool, it, spooked, base_yaw }
+var groups: Array = []   # { center, members, talker, next_swap, it, cool, lines, lines_at, no_scold }
+var paths := {}
+var t := 0.0
+var sidx := 0
+
+static func castle_defs() -> Array:
+	return [
+		{ "type": "group", "at": Vector3(-5, 0, 13), "n": 3, "r": 0.8 },
+		{ "type": "group", "at": Vector3(11.5, 0, -16), "n": 2, "r": 0.6, "rot": 1.2 },
+		{ "type": "single", "at": Vector3(-3.2, 0, -48.5), "yaw": PI / 2 },
+		{ "type": "group", "at": Vector3(2.3, 0, -57.2), "files": ["g_dumbledore", "g_mcgonagall"], "adult": true, "r": 0.7, "rot": PI / 2, "no_scold": true,
+			"lines": [[1, "Hagrid? Ist das nicht dieser hässliche, haarige Kerl?"], [0, "Sie haben „fett“ vergessen."]] },
+		{ "type": "walker", "route": [Vector3(-8, 0, 3), Vector3(0, 0, -28), Vector3(-1.5, 0, -51)] },
+		{ "type": "walker", "route": [Vector3(6, 0, -11), Vector3(-6, 0, -3), Vector3(-2, 0, 16), Vector3(12, 0, 17)] },
+	]
+
+static func station_defs() -> Array:
+	return [
+		{ "type": "group", "at": Vector3(7.6, 0, -1.6), "files": ["mum", "kid1", "kid2"], "adult0": true, "r": 0.8 },
+		{ "type": "group", "at": Vector3(5.2, 0, -9.0), "n": 2, "r": 0.6, "rot": 0.6 },
+		{ "type": "single", "at": Vector3(-5.0, 0, 18.0), "yaw": 1.2, "file": "kid3" },
+		{ "type": "walker", "route": [Vector3(1.5, 0, -6), Vector3(1.5, 0, -25), Vector3(6.0, 0, -21)], "file": "kid4" },
+	]
+
+func next_student() -> String:
+	var f := "s%d" % (sidx % 8)
+	sidx += 1
+	return f
+
+func setup(game, defs: Array) -> void:
+	g = game
+	for d in defs:
+		if d.type == "group":
+			var files: Array = d.get("files", [])
+			if files.is_empty():
+				for i in d.n:
+					files.append(next_student())
+			var grp := { "center": d.at, "members": [], "talker": 0, "next_swap": 3.0 + randf() * 3.0, "it": null, "cool": 0.0,
+				"lines": d.get("lines", []), "lines_at": -99.0, "no_scold": d.get("no_scold", false) }
+			groups.append(grp)
+			for i in files.size():
+				var a: float = TAU * i / files.size() + d.get("rot", 0.0)
+				var r: float = d.get("r", 0.75)
+				var p: Vector3 = d.at + Vector3(sin(a) * r, 0, cos(a) * r)
+				var adult: bool = d.get("adult", false) or (i == 0 and d.get("adult0", false))
+				var n := _make(files[i], p, adult)
+				n.gid = groups.size() - 1
+				n.mi = i
+				n.base_yaw = atan2(d.at.x - p.x, d.at.z - p.z)
+				n.npc.face(n.base_yaw)
+				grp.members.append(n)
+		elif d.type == "walker":
+			var n := _make(d.get("file", next_student()), d.route[0], false)
+			n.route = d.route
+			n.leg = 0
+			n.wait = 1.0 + randf() * 3.0
+			n.speed = d.get("speed", 1.35)
+			for k in d.route.size():
+				_plan(n, k)
+		else:
+			var n := _make(d.get("file", next_student()), d.at, false)
+			n.base_yaw = d.get("yaw", 0.0)
+			n.npc.face(n.base_yaw)
+	for gr in groups:
+		if not gr.no_scold:
+			_offer(gr)
+	for n in npcs:
+		if n.gid < 0:
+			_offer(n)
+
+func _make(file: String, p: Vector3, adult: bool) -> Dictionary:
+	var npc: Npc = g.make_npc(file, p, 0.0, "adult" if adult else "student")
+	npc.rig.idle_type = "look"
+	npc.rig.idle_rate = 0.8 + randf() * 0.4
+	npc.look_range = 4.5
+	var n := { "npc": npc, "gid": -1, "mi": 0, "route": [], "leg": 0, "wait": 0.0, "speed": 1.35, "say_t": -99.0, "cool": 0.0, "it": null,
+		"spooked": 0.0, "base_yaw": 0.0, "members": [] }
+	npcs.append(n)
+	return n
+
+# Wegsuche im Hintergrund (kein Ruckeln)
+func _plan(n: Dictionary, k: int) -> void:
+	var from: Vector3 = n.route[k]
+	var to: Vector3 = n.route[(k + 1) % n.route.size()]
+	var key := "%d_%d" % [n.npc.get_instance_id(), k]
+	if g.castle == null:
+		paths[key] = [from, to]
+		return
+	var c: Castle = g.castle
+	var job := func():
+		var p: Array = c.find_path(from, to, 0.3)
+		if p.is_empty():
+			p = [from, to]
+		_set_path.call_deferred(key, p)
+	WorkerThreadPool.add_task(job)
+
+func _set_path(key: String, p: Array) -> void:
+	paths[key] = p
+
+func _say(npc: Node3D, text: String, sec := 2.4) -> void:
+	g.bubble(npc, text, sec, 2.25)
+
+func _offer(target: Dictionary) -> void:
+	var is_group: bool = target.has("center")
+	var posf := func(): return target.center if is_group else target.npc.global_position
+	var done := func():
+		target.it = null
+		target.cool = t + 35.0
+		_say(g.filch, SCOLD.pick_random(), 2.2)
+		var who: Dictionary = target.members.pick_random() if is_group else target
+		var reply := func():
+			await g.wait(0.9)
+			if is_instance_valid(who.npc):
+				_say(who.npc, REPLY.pick_random())
+		reply.call()
+		var list: Array = target.members if is_group else [target]
+		for m in list:
+			m.spooked = t + 4.0
+			m.say_t = t + 20.0
+			m.wait = maxf(m.wait, 2.5)
+		g.add_ansehen(1)
+	target.it = g.add_interact({ "pos": posf, "r": 2.3 if is_group else 1.7, "who": "filch", "label": "Ermahnen", "extra": true,
+		"cond": func(): return t > target.cool, "on_done": done })
+
+func _process(dt: float) -> void:
+	dt = minf(dt, 0.05)
+	t += dt
+	var A: Vector3 = g.active.global_position
+	var F: Vector3 = g.filch.global_position
+	var is_cat: bool = g.active == g.cat
+	for gr in groups:
+		if not gr.no_scold and gr.it == null and t > gr.cool:
+			_offer(gr)
+		# festes Gespräch, wenn man vorbeikommt
+		if not gr.lines.is_empty() and t - gr.lines_at > 45.0 and not g.ui.dialog_active and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 7.0:
+			gr.lines_at = t
+			_play_lines(gr)
+		gr.next_swap -= dt
+		if gr.next_swap < 0.0:
+			gr.talker = (gr.talker + 1) % maxi(1, gr.members.size())
+			gr.next_swap = 3.0 + randf() * 4.0
+	for n in npcs:
+		var npc: Npc = n.npc
+		if n.gid < 0 and n.it == null and t > n.cool:
+			_offer(n)
+		var p := npc.global_position
+		npc.look_target = g.active
+		if not n.route.is_empty():
+			var blocked_ahead := Vector2(F.x - p.x, F.z - p.z).length() < 1.6 and cos(atan2(F.x - p.x, F.z - p.z) - npc.yaw) > 0.3
+			if n.wait > 0.0:
+				n.wait -= dt
+			elif npc.arrived():
+				var key := "%d_%d" % [npc.get_instance_id(), n.leg]
+				if n.get("walking", false):
+					n.walking = false
+					n.leg = (n.leg + 1) % n.route.size()
+					n.wait = 2.0 + randf() * 5.0
+				elif paths.has(key):
+					npc.go(paths[key], n.speed)
+					n.walking = true
+			npc.move_speed = 0.0 if (blocked_ahead or n.spooked > t) else n.speed
+		if n.gid >= 0:
+			npc.rig.idle_type = "talk" if groups[n.gid].talker == n.mi else "listen"
+		# Spruch im Vorbeigehen
+		if Vector2(A.x - p.x, A.z - p.z).length() < 3.2 and t - n.say_t > 25.0 and randf() < dt * 0.6 and not g.ui.dialog_active:
+			n.say_t = t
+			_say(npc, (PASS_CAT if is_cat else PASS_FILCH).pick_random())
+
+func _play_lines(gr: Dictionary) -> void:
+	for i in gr.lines.size():
+		var ln: Array = gr.lines[i]
+		var m = gr.members[ln[0]] if ln[0] < gr.members.size() else null
+		if m and is_instance_valid(m.npc):
+			_say(m.npc, ln[1], 2.6)
+			m.npc.talking_until = m.npc.t + 2.6
+			gr.talker = ln[0]
+			gr.next_swap = 3.0
+		await g.wait(2.9)

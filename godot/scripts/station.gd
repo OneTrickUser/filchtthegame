@@ -48,6 +48,7 @@ func box(center: Vector3, size: Vector3, mat: Material, collide := true, parent:
 
 func add_collider(center: Vector3, size: Vector3, rot_y := 0.0) -> StaticBody3D:
 	var sb := StaticBody3D.new()
+	sb.collision_layer = 5
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
 	sh.size = size
@@ -190,8 +191,11 @@ func build_hall() -> void:
 	box(Vector3(8.8, 3.75, 10.75), Vector3(5.6, 7.5, 1.5), M.brick)
 	box(Vector3(4.5, 5.35, 10.75), Vector3(3.0, 4.3, 1.5), M.brick)
 	# der "Durchgang": sieht aus wie Mauer, hat aber keine Kollision
-	var magic := box(Vector3(4.5, 1.6, 10.75), Vector3(3.0, 3.2, 1.5), M.brick, false)
+	# (für einen Squib ist die Wand eine Wand – durch kommt Filch nur mit Percy)
+	var magic := box(Vector3(4.5, 1.6, 10.75), Vector3(3.0, 3.2, 1.5), M.brick, true)
 	magic.name = "Barrier"
+	# Boden im Durchgang (vorher fehlte er hier – man fiel ins Nichts)
+	box(Vector3(4.5, -0.1, 10.75), Vector3(3.4, 0.2, 1.8), M.terrazzo)
 	spots.barrier = Vector3(4.5, 0, 12.4)
 	spots.barrier_through = Vector3(4.5, 0, 8.6)
 	label("9", Vector3(1.6, 4.2, 11.52), 160, Color(0.97, 0.95, 0.88), 0.0, 12)
@@ -420,4 +424,12 @@ func build_obstacles() -> void:
 	box(Vector3(7.7, 1.3, -17.5), Vector3(0.6, 2.6, 5.4), M.wood)
 	box(Vector3(9.5, 1.3, -20.3), Vector3(3.6, 2.6, 0.6), M.wood)
 	spots.nook_gap = Vector3(9.25, 0, -13.9)
+	# Anschleichen: Kofferstapel als Deckung vor dem Schüler mit der Stinkbombe
+	for c in [[Vector3(3.4, 0, -32.5), Vector3(1.5, 1.25, 0.8)], [Vector3(6.9, 0, -35.5), Vector3(1.7, 1.35, 0.9)], [Vector3(3.9, 0, -38.6), Vector3(1.3, 1.2, 0.8)], [Vector3(8.6, 0, -39.5), Vector3(1.2, 1.1, 0.8)]]:
+		var p: Vector3 = c[0]
+		var sz: Vector3 = c[1]
+		box(p + Vector3(0, sz.y * 0.3, 0), Vector3(sz.x, sz.y * 0.6, sz.z), M.leather)
+		box(p + Vector3(0.05, sz.y * 0.8, 0.02), Vector3(sz.x * 0.8, sz.y * 0.4, sz.z * 0.85), M.tweed)
+	spots.sneak_start = Vector3(5.0, 0, -28.5)
+	spots.bomber = Vector3(5.2, 0, -43.0)
 	spots.keys = Vector3(9.6, 0.05, -18.0)

@@ -14,7 +14,11 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(1500);
   p.on('crash', () => console.error('CRASH'));
   fs.mkdirSync('godot/models', { recursive: true });
+  const only = process.argv[2] ? new RegExp(process.argv[2]) : null;
   for (const k of await p.evaluate(() => window.exportNames())) {
+    if (only && !only.test(k)) continue;
     const v = await p.evaluate((k) => window.exportOne(k), k); fs.writeFileSync(`godot/models/${k}.glb`, Buffer.from(v, 'base64')); console.log(k, Math.round(Buffer.from(v, 'base64').length / 1024) + ' KB'); }
+  fs.mkdirSync('godot/data', { recursive: true });
+  fs.writeFileSync('godot/data/gallery.json', JSON.stringify(await p.evaluate(() => window.galleryMeta()), null, 1));
   await b.close();
 })();

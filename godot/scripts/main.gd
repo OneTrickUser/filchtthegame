@@ -1,47 +1,84 @@
-# Godot-Test: Prolog am Gleis 9¾ (Laufen, Springen, Hochziehen, Tragen, Mrs. Norris, Einsteigen)
+# Filch – Sieben Jahre Hogwarts (Godot): Hauptprogramm
+# Menüs, Spielstand, Level (Bahnhof / Schloss), Figuren, Kamera, Interaktionen, Einsammeln, Story-Ablauf.
 extends Node3D
 
-var station: Station
+const SAVE_PATH := "user://filch_save.json"
+static var boot_action := ""
+
 var ui: GameUI
+var audio: Sfx
+var level_root: Node3D
+var station: Station
+var castle: Castle
+var gallery: Gallery
+var crowd: Crowd
 var filch: Actor
 var cat: Actor
 var active: Actor
-var percy: Npc
-var npcs: Array = []
 var cam_pivot: Node3D
 var spring: SpringArm3D
 var camera: Camera3D
+var title_cam: Camera3D
 var cam_yaw := PI
 var cam_pitch := -0.25
-var cam_dist := 4.2
+var cam_dist := 4.4
+var cam_shake := 0.0
+var world_env: WorldEnvironment
+var sun: DirectionalLight3D
+var state := "title"
 var interactables: Array = []
 var markers: Array = []
-var skip_requested := false
+var pickups: Array = []
+var skip_fn := Callable()
+var control_lock := false
+var no_switch := false
+var cat_pinned := false
+var sneak_on := false
 var t := 0.0
-var trunk: Node3D
-var keys: Node3D
-var passed_barrier := false
+var last_say := -9.0
+var ansehen := 30.0
+var conf := 0
+var stamina := 1.0
+var exhausted := false
+var collected: Array = []
+var save := {}
+var step_acc := 0.0
 var cat_stuck := 0.0
+var cat_last_dist := 0.0
+var inside := false
+var hold_snd := 0.0
+var pause_time := 0
 var dev_mode := ""
 var dev_drive := false
 var story_done := false
+var dbg := {}
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	setup_input()
-	setup_environment()
-	station = Station.new()
-	station.build(self)
+	audio = Sfx.new()
+	add_child(audio)
 	ui = GameUI.new()
+	ui.audio = audio
 	add_child(ui)
-	spawn_people()
+	ui.menu.connect(_on_menu)
+	setup_environment()
+	spawn_actors()
 	setup_camera()
+	save = load_save()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--dev="):
 			dev_mode = a.substr(6)
+	await make_portraits()
 	if dev_mode != "":
-		DevRun.new().run(self, dev_mode)
+		dev_run = DevRun.new()
+		dev_run.run(self, dev_mode)
+		return
+	if boot_action == "continue" and not save.is_empty():
+		boot_action = ""
+		start_game(int(save.get("chapter", 1)), int(save.get("step", 0)), false)
 	else:
-		story()
+		show_title()
 
 # ---------------- Eingabe ----------------
 func add_key(action: String, keys_list: Array) -> void:
@@ -63,50 +100,215 @@ func setup_input() -> void:
 	add_key("interact", [KEY_E])
 	add_key("switch", [KEY_Q])
 	add_key("skip", [KEY_N])
+	add_key("lantern", [KEY_L])
+	add_key("music", [KEY_M])
+	add_key("pause", [KEY_ESCAPE, KEY_P])
 
 func _unhandled_input(e: InputEvent) -> void:
+	if e.is_action_pressed("pause"):
+		if state == "play":
+			pause()
+		elif state == "pause" and Time.get_ticks_msec() - pause_time > 300:
+			resume()
+		return
+	if state != "play":
+		return
 	if e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not ui.dialog_active:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		cam_yaw -= e.relative.x * 0.0035
-		cam_pitch = clampf(cam_pitch - e.relative.y * 0.003, -1.2, 0.5)
+		cam_pitch = clampf(cam_pitch - e.relative.y * 0.003, -1.2, 0.45)
 	if e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP: cam_dist = maxf(1.8, cam_dist - 0.4)
-		if e.button_index == MOUSE_BUTTON_WHEEL_DOWN: cam_dist = minf(8.0, cam_dist + 0.4)
-	if e is InputEventKey and e.pressed and e.physical_keycode == KEY_ESCAPE:
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if ui.dialog_active:
+		if e.button_index == MOUSE_BUTTON_WHEEL_DOWN: cam_dist = minf(9.0, cam_dist + 0.4)
+	if e.is_action_pressed("music"):
+		var on := audio.toggle_music()
+		ui.btn_music.text = "Musik: " + ("An" if on else "Aus")
+		ui.toast("Musik an" if on else "Musik aus", 1.0)
+	if ui.dialog_active or control_lock:
 		return
-	if e.is_action_pressed("sneak") and active == filch:
-		filch.sneaking = not filch.sneaking
-	if e.is_action_pressed("jump"):
-		active.jump()
-	if e.is_action_pressed("switch"):
-		switch_actor()
+	if e.is_action_pressed("sneak"):
+		sneak_on = not sneak_on
+	if e.is_action_pressed("jump") and t - last_say > 0.3:
+		if active.jump() and active == filch:
+			stamina = maxf(0.0, stamina - (0.08 if not active.climb.is_empty() else 0.05))
+	if e.is_action_pressed("switch") and not no_switch:
+		switch_actor(cat if active == filch else filch)
 	if e.is_action_pressed("skip"):
-		skip_requested = true
+		skip_task()
+	if e.is_action_pressed("lantern"):
+		filch.lantern_mode = (filch.lantern_mode + 1) % 3
+		if filch.lantern_glass:
+			var m := filch.lantern_glass.get_active_material(0)
+			if m is StandardMaterial3D:
+				(m as StandardMaterial3D).emission_energy_multiplier = 1.6 if filch.lantern_mode == 0 else 0.05
+		audio.play("pickup", -8.0)
+		ui.toast(["Laterne an", "Laterne aus", "Laterne weggesteckt"][filch.lantern_mode], 1.0)
 	if e.is_action_pressed("interact"):
 		var it = current_interact()
-		if it:
-			interactables.erase(it)
+		if it and it.hold <= 0.0:
+			remove_interact(it)
 			it.on_done.call()
+
+# ---------------- Menüs & Spielstand ----------------
+func _on_menu(a: String) -> void:
+	match a:
+		"new":
+			start_game(0, 0, true)
+		"continue":
+			if not save.is_empty():
+				start_game(int(save.get("chapter", 1)), int(save.get("step", 0)), false)
+		"controls":
+			ui.title_menu.visible = false
+			ui.pause_menu.visible = false
+			ui.ctrl_screen.visible = true
+		"back":
+			ui.ctrl_screen.visible = false
+			if state == "title":
+				ui.title_menu.visible = true
+			else:
+				ui.pause_menu.visible = true
+		"quit":
+			get_tree().quit()
+		"resume":
+			resume()
+		"music":
+			var on := audio.toggle_music()
+			ui.btn_music.text = "Musik: " + ("An" if on else "Aus")
+		"checkpoint":
+			boot_action = "continue"
+			get_tree().paused = false
+			get_tree().reload_current_scene()
+		"mainmenu":
+			boot_action = ""
+			get_tree().paused = false
+			get_tree().reload_current_scene()
+
+func load_save() -> Dictionary:
+	if not FileAccess.file_exists(SAVE_PATH):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	return d if d is Dictionary else {}
+
+func write_save(ch: int, step: int) -> void:
+	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected }
+	if dev_mode != "":
+		return
+	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if f:
+		f.store_string(JSON.stringify(save))
+
+func show_title() -> void:
+	state = "title"
+	load_level("castle")
+	place_actor(filch, Vector3(0.6, 0, 6.5), PI * 0.85)
+	place_actor(cat, Vector3(1.5, 0, 6.0), PI * 0.8)
+	ui.show_hud(false)
+	ui.title_menu.visible = true
+	ui.btn_cont.disabled = save.is_empty()
+	title_cam.current = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	audio.start()
+	ui.fade(0.0, 1.5)
+
+func pause() -> void:
+	state = "pause"
+	pause_time = Time.get_ticks_msec()
+	get_tree().paused = true
+	ui.pause_menu.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+func resume() -> void:
+	ui.pause_menu.visible = false
+	ui.ctrl_screen.visible = false
+	get_tree().paused = false
+	state = "play"
+	if dev_mode == "":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func start_game(ch: int, step: int, fresh: bool) -> void:
+	ui.title_menu.visible = false
+	sneak_on = false
+	if fresh:
+		ansehen = 30.0; conf = 0; collected = []
+	else:
+		ansehen = float(save.get("ansehen", 30.0)); conf = int(save.get("conf", 0)); collected = save.get("collected", [])
+	ui.set_ansehen(ansehen)
+	ui.set_conf(conf)
+	await ui.fade(1.0, 0.4)
+	state = "play"
+	camera.current = true
+	audio.start()
+	if dev_mode == "":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if ch == 0:
+		load_level("station")
+		await Prologue.new(self).run(step)
+		step = 0
+	load_level("castle")
+	await Chapter1.new(self).run(step)
+
+# ---------------- Level ----------------
+func load_level(which: String) -> void:
+	for m in markers:
+		m.node.queue_free()
+	markers.clear()
+	for p in pickups:
+		p.node.queue_free()
+	pickups.clear()
+	interactables.clear()
+	skip_fn = Callable()
+	if level_root:
+		level_root.queue_free()
+	station = null
+	castle = null
+	gallery = null
+	crowd = null
+	level_root = Node3D.new()
+	level_root.name = "Level"
+	level_root.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(level_root)
+	if which == "station":
+		station = Station.new()
+		station.build(level_root)
+		_set_sky(false)
+		audio.set_outdoors(false)
+		crowd = Crowd.new()
+		level_root.add_child(crowd)
+		crowd.setup(self, Crowd.station_defs())
+	else:
+		castle = Castle.new()
+		level_root.add_child(castle)
+		castle.build()
+		_set_sky(true)
+		gallery = Gallery.new()
+		level_root.add_child(gallery)
+		gallery.setup(self)
+		crowd = Crowd.new()
+		level_root.add_child(crowd)
+		crowd.setup(self, Crowd.castle_defs())
+		audio.set_outdoors(true)
+	inside = false
+
+func level_spots() -> Dictionary:
+	return station.spots if station else castle.spots
+
+func ground_at(x: float, z: float, y: float) -> float:
+	if castle:
+		return castle.ground_at(x, z, y)
+	return 0.0
+
+func lnode(n: Node) -> Node:
+	level_root.add_child(n)
+	return n
 
 # ---------------- Licht & Atmosphäre ----------------
 func setup_environment() -> void:
-	var we := WorldEnvironment.new()
+	world_env = WorldEnvironment.new()
 	var env := Environment.new()
-	var sky := Sky.new()
-	var sm := ProceduralSkyMaterial.new()
-	sm.sky_top_color = Color(0.42, 0.52, 0.66)
-	sm.sky_horizon_color = Color(0.78, 0.8, 0.82)
-	sm.ground_horizon_color = Color(0.6, 0.6, 0.6)
-	sm.ground_bottom_color = Color(0.3, 0.3, 0.3)
-	sm.sun_angle_max = 20.0
-	sky.sky_material = sm
 	env.background_mode = Environment.BG_SKY
-	env.sky = sky
+	env.sky = Sky.new()
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_energy = 0.9
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.05
@@ -118,68 +320,124 @@ func setup_environment() -> void:
 	env.glow_intensity = 0.6
 	env.glow_bloom = 0.05
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.72, 0.74, 0.78)
-	env.fog_density = 0.006
-	env.fog_sky_affect = 0.3
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_density = 0.012
-	env.volumetric_fog_albedo = Color(0.9, 0.9, 0.92)
 	env.volumetric_fog_anisotropy = 0.5
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.05
+	env.adjustment_saturation = 1.08
 	env.adjustment_contrast = 1.05
-	we.environment = env
-	add_child(we)
-	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-38, -62, 0)
-	sun.light_color = Color(1.0, 0.93, 0.82)
-	sun.light_energy = 1.45
+	world_env.environment = env
+	add_child(world_env)
+	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 60.0
-	sun.light_volumetric_fog_energy = 1.5
+	sun.directional_shadow_max_distance = 70.0
+	sun.shadow_blur = 1.5
 	add_child(sun)
 
+func _set_sky(castle_dusk: bool) -> void:
+	var env := world_env.environment
+	var sm := ProceduralSkyMaterial.new()
+	if castle_dusk:
+		# Abendhimmel wie im Browser: tiefblau oben, rosa am Horizont
+		sm.sky_top_color = Color("3557a0")
+		sm.sky_horizon_color = Color("efc1d2")
+		sm.sky_curve = 0.12
+		sm.ground_horizon_color = Color("c8a8b8")
+		sm.ground_bottom_color = Color("4a4050")
+		sm.sun_angle_max = 25.0
+		env.ambient_light_energy = 0.65
+		env.fog_light_color = Color("d8bfd0")
+		env.fog_density = 0.004
+		env.fog_sky_affect = 0.15
+		env.volumetric_fog_density = 0.008
+		env.volumetric_fog_albedo = Color(0.95, 0.88, 0.92)
+		sun.light_color = Color("ffd9a8")
+		sun.light_energy = 1.2
+		sun.look_at_from_position(Vector3(-30, 45, 25), Vector3.ZERO)
+	else:
+		sm.sky_top_color = Color(0.42, 0.52, 0.66)
+		sm.sky_horizon_color = Color(0.78, 0.8, 0.82)
+		sm.ground_horizon_color = Color(0.6, 0.6, 0.6)
+		sm.ground_bottom_color = Color(0.3, 0.3, 0.3)
+		sm.sun_angle_max = 20.0
+		env.ambient_light_energy = 0.9
+		env.fog_light_color = Color(0.72, 0.74, 0.78)
+		env.fog_density = 0.006
+		env.fog_sky_affect = 0.3
+		env.volumetric_fog_density = 0.012
+		env.volumetric_fog_albedo = Color(0.9, 0.9, 0.92)
+		sun.light_color = Color(1.0, 0.93, 0.82)
+		sun.light_energy = 1.45
+		sun.rotation_degrees = Vector3(-38, -62, 0)
+	env.sky.sky_material = sm
+
 # ---------------- Figuren ----------------
-func spawn_people() -> void:
+func spawn_actors() -> void:
 	filch = Actor.new()
 	filch.setup("filch", "res://models/filch.glb")
 	add_child(filch)
-	filch.global_position = station.spots.muggle_start
-	filch.yaw = PI
 	cat = Actor.new()
 	cat.setup("cat", "res://models/cat.glb")
 	add_child(cat)
-	cat.global_position = station.spots.muggle_start + Vector3(0.8, 0, 0.6)
-	cat.yaw = PI
 	active = filch
-	percy = make_npc("percy", station.spots.muggle_start + Vector3(-1.2, 0, -0.6), PI)
-	# ein paar Leute in der Halle und auf dem Bahnsteig
-	var mum := make_npc("mum", Vector3(7.5, 0, -1.0), -2.2, "adult")
-	var k1 := make_npc("kid1", Vector3(6.7, 0, -1.6), -0.9)
-	var k2 := make_npc("kid2", Vector3(8.2, 0, -2.0), 0.4)
-	for n in [mum, k1, k2]:
-		n.look_target = filch
-	var k3 := make_npc("kid3", Vector3(-5.0, 0, 18.0), 1.2)
-	k3.look_target = filch
-	var k4 := make_npc("kid4", Vector3(5.0, 0, -30.0), 0.0)
-	k4.look_target = filch
-	k4.set_meta("route", [Vector3(5.0, 0, -30.0), Vector3(8.5, 0, -24.0), Vector3(5.5, 0, -12.0), Vector3(4.0, 0, -24.0)])
-	var b := make_npc("bomber", Vector3(1.2, 0, -40.0), 2.6)
-	b.look_target = filch
-	percy.look_target = filch
+	for a in [filch, cat]:
+		a.process_mode = Node.PROCESS_MODE_PAUSABLE
+
+func place_actor(a: Actor, p: Vector3, yaw = null) -> void:
+	a.global_position = p
+	a.velocity = Vector3.ZERO
+	a.climb = {}
+	a.last_safe = p
+	if yaw != null:
+		a.yaw = yaw
+		a.model.rotation.y = yaw
+
+func set_camera_behind(a: Actor) -> void:
+	cam_yaw = a.yaw + PI
+
+func switch_actor(to: Actor) -> void:
+	if to == active:
+		return
+	active = to
+	ui.set_char(to == cat)
+	ui.toast("Mrs. Norris" if to == cat else "Argus Filch", 1.2)
+	if to == cat:
+		audio.play("meow", -4.0)
 
 func make_npc(file: String, pos: Vector3, y: float, kind := "student") -> Npc:
 	var n := Npc.new()
 	n.setup("res://models/%s.glb" % file, kind, 2.05 if kind == "adult" else 1.9)
-	add_child(n)
+	lnode(n)
 	n.global_position = pos
 	n.face(y)
-	npcs.append(n)
+	if castle:
+		n.ground = castle.ground_at
 	return n
 
-func switch_actor() -> void:
-	active = cat if active == filch else filch
-	ui.toast("Mrs. Norris" if active == cat else "Argus Filch", 1.2)
+# Sprechblase über beliebigem Objekt
+func bubble(over: Node3D, text: String, sec := 2.6, h := 2.3) -> void:
+	if not is_instance_valid(over):
+		return
+	var b := Label3D.new()
+	b.text = text
+	b.font = load("res://fonts/Caladea-Bold.ttf")
+	b.font_size = 40
+	b.pixel_size = 0.0045
+	b.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	b.no_depth_test = true
+	b.outline_size = 10
+	b.outline_modulate = Color(0.1, 0.07, 0.05)
+	b.modulate = Color(1, 0.97, 0.88)
+	b.width = 600
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.position.y = h
+	over.add_child(b)
+	get_tree().create_timer(sec, false).timeout.connect(func(): if is_instance_valid(b): b.queue_free())
+
+func screen_pos(v: Vector3):
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or cam.is_position_behind(v):
+		return null
+	return cam.unproject_position(v)
 
 # ---------------- Kamera ----------------
 func setup_camera() -> void:
@@ -187,8 +445,8 @@ func setup_camera() -> void:
 	add_child(cam_pivot)
 	spring = SpringArm3D.new()
 	spring.spring_length = cam_dist
-	spring.collision_mask = 1
-	spring.margin = 0.2
+	spring.collision_mask = 4
+	spring.margin = 0.25
 	var sh := SphereShape3D.new()
 	sh.radius = 0.2
 	spring.shape = sh
@@ -196,93 +454,189 @@ func setup_camera() -> void:
 	camera = Camera3D.new()
 	camera.fov = 62.0
 	camera.near = 0.05
+	camera.far = 1500.0
 	spring.add_child(camera)
-	camera.current = true
-	cam_pivot.global_position = active.global_position + Vector3.UP * 1.5
+	title_cam = Camera3D.new()
+	title_cam.fov = 55.0
+	title_cam.far = 1500.0
+	add_child(title_cam)
 
 func update_camera(dt: float) -> void:
 	var h := 1.55 if active == filch else 0.6
 	if active == filch and filch.sneaking:
-		h = 1.2
+		h = 1.25
 	var tgt := active.global_position + Vector3.UP * h
 	cam_pivot.global_position = cam_pivot.global_position.lerp(tgt, minf(1.0, dt * 10.0))
-	cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, 0)
-	var want := cam_dist if active == filch else cam_dist * 0.7
+	if cam_pivot.global_position.distance_to(tgt) > 6.0:
+		cam_pivot.global_position = tgt
+	var sk := Vector3.ZERO
+	if cam_shake > 0.0:
+		cam_shake -= dt
+		sk = Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * 0.04 * cam_shake / 0.4
+	cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, 0) + sk
+	var want := cam_dist if active == filch else cam_dist * 0.68
 	spring.spring_length = lerpf(spring.spring_length, want, minf(1.0, dt * 6.0))
 
 # ---------------- Spielschleife ----------------
+var dev_run = null   # festhalten, sonst wird der DevRun-Koroutine das Objekt unterm Hintern weggeräumt
 func _process(dt: float) -> void:
+	if get_tree().paused:
+		return
+	dt = minf(dt, 0.05)
+	if state == "title":
+		var a := Time.get_ticks_msec() * 0.00005
+		title_cam.global_position = Vector3(sin(a) * 16, 6 + sin(a * 4.0), cos(a) * 16)
+		title_cam.look_at(Vector3(0, 3, 0))
+		return
 	t += dt
+	var can_move := not control_lock and not ui.dialog_active
 	var move := Vector2.ZERO
-	if not ui.dialog_active:
+	if can_move:
 		move = Input.get_vector("move_l", "move_r", "move_b", "move_f")
-	# Bewegung relativ zur Kamera (Kamera schaut entlang -Z ihres Pivots)
 	var fwd := Vector3(-sin(cam_yaw), 0, -cos(cam_yaw))
 	var right := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
 	var dir := fwd * move.y + right * move.x
 	if dev_drive:
 		update_camera(dt)
+		update_markers()
 		return
 	active.input_dir = dir
-	active.want_run = Input.is_action_pressed("run")
-	if active == filch and active.want_run and dir.length() > 0.1:
-		filch.sneaking = false
+	var running := can_move and Input.is_action_pressed("run") and dir.length() > 0.1
+	if running:
+		sneak_on = false
+	# Puste: wer leer ist, muss sich erst etwas erholen
+	if stamina <= 0.02:
+		exhausted = true
+	if exhausted and stamina > 0.3:
+		exhausted = false
+	if active == filch and running and not exhausted:
+		stamina = maxf(0.0, stamina - dt * 0.22)
+	else:
+		if active == filch:
+			running = false
+		stamina = minf(1.0, stamina + dt * 0.12)
+	ui.set_stamina(stamina)
+	active.want_run = running
+	filch.sneaking = sneak_on and can_move and active == filch
 	var other := cat if active == filch else filch
 	other.want_run = false
 	other.sneaking = false
-	if other == cat:
+	if other == cat and not cat_pinned:
 		cat_follow(dt)
 	else:
 		other.input_dir = Vector3.ZERO
-	for n in npcs:
-		if n.has_meta("route") and n.arrived():
-			var r: Array = n.get_meta("route")
-			var i: int = n.get_meta("ri", 0)
-			n.set_meta("ri", (i + 1) % r.size())
-			n.go([r[(i + 1) % r.size()]], 1.3)
+	# Schritte
+	if active.speed > 0.3 and active.is_on_floor():
+		step_acc += dt * active.speed * (1.4 if active == cat else 0.8)
+		if step_acc > 1.0:
+			step_acc = 0.0
+			if not filch.sneaking:
+				audio.step(active == cat)
 	update_camera(dt)
-	update_interact()
-	update_markers(dt)
-	check_barrier()
+	update_interact(dt)
+	update_markers()
+	update_pickups(dt)
+	# drinnen / draußen
+	var ins := castle != null and (filch.global_position.z < -21.5 or active.global_position.z < -21.5)
+	if ins != inside:
+		inside = ins
+		audio.set_outdoors(not ins and castle != null)
+	if filch.lantern_light:
+		var want := 0.0
+		if filch.lantern_mode == 0:
+			want = 1.4 if ins else 0.35
+		filch.lantern_light.light_energy = lerpf(filch.lantern_light.light_energy, want, minf(1.0, dt * 3.0))
 
 func cat_follow(dt: float) -> void:
-	var tgt := filch.global_position - filch.forward() * 0.9 + Vector3(sin(filch.yaw + 1.6), 0, cos(filch.yaw + 1.6)) * 0.6
+	var tgt := filch.global_position - filch.forward() * 1.1 + Vector3(sin(filch.yaw + 1.6), 0, cos(filch.yaw + 1.6)) * 0.7
 	var d := tgt - cat.global_position
 	d.y = 0
 	var dist := d.length()
 	if dist > 0.5:
 		cat.input_dir = d.normalized() * clampf(dist / 1.5, 0.3, 1.0)
 		cat.want_run = dist > 4.0
-		if cat.speed < 0.3 and cat.is_on_floor():
+		if dist > 1.4 and cat_last_dist - dist < dt * 0.3:
 			cat_stuck += dt
-			if cat_stuck > 0.4: cat.jump()
+			if cat_stuck > 0.4 and cat.is_on_floor():
+				cat.jump()
 		else:
 			cat_stuck = 0.0
 	else:
 		cat.input_dir = Vector3.ZERO
 		cat_stuck = 0.0
-	if dist > 14.0 or cat_stuck > 2.0 or absf(cat.global_position.y - filch.global_position.y) > 3.0 and dist > 4.0:
-		cat.global_position = filch.global_position - filch.forward() * 1.0 + Vector3.UP * 0.2
-		cat.velocity = Vector3.ZERO
+	cat_last_dist = dist
+	if dist > 18.0 or cat_stuck > 1.6 or (absf(cat.global_position.y - filch.global_position.y) > 3.0 and dist > 4.0):
+		place_actor(cat, filch.global_position - filch.forward() * 0.8 + Vector3.UP * 0.1)
 		cat_stuck = 0.0
 
-func check_barrier() -> void:
-	# Durch die Absperrung zwischen Gleis 9 und 10 laufen
-	if not passed_barrier and active.global_position.z < 11.0 and active.global_position.z > 9.5 and absf(active.global_position.x - 4.5) < 1.6:
-		passed_barrier = true
-		ui.flash()
+# ---------------- Aufgaben-Werkzeuge ----------------
+func wait_until(cond: Callable) -> void:
+	while not cond.call():
+		await get_tree().process_frame
 
-# ---------------- Interaktionen & Marker ----------------
-func add_interact(pos, label: String, on_done: Callable, who := "filch", r := 1.6, cond := Callable()) -> Dictionary:
-	var it := { "pos": pos, "label": label, "on_done": on_done, "who": who, "r": r, "cond": cond }
+func wait(sec: float) -> void:
+	var end := t + sec
+	while t < end:
+		await get_tree().process_frame
+
+func say(lines: Array) -> void:
+	control_lock = true
+	await ui.say(lines)
+	control_lock = false
+	last_say = t
+
+func skip_task() -> bool:
+	if state != "play" or ui.dialog_active or control_lock:
+		return false
+	if skip_fn.is_valid():
+		var f := skip_fn
+		skip_fn = Callable()
+		f.call()
+		ui.toast("Aufgabe übersprungen", 1.2)
+		return true
+	var n := 0
+	for k in 40:
+		var it = null
+		for i in interactables:
+			if not i.extra and (not i.cond.is_valid() or i.cond.call()):
+				it = i
+				break
+		if it == null:
+			break
+		remove_interact(it)
+		if it.on_progress.is_valid():
+			it.on_progress.call(1.0)
+		it.on_done.call()
+		n += 1
+	if n > 0:
+		ui.toast("Aufgabe übersprungen", 1.2)
+	return n > 0
+
+func add_ansehen(v: float, why := "") -> void:
+	ansehen = clampf(ansehen + v, 0.0, 100.0)
+	ui.set_ansehen(ansehen)
+	ui.toast("%s%d Ansehen%s" % ["+" if v > 0 else "", int(v), ("\n[font_size=18]" + why + "[/font_size]") if why != "" else ""], 1.8)
+
+func add_conf(n: int) -> void:
+	conf += n
+	ui.set_conf(conf)
+
+# ---------------- Interaktionen ----------------
+# o: pos (Vector3|Callable), label (String|Callable), on_done, who ("filch"|"cat"|"any"), r, cond, hold, on_progress, extra, sound
+func add_interact(o: Dictionary) -> Dictionary:
+	var it := { "r": 1.6, "who": "filch", "hold": 0.0, "progress": 0.0, "cond": Callable(), "on_progress": Callable(), "extra": false, "sound": "" }
+	it.merge(o, true)
 	interactables.append(it)
 	return it
+
+func remove_interact(it) -> void:
+	interactables.erase(it)
 
 func it_pos(it: Dictionary) -> Vector3:
 	return it.pos.call() if it.pos is Callable else it.pos
 
 func current_interact():
-	if ui.dialog_active:
+	if ui.dialog_active or control_lock or state != "play":
 		return null
 	var best = null
 	var bd := 1e9
@@ -298,185 +652,164 @@ func current_interact():
 			best = it
 	return best
 
-func update_interact() -> void:
+func update_interact(dt: float) -> void:
 	var it = current_interact()
-	ui.set_prompt(it.label if it else "")
+	filch.mopping = false
+	if it == null:
+		ui.set_prompt("")
+		return
+	var label: String = it.label.call() if it.label is Callable else it.label
+	if it.hold > 0.0:
+		if Input.is_action_pressed("interact"):
+			it.progress = minf(it.hold, it.progress + dt)
+			if t - hold_snd > 0.45:
+				hold_snd = t
+				audio.play(it.sound if it.sound != "" else "mop", -4.0, randf_range(0.9, 1.1))
+			filch.mopping = it.sound == ""
+			if it.on_progress.is_valid():
+				it.on_progress.call(it.progress / it.hold)
+			if it.progress >= it.hold:
+				filch.mopping = false
+				remove_interact(it)
+				it.on_done.call()
+				ui.set_prompt("")
+				return
+		ui.set_prompt(label + "  (halten)", it.progress / it.hold)
+	else:
+		ui.set_prompt(label)
 
-func add_marker(pos) -> Node3D:
-	var m := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.0
-	cm.bottom_radius = 0.18
-	cm.height = 0.35
-	m.mesh = cm
-	m.rotation.x = PI
+# ---------------- Marker ----------------
+func add_marker(pos, h := 2.6) -> Dictionary:
+	var g := Node3D.new()
 	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1, 0.85, 0.3)
+	mat.albedo_color = Color(1, 0.83, 0.29)
 	mat.emission_enabled = true
-	mat.emission = Color(1, 0.75, 0.2)
-	mat.emission_energy_multiplier = 2.5
+	mat.emission = Color(1, 0.72, 0.2)
+	mat.emission_energy_multiplier = 1.8
 	mat.no_depth_test = true
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.material_override = mat
-	m.set_meta("pos", pos)
-	add_child(m)
-	markers.append(m)
-	return m
+	mat.render_priority = 10
+	var head := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.0
+	cm.bottom_radius = 0.2
+	cm.height = 0.3
+	cm.radial_segments = 4
+	head.mesh = cm
+	head.rotation.x = PI
+	head.material_override = mat
+	g.add_child(head)
+	var shaft := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.12, 0.25, 0.12)
+	shaft.mesh = bm
+	shaft.position.y = 0.26
+	shaft.material_override = mat
+	g.add_child(shaft)
+	add_child(g)
+	var mk := { "node": g, "pos": pos, "h": h }
+	markers.append(mk)
+	return mk
 
-func remove_marker(m: Node3D) -> void:
-	markers.erase(m)
-	m.queue_free()
+func remove_marker(mk: Dictionary) -> void:
+	markers.erase(mk)
+	if is_instance_valid(mk.node):
+		mk.node.queue_free()
 
-func update_markers(_dt: float) -> void:
+func update_markers() -> void:
 	for m in markers:
-		var p = m.get_meta("pos")
+		var p = m.pos
 		var v: Vector3 = p.call() if p is Callable else p
-		m.global_position = v + Vector3.UP * (2.4 + sin(t * 3.0) * 0.12)
-		m.rotation.y = t * 1.5
+		m.node.global_position = v + Vector3.UP * (m.h + sin(t * 3.0) * 0.15)
+		m.node.rotation.y = t * 1.5
 
-# ---------------- Ablauf ----------------
-func wait_until(cond: Callable) -> void:
-	skip_requested = false
-	while not cond.call() and not skip_requested:
+# ---------------- Einsammeln ----------------
+func add_pickup(id: String, node: Node3D, pos: Vector3, on_pick: Callable) -> void:
+	if collected.has(id):
+		node.queue_free()
+		return
+	lnode(node)
+	node.global_position = pos
+	pickups.append({ "id": id, "node": node, "base": pos.y, "on_pick": on_pick })
+
+func update_pickups(dt: float) -> void:
+	for p in pickups.duplicate():
+		var n: Node3D = p.node
+		n.rotation.y += dt * 2.0
+		n.position.y = p.base + 0.25 + sin(t * 3.0 + p.base * 7.0) * 0.12
+		var fp := filch.global_position
+		if Vector2(n.position.x - fp.x, n.position.z - fp.z).length() < 1.15 and absf(fp.y - p.base) < 1.0:
+			pickups.erase(p)
+			n.queue_free()
+			collected.append(p.id)
+			audio.play("pickup", -4.0)
+			if p.on_pick.is_valid():
+				p.on_pick.call()
+
+func tween_pos(n: Node3D, to: Vector3, dur: float) -> void:
+	var tw := create_tween()
+	tw.set_pause_mode(Tween.TWEEN_PAUSE_STOP)
+	tw.tween_property(n, "global_position", to, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tw.finished
+
+# ---------------- Porträts für Dialoge ----------------
+func make_portraits() -> void:
+	var list := [["filch", "res://models/filch.glb", 0.12, 0.22], ["norris", "res://models/cat.glb", 0.0, 0.17], ["percy", "res://models/percy.glb", 0.1, 0.24],
+		["fred", "res://models/fred.glb", 0.09, 0.24], ["george", "res://models/george.glb", 0.09, 0.24], ["peeves", "res://models/peeves.glb", 0.0, 0.32],
+		["schueler", "res://models/bomber.glb", 0.09, 0.22]]
+	var vp := SubViewport.new()
+	vp.size = Vector2i(192, 192)
+	vp.own_world_3d = true
+	vp.msaa_3d = Viewport.MSAA_4X
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_COLOR
+	env.background_color = Color("4a3622")
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.75, 0.68, 0.6)
+	env.ambient_light_energy = 0.6
+	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	var we := WorldEnvironment.new()
+	we.environment = env
+	vp.add_child(we)
+	var key := DirectionalLight3D.new()
+	key.light_color = Color(1.0, 0.91, 0.82)
+	key.light_energy = 1.6
+	vp.add_child(key)
+	key.look_at_from_position(Vector3(-1.5, 2, 3), Vector3.ZERO)
+	var rim := DirectionalLight3D.new()
+	rim.light_color = Color(0.78, 0.85, 1.0)
+	rim.light_energy = 0.9
+	vp.add_child(rim)
+	rim.look_at_from_position(Vector3(2, 1.5, -2), Vector3.ZERO)
+	var cam := Camera3D.new()
+	cam.fov = 24.0
+	vp.add_child(cam)
+	cam.current = true
+	for e in list:
+		var m: Node3D = load(e[1]).instantiate()
+		vp.add_child(m)
+		m.rotation.y = -0.25 if e[0] == "george" else 0.25
+		var hp := _head_pos(m)
+		hp.y += e[2]
+		var dist: float = e[3] / tan(deg_to_rad(cam.fov / 2.0))
+		cam.global_position = Vector3(hp.x, hp.y + 0.03, hp.z + dist)
+		cam.look_at(hp)
+		await RenderingServer.frame_post_draw
+		await RenderingServer.frame_post_draw
+		ui.portraits[e[0]] = ImageTexture.create_from_image(vp.get_texture().get_image())
+		m.queue_free()
 		await get_tree().process_frame
-	skip_requested = false
+	vp.queue_free()
+	ui.set_char(false)
 
-func wait(sec: float) -> void:
-	await get_tree().create_timer(sec).timeout
-
-func story() -> void:
-	ui.set_objective("")
-	await get_tree().process_frame
-	ui.fade(0.0, 2.0)
-	await ui.show_card("Prolog", "Gleis 9¾", "1. September, King's Cross. Ein Hausmeister fährt mit – ob er will oder nicht.", 3.0)
-	await ui.say([
-		["percy", "Mr. Filch! Professor Dumbledore lässt ausrichten, dass Sie dieses Jahr im Zug mitfahren. Zur … Aufsicht."],
-		["filch", "Aufsicht. Dreihundert Bälger in einem Blechkasten. Das nennt er Aufsicht."],
-		["percy", "Der Durchgang ist zwischen Gleis 9 und 10. Einfach geradewegs auf die Absperrung zu!"],
-		["norris", "Miau."],
-	])
-	ui.tip("Klick ins Bild für die Maus-Kamera. [b]WASD[/b] laufen · [b]Shift[/b] rennen", 7.0)
-	ui.set_objective("Lauf durch die [b]Absperrung zwischen Gleis 9 und 10[/b].")
-	var mk := add_marker(station.spots.barrier)
-	percy.go([Vector3(3.0, 0, 13.5)], 1.4)
-	await wait_until(func(): return filch.global_position.z < 9.0)
-	if not passed_barrier:
-		passed_barrier = true
-		ui.flash()
-	remove_marker(mk)
-	if filch.global_position.z > 9.0:
-		filch.global_position = station.spots.barrier_through
-	percy.global_position = Vector3(3.0, 0, 8.0)
-	percy.go([Vector3(2.8, 0, 6.0)])
-	if cat.global_position.z > 10.0:
-		cat.global_position = filch.global_position + Vector3(0.8, 0, 0.5)
-	await ui.say([
-		["percy", "Willkommen auf Gleis 9¾! Ach – da haben die Erstklässler ihre Koffer quer über den Bahnsteig gestellt."],
-		["filch", "Natürlich haben sie das."],
-	])
-	# Koffer-Reihe
-	ui.tip("Mit [b]Leertaste[/b] über die Koffer springen.", 6.0)
-	ui.set_objective("Spring über die [b]Kofferreihe[/b].")
-	await wait_until(func(): return filch.global_position.z < 2.4)
-	percy.global_position = Vector3(2.0, 0, 1.5)
-	percy.go([Vector3(5.0, 0, -3.5)])
-	await ui.say([
-		["percy", "Der Schrankkoffer ganz oben auf den Kisten gehört in den Gepäckwagen."],
-		["filch", "Und wer hat ihn da raufgestellt? Ein Troll?"],
-	])
-	ui.tip("Lauf an die Kisten und drück [b]Leertaste[/b], um dich an der Kante hochzuziehen.", 8.0)
-	ui.set_objective("Kletter auf den [b]Kistenstapel[/b] und nimm den [b]Schrankkoffer[/b].")
-	trunk = make_trunk()
-	add_child(trunk)
-	trunk.global_position = station.spots.trunk
-	mk = add_marker(station.spots.trunk)
-	var got := { "v": false }
-	var on_got := func(): got.v = true
-	var on_top := func(): return filch.global_position.y > 1.3
-	add_interact(station.spots.trunk, "Schrankkoffer nehmen", on_got, "filch", 1.4, on_top)
-	await wait_until(func(): return got.v)
-	remove_marker(mk)
-	filch.carry(trunk)
-	ui.set_objective("Bring den Koffer zum [b]Gepäckwagen[/b].")
-	mk = add_marker(station.spots.van_door)
-	var loaded := { "v": false }
-	var on_load := func(): loaded.v = true
-	add_interact(station.spots.van_door, "Koffer einladen", on_load, "filch", 1.8)
-	await wait_until(func(): return loaded.v)
-	remove_marker(mk)
-	var tr := filch.drop_carried()
-	if tr: tr.queue_free()
-	# Schlüssel – nur Mrs. Norris passt durch die Lücke
-	percy.global_position = Vector3(1.5, 0, -10.0)
-	percy.go([Vector3(5.5, 0, -12.5)])
-	await ui.say([
-		["percy", "Oh nein. Meine Vertrauensschüler-Schlüssel! Die sind mir hinter die Kisten gefallen."],
-		["filch", "Da komme ich nicht durch. Aber jemand anders schon … meine Süße?"],
-		["norris", "Miau."],
-	])
-	ui.tip("Mit [b]Q[/b] zu Mrs. Norris wechseln. Sie passt durch die schmale Lücke.", 8.0)
-	ui.set_objective("Hol als [b]Mrs. Norris[/b] die Schlüssel aus der Kistennische und bring sie zu Filch.")
-	keys = make_keys()
-	add_child(keys)
-	keys.global_position = station.spots.keys
-	mk = add_marker(station.spots.keys)
-	var have := { "v": false }
-	var on_have := func(): have.v = true
-	add_interact(station.spots.keys, "Schlüssel schnappen", on_have, "cat", 1.0)
-	await wait_until(func(): return have.v)
-	remove_marker(mk)
-	cat.carry(keys, Vector3(0, 0.32, 0.32))
-	var filch_pos := func(): return filch.global_position
-	mk = add_marker(filch_pos)
-	var brought := { "v": false }
-	var on_brought := func(): brought.v = true
-	add_interact(filch_pos, "Schlüssel bringen", on_brought, "cat", 1.4)
-	await wait_until(func(): return brought.v)
-	remove_marker(mk)
-	var kk := cat.drop_carried()
-	if kk: kk.queue_free()
-	if active == cat:
-		switch_actor()
-	await ui.say([
-		["filch", "Brave Katze."],
-		["percy", "Danke, Mr. Filch! Äh … und Mrs. Norris. Wir sollten einsteigen, der Zug fährt gleich!"],
-	])
-	percy.go([Vector3(-1.4, 0, -20.0), Vector3(-1.6, 0, -23.0)])
-	ui.set_objective("Steig in den [b]Hogwarts-Express[/b] (Tür am zweiten Wagen).")
-	mk = add_marker(station.spots.board_door)
-	var boarded := { "v": false }
-	var on_board := func(): boarded.v = true
-	add_interact(station.spots.board_door, "Einsteigen", on_board, "filch", 1.8)
-	await wait_until(func(): return boarded.v)
-	remove_marker(mk)
-	ui.set_objective("")
-	for e in station.steam_emitters:
-		e.amount_ratio = 1.0
-	await ui.say([
-		["filch", "Sieben Stunden Zugfahrt. Mit Schülern. Komm, meine Süße – wir suchen uns ein Abteil ganz hinten."],
-	])
-	await ui.fade(1.0, 1.5)
-	story_done = true
-	await ui.show_card("Ende des Godot-Tests", "Danke fürs Ausprobieren!", "Gleiche Figuren wie im Browser – neue Engine, neues Licht.", 5.0)
-
-func make_trunk() -> Node3D:
-	var g := Node3D.new()
-	station.box(Vector3(0, 0.3, 0), Vector3(0.9, 0.55, 0.5), station.M.leather, false, g)
-	station.box(Vector3(0, 0.3, 0), Vector3(0.92, 0.06, 0.52), station.M.gold, false, g)
-	for x in [-0.42, 0.42]:
-		station.box(Vector3(x, 0.3, 0), Vector3(0.06, 0.57, 0.52), station.M.black, false, g)
-	return g
-
-func make_keys() -> Node3D:
-	var g := Node3D.new()
-	var ring := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.035
-	tm.outer_radius = 0.05
-	ring.mesh = tm
-	ring.material_override = station.M.gold
-	ring.rotation.x = PI / 2
-	g.add_child(ring)
-	for i in 3:
-		station.box(Vector3(0.04 + i * 0.02, -0.06, 0), Vector3(0.015, 0.1, 0.005), station.M.gold, false, g).rotation.z = 0.3 - i * 0.3
-	return g
+func _head_pos(m: Node3D) -> Vector3:
+	for s: Skeleton3D in m.find_children("*", "Skeleton3D", true, false):
+		var i := s.find_bone("head")
+		if i >= 0:
+			return s.global_transform * s.get_bone_global_pose(i).origin + Vector3(0, 0.08, 0)
+	var h := m.find_child("head", true, false) as Node3D
+	if h:
+		return h.global_position
+	return m.global_position + Vector3.UP * 1.6

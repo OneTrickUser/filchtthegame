@@ -1,0 +1,122 @@
+# Erzeugt alle Klänge + die Musikschleife (synthetisch, wie die WebAudio-Klänge der Browser-Version).
+# python3 tools/make_audio.py  ->  audio/*.wav
+import numpy as np, wave, os, random
+SR = 22050
+OUT = os.path.join(os.path.dirname(__file__), '..', 'audio')
+rng = np.random.default_rng(7)
+random.seed(7)
+
+def save(name, x, sr=SR):
+    x = np.clip(x, -1, 1)
+    with wave.open(os.path.join(OUT, name + '.wav'), 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr)
+        w.writeframes((x * 32767).astype('<i2').tobytes())
+
+def env(n, a, peak, dec):
+    t = np.arange(n) / SR
+    e = np.where(t < a, peak * (1e-4 / peak) ** (1 - t / a), peak * (1e-4 / peak) ** np.minimum(1.0, (t - a) / dec))
+    e[t > a + dec] = 0
+    return e
+
+def osc(kind, f):  # f: Frequenz pro Sample (Array)
+    ph = np.cumsum(f) / SR
+    if kind == 'sine': return np.sin(2 * np.pi * ph)
+    if kind == 'square': return np.sign(np.sin(2 * np.pi * ph))
+    if kind == 'sawtooth': return 2 * (ph % 1) - 1
+    return 2 * np.abs(2 * (ph % 1) - 1) - 1  # triangle
+
+def tone(buf, freq, dur, kind='sine', vol=0.2, when=0.0, glide=None):
+    n = int((dur + 0.05) * SR); s = int(when * SR)
+    t = np.arange(n) / SR
+    f = freq * (glide / freq) ** np.minimum(1, t / dur) if glide else np.full(n, freq)
+    y = osc(kind, f) * env(n, 0.01, vol, dur)
+    end = min(len(buf), s + n); buf[s:end] += y[:end - s]
+
+def biquad(x, kind, f0, q):
+    # einfacher RBJ-Filter mit (ggf. pro Sample) variabler Frequenz
+    f0 = np.broadcast_to(np.asarray(f0, float), x.shape)
+    y = np.zeros_like(x); x1 = x2 = y1 = y2 = 0.0
+    for i in range(len(x)):
+        w = 2 * np.pi * min(f0[i], SR * 0.45) / SR; al = np.sin(w) / (2 * q); c = np.cos(w)
+        if kind == 'bandpass': b0, b1, b2 = al, 0, -al
+        else: b0 = b1h = (1 - c) / 2; b0, b1, b2 = (1 - c) / 2, 1 - c, (1 - c) / 2
+        a0, a1, a2 = 1 + al, -2 * c, 1 - al
+        yi = (b0 * x[i] + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2) / a0
+        x2, x1, y2, y1 = x1, x[i], y1, yi; y[i] = yi
+    return y
+
+def noise(buf, dur, freq, q, vol, when=0.0, kind='bandpass', sweep=None):
+    n = int((dur + 0.05) * SR); s = int(when * SR)
+    t = np.arange(n) / SR
+    f = freq * (sweep / freq) ** np.minimum(1, t / dur) if sweep else np.full(n, freq)
+    y = biquad(rng.uniform(-1, 1, n), kind, f, q) * env(n, 0.01, vol, dur)
+    end = min(len(buf), s + n); buf[s:end] += y[:end - s]
+
+def make(dur, fn, name, gain=2.2):
+    b = np.zeros(int(dur * SR)); fn(b); save(name, b * gain)
+
+for i in range(4):
+    make(0.15, lambda b: noise(b, 0.08, 600 + random.random() * 200, 2, 0.12), 'step%d' % i, 3.0)
+make(0.1, lambda b: noise(b, 0.04, 3000, 1, 0.03), 'step_cat', 6.0)
+make(0.6, lambda b: (noise(b, 0.35, 900, 3, 0.18, 0, 'bandpass', 2400), noise(b, 0.2, 400, 2, 0.08, 0.15)), 'mop')
+make(0.45, lambda b: (noise(b, 0.3, 300, 1.5, 0.35, 0, 'lowpass', 120), tone(b, 120, 0.2, 'sine', 0.2, 0, 50)), 'splat')
+make(0.4, lambda b: [tone(b, f, 0.18, 'triangle', 0.12, i * 0.06) for i, f in enumerate([880, 1175, 1568])], 'pickup')
+make(0.75, lambda b: ([tone(b, f * (1 + random.random() * 0.02), 0.6, 'square', 0.04, i * 0.01) for i, f in enumerate([220, 330, 495, 660])], noise(b, 0.2, 3000, 4, 0.1)), 'clank')
+make(0.8, lambda b: [tone(b, f, 0.35, 'triangle', 0.14, i * 0.1) for i, f in enumerate([523, 659, 784, 1046])], 'success')
+make(0.8, lambda b: [tone(b, f, 0.3, 'sawtooth', 0.06, i * 0.15) for i, f in enumerate([392, 330, 262])], 'fail')
+make(0.35, lambda b: (tone(b, 880, 0.12, 'square', 0.08), tone(b, 1320, 0.18, 'square', 0.08, 0.1)), 'alert')
+make(0.6, lambda b: noise(b, 0.5, 400, 1, 0.15, 0, 'bandpass', 3000), 'whoosh')
+make(0.8, lambda b: [tone(b, 600 + random.random() * 300, 0.09, 'square', 0.05, i * 0.11, 400) for i in range(6)], 'cackle')
+
+# Miau: Sägezahn durch Bandpass, Tonhöhe und Filter gleiten
+n = int(0.7 * SR); t = np.arange(n) / SR
+f = np.interp(t, [0, 0.18, 0.55, 0.7], [520, 820, 480, 480])
+ff = np.interp(t, [0, 0.2, 0.55, 0.7], [900, 1800, 700, 700])
+save('meow', biquad(osc('sawtooth', f), 'bandpass', ff, 4) * env(n, 0.05, 0.25, 0.55) * 3.0)
+
+# Brabbel-Stimmen
+VO = {'filch': (95, 'sawtooth', 700), 'peeves': (330, 'square', 1800), 'fred': (180, 'sawtooth', 1200), 'george': (190, 'sawtooth', 1250),
+      'percy': (170, 'sawtooth', 1100), 'erzaehler': (140, 'triangle', 900), 'dumbledore': (120, 'triangle', 800), 'default': (160, 'sawtooth', 1000), 'kid': (230, 'sawtooth', 1400)}
+for who, (base, kind, fc) in VO.items():
+    for i in range(4):
+        n = int(0.11 * SR); t = np.arange(n) / SR
+        fr = base * (0.85 + random.random() * 0.4)
+        f = fr + (fr * (0.9 + random.random() * 0.25) - fr) * np.minimum(1, t / 0.07)
+        y = biquad(osc(kind, f), 'bandpass', fc * (0.8 + random.random() * 0.5), 3) * env(n, 0.01, 0.12, 0.07)
+        save('v_%s%d' % (who, i), y * 4.0)
+
+# Vögel
+for i in range(3):
+    b = np.zeros(int(0.7 * SR)); base = 2200 + random.random() * 1400
+    for k in range(2 + i): tone(b, base * (1 + random.random() * 0.2), 0.08, 'sine', 0.025, k * 0.12, base * 1.3)
+    save('bird%d' % i, b * 8)
+
+# Wind (Schleife, 6 s)
+n = 6 * SR
+w = biquad(rng.uniform(-1, 1, n), 'lowpass', 400 + 120 * np.sin(np.arange(n) / SR * 0.7), 0.7)
+fade = int(0.5 * SR); w[:fade] *= np.linspace(0, 1, fade); w[-fade:] *= np.linspace(1, 0, fade)
+w2 = w.copy(); w2[:fade] += w[-fade:][::1] * 0  # weiche Kanten reichen für die Schleife
+save('wind', w * 0.9)
+
+# Musik: eigene verspielt-düstere Walzerschleife in d-Moll (32 Takte)
+bpm = 132; beat = 60 / bpm
+N = lambda m: 440 * 2 ** ((m - 69) / 12)
+chords = [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52], [50, 53, 57], [48, 52, 55], [46, 50, 53], [45, 49, 52]]
+mel = [74, 77, 76, 74, 72, 74, 70, 69, 67, 69, 70, 74, 73, 69, 64, 69, 74, 77, 81, 79, 77, 76, 77, 74, 72, 70, 69, 67, 69, 73, 76, 74]
+bars = 32
+L = bars * 3 * beat
+b = np.zeros(int((L + 2) * SR))
+for bar in range(bars):
+    t0 = bar * 3 * beat; ch = chords[bar % 8]
+    tone(b, N(ch[0] - 12), beat * 2.6, 'triangle', 0.5, t0)
+    for bb in (1, 2):
+        for nn in ch: tone(b, N(nn + 12), beat * 0.6, 'sine', 0.12, t0 + bb * beat)
+    for k in range(3):
+        if (bar + k) % 7 == 6: continue
+        f = N(mel[(bar * 3 + k) % 32])
+        tone(b, f, beat * 0.9, 'triangle', 0.18, t0 + k * beat)
+        tone(b, f * 2, beat * 0.4, 'sine', 0.05, t0 + k * beat)
+n = int(L * SR)
+tail = b[n:]; b = b[:n]; b[:len(tail)] += tail  # Nachklang an den Anfang (nahtlose Schleife)
+save('music', b / np.max(np.abs(b)) * 0.8)
+print('ok', len(os.listdir(OUT)))

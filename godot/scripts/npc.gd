@@ -1,4 +1,4 @@
-# Nicht spielbare Figur: läuft Wegpunkte ab, schaut Filch an, kann Sprechblasen zeigen.
+# Nicht spielbare Figur: läuft Wegpunkte ab (auch Treppen), schaut Filch an, Sprechblasen, Leerlauf-Gesten.
 class_name Npc
 extends Node3D
 
@@ -10,12 +10,18 @@ var speed := 0.0
 var yaw := 0.0
 var base_yaw := 0.0
 var look_target: Node3D
+var look_range := 5.0
+var turn_body := true
 var t := 0.0
 var bubble: Label3D
 var bubble_until := 0.0
 var talking_until := 0.0
 var body: StaticBody3D
+var body_shape: CollisionShape3D
 var head_h := 1.95
+var ground: Callable          # (x, z, y) -> Bodenhöhe
+var manual := false           # Story-Skript steuert Animation/Drehung selbst
+var auto_anim := true
 
 func setup(scene_path: String, kind := "student", h := 1.95) -> void:
 	model = load(scene_path).instantiate()
@@ -26,13 +32,13 @@ func setup(scene_path: String, kind := "student", h := 1.95) -> void:
 	head_h = h
 	body = StaticBody3D.new()
 	body.collision_layer = 1
-	var cs := CollisionShape3D.new()
+	body_shape = CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.28
 	cap.height = 1.6
-	cs.shape = cap
-	cs.position.y = 0.8
-	body.add_child(cs)
+	body_shape.shape = cap
+	body_shape.position.y = 0.8
+	body.add_child(body_shape)
 	add_child(body)
 	bubble = Label3D.new()
 	bubble.font = load("res://fonts/Caladea-Bold.ttf")
@@ -49,10 +55,16 @@ func setup(scene_path: String, kind := "student", h := 1.95) -> void:
 	bubble.visible = false
 	add_child(bubble)
 
+func set_solid(v: bool) -> void:
+	body_shape.disabled = not v
+
 func face(y: float) -> void:
 	yaw = y
 	base_yaw = y
 	model.rotation.y = y
+
+func face_point(p: Vector3) -> void:
+	face(atan2(p.x - global_position.x, p.z - global_position.z))
 
 func go(points: Array, spd := 1.4) -> void:
 	path = points.duplicate()
@@ -73,7 +85,7 @@ func _process(dt: float) -> void:
 	if not path.is_empty():
 		var tgt: Vector3 = path[0]
 		var d := Vector3(tgt.x - position.x, 0, tgt.z - position.z)
-		if d.length() < 0.15:
+		if d.length() < 0.18:
 			path.pop_front()
 		else:
 			var step := minf(d.length(), move_speed * dt)
@@ -81,20 +93,25 @@ func _process(dt: float) -> void:
 			speed = move_speed
 			yaw = lerp_angle(yaw, atan2(d.x, d.z), minf(1.0, dt * 8.0))
 			base_yaw = yaw
-	var hy := 0.0
-	if look_target and is_instance_valid(look_target):
-		var lp := look_target.global_position - global_position
-		var dist := Vector2(lp.x, lp.z).length()
-		if dist < 5.0:
-			var want := atan2(lp.x, lp.z)
-			if speed == 0.0 and dist < 3.0:
-				yaw = lerp_angle(yaw, want, minf(1.0, dt * 2.5))
-			hy = clampf(wrapf(want - yaw, -PI, PI), -1.1, 1.1)
-		elif speed == 0.0:
-			yaw = lerp_angle(yaw, base_yaw, minf(1.0, dt * 1.5))
+	if ground.is_valid():
+		var g: float = ground.call(position.x, position.z, position.y)
+		position.y = lerpf(position.y, g, minf(1.0, dt * (10.0 if g < position.y else 18.0)))
+	if not manual:
+		var hy := 0.0
+		if look_target and is_instance_valid(look_target):
+			var lp := look_target.global_position - global_position
+			var dist := Vector2(lp.x, lp.z).length()
+			if dist < look_range:
+				var want := atan2(lp.x, lp.z)
+				if speed == 0.0 and dist < 3.0 and turn_body:
+					yaw = lerp_angle(yaw, want, minf(1.0, dt * 2.5))
+				hy = clampf(wrapf(want - yaw, -PI, PI), -1.1, 1.1)
+			elif speed == 0.0:
+				yaw = lerp_angle(yaw, base_yaw, minf(1.0, dt * 1.5))
+		rig.head_yaw = lerpf(rig.head_yaw, hy, minf(1.0, dt * 4.0))
 	model.rotation.y = yaw
-	rig.head_yaw = lerpf(rig.head_yaw, hy, minf(1.0, dt * 4.0))
 	rig.talk = t < talking_until
-	rig.animate(speed, dt, t)
+	if auto_anim:
+		rig.animate(speed, dt, t)
 	if bubble.visible and t > bubble_until:
 		bubble.visible = false
