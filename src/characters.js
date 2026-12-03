@@ -1,6 +1,6 @@
 // Figuren aus Grundformen (Low-Poly, früher-2000er-Stil)
 import * as THREE from 'three';
-import { swayRobe } from './people.js';
+import { swayRobe, animateRig } from './people.js';
 export { makeFilch, makeStudent } from './people.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
@@ -145,6 +145,7 @@ export function makePeeves() {
 // ---------------- Animation ----------------
 export function animateHumanoid(ch, speed, dt, t) {
   const u = ch.userData;
+  if (u.rig) return animateRig(ch, speed, dt, t);
   const moving = speed > 0.05;
   u.phase += dt * speed * u.stride;
   const runF = Math.min(1, speed / 4);

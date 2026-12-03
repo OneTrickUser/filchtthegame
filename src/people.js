@@ -3,6 +3,7 @@
 // aufgemalte Gesichter (Texturen werden im Code gemalt).
 import * as THREE from 'three';
 import { rng } from './textures.js';
+import { instantiate } from './rig.js';
 
 const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, ...o });
 
@@ -234,7 +235,7 @@ export function swayRobe(r, speed, t, lean = 1) {
 }
 
 // ================= Filch =================
-export function makeFilch() {
+export function makeFilchOld() {
   const root = new THREE.Group();
   const coatTex = clothTexture('#4a3524', { seed: 21, dirt: 0.4 });
   const coatTopTex = clothTexture('#4a3524', {
@@ -334,7 +335,7 @@ export function makeFilch() {
 }
 
 // ================= Schüler (Hogwarts-Umhang) =================
-export function makeStudent(o = {}) {
+export function makeStudentOld(o = {}) {
   const root = new THREE.Group();
   const house1 = o.house1 || '#8a1414', house2 = o.house2 || '#d4a640';
   const hairCol = o.hair || '#c4521c';
@@ -406,4 +407,283 @@ export function makeStudent(o = {}) {
   root.scale.setScalar(o.scale ?? 1);
   root.userData = { kind: 'student', legL, legR, armL, armR, body, torso, head, robe: robeR, phase: 0, stride: 5.5, wand };
   return root;
+}
+
+
+// =====================================================================
+// NEU: Figuren aus Blender-Modellen (glatter Körper, Skelett, Kleidung)
+// =====================================================================
+function cylUV(mesh) {
+  const g = mesh.geometry;
+  g.computeBoundingBox();
+  const bb = g.boundingBox, p = g.attributes.position;
+  const uv = new Float32Array(p.count * 2);
+  const cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+  const h = Math.max(1e-4, bb.max.y - bb.min.y);
+  for (let i = 0; i < p.count; i++) {
+    uv[i * 2] = Math.atan2(p.getX(i) - cx, p.getZ(i) - cz) / (Math.PI * 2) + 0.5;
+    uv[i * 2 + 1] = (p.getY(i) - bb.min.y) / h;
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+
+function knitTexture(color, letter, o = {}) {
+  const W = 512, H = 256, rand = rng(o.seed || 77);
+  const c = canvas(W, H), ctx = c.getContext('2d');
+  ctx.fillStyle = color; ctx.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += 5) for (let x = 0; x < W; x += 6) {
+    ctx.fillStyle = `rgba(0,0,0,${0.06 + rand() * 0.06})`; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 3, y + 5); ctx.lineTo(x + 6, y); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, H - 20, W, 20);
+  if (letter) {
+    ctx.save(); ctx.translate(W / 2, H * 0.52); ctx.scale(0.55, 1);
+    ctx.fillStyle = '#e8bc4a'; ctx.strokeStyle = '#8a6418'; ctx.lineWidth = 4;
+    ctx.font = 'bold 120px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(letter, 0, 0); ctx.strokeText(letter, 0, 0); ctx.restore();
+  }
+  noise(ctx, W, H, 12, rand);
+  return tex(c);
+}
+
+function vestTexture() {
+  const W = 512, H = 256, rand = rng(55);
+  const c = canvas(W, H), ctx = c.getContext('2d');
+  ctx.fillStyle = '#6a5636'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#d2c4a2'; ctx.beginPath(); ctx.moveTo(W / 2 - 40, H); ctx.lineTo(W / 2, H - 90); ctx.lineTo(W / 2 + 40, H); ctx.fill();
+  ctx.fillStyle = '#3a2a1c'; ctx.beginPath(); ctx.moveTo(W / 2 - 12, H); ctx.lineTo(W / 2, H - 60); ctx.lineTo(W / 2 + 12, H); ctx.fill();
+  ctx.fillStyle = '#c0a050';
+  for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(W / 2, 40 + i * 38, 6, 0, 7); ctx.fill(); }
+  ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H - 90); ctx.stroke();
+  noise(ctx, W, H, 16, rand);
+  return tex(c);
+}
+
+// Objekt so an einen Knochen hängen, dass es an der gewünschten Welt-Position sitzt
+function attachTo(model, bone, obj, pos, rotX = 0, scale = 1) {
+  model.updateMatrixWorld(true);
+  obj.position.copy(pos); obj.rotation.set(rotX, 0, 0); obj.scale.setScalar(scale);
+  obj.updateMatrix();
+  obj.applyMatrix4(bone.matrixWorld.clone().invert());
+  bone.add(obj);
+  return obj;
+}
+
+function setupRig(root, model, mats) {
+  const bones = {};
+  const robes = [];
+  model.traverse((o) => {
+    if (o.isBone) { bones[o.name] = o; if (/[LR]$/.test(o.name) && !o.name.includes('.')) bones[o.name.slice(0, -1) + '.' + o.name.slice(-1)] = o; }
+    if (o.isMesh) {
+      o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
+      const n = (o.material && o.material.name || '').replace(/\.\d+$/, '');
+      cylUV(o);
+      if (mats[n]) o.material = mats[n];
+      if (n === 'robe' || n === 'coat' || n === 'lining') robes.push(o);
+    }
+  });
+  const rest = {};
+  for (const k in bones) rest[k] = bones[k].quaternion.clone();
+  root.add(model);
+  return { bones, rest, robes };
+}
+
+function robeSwayInit(meshes) {
+  return meshes.map((me) => {
+    const p = me.geometry.attributes.position;
+    me.geometry.computeBoundingBox();
+    return { me, base: p.array.slice(), top: 1.05, bottom: me.geometry.boundingBox.min.y };
+  });
+}
+
+export function makeFilch() {
+  const root = new THREE.Group();
+  const model = instantiate('filch');
+  const skinCol = '#d8c09c';
+  const lining = std({ color: 0x2e2218, roughness: 0.95, side: THREE.DoubleSide });
+  const coat = std({ map: clothTexture('#4a3524', { seed: 21, dirt: 0.4 }), roughness: 0.95, side: THREE.DoubleSide });
+  const mats = {
+    skin: std({ color: skinCol, roughness: 0.7 }), shoes: std({ color: 0x1b1410, roughness: 0.4 }), trousers: std({ color: 0x2f2822 }),
+    vest: std({ map: vestTexture(), roughness: 0.85 }), coat, lining,
+  };
+  const R = setupRig(root, model, mats);
+  const B = R.bones;
+  // Kopf (aufgemaltes Gesicht) an den Kopf-Knochen
+  const head = new THREE.Group();
+  const skin = mats.skin;
+  const faceMat = std({
+    roughness: 0.7,
+    map: faceTexture({
+      skin: skinCol, seed: 31, iris: '#8a7a3a', eyeW: 14, eyeH: 10, irisR: 4, eyeDX: 26, bags: true, wrinkles: true, stubble: true,
+      brow: '#7a746a', browW: 4, browAngle: 0.9, smile: -1, lip: '#7a4a40', blush: 'rgba(200,120,110,0.25)',
+    }),
+  });
+  const skull = mesh(new THREE.SphereGeometry(0.125, 28, 20), faceMat, 0, 0.12, 0, head);
+  skull.scale.set(0.92, 1.12, 1.0);
+  mesh(new THREE.SphereGeometry(0.06, 12, 8), skin, 0, 0.03, 0.05, head).scale.set(1.25, 0.8, 0.9);
+  const nose = mesh(new THREE.ConeGeometry(0.024, 0.075, 8), std({ color: 0xd0a888, roughness: 0.7 }), 0, 0.1, 0.13, head);
+  nose.rotation.x = Math.PI / 2 + 0.35;
+  mesh(new THREE.SphereGeometry(0.018, 8, 6), std({ color: 0xc89c80 }), 0, 0.085, 0.145, head);
+  for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.03, 8, 6), skin, s * 0.115, 0.12, -0.005, head).scale.set(0.45, 1.1, 0.8);
+  const hairCol = '#aaa69c';
+  const hairMat = std({ map: hairTexture(hairCol, { alpha: true, seed: 5, strands: 520 }), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.9, emissive: 0x2a2824 });
+  const hg = new THREE.LatheGeometry([[0.0, 0.265], [0.07, 0.25], [0.12, 0.21], [0.137, 0.14], [0.14, 0.06], [0.15, -0.04], [0.17, -0.14], [0.19, -0.22]].map(([a, b]) => new THREE.Vector2(a, b)), 22, 0.95, Math.PI * 2 - 1.9);
+  mesh(hg, hairMat, 0, 0, -0.005, head);
+  const cap = mesh(new THREE.SphereGeometry(0.129, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), std({ map: hairTexture(hairCol, { seed: 6 }), roughness: 0.9 }), 0, 0.12, -0.008, head);
+  cap.scale.set(0.95, 1.12, 1.03); cap.rotation.x = -0.35;
+  attachTo(model, B.head, head, new THREE.Vector3(0, 1.38, 0.19), 0.05, 1.12);
+
+  // Hand-Anker (für Laterne, Mopp, Tragen)
+  const handR = attachTo(model, B['hand.R'], new THREE.Group(), new THREE.Vector3(-0.22, 0.74, 0.15));
+  const handL = attachTo(model, B['hand.L'], new THREE.Group(), new THREE.Vector3(0.22, 0.74, 0.15));
+  // Laterne
+  const lantern = new THREE.Group();
+  const brass = std({ color: 0x8a6a2a, metalness: 0.7, roughness: 0.4 });
+  mesh(new THREE.TorusGeometry(0.03, 0.005, 4, 10), brass, 0, -0.03, 0, lantern);
+  mesh(new THREE.ConeGeometry(0.075, 0.07, 6), brass, 0, -0.1, 0, lantern);
+  const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.14, 6), new THREE.MeshStandardMaterial({ color: 0xffd27a, emissive: 0xffa030, emissiveIntensity: 1.6, transparent: true, opacity: 0.85 }));
+  glass.position.y = -0.21; lantern.add(glass);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; mesh(new THREE.BoxGeometry(0.008, 0.14, 0.008), brass, Math.sin(a) * 0.058, -0.21, Math.cos(a) * 0.058, lantern); }
+  mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.02, 6), brass, 0, -0.29, 0, lantern);
+  handR.add(lantern);
+  const lanternLight = new THREE.PointLight(0xffb050, 0, 8, 1.8);
+  lanternLight.position.y = -0.2;
+  lantern.add(lanternLight);
+
+  // Wischmop (nur beim Putzen sichtbar)
+  const mop = new THREE.Group();
+  const mopWood = new THREE.MeshStandardMaterial({ color: 0x6b4a2a, roughness: 0.8 });
+  const mopRag = new THREE.MeshStandardMaterial({ color: 0x9a9384, roughness: 1 });
+  const handle = mesh(new THREE.CylinderGeometry(0.018, 0.02, 1.45, 6), mopWood, 0, 0.72, 0, mop);
+  mesh(new THREE.CylinderGeometry(0.05, 0.035, 0.08, 8), mopWood, 0, 0.04, 0, mop);
+  for (let i = 0; i < 14; i++) {
+    const a = i / 14 * Math.PI * 2, st = mesh(new THREE.CylinderGeometry(0.016, 0.012, 0.22, 4), mopRag, Math.sin(a) * 0.06, -0.06, Math.cos(a) * 0.06, mop);
+    st.rotation.set(Math.cos(a) * 0.9, 0, -Math.sin(a) * 0.9);
+  }
+  mop.position.set(0, 0.06, 0.75); mop.rotation.x = -0.5; mop.visible = false;
+  model.add(mop);
+
+  root.userData = {
+    kind: 'filch', rig: R, model, head, phase: 0, stride: 5.0, limp: true, hunch: 1, mop,
+    armL: { userData: { hand: handL } }, armR: { userData: { hand: handR } },
+    lantern, lanternLight, sway: robeSwayInit(R.robes),
+  };
+  return root;
+}
+
+export function makeStudent(o = {}) {
+  const root = new THREE.Group();
+  const model = instantiate('student');
+  const house1 = o.house1 || '#8a1414';
+  const hairCol = o.hair || '#c4521c';
+  const skinCol = o.skin || '#efc9a6';
+  const robe = std({ map: clothTexture('#17171c', { seed: o.seed || 41, dirt: 0.08 }), roughness: 0.92, side: THREE.DoubleSide });
+  const mats = {
+    skin: std({ color: skinCol, roughness: 0.7 }), shoes: std({ color: 0x111111, roughness: 0.35 }), trousers: std({ color: 0x34343c }),
+    shirt: std({ color: 0xeeeeee }), sweater: std({ map: knitTexture(o.sweater || '#7a1c1c', o.letter, { seed: (o.seed || 41) + 9 }), roughness: 1 }),
+    robe, lining: std({ color: house1, roughness: 0.8, side: THREE.DoubleSide }),
+  };
+  const R = setupRig(root, model, mats);
+  const B = R.bones;
+  const head = new THREE.Group();
+  const skin = mats.skin;
+  const face = std({
+    roughness: 0.7,
+    map: faceTexture({ skin: skinCol, seed: o.seed || 41, iris: o.iris || '#5a7aa8', freckles: o.freckles, smile: 1, smirk: -3, brow: col(hairCol, 0.7), browW: 3.5, hairline: hairCol, eyeW: 11, eyeH: 6.5 }),
+  });
+  const skull = mesh(new THREE.SphereGeometry(0.12, 28, 20), face, 0, 0.1, 0, head);
+  skull.scale.set(0.93, 1.1, 1.0);
+  const nose = mesh(new THREE.ConeGeometry(0.018, 0.045, 8), skin, 0, 0.085, 0.118, head);
+  nose.rotation.x = Math.PI / 2 + 0.3;
+  for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.027, 8, 6), skin, s * 0.11, 0.1, 0, head).scale.set(0.45, 1, 0.8);
+  const hm = std({ map: hairTexture(hairCol, { seed: (o.seed || 41) + 3 }), roughness: 0.85 });
+  const cap = mesh(new THREE.SphereGeometry(0.128, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), hm, 0, 0.11, -0.012, head);
+  cap.scale.set(1.0, 1.12, 1.06); cap.rotation.x = -0.5;
+  const tuftMat = std({ map: hairTexture(hairCol, { alpha: true, seed: 8, strands: 300 }), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide });
+  mesh(new THREE.LatheGeometry([[0.1, 0.245], [0.125, 0.215], [0.132, 0.19], [0.128, 0.165]].map(([a, b]) => new THREE.Vector2(a, b)), 16, -0.9, 1.8), tuftMat, 0, 0, 0.005, head);
+  mesh(new THREE.LatheGeometry([[0.13, 0.2], [0.14, 0.12], [0.135, 0.04], [0.118, -0.0]].map(([a, b]) => new THREE.Vector2(a, b)), 16, 1.35, Math.PI * 2 - 2.7), tuftMat, 0, 0, 0, head);
+  attachTo(model, B.head, head, new THREE.Vector3(0, 1.345, 0.01), 0, 1.2);
+  const handR = attachTo(model, B['hand.R'], new THREE.Group(), new THREE.Vector3(-0.22, 0.74, 0.04));
+  const handL = attachTo(model, B['hand.L'], new THREE.Group(), new THREE.Vector3(0.22, 0.74, 0.04));
+  const wand = mesh(new THREE.CylinderGeometry(0.007, 0.011, 0.3, 6), std({ color: 0x3a2414 }), 0, 0, 0.1, handR);
+  wand.rotation.x = Math.PI / 2;
+  root.scale.setScalar(o.scale ?? 1);
+  root.userData = {
+    kind: 'student', rig: R, model, head, phase: 0, stride: 5.5,
+    armL: { userData: { hand: handL } }, armR: { userData: { hand: handR } }, wand, sway: robeSwayInit(R.robes),
+  };
+  return root;
+}
+
+// ---------- Skelett-Animation ----------
+const _q = new THREE.Quaternion(), _e = new THREE.Euler();
+function pose(R, name, x = 0, y = 0, z = 0) {
+  const b = R.bones[name]; if (!b) return;
+  _e.set(x, y, z); _q.setFromEuler(_e);
+  b.quaternion.copy(R.rest[name]).multiply(_q);
+}
+
+export function animateRig(ch, speed, dt, t) {
+  const u = ch.userData, R = u.rig;
+  const moving = speed > 0.05;
+  u.phase += dt * speed * u.stride;
+  const runF = Math.min(1, speed / 4);
+  const target = moving ? 0.35 + runF * 0.4 : 0;
+  u.amp = (u.amp || 0) + (target - (u.amp || 0)) * Math.min(1, dt * 10);
+  const amp = u.amp, s = Math.sin(u.phase), c = Math.cos(u.phase);
+  const cr = u.crouch || 0;
+  const S = u.legSign ?? 1; // Achsen-Vorzeichen
+  // Beine
+  const lift = (v) => Math.max(0, v);
+  pose(R, 'thigh.L', S * (s * amp - cr * 0.9), 0, 0);
+  pose(R, 'thigh.R', S * (-s * amp - cr * 0.9), 0, 0);
+  pose(R, 'shin.L', S * (lift(-c) * amp * 1.3 + cr * 1.5), 0, 0);
+  pose(R, 'shin.R', S * (lift(c) * amp * 1.3 + cr * 1.5), 0, 0);
+  pose(R, 'foot.L', S * cr * 0.6, 0, 0); pose(R, 'foot.R', S * cr * 0.6, 0, 0);
+  // Becken-Wippen, Hinken
+  let bob = moving ? Math.abs(c) * 0.035 * (0.6 + runF) : Math.sin(t * 2) * 0.004;
+  if (u.limp && moving) bob += s > 0 ? 0.018 : 0;
+  u.model.position.y = bob - cr * 0.28;
+  u.model.position.z = 0;
+  // Oberkörper
+  const lean = (u.kind === 'filch' ? runF * 0.2 : runF * 0.12) + cr * 0.35 + (u.tinker ? 0.3 : 0);
+  pose(R, 'spine', S * lean, moving ? s * 0.08 : 0, 0);
+  pose(R, 'chest', S * lean * 0.3, 0, moving ? s * 0.03 : Math.sin(t * 1.5) * 0.01);
+  pose(R, 'neck', S * -lean * 0.6, (u.headYaw || 0) * 0.5, 0);
+  pose(R, 'head', 0, (u.headYaw || 0) * 0.5, 0);
+  // Arme
+  if (u.mop) {
+    u.mop.visible = !!u.mopping; if (u.lantern) u.lantern.visible = !u.mopping;
+    if (u.mopping) { const w = Math.sin(t * 7); u.mop.position.x = w * 0.18; u.mop.rotation.z = -w * 0.25; }
+  }
+  if (u.mopping) {
+    const w = Math.sin(t * 7) * 0.18;
+    pose(R, 'upper_arm.L', S * (-0.55 + w * 0.5), 0, -0.35 + w); pose(R, 'forearm.L', S * -0.7, 0, 0);
+    pose(R, 'upper_arm.R', S * (-0.35 - w * 0.5), 0, 0.3 + w); pose(R, 'forearm.R', S * -0.9, 0, 0);
+  } else if (u.tinker) {
+    pose(R, 'upper_arm.L', S * (-1.1 + Math.sin(t * 5) * 0.2), 0, -0.15); pose(R, 'forearm.L', S * -0.9, 0, 0);
+    pose(R, 'upper_arm.R', S * (-1.0 + Math.cos(t * 5) * 0.2), 0, 0.15); pose(R, 'forearm.R', S * -1.0, 0, 0);
+  } else if (u.carrying) {
+    pose(R, 'upper_arm.L', S * -0.4, 0, -0.25); pose(R, 'forearm.L', S * -0.85, 0, 0);
+    pose(R, 'upper_arm.R', S * (-s * amp * 0.6), 0, 0.08); pose(R, 'forearm.R', S * -0.25, 0, 0);
+  } else {
+    const lanternArm = u.kind === 'filch' ? 0.35 : 1;
+    pose(R, 'upper_arm.L', S * (-s * amp * 0.7), 0, -0.06);
+    pose(R, 'upper_arm.R', S * (s * amp * 0.7 * lanternArm - (u.kind === 'filch' ? 0.15 : 0)), 0, 0.06);
+    pose(R, 'forearm.L', S * -(0.15 + lift(s) * amp * 0.6), 0, 0);
+    pose(R, 'forearm.R', S * -(0.15 + lift(-s) * amp * 0.6 * lanternArm), 0, 0);
+  }
+  // Umhang schwingt
+  for (const r of u.sway) {
+    const p = r.me.geometry.attributes.position, a = p.array, b = r.base;
+    const span = r.top - r.bottom;
+    for (let i = 0; i < a.length; i += 3) {
+      const y = b[i + 1];
+      const k = Math.pow(Math.max(0, Math.min(1, (r.top - y) / span)), 1.5);
+      if (k <= 0) continue;
+      const ang = Math.atan2(b[i], b[i + 2]);
+      a[i] = b[i] + Math.sin(t * 3.1 + ang * 2) * 0.012 * k * (0.3 + speed * 0.4);
+      a[i + 2] = b[i + 2] - speed * 0.04 * k + Math.sin(t * 2.3 + ang * 3) * 0.008 * k - cr * 0.0 ;
+    }
+    p.needsUpdate = true;
+  }
 }

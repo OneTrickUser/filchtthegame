@@ -312,13 +312,11 @@ function spawnTwins(G, ctx) {
       const fu = fred.userData, gu = george.userData;
       if (T.state === 'idle') {
         // Fred bastelt geduckt, George hält Wache
-        fu.crouch = 1; fu.customArms = true;
+        fu.crouch = 0.8; fu.tinker = true;
         animateHumanoid(fred, 0, dt, t);
-        fu.torso.rotation.x = 0.6;
-        fu.armL.rotation.x = -1.1 + Math.sin(t * 5) * 0.25; fu.armR.rotation.x = -1.0 + Math.cos(t * 5) * 0.25;
         T.look = Math.sin(t * 0.75) * 1.05;
         animateHumanoid(george, 0, dt, t);
-        gu.head.rotation.y = T.look * 0.8;
+        gu.headYaw = T.look * 0.9;
         george.rotation.y = s.yaw + T.look * 0.35;
         cone.position.copy(george.position).setY(george.position.y + 0.07);
         const lookYaw = s.yaw + T.look;
@@ -357,7 +355,7 @@ function spawnTwins(G, ctx) {
           const d = st.position.clone().sub(f).setY(0).normalize();
           st.rotation.y = Math.atan2(d.x, d.z);
           st.position.addScaledVector(d, dt * 5.5);
-          st.userData.crouch = 0; st.userData.customArms = false;
+          st.userData.crouch = 0; st.userData.tinker = false; st.userData.headYaw = 0;
           animateHumanoid(st, 5.5, dt, t);
         }
         if (T.fleeT > 1.0) { const k = Math.max(0.01, 1 - (T.fleeT - 1.0) * 2.5); fred.scale.setScalar(k); george.scale.setScalar(k); }
@@ -445,7 +443,7 @@ async function stepCatch(G, ctx, fresh) {
   for (const st of [T.fred, T.george]) {
     const d = G.filch.obj.position.clone().sub(st.position);
     st.rotation.y = Math.atan2(d.x, d.z);
-    st.userData.crouch = 0; st.userData.customArms = false;
+    st.userData.crouch = 0; st.userData.tinker = false; st.userData.headYaw = 0;
   }
   G.audio.success();
   await G.say([

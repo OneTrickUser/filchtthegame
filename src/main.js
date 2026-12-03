@@ -1,10 +1,16 @@
 // Filch – Sieben Jahre Hogwarts · Hauptprogramm
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import * as THREE from 'three';
 import { buildWorld } from './world.js';
 import { makeFilch, makeCat, makeStudent, makePeeves, animateHumanoid, animateCat, animatePeeves } from './characters.js';
 import { Audio } from './audio.js';
 import { UI } from './ui.js';
 import { runChapter1, CH1_STEPS } from './chapter1.js';
+import { loadModels } from './rig.js';
 
 const SAVE_KEY = 'filch_save_v1';
 const STEP_H = 0.55;
@@ -24,6 +30,7 @@ class Game {
     this.scene = new THREE.Scene();
     this.scene.fog = new THREE.Fog(0xd8bfd0, 70, 320);
     this.camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.05, 1200);
+    this.setupFX();
 
     this.audio = new Audio();
     this.ui = new UI(this.audio);
@@ -90,6 +97,7 @@ class Game {
       if (e.code === 'Escape' || e.code === 'KeyP') {
         if (this.state === 'play') this.pause(); else if (this.state === 'pause' && performance.now() - this.pauseTime > 400) this.resume();
       }
+      if (e.code === 'KeyG') { this.fx = !this.fx; try { localStorage.setItem('filch_fx', this.fx ? '1' : '0'); } catch (er) {} this.ui.toast(this.fx ? 'Grafik-Effekte an' : 'Grafik-Effekte aus (schneller)', 1200); }
       if (e.code === 'KeyM') { const on = this.audio.toggleMusic(); this.ui.toast(on ? 'Musik an' : 'Musik aus', 1000); }
       if (e.code === 'Space') e.preventDefault();
     });
@@ -274,7 +282,7 @@ class Game {
   loop() {
     const raw = this.clock.getDelta();
     const dt = this.testDt ? this.testDt : Math.min(0.05, raw);
-    if (this.state === 'pause') { this.renderer.render(this.scene, this.camera); return; }
+    if (this.state === 'pause') { this.render(); return; }
     this.t += dt;
     const t = this.t;
     if (this.state === 'play') this.updatePlay(dt);
@@ -288,7 +296,7 @@ class Game {
     const ap = this.active.obj.position;
     this.W.sun.target.position.set(ap.x, 0, ap.z);
     this.W.sun.position.copy(ap).add(this.W.sunOffset).setY(this.W.sunOffset.y);
-    this.renderer.render(this.scene, this.camera);
+    this.render();
     this.pressed = {};
     this.mouse.dx = this.mouse.dy = 0;
   }
@@ -424,11 +432,10 @@ class Game {
           best.progress = Math.min(best.hold, best.progress + dt);
           if (!this.holdSnd || t - this.holdSnd > 0.45) { this.holdSnd = t; best.sound ? best.sound() : this.audio.mop(); }
           this.filch.obj.userData.customArms = true;
-          const u = this.filch.obj.userData;
-          u.armL.rotation.x = -0.9 + Math.sin(t * 10) * 0.4; u.armR.rotation.x = -0.9 - Math.sin(t * 10) * 0.4;
+          this.filch.obj.userData.mopping = !best.sound;
           best.onProgress && best.onProgress(best.progress / best.hold);
-          if (best.progress >= best.hold) { this.filch.obj.userData.customArms = false; this.removeInteract(best); best.onDone(); }
-        } else this.filch.obj.userData.customArms = false;
+          if (best.progress >= best.hold) { this.filch.obj.userData.customArms = false; this.filch.obj.userData.mopping = false; this.removeInteract(best); best.onDone(); }
+        } else { this.filch.obj.userData.customArms = false; this.filch.obj.userData.mopping = false; }
         this.ui.prompt(label, best.progress / best.hold);
       } else {
         this.ui.prompt(label);
@@ -437,9 +444,11 @@ class Game {
     } else {
       this.ui.prompt(null);
       this.filch.obj.userData.customArms = false;
+      this.filch.obj.userData.mopping = false;
     }
     // Mopp sichtbar beim Wischen
-    if (this.mop) this.mop.visible = !!this.filch.obj.userData.customArms;
+    if (this.mop) this.mop.visible = !!this.filch.obj.userData.mopping;
+    this.filch.obj.userData.carrying = !!this.carry;
   }
 
   catFollow(dt) {
@@ -472,10 +481,42 @@ class Game {
     this.camera.aspect = innerWidth / innerHeight;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(innerWidth, innerHeight);
+    if (this.composer) { this.composer.setPixelRatio(this.renderer.getPixelRatio()); this.composer.setSize(innerWidth, innerHeight); }
+  }
+
+  // Nachbearbeitung: Bloom (Leuchten), warme Farbgebung, Vignette
+  setupFX() {
+    this.fx = !/[?&]lowfx/.test(location.search);
+    try { const v = localStorage.getItem('filch_fx'); if (v !== null) this.fx = v === '1'; } catch (e) {}
+    const r = this.renderer;
+    const rt = new THREE.WebGLRenderTarget(innerWidth, innerHeight, { type: THREE.HalfFloatType, samples: 4 });
+    const c = new EffectComposer(r, rt);
+    c.setPixelRatio(r.getPixelRatio()); c.setSize(innerWidth, innerHeight);
+    c.addPass(new RenderPass(this.scene, this.camera));
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.32, 0.55, 0.92);
+    c.addPass(this.bloom);
+    c.addPass(new OutputPass());
+    c.addPass(new ShaderPass({
+      uniforms: { tDiffuse: { value: null } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+      fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
+        void main(){ vec4 c = texture2D(tDiffuse, vUv);
+          float l = dot(c.rgb, vec3(0.299,0.587,0.114));
+          c.rgb = mix(vec3(l), c.rgb, 1.12);                 // etwas satter
+          c.rgb *= vec3(1.03, 1.0, 0.95);                    // wärmer
+          c.rgb = mix(c.rgb, c.rgb*c.rgb*(3.0-2.0*c.rgb), 0.18); // mehr Kontrast
+          vec2 d = vUv - 0.5; c.rgb *= 1.0 - dot(d, d) * 0.55; // Vignette
+          gl_FragColor = c; }`,
+    }));
+    this.composer = c;
+  }
+  render() {
+    if (this.fx && this.composer) this.composer.render(); else this.renderer.render(this.scene, this.camera);
   }
 }
 
-window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', async () => {
+  await loadModels();
   const g = new Game();
   window.__game = g;
   window.__steps = CH1_STEPS;

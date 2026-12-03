@@ -411,3 +411,82 @@ export function ivyTexture(seed = 17) {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+
+// Dichte Buchsbaum-Hecke
+export function hedgeTexture(seed = 23) {
+  const s = 256, rand = rng(seed);
+  const c = cnv(s, s), ctx = c.getContext('2d');
+  ctx.fillStyle = '#2c4a1e'; ctx.fillRect(0, 0, s, s);
+  for (let i = 0; i < 2600; i++) {
+    const x = rand() * s, y = rand() * s, r = 2 + rand() * 4, g = 60 + rand() * 90;
+    ctx.fillStyle = `rgb(${g * 0.5 | 0},${g | 0},${g * 0.3 | 0})`;
+    ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.6, rand() * 3, 0, Math.PI * 2); ctx.fill();
+  }
+  return toTex(c);
+}
+
+// Roter Läufer mit Goldborte und Ornamenten
+export function rugTexture(seed = 29) {
+  const w = 256, h = 512, rand = rng(seed);
+  const c = cnv(w, h), ctx = c.getContext('2d');
+  ctx.fillStyle = '#7a1418'; ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#c39a3a'; ctx.fillRect(0, 0, 22, h); ctx.fillRect(w - 22, 0, 22, h);
+  ctx.fillStyle = '#4a0c10'; ctx.fillRect(22, 0, 8, h); ctx.fillRect(w - 30, 0, 8, h);
+  ctx.fillStyle = '#5a0e12';
+  for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(11, y); ctx.lineTo(19, y + 16); ctx.lineTo(11, y + 32); ctx.lineTo(3, y + 16); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(w - 11, y); ctx.lineTo(w - 3, y + 16); ctx.lineTo(w - 11, y + 32); ctx.lineTo(w - 19, y + 16); ctx.fill(); }
+  for (let y = 64; y < h; y += 128) {
+    const cx = w / 2;
+    ctx.fillStyle = '#b38a34';
+    ctx.beginPath(); ctx.moveTo(cx, y - 44); ctx.lineTo(cx + 50, y); ctx.lineTo(cx, y + 44); ctx.lineTo(cx - 50, y); ctx.fill();
+    ctx.fillStyle = '#7a1418';
+    ctx.beginPath(); ctx.moveTo(cx, y - 32); ctx.lineTo(cx + 36, y); ctx.lineTo(cx, y + 32); ctx.lineTo(cx - 36, y); ctx.fill();
+    ctx.fillStyle = '#d8b050'; ctx.beginPath(); ctx.arc(cx, y, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#9a7028';
+    for (const dy of [-64, 64]) { ctx.beginPath(); ctx.arc(cx - 40, y + dy, 5, 0, 7); ctx.arc(cx + 40, y + dy, 5, 0, 7); ctx.fill(); }
+  }
+  addNoise(ctx, w, h, 22, rand);
+  const t = toTex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+
+// Buntglasfenster (Spitzbogen), leuchtend
+export function stainedGlassTexture(seed = 31) {
+  const w = 128, h = 320, rand = rng(seed);
+  const c = cnv(w, h), ctx = c.getContext('2d');
+  const cols = ['#c8352a', '#2f5fb8', '#e2b03a', '#3f9a4a', '#8a3fa8', '#e07a2a', '#5ab0d8'];
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, w, h);
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(6, h); ctx.lineTo(6, 80); ctx.quadraticCurveTo(6, 8, w / 2, 4); ctx.quadraticCurveTo(w - 6, 8, w - 6, 80); ctx.lineTo(w - 6, h); ctx.closePath(); ctx.clip();
+  for (let y = 0; y < h; y += 22) for (let x = 0; x < w; x += 22) {
+    ctx.fillStyle = cols[(rand() * cols.length) | 0];
+    ctx.beginPath(); ctx.moveTo(x + rand() * 6, y + rand() * 6); ctx.lineTo(x + 22 + rand() * 6, y + rand() * 6); ctx.lineTo(x + 22 + rand() * 6, y + 22 + rand() * 6); ctx.lineTo(x + rand() * 6, y + 22 + rand() * 6); ctx.fill();
+  }
+  // Rosette + Wappen in der Mitte
+  ctx.fillStyle = '#f0d060'; ctx.beginPath(); ctx.arc(w / 2, 70, 26, 0, 7); ctx.fill();
+  ctx.fillStyle = '#c8352a'; ctx.beginPath(); ctx.arc(w / 2, 70, 15, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#1a1410'; ctx.lineWidth = 3;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(w / 2, 70); ctx.lineTo(w / 2 + Math.cos(a) * 26, 70 + Math.sin(a) * 26); ctx.stroke(); }
+  ctx.fillStyle = '#2f5fb8'; ctx.beginPath(); ctx.moveTo(w / 2 - 22, 170); ctx.lineTo(w / 2 + 22, 170); ctx.lineTo(w / 2 + 22, 205); ctx.quadraticCurveTo(w / 2, 235, w / 2 - 22, 205); ctx.fill();
+  ctx.fillStyle = '#e2b03a'; ctx.fillRect(w / 2 - 4, 176, 8, 40);
+  // Bleiruten
+  ctx.strokeStyle = '#141008'; ctx.lineWidth = 2;
+  for (let y = 0; y < h; y += 22) { ctx.beginPath(); ctx.moveTo(0, y + rand() * 4); ctx.lineTo(w, y + rand() * 4); ctx.stroke(); }
+  for (let x = 0; x < w; x += 22) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + rand() * 4, h); ctx.stroke(); }
+  ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(w / 2, 100); ctx.lineTo(w / 2, 160); ctx.moveTo(0, 130); ctx.lineTo(w, 130); ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = '#2a2018'; ctx.lineWidth = 8;
+  ctx.beginPath(); ctx.moveTo(6, h); ctx.lineTo(6, 80); ctx.quadraticCurveTo(6, 8, w / 2, 4); ctx.quadraticCurveTo(w - 6, 8, w - 6, 80); ctx.lineTo(w - 6, h); ctx.stroke();
+  return toTex(c);
+}
+
+// Lichtstrahl (weicher Verlauf)
+export function shaftTexture() {
+  const c = cnv(64, 256), ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, 'rgba(255,230,170,0)'); g.addColorStop(0.08, 'rgba(255,230,170,0.6)'); g.addColorStop(0.5, 'rgba(255,230,170,0.3)'); g.addColorStop(1, 'rgba(255,230,170,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 64, 256);
+  const g2 = ctx.createLinearGradient(0, 0, 64, 0);
+  g2.addColorStop(0, 'rgba(0,0,0,1)'); g2.addColorStop(0.5, 'rgba(0,0,0,0)'); g2.addColorStop(1, 'rgba(0,0,0,1)');
+  ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = g2; ctx.fillRect(0, 0, 64, 256);
+  return toTex(c);
+}

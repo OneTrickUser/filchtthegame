@@ -255,7 +255,53 @@ export function buildWorld(scene, renderer) {
     });
   }
   tree(10, 4, 1.1);
+  tree(4.4, 11.2, 0.75);
   W.spots.tree = new THREE.Vector3(10, 0, 4);
+  // Niedrige Buchsbaumhecken um den Rasen (Lücken für die Wege)
+  {
+    const hm = new THREE.MeshStandardMaterial({ map: TX.hedgeTexture(), roughness: 0.95 });
+    hm.userData.scale = 1.2;
+    const hedge = (x, z, w, d) => {
+      box(x, 0, z, w, 0.42, d, hm, { cam: false });
+      const top = new THREE.CylinderGeometry(0.25, 0.25, Math.max(w, d), 10, 1);
+      top.scale(1, 0.45, 1);
+      if (w > d) top.rotateZ(Math.PI / 2); else top.rotateX(Math.PI / 2);
+      top.translate(x, 0.42, z); worldUV(top, 1.2);
+      addMesh(top, hm, { cam: false });
+    };
+    for (const z of [-1.6, 13.6]) { hedge(4.45, z, 4.9, 0.5); hedge(11.55, z, 4.9, 0.5); }
+    for (const x of [2.4, 13.6]) { hedge(x, 1.8, 0.5, 6.2); hedge(x, 10.2, 0.5, 6.2); }
+  }
+  // Geflügelte Wasserspeier-Statue in der Gartenmitte
+  {
+    const stone = new THREE.MeshStandardMaterial({ map: T.grey.map, bumpMap: T.grey.bump, bumpScale: 2, color: 0xb8b4a8, roughness: 0.9 });
+    stone.userData.scale = 2;
+    const sx = 8, sz = 6;
+    box(sx, 0, sz, 1.5, 0.3, 1.5, M.light, {});
+    box(sx, 0.3, sz, 1.1, 0.9, 1.1, M.light, {});
+    box(sx, 1.2, sz, 1.35, 0.15, 1.35, M.light, { collide: false });
+    const g = new THREE.Group(); g.position.set(sx, 1.35, sz); g.rotation.y = -Math.PI / 4;
+    const part = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, stone); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+    part(new THREE.SphereGeometry(0.38, 12, 10), 0, 0.55, -0.05).scale.set(1, 1.25, 0.9);       // Körper
+    part(new THREE.SphereGeometry(0.26, 12, 10), 0, 0.28, 0.1).scale.set(1.3, 0.8, 1.2);       // Bauch/Hocke
+    part(new THREE.SphereGeometry(0.24, 12, 10), 0, 1.08, 0.16);                                // Kopf
+    part(new THREE.BoxGeometry(0.2, 0.14, 0.22), 0, 1.02, 0.36);                                // Schnauze
+    for (const e of [-1, 1]) {
+      part(new THREE.ConeGeometry(0.07, 0.3, 6), e * 0.16, 1.32, 0.1, -0.3, 0, -e * 0.35);     // Ohren/Hörner
+      part(new THREE.SphereGeometry(0.035, 6, 5), e * 0.08, 1.12, 0.38).material = new THREE.MeshStandardMaterial({ color: 0x1a1a1a });
+      part(new THREE.CapsuleGeometry(0.08, 0.36, 4, 8), e * 0.24, 0.12, 0.28, 1.2, 0, 0);       // Beine
+      part(new THREE.CapsuleGeometry(0.06, 0.42, 4, 8), e * 0.2, 0.55, 0.34, -0.5, 0, e * 0.2); // Arme
+      // Flügel
+      const ws = new THREE.Shape();
+      ws.moveTo(0, 0); ws.lineTo(0.9, 0.55); ws.lineTo(1.05, 0.2); ws.quadraticCurveTo(0.85, 0.05, 0.8, -0.2);
+      ws.quadraticCurveTo(0.6, -0.15, 0.55, -0.45); ws.quadraticCurveTo(0.35, -0.3, 0.25, -0.55); ws.quadraticCurveTo(0.1, -0.3, 0, -0.2); ws.lineTo(0, 0);
+      const wg = new THREE.ExtrudeGeometry(ws, { depth: 0.04, bevelEnabled: false });
+      const wing = part(wg, e * 0.12, 0.75, -0.25, 0, e > 0 ? -0.5 : Math.PI + 0.5, 0);
+      if (e < 0) wing.scale.y = 1; 
+    }
+    part(new THREE.TorusGeometry(0.3, 0.04, 6, 12, Math.PI * 1.2), 0, 0.1, -0.35, Math.PI / 2, 0, 0); // Schwanz
+    scene.add(g);
+  }
 
   // Kieswege über den Rasen (wie im Original-Hof)
   {
@@ -513,11 +559,42 @@ export function buildWorld(scene, renderer) {
   const cmid = (CZ0 + CZ1) / 2;
   const cfl = new THREE.PlaneGeometry(8, clen); cfl.rotateX(-Math.PI / 2); cfl.translate(0, 0.01, cmid); worldUV(cfl, 4);
   addMesh(cfl, M.floorIn, { cast: false, cam: false });
-  // Läufer-Teppich
-  const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.2, clen - 4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x6a1a1a, roughness: 1 }));
+  // Läufer-Teppich mit Muster
+  const rugT = TX.rugTexture(); rugT.repeat.set(1, (clen - 4) / 4.4);
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.4, clen - 4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: rugT, roughness: 1 }));
   rug.position.set(0, 0.02, cmid); rug.receiveShadow = true; scene.add(rug);
-  const rugB = new THREE.Mesh(new THREE.PlaneGeometry(2.5, clen - 3.6).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xb08a30, roughness: 1 }));
-  rugB.position.set(0, 0.015, cmid); rugB.receiveShadow = true; scene.add(rugB);
+  // Holzvertäfelung unten an den Wänden
+  for (const sx of [-1, 1]) {
+    box(sx * 3.94, 0, cmid, 0.12, 1.5, clen, M.darkWood, { cam: false, collide: false });
+    box(sx * 3.88, 1.5, cmid, 0.2, 0.1, clen, M.wood, { cam: false, collide: false });
+    box(sx * 3.9, 0, cmid, 0.16, 0.18, clen, M.wood, { cam: false, collide: false });
+    for (let z = CZ0 - 0.6; z > CZ1; z -= 1.6) box(sx * 3.86, 0.18, z, 0.08, 1.32, 0.09, M.wood, { cam: false, collide: false });
+  }
+  // Buntglasfenster mit Lichtstrahlen
+  {
+    const shaftT = TX.shaftTexture();
+    const shaftM = new THREE.MeshBasicMaterial({ map: shaftT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: 0.16, fog: false });
+    const poolT = TX.glowTexture(255, 200, 140);
+    let k = 0;
+    for (const [sx, z] of [[-1, -29], [1, -33], [-1, -45], [1, -49], [-1, -57]]) {
+      const gm = new THREE.MeshBasicMaterial({ map: TX.stainedGlassTexture(70 + k++), toneMapped: false });
+      gm.color.setScalar(1.25);
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 2.4), gm);
+      win.position.set(sx * 3.97, 5.15, z); win.rotation.y = -sx * Math.PI / 2; scene.add(win);
+      // Steinrahmen
+      box(sx * 3.95, 3.85, z, 0.16, 0.16, 1.25, M.light, { cam: false, collide: false });
+      box(sx * 3.95, 3.95, z - 0.58, 0.14, 2.45, 0.14, M.light, { cam: false, collide: false });
+      box(sx * 3.95, 3.95, z + 0.58, 0.14, 2.45, 0.14, M.light, { cam: false, collide: false });
+      // schräger Lichtstrahl in den Gang
+      for (const dz of [-0.25, 0.25]) {
+        const sh = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 6.2), shaftM);
+        sh.position.set(sx * 2.45, 2.9, z + dz); sh.rotation.z = -sx * 0.55;
+        sh.renderOrder = 5; scene.add(sh);
+      }
+      const pool = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: poolT, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.35 }));
+      pool.position.set(sx * 0.6, 0.03, z); scene.add(pool);
+    }
+  }
   wall(-4.5, cmid, 1, clen, 7);
   wall(4.5, cmid, 1, clen, 7);
   wall(0, CZ1 - 0.5, 10, 1, 7);
