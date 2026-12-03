@@ -7,10 +7,11 @@ Haken setzen = übernehmen. Aufwand: ● klein · ●● mittel · ●●● gro
 
 Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Schulrats), wenn Filch nichts unternimmt. Das gibt dem Spiel eine persönliche Mission, die an die Katze geknüpft ist.
 
-- [ ] **Katze retten:** Das Urteil, dass die Katze weg muss, kippen ●●●
-  - Variante A: Filch braut einen **verbotenen Trank** (Vielsaft-Trank?) und sammelt dafür über das Spiel Zutaten
-  - Variante B: Filch flößt **Mitgliedern des Schulrats Tränke** ein, um sie zu beeinflussen, bis genug ihre Meinung ändern
-  - Variante C: ein **vergessener Zauber, der ihr Leben verlängert**
+- [x] **Katze retten:** Das Urteil, dass die Katze weg muss, kippen ●●● — **entschieden: A + B kombiniert**
+  - Filch braut **verbotene Tränke** und sammelt dafür über das Spiel Zutaten
+  - Zutaten auf **abwechslungsreiche Wege** besorgen, damit es nicht langweilig wird: z. B. für Snape etwas besorgen, ihn bestechen oder bedrohen, damit er eine bestimmte Zutat herausrückt
+  - Mit den Tränken **Leute vom Schulrat** (und andere) gefügig machen, bis genug ihre Meinung ändern
+  - ~~Variante C: vergessener Zauber, der ihr Leben verlängert~~ (vorerst nicht)
 - [ ] Zutaten bekommt man von einzelnen **„Bossen“** oder durch besonders schwere Missionen ●●
 - [ ] **Peeves als Endgegner** ●●
 - Weitere mögliche Ziele (alternativ oder als Nebenziele):
@@ -29,7 +30,9 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
   - Feuer holt man an den magisch ewig brennenden Fackeln (eine davon bei Filchs Büro)
   - Lampenöl zapft man **heimlich** von anderen Öllampen im Schloss ab, wenn keiner guckt
   - alternativ **Kerzen** statt Öl (passt vielleicht besser zur Welt)
-- [ ] **Erwischt beim Stehlen** → Gespräch mit Dumbledore, man verliert Zeit (macht das Retten der Katze schwerer) ●
+- [x] **Erwischt beim Stehlen** → **„Misstrauen“ steigt** bei den Lehrern (statt Zeitverlust) ●●
+  - zu hohes Misstrauen: Snape lässt sich nicht überreden, Tränke unterjubeln klappt schlechter
+  - Misstrauen senkt man wieder durch brave Arbeit (Putzen, Reparieren, …)
 
 ## 3. Geld und Budget (Satire)
 
@@ -56,12 +59,14 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 
 ## 6. Kleine Szenen und Humor
 
-- [ ] **Zugfahrt:** Filch kommt als Squib nicht durch die Wand zu Gleis 9¾ und muss von einem Vertrauensschüler abgeholt werden: „Herr Filch, hier entlang, nicht bummeln!“ ●●
+- [x] **Zugfahrt als Spieleinstieg mit Tutorial:** Filch kommt als Squib nicht durch die Wand zu Gleis 9¾ und muss von einem Vertrauensschüler abgeholt werden: „Herr Filch, hier entlang, nicht bummeln!“ ●●
+  - Dabei Laufen, Springen, Interagieren, Schleichen usw. beibringen
+  - **Leichtes Klettern:** an hohen Kanten hochziehen; springt man an eine Kante, hält man sich fest statt abzustürzen
 - [ ] **Albtraum:** Filch hat zwischendurch einen Albtraum, der als **Traumsequenz** spielbar ist ●●
 
 ## 7. Offene Grundsatzfrage
 
-- [ ] **Zeitpunkt:** Soll das Spiel **vor den Büchern** spielen?
+- [x] **Zeitpunkt:** Soll das Spiel **vor den Büchern** spielen? — **entschieden: Kompromiss (siehe unten)**
   - Vorteil: kein Ärger mit der Original-Handlung
   - Nachteil: Der aktuelle Plan sieht 7 Kapitel = Harrys 7 Schuljahre vor, mit den Figuren pro Jahr
-  - Möglicher Kompromiss: Hauptstory um Filch und die Katze; die Schuljahre sind nur Kulisse, und Harrys Handlung passiert „nebenbei im Hintergrund“
+  - **So machen wir es erstmal:** Hauptstory um Filch und die Katze; die Schuljahre sind nur Kulisse, und Harrys Handlung passiert „nebenbei im Hintergrund“
