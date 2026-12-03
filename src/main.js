@@ -12,6 +12,7 @@ import { Audio } from './audio.js';
 import { UI, SPEAKERS } from './ui.js';
 import { runChapter1, CH1_STEPS } from './chapter1.js';
 import { loadModels } from './rig.js';
+import { setupGallery } from './gallery.js';
 
 const SAVE_KEY = 'filch_save_v1';
 const STEP_H = 0.55;
@@ -73,6 +74,7 @@ class Game {
 
     this.filch.obj.position.set(0, 0, -14);
     this.cat.obj.position.set(1, 0, -15);
+    setupGallery(this);
     this.clock = new THREE.Clock();
     this.renderer.setAnimationLoop(() => this.loop());
   }

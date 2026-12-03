@@ -725,7 +725,7 @@ export function makeChar(o = {}) {
   const faceKey = base === 'elf' ? 'elf' : base + (female ? '_f' : '');
   const fo = { skin: skinCol, seed: o.seed || 41, iris: o.iris || '#4a7ab0', brow: o.brow || col(hairCol, 0.75), ...FACE_DEF[faceKey], ...(o.face || {}) };
   for (const k of ['freckles', 'scar', 'scars', 'wrinkles', 'stubble', 'bags', 'teeth', 'slits', 'eyeShadow', 'smile', 'smirk', 'lip']) if (o[k] !== undefined) fo[k] = o[k];
-  if (o.hairline !== false && o.hairStyle && !['thin', 'bald', 'slick'].includes(o.hairStyle)) { fo.hairline = o.hairlineCol || hairCol; fo.hairlineOff = { side: 0.1, tousled: 0.11 }[o.hairStyle] || 0; }
+  if (o.hairline !== false && o.hairStyle && !['thin', 'bald', 'slick'].includes(o.hairStyle)) { fo.hairline = o.hairlineCol || hairCol; fo.hairlineOff = { side: 0.14, tousled: 0.11 }[o.hairStyle] || 0; }
   const tieTex = (() => { const c = canvas(64, 64), x = c.getContext('2d'); x.fillStyle = house1; x.fillRect(0, 0, 64, 64); x.strokeStyle = house2; x.lineWidth = 8; for (let i = -64; i < 128; i += 22) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke(); } const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t; })();
   const mats = {
     skin: std({ color: skinCol, roughness: 0.62 }), shoes: std({ color: o.shoes || 0x111111, roughness: 0.35 }), trousers: std({ color: o.trousers || 0x34343c }),
@@ -855,8 +855,58 @@ function pose(R, name, x = 0, y = 0, z = 0) {
   b.quaternion.copy(R.rest[name]).multiply(_q);
 }
 
+// Leerlauf-Animationen: Art, Tempo und Zeitversatz kommen aus u.idle = { type, rate, ph }
+const _sm = (a) => { a = Math.max(0, Math.min(1, a)); return a * a * (3 - 2 * a); };
+function idlePose(u, R, t, S) {
+  const I = u.idle, k = t * I.rate + I.ph;
+  const br = Math.sin(k * 1.7);                                   // Atmen
+  const cyc = ((k * 0.11) % 1 + 1) % 1;                           // langsamer Gestenzyklus mit Pausen
+  const g = _sm((Math.sin(cyc * Math.PI * 2) - 0.1) / 0.5);
+  u.model.position.y = br * 0.005;
+  pose(R, 'chest', S * br * 0.025, 0, Math.sin(k * 0.6) * 0.015);
+  const head = (y, x = 0) => { pose(R, 'neck', S * x * 0.5, y * 0.5, 0); pose(R, 'head', S * x * 0.5, y * 0.5, 0); };
+  switch (I.type) {
+    case 'look':
+      head(Math.sin(k * 0.5) * 0.7 * _sm(Math.abs(Math.sin(k * 0.25)) * 1.6), Math.sin(k * 0.33) * 0.12);
+      pose(R, 'spine', 0, Math.sin(k * 0.5) * 0.08, 0);
+      break;
+    case 'arms': // verschränkte Arme, ab und zu Kopfschütteln
+      pose(R, 'upper_arm.L', S * -0.55, 0.25, -0.15); pose(R, 'forearm.L', S * -1.75, 0, 0);
+      pose(R, 'upper_arm.R', S * -0.6, -0.25, 0.15); pose(R, 'forearm.R', S * -1.7, 0, 0);
+      head(Math.sin(k * 2.2) * 0.18 * g, 0.05);
+      break;
+    case 'wand': // hebt den Zauberstab und wirbelt ihn
+      pose(R, 'upper_arm.R', S * -(0.15 + 1.0 * g), 0, 0.08 + 0.15 * g); pose(R, 'forearm.R', S * -(0.25 + 0.6 * g), 0, 0);
+      pose(R, 'hand.R', S * Math.sin(k * 6) * 0.5 * g, Math.cos(k * 6) * 0.4 * g, 0);
+      head(-0.1 * g, -0.12 * g);
+      break;
+    case 'sway': // Gewicht von einem Bein aufs andere
+      pose(R, 'spine', 0, 0, Math.sin(k * 0.8) * 0.06);
+      pose(R, 'thigh.L', 0, 0, Math.sin(k * 0.8) * 0.05); pose(R, 'thigh.R', 0, 0, Math.sin(k * 0.8) * 0.05);
+      head(Math.sin(k * 0.4) * 0.25, 0);
+      break;
+    case 'tap': // ungeduldig mit dem Fuß wippen
+      pose(R, 'foot.R', S * -Math.max(0, Math.sin(k * 9)) * 0.35 * g, 0, 0);
+      pose(R, 'thigh.R', S * -0.05 * g, 0, 0);
+      head(Math.sin(k * 0.6) * 0.3, 0.05);
+      break;
+    case 'hips': // Hände in die Hüften
+      pose(R, 'upper_arm.L', S * 0.1, 0, -0.55); pose(R, 'forearm.L', S * -1.3, 0.4, 0);
+      pose(R, 'upper_arm.R', S * 0.1, 0, 0.55); pose(R, 'forearm.R', S * -1.3, -0.4, 0);
+      head(Math.sin(k * 0.45) * 0.4 * g, 0);
+      break;
+    case 'scratch': // kratzt sich am Kopf
+      pose(R, 'upper_arm.R', S * -(0.2 + 1.9 * g), 0, 0.25 * g); pose(R, 'forearm.R', S * -(0.3 + 1.5 * g), 0, 0);
+      pose(R, 'hand.R', S * Math.sin(k * 10) * 0.25 * g, 0, 0);
+      head(0.15 * g, 0.15 * g);
+      break;
+  }
+}
+
 export function animateRig(ch, speed, dt, t) {
   const u = ch.userData, R = u.rig;
+  if (u.idlePh === undefined) u.idlePh = Math.random() * 60; // jede Figur atmet in ihrem eigenen Takt
+  const tt = t + u.idlePh;
   const moving = speed > 0.05;
   // Schrittfrequenz passend zur Schrittlänge: schneller laufen = längere Schritte, nicht nur hektischere Beine
   u.phase += dt * speed * (u.stride / 5) * (Math.PI * 2) / (1.3 + 0.28 * speed);
@@ -876,14 +926,14 @@ export function animateRig(ch, speed, dt, t) {
   pose(R, 'shin.R', S * (lift(c) * amp * 1.3 + cr * 1.5 + air * 0.5), 0, 0);
   pose(R, 'foot.L', S * cr * 0.6, 0, 0); pose(R, 'foot.R', S * cr * 0.6, 0, 0);
   // Becken-Wippen, Hinken
-  let bob = moving ? Math.abs(c) * 0.035 * (0.6 + runF) * ga : Math.sin(t * 2) * 0.004;
+  let bob = moving ? Math.abs(c) * 0.035 * (0.6 + runF) * ga : Math.sin(tt * 2) * 0.004;
   if (u.limp && moving) bob += (0.5 + 0.5 * Math.tanh(s * 4)) * 0.018 * ga; // weiches Hinken statt Sprung
   u.model.position.y = bob - cr * 0.28;
   u.model.position.z = 0;
   // Oberkörper
   const lean = (u.kind === 'filch' ? runF * 0.2 : runF * 0.12) + cr * 0.35 + (u.tinker ? 0.3 : 0);
   pose(R, 'spine', S * lean, moving ? s * 0.08 : 0, 0);
-  pose(R, 'chest', S * lean * 0.3, 0, moving ? s * 0.03 : Math.sin(t * 1.5) * 0.01);
+  pose(R, 'chest', S * lean * 0.3, 0, moving ? s * 0.03 : Math.sin(tt * 1.5) * 0.01);
   pose(R, 'neck', S * -lean * 0.6, (u.headYaw || 0) * 0.5, 0);
   pose(R, 'head', 0, (u.headYaw || 0) * 0.5, 0);
   // Arme
@@ -908,8 +958,9 @@ export function animateRig(ch, speed, dt, t) {
     pose(R, 'forearm.L', S * -(0.15 + lift(s) * amp * 0.6), 0, 0);
     pose(R, 'forearm.R', S * -(0.15 + lift(-s) * amp * 0.6 * lanternArm), 0, 0);
   }
+  if (u.idle && !moving && !u.mopping && !u.tinker && !u.carrying) idlePose(u, R, t, S);
   // Umhang schwingt
-  for (const r of u.sway) {
+  if (!u.noSway) for (const r of u.sway) {
     const p = r.me.geometry.attributes.position, a = p.array, b = r.base;
     const span = r.top - r.bottom;
     for (let i = 0; i < a.length; i += 3) {

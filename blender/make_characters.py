@@ -531,7 +531,7 @@ def locks_side(seed):
     R = random.Random(seed); L = []
     for k in range(14):
         a = -0.85 + 1.7 * k / 13 + R.uniform(-0.04, 0.04)
-        L.append((a, 0.1 + R.uniform(0, 0.1), math.acos(0.6) + R.uniform(-0.05, 0.05) + 0.08 * max(0.0, a), -0.75 + R.uniform(-0.12, 0.12), R.uniform(0.17, 0.21), 0.08, 0))
+        L.append((a, 0.1 + R.uniform(0, 0.1), math.acos(0.76) + R.uniform(-0.04, 0.04) + 0.22 * max(0.0, a), -0.95 + R.uniform(-0.1, 0.1), R.uniform(0.17, 0.21), 0.09, 0))
     for k in range(34):
         a = 0.85 + (2 * math.pi - 1.7) * k / 33
         b1 = math.acos(max(-0.95, min(0.95, zt_mop(math.cos(a)) + 0.05)))
@@ -729,7 +729,7 @@ def student():
         make_hair('hair_slick', Hm, HC, HS, zt_off(0.06), T(0.04, 0.0), locks_slick(13)),
         make_hair('hair_straight', Hm, HC, HS, zt_off(0.05), T(0.05, 0.02), locks_straight(17, 0.24)),
         make_hair('hair_buzz', Hm, HC, HS, zt_off(0.03), T(0.025, 0.0), []),
-        make_hair('hair_side', Hm, HC, HS, zt_off(0.12), T(0.05, 0.02), locks_side(19)),
+        make_hair('hair_side', Hm, HC, HS, zt_off(0.16), T(0.05, 0.02), locks_side(19)),
         make_hair('hair_tousled', Hm, HC, HS, zt_off(0.13), T(0.05, 0.03), locks_tousled(23)),
     ]
     for o in heads + hairs + ears:

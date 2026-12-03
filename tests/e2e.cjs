@@ -129,6 +129,41 @@ async function skipDialogs(t, n = 60) {
     await t.ctx.close();
   }
 
+  // ---------- B2/G: Figuren-Galerie, Springen, Festhängen, Wegsuche ----------
+  {
+    const t = await open(browser, '?dt=0.05');
+    await t.p.click('#bNew'); await t.p.waitForTimeout(1500);
+    for (let i = 0; i < 300; i++) { const st = await t.G(() => ({ d: __game.ui.dialogActive, l: __game.controlLock })); if (!st.d && !st.l) break; if (st.d) await t.p.keyboard.press('Space'); await t.p.waitForTimeout(200); }
+    // Tür öffnen wie ein Spieler: hinstellen, E drücken
+    await t.G(() => { const g = __game; g.placeActor(g.filch, 3.2, 0, -42.5, Math.PI / 2); g.cam.yaw = -Math.PI / 2; });
+    await t.p.waitForTimeout(600);
+    const pr = await t.G(() => document.getElementById('prompt').textContent);
+    await t.p.keyboard.press('KeyE'); await t.p.waitForTimeout(600);
+    ok('G1 Tür zur Figuren-Galerie lässt sich öffnen', pr.includes('Tür öffnen') && (await t.G(() => __game.gallery.open)), 'Hinweis: "' + pr + '"');
+    await t.p.waitForFunction(() => __game.gallery.built, null, { timeout: 180000 }).catch(() => {});
+    const gi = await t.G(() => { const g = __game, S = g.gallery; const names = new Set(); __mk.ROSTER.forEach((y) => y.chars.forEach((c) => names.add(c[0])));
+      const types = {}; S.chars.forEach((o) => { const u = o.userData.idle; (types[u.type] = types[u.type] || []).push(u); });
+      const phs = new Set(S.chars.map((o) => o.userData.idle.ph.toFixed(3)));
+      return { n: S.chars.length, want: names.size, types: Object.keys(types).length, uniquePh: phs.size }; });
+    ok('G2 Alle Figuren stehen in der Galerie', gi.n === gi.want, gi.n + ' von ' + gi.want);
+    ok('G3 Leerlauf-Animationen verschieden und zeitversetzt', gi.types >= 5 && gi.uniquePh === gi.n, gi.types + ' Animationsarten, ' + gi.uniquePh + ' verschiedene Zeitversätze');
+    // Galerie zu Fuß erreichbar (Wegsuche von der Hofmitte bis vor die Figuren)
+    const path = await t.G(() => { const T = __mk.THREE; const p = __game.findPath(new T.Vector3(0, 0, -10), new T.Vector3(12.5, 0, -42.5), 0.38); return p ? p.length : 0; });
+    ok('G4 Galerie zu Fuß erreichbar', path > 1, path + ' Wegpunkte');
+    // Springen
+    const jmp = await t.G(async () => { const g = __game; g.placeActor(g.filch, 0, 0, -30, 0); await new Promise((r) => setTimeout(r, 400)); g.pressed.Space = true; let maxY = 0; for (let i = 0; i < 300; i++) { await new Promise((r) => setTimeout(r, 30)); maxY = Math.max(maxY, g.filch.obj.position.y); if (maxY > 0.2 && !g.filch.air) break; } return { maxY, end: g.filch.obj.position.y }; });
+    ok('G5 Springen (Leertaste)', jmp.maxY > 0.2 && jmp.end < 0.05, 'Sprunghöhe ' + jmp.maxY.toFixed(2) + ' m, gelandet bei ' + jmp.end.toFixed(2));
+    // Mrs. Norris in einer Treppenstufe -> befreit sich
+    const un = await t.G(() => { const g = __game, c = g.cat; c.obj.position.set(-9.5, 0, -1); g.moveActor(c, 0, 0, 0.05); const q = c.obj.position; return !g.blocked(q.x, q.z, q.y, c.radius, false); });
+    ok('G6 Mrs. Norris hängt nicht in Stufen fest', un);
+    // Zwillinge: Weg vom Versteck auf der Terrasse ins Schloss geht über die Treppe
+    const tw = await t.G(() => { const T = __mk.THREE, g = __game; const p = g.findPath(new T.Vector3(-18.7, 1.2, -11.4), new T.Vector3(0, 0, -30), 0.28); if (!p) return 'kein Weg'; for (let i = 1; i < p.length; i++) if (p[i - 1].y - p[i].y > 0.6) return 'Sprung bei ' + p[i].x.toFixed(1); return 'ok'; });
+    ok('G7 Zwillinge nehmen die Treppe statt durch Wände/Boden', tw === 'ok', tw);
+    ok('G8 Sprecherbilder gerendert', await t.G(() => ['filch', 'fred', 'george', 'peeves', 'norris'].every((k) => (__sp[k].img || '').startsWith('data:image/png'))));
+    ok('G9 Keine Fehler in Galerie/Spiel', t.errs.length === 0, t.errs.slice(0, 3).join(' | '));
+    await t.ctx.close();
+  }
+
   // ---------- C: Jeder Checkpoint lädt korrekt ----------
   for (let s = 0; s < 6; s++) {
     const t = await open(browser, '?dt=0.05', { save: { chapter: 1, step: s, ansehen: 50, conf: 2, collected: [] }, hash: '#cont' });
@@ -165,7 +200,7 @@ async function skipDialogs(t, n = 60) {
     await p.click('#bNew');
     const start = Date.now(); let lastStep = -1, ended = false;
     while (Date.now() - start < 560000) {
-      const s = await G(() => { const g = __game; const its = g.interactables.filter((i) => i.active && (!i.cond || i.cond())).map((i) => { const q = typeof i.pos === 'function' ? i.pos() : i.pos; return { x: q.x, y: q.y, z: q.z, hold: i.hold, label: typeof i.label === 'function' ? i.label() : i.label, actor: i.actor }; }); return { step: g.save?.step, dlg: g.ui.dialogActive, its, active: g.active.kind, ended: document.getElementById('cardH').textContent }; });
+      const s = await G(() => { const g = __game; const its = g.interactables.filter((i) => i.active && !i.extra && (!i.cond || i.cond())).map((i) => { const q = typeof i.pos === 'function' ? i.pos() : i.pos; return { x: q.x, y: q.y, z: q.z, hold: i.hold, label: typeof i.label === 'function' ? i.label() : i.label, actor: i.actor }; }); return { step: g.save?.step, dlg: g.ui.dialogActive, its, active: g.active.kind, ended: document.getElementById('cardH').textContent }; });
       if (s.step !== lastStep) { console.log('     … Schritt', s.step, ((Date.now() - start) / 1000 | 0) + ' s'); lastStep = s.step; }
       if (s.ended === 'Ende des Prototyps') { ended = true; break; }
       if (s.dlg) { await p.waitForTimeout(300); await p.keyboard.press('Space'); await p.waitForTimeout(100); await p.keyboard.press('Space'); continue; }

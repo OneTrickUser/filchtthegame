@@ -565,11 +565,19 @@ export function buildWorld(scene, renderer) {
   const rug = new THREE.Mesh(new THREE.PlaneGeometry(2.4, clen - 4).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ map: rugT, roughness: 1 }));
   rug.position.set(0, 0.02, cmid); rug.receiveShadow = true; scene.add(rug);
   // Holzvertäfelung unten an den Wänden
+  // Tür zur Figuren-Galerie in der Ostwand
+  const GD = { z: -42.5, w: 2.2, h: 2.7 };
+  W.galleryDoor = GD;
+  const gz0 = GD.z + GD.w / 2, gz1 = GD.z - GD.w / 2;
   for (const sx of [-1, 1]) {
-    box(sx * 3.94, 0, cmid, 0.12, 1.5, clen, M.darkWood, { cam: false, collide: false });
-    box(sx * 3.88, 1.5, cmid, 0.2, 0.1, clen, M.wood, { cam: false, collide: false });
-    box(sx * 3.9, 0, cmid, 0.16, 0.18, clen, M.wood, { cam: false, collide: false });
-    for (let z = CZ0 - 0.6; z > CZ1; z -= 1.6) box(sx * 3.86, 0.18, z, 0.08, 1.32, 0.09, M.wood, { cam: false, collide: false });
+    const segs = sx < 0 ? [[CZ0, CZ1]] : [[CZ0, gz0], [gz1, CZ1]];
+    for (const [a, b] of segs) {
+      const L = a - b, m = (a + b) / 2;
+      box(sx * 3.94, 0, m, 0.12, 1.5, L, M.darkWood, { cam: false, collide: false });
+      box(sx * 3.88, 1.5, m, 0.2, 0.1, L, M.wood, { cam: false, collide: false });
+      box(sx * 3.9, 0, m, 0.16, 0.18, L, M.wood, { cam: false, collide: false });
+    }
+    for (let z = CZ0 - 0.6; z > CZ1; z -= 1.6) if (sx < 0 || z > gz0 + 0.1 || z < gz1 - 0.1) box(sx * 3.86, 0.18, z, 0.08, 1.32, 0.09, M.wood, { cam: false, collide: false });
   }
   // Buntglasfenster mit Lichtstrahlen
   {
@@ -597,7 +605,35 @@ export function buildWorld(scene, renderer) {
     }
   }
   wall(-4.5, cmid, 1, clen, 7);
-  wall(4.5, cmid, 1, clen, 7);
+  wall(4.5, (CZ0 + gz0) / 2, 1, CZ0 - gz0, 7);
+  wall(4.5, (gz1 + CZ1) / 2, 1, gz1 - CZ1, 7);
+  box(4.5, GD.h, GD.z, 1, 7 - GD.h, GD.w, M.sand, { collide: false });
+  // Türrahmen
+  box(3.98, 0, gz0 + 0.1, 0.14, GD.h, 0.2, M.darkWood, { collide: false, cam: false });
+  box(3.98, 0, gz1 - 0.1, 0.14, GD.h, 0.2, M.darkWood, { collide: false, cam: false });
+  box(3.98, GD.h, GD.z, 0.14, 0.22, GD.w + 0.4, M.darkWood, { collide: false, cam: false });
+  {
+    const sg = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.42), new THREE.MeshStandardMaterial({ map: makeSign('FIGUREN-GALERIE'), roughness: 0.6 }));
+    sg.position.set(3.92, GD.h + 0.45, GD.z); sg.rotation.y = -Math.PI / 2; scene.add(sg);
+  }
+  // ---------- Figuren-Galerie (Raum hinter der Tür) ----------
+  {
+    const X0 = 5, X1 = 19, Z0 = -35.5, Z1 = -49.5, RH = 5.2;
+    W.galleryRoom = { X0, X1, Z0, Z1 };
+    const gf = new THREE.PlaneGeometry(X1 - X0, Z0 - Z1); gf.rotateX(-Math.PI / 2); gf.translate((X0 + X1) / 2, 0.01, (Z0 + Z1) / 2); worldUV(gf, 4);
+    addMesh(gf, M.floorIn, { cast: false, cam: false });
+    box((X0 + X1) / 2, 0, Z0 + 0.25, X1 - X0, RH, 0.5, M.sand);
+    box((X0 + X1) / 2, 0, Z1 - 0.25, X1 - X0, RH, 0.5, M.sand);
+    box(X1 + 0.25, 0, (Z0 + Z1) / 2, 0.5, RH, Z0 - Z1 + 1, M.sand);
+    box((X0 + X1) / 2, RH, (Z0 + Z1) / 2, X1 - X0 + 1, 0.4, Z0 - Z1 + 1, M.darkWood, { collide: false });
+    for (let x = X0 + 1.5; x < X1; x += 3) box(x, RH - 0.35, (Z0 + Z1) / 2, 0.3, 0.35, Z0 - Z1, M.darkWood, { collide: false, cam: false });
+    // Holzsockel an den Wänden
+    box((X0 + X1) / 2, 0, Z0 - 0.06, X1 - X0, 1.2, 0.12, M.darkWood, { collide: false, cam: false });
+    box((X0 + X1) / 2, 0, Z1 + 0.06, X1 - X0, 1.2, 0.12, M.darkWood, { collide: false, cam: false });
+    box(X1 - 0.06, 0, (Z0 + Z1) / 2, 0.12, 1.2, Z0 - Z1, M.darkWood, { collide: false, cam: false });
+    // Stufen-Podeste (wie für ein Klassenfoto)
+    for (let k = 1; k <= 2; k++) box(13.3 + k * 1.5 + (X1 - 13.3 - k * 1.5) / 2 - 0.0, 0, (Z0 + Z1) / 2, X1 - 13.3 - k * 1.5, k * 0.35, Z0 - Z1 - 0.6, M.wood, { cam: false });
+  }
   wall(0, CZ1 - 0.5, 10, 1, 7);
   box(0, 7, cmid, 10, 0.5, clen + 1, M.darkWood, { collide: false });
   for (let z = CZ0 - 2; z > CZ1; z -= 4) box(0, 6.6, z, 8, 0.4, 0.35, M.darkWood, { collide: false, cam: false });
