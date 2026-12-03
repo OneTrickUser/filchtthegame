@@ -60,18 +60,46 @@ export function setupGallery(G) {
   const inRoom = (p) => p.x > R.X0 - 0.2 && p.x < R.X1 && p.z < R.Z0 && p.z > R.Z1;
   const nearDoor = (p) => p.x > -4 && p.x < R.X1 && Math.abs(p.z - D.z) < 14;
 
+  // Tür auf/zu (E an der Tür, von beiden Seiten)
+  let it = null, anim = 0;
+  const swing = (to, done) => {
+    const from = hinge.rotation.y, t0 = G.t, my = ++anim;
+    G.updaters.push((g) => {
+      if (my !== anim) return false;
+      const k = Math.min(1, (g.t - t0) / 0.9), e = k * k * (3 - 2 * k);
+      hinge.rotation.y = from + (to - from) * e;
+      if (k >= 1 && done) done();
+      return k < 1;
+    });
+  };
+  const offer = () => {
+    it = G.addInteract({ pos: new THREE.Vector3(4.5, 0, D.z), r: 1.9, actor: 'filch', label: S.open ? 'Tür schließen' : 'Tür öffnen', extra: true, onDone: () => (S.open ? close() : open()) });
+  };
   const open = () => {
     if (S.open) return;
     S.open = true;
     G.audio.success && G.audio.success();
     const i = W.colliders.indexOf(doorCol); if (i >= 0) W.colliders.splice(i, 1);
     const i2 = W.camBlockers.indexOf(leaf); if (i2 >= 0) W.camBlockers.splice(i2, 1);
-    const t0 = G.t;
-    G.updaters.push((g) => { const k = Math.min(1, (g.t - t0) / 0.9); hinge.rotation.y = -1.75 * k * k * (3 - 2 * k); return k < 1; });
+    if (it) G.removeInteract(it);
+    swing(-1.75);
+    offer();
   };
-  const offer = () => G.addInteract({ pos: new THREE.Vector3(3.6, 0, D.z), r: 1.7, actor: 'filch', label: 'Tür öffnen', extra: true, onDone: open });
+  const close = () => {
+    if (!S.open) return;
+    S.open = false;
+    if (it) G.removeInteract(it);
+    swing(0, () => {
+      if (S.open) return;
+      if (!W.colliders.includes(doorCol)) W.colliders.push(doorCol);
+      if (!W.camBlockers.includes(leaf)) W.camBlockers.push(leaf);
+      // wer genau in der Tür steht, wird sanft herausgeschoben
+      for (const a of [G.filch, G.cat]) if (a && G.blocked(a.obj.position.x, a.obj.position.z, a.obj.position.y, a.radius, false)) G.unstick(a);
+    });
+    offer();
+  };
   offer();
-  S.open_ = open;
+  S.open_ = open; S.close_ = close;
 
   // --- Figuren aufstellen (verteilt auf mehrere Bilder, damit nichts ruckelt) ---
   function list() {
@@ -135,7 +163,7 @@ export function setupGallery(G) {
   G.npcs.push({
     update: (dt, t) => {
       const p = G.active.obj.position;
-      const vis = S.open && (inRoom(p) || nearDoor(p));
+      const vis = inRoom(p) || (hinge.rotation.y < -0.02 && nearDoor(p));
       S.group.visible = vis;
       for (const l of lights) l.intensity = THREE.MathUtils.lerp(l.intensity, vis ? 34 : 0, Math.min(1, dt * 4));
       if (!vis) return;

@@ -164,6 +164,15 @@ async function skipDialogs(t, n = 60) {
     const tw = await t.G(() => { const T = __mk.THREE, g = __game; const p = g.findPath(new T.Vector3(-18.7, 1.2, -11.4), new T.Vector3(0, 0, -30), 0.28); if (!p) return 'kein Weg'; for (let i = 1; i < p.length; i++) if (p[i - 1].y - p[i].y > 0.6) return 'Sprung bei ' + p[i].x.toFixed(1); return 'ok'; });
     ok('G7 Zwillinge nehmen die Treppe statt durch Wände/Boden', tw === 'ok', tw);
     ok('G8 Sprecherbilder gerendert', await t.G(() => ['filch', 'fred', 'george', 'peeves', 'norris'].every((k) => (__sp[k].img || '').startsWith('data:image/png'))));
+    // Tür wieder schließen (von innen) und erneut öffnen
+    const dc = await t.G(async () => { const g = __game, S = g.gallery; g.placeActor(g.filch, 6.0, 0, -42.5, -Math.PI / 2);
+      const wait = async (cond) => { for (let i = 0; i < 400 && !cond(); i++) await new Promise((r) => setTimeout(r, 30)); };
+      const n0 = g.W.colliders.length; S.close_(); const t0 = g.t; await wait(() => g.t - t0 > 1.2);
+      const closed = !S.open && g.W.colliders.length === n0 + 1;
+      const label = (g.interactables.find((i) => /Tür/.test(i.label)) || {}).label;
+      S.open_(); const t1 = g.t; await wait(() => g.t - t1 > 1.2);
+      return { closed, label, reopened: S.open && g.W.colliders.length === n0 }; });
+    ok('G10 Tür lässt sich wieder schließen und öffnen', dc.closed && dc.reopened && dc.label === 'Tür öffnen', JSON.stringify(dc));
     ok('G9 Keine Fehler in Galerie/Spiel', t.errs.length === 0, t.errs.slice(0, 3).join(' | '));
     await t.ctx.close();
   }

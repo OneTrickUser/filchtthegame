@@ -370,9 +370,9 @@ export function buildWorld(scene, renderer) {
     addMesh(g, M.sand);
     W.colliders.push({ minX: -6, maxX: -3, minZ: -22, maxZ: -20, top: H, bottom: 0 });
     W.colliders.push({ minX: 3, maxX: 6, minZ: -22, maxZ: -20, top: H, bottom: 0 });
-    box(-4.5, 0, -21, 3, 2.0, 2.1, M.grey, { collide: false });
-    box(4.5, 0, -21, 3, 2.0, 2.1, M.grey, { collide: false });
-    box(0, H - 0.45, -21, 12, 0.45, 2.3, M.trim, { collide: false, cam: false });
+    box(-4.47, 0, -21, 3.06, 2.0, 2.1, M.grey, { collide: false }); // ragt 3 cm in den Durchgang: keine deckungsgleiche Fläche mit der Bogenwand
+    box(4.47, 0, -21, 3.06, 2.0, 2.1, M.grey, { collide: false });
+    box(0, H - 0.45, -21, 12, 0.48, 2.3, M.trim, { collide: false, cam: false });
     blindArch(0, -19.99, 0, 1, 6, 6.2, { open: true });
     // Wappen über dem Tor
     const crest = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 2.2), new THREE.MeshStandardMaterial({ map: TX.bannerTexture('#5a1414', '#d4a640', 7), transparent: true }));
