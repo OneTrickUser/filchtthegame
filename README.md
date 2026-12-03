@@ -8,17 +8,22 @@ Privates, nicht-kommerzielles Fan-Spiel. Third-Person, Browser-basiert (Three.js
 
 Kein Server, keine Installation nötig.
 
+## Godot-Test
+Im Ordner `godot/` liegt ein Engine-Vergleich (Prolog am Gleis 9¾ in Godot 4.4), siehe `godot/README.md`.
+
 ## Steuerung
 | Taste | Aktion |
 |---|---|
 | W A S D | Laufen |
 | Maus | Kamera (einmal ins Bild klicken) |
 | Shift | Rennen (kostet Puste) |
-| C (halten) | Schleichen |
+| C | Schleichen an/aus |
 | Leertaste | Springen |
 | E (halten) | Benutzen / Wischen / Aufheben |
 | Q | Wechsel Filch ↔ Mrs. Norris |
 | Leertaste / E | Dialog weiter |
+| L | Laterne an / aus / wegstecken |
+| N | Aktuelle Aufgabe sofort erledigen |
 | M | Musik an/aus |
 | G | Grafik-Effekte an/aus (bei Ruckeln ausschalten) |
 | Esc | Pause |

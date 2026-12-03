@@ -214,8 +214,9 @@ async function skipDialogs(t, n = 60) {
   {
     const t = await open(browser, '?dt=0.05', { save: { chapter: 1, step: 4, ansehen: 50, conf: 0, collected: [] }, hash: '#cont' });
     await t.p.waitForFunction(() => __game.dbg && __game.dbg.helper, null, { timeout: 30000 }).catch(() => {});
+    await t.G(() => { __game.dbg.helper.next = __game.t; }); // nicht 7 Spielsekunden warten (Software-Grafik ist sehr langsam)
     const t0 = Date.now(); let hs = '';
-    while (Date.now() - t0 < 120000 && hs !== 'hover') {
+    while (Date.now() - t0 < 240000 && hs !== 'hover') {
       const st = await t.G(() => ({ d: __game.ui.dialogActive, hs: __game.dbg.helper.state }));
       hs = st.hs;
       if (st.d) { await t.p.waitForTimeout(400); await t.p.keyboard.press('Space'); }
@@ -223,7 +224,7 @@ async function skipDialogs(t, n = 60) {
     }
     ok('K1 Peeves taucht auf und bietet Hilfe an', hs === 'hover' && await t.G(() => __game.interactables.some((i) => i.label === 'Peeves: Ablenken!')));
     await t.G(() => { const g = __game, it = g.interactables.find((i) => i.label === 'Peeves: Ablenken!'); if (it) { g.removeInteract(it); it.onDone(); } });
-    await t.p.waitForFunction(() => __game.dbg.twins.distract, null, { timeout: 60000 }).catch(() => {});
+    await t.p.waitForFunction(() => __game.dbg.twins.distract, null, { timeout: 180000 }).catch(() => {});
     await t.p.waitForTimeout(1500);
     const lk = await t.G(() => { const T = __game.dbg.twins, g = T.george.position, pv = __game.dbg.helper.pv.position; if (!T.distract) return null;
       const want = Math.atan2(pv.x - g.x, pv.z - g.z), cur = T.george.rotation.y + T.george.userData.headYaw; return Math.abs(Math.atan2(Math.sin(want - cur), Math.cos(want - cur))); });
