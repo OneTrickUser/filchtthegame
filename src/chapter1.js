@@ -89,7 +89,7 @@ async function stepIntro(G) {
     { who: 'norris', text: 'Miau.' },
     { who: 'filch', text: 'Ja, meine Süße. Du und ich. Wie jedes Jahr.' },
   ]);
-  ui.tip('<b>WASD</b> laufen · <b>Maus</b> Kamera (ins Bild klicken) · <b>Shift</b> rennen · <b>C</b> schleichen', 9000);
+  ui.tip('<b>WASD</b> laufen · <b>Maus</b> Kamera (ins Bild klicken) · <b>Shift</b> rennen · <b>C</b> schleichen an/aus', 9000);
   ui.setObjective('Mach deine Abendrunde durch den Schlosshof.');
   await G.wait(5);
 }

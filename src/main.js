@@ -156,6 +156,7 @@ class Game {
       if (e.code === 'KeyG') { this.fx = !this.fx; try { localStorage.setItem('filch_fx', this.fx ? '1' : '0'); } catch (er) {} this.ui.toast(this.fx ? 'Grafik-Effekte an' : 'Grafik-Effekte aus (schneller)', 1200); }
       if (e.code === 'KeyM') { const on = this.audio.toggleMusic(); this.ui.toast(on ? 'Musik an' : 'Musik aus', 1000); }
       if (e.code === 'KeyN') this.skipTask();
+      if (e.code === 'KeyC' && this.state === 'play') this.sneakOn = !this.sneakOn;
       if (e.code === 'KeyL' && this.state === 'play') {
         this.lanternMode = ((this.lanternMode || 0) + 1) % 3;
         const u = this.filch.obj.userData;
@@ -227,6 +228,7 @@ class Game {
   }
 
   startGame(step, fresh, chapter = 1) {
+    this.sneakOn = false;
     this.audio.init();
     this.audio.startMusic();
     document.getElementById('title').classList.add('hidden');
@@ -598,7 +600,9 @@ class Game {
       if (k.KeyA) ix -= 1; if (k.KeyD) ix += 1;
     }
     const len = Math.hypot(ix, iz);
-    const sneaking = canMove && k.KeyC && a === this.filch;
+    // C schaltet Schleichen an/aus; Rennen (Shift) beendet es
+    if (canMove && (k.ShiftLeft || k.ShiftRight) && len > 0) this.sneakOn = false;
+    const sneaking = canMove && this.sneakOn && a === this.filch;
     let running = canMove && (k.ShiftLeft || k.ShiftRight) && len > 0;
     if (a === this.filch) {
       // Puste: wer leer ist, muss sich erst etwas erholen (kein Flackern zwischen Rennen und Gehen)

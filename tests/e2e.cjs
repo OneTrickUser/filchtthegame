@@ -55,9 +55,10 @@ async function skipDialogs(t, n = 60) {
     const p1 = await t.G(() => __game.active.obj.position.toArray());
     const moved = Math.hypot(p1[0] - p0[0], p1[2] - p0[2]);
     ok('A11 Laufen mit W bewegt Filch', moved > 0.5 && p1[1] > -0.1 && p1[1] < 3, 'Strecke ' + moved.toFixed(2) + ' m');
-    await t.p.keyboard.down('KeyC'); await t.p.waitForTimeout(600);
+    await t.p.keyboard.press('KeyC'); await t.p.waitForTimeout(600);
     ok('A12 Schleichen mit C (Figur duckt sich)', await t.G(() => (__game.filch.obj.userData.crouch || 0) > 0.3));
-    await t.p.keyboard.up('KeyC'); await t.p.waitForTimeout(400);
+    await t.p.keyboard.press('KeyC'); await t.p.waitForTimeout(400);
+    ok('A12b C nochmal beendet Schleichen', await t.G(() => !__game.sneakOn));
     // Tasten
     await t.p.keyboard.press('KeyM'); await t.p.waitForTimeout(150);
     ok('A13 M schaltet Musik (Hinweis)', /Musik/.test(await t.G(() => document.getElementById('toast').textContent)));

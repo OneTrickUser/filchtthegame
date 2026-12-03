@@ -14,7 +14,7 @@ export const SPEAKERS = {
 
 export const CONTROLS = [
   ['W A S D', 'Laufen'], ['Maus', 'Kamera (Klick ins Bild fängt die Maus)'], ['Shift', 'Rennen (kostet Puste)'],
-  ['C (halten)', 'Schleichen'], ['Leertaste', 'Springen'], ['E (halten)', 'Benutzen / Wischen / Aufheben'], ['Q', 'Wechsel Filch ↔ Mrs. Norris'],
+  ['C', 'Schleichen an/aus'], ['Leertaste', 'Springen'], ['E (halten)', 'Benutzen / Wischen / Aufheben'], ['Q', 'Wechsel Filch ↔ Mrs. Norris'],
   ['Leertaste / E', 'Dialog weiter'], ['L', 'Laterne an / aus / wegstecken'], ['N', 'Aufgabe sofort erledigen'], ['M', 'Musik an/aus'], ['G', 'Grafik-Effekte an/aus'], ['Esc', 'Pause'],
 ];
 

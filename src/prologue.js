@@ -281,7 +281,7 @@ async function stepSneak(G, ctx, fresh) {
     { who: 'percy', text: 'Wenn er Sie kommen sieht, versteckt er sie. Sie müssen sich anschleichen.' },
   ]);
   G.controlLock = false;
-  ui.tip('Halte <b>C</b> zum <b>Schleichen</b>. Bleib hinter den Koffern, wenn er sich umdreht. Dann <b>E</b>!', 11000);
+  ui.tip('Drück <b>C</b> zum <b>Schleichen</b> (nochmal C oder Shift beendet es). Bleib hinter den Koffern, wenn er sich umdreht. Dann <b>E</b>!', 11000);
   ui.setObjective('Schleich dich an den Schüler heran und nimm ihm die <b>Stinkbombe</b> ab.');
   K.armed = true;
   const mk = G.addMarker(() => kid.position, 2.6);
