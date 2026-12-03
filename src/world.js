@@ -134,6 +134,7 @@ export function buildWorld(scene, renderer) {
     box(cx, 2.0, cz, tw, 0.28, td, M.trim, { collide: false, cam: false });
     box(cx, 2.28, cz, lx, h - 2.28 - 0.45, lz, M.sand);
     box(cx, h - 0.45, cz, tw, 0.45, td, M.trim, { collide: false, cam: false });
+    W.colliders.push({ minX: cx - lx / 2, maxX: cx + lx / 2, minZ: cz - lz / 2, maxZ: cz + lz / 2, top: h, bottom: 0 }); // ganz massiv (man kann springen)
   }
 
   // Bogen-Dekor an einer Wandfläche (normal zeigt in den Hof)
@@ -405,6 +406,7 @@ export function buildWorld(scene, renderer) {
     cyl(x, 2, z, r, h - 2, M.sand, { seg: 18 });
     cyl(x, h, z, r + 0.35, 0.5, M.trim, { seg: 18, collide: false });
     cone(x, h + 0.5, z, r + 0.6, roofH, M.roof, { seg: 18 });
+    W.colliders.push({ minX: x - r * 0.85, maxX: x + r * 0.85, minZ: z - r * 0.85, maxZ: z + r * 0.85, top: h, bottom: 0 });
   }
   tower(-21.5, 21.5, 3.4, 14, 7);
   tower(21.5, 21.5, 3.4, 14, 7);

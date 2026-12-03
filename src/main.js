@@ -133,7 +133,7 @@ class Game {
       this.pressed[e.code] = true;
       if (['Space', 'KeyE'].includes(e.code) && this.ui.dialogActive) this.ui.advance();
       if (e.code === 'Escape' || e.code === 'KeyP') {
-        if (this.state === 'play') this.pause(); else if (this.state === 'pause' && performance.now() - this.pauseTime > 400) this.resume();
+        if (this.state === 'play') this.pause(); else if (this.state === 'pause' && performance.now() - this.pauseTime > 400) this.resume(true);
       }
       if (e.code === 'KeyG') { this.fx = !this.fx; try { localStorage.setItem('filch_fx', this.fx ? '1' : '0'); } catch (er) {} this.ui.toast(this.fx ? 'Grafik-Effekte an' : 'Grafik-Effekte aus (schneller)', 1200); }
       if (e.code === 'KeyM') { const on = this.audio.toggleMusic(); this.ui.toast(on ? 'Musik an' : 'Musik aus', 1000); }
@@ -159,7 +159,11 @@ class Game {
     });
     document.addEventListener('pointerlockchange', () => {
       if (document.pointerLockElement === this.canvas) this.wasLocked = true;
-      else if (this.wasLocked && this.state === 'play') { this.wasLocked = false; this.pause(); }
+      else if (this.wasLocked && this.state === 'play') {
+        this.wasLocked = false;
+        // direkt nach dem Fortsetzen verliert der Browser die Maus manchmal noch einmal – dann nicht gleich wieder pausieren
+        if (performance.now() - (this.resumeTime || 0) > 800) this.pause();
+      }
     });
   }
 
@@ -183,10 +187,15 @@ class Game {
     document.getElementById('pause').classList.remove('hidden');
     if (document.pointerLockElement) document.exitPointerLock();
   }
-  resume() {
+  resume(byKey = false) {
     document.getElementById('pause').classList.add('hidden');
     this.state = 'play';
+    this.resumeTime = performance.now();
+    this.wasLocked = false;
     this.clock.getDelta();
+    // Mit Esc fortgesetzt: Maus nicht sofort wieder einfangen (sonst wertet der Browser die Esc-Taste als
+    // "Maus freigeben" und das Pausenmenü springt gleich wieder auf). Ein Klick ins Bild fängt sie wieder.
+    if (byKey) { this.ui.toast('Klick ins Bild für die Maussteuerung', 1600); return; }
     try { this.canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* ok */ }
   }
 
@@ -463,7 +472,7 @@ class Game {
     let speed = 0;
     // Springen (Leertaste)
     if (canMove && this.pressed.Space && !a.air && a.vy === 0 && this.t - (this.lastSay ?? -9) > 0.3) {
-      a.vy = a === this.cat ? 6.3 : 5.2; a.air = true;
+      a.vy = a === this.cat ? 7.6 : 7.0; a.air = true; // ca. 1,1 m (Filch) bzw. 1,3 m (Katze)
       if (a === this.filch && this.stamina > 0.05) this.stamina = Math.max(0, this.stamina - 0.05);
       this.audio.step(a === this.cat);
     }
