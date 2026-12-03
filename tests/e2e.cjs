@@ -225,10 +225,13 @@ async function skipDialogs(t, n = 60) {
     ok('K1 Peeves taucht auf und bietet Hilfe an', hs === 'hover' && await t.G(() => __game.interactables.some((i) => i.label === 'Peeves: Ablenken!')));
     await t.G(() => { const g = __game, it = g.interactables.find((i) => i.label === 'Peeves: Ablenken!'); if (it) { g.removeInteract(it); it.onDone(); } });
     await t.p.waitForFunction(() => __game.dbg.twins.distract, null, { timeout: 180000 }).catch(() => {});
-    await t.p.waitForTimeout(1500);
-    const lk = await t.G(() => { const T = __game.dbg.twins, g = T.george.position, pv = __game.dbg.helper.pv.position; if (!T.distract) return null;
-      const want = Math.atan2(pv.x - g.x, pv.z - g.z), cur = T.george.rotation.y + T.george.userData.headYaw; return Math.abs(Math.atan2(Math.sin(want - cur), Math.cos(want - cur))); });
-    ok('K2 Zwillinge schauen zu Peeves, solange er ablenkt', lk !== null && lk < 0.6, lk === null ? 'keine Ablenkung' : 'Abweichung ' + lk.toFixed(2) + ' rad');
+    // Blickrichtung (= Sichtkegel) dreht sich zu Peeves
+    const lookErr = () => { const T = __game.dbg.twins, g = T.george.position, pv = __game.dbg.helper.pv.position; if (!T.distract) return null;
+      const want = Math.atan2(pv.x - g.x, pv.z - g.z), cur = T.cone.rotation.y; return Math.abs(Math.atan2(Math.sin(want - cur), Math.cos(want - cur))); };
+    await t.p.waitForFunction(() => { const T = __game.dbg.twins, g = T.george.position, pv = __game.dbg.helper.pv.position; if (!T.distract) return false;
+      const want = Math.atan2(pv.x - g.x, pv.z - g.z), cur = T.cone.rotation.y; return Math.abs(Math.atan2(Math.sin(want - cur), Math.cos(want - cur))) < 0.4; }, null, { timeout: 90000 }).catch(() => {});
+    const lk = await t.G(lookErr);
+    ok('K2 Zwillinge schauen zu Peeves, solange er ablenkt', lk !== null && lk < 0.4, lk === null ? 'keine Ablenkung' : 'Abweichung ' + lk.toFixed(2) + ' rad');
     ok('K3 Keine Fehler', t.errs.length === 0, t.errs.slice(0, 2).join(' | '));
     await t.ctx.close();
   }
