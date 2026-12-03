@@ -354,7 +354,9 @@ function spawnTwins(G, ctx) {
         for (const st of [fred, george]) {
           const d = st.position.clone().sub(f).setY(0).normalize();
           st.rotation.y = Math.atan2(d.x, d.z);
-          st.position.addScaledVector(d, dt * 5.5);
+          const nx = st.position.x + d.x * dt * 5.5, nz = st.position.z + d.z * dt * 5.5;
+          if (!G.blocked(nx, nz, st.position.y, 0.28, false)) { st.position.x = nx; st.position.z = nz; }
+          st.position.y += (G.groundAt(st.position.x, st.position.z, st.position.y) - st.position.y) * Math.min(1, dt * 12);
           st.userData.crouch = 0; st.userData.tinker = false; st.userData.headYaw = 0;
           animateHumanoid(st, 5.5, dt, t);
         }
@@ -466,13 +468,16 @@ async function stepCatch(G, ctx, fresh) {
   }
   T.state = 'leave';
   const st0 = G.t;
+  // echte Wegsuche: über Treppen und durch die Tür ins Schloss, nicht durch Wände
+  const walkers = [T.fred, T.george].map((st, i) => ({ obj: st, path: G.findPath(st.position, out, 0.28) || [out], k: 1, delay: i * 0.7, done: false }));
   G.updaters.push((g, dt) => {
-    for (const st of [T.fred, T.george]) {
-      const d = out.clone().sub(st.position).setY(0);
-      if (d.length() > 0.5) { d.normalize(); st.rotation.y = Math.atan2(d.x, d.z); st.position.addScaledVector(d, dt * 2.2); st.position.y = Math.max(0, st.position.y - dt); }
-      animateHumanoid(st, 2.2, dt, g.t);
+    for (const w of walkers) {
+      if (w.done) continue;
+      const moving = g.t - st0 > w.delay && g.followPath(w.obj, w, 2.2, dt);
+      if (g.t - st0 > w.delay && !moving) { w.done = true; w.obj.visible = false; }
+      animateHumanoid(w.obj, moving ? 2.2 : 0, dt, g.t);
     }
-    if (g.t - st0 > 9) { T.fred.visible = T.george.visible = false; return false; }
+    if (walkers.every((w) => w.done) || g.t - st0 > 45) { T.fred.visible = T.george.visible = false; return false; }
     return true;
   });
   await G.wait(2.5);

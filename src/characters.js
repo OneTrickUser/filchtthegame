@@ -147,7 +147,7 @@ export function animateHumanoid(ch, speed, dt, t) {
   const u = ch.userData;
   if (u.rig) return animateRig(ch, speed, dt, t);
   const moving = speed > 0.05;
-  u.phase += dt * speed * u.stride;
+  u.phase += dt * speed * (u.stride / 5) * (Math.PI * 2) / (1.3 + 0.28 * speed);
   const runF = Math.min(1, speed / 4);
   const amp = moving ? 0.35 + runF * 0.45 : 0;
   const s = Math.sin(u.phase);
@@ -171,12 +171,20 @@ export function animateHumanoid(ch, speed, dt, t) {
 
 export function animateCat(cat, speed, dt, t) {
   const u = cat.userData;
-  u.phase += dt * speed * u.stride;
-  const amp = speed > 0.05 ? Math.min(0.8, 0.3 + speed * 0.1) : 0;
-  const s = Math.sin(u.phase);
-  u.legs[0].rotation.x = s * amp; u.legs[3].rotation.x = s * amp;
-  u.legs[1].rotation.x = -s * amp; u.legs[2].rotation.x = -s * amp;
-  u.body.position.y = 0.3 + (speed > 0.05 ? Math.abs(Math.cos(u.phase)) * 0.02 : 0);
+  // Schrittfrequenz an Schrittlänge gekoppelt (vorher viel zu hektisch)
+  u.phase += dt * speed * (Math.PI * 2) / (0.75 + 0.14 * speed);
+  const tgt = speed > 0.05 ? Math.min(0.75, 0.3 + speed * 0.08) : 0;
+  u.amp = (u.amp || 0) + (tgt - (u.amp || 0)) * Math.min(1, dt * 6);
+  u.gal = (u.gal || 0) + (Math.max(0, Math.min(1, (speed - 4.5) / 1.5)) - (u.gal || 0)) * Math.min(1, dt * 5);
+  u.airK = (u.airK || 0) + ((u.air ? 1 : 0) - (u.airK || 0)) * Math.min(1, dt * 12);
+  const amp = u.amp * (1 - u.airK), s = Math.sin(u.phase), sb = Math.sin(u.phase - 1.3), g = u.gal, air = u.airK;
+  // Gehen: diagonal gleich; Galopp: Vorderbeine zusammen, Hinterbeine versetzt
+  u.legs[0].rotation.x = s * amp - air * 0.7;
+  u.legs[1].rotation.x = (-s * (1 - g) + s * g) * amp - air * 0.7;
+  u.legs[2].rotation.x = (-s * (1 - g) + sb * g) * amp + air * 0.7;
+  u.legs[3].rotation.x = (s * (1 - g) + sb * g) * amp + air * 0.7;
+  u.body.rotation.x = g * Math.sin(u.phase - 0.6) * 0.12 * (1 - air) - air * 0.15;
+  u.body.position.y = 0.3 + (speed > 0.05 ? Math.abs(Math.cos(u.phase)) * 0.02 * (1 - g * 0.5) : 0);
   u.tail.forEach((sg, i) => { if (i > 0) sg.rotation.z = Math.sin(t * 2 + i * 0.6) * 0.12; });
   u.head.rotation.y = speed > 0.05 ? 0 : Math.sin(t * 0.7) * 0.4;
 }

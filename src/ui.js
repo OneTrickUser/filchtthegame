@@ -12,7 +12,7 @@ export const SPEAKERS = {
 
 export const CONTROLS = [
   ['W A S D', 'Laufen'], ['Maus', 'Kamera (Klick ins Bild fängt die Maus)'], ['Shift', 'Rennen (kostet Puste)'],
-  ['C (halten)', 'Schleichen'], ['E (halten)', 'Benutzen / Wischen / Aufheben'], ['Q', 'Wechsel Filch ↔ Mrs. Norris'],
+  ['C (halten)', 'Schleichen'], ['Leertaste', 'Springen'], ['E (halten)', 'Benutzen / Wischen / Aufheben'], ['Q', 'Wechsel Filch ↔ Mrs. Norris'],
   ['Leertaste / E', 'Dialog weiter'], ['M', 'Musik an/aus'], ['G', 'Grafik-Effekte an/aus'], ['Esc', 'Pause'],
 ];
 
@@ -83,7 +83,7 @@ export class UI {
       $('dName').textContent = sp.name;
       const pt = $('dPt');
       pt.style.background = `radial-gradient(circle at 35% 30%, ${sp.color}, #111)`;
-      pt.innerHTML = ln.who === 'norris' ? ICON_CAT.replace(/36/g, '70') : ln.who === 'filch' ? ICON_FILCH.replace(/36/g, '64') : sp.letter;
+      pt.innerHTML = sp.img ? `<img src="${sp.img}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">` : ln.who === 'norris' ? ICON_CAT.replace(/36/g, '70') : ln.who === 'filch' ? ICON_FILCH.replace(/36/g, '64') : sp.letter;
       pt.classList.toggle('hidden', ln.who === 'erzaehler');
       box.style.paddingLeft = ln.who === 'erzaehler' ? '26px' : '132px';
       $('dText').style.fontStyle = ln.who === 'erzaehler' ? 'italic' : 'normal';

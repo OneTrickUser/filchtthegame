@@ -14,12 +14,12 @@ const ron = (y) => kid(y, { ...GRY, hair: '#c0602a', hairStyle: y >= 5 ? 'long' 
   ...(y === 1 ? { sweater: '#7a1c1c', letter: 'R', tie: false } : {}), ...(y === 7 ? casual({ sweater: '#6a3a2a' }) : {}) });
 const hermine = (y) => kid(y, { ...GRY, female: true, head: 'f', hair: '#6a4426', hairStyle: y >= 5 ? 'straight' : 'long', iris: '#6a4a2a', skirtOn: true, trousers: '#5a5a62', seed: 31,
   ...(y === 7 ? casual({ sweater: '#7a4a5a' }) : {}) });
-const neville = (y) => kid(y, { ...GRY, head: 'r', hair: '#6a4a2c', hairStyle: 'short', iris: '#5a7a9a', seed: 41, ...(y === 7 ? casual({ sweater: '#5a4a3a', scars: true }) : {}) });
+const neville = (y) => kid(y, { ...GRY, head: 'r', hair: '#6a4a2c', hairStyle: 'side', iris: '#5a7a9a', seed: 41, ...(y === 7 ? casual({ sweater: '#5a4a3a', scars: true }) : {}) });
 const draco = (y) => kid(y, { ...SLY, hair: '#e8e0c0', hairStyle: 'slick', iris: '#8a9098', smirk: 1.2, smile: 0.1, seed: 51,
   ...(y === 6 ? casual({ sweater: '#141418', trousers: '#141418', shirt: '#1a1a1e' }) : {}) });
 const ginny = (y) => kid(y - 1, { ...GRY, female: true, head: 'f', hair: '#b84a20', hairStyle: 'straight', iris: '#6a5030', freckles: true, skirtOn: true, trousers: '#5a5a62', seed: 61 });
 const luna = (y) => kid(y - 1, { ...RAV, female: true, head: 'f', hair: '#e0d098', hairStyle: 'straight', iris: '#8ab0d0', acc: ['radish'], skirtOn: true, trousers: '#5a5a62', seed: 71, face: { eyeW: 0.21, eyeH: 0.14, irisR: 0.095 } });
-const cedric = { ...kid(6, { ...HUF, hair: '#5a3a22', hairStyle: 'short', iris: '#5a6a4a', seed: 81, scale: 1.1 }) };
+const cedric = { ...kid(6, { ...HUF, hair: '#7a5232', hairStyle: 'tousled', iris: '#5a6a4a', seed: 81, scale: 1.1 }) };
 const cho = { ...kid(5, { ...RAV, female: true, head: 'f', hair: '#141414', hairStyle: 'straight', iris: '#3a2a1a', skin: '#f0d4ae', skirtOn: true, trousers: '#5a5a62', seed: 91 }) };
 const krum = { ...kid(7, { hair: '#1a1612', hairStyle: 'buzz', iris: '#3a2a1a', robe: '#7a1a1a', lining: '#4a1010', crest: false, tie: false, sweater: '#5a1414', scale: 1.15, width: 1.1, seed: 101, smile: -0.2 }) };
 const fleur = { ...kid(7, { female: true, head: 'f', hair: '#ece4c8', hairStyle: 'straight', iris: '#5a8ad0', robe: '#7aa0d8', lining: '#a8c4ea', crest: false, tie: false, sweater: '#7aa0d8', skirtOn: true, trousers: '#c8d4ea', acc: ['beauxhat'], seed: 111, robeRough: 0.5 }) };
@@ -38,7 +38,7 @@ const sirius = (y) => A({ head: 'o', hairStyle: 'wild', hair: '#1a1614', beard: 
   ...(y === 3 ? { skin: '#dcc4ac', robe: '#3a3432', lining: '#2a2420', dirt: 0.6, bags: true } : { robe: '#2a2026', lining: '#5a1a2a', smile: 0.3 }) });
 const pettigrew = A({ head: 'r', hairStyle: 'thin', hair: '#7a6a5a', scale: 0.85, width: 1.15, robe: '#4a4236', lining: '#2a241e', iris: '#4a3a2a', teeth: true, smile: 0.2, seed: 301 });
 const trelawney = A({ female: true, head: 'f', hairStyle: 'bigcurly', hair: '#8a6a4a', acc: ['bigglasses'], robe: '#8a6a3a', lining: '#7a2a4a', iris: '#7a8a9a', seed: 311, face: { eyeW: 0.2, eyeH: 0.13, irisR: 0.09 } });
-const moody = A({ head: 'o', hairStyle: 'wild', hair: '#7a7268', acc: ['magiceye'], scars: true, robe: '#3a3028', lining: '#2a2018', vest: '#3a3028', iris: '#5a4a3a', smile: -0.4, seed: 321, dirt: 0.5 });
+const moody = A({ head: 'o', hairStyle: 'wild', hair: '#a89e8e', acc: ['magiceye'], scars: true, robe: '#3a3028', lining: '#2a2018', vest: '#3a3028', iris: '#5a4a3a', smile: -0.4, seed: 321, dirt: 0.5 });
 const voldemort = A({ head: 's', skin: '#e8e4e0', iris: '#c02020', slits: true, robe: '#0c0c0e', lining: '#0c0c0e', vest: '#0c0c0e', scale: 1.04, seed: 331, wandColor: 0xd8d0c0,
   face: { slitPupil: true, sclera: '#efe6dc', lip: '#d8ccc8', mouthLine: 'rgba(90,60,60,0.8)', brow: 'rgba(0,0,0,0)', lipUp: 0.2, lipLo: 0.2, smile: -0.1, socketCol: 'rgba(120,90,110,0.35)' } });
 const umbridge = A({ female: true, head: 'r', hairStyle: 'curly', hair: '#9a7a5a', acc: ['bow'], robe: '#e8a0b8', lining: '#f4c8d8', vest: '#f0b0c8', scale: 0.86, width: 1.25, smile: 0.7, lip: '#d06a8a', iris: '#6a4a3a', seed: 341, robeRough: 0.6 });

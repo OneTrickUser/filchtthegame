@@ -485,7 +485,7 @@ export function paintFace(o) {
       const z = 1 - 2 * py / H, s = Math.sqrt(Math.max(0, 1 - z * z));
       for (let px = 0; px < W; px++) {
         const a = (px / W - 0.5) * Math.PI * 2, f = s * Math.cos(a);
-        const zt = -0.5 + 1.0 * _sst(-0.6, 0.85, f) - 0.03;
+        const zt = -0.5 + 1.0 * _sst(-0.6, 0.85, f) - 0.03 + (o.hairlineOff || 0);
         const k = _sst(-0.03, 0.02, z - zt);
         if (k <= 0) continue;
         const i = (py * W + px) * 4;
@@ -501,7 +501,6 @@ export function paintFace(o) {
   }
   soft(0, -0.62, 0.18, 'rgba(110,60,40,0.12)', 0.5); // Kinnschatten
   soft(0, 0.45, 0.35, 'rgba(255,240,225,0.12)', 0.6); // Stirn hell
-  if (o.hairline && o.hairlineOff === undefined) {}
   if (o.scalp) { // Glatze: glänzend mit Altersflecken
     soft(0, 0.85, 0.5, 'rgba(255,235,215,0.25)', 1);
     for (let i = 0; i < 18; i++) soft((rand() - 0.5) * 0.9, 0.55 + rand() * 0.4, 0.02 + rand() * 0.03, 'rgba(150,100,60,0.35)');
@@ -726,7 +725,7 @@ export function makeChar(o = {}) {
   const faceKey = base === 'elf' ? 'elf' : base + (female ? '_f' : '');
   const fo = { skin: skinCol, seed: o.seed || 41, iris: o.iris || '#4a7ab0', brow: o.brow || col(hairCol, 0.75), ...FACE_DEF[faceKey], ...(o.face || {}) };
   for (const k of ['freckles', 'scar', 'scars', 'wrinkles', 'stubble', 'bags', 'teeth', 'slits', 'eyeShadow', 'smile', 'smirk', 'lip']) if (o[k] !== undefined) fo[k] = o[k];
-  if (o.hairline !== false && o.hairStyle && !['thin', 'bald', 'slick'].includes(o.hairStyle)) fo.hairline = o.hairlineCol || hairCol;
+  if (o.hairline !== false && o.hairStyle && !['thin', 'bald', 'slick'].includes(o.hairStyle)) { fo.hairline = o.hairlineCol || hairCol; fo.hairlineOff = { side: 0.1, tousled: 0.11 }[o.hairStyle] || 0; }
   const tieTex = (() => { const c = canvas(64, 64), x = c.getContext('2d'); x.fillStyle = house1; x.fillRect(0, 0, 64, 64); x.strokeStyle = house2; x.lineWidth = 8; for (let i = -64; i < 128; i += 22) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 64, 64); x.stroke(); } const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); return t; })();
   const mats = {
     skin: std({ color: skinCol, roughness: 0.62 }), shoes: std({ color: o.shoes || 0x111111, roughness: 0.35 }), trousers: std({ color: o.trousers || 0x34343c }),
@@ -859,23 +858,26 @@ function pose(R, name, x = 0, y = 0, z = 0) {
 export function animateRig(ch, speed, dt, t) {
   const u = ch.userData, R = u.rig;
   const moving = speed > 0.05;
-  u.phase += dt * speed * u.stride;
+  // Schrittfrequenz passend zur Schrittlänge: schneller laufen = längere Schritte, nicht nur hektischere Beine
+  u.phase += dt * speed * (u.stride / 5) * (Math.PI * 2) / (1.3 + 0.28 * speed);
   const runF = Math.min(1, speed / 4);
   const target = moving ? 0.35 + runF * 0.4 : 0;
-  u.amp = (u.amp || 0) + (target - (u.amp || 0)) * Math.min(1, dt * 10);
-  const amp = u.amp, s = Math.sin(u.phase), c = Math.cos(u.phase);
+  u.amp = (u.amp || 0) + (target - (u.amp || 0)) * Math.min(1, dt * 6);
+  u.airK = (u.airK || 0) + ((u.air ? 1 : 0) - (u.airK || 0)) * Math.min(1, dt * 12);
+  const air = u.airK, ga = 1 - air;
+  const amp = u.amp * ga, s = Math.sin(u.phase), c = Math.cos(u.phase);
   const cr = u.crouch || 0;
   const S = u.legSign ?? 1; // Achsen-Vorzeichen
   // Beine
   const lift = (v) => Math.max(0, v);
-  pose(R, 'thigh.L', S * (s * amp - cr * 0.9), 0, 0);
-  pose(R, 'thigh.R', S * (-s * amp - cr * 0.9), 0, 0);
-  pose(R, 'shin.L', S * (lift(-c) * amp * 1.3 + cr * 1.5), 0, 0);
-  pose(R, 'shin.R', S * (lift(c) * amp * 1.3 + cr * 1.5), 0, 0);
+  pose(R, 'thigh.L', S * (s * amp - cr * 0.9 - air * 0.6), 0, 0);
+  pose(R, 'thigh.R', S * (-s * amp - cr * 0.9 - air * 0.25), 0, 0);
+  pose(R, 'shin.L', S * (lift(-c) * amp * 1.3 + cr * 1.5 + air * 0.9), 0, 0);
+  pose(R, 'shin.R', S * (lift(c) * amp * 1.3 + cr * 1.5 + air * 0.5), 0, 0);
   pose(R, 'foot.L', S * cr * 0.6, 0, 0); pose(R, 'foot.R', S * cr * 0.6, 0, 0);
   // Becken-Wippen, Hinken
-  let bob = moving ? Math.abs(c) * 0.035 * (0.6 + runF) : Math.sin(t * 2) * 0.004;
-  if (u.limp && moving) bob += s > 0 ? 0.018 : 0;
+  let bob = moving ? Math.abs(c) * 0.035 * (0.6 + runF) * ga : Math.sin(t * 2) * 0.004;
+  if (u.limp && moving) bob += (0.5 + 0.5 * Math.tanh(s * 4)) * 0.018 * ga; // weiches Hinken statt Sprung
   u.model.position.y = bob - cr * 0.28;
   u.model.position.z = 0;
   // Oberkörper
@@ -901,8 +903,8 @@ export function animateRig(ch, speed, dt, t) {
     pose(R, 'upper_arm.R', S * (-s * amp * 0.6), 0, 0.08); pose(R, 'forearm.R', S * -0.25, 0, 0);
   } else {
     const lanternArm = u.kind === 'filch' ? 0.35 : 1;
-    pose(R, 'upper_arm.L', S * (-s * amp * 0.7), 0, -0.06);
-    pose(R, 'upper_arm.R', S * (s * amp * 0.7 * lanternArm - (u.kind === 'filch' ? 0.15 : 0)), 0, 0.06);
+    pose(R, 'upper_arm.L', S * (-s * amp * 0.7 - air * 0.5), 0, -0.06 - air * 0.4);
+    pose(R, 'upper_arm.R', S * (s * amp * 0.7 * lanternArm - (u.kind === 'filch' ? 0.15 : 0) - air * 0.3), 0, 0.06 + air * 0.3);
     pose(R, 'forearm.L', S * -(0.15 + lift(s) * amp * 0.6), 0, 0);
     pose(R, 'forearm.R', S * -(0.15 + lift(-s) * amp * 0.6 * lanternArm), 0, 0);
   }

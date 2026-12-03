@@ -9,7 +9,7 @@ import { buildWorld } from './world.js';
 import { makeFilch, makeCat, makeStudent, makeChar, makePeeves, animateHumanoid, animateCat, animatePeeves } from './characters.js';
 import { ROSTER } from './roster.js';
 import { Audio } from './audio.js';
-import { UI } from './ui.js';
+import { UI, SPEAKERS } from './ui.js';
 import { runChapter1, CH1_STEPS } from './chapter1.js';
 import { loadModels } from './rig.js';
 
@@ -41,6 +41,7 @@ class Game {
     this.filch = this.makeActor(makeFilch(), 'filch', 0.38);
     this.cat = this.makeActor(makeCat(), 'cat', 0.22);
     this.active = this.filch;
+    try { this.makePortraits(); } catch (e) { console.warn('Portraits', e); }
 
     this.keys = {};
     this.pressed = {};
@@ -74,6 +75,40 @@ class Game {
     this.cat.obj.position.set(1, 0, -15);
     this.clock = new THREE.Clock();
     this.renderer.setAnimationLoop(() => this.loop());
+  }
+
+  // Sprecherbilder für Dialoge: echte Köpfe der Figuren einmal rendern und als Bild ablegen
+  makePortraits() {
+    const sc = new THREE.Scene();
+    sc.background = new THREE.Color('#4a3622');
+    sc.add(new THREE.HemisphereLight(0xfff0e0, 0x403020, 1.5));
+    const key = new THREE.DirectionalLight(0xffe8d0, 2.4); key.position.set(-1.5, 2, 3); sc.add(key);
+    const rim = new THREE.DirectionalLight(0xc8d8ff, 1.3); rim.position.set(2, 1.5, -2); sc.add(rim);
+    const R = this.renderer, el = R.domElement;
+    const cam = new THREE.PerspectiveCamera(24, el.width / el.height, 0.01, 50);
+    const cv = document.createElement('canvas'); cv.width = cv.height = 192;
+    const ctx = cv.getContext('2d');
+    const twin = (l) => makeStudent({ hair: '#b5662f', freckles: true, seed: 41, letter: l });
+    const list = [
+      ['filch', () => makeFilch(), 0.12, 0.22],
+      ['fred', () => twin('F'), 0.09, 0.24],
+      ['george', () => twin('G'), 0.09, 0.24],
+      ['peeves', () => makePeeves(), 0.0, 0.3],
+      ['norris', () => makeCat(), 0.0, 0.17],
+    ];
+    for (const [k, build, up, rad] of list) {
+      const o = build(); sc.add(o); o.updateMatrixWorld(true);
+      if (k === 'george') o.rotation.y = -0.25; else o.rotation.y = 0.25;
+      o.updateMatrixWorld(true);
+      const hp = new THREE.Vector3(); o.userData.head.getWorldPosition(hp); hp.y += up;
+      const dist = rad / Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+      cam.position.set(hp.x, hp.y + 0.03, hp.z + dist); cam.lookAt(hp);
+      R.render(sc, cam);
+      const S = Math.min(el.width, el.height);
+      ctx.drawImage(el, (el.width - S) / 2, (el.height - S) / 2, S, S, 0, 0, 192, 192);
+      SPEAKERS[k].img = cv.toDataURL('image/png');
+      sc.remove(o);
+    }
   }
 
   makeActor(obj, kind, radius) {
@@ -173,6 +208,7 @@ class Game {
     this.controlLock = true;
     await this.ui.dialog(lines);
     this.controlLock = false;
+    this.lastSay = this.t;
   }
   addAnsehen(v, why) {
     this.ansehen = Math.max(0, Math.min(100, this.ansehen + v));
@@ -249,14 +285,14 @@ class Game {
   }
 
   // ---------- Physik ----------
-  blocked(x, z, y, r) {
+  blocked(x, z, y, r, dyn = true) {
     for (const c of this.W.colliders) {
       if (c.top <= y + STEP_H || c.bottom >= y + 1.6) continue;
       const cx = Math.max(c.minX, Math.min(x, c.maxX));
       const cz = Math.max(c.minZ, Math.min(z, c.maxZ));
       if ((x - cx) ** 2 + (z - cz) ** 2 < r * r) return true;
     }
-    for (const b of this.dynColliders || []) {
+    if (dyn) for (const b of this.dynColliders || []) {
       if ((x - b.x) ** 2 + (z - b.z) ** 2 < (r + b.r) ** 2) return true;
     }
     return false;
@@ -268,15 +304,91 @@ class Game {
     }
     return g;
   }
+  // steckt eine Figur in der Geometrie fest (z.B. in einer Stufe), nächsten freien Platz suchen
+  unstick(a) {
+    const p = a.obj.position;
+    for (let rr = 0; rr <= 3; rr += 0.15) {
+      const n = rr ? Math.ceil(rr * 12) : 1;
+      for (let k = 0; k < n; k++) {
+        const ang = (k / n) * Math.PI * 2, x = p.x + Math.cos(ang) * rr, z = p.z + Math.sin(ang) * rr;
+        const y = this.groundAt(x, z, p.y + 1.0);
+        if (y - p.y > 1.2) continue;
+        if (!this.blocked(x, z, y, a.radius, false)) { p.set(x, y, z); a.vy = 0; return true; }
+      }
+    }
+    return false;
+  }
   moveActor(a, dx, dz, dt) {
     const p = a.obj.position;
+    if (this.blocked(p.x, p.z, p.y, a.radius, false)) this.unstick(a);
     if (dx || dz) {
       if (!this.blocked(p.x + dx, p.z, p.y, a.radius)) p.x += dx;
       if (!this.blocked(p.x, p.z + dz, p.y, a.radius)) p.z += dz;
     }
     const g = this.groundAt(p.x, p.z, p.y);
-    if (p.y > g + 0.01) { a.vy -= 22 * dt; p.y = Math.max(g, p.y + a.vy * dt); if (p.y === g) a.vy = 0; }
-    else { p.y += (g - p.y) * Math.min(1, dt * 18); a.vy = 0; }
+    if (a.vy > 0 || p.y > g + 0.01) {
+      a.vy -= 22 * dt; p.y += a.vy * dt;
+      if (p.y <= g) { p.y = g; a.vy = 0; }
+      a.air = p.y > g + 0.05;
+    } else { p.y += (g - p.y) * Math.min(1, dt * 18); a.vy = 0; a.air = false; }
+  }
+
+  // Wegsuche (A*) auf einem 25-cm-Raster: berücksichtigt Wände, Stufen und Höhen
+  findPath(from, to, r = 0.3) {
+    const S = 0.25, gi = (v) => Math.round(v / S);
+    const ti = gi(to.x), tj = gi(to.z);
+    const k3 = (i, j, y) => i + ',' + j + ',' + Math.round(y * 10);
+    const startY = this.groundAt(from.x, from.z, from.y);
+    const start = { i: gi(from.x), j: gi(from.z), y: startY, g: 0, f: 0, p: null };
+    const h = (n) => Math.hypot(n.i - ti, n.j - tj);
+    start.f = h(start);
+    const heap = [start], best = new Map([[k3(start.i, start.j, start.y), 0]]);
+    const push = (n) => { heap.push(n); let c = heap.length - 1; while (c > 0) { const pa = (c - 1) >> 1; if (heap[pa].f <= heap[c].f) break; [heap[pa], heap[c]] = [heap[c], heap[pa]]; c = pa; } };
+    const pop = () => { const top = heap[0], last = heap.pop(); if (heap.length) { heap[0] = last; let c = 0; for (;;) { const l = 2 * c + 1, rr = l + 1; let m = c; if (l < heap.length && heap[l].f < heap[m].f) m = l; if (rr < heap.length && heap[rr].f < heap[m].f) m = rr; if (m === c) break; [heap[m], heap[c]] = [heap[c], heap[m]]; c = m; } } return top; };
+    const D = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+    let found = null, n = 0;
+    while (heap.length && n++ < 40000) {
+      const cur = pop();
+      if (Math.abs(cur.i - ti) <= 1 && Math.abs(cur.j - tj) <= 1) { found = cur; break; }
+      if (cur.g > (best.get(k3(cur.i, cur.j, cur.y)) ?? 1e9) + 1e-6) continue;
+      for (const [di, dj, cost] of D) {
+        const ni = cur.i + di, nj = cur.j + dj, x = ni * S, z = nj * S;
+        if (x < -27 || x > 27 || z < -67 || z > 27) continue;
+        if (this.blocked(x, z, cur.y, r, false)) continue;
+        if (di && dj && (this.blocked(cur.i * S, z, cur.y, r, false) || this.blocked(x, cur.j * S, cur.y, r, false))) continue;
+        const y = this.groundAt(x, z, cur.y);
+        if (cur.y - y > 0.6) continue; // nicht von Mauern/Terrassen springen
+        const nk = k3(ni, nj, y), g = cur.g + cost;
+        if (g >= (best.get(nk) ?? 1e9)) continue;
+        best.set(nk, g);
+        const nd = { i: ni, j: nj, y, g, p: cur }; nd.f = g + h(nd);
+        push(nd);
+      }
+    }
+    if (!found) return null;
+    const pts = [];
+    for (let c = found; c; c = c.p) pts.push(new THREE.Vector3(c.i * S, c.y, c.j * S));
+    pts.reverse(); pts.push(to.clone());
+    // Glätten: Punkte überspringen, solange die direkte Linie frei ist
+    const clear = (a, b) => { const L = a.distanceTo(b), st = Math.ceil(L / 0.1); for (let q = 1; q < st; q++) { const x = a.x + (b.x - a.x) * q / st, z = a.z + (b.z - a.z) * q / st; if (this.blocked(x, z, Math.min(a.y, b.y), r, false) || Math.abs(this.groundAt(x, z, Math.max(a.y, b.y)) - (a.y + (b.y - a.y) * q / st)) > 0.6) return false; } return true; };
+    const out = [pts[0]];
+    let i = 0;
+    while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !clear(pts[i], pts[j])) j--; out.push(pts[j]); i = j; }
+    return out;
+  }
+  // Figur folgt einem Pfad (gibt false zurück, wenn angekommen)
+  followPath(obj, st, speed, dt) {
+    const tgt = st.path[st.k];
+    if (!tgt) return false;
+    const p = obj.position, d = new THREE.Vector3(tgt.x - p.x, 0, tgt.z - p.z), L = d.length();
+    if (L < 0.2) { st.k++; return st.k < st.path.length; }
+    d.multiplyScalar(Math.min(L, speed * dt) / L);
+    p.x += d.x; p.z += d.z;
+    const g = this.groundAt(p.x, p.z, p.y);
+    p.y += (g - p.y) * Math.min(1, dt * (g < p.y ? 10 : 18));
+    let dy = Math.atan2(d.x, d.z) - obj.rotation.y; dy = Math.atan2(Math.sin(dy), Math.cos(dy));
+    obj.rotation.y += dy * Math.min(1, dt * 8);
+    return true;
   }
 
   // ---------- Hauptschleife ----------
@@ -337,13 +449,22 @@ class Game {
     const sneaking = canMove && k.KeyC && a === this.filch;
     let running = canMove && (k.ShiftLeft || k.ShiftRight) && len > 0;
     if (a === this.filch) {
-      if (running && this.stamina > 0.02) this.stamina = Math.max(0, this.stamina - dt * 0.22);
+      // Puste: wer leer ist, muss sich erst etwas erholen (kein Flackern zwischen Rennen und Gehen)
+      if (this.stamina <= 0.02) this.exhausted = true;
+      if (this.exhausted && this.stamina > 0.3) this.exhausted = false;
+      if (running && !this.exhausted) this.stamina = Math.max(0, this.stamina - dt * 0.22);
       else { running = false; this.stamina = Math.min(1, this.stamina + dt * 0.12); }
       this.ui.setStamina(this.stamina);
     }
     this.sneaking = sneaking;
     const base = a === this.cat ? (running ? 6.5 : 3.6) : sneaking ? 1.3 : running ? 4.3 : 2.5;
     let speed = 0;
+    // Springen (Leertaste)
+    if (canMove && this.pressed.Space && !a.air && a.vy === 0 && this.t - (this.lastSay ?? -9) > 0.3) {
+      a.vy = a === this.cat ? 6.3 : 5.2; a.air = true;
+      if (a === this.filch && this.stamina > 0.05) this.stamina = Math.max(0, this.stamina - 0.05);
+      this.audio.step(a === this.cat);
+    }
     if (len > 0) {
       const fx = -Math.sin(this.cam.yaw), fz = -Math.cos(this.cam.yaw);
       const rx = Math.cos(this.cam.yaw), rz = -Math.sin(this.cam.yaw);
@@ -357,8 +478,9 @@ class Game {
     } else this.moveActor(a, 0, 0, dt);
     a.obj.rotation.y = a.yaw;
     a.speed = speed;
+    a.air = a.air || false;
     // Schritte
-    if (speed > 0) {
+    if (speed > 0 && !a.air) {
       this.stepAcc += dt * speed * (a === this.cat ? 1.4 : 0.8);
       if (this.stepAcc > 1) { this.stepAcc = 0; if (!sneaking) this.audio.step(a === this.cat); }
     }
@@ -370,8 +492,13 @@ class Game {
     if (other !== this.cat || this.catPinned) other.speed = 0;
 
     this.filch.obj.userData.crouch = THREE.MathUtils.lerp(this.filch.obj.userData.crouch || 0, sneaking ? 1 : 0, dt * 8);
-    animateHumanoid(this.filch.obj, this.filch.speed, dt, t);
-    animateCat(this.cat.obj, this.cat.speed, dt, t);
+    // Animation mit geglätteter Geschwindigkeit (kein Ruckeln bei Tempowechseln)
+    for (const ac of [this.filch, this.cat]) {
+      ac.animSpeed = THREE.MathUtils.lerp(ac.animSpeed || 0, ac.speed, Math.min(1, dt * 8));
+      ac.obj.userData.air = !!ac.air;
+    }
+    animateHumanoid(this.filch.obj, this.filch.animSpeed, dt, t);
+    animateCat(this.cat.obj, this.cat.animSpeed, dt, t);
 
     // drinnen/draußen
     const inside = this.filch.obj.position.z < -21.5 || this.active.obj.position.z < -21.5;
@@ -458,7 +585,7 @@ class Game {
     const target = f.obj.position.clone().add(behind);
     const d = new THREE.Vector3().subVectors(target, c.obj.position).setY(0);
     const dist = d.length();
-    if (dist > 18) { c.obj.position.copy(target); c.speed = 0; return; }
+    if (dist > 18) { c.obj.position.copy(target); c.vy = 0; this.unstick(c); c.speed = 0; return; }
     if (dist > 0.5) {
       const sp = Math.min(6, dist * 2.2);
       d.normalize();
@@ -522,4 +649,5 @@ window.addEventListener('DOMContentLoaded', async () => {
   window.__game = g;
   window.__steps = CH1_STEPS;
   window.__mk = { makeStudent, makeChar, makePeeves, animateHumanoid, ROSTER, THREE };
+  window.__sp = SPEAKERS;
 });
