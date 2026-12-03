@@ -6,7 +6,8 @@ import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import * as THREE from 'three';
 import { buildWorld } from './world.js';
-import { makeFilch, makeCat, makeStudent, makePeeves, animateHumanoid, animateCat, animatePeeves } from './characters.js';
+import { makeFilch, makeCat, makeStudent, makeChar, makePeeves, animateHumanoid, animateCat, animatePeeves } from './characters.js';
+import { ROSTER } from './roster.js';
 import { Audio } from './audio.js';
 import { UI } from './ui.js';
 import { runChapter1, CH1_STEPS } from './chapter1.js';
@@ -520,5 +521,5 @@ window.addEventListener('DOMContentLoaded', async () => {
   const g = new Game();
   window.__game = g;
   window.__steps = CH1_STEPS;
-  window.__mk = { makeStudent, makePeeves, animateHumanoid };
+  window.__mk = { makeStudent, makeChar, makePeeves, animateHumanoid, ROSTER, THREE };
 });

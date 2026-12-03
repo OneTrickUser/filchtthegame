@@ -1,7 +1,7 @@
 // Figuren aus Grundformen (Low-Poly, früher-2000er-Stil)
 import * as THREE from 'three';
 import { swayRobe, animateRig } from './people.js';
-export { makeFilch, makeStudent } from './people.js';
+export { makeFilch, makeStudent, makeChar } from './people.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
 

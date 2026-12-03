@@ -221,7 +221,7 @@ def head_shape(p, H):
     X, Y, Z = x, y, z
     if z < 0:
         t = -z
-        X *= 1 - H.get('jaw', 0.3) * t ** 1.6
+        X *= 1 - H.get('jaw', 0.3) * t ** H.get('jexp', 1.6)
         if y > 0: Y *= 1 - 0.4 * t ** 1.4
     if y > 0 and z > -0.3: Y *= 1 + H.get('back', 0.1) * (1 - abs(z))
     # Schläfen
@@ -247,6 +247,15 @@ def head_shape(p, H):
         Y -= 0.7 * H.get('lip', 0.04) * _g(p, (0, -0.95, -0.5), 0.12)
         Y += 0.025 * math.exp(-((z + 0.45) / 0.022) ** 2) * math.exp(-(x / 0.2) ** 2)   # Mundspalte
         Y -= H.get('chin', 0.05) * _g(p, (0, -0.85, -0.8), 0.25)
+        for sx in (-1, 1):
+            cb = H.get('cbone', 0.0) * _g(p, (sx * 0.62, -0.72, 0.0), 0.18)       # Wangenknochen
+            X += sx * cb * 0.6; Y -= cb
+            jc = H.get('jawc', 0.0) * _g(p, (sx * 0.62, -0.45, -0.6), 0.2)       # Kieferwinkel
+            X += sx * jc; Y -= jc * 0.3
+            Y -= H.get('chinw', 0.0) * _g(p, (sx * 0.13, -0.85, -0.82), 0.14)    # breites Kinn
+            Y += H.get('hollow', 0.0) * _g(p, (sx * 0.5, -0.8, -0.35), 0.15)     # eingefallene Wangen
+        if H.get('flat'):
+            Y += H['flat'] * math.exp(-(x / 0.3) ** 2) * _sstep(-0.5, -0.2, z) * (1 - _sstep(0.1, 0.4, z)) * _sstep(0.6, 0.95, f)
     return (X, Y, Z)
 
 
@@ -497,7 +506,138 @@ def tube(name, pts, radii, mat, seg=10):
 
 
 # =====================================================================
+# Weitere Frisuren / Bärte
+# =====================================================================
+def zt_off(off):
+    return lambda p: p[2] - (zt_mop(-p[1]) + off)
+
+
+def locks_short(seed, fringe=0.48, out=0.06):
+    R = random.Random(seed); L = []
+    for k in range(13):
+        a = -0.8 + 1.6 * k / 12
+        L.append((a, R.uniform(0.2, 0.4), math.acos(fringe) + R.uniform(-0.04, 0.04), 0.25, R.uniform(0.16, 0.2), out, 0))
+    for k in range(34):
+        a = 0.85 + (2 * math.pi - 1.7) * k / 33
+        b1 = math.acos(max(-0.95, min(0.95, zt_mop(math.cos(a)) + 0.02)))
+        L.append((a, R.uniform(0.3, 0.6), b1, R.uniform(-0.08, 0.08), R.uniform(0.16, 0.2), out * 0.6, 0))
+    for k in range(10):
+        L.append((R.uniform(0, 2 * math.pi), 0.05, 0.7, R.uniform(-0.3, 0.3), 0.2, 0.02, 0))
+    return L
+
+
+def locks_slick(seed):
+    """nach hinten gekämmt (Draco/Lucius kurz)"""
+    R = random.Random(seed); L = []
+    for k in range(16):
+        a = -1.0 + 2.0 * k / 15
+        L.append((a, 1.02, 0.15, R.uniform(-0.05, 0.05), 0.17, 0.0, 0))
+    for k in range(30):
+        a = 1.0 + (2 * math.pi - 2.0) * k / 29
+        b1 = math.acos(max(-0.95, min(0.95, zt_mop(math.cos(a)) + 0.02)))
+        L.append((a, 0.15, b1, 0.0, 0.18, 0.02, 0))
+    return L
+
+
+def locks_straight(seed, drop=0.22, bulk=0.06, parting=True):
+    R = random.Random(seed); L = []
+    for sgn in (-1, 1):
+        for k in range(7):
+            a = sgn * (0.06 + 0.13 * k)
+            L.append((a, 0.12, 1.25 + 0.08 * k, sgn * 0.55, 0.17, bulk, 0 if k < 4 else drop * 0.8))
+    for k in range(44):
+        a = 1.0 + (2 * math.pi - 2.0) * k / 43 + R.uniform(-0.03, 0.03)
+        L.append((a, R.uniform(0.2, 0.5), 1.8, R.uniform(-0.05, 0.05), R.uniform(0.15, 0.19), bulk, drop * R.uniform(0.85, 1.1)))
+    return L
+
+
+def locks_wild(seed, drop=0.2, bulk=0.25):
+    R = random.Random(seed); L = []
+    for k in range(70):
+        a = R.uniform(0, 2 * math.pi)
+        fe = math.cos(a)
+        if fe > 0.55:
+            L.append((a, R.uniform(0.1, 0.4), R.uniform(1.0, 1.2), R.uniform(-0.6, 0.6), R.uniform(0.17, 0.24), bulk, 0))
+        else:
+            L.append((a, R.uniform(0.1, 0.6), R.uniform(1.6, 1.9), R.uniform(-0.4, 0.4), R.uniform(0.17, 0.24), bulk, drop * R.uniform(0.6, 1.2)))
+    return L
+
+
+def locks_curly(seed, n=90, ln=0.35, out=0.15):
+    R = random.Random(seed); L = []
+    for k in range(n):
+        a = R.uniform(0, 2 * math.pi); fe = math.cos(a)
+        lim = math.acos(max(-0.9, min(0.9, zt_mop(fe) + 0.02)))
+        b0 = R.uniform(0.05, lim - 0.1)
+        L.append((a, b0, min(lim, b0 + ln), R.uniform(-0.8, 0.8), R.uniform(0.14, 0.2), out, 0))
+    return L
+
+
+def locks_spiky(seed):
+    R = random.Random(seed); L = []
+    for k in range(45):
+        a = R.uniform(0, 2 * math.pi)
+        b0 = R.uniform(0.05, 1.1)
+        L.append((a, b0, b0 + 0.25, R.uniform(-0.3, 0.3), 0.16, 0.35, 0))
+    return L + locks_short(seed + 1, 0.55, 0.02)
+
+
+def locks_bun():
+    L = []
+    for k in range(24):
+        a = 2 * math.pi * k / 24
+        L.append((a, 1.1 if math.cos(a) > 0.3 else 1.5, 0.55, 0.0, 0.2, 0.0, 0))
+    return L
+
+
+def locks_thin(seed):
+    """Haarkranz (Glatze oben)"""
+    R = random.Random(seed); L = []
+    for k in range(50):
+        a = 1.1 + (2 * math.pi - 2.2) * k / 49
+        L.append((a, R.uniform(1.0, 1.2), R.uniform(1.6, 1.75), R.uniform(-0.1, 0.1), R.uniform(0.08, 0.12), 0.03, 0))
+    return L
+
+
+def region_thin(p):
+    return min(0.55 - p[2], p[2] + 0.4, 0.2 + p[1] * 0.9)
+
+
+def beard_locks(seed, drop, n=50, bulk=0.1, w=(0.14, 0.2)):
+    R = random.Random(seed); L = []
+    for k in range(n):
+        a = -1.35 + 2.7 * k / (n - 1) + R.uniform(-0.03, 0.03)
+        b0 = math.acos(-0.3) + abs(a) * 0.05
+        L.append((a, b0 + R.uniform(0, 0.15), math.acos(-0.88), -a * 0.15, R.uniform(*w), bulk, drop * (1 - 0.6 * abs(a) / 1.35) * R.uniform(0.8, 1.1)))
+    return L
+
+
+def mustache_locks(drop=0.03, w=0.13):
+    L = []
+    for sgn in (-1, 1):
+        for k in range(5):
+            a = sgn * (0.06 + 0.07 * k)
+            L.append((a, math.acos(-0.3), math.acos(-0.45), sgn * 0.3, w, 0.05, drop))
+    return L
+
+
+def goatee_locks():
+    return [(a, math.acos(-0.62), math.acos(-0.9), 0.0, 0.14, 0.06, 0.04) for a in (-0.22, -0.11, 0.0, 0.11, 0.22)] + mustache_locks(0.02, 0.1)
+
+
+def region_beard(p):
+    x, y, z = p
+    if abs(x) < 0.2 and -0.6 < z < -0.28 and -y > 0.7: return -1
+    return min(-0.3 - z, -y + 0.15)
+
+
+def no_region(p):
+    return -1.0
+
+
+# =====================================================================
 # Schüler (ca. 1,65 m mit Kopf, großer Kopf wie im Spielstil der 2000er)
+# Varianten: Köpfe head_m/head_f, Frisuren hair_*, Rock, Krawatte
 # =====================================================================
 def student():
     reset()
@@ -542,22 +682,29 @@ def student():
     rig = make_armature('student', B)
     skin_to(body, rig, B, rules=lambda p: (['hips', 'spine', 'thigh.L', 'thigh.R'] if p.z > 0.7 and p.z < 0.9 and abs(p.x) < 0.17 else None))
 
-    # Kopf
-    HC, HS = (0, -0.014, 1.5), (0.134, 0.14, 0.14)
-    H = dict(nose=0.24, nose_z=-0.15, nose_tip=0.08, socket=0.045, brow=0.03, cheek=0.08, lip=0.05, chin=0.06, jaw=0.22, back=0.1)
-    head = make_head('head', H, HC, HS)
-    ears = make_ears('ear', H, HC, HS, 1.0)
-    mop = make_hair('hair_mop', H, HC, HS, lambda p: p[2] - zt_mop(-p[1]), lambda p: 0.08 + 0.03 * max(0.0, p[2]), locks_mop(5))
-    lng = make_hair('hair_long', H, HC, HS, lambda p: p[2] - (zt_mop(-p[1]) + 0.05), lambda p: 0.08 + 0.03 * max(0.0, p[2]), locks_long(7))
-    for o in [head, mop, lng] + ears:
+    # Köpfe: etwas schmaler und kantiger (Wangenknochen, Kieferwinkel, Kinn)
+    HC, HS = (0, -0.014, 1.5), (0.116, 0.138, 0.144)
+    Hm = dict(nose=0.24, nose_z=-0.15, nose_tip=0.07, socket=0.055, brow=0.04, cheek=0.015, cbone=0.05, jawc=0.04, lip=0.05, chin=0.08, chinw=0.025, jaw=0.36, jexp=1.1, back=0.1)
+    Hf = dict(nose=0.19, nose_z=-0.14, nose_tip=0.06, socket=0.05, brow=0.02, cheek=0.025, cbone=0.045, jawc=0.0, lip=0.06, chin=0.06, jaw=0.4, jexp=1.15, back=0.1)
+    Hr = dict(nose=0.2, nose_z=-0.15, nose_tip=0.08, socket=0.04, brow=0.025, cheek=0.08, cbone=0.0, jawc=0.02, lip=0.05, chin=0.04, jaw=0.24, jexp=1.3, back=0.1)
+    heads = [make_head('head_m', Hm, HC, HS), make_head('head_f', Hf, HC, HS), make_head('head_r', Hr, HC, HS)]
+    ears = make_ears('ear', Hm, HC, HS, 1.0)
+    T = lambda base, top: (lambda p: base + top * max(0.0, p[2]))
+    hairs = [
+        make_hair('hair_mop', Hm, HC, HS, lambda p: p[2] - zt_mop(-p[1]), T(0.08, 0.03), locks_mop(5)),
+        make_hair('hair_long', Hm, HC, HS, zt_off(0.05), T(0.1, 0.04), locks_wild(7, 0.2, 0.22)),
+        make_hair('hair_short', Hm, HC, HS, zt_off(0.04), T(0.05, 0.02), locks_short(11)),
+        make_hair('hair_slick', Hm, HC, HS, zt_off(0.06), T(0.04, 0.0), locks_slick(13)),
+        make_hair('hair_straight', Hm, HC, HS, zt_off(0.05), T(0.05, 0.02), locks_straight(17, 0.24)),
+        make_hair('hair_buzz', Hm, HC, HS, zt_off(0.03), T(0.025, 0.0), []),
+    ]
+    for o in heads + hairs + ears:
         skin_to(o, rig, B, allowed=['head'])
     hands = []
     for s_, side in ((1, 'L'), (-1, 'R')):
         h = make_hand('hand' + side, P['wr' + side], (s_ * 0.225, -0.045, 0.69), s_)
         skin_to(h, rig, B, allowed=['hand.' + side]); hands.append(h)
-    collar = []
 
-    # Umhang: vorne offen (Pullover sichtbar), Futter als Borte an der Vorderkante, unten weit
     rings = [(0.08, 0.35, 0.29), (0.3, 0.3, 0.24), (0.55, 0.25, 0.2), (0.8, 0.205, 0.155), (1.0, 0.195, 0.135), (1.15, 0.21, 0.14), (1.25, 0.22, 0.135), (1.3, 0.195, 0.115), (1.345, 0.105, 0.08)]
     robe = make_robe('robe', rings, lambda z: 0.4 if z < 1.3 else 0.55, folds=1.1, trim=0.13, trim_z=0.0)
     skin_to(robe, rig, B, allowed=['hips', 'spine', 'chest', 'neck'])
@@ -569,7 +716,181 @@ def student():
         sl.append(o)
     hood = make_shell('hood', (0, 0.105, 1.235), (0.145, 0.07, 0.1), lambda c: c.z < 0.3, rot=(-0.45, 0, 0))
     skin_to(hood, rig, B, allowed=['chest', 'neck'])
-    export('student', [rig, body, robe, hood, head, mop, lng] + ears + hands + sl + collar)
+    # Faltenrock (nur bei Mädchen sichtbar)
+    skirt = make_robe('skirt', [(0.44, 0.19, 0.16), (0.6, 0.165, 0.13), (0.84, 0.14, 0.11)], lambda z: 0.0, folds=2.5, mats=('skirt', 'skirt'), thick=0.008)
+    for v in skirt.data.vertices:
+        a = math.atan2(v.co.x, -v.co.y)
+        k = (0.84 - v.co.z) / 0.4
+        v.co.x *= 1 + 0.06 * k * math.sin(a * 14); v.co.y *= 1 + 0.06 * k * math.sin(a * 14)
+    skin_to(skirt, rig, B, allowed=['hips', 'thigh.L', 'thigh.R'])
+    # Krawatte
+    tie = tube('tie', [(0, -0.098, 1.31), (0, -0.112, 1.22), (0, -0.122, 1.12), (0, -0.124, 1.06)], [0.016, 0.02, 0.024, 0.006], 'tie', seg=6)
+    for v in tie.data.vertices: v.co.y = min(v.co.y, -0.095 - 0.15 * (1.31 - v.co.z) * 0.15)
+    skin_to(tie, rig, B, allowed=['chest'])
+    export('student', [rig, body, robe, hood, skirt, tie] + heads + hairs + ears + hands + sl)
+
+
+# =====================================================================
+# Erwachsene (Lehrer, Todesser ...): ca. 1,85 m, langer Umhang bis zum Boden
+# =====================================================================
+def adult():
+    reset()
+    sx, sz = 1.08, 1.11
+    P0 = {
+        'pelvis': (0, 0, 0.84), 'spine': (0, 0, 1.0), 'chest': (0, 0.005, 1.18), 'neck': (0, 0, 1.33), 'headb': (0, -0.01, 1.39),
+        'shL': (0.17, 0, 1.28), 'elL': (0.2, 0.0, 1.02), 'wrL': (0.215, -0.03, 0.8), 'haL': (0.22, -0.04, 0.76),
+        'shR': (-0.17, 0, 1.28), 'elR': (-0.2, 0.0, 1.02), 'wrR': (-0.215, -0.03, 0.8), 'haR': (-0.22, -0.04, 0.76),
+        'hipL': (0.085, 0, 0.8), 'knL': (0.09, -0.01, 0.45), 'anL': (0.09, 0.01, 0.08), 'toL': (0.09, -0.1, 0.03),
+        'hipR': (-0.085, 0, 0.8), 'knR': (-0.09, -0.01, 0.45), 'anR': (-0.09, 0.01, 0.08), 'toR': (-0.09, -0.1, 0.03),
+    }
+    P = {k: (v[0] * sx, v[1], v[2] * sz if k not in ('anL', 'anR', 'toL', 'toR') else v[2]) for k, v in P0.items()}
+    E = [('pelvis', 'spine'), ('spine', 'chest'), ('chest', 'neck'), ('neck', 'headb'),
+         ('chest', 'shL'), ('shL', 'elL'), ('elL', 'wrL'), ('wrL', 'haL'),
+         ('chest', 'shR'), ('shR', 'elR'), ('elR', 'wrR'), ('wrR', 'haR'),
+         ('pelvis', 'hipL'), ('hipL', 'knL'), ('knL', 'anL'), ('anL', 'toL'),
+         ('pelvis', 'hipR'), ('hipR', 'knR'), ('knR', 'anR'), ('anR', 'toR')]
+    R = {'pelvis': (0.15, 0.11), 'spine': (0.14, 0.1), 'chest': (0.165, 0.11), 'neck': 0.05, 'headb': 0.045,
+         'shL': 0.06, 'elL': 0.046, 'wrL': 0.033, 'haL': 0.022,
+         'shR': 0.06, 'elR': 0.046, 'wrR': 0.033, 'haR': 0.022,
+         'hipL': 0.08, 'knL': 0.055, 'anL': 0.042, 'toL': (0.046, 0.035),
+         'hipR': 0.08, 'knR': 0.055, 'anR': 0.042, 'toR': (0.046, 0.035)}
+    zn = P['neck'][2]
+
+    def region(c):
+        if c.z > zn - 0.02: return 'skin'
+        if abs(c.x) > 0.2 and c.z < 0.9: return 'skin'
+        if c.z < 0.13: return 'shoes'
+        if c.z < 0.9: return 'trousers'
+        if c.z > zn - 0.09 and abs(c.x) < 0.06 and c.y < 0: return 'shirt'
+        return 'vest'
+
+    body = make_body('body', P, E, R, region)
+    B = {
+        'hips': (P['pelvis'], P['spine'], None),
+        'spine': (P['spine'], P['chest'], 'hips'),
+        'chest': (P['chest'], P['neck'], 'spine'),
+        'neck': (P['neck'], P['headb'], 'chest'),
+        'head': (P['headb'], (0, -0.01, P['headb'][2] + 0.25), 'neck'),
+        'upper_arm.L': (P['shL'], P['elL'], 'chest'), 'forearm.L': (P['elL'], P['wrL'], 'upper_arm.L'), 'hand.L': (P['wrL'], P['haL'], 'forearm.L'),
+        'upper_arm.R': (P['shR'], P['elR'], 'chest'), 'forearm.R': (P['elR'], P['wrR'], 'upper_arm.R'), 'hand.R': (P['wrR'], P['haR'], 'forearm.R'),
+        'thigh.L': (P['hipL'], P['knL'], 'hips'), 'shin.L': (P['knL'], P['anL'], 'thigh.L'), 'foot.L': (P['anL'], P['toL'], 'shin.L'),
+        'thigh.R': (P['hipR'], P['knR'], 'hips'), 'shin.R': (P['knR'], P['anR'], 'thigh.R'), 'foot.R': (P['anR'], P['toR'], 'shin.R'),
+    }
+    rig = make_armature('adult', B)
+    skin_to(body, rig, B, rules=lambda p: (['hips', 'spine', 'thigh.L', 'thigh.R'] if p.z > 0.78 and p.z < 1.0 and abs(p.x) < 0.18 else None))
+
+    HC, HS = (0, -0.016, P['headb'][2] + 0.115), (0.109, 0.134, 0.152)
+    Hn = dict(jaw=0.22, back=0.1)  # neutrale Schädelform für Haare
+    Hm = dict(nose=0.3, nose_z=-0.17, nose_tip=0.08, socket=0.055, brow=0.05, cheek=0.0, cbone=0.05, jawc=0.05, lip=0.035, chin=0.08, chinw=0.03, jaw=0.28, jexp=1.15, back=0.1)
+    Ho = dict(nose=0.42, nose_z=-0.2, nose_tip=0.09, socket=0.075, brow=0.06, cheek=0.0, cbone=0.05, jawc=0.02, hollow=0.045, lip=0.03, chin=0.05, jaw=0.32, jexp=1.15, back=0.1)
+    Hf = dict(nose=0.22, nose_z=-0.16, nose_tip=0.06, socket=0.05, brow=0.02, cheek=0.02, cbone=0.06, jawc=0.0, lip=0.055, chin=0.06, jaw=0.38, jexp=1.15, back=0.1)
+    Hr = dict(nose=0.26, nose_z=-0.17, nose_tip=0.1, socket=0.04, brow=0.03, cheek=0.12, cbone=0.0, jawc=0.04, jowl=0.06, lip=0.05, chin=0.03, jaw=0.06, back=0.1)
+    Hs = dict(nose=0.0, nose_tip=0.0, socket=0.09, brow=0.07, cheek=0.0, cbone=0.07, jawc=0.02, hollow=0.05, lip=0.0, chin=0.06, jaw=0.33, jexp=1.15, back=0.12, flat=0.05)
+    heads = [make_head('head_m', Hm, HC, HS), make_head('head_o', Ho, HC, HS), make_head('head_f', Hf, HC, HS),
+             make_head('head_r', Hr, HC, HS), make_head('head_s', Hs, HC, HS)]
+    ears = make_ears('ear', Hm, HC, HS, 1.08)
+    T = lambda base, top: (lambda p: base + top * max(0.0, p[2]))
+    hairs = [
+        make_hair('hair_short', Hn, HC, HS, zt_off(0.07), T(0.05, 0.02), locks_short(21, 0.55, 0.05)),
+        make_hair('hair_straight', Hn, HC, HS, zt_off(0.05), T(0.05, 0.02), locks_straight(23, 0.24, 0.04)),
+        make_hair('hair_longwhite', Hn, HC, HS, zt_off(0.08), T(0.05, 0.02), locks_straight(25, 0.42, 0.06)),
+        make_hair('hair_wild', Hn, HC, HS, zt_off(0.05), T(0.1, 0.04), locks_wild(27, 0.26, 0.24)),
+        make_hair('hair_bushy', Hn, HC, HS, zt_off(0.02), T(0.16, 0.06), locks_wild(29, 0.3, 0.42)),
+        make_hair('hair_curly', Hn, HC, HS, zt_off(0.08), T(0.08, 0.03), locks_curly(31)),
+        make_hair('hair_bigcurly', Hn, HC, HS, zt_off(0.05), T(0.14, 0.04), locks_wild(33, 0.18, 0.4) + locks_curly(34, 60, 0.4, 0.3)),
+        make_hair('hair_bun', Hn, HC, HS, zt_off(0.08), T(0.03, 0.0), locks_bun()),
+        make_hair('hair_spiky', Hn, HC, HS, zt_off(0.06), T(0.04, 0.0), locks_spiky(37)),
+        make_hair('hair_thin', Hn, HC, HS, region_thin, T(0.025, 0.0), locks_thin(39)),
+        make_hair('hair_slick', Hn, HC, HS, zt_off(0.07), T(0.04, 0.0), locks_slick(41)),
+        make_hair('beard_long', Hm, HC, HS, region_beard, T(0.06, 0.0), beard_locks(43, 0.5, 60, 0.1) + mustache_locks(0.12)),
+        make_hair('beard_bushy', Hm, HC, HS, region_beard, T(0.12, 0.0), beard_locks(45, 0.24, 60, 0.3, (0.18, 0.24)) + mustache_locks(0.06, 0.16)),
+        make_hair('beard_goatee', Hm, HC, HS, no_region, T(0.0, 0.0), goatee_locks()),
+        make_hair('beard_mustache', Hm, HC, HS, no_region, T(0.0, 0.0), mustache_locks(0.04, 0.15)),
+        make_hair('beard_walrus', Hr, HC, HS, no_region, T(0.0, 0.0), mustache_locks(0.08, 0.2) + [(a, math.acos(-0.32), math.acos(-0.5), 0.0, 0.2, 0.12, 0.07) for a in (-0.12, 0.0, 0.12)]),
+    ]
+    # Haarknoten
+    bun = blob('hair_bunknot', (0, HC[1] + HS[1] * 0.98, HC[2] + HS[2] * 0.25), (0.06, 0.05, 0.055), 'hair')
+    for o in heads + hairs + ears + [bun]:
+        skin_to(o, rig, B, allowed=['head'])
+    hands = []
+    for s_, side in ((1, 'L'), (-1, 'R')):
+        h = make_hand('hand' + side, P['wr' + side], (s_ * 0.243, -0.05, P['haL'][2] - 0.08), s_)
+        skin_to(h, rig, B, allowed=['hand.' + side]); hands.append(h)
+
+    zt = zn + 0.03
+    rings = [(0.04, 0.4, 0.33), (0.3, 0.33, 0.26), (0.6, 0.27, 0.21), (0.92, 0.225, 0.165), (1.12, 0.21, 0.15), (1.3, 0.23, 0.155), (1.4, 0.24, 0.15), (zt - 0.04, 0.21, 0.13), (zt, 0.11, 0.085)]
+    robe = make_robe('robe', rings, lambda z: 0.32 if z > 1.15 else 0.05, folds=1.1, trim=0.09, trim_z=0.0)
+    skin_to(robe, rig, B, allowed=['hips', 'spine', 'chest', 'neck'])
+    sl = []
+    for s_, side in ((1, 'L'), (-1, 'R')):
+        a, e, w = P['sh' + side], P['el' + side], P['wr' + side]
+        path = [(a[0] - s_ * 0.005, 0, a[2] + 0.03), ((a[0] + e[0]) / 2, 0, (a[2] + e[2]) / 2), e, ((e[0] + w[0]) / 2, -0.02, (e[2] + w[2]) / 2), (w[0] + s_ * 0.008, -0.035, w[2] - 0.02), (w[0] + s_ * 0.012, -0.04, w[2] - 0.05)]
+        o = make_sleeve('sleeve' + side, path, [0.068, 0.072, 0.08, 0.11, 0.15, 0.16])
+        skin_to(o, rig, B, allowed=['upper_arm.' + side, 'forearm.' + side, 'chest'])
+        sl.append(o)
+    export('adult', [rig, body, robe, bun] + heads + hairs + ears + hands + sl)
+
+
+# =====================================================================
+# Hauself (Dobby): klein, großer Kopf, Fledermausohren, Kissenbezug
+# =====================================================================
+def elf():
+    reset()
+    k = 0.55
+    P0 = {
+        'pelvis': (0, 0, 0.84), 'spine': (0, 0, 1.0), 'chest': (0, 0.005, 1.18), 'neck': (0, 0, 1.33), 'headb': (0, -0.01, 1.38),
+        'shL': (0.15, 0, 1.28), 'elL': (0.18, 0.0, 1.0), 'wrL': (0.2, -0.03, 0.72), 'haL': (0.205, -0.04, 0.66),
+        'shR': (-0.15, 0, 1.28), 'elR': (-0.18, 0.0, 1.0), 'wrR': (-0.2, -0.03, 0.72), 'haR': (-0.205, -0.04, 0.66),
+        'hipL': (0.07, 0, 0.8), 'knL': (0.075, -0.01, 0.45), 'anL': (0.075, 0.01, 0.08), 'toL': (0.075, -0.14, 0.03),
+        'hipR': (-0.07, 0, 0.8), 'knR': (-0.075, -0.01, 0.45), 'anR': (-0.075, 0.01, 0.08), 'toR': (-0.075, -0.14, 0.03),
+    }
+    P = {n: (v[0] * k, v[1] * k, v[2] * k) for n, v in P0.items()}
+    E = [('pelvis', 'spine'), ('spine', 'chest'), ('chest', 'neck'), ('neck', 'headb'),
+         ('chest', 'shL'), ('shL', 'elL'), ('elL', 'wrL'), ('wrL', 'haL'),
+         ('chest', 'shR'), ('shR', 'elR'), ('elR', 'wrR'), ('wrR', 'haR'),
+         ('pelvis', 'hipL'), ('hipL', 'knL'), ('knL', 'anL'), ('anL', 'toL'),
+         ('pelvis', 'hipR'), ('hipR', 'knR'), ('knR', 'anR'), ('anR', 'toR')]
+    R = {n: 0.014 for n in P}
+    R.update({'pelvis': (0.05, 0.04), 'spine': (0.045, 0.035), 'chest': (0.055, 0.04), 'toL': (0.022, 0.012), 'toR': (0.022, 0.012)})
+    body = make_body('body', P, E, R, lambda c: 'skin')
+    B = {
+        'hips': (P['pelvis'], P['spine'], None), 'spine': (P['spine'], P['chest'], 'hips'), 'chest': (P['chest'], P['neck'], 'spine'),
+        'neck': (P['neck'], P['headb'], 'chest'), 'head': (P['headb'], (0, -0.01, P['headb'][2] + 0.2), 'neck'),
+        'upper_arm.L': (P['shL'], P['elL'], 'chest'), 'forearm.L': (P['elL'], P['wrL'], 'upper_arm.L'), 'hand.L': (P['wrL'], P['haL'], 'forearm.L'),
+        'upper_arm.R': (P['shR'], P['elR'], 'chest'), 'forearm.R': (P['elR'], P['wrR'], 'upper_arm.R'), 'hand.R': (P['wrR'], P['haR'], 'forearm.R'),
+        'thigh.L': (P['hipL'], P['knL'], 'hips'), 'shin.L': (P['knL'], P['anL'], 'thigh.L'), 'foot.L': (P['anL'], P['toL'], 'shin.L'),
+        'thigh.R': (P['hipR'], P['knR'], 'hips'), 'shin.R': (P['knR'], P['anR'], 'thigh.R'), 'foot.R': (P['anR'], P['toR'], 'shin.R'),
+    }
+    rig = make_armature('elf', B)
+    skin_to(body, rig, B)
+    HC, HS = (0, -0.01, P['headb'][2] + 0.1), (0.115, 0.12, 0.11)
+    H = dict(nose=0.42, nose_z=-0.12, nose_tip=0.1, socket=0.03, brow=0.03, cheek=0.02, cbone=0.03, lip=0.03, chin=0.05, jaw=0.5, back=0.15)
+    head = make_head('head_m', H, HC, HS)
+    ears = []
+    for s_ in (-1, 1):
+        bm = bmesh.new()
+        pts = [(0, 0), (0.05, 0.06), (0.17, 0.05), (0.2, -0.01), (0.12, -0.06), (0.03, -0.05)]
+        vs = [bm.verts.new((HC[0] + s_ * (HS[0] * 0.9 + x), HC[1] + 0.01 + abs(x) * 0.25, HC[2] + 0.01 + y - x * 0.25)) for x, y in pts]
+        bm.faces.new(vs if s_ > 0 else vs[::-1])
+        me = bpy.data.meshes.new('ear'); bm.to_mesh(me); bm.free()
+        o = bpy.data.objects.new('ear' + ('L' if s_ > 0 else 'R'), me); bpy.context.scene.collection.objects.link(o)
+        o.data.materials.append(get_mat('skin'))
+        so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = 0.008
+        sb = o.modifiers.new('sub', 'SUBSURF'); sb.levels = 2
+        bake(o)
+        for p in o.data.polygons: p.use_smooth = True
+        ears.append(o)
+    for o in [head] + ears: skin_to(o, rig, B, allowed=['head'])
+    pillow = make_robe('robe', [(P['knL'][2] + 0.03, 0.09, 0.07), (P['pelvis'][2], 0.075, 0.055), (P['chest'][2], 0.07, 0.05), (P['neck'][2] - 0.01, 0.05, 0.035)], lambda z: 0.0, folds=1.6, mats=('pillow', 'pillow'), thick=0.006)
+    skin_to(pillow, rig, B, allowed=['hips', 'spine', 'chest'])
+    hands = []
+    for s_, side in ((1, 'L'), (-1, 'R')):
+        h = make_hand('hand' + side, P['wr' + side], (P['ha' + side][0], -0.025, P['ha' + side][2] - 0.04), s_)
+        w = Vector(P['wr' + side])
+        for v in h.data.vertices:
+            d = v.co - w; v.co = w + Vector((d.x * 0.6, d.y * 0.6, d.z * 0.7))
+        skin_to(h, rig, B, allowed=['hand.' + side]); hands.append(h)
+    export('elf', [rig, body, head, pillow] + ears + hands)
 
 
 # =====================================================================
@@ -672,4 +993,6 @@ def filch():
 
 
 student()
+adult()
+elf()
 filch()
