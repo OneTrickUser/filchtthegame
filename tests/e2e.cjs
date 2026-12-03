@@ -173,6 +173,9 @@ async function skipDialogs(t, n = 60) {
       S.open_(); const t1 = g.t; await wait(() => g.t - t1 > 1.2);
       return { closed, label, reopened: S.open && g.W.colliders.length === n0 }; });
     ok('G10 Tür lässt sich wieder schließen und öffnen', dc.closed && dc.reopened && dc.label === 'Tür öffnen', JSON.stringify(dc));
+    const sc = await t.G(() => { const g = __game, V = __mk.THREE.Vector3, from = new V(6, 1.6, 14.5);
+      return { kuebel: g.sightClear(from, new V(6, 0.6, 19.2)), kopf: g.sightClear(from, new V(6, 1.6, 19.2)), frei: g.sightClear(from, new V(3, 1.0, 15.5)) }; });
+    ok('G11 Zwillinge sehen nicht durch Pflanzenkübel/Büsche', !sc.kuebel && !sc.kopf && sc.frei, JSON.stringify(sc));
     ok('G9 Keine Fehler in Galerie/Spiel', t.errs.length === 0, t.errs.slice(0, 3).join(' | '));
     await t.ctx.close();
   }

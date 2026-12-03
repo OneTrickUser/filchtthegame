@@ -332,12 +332,16 @@ function spawnTwins(G, ctx) {
           diff = Math.atan2(Math.sin(diff), Math.cos(diff));
           let seen = dist < range && Math.abs(diff) < 0.62 && Math.abs(f.y - george.position.y) < 2.5;
           if (seen) {
+            // Filch ist nur gesehen, wenn mindestens ein Körperpunkt (Füße, Bauch, Kopf) frei sichtbar ist
             const from = george.position.clone().setY(george.position.y + 1.6);
-            const to = f.clone().setY(f.y + 1.2);
-            const dir = to.clone().sub(from);
-            const L = dir.length();
-            ray.set(from, dir.normalize()); ray.far = L;
-            if (ray.intersectObjects(G.W.camBlockers, false).length) seen = false;
+            const h = 1.7 - 0.6 * (G.filch.obj.userData.crouch || 0);
+            seen = [0.3, h * 0.55, h - 0.1].some((yy) => {
+              const to = f.clone().setY(f.y + yy);
+              if (!G.sightClear(from, to)) return false;
+              const dir = to.clone().sub(from), L = dir.length();
+              ray.set(from, dir.normalize()); ray.far = L;
+              return !ray.intersectObjects(G.W.camBlockers, false).length;
+            });
           }
           const heard = !G.sneaking && G.filch.speed > 3 && dist < 7;
           if (seen || heard) T.meter += dt * (G.sneaking ? 0.8 : 2.0) * (1.4 - Math.min(1, dist / 10)) + (heard ? dt * 1.2 : 0);

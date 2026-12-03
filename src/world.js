@@ -29,7 +29,7 @@ function archPath(path, w, h, cx = 0) {
 
 export function buildWorld(scene, renderer) {
   const W = {
-    colliders: [], camBlockers: [], updaters: [], spots: {},
+    colliders: [], sightBoxes: [], camBlockers: [], updaters: [], spots: {},
     lights: [], interiorZ: -20.5,
   };
 
@@ -151,7 +151,9 @@ export function buildWorld(scene, renderer) {
     addMesh(g, M.light, { cam: false });
     if (!o.open) {
       const sg = new THREE.ShapeGeometry(archPath(new THREE.Shape(), w, h), 16);
-      sg.rotateY(ang); sg.translate(px + nx * 0.01, o.y || 0, pz + nz * 0.01);
+      // Tür-Bögen am Boden: Türblatt vor Sockel und Steinband, sonst laufen die Bänder durch die Tür
+      const off = o.door ? 0.18 : 0.01;
+      sg.rotateY(ang); sg.translate(px + nx * off, o.y || 0, pz + nz * off);
       const rm = new THREE.Mesh(sg, o.recessMat || M.recess);
       scene.add(rm);
     }
@@ -336,12 +338,12 @@ export function buildWorld(scene, renderer) {
       pl.position.set(x, y, z); pl.rotation.y = ry; pl.receiveShadow = true;
       scene.add(pl);
     };
-    ivy(19.95, 4.5, -10, -Math.PI / 2, 2.4, 7);
-    ivy(19.95, 5, 10, -Math.PI / 2, 1.8, 6);
-    ivy(-19.95, 4.6, 6, Math.PI / 2, 2.2, 7);
-    ivy(-8, 4.8, 19.95, Math.PI, 2, 6.4);
-    ivy(16, 4.5, 19.95, Math.PI, 2.6, 7);
-    ivy(-17.5, 11, -22.99, 0, 2.6, 7);
+    ivy(19.8, 4.5, -10.4, -Math.PI / 2, 2.2, 7);
+    ivy(19.8, 5, 10, -Math.PI / 2, 1.8, 6);
+    ivy(-19.8, 4.6, 5.6, Math.PI / 2, 2.0, 7);
+    ivy(-18.6, 4.8, 19.8, Math.PI, 2.0, 6.4);
+    ivy(18.6, 4.5, 19.8, Math.PI, 2.0, 7);
+    ivy(-12, 11, -22.9, 0, 2.6, 7);
   }
 
   // Büsche in Kübeln
@@ -349,6 +351,7 @@ export function buildWorld(scene, renderer) {
     cyl(x, 0, z, 0.55, 0.7, M.light, { rTop: 0.65, seg: 10 });
     const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.75, 1), M.leaf);
     b.position.set(x, 1.15, z); b.castShadow = true; scene.add(b);
+    W.sightBoxes.push({ minX: x - 0.62, maxX: x + 0.62, minY: 0.6, maxY: 1.8, minZ: z - 0.62, maxZ: z + 0.62 }); // Busch verdeckt die Sicht
   }
   planter(-6, 18); planter(6, 18); planter(18, -12); planter(18, 12); planter(-6, -18); planter(6, -18);
 
@@ -381,9 +384,9 @@ export function buildWorld(scene, renderer) {
   }
 
   // Blindbögen (wie Durchgänge im Screenshot)
-  for (const x of [-12, -4, 4, 12]) blindArch(x, 19.99, 0, -1, 2.6, 3.6);
-  for (const z of [-12, 12]) blindArch(-19.99, z, 1, 0, 2.6, 3.6, { y: 0 });
-  for (const z of [-14, -6, 14]) blindArch(19.99, z, -1, 0, 2.6, 3.6);
+  for (const x of [-12, -4, 4, 12]) blindArch(x, 19.99, 0, -1, 2.6, 3.6, { door: true });
+  for (const z of [-12, 12]) blindArch(-19.99, z, 1, 0, 2.6, 3.6, { door: true });
+  for (const z of [-14, -6, 14]) blindArch(19.99, z, -1, 0, 2.6, 3.6, { door: true });
   // Fenster oben
   const winMat = new THREE.MeshStandardMaterial({ map: TX.windowTexture(), roughness: 0.3, metalness: 0.3 });
   function windowAt(px, pz, nx, nz) {
@@ -489,7 +492,7 @@ export function buildWorld(scene, renderer) {
     const m = new THREE.MeshStandardMaterial({ map: TX.bannerTexture(c[0], c[1], i + 3), transparent: true, side: THREE.DoubleSide, alphaTest: 0.1 });
     const geo = new THREE.PlaneGeometry(1.4, 3.5, 1, 8);
     const pl = new THREE.Mesh(geo, m);
-    pl.position.set(-15 + i * 10, 5.5, 19.85);
+    pl.position.set([-12, -4, 4, 12][i], 5.8, 19.7);
     pl.rotation.y = Math.PI;
     pl.castShadow = true;
     scene.add(pl);
@@ -648,11 +651,11 @@ export function buildWorld(scene, renderer) {
   for (let z = CZ0 - 2; z > CZ1; z -= 4) box(0, 6.6, z, 8, 0.4, 0.35, M.darkWood, { collide: false, cam: false });
   // Bürotür
   {
-    blindArch(0, CZ1 + 0.01, 0, 1, 2.2, 3.4, { recessMat: M.darkWood });
+    blindArch(0, CZ1 + 0.01, 0, 1, 2.2, 3.4, { recessMat: M.darkWood, door: true });
     const knob = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 6), M.gold);
-    knob.position.set(0.7, 1.3, CZ1 + 0.1); scene.add(knob);
+    knob.position.set(0.7, 1.3, CZ1 + 0.24); scene.add(knob);
     const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.35), new THREE.MeshStandardMaterial({ map: makeSign('HAUSMEISTER'), roughness: 0.6 }));
-    sign.position.set(0, 2.55, CZ1 + 0.03); scene.add(sign);
+    sign.position.set(0, 2.55, CZ1 + 0.21); scene.add(sign);
     W.spots.office = new THREE.Vector3(0, 0, CZ1 + 1.6);
   }
   // Fackeln
@@ -691,10 +694,20 @@ export function buildWorld(scene, renderer) {
   });
 
   // Portraits
+  // belegte Wandstellen je Seite: Fackeln, Buntglasfenster, Galerie-Tür (+ Schild)
+  const taken = { '-1': [], '1': [] };
+  for (let z = CZ0 - 5, k = 0; z > CZ1 + 2; z -= 8, k++) { taken['-1'].push([z, 0.5]); taken['1'].push([z - 4, 0.5]); }
+  for (const [sx, z] of [[-1, -29], [1, -33], [-1, -45], [1, -49], [-1, -57]]) taken[sx].push([z, 0.7]);
+  taken['1'].push([GD.z, GD.w / 2 + 0.35]);
+  // Rüstungen (die Hellebarde ragt bis unter die Bilder)
+  for (const [sx, z] of [[-1, -30], [1, -34], [1, -46], [-1, -54], [-1, -42]]) taken[sx].push([z, 0.6]);
+  const free = (sx, z) => taken[sx].every(([tz, r]) => Math.abs(z - tz) > r + 0.75);
   let ps = 1;
-  for (let z = CZ0 - 3; z > CZ1 + 2; z -= 6) {
+  for (let z = CZ0 - 3; z > CZ1 + 2; z -= 2) {
     for (const side of [-1, 1]) {
-      if ((ps++ % 3) === 0) continue;
+      if (!free(side, z)) continue;
+      taken[side].push([z, 2.2]); // Abstand zum nächsten Bild
+      ps++;
       const pm = new THREE.MeshStandardMaterial({ map: TX.portraitTexture(ps * 13), roughness: 0.7 });
       const p = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.5, 1.2), [pm, pm, M.gold, M.gold, M.gold, M.gold]);
       p.position.set(side * 3.95, 3.6 + (ps % 2) * 0.4, z);
@@ -765,7 +778,8 @@ function makeSign(text) {
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#c9a646'; ctx.fillRect(0, 0, 256, 80);
   ctx.fillStyle = '#3a2a10'; ctx.fillRect(6, 6, 244, 68);
-  ctx.fillStyle = '#e6c870'; ctx.font = 'bold 30px Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#e6c870'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let fs = 30; do { ctx.font = 'bold ' + fs + 'px Georgia, serif'; } while (ctx.measureText(text).width > 228 && --fs > 12); // langer Text: kleiner statt abgeschnitten
   ctx.fillText(text, 128, 42);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;

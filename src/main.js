@@ -308,6 +308,22 @@ class Game {
     }
     return false;
   }
+  // Sichtlinie frei? (Strecke gegen alle festen Hindernisse + reine Sichtblocker wie Büsche)
+  sightClear(from, to) {
+    const dx = to.x - from.x, dy = to.y - from.y, dz = to.z - from.z;
+    const test = (minX, maxX, minY, maxY, minZ, maxZ) => {
+      let t0 = 0, t1 = 1;
+      for (const [o, d, lo, hi] of [[from.x, dx, minX, maxX], [from.y, dy, minY, maxY], [from.z, dz, minZ, maxZ]]) {
+        if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) return false; continue; }
+        let a = (lo - o) / d, b = (hi - o) / d; if (a > b) [a, b] = [b, a];
+        t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return false;
+      }
+      return t1 > 0.02 && t0 < 0.98;
+    };
+    for (const c of this.W.colliders) if (test(c.minX, c.maxX, c.bottom, c.top, c.minZ, c.maxZ)) return false;
+    for (const c of this.W.sightBoxes || []) if (test(c.minX, c.maxX, c.minY, c.maxY, c.minZ, c.maxZ)) return false;
+    return true;
+  }
   groundAt(x, z, y) {
     let g = 0;
     for (const c of this.W.colliders) {
