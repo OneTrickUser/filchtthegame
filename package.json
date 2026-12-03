@@ -2,10 +2,11 @@
   "name": "filch-game",
   "version": "0.1.0",
   "private": true,
-  "description": "Filch – Sieben Jahre Hogwarts (privates Fan-Spiel)",
+  "description": "Filch \u2013 Sieben Jahre Hogwarts (privates Fan-Spiel)",
   "scripts": {
     "build": "esbuild src/main.js --bundle --format=iife --outfile=game/game.js --minify --loader:.glb=binary",
-    "dev": "esbuild src/main.js --bundle --format=iife --outfile=game/game.js --sourcemap --watch --loader:.glb=binary"
+    "dev": "esbuild src/main.js --bundle --format=iife --outfile=game/game.js --sourcemap --watch --loader:.glb=binary",
+    "test": "node tests/e2e.cjs"
   },
   "dependencies": {
     "three": "0.170.0"

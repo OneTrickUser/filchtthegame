@@ -40,7 +40,7 @@ export async function runChapter1(G, startStep = 0) {
   const W = G.W, scene = G.scene, ui = G.ui;
 
   // Mopp an Filchs Hand
-  if (!G.mop) {
+  if (!G.mop && !G.filch.obj.userData.mop) {
     G.mop = makeMop();
     G.mop.visible = false;
     G.filch.obj.userData.armR.userData.hand.add(G.mop);
@@ -265,8 +265,8 @@ function W_spot(G) { return G.W.spots.brokenArmor.clone().add(V(0.9, 0, 0)); }
 function spawnTwins(G, ctx) {
   if (ctx.twins) return ctx.twins;
   const scene = G.scene;
-  const fred = makeStudent({ hair: '#c4521c', freckles: true, seed: 41, letter: 'F' });
-  const george = makeStudent({ hair: '#c4521c', freckles: true, seed: 41, letter: 'G' });
+  const fred = makeStudent({ hair: '#b5662f', freckles: true, seed: 41, letter: 'F' });
+  const george = makeStudent({ hair: '#b5662f', freckles: true, seed: 41, letter: 'G' });
   scene.add(fred, george);
   const crate = new THREE.Group();
   const cb = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.4, 0.45), G.W.M.wood);

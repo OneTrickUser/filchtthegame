@@ -134,8 +134,8 @@ class Game {
     $('bBack').onclick = () => { $('ctrlScreen').classList.add('hidden'); $('title').classList.remove('hidden'); };
     $('bResume').onclick = () => this.resume();
     $('bMusic').onclick = () => { const on = this.audio.toggleMusic(); $('bMusic').textContent = 'Musik: ' + (on ? 'An' : 'Aus'); };
-    $('bCheckpoint').onclick = () => { this.writeSave(this.save); location.hash = 'cont'; location.reload(); };
-    $('bMenu').onclick = () => { location.hash = ''; location.reload(); };
+    $('bCheckpoint').onclick = () => { this.writeSave(this.save); this.state = 'leaving'; location.hash = 'cont'; location.reload(); };
+    $('bMenu').onclick = () => { this.state = 'leaving'; location.hash = ''; location.reload(); };
     if (location.hash === '#cont' && this.save) { location.hash = ''; setTimeout(() => this.startGame(this.save.step, false), 50); }
   }
 

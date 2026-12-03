@@ -258,7 +258,7 @@ export function makeFilchOld() {
   const coat = std({ map: coatTex, roughness: 0.95 });
   const coatTop = std({ map: coatTopTex, roughness: 0.95 });
   const lining = 0x2e2218;
-  const skinCol = '#d8c09c';
+  const skinCol = '#dcb9a0';
   const skin = std({ color: skinCol, roughness: 0.75 });
   const trousers = std({ color: 0x2f2822 });
   const shoe = std({ color: 0x1b1410, roughness: 0.45 });
@@ -458,6 +458,158 @@ function vestTexture() {
   return tex(c);
 }
 
+
+// =====================================================================
+// Gesichter für die modellierten Köpfe (UV: u = Winkel um den Kopf, v = Höhe)
+// Koordinaten in "Einheitskugel"-Maßen: x = seitlich, z = Höhe (Augen ~0.1, Mund ~-0.45)
+// =====================================================================
+const _faceCache = {};
+function _sst(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+export function paintFace(o) {
+  const key = JSON.stringify(o);
+  if (_faceCache[key]) return _faceCache[key];
+  const W = 2048, H = 1024, rand = rng(o.seed || 3);
+  const c = canvas(W, H), ctx = c.getContext('2d');
+  const M = (x, z) => { const s = Math.sqrt(Math.max(1e-4, 1 - z * z)); const a = Math.asin(Math.max(-1, Math.min(1, x / s))); return [W * (0.5 + a / (Math.PI * 2)), H * (1 - z) / 2]; };
+  const path = (pts) => { ctx.beginPath(); pts.forEach(([x, z], i) => { const [px, py] = M(x, z); i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }); };
+  const ell = (cx, cz, rx, rz, n = 40) => { const p = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI * 2; p.push([cx + Math.cos(a) * rx, cz + Math.sin(a) * rz]); } return p; };
+  const soft = (x, z, r, color, k = 1) => { const [px, py] = M(x, z); const rr = r * W / (Math.PI * 2); const g = ctx.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, color); g.addColorStop(1, color.replace(/[\d.]+\)$/, '0)')); ctx.save(); ctx.translate(px, py); ctx.scale(1, k * 1.57); ctx.translate(-px, -py); ctx.fillStyle = g; ctx.fillRect(px - rr, py - rr, rr * 2, rr * 2); ctx.restore(); };
+  // Haut
+  ctx.fillStyle = o.skin; ctx.fillRect(0, 0, W, H);
+  noise(ctx, W, H, 8, rand);
+  // Haaransatz / Kopfhaut in Haarfarbe (verdeckt Übergänge)
+  if (o.hairline) {
+    const img = ctx.getImageData(0, 0, W, H), d = img.data, hc = new THREE.Color(o.hairline);
+    const hr = hc.r * 255, hg = hc.g * 255, hb = hc.b * 255;
+    for (let py = 0; py < H * 0.62; py++) {
+      const z = 1 - 2 * py / H, s = Math.sqrt(Math.max(0, 1 - z * z));
+      for (let px = 0; px < W; px++) {
+        const a = (px / W - 0.5) * Math.PI * 2, f = s * Math.cos(a);
+        const zt = -0.5 + 1.0 * _sst(-0.6, 0.85, f) - 0.03;
+        const k = _sst(-0.03, 0.02, z - zt);
+        if (k <= 0) continue;
+        const i = (py * W + px) * 4;
+        d[i] += (hr - d[i]) * k; d[i + 1] += (hg - d[i + 1]) * k; d[i + 2] += (hb - d[i + 2]) * k;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  // weiche Schattierung
+  for (const s of [-1, 1]) {
+    soft(s * 0.33, 0.1, 0.22, o.socketCol || 'rgba(120,70,60,0.18)', 0.7);   // Augenhöhle
+    soft(s * 0.45, -0.22, 0.2, o.blush || 'rgba(225,110,100,0.28)', 0.8);     // Wangen
+  }
+  soft(0, -0.62, 0.18, 'rgba(110,60,40,0.12)', 0.5); // Kinnschatten
+  soft(0, 0.45, 0.35, 'rgba(255,240,225,0.12)', 0.6); // Stirn hell
+  if (o.scalp) { // Glatze: glänzend mit Altersflecken
+    soft(0, 0.85, 0.5, 'rgba(255,235,215,0.25)', 1);
+    for (let i = 0; i < 18; i++) soft((rand() - 0.5) * 0.9, 0.55 + rand() * 0.4, 0.02 + rand() * 0.03, 'rgba(150,100,60,0.35)');
+  }
+  const ex = o.eyeX || 0.32, ez = o.eyeZ || 0.1, ew = o.eyeW || 0.15, eh = o.eyeH || 0.09;
+  for (const s of [-1, 1]) {
+    const cx = s * ex;
+    // Mandelform
+    const up = [], lo = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, x = cx - ew + 2 * ew * t;
+      const tt = s > 0 ? t : 1 - t; // innen -> außen
+      up.push([x, ez + eh * Math.pow(Math.sin(Math.PI * t), 0.8) * (1 + 0.25 * (tt - 0.5))]);
+      lo.push([x, ez - eh * 0.75 * Math.pow(Math.sin(Math.PI * t), 1.1)]);
+    }
+    if (o.bags) { // Tränensäcke
+      for (let k = 1; k <= 2; k++) { path(lo.map(([x, z]) => [x, z - 0.035 * k])); ctx.strokeStyle = `rgba(90,50,60,${0.35 / k})`; ctx.lineWidth = 6; ctx.stroke(); }
+      soft(cx, ez - eh - 0.04, 0.12, 'rgba(110,60,80,0.3)', 0.5);
+    }
+    path(up.concat(lo.slice().reverse())); ctx.closePath();
+    ctx.fillStyle = o.sclera || '#f3eee4'; ctx.fill();
+    ctx.save(); ctx.clip();
+    const ir = o.irisR || 0.07, ix = cx - s * 0.006, iz = ez + 0.004;
+    path(ell(ix, iz, ir, ir)); const [ipx, ipy] = M(ix, iz);
+    const ig = ctx.createRadialGradient(ipx, ipy, 2, ipx, ipy, ir * 330);
+    ig.addColorStop(0, new THREE.Color(o.iris || '#4a6a9a').offsetHSL(0, 0, 0.15).getStyle()); ig.addColorStop(0.7, o.iris || '#4a6a9a'); ig.addColorStop(1, '#1a1a22');
+    ctx.fillStyle = ig; ctx.fill();
+    path(ell(ix, iz, ir * 0.42, ir * 0.42)); ctx.fillStyle = '#0c0c10'; ctx.fill();
+    path(ell(ix + 0.025, iz + 0.025, 0.014, 0.014)); ctx.fillStyle = 'rgba(255,255,255,0.95)'; ctx.fill();
+    // Schatten unter dem Oberlid
+    path(up.concat(up.slice().reverse().map(([x, z]) => [x, z - 0.03]))); ctx.fillStyle = 'rgba(60,30,20,0.25)'; ctx.fill();
+    ctx.restore();
+    // Oberlid (Wimpernlinie) + Lidfalte
+    path(up); ctx.strokeStyle = o.lash || '#2a1a14'; ctx.lineWidth = o.lashW || 7; ctx.lineCap = 'round'; ctx.stroke();
+    path(up.map(([x, z]) => [x, z + 0.045 + (o.lid || 0)])); ctx.strokeStyle = 'rgba(110,60,40,0.35)'; ctx.lineWidth = 3; ctx.stroke();
+    path(lo); ctx.strokeStyle = 'rgba(120,60,50,0.4)'; ctx.lineWidth = 3; ctx.stroke();
+    // Augenbraue
+    const bz = ez + eh + (o.browUp || 0.12), ang = (o.browAngle || 0);
+    const bpts = [];
+    for (let i = 0; i <= 16; i++) { const t = i / 16, x = cx + s * (-0.12 + 0.28 * t); bpts.push([x, bz + 0.04 * Math.sin(Math.PI * t) - ang * (t - 0.5) * 0.12]); }
+    ctx.lineCap = 'round';
+    for (let k = 0; k < (o.browBushy ? 3 : 1); k++) {
+      path(bpts.map(([x, z]) => [x + (rand() - 0.5) * 0.01, z + (rand() - 0.5) * 0.015])); ctx.strokeStyle = o.brow || '#5a3a20'; ctx.lineWidth = (o.browW || 12) * (1 - k * 0.25); ctx.stroke();
+    }
+    if (o.wrinkles) { // Krähenfüße
+      for (let k = 0; k < 3; k++) { path([[cx + s * (ew + 0.02), ez + 0.02 - k * 0.03], [cx + s * (ew + 0.1), ez + 0.04 - k * 0.05]]); ctx.strokeStyle = 'rgba(90,55,40,0.4)'; ctx.lineWidth = 3; ctx.stroke(); }
+    }
+  }
+  // Nase
+  const nz = o.noseZ ?? -0.15;
+  for (const s of [-1, 1]) { path(ell(s * 0.05, nz - 0.045, 0.026, 0.016)); ctx.fillStyle = 'rgba(70,30,25,0.55)'; ctx.fill(); }
+  soft(0, nz - 0.08, 0.1, 'rgba(110,55,40,0.25)', 0.4);
+  // Mund
+  const mz = o.mouthZ ?? -0.45, mw = o.mouthW || 0.17, sm = o.smile ?? 0.3;
+  const lip = o.lip || '#c46a62';
+  const ml = []; for (let i = 0; i <= 20; i++) { const t = i / 20, x = -mw + 2 * mw * t; ml.push([x, mz + sm * 0.05 * (Math.pow(2 * t - 1, 2) - 0.3) + (o.smirk || 0) * t * 0.03]); }
+  path(ml.concat(ml.slice().reverse().map(([x, z], i) => [x, z + 0.035 * Math.sin(Math.PI * (1 - i / 20)) * (o.lipUp ?? 1)]))); ctx.fillStyle = new THREE.Color(lip).offsetHSL(0, 0, -0.08).getStyle(); ctx.fill();
+  path(ml.concat(ml.slice().reverse().map(([x, z], i) => [x, z - 0.05 * Math.sin(Math.PI * (1 - i / 20)) * (o.lipLo ?? 1)]))); ctx.fillStyle = lip; ctx.fill();
+  path(ml); ctx.strokeStyle = 'rgba(70,20,20,0.85)'; ctx.lineWidth = 5; ctx.stroke();
+  soft(0, mz - 0.03, 0.05, 'rgba(255,220,210,0.25)', 0.5);
+  if (o.wrinkles) {
+    for (let k = 0; k < 4; k++) { const z = 0.42 + k * 0.06; path(Array.from({ length: 13 }, (_, i) => [-0.32 + i * 0.053, z + Math.sin(i * 0.9 + k) * 0.01])); ctx.strokeStyle = 'rgba(100,60,40,0.35)'; ctx.lineWidth = 3; ctx.stroke(); }
+    for (const s of [-1, 1]) { path([[s * 0.1, nz - 0.02], [s * 0.2, mz + 0.02], [s * 0.21, mz - 0.12]]); ctx.strokeStyle = 'rgba(90,50,35,0.45)'; ctx.lineWidth = 5; ctx.stroke(); }
+    path([[-0.05, 0.3], [-0.03, 0.2]]); ctx.stroke(); path([[0.05, 0.3], [0.03, 0.2]]); ctx.stroke();
+  }
+  if (o.stubble) {
+    for (let i = 0; i < 9000; i++) {
+      const x = (rand() - 0.5) * 1.3, z = -0.32 - rand() * 0.62;
+      if (Math.abs(x) < 0.17 && z > mz - 0.06 && z < mz + 0.05) continue;
+      const [px, py] = M(x, z); ctx.fillStyle = `rgba(80,75,70,${0.25 + rand() * 0.3})`; ctx.fillRect(px, py, 2.5, 2.5);
+    }
+  }
+  if (o.freckles) {
+    for (let i = 0; i < 110; i++) { const x = (rand() - 0.5) * 0.85, z = -0.08 - rand() * 0.25; path(ell(x, z, 0.007 + rand() * 0.006, 0.006)); ctx.fillStyle = `rgba(170,90,45,${0.35 + rand() * 0.3})`; ctx.fill(); }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8;
+  t.wrapS = THREE.RepeatWrapping;
+  _faceCache[key] = t;
+  return t;
+}
+
+const _hairCache = {};
+function hairTex(color, seed = 9) {
+  const k = color + seed; if (_hairCache[k]) return _hairCache[k];
+  const W = 256, H = 256, rand = rng(seed);
+  const c = canvas(W, H), ctx = c.getContext('2d');
+  ctx.fillStyle = col(color, 0.8); ctx.fillRect(0, 0, W, H);
+  for (let i = 0; i < 700; i++) {
+    const x = rand() * W;
+    ctx.strokeStyle = col(color, 0.65 + rand() * 0.75); ctx.lineWidth = 1 + rand() * 2.5;
+    ctx.beginPath(); ctx.moveTo(x, -10); ctx.bezierCurveTo(x + (rand() - .5) * 12, H * 0.3, x + (rand() - .5) * 12, H * 0.7, x, H + 10); ctx.stroke();
+  }
+  const t = tex(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.flipY = false;
+  _hairCache[k] = t; return t;
+}
+
+function crestTexture(c1 = '#8a1414', c2 = '#d8a830') {
+  const c = canvas(128, 160), ctx = c.getContext('2d');
+  const shield = () => { ctx.beginPath(); ctx.moveTo(8, 8); ctx.lineTo(120, 8); ctx.lineTo(120, 80); ctx.quadraticCurveTo(118, 130, 64, 154); ctx.quadraticCurveTo(10, 130, 8, 80); ctx.closePath(); };
+  shield(); ctx.fillStyle = c2; ctx.fill();
+  ctx.save(); ctx.translate(64, 80); ctx.scale(0.86, 0.86); ctx.translate(-64, -80); shield(); ctx.clip();
+  ctx.fillStyle = c1; ctx.fillRect(0, 0, 64, 80); ctx.fillRect(64, 80, 64, 90);
+  ctx.fillStyle = c2; ctx.fillRect(64, 0, 64, 80); ctx.fillRect(0, 80, 64, 90);
+  ctx.restore();
+  ctx.strokeStyle = '#3a2a10'; ctx.lineWidth = 4; shield(); ctx.stroke();
+  const t = tex(c); return t;
+}
+
 // Objekt so an einen Knochen hängen, dass es an der gewünschten Welt-Position sitzt
 function attachTo(model, bone, obj, pos, rotX = 0, scale = 1) {
   model.updateMatrixWorld(true);
@@ -476,7 +628,7 @@ function setupRig(root, model, mats) {
     if (o.isMesh) {
       o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false;
       const n = (o.material && o.material.name || '').replace(/\.\d+$/, '');
-      cylUV(o);
+      if (!o.geometry.attributes.uv) cylUV(o);
       if (mats[n]) o.material = mats[n];
       if (n === 'robe' || n === 'coat' || n === 'lining') robes.push(o);
     }
@@ -498,40 +650,24 @@ function robeSwayInit(meshes) {
 export function makeFilch() {
   const root = new THREE.Group();
   const model = instantiate('filch');
-  const skinCol = '#d8c09c';
+  const skinCol = '#dcb9a0';
   const lining = std({ color: 0x2e2218, roughness: 0.95, side: THREE.DoubleSide });
   const coat = std({ map: clothTexture('#4a3524', { seed: 21, dirt: 0.4 }), roughness: 0.95, side: THREE.DoubleSide });
   const mats = {
-    skin: std({ color: skinCol, roughness: 0.7 }), shoes: std({ color: 0x1b1410, roughness: 0.4 }), trousers: std({ color: 0x2f2822 }),
+    skin: std({ color: skinCol, roughness: 0.65 }), shoes: std({ color: 0x1b1410, roughness: 0.4 }), trousers: std({ color: 0x2f2822 }),
     vest: std({ map: vestTexture(), roughness: 0.85 }), coat, lining,
+    face: std({ roughness: 0.62, map: paintFace({
+      skin: skinCol, seed: 31, iris: '#7a6a3a', eyeW: 0.15, eyeH: 0.08, irisR: 0.062, eyeX: 0.33, bags: true, wrinkles: true, stubble: true, scalp: true,
+      brow: '#8a847a', browW: 14, browBushy: true, browAngle: -0.8, browUp: 0.09, smile: -0.6, lip: '#a0625a', mouthW: 0.2, lipUp: 0.5, lipLo: 0.6,
+      noseZ: -0.21, mouthZ: -0.5, blush: 'rgba(200,100,100,0.3)', socketCol: 'rgba(100,60,70,0.35)', lash: '#3a2a22', lashW: 6,
+    }) }),
+    hair: std({ map: hairTex('#b4aea2', 5), color: 0xffffff, roughness: 0.75, side: THREE.DoubleSide }),
+    glove: std({ map: knitTexture('#4a4038', null, { seed: 4 }), roughness: 1 }),
+    scarf: std({ map: knitTexture('#4a3c2a', null, { seed: 6 }), roughness: 1 }),
   };
   const R = setupRig(root, model, mats);
   const B = R.bones;
-  // Kopf (aufgemaltes Gesicht) an den Kopf-Knochen
-  const head = new THREE.Group();
-  const skin = mats.skin;
-  const faceMat = std({
-    roughness: 0.7,
-    map: faceTexture({
-      skin: skinCol, seed: 31, iris: '#8a7a3a', eyeW: 14, eyeH: 10, irisR: 4, eyeDX: 26, bags: true, wrinkles: true, stubble: true,
-      brow: '#7a746a', browW: 4, browAngle: 0.9, smile: -1, lip: '#7a4a40', blush: 'rgba(200,120,110,0.25)',
-    }),
-  });
-  const skull = mesh(new THREE.SphereGeometry(0.125, 28, 20), faceMat, 0, 0.12, 0, head);
-  skull.scale.set(0.92, 1.12, 1.0);
-  mesh(new THREE.SphereGeometry(0.06, 12, 8), skin, 0, 0.03, 0.05, head).scale.set(1.25, 0.8, 0.9);
-  const nose = mesh(new THREE.ConeGeometry(0.024, 0.075, 8), std({ color: 0xd0a888, roughness: 0.7 }), 0, 0.1, 0.13, head);
-  nose.rotation.x = Math.PI / 2 + 0.35;
-  mesh(new THREE.SphereGeometry(0.018, 8, 6), std({ color: 0xc89c80 }), 0, 0.085, 0.145, head);
-  for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.03, 8, 6), skin, s * 0.115, 0.12, -0.005, head).scale.set(0.45, 1.1, 0.8);
-  const hairCol = '#aaa69c';
-  const hairMat = std({ map: hairTexture(hairCol, { alpha: true, seed: 5, strands: 520 }), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.9, emissive: 0x2a2824 });
-  const hg = new THREE.LatheGeometry([[0.0, 0.265], [0.07, 0.25], [0.12, 0.21], [0.137, 0.14], [0.14, 0.06], [0.15, -0.04], [0.17, -0.14], [0.19, -0.22]].map(([a, b]) => new THREE.Vector2(a, b)), 22, 0.95, Math.PI * 2 - 1.9);
-  mesh(hg, hairMat, 0, 0, -0.005, head);
-  const cap = mesh(new THREE.SphereGeometry(0.129, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), std({ map: hairTexture(hairCol, { seed: 6 }), roughness: 0.9 }), 0, 0.12, -0.008, head);
-  cap.scale.set(0.95, 1.12, 1.03); cap.rotation.x = -0.35;
-  attachTo(model, B.head, head, new THREE.Vector3(0, 1.38, 0.19), 0.05, 1.12);
-
+  const head = B.head;
   // Hand-Anker (für Laterne, Mopp, Tragen)
   const handR = attachTo(model, B['hand.R'], new THREE.Group(), new THREE.Vector3(-0.22, 0.74, 0.15));
   const handL = attachTo(model, B['hand.L'], new THREE.Group(), new THREE.Vector3(0.22, 0.74, 0.15));
@@ -578,30 +714,24 @@ export function makeStudent(o = {}) {
   const skinCol = o.skin || '#efc9a6';
   const robe = std({ map: clothTexture('#17171c', { seed: o.seed || 41, dirt: 0.08 }), roughness: 0.92, side: THREE.DoubleSide });
   const mats = {
-    skin: std({ color: skinCol, roughness: 0.7 }), shoes: std({ color: 0x111111, roughness: 0.35 }), trousers: std({ color: 0x34343c }),
+    skin: std({ color: skinCol, roughness: 0.62 }), shoes: std({ color: 0x111111, roughness: 0.35 }), trousers: std({ color: 0x34343c }),
     shirt: std({ color: 0xeeeeee }), sweater: std({ map: knitTexture(o.sweater || '#7a1c1c', o.letter, { seed: (o.seed || 41) + 9 }), roughness: 1 }),
     robe, lining: std({ color: house1, roughness: 0.8, side: THREE.DoubleSide }),
+    face: std({ roughness: 0.6, map: paintFace({
+      skin: skinCol, seed: o.seed || 41, iris: o.iris || '#4a7ab0', freckles: o.freckles, smile: o.smile ?? 0.5, smirk: o.smirk ?? 0.6,
+      brow: col(hairCol, 0.7), browW: 17, hairline: hairCol, eyeX: 0.35, eyeW: 0.19, eyeH: 0.12, irisR: 0.088, lip: o.lip || '#c8706a', mouthW: 0.19, lashW: 8,
+    }) }),
+    hair: std({ map: hairTex(hairCol, (o.seed || 41) + 3), roughness: 0.6, side: THREE.DoubleSide }),
   };
   const R = setupRig(root, model, mats);
   const B = R.bones;
-  const head = new THREE.Group();
-  const skin = mats.skin;
-  const face = std({
-    roughness: 0.7,
-    map: faceTexture({ skin: skinCol, seed: o.seed || 41, iris: o.iris || '#5a7aa8', freckles: o.freckles, smile: 1, smirk: -3, brow: col(hairCol, 0.7), browW: 3.5, hairline: hairCol, eyeW: 11, eyeH: 6.5 }),
-  });
-  const skull = mesh(new THREE.SphereGeometry(0.12, 28, 20), face, 0, 0.1, 0, head);
-  skull.scale.set(0.93, 1.1, 1.0);
-  const nose = mesh(new THREE.ConeGeometry(0.018, 0.045, 8), skin, 0, 0.085, 0.118, head);
-  nose.rotation.x = Math.PI / 2 + 0.3;
-  for (const s of [-1, 1]) mesh(new THREE.SphereGeometry(0.027, 8, 6), skin, s * 0.11, 0.1, 0, head).scale.set(0.45, 1, 0.8);
-  const hm = std({ map: hairTexture(hairCol, { seed: (o.seed || 41) + 3 }), roughness: 0.85 });
-  const cap = mesh(new THREE.SphereGeometry(0.128, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.5), hm, 0, 0.11, -0.012, head);
-  cap.scale.set(1.0, 1.12, 1.06); cap.rotation.x = -0.5;
-  const tuftMat = std({ map: hairTexture(hairCol, { alpha: true, seed: 8, strands: 300 }), transparent: true, alphaTest: 0.35, side: THREE.DoubleSide });
-  mesh(new THREE.LatheGeometry([[0.1, 0.245], [0.125, 0.215], [0.132, 0.19], [0.128, 0.165]].map(([a, b]) => new THREE.Vector2(a, b)), 16, -0.9, 1.8), tuftMat, 0, 0, 0.005, head);
-  mesh(new THREE.LatheGeometry([[0.13, 0.2], [0.14, 0.12], [0.135, 0.04], [0.118, -0.0]].map(([a, b]) => new THREE.Vector2(a, b)), 16, 1.35, Math.PI * 2 - 2.7), tuftMat, 0, 0, 0, head);
-  attachTo(model, B.head, head, new THREE.Vector3(0, 1.345, 0.01), 0, 1.2);
+  const head = B.head;
+  const style = o.style || 'mop';
+  model.traverse((m) => { if (m.name && m.name.startsWith('hair_')) m.visible = m.name === 'hair_' + style; });
+  // Wappen auf der Brust
+  const crest = new THREE.Mesh(new THREE.PlaneGeometry(0.055, 0.07), std({ map: crestTexture(house1, o.house2 || '#d8a830'), roughness: 0.6, transparent: true, alphaTest: 0.5 }));
+  attachTo(model, B.chest, crest, new THREE.Vector3(0.125, 1.17, 0.125), 0, 1);
+  crest.rotation.y += 0.55;
   const handR = attachTo(model, B['hand.R'], new THREE.Group(), new THREE.Vector3(-0.22, 0.74, 0.04));
   const handL = attachTo(model, B['hand.L'], new THREE.Group(), new THREE.Vector3(0.22, 0.74, 0.04));
   const wand = mesh(new THREE.CylinderGeometry(0.007, 0.011, 0.3, 6), std({ color: 0x3a2414 }), 0, 0, 0.1, handR);

@@ -1,2 +1,4 @@
 node_modules
 *.zip
+tests/e2e_end.png
+tests/e2e_results.json

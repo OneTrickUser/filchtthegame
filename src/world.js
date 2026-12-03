@@ -262,7 +262,8 @@ export function buildWorld(scene, renderer) {
     const hm = new THREE.MeshStandardMaterial({ map: TX.hedgeTexture(), roughness: 0.95 });
     hm.userData.scale = 1.2;
     const hedge = (x, z, w, d) => {
-      box(x, 0, z, w, 0.42, d, hm, { cam: false });
+      box(x, 0, z, w, 0.42, d, hm, { cam: false, collide: false });
+      W.colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, top: 0.75, bottom: 0 });
       const top = new THREE.CylinderGeometry(0.25, 0.25, Math.max(w, d), 10, 1);
       top.scale(1, 0.45, 1);
       if (w > d) top.rotateZ(Math.PI / 2); else top.rotateX(Math.PI / 2);
@@ -429,7 +430,7 @@ export function buildWorld(scene, renderer) {
   const terr = [M.grey, M.grey, M.floor, M.grey, M.grey, M.grey];
   box(-15, 0, -8, 10, 1.2, 24, terr);
   for (let k = 1; k <= 3; k++) {
-    box(-10 + (k * 0.6) / 2, 0, -1, k * 0.6, 1.2 - k * 0.3, 6, [M.light, M.light, M.floor, M.light, M.light, M.light]);
+    box(-10 + (k * 0.9) / 2, 0, -1, k * 0.9, 1.2 - k * 0.3, 6, [M.light, M.light, M.floor, M.light, M.light, M.light]);
   }
   // Brüstung (mit Lücke bei der Treppe)
   box(-10.2, 1.2, -13, 0.4, 0.8, 14, M.light);

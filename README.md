@@ -22,7 +22,7 @@ Kein Server, keine Installation nötig.
 | G | Grafik-Effekte an/aus (bei Ruckeln ausschalten) |
 | Esc | Pause |
 
-## Stand (Prototyp 0.3)
+## Stand (Prototyp 0.4)
 Jahr 1 – „Der erste Abend“ (~10 Min):
 1. Ankunft im Schlosshof
 2. Peeves wirft Stinkbomben → Schleim wegwischen
@@ -31,7 +31,9 @@ Jahr 1 – „Der erste Abend“ (~10 Min):
 5. Anschleichen (Sichtkegel!) und erwischen
 6. Feierabend
 
-Neu in 0.3: echte 3D-Figuren mit Skelett (in Blender erzeugt), Bloom/Leuchten, Buntglasfenster, Teppich, Holzvertäfelung, Hecken, Wasserspeier-Statue.
+Neu in 0.4: Figuren im Stil der Vorlagen – modellierte Köpfe (Nase, Wangen, Kinn, große gemalte Augen), Haare aus Strähnen, Hände, Umhänge mit Futter-Borte, Kapuze, Glockenärmeln und Wappen; Filch mit Hakennase, Hängebacken, Halbglatze, Schal und Handschuhen. Hecken sind jetzt Hindernisse, die Terrassentreppe ist breiter.
+
+Neu in 0.3: Bloom/Leuchten, Buntglasfenster, Teppich, Holzvertäfelung, Hecken, Wasserspeier-Statue.
 
 Dazu: Ansehen-System, 10 Stinkbomben zum Konfiszieren, Checkpoints (automatisch), Musik & Sounds (synthetisch erzeugt).
 
@@ -51,3 +53,9 @@ python blender/make_characters.py   # schreibt assets/filch.glb + assets/student
 npm run build
 ```
 Die `.glb`-Dateien lassen sich auch direkt in Blender öffnen und von Hand verfeinern.
+
+### Tests
+```
+npm run build
+npm test          # komplette Testreihe (Playwright nötig): Menüs, Tasten, Pause, Checkpoints, Erreichbarkeit, Durchspielen
+```
