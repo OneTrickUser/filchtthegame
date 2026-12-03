@@ -1,6 +1,7 @@
 // Kapitel 1 (Prototyp): "Der erste Abend"
 import * as THREE from 'three';
 import { makePeeves, makeStudent, animatePeeves, animateHumanoid } from './characters.js';
+import { peevesHelper } from './peevesHelper.js';
 import { stainTexture } from './textures.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -343,10 +344,16 @@ function spawnTwins(G, ctx) {
         // Fred bastelt geduckt, George hält Wache
         fu.crouch = 0.8; fu.tinker = true;
         animateHumanoid(fred, 0, dt, t);
-        T.look = Math.sin(t * 0.75) * 1.05;
+        // normal: hin und her schauen; abgelenkt (Peeves): zum Störenfried schauen
+        const dis = T.distract && t < T.distract.until ? T.distract : null;
+        if (T.distract && !dis) T.distract = null;
+        const want = dis ? wrap(Math.atan2(dis.pos.x - george.position.x, dis.pos.z - george.position.z) - s.yaw) : Math.sin(t * 0.75) * 1.05;
+        T.look += wrap(want - T.look) * Math.min(1, dt * (dis ? 5 : 3));
         animateHumanoid(george, 0, dt, t);
-        gu.headYaw = T.look * 0.9;
-        george.rotation.y = s.yaw + T.look * 0.35;
+        gu.headYaw = Math.max(-1.1, Math.min(1.1, T.look * (dis ? 0.5 : 0.9)));
+        george.rotation.y = s.yaw + T.look * (dis ? 0.6 : 0.35);
+        if (dis) { fu.crouch = 0.2; fu.tinker = false; fu.headYaw = Math.max(-1.1, Math.min(1.1, wrap(Math.atan2(dis.pos.x - fred.position.x, dis.pos.z - fred.position.z) - fred.rotation.y))); }
+        else fu.headYaw = 0;
         cone.position.copy(george.position).setY(george.position.y + 0.07);
         const lookYaw = s.yaw + T.look;
         cone.rotation.y = lookYaw;
@@ -374,7 +381,7 @@ function spawnTwins(G, ctx) {
               return !ray.intersectObjects(G.W.camBlockers, false).length;
             });
           }
-          const heard = !G.sneaking && G.filch.speed > 3 && dist < 7;
+          const heard = !G.sneaking && G.filch.speed > 3 && dist < (dis ? 3 : 7);
           if (seen || heard) T.meter += dt * (G.sneaking ? 0.8 : 2.0) * (1.4 - Math.min(1, dist / 10)) + (heard ? dt * 1.2 : 0);
           else T.meter = Math.max(0, T.meter - dt * 0.35);
           coneMat.color.set(T.meter > 0.05 ? 0xff7040 : 0xffe066);
@@ -469,6 +476,8 @@ async function stepCatch(G, ctx, fresh) {
   const mk = G.addMarker(() => (T.state === 'idle' ? T.george.position : V(0, -100, 0)), 2.6);
   ui.tip('Wechsle zu <b>Filch (Q)</b>. Schleiche mit <b>C</b> und bleib aus dem <b>gelben Sichtfeld</b>. Dann <b>E</b> zum Erwischen!', 10000);
   ui.setObjective('Schleich dich an die Zwillinge heran und <b>erwische sie auf frischer Tat!</b>');
+  const helper = peevesHelper(G, T, { delay: 7 });
+  G.dbg = { twins: T, helper }; // für Tests
   await new Promise((resolve) => {
     G.skipFn = resolve;
     const add = () => G.addInteract({
@@ -484,6 +493,7 @@ async function stepCatch(G, ctx, fresh) {
     });
   });
   G.skipFn = null;
+  helper.stop();
   T.state = 'caught';
   T.cone.visible = false;
   ui.detect(null);
@@ -503,6 +513,13 @@ async function stepCatch(G, ctx, fresh) {
     { who: 'fred', text: 'Wir freuen uns schon riesig drauf.' },
     { who: 'filch', text: 'Nachsitzen! Alle beide! Und die Kiste hier wird BESCHLAGNAHMT.' },
   ]);
+  if (helper.helped) {
+    await G.say([
+      { who: 'peeves', text: 'Hihihi! Gut gemacht, Filchi! Aber kein Wort zu niemandem – Peevesy hat einen RUF zu verlieren!' },
+      { who: 'filch', text: 'Und die Stinkbomben bleiben trotzdem beschlagnahmt.' },
+      { who: 'peeves', text: 'Spielverderber! PFFFRRT!' },
+    ]);
+  }
   G.addConf(5);
   G.addAnsehen(15, 'Weasley-Zwillinge erwischt!');
   T.crate.visible = false;

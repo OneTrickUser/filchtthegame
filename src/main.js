@@ -87,7 +87,7 @@ class Game {
       { type: 'single', at: V3(-3.2, 0, -48.5), yaw: Math.PI / 2 },
       // kleines Easter Egg im Korridor
       { type: 'group', at: V3(2.3, 0, -57.2), specs: [ROSTER[0].chars[5][1], ROSTER[0].chars[6][1]], r: 0.7, rot: Math.PI / 2, noScold: true,
-        lines: [[1, 'Und dieser Hagrid … groß, laut, haarig …'], [0, 'Sie haben fett vergessen.'], [1, 'Albus!']] },
+        lines: [[1, 'Hagrid? Ist das nicht dieser hässliche, haarige Kerl?'], [0, 'Sie haben „fett“ vergessen.']] },
       { type: 'walker', route: [V3(-8, 0, 3), V3(0, 0, -28), V3(-1.5, 0, -51)] },
       { type: 'walker', route: [V3(6, 0, -11), V3(-6, 0, -3), V3(-2, 0, 16), V3(12, 0, 17)] },
     ], { seed: 1234, active: () => !this.inStation && this.state !== 'title' });
@@ -824,6 +824,6 @@ window.addEventListener('DOMContentLoaded', async () => {
   window.__game = g;
   window.__steps = CH1_STEPS;
   window.__proSteps = PRO_STEPS;
-  window.__mk = { makeStudent, makeChar, makePeeves, animateHumanoid, ROSTER, THREE };
+  window.__mk = { makeStudent, makeChar, makePeeves, animatePeeves, animateHumanoid, ROSTER, THREE };
   window.__sp = SPEAKERS;
 });

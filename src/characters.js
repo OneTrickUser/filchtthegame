@@ -97,47 +97,132 @@ export function makeCat() {
 }
 
 // ---------------- Peeves ----------------
+// Eigene Version: blass-bläulicher Poltergeist mit Riesengrinsen, schwarzem Strubbelhaar,
+// rot gemustertem Gehrock, gelber Fliege, Kniebundhose, Ringelsocken und spitzen Schnabelschuhen.
+function patternTex(base, ink, kind) {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const x = c.getContext('2d');
+  x.fillStyle = base; x.fillRect(0, 0, 64, 64);
+  x.fillStyle = ink; x.strokeStyle = ink; x.lineWidth = 2;
+  if (kind === 'stripes') { for (let i = 0; i < 64; i += 16) x.fillRect(0, i, 64, 8); }
+  else {
+    // kleine Rauten und Kringel (Brokat-Muster)
+    for (let r = 0; r < 4; r++) for (let q = 0; q < 4; q++) {
+      const cx = q * 16 + (r % 2) * 8 + 4, cy = r * 16 + 8;
+      x.beginPath(); x.moveTo(cx, cy - 5); x.lineTo(cx + 4, cy); x.lineTo(cx, cy + 5); x.lineTo(cx - 4, cy); x.closePath(); x.fill();
+      x.beginPath(); x.arc(cx + 8, cy - 8, 2.5, 0, Math.PI * 1.5); x.stroke();
+    }
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
 export function makePeeves() {
   const root = new THREE.Group();
-  const skin = std(0xe8c9a8), orange = std(0xff7a1a), purple = std(0x5a2a8a), green = std(0x2a8a3a), yellow = std(0xf0c020);
+  const glow = (col, k = 0.18) => ({ emissive: new THREE.Color(col).multiplyScalar(k) });
+  const skin = std(0xbfd8e8, { roughness: 0.55, ...glow(0x6a9ac0, 0.35) });
+  const coatTex = patternTex('#a81c22', '#6a0e14', 'brocade'); coatTex.repeat.set(3, 2);
+  const coat = std(0xffffff, { map: coatTex, side: THREE.DoubleSide, ...glow(0xa81c22, 0.12) });
+  const sleeve = std(0xffffff, { map: coatTex.clone(), ...glow(0xa81c22, 0.12) }); sleeve.map.repeat.set(1, 1.5);
+  const red = std(0xc42a2a, glow(0xc42a2a)), darkRed = std(0x7a1218, glow(0x7a1218));
+  const white = std(0xf4f2ea, glow(0xffffff, 0.12)), yellow = std(0xf2c21a, glow(0xf2c21a, 0.25));
+  const black = std(0x141218, { roughness: 0.6 }), gold = std(0xd8a830, { metalness: 0.5, roughness: 0.4 });
+  const sockTex = patternTex('#f4f2ea', '#c42a2a', 'stripes'); sockTex.repeat.set(1, 2);
+  const sock = std(0xffffff, { map: sockTex, ...glow(0xffffff, 0.08) });
+
   const body = new THREE.Group();
   root.add(body);
-  // Körper (bunt gestreift)
-  const t1 = m(new THREE.SphereGeometry(0.22, 12, 10), purple, 0, 0, 0, body); t1.scale.set(1, 1.15, 0.9);
-  m(new THREE.TorusGeometry(0.2, 0.035, 6, 14), orange, 0, 0.06, 0, body).rotation.x = Math.PI / 2;
-  m(new THREE.TorusGeometry(0.19, 0.035, 6, 14), green, 0, -0.1, 0, body).rotation.x = Math.PI / 2;
-  // Fliege
-  const bow = new THREE.Group(); bow.position.set(0, 0.23, 0.13); body.add(bow);
-  m(new THREE.ConeGeometry(0.06, 0.1, 4), orange, -0.05, 0, 0, bow).rotation.z = Math.PI / 2;
-  m(new THREE.ConeGeometry(0.06, 0.1, 4), orange, 0.05, 0, 0, bow).rotation.z = -Math.PI / 2;
-  // Kopf
-  const head = new THREE.Group(); head.position.y = 0.42; body.add(head);
-  m(new THREE.SphereGeometry(0.17, 14, 12), skin, 0, 0, 0, head).scale.set(1.05, 1, 1);
-  eye(head, -0.06, 0.04, 0.13, 0.04, 0x101010);
-  eye(head, 0.06, 0.04, 0.13, 0.04, 0x101010);
-  // fieses Grinsen
-  const grin = m(new THREE.TorusGeometry(0.075, 0.016, 6, 12, Math.PI), std(0x4a0a0a), 0, -0.04, 0.14, head);
-  grin.rotation.z = Math.PI;
-  m(new THREE.ConeGeometry(0.03, 0.07, 6), skin, 0, 0, 0.18, head).rotation.x = Math.PI / 2;
-  // Brauen
-  m(new THREE.BoxGeometry(0.06, 0.015, 0.02), std(0x222222), -0.06, 0.1, 0.15, head).rotation.z = -0.4;
-  m(new THREE.BoxGeometry(0.06, 0.015, 0.02), std(0x222222), 0.06, 0.1, 0.15, head).rotation.z = 0.4;
-  // Schellenhut
-  const hat = new THREE.Group(); hat.position.y = 0.12; head.add(hat);
-  const tips = [[-1, orange], [1, purple], [0, green]];
-  tips.forEach(([d, mat]) => {
-    const c = m(new THREE.ConeGeometry(0.07, 0.3, 6), mat, d * 0.1, 0.12, d === 0 ? -0.04 : 0, hat);
-    c.rotation.z = -d * 0.8; c.rotation.x = d === 0 ? -0.5 : 0;
-    m(new THREE.SphereGeometry(0.03, 6, 5), yellow, d * 0.22, 0.24, d === 0 ? -0.16 : 0, hat);
-  });
-  m(new THREE.CylinderGeometry(0.17, 0.17, 0.06, 12), yellow, 0, 0, 0, hat);
-  // Arme + Beine
-  const armL = arm(body, -0.22, 0.12, 0.3, 0.04, purple, skin);
-  const armR = arm(body, 0.22, 0.12, 0.3, 0.04, purple, skin);
-  armL.rotation.z = -0.6; armR.rotation.z = 0.6;
-  const legL = leg(body, -0.08, -0.2, 0.3, 0.045, orange, std(0x8a2a8a));
-  const legR = leg(body, 0.08, -0.2, 0.3, 0.045, green, std(0x8a2a8a));
-  legL.rotation.x = -0.8; legR.rotation.x = -0.5;
+  // Hemd + Weste
+  const shirt = m(new THREE.CylinderGeometry(0.13, 0.12, 0.5, 12), white, 0, 0.06, 0, body);
+  const vest = m(new THREE.CylinderGeometry(0.135, 0.14, 0.36, 12, 1, false, -1.1, 2.2), red, 0, 0.0, 0.004, body);
+  for (let i = 0; i < 3; i++) m(new THREE.SphereGeometry(0.012, 6, 5), gold, 0, 0.1 - i * 0.08, 0.142, body);
+  // Gehrock: vorne offen, hinten mit langen Schößen
+  const coatPts = [[0.17, 0.3], [0.165, 0.18], [0.15, 0.02], [0.17, -0.14], [0.2, -0.3]];
+  const coatM = lathe(coatPts, coat, 18); coatM.geometry = new THREE.LatheGeometry(coatPts.map(([r, y]) => new THREE.Vector2(r, y)), 18, 0.75, Math.PI * 2 - 1.5);
+  body.add(coatM);
+  for (const s of [-1, 1]) {
+    const tail = m(new THREE.BoxGeometry(0.13, 0.42, 0.025), coat, s * 0.075, -0.42, -0.15, body);
+    tail.rotation.x = 0.28; tail.rotation.z = s * 0.06;
+    // Revers
+    const lap = m(new THREE.BoxGeometry(0.05, 0.2, 0.02), darkRed, s * 0.1, 0.2, 0.135, body);
+    lap.rotation.z = s * 0.35; lap.rotation.y = s * 0.5;
+  }
+  // Kragen + Fliege
+  m(new THREE.CylinderGeometry(0.08, 0.1, 0.06, 10), white, 0, 0.33, 0, body);
+  const bow = new THREE.Group(); bow.position.set(0, 0.31, 0.1); body.add(bow);
+  for (const s of [-1, 1]) for (const t of [-1, 1]) { const w = m(new THREE.BoxGeometry(0.06, 0.03, 0.02), yellow, s * 0.032, t * 0.012, 0, bow); w.rotation.z = s * t * 0.45; }
+  m(new THREE.SphereGeometry(0.017, 8, 6), yellow, 0, 0, 0.006, bow);
+  // Hals + Kopf (groß)
+  m(new THREE.CylinderGeometry(0.045, 0.055, 0.1, 8), skin, 0, 0.38, 0, body);
+  const head = new THREE.Group(); head.position.y = 0.55; body.add(head);
+  const R = 0.17, SX = 1.08, SY = 1.05, SZ = 0.96;
+  m(new THREE.SphereGeometry(R, 18, 14), skin, 0, 0, 0, head).scale.set(SX, SY, SZ);
+  const chin = m(new THREE.ConeGeometry(0.09, 0.12, 10), skin, 0, -0.17, 0.03, head); chin.rotation.x = Math.PI; chin.scale.z = 0.8;
+  const surf = (x, y, off = 0) => new THREE.Vector3(x, y, SZ * Math.sqrt(Math.max(0.0004, R * R - (x / SX) ** 2 - (y / SY) ** 2)) + off);
+  // Spitze Ohren
+  for (const s of [-1, 1]) { const e = m(new THREE.ConeGeometry(0.04, 0.13, 6), skin, s * 0.18, 0.02, -0.01, head); e.rotation.z = -s * 1.25; e.scale.z = 0.4; }
+  // Augen (groß, verschmitzt) + Brauen
+  for (const s of [-1, 1]) {
+    const p = surf(s * 0.062, 0.045, -0.022);
+    const e = eye(head, p.x, p.y, p.z, 0.036, 0x101018); e.scale.y = 0.8;
+    const b = m(new THREE.BoxGeometry(0.075, 0.02, 0.025), black, s * 0.065, 0.098, surf(s * 0.065, 0.098).z, head);
+    b.rotation.z = s * 0.45;
+  }
+  // Nase
+  const np = surf(0, -0.005); const nose = m(new THREE.ConeGeometry(0.022, 0.07, 6), skin, 0, np.y, np.z + 0.015, head); nose.rotation.x = Math.PI / 2 + 0.3;
+  // Riesengrinsen: dunkler Mund + Zahnreihe, an der Kopfform entlang
+  const arc = (w, y0, dip, off, n = 14) => { const pts = []; for (let i = 0; i <= n; i++) { const a = -1 + (2 * i) / n; pts.push(surf(a * w, y0 - dip * (1 - a * a) + Math.abs(a) ** 3 * 0.02, off)); } return new THREE.CatmullRomCurve3(pts); };
+  const mouth = new THREE.Mesh(new THREE.TubeGeometry(arc(0.13, -0.06, 0.055, -0.014), 24, 0.028, 6), std(0x3a0812, { roughness: 0.8 }));
+  mouth.scale.y = 1; head.add(mouth);
+  const teeth = new THREE.Mesh(new THREE.TubeGeometry(arc(0.118, -0.048, 0.048, -0.001), 24, 0.012, 5), std(0xfbf8ee, { roughness: 0.3, ...glow(0xffffff, 0.2) }));
+  head.add(teeth);
+  // Grinsefalten
+  for (const s of [-1, 1]) { const p = surf(s * 0.135, -0.03, 0); const f = m(new THREE.CapsuleGeometry(0.006, 0.04, 3, 5), std(0x8aa8c0), p.x, p.y, p.z, head); f.rotation.z = s * 0.5; }
+  // Strubbelhaar
+  const cap = new THREE.Mesh(new THREE.SphereGeometry(R * 1.06, 16, 10, 0, Math.PI * 2, 0, 1.35), black);
+  cap.scale.set(SX, SY, SZ); cap.position.set(0, 0.012, -0.012); cap.rotation.x = -0.25; head.add(cap);
+  let sd = 7;
+  const rnd = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2, up = 0.55 + rnd() * 0.5;
+    const dir = new THREE.Vector3(Math.sin(a) * Math.cos(up) * 0.9, Math.sin(up), Math.cos(a) * Math.cos(up) * 0.7 - 0.25).normalize();
+    if (dir.z > 0.45) continue; // nicht ins Gesicht
+    const sp = m(new THREE.ConeGeometry(0.035, 0.12 + rnd() * 0.06, 5), black, dir.x * R * 1.05, dir.y * R * 1.05 + 0.01, dir.z * R * 1.0, head);
+    sp.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  }
+  // Pony: ein paar Strähnen über der Stirn
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * 0.045, p = surf(x, 0.13, -0.01);
+    const f = m(new THREE.ConeGeometry(0.03, 0.09, 5), black, p.x, p.y + 0.02, p.z - 0.01, head);
+    f.rotation.x = 1.9; f.rotation.z = -x * 4 + (i % 2 ? 0.2 : -0.2);
+  }
+  // Arme (Gehrock-Ärmel, weiße Manschetten, bläuliche Hände)
+  const mkArm = (s) => {
+    const piv = new THREE.Group(); piv.position.set(s * 0.19, 0.27, 0); body.add(piv);
+    m(new THREE.CylinderGeometry(0.045, 0.055, 0.32, 8), sleeve, 0, -0.16, 0, piv);
+    m(new THREE.CylinderGeometry(0.05, 0.05, 0.04, 8), white, 0, -0.33, 0, piv);
+    const hand = m(new THREE.SphereGeometry(0.045, 8, 6), skin, 0, -0.38, 0, piv); hand.scale.set(0.85, 1.2, 0.7);
+    for (let f = 0; f < 3; f++) m(new THREE.CapsuleGeometry(0.009, 0.04, 3, 4), skin, (f - 1) * 0.016, -0.43, 0.01, piv);
+    piv.userData.hand = hand;
+    return piv;
+  };
+  const armL = mkArm(-1), armR = mkArm(1);
+  armL.rotation.z = -0.5; armR.rotation.z = 0.5;
+  // Beine: Kniebundhose, Ringelsocken, Schnabelschuhe mit hochgebogener Spitze
+  const mkLeg = (s) => {
+    const piv = new THREE.Group(); piv.position.set(s * 0.075, -0.2, 0); body.add(piv);
+    m(new THREE.CylinderGeometry(0.06, 0.05, 0.2, 8), red, 0, -0.1, 0, piv);
+    m(new THREE.TorusGeometry(0.047, 0.012, 5, 10), gold, 0, -0.2, 0, piv).rotation.x = Math.PI / 2;
+    m(new THREE.CylinderGeometry(0.04, 0.032, 0.24, 8), sock, 0, -0.32, 0, piv);
+    const shoe = new THREE.Group(); shoe.position.set(0, -0.45, 0.02); piv.add(shoe);
+    const sh = m(new THREE.ConeGeometry(0.045, 0.2, 8), black, 0, 0, 0.06, shoe); sh.rotation.x = Math.PI / 2; sh.scale.x = 0.9;
+    const tip = m(new THREE.ConeGeometry(0.018, 0.07, 6), black, 0, 0.03, 0.17, shoe); tip.rotation.x = 0.4;
+    m(new THREE.SphereGeometry(0.014, 6, 5), yellow, 0, 0.06, 0.18, shoe);
+    return piv;
+  };
+  const legL = mkLeg(-1), legR = mkLeg(1);
+  root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; } });
   root.userData = { kind: 'peeves', body, head, armL, armR, legL, legR, phase: 0 };
   return root;
 }
@@ -190,12 +275,20 @@ export function animateCat(cat, speed, dt, t) {
 }
 
 export function animatePeeves(p, dt, t) {
-  const u = p.userData;
-  u.body.position.y = Math.sin(t * 3) * 0.12;
-  u.body.rotation.z = Math.sin(t * 2.2) * 0.15;
-  u.armL.rotation.x = Math.sin(t * 6) * 0.6;
-  u.armR.rotation.x = Math.cos(t * 6) * 0.6;
-  u.legL.rotation.x = -0.8 + Math.sin(t * 4) * 0.3;
-  u.legR.rotation.x = -0.5 + Math.cos(t * 4) * 0.3;
-  u.head.rotation.z = Math.sin(t * 1.7) * 0.2;
+  const u = p.userData, ph = u.ph ?? (u.ph = Math.random() * 10);
+  const T = t + ph;
+  u.body.position.y = Math.sin(T * 2.6) * 0.1;
+  u.body.rotation.z = Math.sin(T * 1.9) * 0.12;
+  u.body.rotation.x = 0.08 + Math.sin(T * 1.3) * 0.06;
+  if (!u.customArms) {
+    u.armL.rotation.x = Math.sin(T * 4.5) * 0.5 - 0.2;
+    u.armR.rotation.x = Math.cos(T * 4.5) * 0.5 - 0.2;
+    u.armL.rotation.z = -0.5 - Math.sin(T * 2.2) * 0.2;
+    u.armR.rotation.z = 0.5 + Math.cos(T * 2.4) * 0.2;
+  }
+  // Beine baumeln nach hinten (er schwebt)
+  u.legL.rotation.x = 0.3 + Math.sin(T * 3.1) * 0.25;
+  u.legR.rotation.x = 0.45 + Math.cos(T * 2.7) * 0.25;
+  u.head.rotation.z = Math.sin(T * 1.7) * 0.18;
+  u.head.rotation.x = Math.sin(T * 1.1) * 0.08;
 }

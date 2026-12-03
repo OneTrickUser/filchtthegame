@@ -97,11 +97,54 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 
 ### Figuren und Humor
 - [ ] **Mrs. Norris** optisch näher an die Filme ●●
-- [ ] **Peeves** optisch überarbeiten (blass-bläulich, breites Grinsen, bunte gemusterte Jacke, Fliege – eigene Version) ●●
-- [ ] **Peeves** macht Ärger, ist aber auch ein bisschen **Verbündeter** und hilft zwischendurch ●●
+- [x] ✅ *umgesetzt* **Peeves** optisch überarbeitet (blass-bläulich, Riesengrinsen, Strubbelhaar, rot gemusterter Gehrock, gelbe Fliege, Ringelsocken – eigene Version) ●●
+- [x] ✅ *teilweise umgesetzt (Zwillinge ablenken, verpetzt Filch manchmal)* **Peeves** macht Ärger, ist aber auch ein bisschen **Verbündeter** und hilft zwischendurch ●●
 - [ ] Running Gag: **Es ist nicht seine erste Mrs. Norris** – Dumbledore ersetzt sie heimlich immer wieder ●
 - [x] ✅ *umgesetzt (Easter Egg im Korridor)* Dumbledore zu McGonagall über Hagrid: **„Sie haben fett vergessen.“** ●
 - [ ] Weitere **kurze Anspielungen** auf deutsche Fan-Parodien (Synchros, Podcast) – dafür eine Liste mit Lieblings-Gags sammeln (nur kurze Zitate/Anspielungen, keine ganzen Szenen) ●
 
 ### Ganz weit in der Zukunft
 - [ ] **Koop:** einer Filch, einer Mrs. Norris (Wechsel per Knopf) – oder **„Soft-Koop“**: Katze als kleiner Begleiter, der im Einzelspieler nicht stört und im Koop nicht langweilig wird ●●●
+
+## 9. Gag-Sammlung (Anspielungen auf deutsche Fan-Synchros)
+Nur als **kurze Einzeiler** im Vorbeigehen, auf Schildern, in Sammelkarten-Texten o. Ä. – keine ganzen Szenen nachspielen.
+Grobe Sprüche und Beleidigungen sind okay, **rassistische und behindertenfeindliche Sprüche nicht**.
+
+- [x] ✅ „Hagrid? Ist das nicht dieser hässliche, haarige Kerl?“ – „Sie haben ‚fett‘ vergessen.“ (Korridor)
+- [x] ✅ „Schinken.“ (zufälliger Schülerspruch)
+- [ ] „Ich! Als [Rolle]!“ → z. B. Filch: **„ICH! Als HAUSMEISTER!“**
+- [ ] „Los Drache, verbrenn Harry, ICH WILL FLEISCH!“ – „Ich komm da gleich hoch und GEB DIR FLEISCH!“ (Quidditch-/Turnier-Tribüne)
+- [ ] „Hey, die Wolke da sieht aus wie ich! Na los Hagrid, salutier!“ – „Jawohl, Sir!“ – „Gut gemacht, Soldat.“
+- [ ] „Existenztheorie: Ist etwas da, nur weil wir es sehen?“ – „Ich darf über sowas nicht nachdenken, sonst platzt mein Gehirn.“
+- [ ] „Ich hab glaub ich grade meine Zunge verschluckt … das ist nicht gut.“
+- [ ] Hauswirtschaftslehre-Lehrer: „Guten Morgen Kinder, ich bin der Udo!“ / „Da steht gar nicht Udo!“ / „Da steht gar nicht Eier!“ – „Ich hab gesagt, du sollst die Schnauze halten!“
+- [ ] „Scheiß Quietscheschuhe!“ → passt perfekt zu den **Schuh-Upgrades** (leise Schuhe)
+- [ ] „Erstmal ne Pepsi.“ / „Reg dich ab und bestell dir ne Cola.“ – „Barkeeper, noch ne Colaaa!“
+- [ ] „Hehehe … Popobums.“ / Snape: „Hehehe, ihr habt Pimmel gesagt.“
+- [ ] „Wollt ihr Kinder WOAS ZUM NOASCHEN?!“ (Süßigkeitenwagen im Zug / Händler)
+- [ ] „Sweet, ein Bausparvertrag!“ (Geschenk/Kiste öffnen)
+- [ ] „Das ist eine gute Frage – 10 Punkte für Gryffindor!“
+- [ ] „In den Pestbeulen sind Maden!“ – „Den Maden geht's doch gut.“
+- [ ] „Ey HALLO, ein Schwein!“
+- [ ] „Ich kack Fische.“ / „Ich hab nen Freischwimmer.“
+- [ ] „Mein Bein hab ich beim Kartoffelschälen verloren …“ → Filch-Ausrede für sein Hinken
+- [ ] „Wenn die alten nicht kaputt sind, werden die gefälligst weiterbenutzt! Geld wächst nicht auf Bäumen!“ – „Ist das ein Kelch aus purem Gold?“ – „Halt die Fresse.“ → **Filch** beim Bohnen-Handel
+- [ ] „Alter, ich kann kein Englisch!“
+- [ ] „Ron, du kannst doch gar nix! Das ist so n einfacher Satz!“ – „Deine Mom ist n einfacher Satz!“
+- [ ] „Harry, Giiirl! Deine Augenbrauen!“
+- [ ] „Ich bin nicht tot, ich rieche nur so!“ → Geist im Schloss
+- [ ] „Guten Tag Amanda!“ – „Wer zum Teufel ist Amanda?“
+- [ ] Kobold-Bank: „STEMPELN, STEMPELN! DU SCHEISS SPARBUCH, ICH STEMPEL DICH TOT!“
+- [ ] „Ich kenn ein Lied, das geht jedem auf die Nerven …“ → **Peeves-Lied**
+- [ ] „Der ist böse und der bleibt auch böse!“
+- [ ] Wütende Menge: „Wir sind unzufrieden!“
+- [ ] „Ich bin so auffällig unauffällig.“ → Schleich-Tutorial
+- [ ] „Ne Geleebanane … lecker.“ / „Zitronenbonbons?“ – Dumbledore verteilt ungefragt Zitronenbonbons („für dich und für dich …“)
+- [ ] „Wir sind nicht mehr Fred und George. Wir sind jetzt Tim und Struppi.“
+- [ ] „Ich hab seit drei Jahren nicht gekackt und mir geht's PRIMA.“
+- [ ] „Das ist dein Problem, mein Freund.“ (Filch-Standardantwort)
+- [ ] „Ich mag die Wand. Die ist so schön kalt und steinig.“
+- [ ] „Rosinen?!“ / „Aber NUR NUSS!“ / „FruCHTgemÜse“ / „Herzlichen Kuchen“ / „Soup Soup Soup“
+- [ ] „Hi Madame.“ – „Was möchtest du?“ – „Einen Flummi.“ (Händler)
+- [ ] „Wir haben Koffer, wir haben Koffer!“ → **Bahnhof-Prolog**
+- [ ] Dumbledore mit Megafon: „RUHE BITTE, ICH KANN NICHT VERSTEHEN, WAS LUPIN SAGT!“

@@ -10,7 +10,7 @@ const SKIN = ['#efc9a6', '#e8c09a', '#d8a880', '#c08a64', '#8a5a3a', '#f2d2b4'];
 const SCOLD = ['Nicht rennen in den Gängen!', 'Hände weg von den Rüstungen!', 'Schuhe abtreten! Hier wurde gewischt!', 'Ich hab dich im Auge, Bürschchen.',
   'Noch ein Mucks und es gibt Nachsitzen!', 'Was lungert ihr hier rum?', 'Das melde ich!', 'Ab mit euch, aber leise!'];
 const REPLY = ['Ja, Mr. Filch.', 'Wir gehen ja schon!', "'Tschuldigung …", 'Ich hab gar nichts gemacht!', '*murmelt* Alter Griesgram …', 'Kommt nicht wieder vor.'];
-const PASS_FILCH = ['Psst – Filch!', 'Guten Abend, Mr. Filch …', 'Schnell, weg hier.', 'Bloß nicht auffallen.', 'Der hat schon wieder schlechte Laune.'];
+const PASS_FILCH = ['Psst – Filch!', 'Guten Abend, Mr. Filch …', 'Schnell, weg hier.', 'Bloß nicht auffallen.', 'Der hat schon wieder schlechte Laune.', 'Schinken.'];
 const PASS_CAT = ['Ist das seine Katze?', 'Die Katze petzt alles!', 'Mrs. Norris … dann ist er nicht weit.', 'Miez, miez … lieber nicht.'];
 
 let seedN = 500;
