@@ -137,6 +137,7 @@ class Game {
       }
       if (e.code === 'KeyG') { this.fx = !this.fx; try { localStorage.setItem('filch_fx', this.fx ? '1' : '0'); } catch (er) {} this.ui.toast(this.fx ? 'Grafik-Effekte an' : 'Grafik-Effekte aus (schneller)', 1200); }
       if (e.code === 'KeyM') { const on = this.audio.toggleMusic(); this.ui.toast(on ? 'Musik an' : 'Musik aus', 1000); }
+      if (e.code === 'KeyN') this.skipTask();
       if (e.code === 'Space') e.preventDefault();
     });
     addEventListener('keyup', (e) => { this.keys[e.code] = false; });
@@ -213,6 +214,21 @@ class Game {
   }
 
   // ---------- Hilfsfunktionen für Story-Skripte ----------
+  // Aufgabe sofort erledigen (Taste N): eigene Überspring-Funktion der Aufgabe oder alle offenen Aufgaben-Interaktionen abschließen
+  skipTask() {
+    if (this.state !== 'play' || this.ui.dialogActive || this.controlLock) return false;
+    if (this.skipFn) { const f = this.skipFn; this.skipFn = null; f(); this.ui.toast('Aufgabe übersprungen', 1200); return true; }
+    let n = 0;
+    for (let k = 0; k < 40; k++) {
+      const it = this.interactables.find((i) => !i.extra && i.active && (!i.cond || i.cond()));
+      if (!it) break;
+      this.removeInteract(it);
+      if (it.onProgress) it.onProgress(1);
+      it.onDone(); n++;
+    }
+    if (n) this.ui.toast('Aufgabe übersprungen', 1200);
+    return n > 0;
+  }
   waitUntil(fn) { return new Promise((res) => this.waiters.push({ fn, res })); }
   wait(sec) { const end = this.t + sec; return this.waitUntil(() => this.t >= end); }
   async say(lines) {
@@ -307,6 +323,23 @@ class Game {
       if ((x - b.x) ** 2 + (z - b.z) ** 2 < (r + b.r) ** 2) return true;
     }
     return false;
+  }
+  // Wie weit reicht der Blick waagerecht in Höhe y? (für den sichtbaren Sichtkegel)
+  sightDist(ox, oz, y, dx, dz, max) {
+    let best = max;
+    const hit = (minX, maxX, minZ, maxZ) => {
+      if (ox > minX && ox < maxX && oz > minZ && oz < maxZ) return; // steht selbst drin
+      let t0 = 0, t1 = best;
+      for (const [o, d, lo, hi] of [[ox, dx, minX, maxX], [oz, dz, minZ, maxZ]]) {
+        if (Math.abs(d) < 1e-9) { if (o < lo || o > hi) return; continue; }
+        let a = (lo - o) / d, b = (hi - o) / d; if (a > b) [a, b] = [b, a];
+        t0 = Math.max(t0, a); t1 = Math.min(t1, b); if (t0 > t1) return;
+      }
+      best = Math.min(best, t0);
+    };
+    for (const c of this.W.colliders) if (c.bottom <= y && c.top >= y) hit(c.minX, c.maxX, c.minZ, c.maxZ);
+    for (const c of this.W.sightBoxes || []) if (c.minY <= y && c.maxY >= y) hit(c.minX, c.maxX, c.minZ, c.maxZ);
+    return best;
   }
   // Sichtlinie frei? (Strecke gegen alle festen Hindernisse + reine Sichtblocker wie Büsche)
   sightClear(from, to) {

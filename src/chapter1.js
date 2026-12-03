@@ -206,7 +206,9 @@ async function stepArmor(G, ctx, fresh) {
   await G.say([{ who: 'filch', text: 'Was war DAS? ... Das kam aus dem Korridor. Aus MEINEM Korridor!' }]);
   ui.setObjective('Sieh im Korridor nach dem Rechten.');
   const mk = G.addMarker(V(0, 0, -24), 2.6);
+  G.skipFn = () => { G.switchActor(G.filch); G.placeActor(G.filch, 0, 0, -32); G.placeActor(G.cat, 1, 0, -31); };
   await G.waitUntil(() => G.filch.obj.position.z < -31);
+  G.skipFn = null;
   mk.remove();
   await G.say([
     { who: 'filch', text: 'Meine Rüstung! Frisch poliert! Drei Stunden hab ich daran gewienert!' },
@@ -277,7 +279,7 @@ function spawnTwins(G, ctx) {
   }
   scene.add(crate);
   // Sichtkegel
-  const half = 0.6, R = 10, seg = 16;
+  const half = 0.6, R = 10, seg = 40;
   const pos = [0, 0, 0];
   for (let i = 0; i <= seg; i++) { const a = -half + (2 * half * i) / seg; pos.push(Math.sin(a) * R, 0, Math.cos(a) * R); }
   const idx = [];
@@ -322,7 +324,16 @@ function spawnTwins(G, ctx) {
         const lookYaw = s.yaw + T.look;
         cone.rotation.y = lookYaw;
         const range = G.sneaking ? 5.5 : 10;
-        cone.scale.setScalar(range / 10);
+        // Sichtkegel an Wänden und Hindernissen abschneiden (in Körperhöhe)
+        if (cone.visible) {
+          const pa = cg.attributes.position, gx = george.position.x, gz = george.position.z, hy = george.position.y + 0.9;
+          for (let i = 0; i <= seg; i++) {
+            const a = -half + (2 * half * i) / seg, sx = Math.sin(a), cz = Math.cos(a);
+            const wa = a + lookYaw, d = G.sightDist(gx, gz, hy, Math.sin(wa), Math.cos(wa), range);
+            pa.setXYZ(i + 1, sx * d, 0, cz * d);
+          }
+          pa.needsUpdate = true; cg.computeBoundingSphere();
+        }
 
         if (T.detectOn && G.state === 'play' && !G.ui.dialogActive) {
           const f = G.filch.obj.position;
@@ -407,7 +418,17 @@ async function stepTrail(G, ctx, fresh) {
   ]);
   ui.tip('Drücke <b>Q</b>, um <b>Mrs. Norris</b> zu steuern. Schüler beachten die Katze nicht – Filch dagegen hören sie von Weitem!', 10000);
   ui.setObjective('Spüre mit <b>Mrs. Norris</b> die Zwillinge im Schlosshof auf. <small>(Q)</small>');
+  G.skipFn = () => {
+    // Katze direkt in die Nähe der Zwillinge setzen (Richtung Hofmitte, damit sie nicht in einer Wand landet)
+    if (T.state !== 'idle') T.place(T.spot);
+    const gp = T.george.position, d = V(-gp.x, 0, -gp.z).normalize();
+    G.switchActor(G.cat);
+    const x = gp.x + d.x * 4, z = gp.z + d.z * 4;
+    G.placeActor(G.cat, x, G.groundAt(x, z, gp.y + 0.5), z);
+    G.unstick(G.cat);
+  };
   await G.waitUntil(() => G.active === G.cat && G.cat.obj.position.distanceTo(T.george.position) < 5.5 && T.state === 'idle');
+  G.skipFn = null;
   G.catPinned = true;
   await G.say([
     { who: 'fred', text: 'Sieh mal, George. Die Katze.' },
@@ -429,6 +450,7 @@ async function stepCatch(G, ctx, fresh) {
   ui.tip('Wechsle zu <b>Filch (Q)</b>. Schleiche mit <b>C</b> und bleib aus dem <b>gelben Sichtfeld</b>. Dann <b>E</b> zum Erwischen!', 10000);
   ui.setObjective('Schleich dich an die Zwillinge heran und <b>erwische sie auf frischer Tat!</b>');
   await new Promise((resolve) => {
+    G.skipFn = resolve;
     const add = () => G.addInteract({
       pos: () => T.george.position, r: 1.8, label: 'Erwischen!', cond: () => T.state === 'idle',
       onDone: () => resolve(),
@@ -441,6 +463,7 @@ async function stepCatch(G, ctx, fresh) {
       return true;
     });
   });
+  G.skipFn = null;
   T.state = 'caught';
   T.cone.visible = false;
   ui.detect(null);

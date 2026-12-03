@@ -146,7 +146,7 @@ export function buildWorld(scene, renderer) {
     archPath(hole, w, h);
     frame.holes.push(hole);
     const g = new THREE.ExtrudeGeometry(frame, { depth: 0.25, bevelEnabled: false, curveSegments: 16 });
-    g.rotateY(ang); g.translate(px, o.y || 0, pz);
+    g.rotateY(ang); g.translate(px, (o.y || 0) - (o.y > 0 ? 0 : 0.05), pz); // am Boden: Unterkante der Aussparung unter den Boden (sonst flimmern zwei Texturen auf einer Fläche)
     worldUV(g, 2);
     addMesh(g, M.light, { cam: false });
     if (!o.open) {
@@ -365,10 +365,10 @@ export function buildWorld(scene, renderer) {
   // Nord-Torbogen
   {
     const s = new THREE.Shape();
-    s.moveTo(-6, 0); s.lineTo(6, 0); s.lineTo(6, H); s.lineTo(-6, H); s.lineTo(-6, 0);
+    s.moveTo(-6, 0); s.lineTo(6, 0); s.lineTo(6, H + 0.05); s.lineTo(-6, H + 0.05); s.lineTo(-6, 0);
     s.holes.push(archPath(new THREE.Path(), 6, 6.2));
     const g = new THREE.ExtrudeGeometry(s, { depth: 2, bevelEnabled: false, curveSegments: 20 });
-    g.translate(0, 0, -22);
+    g.translate(0, -0.05, -22); // Unterkante der Toröffnung unter dem Boden (keine Fläche auf dem Boden = kein Flimmern)
     worldUV(g, 4);
     addMesh(g, M.sand);
     W.colliders.push({ minX: -6, maxX: -3, minZ: -22, maxZ: -20, top: H, bottom: 0 });

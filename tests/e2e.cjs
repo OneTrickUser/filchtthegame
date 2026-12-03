@@ -191,6 +191,24 @@ async function skipDialogs(t, n = 60) {
     await t.ctx.close();
   }
 
+  // ---------- H: Taste N erledigt Aufgaben sofort, Sichtkegel endet an Hindernissen ----------
+  {
+    const t = await open(browser, '?dt=0.05', { save: { chapter: 1, step: 2, ansehen: 50, conf: 0, collected: [] }, hash: '#cont' });
+    await t.p.waitForFunction(() => __game.state === 'play', null, { timeout: 20000 }).catch(() => {});
+    const t0 = Date.now(); let step = 2;
+    while (Date.now() - t0 < 240000 && step < 3) {
+      const st = await t.G(() => ({ d: __game.ui.dialogActive, l: __game.controlLock, step: JSON.parse(localStorage.getItem('filch_save_v1')).step }));
+      step = st.step;
+      if (st.d) await t.p.keyboard.press('Space'); else if (!st.l) await t.p.keyboard.press('KeyN');
+      await t.p.waitForTimeout(300);
+    }
+    ok('H1 Taste N erledigt Aufgaben (Korridor + Rüstung)', step >= 3, 'Schritt ' + step + ' nach ' + ((Date.now() - t0) / 1000).toFixed(0) + ' s');
+    const sd = await t.G(() => { const g = __game, a = Math.atan2(2.3, 1.2), b = Math.atan2(0, -1); return [g.sightDist(-18.3, -13.2, 2.1, Math.sin(a), Math.cos(a), 10), g.sightDist(-18.3, -13.2, 2.1, -1, 0, 10)]; });
+    ok('H2 Sichtkegel endet an Statue und Mauer', sd[0] < 3 && sd[1] < 2, sd.map((v) => v.toFixed(2)).join(' / ') + ' m');
+    ok('H3 Keine Fehler', t.errs.length === 0, t.errs.slice(0, 2).join(' | '));
+    await t.ctx.close();
+  }
+
   // ---------- D: Grafik-Modus ohne Effekte ----------
   {
     const t = await open(browser, '?dt=0.05&lowfx');

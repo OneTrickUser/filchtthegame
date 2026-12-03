@@ -13,7 +13,7 @@ export const SPEAKERS = {
 export const CONTROLS = [
   ['W A S D', 'Laufen'], ['Maus', 'Kamera (Klick ins Bild fängt die Maus)'], ['Shift', 'Rennen (kostet Puste)'],
   ['C (halten)', 'Schleichen'], ['Leertaste', 'Springen'], ['E (halten)', 'Benutzen / Wischen / Aufheben'], ['Q', 'Wechsel Filch ↔ Mrs. Norris'],
-  ['Leertaste / E', 'Dialog weiter'], ['M', 'Musik an/aus'], ['G', 'Grafik-Effekte an/aus'], ['Esc', 'Pause'],
+  ['Leertaste / E', 'Dialog weiter'], ['N', 'Aufgabe sofort erledigen'], ['M', 'Musik an/aus'], ['G', 'Grafik-Effekte an/aus'], ['Esc', 'Pause'],
 ];
 
 const ICON_FILCH = '<svg width="36" height="36" viewBox="0 0 36 36"><path d="M18 3 v5" stroke="#c99a35" stroke-width="2"/><path d="M10 10 h16 l-2 4 h-12z" fill="#c99a35"/><rect x="12" y="14" width="12" height="13" rx="2" fill="#ffd27a" stroke="#c99a35" stroke-width="2"/><path d="M10 27 h16 v3 h-16z" fill="#c99a35"/></svg>';
