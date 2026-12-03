@@ -7,13 +7,15 @@ export const SPEAKERS = {
   peeves: { name: 'Peeves', color: '#ff7a1a', letter: 'P' },
   fred: { name: 'Fred Weasley', color: '#c0501a', letter: 'F' },
   george: { name: 'George Weasley', color: '#c0501a', letter: 'G' },
+  percy: { name: 'Percy Weasley', color: '#c0501a', letter: 'P' },
+  schueler: { name: 'Schüler', color: '#3a5a2a', letter: 'S' },
   erzaehler: { name: '', color: '#2a2040', letter: '✦' },
 };
 
 export const CONTROLS = [
   ['W A S D', 'Laufen'], ['Maus', 'Kamera (Klick ins Bild fängt die Maus)'], ['Shift', 'Rennen (kostet Puste)'],
   ['C (halten)', 'Schleichen'], ['Leertaste', 'Springen'], ['E (halten)', 'Benutzen / Wischen / Aufheben'], ['Q', 'Wechsel Filch ↔ Mrs. Norris'],
-  ['Leertaste / E', 'Dialog weiter'], ['N', 'Aufgabe sofort erledigen'], ['M', 'Musik an/aus'], ['G', 'Grafik-Effekte an/aus'], ['Esc', 'Pause'],
+  ['Leertaste / E', 'Dialog weiter'], ['L', 'Laterne an / aus / wegstecken'], ['N', 'Aufgabe sofort erledigen'], ['M', 'Musik an/aus'], ['G', 'Grafik-Effekte an/aus'], ['Esc', 'Pause'],
 ];
 
 const ICON_FILCH = '<svg width="36" height="36" viewBox="0 0 36 36"><path d="M18 3 v5" stroke="#c99a35" stroke-width="2"/><path d="M10 10 h16 l-2 4 h-12z" fill="#c99a35"/><rect x="12" y="14" width="12" height="13" rx="2" fill="#ffd27a" stroke="#c99a35" stroke-width="2"/><path d="M10 27 h16 v3 h-16z" fill="#c99a35"/></svg>';
@@ -70,6 +72,26 @@ export class UI {
     $('dfill').setAttribute('y', String(46 - 46 * f));
     $('dshape').setAttribute('fill', f > 0.7 ? '#e02a1a' : '#e8b020');
   }
+
+  // Sprechblase über einer Figur (Bildschirmposition wird jedes Bild nachgeführt)
+  bubble(text, getScreen, ms = 2600) {
+    const b = document.createElement('div');
+    b.className = 'bubble'; b.textContent = text;
+    document.body.appendChild(b);
+    const born = performance.now();
+    const B = { b, getScreen, dead: false };
+    const tick = () => {
+      if (B.dead) return;
+      const age = performance.now() - born, sp = getScreen();
+      if (!sp || age > ms + 500) { b.remove(); B.dead = true; return; }
+      b.style.left = sp.x + 'px'; b.style.top = sp.y + 'px';
+      b.style.opacity = age > ms ? 0 : 1;
+      requestAnimationFrame(tick);
+    };
+    tick();
+    return B;
+  }
+  clearBubbles() { document.querySelectorAll('.bubble').forEach((e) => e.remove()); }
 
   advance() { this.advanceReq = true; }
 

@@ -209,6 +209,36 @@ async function skipDialogs(t, n = 60) {
     await t.ctx.close();
   }
 
+  // ---------- P: Prolog am Bahnhof (Tutorial) + Klettern + Schüler im Schloss ----------
+  {
+    const t = await open(browser, '?dt=0.05');
+    await t.p.click('#bNew');
+    await t.p.waitForFunction(() => __game.W.station && __game.W.station.group.visible, null, { timeout: 30000 }).catch(() => {});
+    ok('P1 Neues Spiel startet im Prolog am Bahnhof', await t.G(() => __game.save.chapter === 0 && __game.W.station.group.visible));
+    // Mechanik direkt prüfen
+    const m = await t.G(() => { const g = __game, S = g.W.station, f = g.filch, c = g.cat;
+      g.placeActor(f, 304, 0, -3.7, Math.PI); const ledge = g.findLedge(f, 0.95, 1.9);
+      const row = g.blocked(300, 1.0, 0, f.radius, false);
+      const gap = S.spots.nookGap; const catFits = !g.blocked(gap.x, gap.z - 0.9, 0, c.radius, false), filchFits = !g.blocked(gap.x, gap.z - 0.9, 0, f.radius, false);
+      return { ledge: !!ledge && Math.abs(ledge.top - 1.7) < 0.01, row, catFits, filchFits }; });
+    ok('P2 Kofferberg erklimmbar, Kofferreihe muss übersprungen werden', m.ledge && m.row, JSON.stringify(m));
+    ok('P3 Lücke nur für Mrs. Norris', m.catFits && !m.filchFits);
+    // Prolog bis zum Zug durchklicken (N erledigt jede Aufgabe)
+    const t0 = Date.now(); let ch = 0;
+    while (Date.now() - t0 < 400000) {
+      const st = await t.G(() => ({ d: __game.ui.dialogActive, l: __game.controlLock, ch: __game.save.chapter }));
+      ch = st.ch; if (ch === 1) break;
+      if (st.d) await t.p.keyboard.press('Space'); else if (!st.l) await t.p.keyboard.press('KeyN');
+      await t.p.waitForTimeout(350);
+    }
+    ok('P4 Prolog bis zum Einsteigen spielbar, danach Kapitel 1', ch === 1, ((Date.now() - t0) / 1000).toFixed(0) + ' s');
+    await t.p.waitForFunction(() => __game.castleCrowd.built, null, { timeout: 120000 }).catch(() => {});
+    const cr = await t.G(() => ({ n: __game.castleCrowd.npcs.length, vis: __game.castleCrowd.npcs.every((n) => n.obj.visible), station: __game.W.station.group.visible }));
+    ok('P5 Schüler im Schloss sichtbar, Bahnhof ausgeblendet', cr.n >= 8 && cr.vis && !cr.station, JSON.stringify(cr));
+    ok('P6 Keine Fehler im Prolog', t.errs.length === 0, t.errs.slice(0, 3).join(' | '));
+    await t.ctx.close();
+  }
+
   // ---------- D: Grafik-Modus ohne Effekte ----------
   {
     const t = await open(browser, '?dt=0.05&lowfx');
@@ -229,9 +259,8 @@ async function skipDialogs(t, n = 60) {
 
   // ---------- F: Komplettes Kapitel durchspielen ----------
   {
-    const t = await open(browser, '?dt=0.1');
+    const t = await open(browser, '?dt=0.1', { save: { chapter: 1, step: 0, ansehen: 30, conf: 0, collected: [] }, hash: '#cont' });
     const p = t.p, G = t.G;
-    await p.click('#bNew');
     const start = Date.now(); let lastStep = -1, ended = false;
     while (Date.now() - start < 900000) {
       const s = await G(() => { const g = __game; const its = g.interactables.filter((i) => i.active && !i.extra && (!i.cond || i.cond())).map((i) => { const q = typeof i.pos === 'function' ? i.pos() : i.pos; return { x: q.x, y: q.y, z: q.z, hold: i.hold, label: typeof i.label === 'function' ? i.label() : i.label, actor: i.actor }; }); return { step: g.save?.step, dlg: g.ui.dialogActive, its, active: g.active.kind, ended: document.getElementById('cardH').textContent }; });

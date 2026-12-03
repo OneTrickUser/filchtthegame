@@ -46,6 +46,8 @@
   #toast { left: 50%; top: 20%; transform: translateX(-50%); font-family: var(--head); font-size: 22px; color: #fff3cf; text-shadow: 0 2px 4px #000, 0 0 10px #000; text-align: center; transition: opacity .5s; pointer-events: none; max-width: 80vw; }
   #tip { left: 50%; top: 90px; transform: translateX(-50%); background: rgba(20,12,4,.78); color: #f6e3b0; border: 1px solid #a07a2a; padding: 8px 16px; border-radius: 4px; font-size: 18px; transition: opacity .5s; text-align: center; max-width: 90vw; }
   #tip b { color: #ffd36a; }
+  .bubble { position: fixed; transform: translate(-50%, -100%); background: #fff8e6; color: #2a1a08; border: 2px solid #6b4c1c; border-radius: 10px; padding: 4px 10px; font-size: 15px; white-space: nowrap; pointer-events: none; transition: opacity .4s; box-shadow: 0 2px 8px rgba(0,0,0,.5); z-index: 5; }
+  .bubble::after { content: ''; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: #6b4c1c; border-bottom: 0; }
 
   #dialog { left: 50%; bottom: 26px; transform: translateX(-50%); width: min(860px, 92vw); min-height: 128px; padding: 16px 22px 14px 132px; background: linear-gradient(var(--parch), var(--parch2)); border: 3px solid #6b4c1c; border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.7), inset 0 0 30px rgba(120,80,20,.25); }
   #dialog .pt { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 96px; height: 96px; border-radius: 50%; border: 4px solid #8a6416; box-shadow: 0 2px 8px rgba(0,0,0,.5); display: grid; place-items: center; font-family: var(--head); font-size: 42px; color: #fff3cf; text-shadow: 0 2px 3px #000; overflow: hidden; }

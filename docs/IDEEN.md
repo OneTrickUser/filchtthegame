@@ -59,7 +59,7 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 
 ## 6. Kleine Szenen und Humor
 
-- [x] **Zugfahrt als Spieleinstieg mit Tutorial:** Filch kommt als Squib nicht durch die Wand zu Gleis 9¾ und muss von einem Vertrauensschüler abgeholt werden: „Herr Filch, hier entlang, nicht bummeln!“ ●●
+- [x] ✅ *umgesetzt (Prolog am Bahnhof)* — **Zugfahrt als Spieleinstieg mit Tutorial:** Filch kommt als Squib nicht durch die Wand zu Gleis 9¾ und muss von einem Vertrauensschüler abgeholt werden: „Herr Filch, hier entlang, nicht bummeln!“ ●●
   - Dabei Laufen, Springen, Interagieren, Schleichen usw. beibringen
   - **Leichtes Klettern:** an hohen Kanten hochziehen; springt man an eine Kante, hält man sich fest statt abzustürzen
 - [ ] **Albtraum:** Filch hat zwischendurch einen Albtraum, der als **Traumsequenz** spielbar ist ●●
@@ -70,3 +70,38 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
   - Vorteil: kein Ärger mit der Original-Handlung
   - Nachteil: Der aktuelle Plan sieht 7 Kapitel = Harrys 7 Schuljahre vor, mit den Figuren pro Jahr
   - **So machen wir es erstmal:** Hauptstory um Filch und die Katze; die Schuljahre sind nur Kulisse, und Harrys Handlung passiert „nebenbei im Hintergrund“
+
+## 8. Neue Ideen (Sammlung, noch nicht entschieden)
+
+### Ausrüstung und Upgrades
+- [ ] **Besen-/Mopp-Upgrades** (schneller wischen) ●●
+- [ ] **Schuhe** (leiser schleichen) und weitere Ausrüstung – noch brainstormen ●●
+- [x] ✅ *umgesetzt* **Laterne an/aus/wegstecken** (Taste L) ●
+- [ ] **Spuckrohr & andere „Zauberstab-Ersatz“-Gadgets:** Filch will eigentlich zaubern und ahmt es auf seine Art nach (Dinge auslösen, Leute ablenken/nerven) ●●
+
+### Sammeln und Handeln
+- [ ] **Mehr Abwechslung beim Sammeln** statt nur Stinkbomben ●●
+- [ ] **Stolperdrähte/Fallen:** übersehen → lösen negativ aus; gefunden → entschärfen und einsammeln ●●
+- [ ] **Bohnen als Währung** (eigene Variante), finden und mit Schülern **handeln** ●●
+- [ ] **Sammelkarten** (eigene Version): berühmte **Squibs**, die es in der Zauberwelt weit gebracht haben – nur zum Spaß ●
+
+### Welt und Zeit
+- [ ] **Speichern mit eigenen Slots** (Speichermenü, Zwischenspeichern) ●●
+- [ ] **Offene Welt:** frei bewegen, nicht nur dort, wo gerade die Quest ist ●●●
+- [ ] **Tag/Nacht dauerhaft**, umschalten durch **Schlafen im eigenen Zimmer**; manches nur tags/nachts, NPCs/Händler an anderen Orten ●●●
+- [ ] Geschichten dürfen auch woanders spielen (Große Halle, Cutscenes …), nicht nur Hof/Korridor ●
+- [x] ✅ *umgesetzt* **Ein paar Schüler** stehen/laufen herum, reagieren auf Filch, lassen sich ermahnen ●●
+
+### Minispiele
+- [ ] **„Duellierclub“ für Filch:** Ping-Pong gegen die Wand als Training; Überblendung → für Filch sieht es aus, als könne er zaubern (am besten als **Traum** beim Schlafen); Rangliste trotzdem aufsteigen – Belohnung noch offen ●●●
+
+### Figuren und Humor
+- [ ] **Mrs. Norris** optisch näher an die Filme ●●
+- [ ] **Peeves** optisch überarbeiten (blass-bläulich, breites Grinsen, bunte gemusterte Jacke, Fliege – eigene Version) ●●
+- [ ] **Peeves** macht Ärger, ist aber auch ein bisschen **Verbündeter** und hilft zwischendurch ●●
+- [ ] Running Gag: **Es ist nicht seine erste Mrs. Norris** – Dumbledore ersetzt sie heimlich immer wieder ●
+- [x] ✅ *umgesetzt (Easter Egg im Korridor)* Dumbledore zu McGonagall über Hagrid: **„Sie haben fett vergessen.“** ●
+- [ ] Weitere **kurze Anspielungen** auf deutsche Fan-Parodien (Synchros, Podcast) – dafür eine Liste mit Lieblings-Gags sammeln (nur kurze Zitate/Anspielungen, keine ganzen Szenen) ●
+
+### Ganz weit in der Zukunft
+- [ ] **Koop:** einer Filch, einer Mrs. Norris (Wechsel per Knopf) – oder **„Soft-Koop“**: Katze als kleiner Begleiter, der im Einzelspieler nicht stört und im Koop nicht langweilig wird ●●●

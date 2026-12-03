@@ -838,7 +838,7 @@ export function makeFilch() {
   root.userData = {
     kind: 'filch', rig: R, model, head, phase: 0, stride: 5.0, limp: true, hunch: 1, mop,
     armL: { userData: { hand: handL } }, armR: { userData: { hand: handR } },
-    lantern, lanternLight, sway: robeSwayInit(R.robes),
+    lantern, lanternLight, lanternGlass: glass, sway: robeSwayInit(R.robes),
   };
   return root;
 }
@@ -895,6 +895,19 @@ function idlePose(u, R, t, S) {
       pose(R, 'upper_arm.R', S * 0.1, 0, 0.55); pose(R, 'forearm.R', S * -1.3, -0.4, 0);
       head(Math.sin(k * 0.45) * 0.4 * g, 0);
       break;
+    case 'talk': { // erzählt mit Händen; Kopf schaut zur Gruppe (headYaw)
+      const gest = _sm(Math.abs(Math.sin(k * 0.7)) * 1.4);
+      pose(R, 'upper_arm.R', S * -(0.25 + 0.45 * gest + Math.sin(k * 3.1) * 0.12 * gest), 0, 0.12);
+      pose(R, 'forearm.R', S * -(0.6 + 0.5 * gest), 0, 0);
+      pose(R, 'upper_arm.L', S * -(0.1 + 0.25 * gest * Math.max(0, Math.sin(k * 1.3))), 0, -0.1);
+      pose(R, 'forearm.L', S * -(0.4 + 0.4 * gest), 0, 0);
+      head((u.headYaw || 0) + Math.sin(k * 1.9) * 0.12, Math.sin(k * 2.6) * 0.06 * gest);
+      break;
+    }
+    case 'listen': // hört zu, nickt ab und zu
+      head((u.headYaw || 0) + Math.sin(k * 0.3) * 0.08, Math.max(0, Math.sin(k * 3.2)) * 0.12 * _sm(Math.sin(k * 0.5) * 2));
+      pose(R, 'spine', 0, 0, Math.sin(k * 0.7) * 0.03);
+      break;
     case 'scratch': // kratzt sich am Kopf
       pose(R, 'upper_arm.R', S * -(0.2 + 1.9 * g), 0, 0.25 * g); pose(R, 'forearm.R', S * -(0.3 + 1.5 * g), 0, 0);
       pose(R, 'hand.R', S * Math.sin(k * 10) * 0.25 * g, 0, 0);
@@ -938,7 +951,7 @@ export function animateRig(ch, speed, dt, t) {
   pose(R, 'head', 0, (u.headYaw || 0) * 0.5, 0);
   // Arme
   if (u.mop) {
-    u.mop.visible = !!u.mopping; if (u.lantern) u.lantern.visible = !u.mopping;
+    u.mop.visible = !!u.mopping; if (u.lantern) u.lantern.visible = !u.mopping && !u.lanternStowed;
     if (u.mopping) { const w = Math.sin(t * 7); u.mop.position.x = w * 0.18; u.mop.rotation.z = -w * 0.25; }
   }
   if (u.mopping) {
@@ -959,6 +972,15 @@ export function animateRig(ch, speed, dt, t) {
     pose(R, 'forearm.R', S * -(0.15 + lift(-s) * amp * 0.6 * lanternArm), 0, 0);
   }
   if (u.idle && !moving && !u.mopping && !u.tinker && !u.carrying) idlePose(u, R, t, S);
+  // Hochziehen an einer Kante: Arme nach oben, Beine angewinkelt
+  const ck = u.climbK || 0;
+  if (ck > 0.01) {
+    pose(R, 'upper_arm.L', S * -2.7 * ck, 0, -0.15 * ck); pose(R, 'forearm.L', S * -0.5 * ck, 0, 0);
+    pose(R, 'upper_arm.R', S * -2.7 * ck, 0, 0.15 * ck); pose(R, 'forearm.R', S * -0.5 * ck, 0, 0);
+    pose(R, 'thigh.L', S * -1.2 * ck, 0, 0); pose(R, 'shin.L', S * 1.4 * ck, 0, 0);
+    pose(R, 'thigh.R', S * -0.5 * ck, 0, 0); pose(R, 'shin.R', S * 0.9 * ck, 0, 0);
+    pose(R, 'spine', S * 0.35 * ck, 0, 0);
+  }
   // Umhang schwingt
   if (!u.noSway) for (const r of u.sway) {
     const p = r.me.geometry.attributes.position, a = p.array, b = r.base;

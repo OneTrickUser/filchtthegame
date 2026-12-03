@@ -55,3 +55,7 @@ export const ROSTER = [
   { year: 6, title: 'Der Halbblutprinz', chars: [['Harry', harry(6)], ['Ron', ron(6)], ['Hermine', hermine(6)], ['Ginny', ginny(6)], ['Draco', draco(6)], ['Slughorn', slughorn], ['Dumbledore', dumbledore(6)], ['Snape', snape], ['Bellatrix', bellatrix]] },
   { year: 7, title: 'Die Heiligtümer des Todes', chars: [['Harry', harry(7)], ['Ron', ron(7)], ['Hermine', hermine(7)], ['Neville', neville(7)], ['Voldemort', voldemort], ['Bellatrix', bellatrix], ['Snape', snape], ['McGonagall', mcgonagall], ['Lucius Malfoy', lucius(7)], ['Dobby', dobby]] },
 ];
+
+// Prolog: Vertrauensschüler, der Filch am Bahnhof abholt, und ein Schüler mit Stinkbombe
+export const PERCY = kid(5, { ...GRY, hair: '#c0602a', hairStyle: 'side', freckles: true, acc: ['glasses'], iris: '#4a7ab0', seed: 24, scale: 1.08, smile: 0.1 });
+export const BOMBER = kid(2, { ...SLY, hair: '#4a3020', hairStyle: 'mop', iris: '#5a4030', seed: 612, smirk: 0.8 });

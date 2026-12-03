@@ -11,6 +11,9 @@ import { ROSTER } from './roster.js';
 import { Audio } from './audio.js';
 import { UI, SPEAKERS } from './ui.js';
 import { runChapter1, CH1_STEPS } from './chapter1.js';
+import { runPrologue, PRO_STEPS } from './prologue.js';
+import { setupCrowd } from './crowd.js';
+import { PERCY, BOMBER } from './roster.js';
 import { loadModels } from './rig.js';
 import { setupGallery } from './gallery.js';
 
@@ -56,6 +59,7 @@ class Game {
     this.markers = [];
     this.pickups = [];
     this.npcs = [];
+    this.npcColliders = []; // umherstehende Schüler (Kreise)
     this.ansehen = 30;
     this.conf = 0;
     this.stamina = 1;
@@ -75,6 +79,18 @@ class Game {
     this.filch.obj.position.set(0, 0, -14);
     this.cat.obj.position.set(1, 0, -15);
     setupGallery(this);
+    // ein paar Schüler im Schloss: Gruppen im Hof, einer im Korridor, zwei laufen zwischen Hof und Korridor
+    const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+    this.castleCrowd = setupCrowd(this, [
+      { type: 'group', at: V3(-5, 0, 13), n: 3, r: 0.8 },
+      { type: 'group', at: V3(11.5, 0, -16), n: 2, r: 0.6, rot: 1.2 },
+      { type: 'single', at: V3(-3.2, 0, -48.5), yaw: Math.PI / 2 },
+      // kleines Easter Egg im Korridor
+      { type: 'group', at: V3(2.3, 0, -57.2), specs: [ROSTER[0].chars[5][1], ROSTER[0].chars[6][1]], r: 0.7, rot: Math.PI / 2, noScold: true,
+        lines: [[1, 'Und dieser Hagrid … groß, laut, haarig …'], [0, 'Sie haben fett vergessen.'], [1, 'Albus!']] },
+      { type: 'walker', route: [V3(-8, 0, 3), V3(0, 0, -28), V3(-1.5, 0, -51)] },
+      { type: 'walker', route: [V3(6, 0, -11), V3(-6, 0, -3), V3(-2, 0, 16), V3(12, 0, 17)] },
+    ], { seed: 1234, active: () => !this.inStation && this.state !== 'title' });
     this.clock = new THREE.Clock();
     this.renderer.setAnimationLoop(() => this.loop());
   }
@@ -97,6 +113,8 @@ class Game {
       ['george', () => twin('G'), 0.09, 0.24],
       ['peeves', () => makePeeves(), 0.0, 0.3],
       ['norris', () => makeCat(), 0.0, 0.17],
+      ['percy', () => makeChar(PERCY), 0.1, 0.24],
+      ['schueler', () => makeChar(BOMBER), 0.09, 0.22],
     ];
     for (const [k, build, up, rad] of list) {
       const o = build(); sc.add(o); o.updateMatrixWorld(true);
@@ -138,6 +156,14 @@ class Game {
       if (e.code === 'KeyG') { this.fx = !this.fx; try { localStorage.setItem('filch_fx', this.fx ? '1' : '0'); } catch (er) {} this.ui.toast(this.fx ? 'Grafik-Effekte an' : 'Grafik-Effekte aus (schneller)', 1200); }
       if (e.code === 'KeyM') { const on = this.audio.toggleMusic(); this.ui.toast(on ? 'Musik an' : 'Musik aus', 1000); }
       if (e.code === 'KeyN') this.skipTask();
+      if (e.code === 'KeyL' && this.state === 'play') {
+        this.lanternMode = ((this.lanternMode || 0) + 1) % 3;
+        const u = this.filch.obj.userData;
+        u.lanternStowed = this.lanternMode === 2;
+        if (u.lanternGlass) u.lanternGlass.material.emissiveIntensity = this.lanternMode === 0 ? 1.6 : 0.05;
+        this.audio.pickup && this.audio.pickup();
+        this.ui.toast(['Laterne an', 'Laterne aus', 'Laterne weggesteckt'][this.lanternMode], 1000);
+      }
       if (e.code === 'Space') e.preventDefault();
     });
     addEventListener('keyup', (e) => { this.keys[e.code] = false; });
@@ -171,15 +197,15 @@ class Game {
   bindMenus() {
     const $ = (id) => document.getElementById(id);
     $('bCont').disabled = !this.save;
-    $('bNew').onclick = () => this.startGame(0, true);
-    $('bCont').onclick = () => this.startGame(this.save?.step ?? 0, false);
+    $('bNew').onclick = () => this.startGame(0, true, 0);
+    $('bCont').onclick = () => this.startGame(this.save?.step ?? 0, false, this.save?.chapter ?? 1);
     $('bCtrl').onclick = () => { $('title').classList.add('hidden'); $('ctrlScreen').classList.remove('hidden'); };
     $('bBack').onclick = () => { $('ctrlScreen').classList.add('hidden'); $('title').classList.remove('hidden'); };
     $('bResume').onclick = () => this.resume();
     $('bMusic').onclick = () => { const on = this.audio.toggleMusic(); $('bMusic').textContent = 'Musik: ' + (on ? 'An' : 'Aus'); };
     $('bCheckpoint').onclick = () => { this.writeSave(this.save); this.state = 'leaving'; location.hash = 'cont'; location.reload(); };
     $('bMenu').onclick = () => { this.state = 'leaving'; location.hash = ''; location.reload(); };
-    if (location.hash === '#cont' && this.save) { location.hash = ''; setTimeout(() => this.startGame(this.save.step, false), 50); }
+    if (location.hash === '#cont' && this.save) { location.hash = ''; setTimeout(() => this.startGame(this.save.step, false, this.save.chapter ?? 1), 50); }
   }
 
   pause() {
@@ -200,7 +226,7 @@ class Game {
     try { this.canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* ok */ }
   }
 
-  startGame(step, fresh) {
+  startGame(step, fresh, chapter = 1) {
     this.audio.init();
     this.audio.startMusic();
     document.getElementById('title').classList.add('hidden');
@@ -210,7 +236,10 @@ class Game {
     this.state = 'play';
     this.ui.showHUD(true);
     try { this.canvas.requestPointerLock()?.catch?.(() => {}); } catch { /* ok */ }
-    runChapter1(this, step).catch((e) => console.error(e));
+    (async () => {
+      if (chapter === 0) { await runPrologue(this, step); step = 0; }
+      await runChapter1(this, step);
+    })().catch((e) => console.error(e));
   }
 
   // ---------- Hilfsfunktionen für Story-Skripte ----------
@@ -322,6 +351,9 @@ class Game {
     if (dyn) for (const b of this.dynColliders || []) {
       if ((x - b.x) ** 2 + (z - b.z) ** 2 < (r + b.r) ** 2) return true;
     }
+    if (dyn) for (const b of this.npcColliders) {
+      if (b.on && (x - b.x) ** 2 + (z - b.z) ** 2 < (r + b.r) ** 2 && Math.abs(y - b.y) < 1.2) return true;
+    }
     return false;
   }
   // Hindernis für den Blick? (auf Körperhöhe y, oder – mit Standhöhe base – alles ab Kniehöhe, z. B. Brüstungen, Kübel, Stufen)
@@ -410,8 +442,41 @@ class Game {
     } else { p.y += (g - p.y) * Math.min(1, dt * 18); a.vy = 0; a.air = false; }
   }
 
+  // Klettern: Kante vor der Figur finden (minUp..maxUp über den Füßen), oben muss Platz zum Stehen sein
+  findLedge(a, minUp, maxUp) {
+    const p = a.obj.position, fx = Math.sin(a.yaw), fz = Math.cos(a.yaw);
+    for (const reach of [a.radius + 0.12, a.radius + 0.3, a.radius + 0.5]) {
+      const x = p.x + fx * reach, z = p.z + fz * reach;
+      let top = -1e9;
+      for (const c of this.W.colliders) if (x >= c.minX && x <= c.maxX && z >= c.minZ && z <= c.maxZ && c.bottom <= p.y + 0.5 && c.top > top) top = c.top;
+      if (top < p.y + minUp || top > p.y + maxUp) continue;
+      const tx = p.x + fx * (reach + a.radius + 0.05), tz = p.z + fz * (reach + a.radius + 0.05);
+      if (Math.abs(this.groundAt(tx, tz, top + 0.05) - top) > 0.06) continue;
+      if (this.blocked(tx, tz, top, a.radius, false)) continue;
+      return { top, x: tx, z: tz };
+    }
+    return null;
+  }
+  startClimb(a, L) {
+    a.climb = { t: 0, from: a.obj.position.clone(), L, T1: a === this.cat ? 0.28 : 0.6, T2: a === this.cat ? 0.18 : 0.35 };
+    a.vy = 0; a.air = false;
+    if (a === this.filch) this.stamina = Math.max(0, this.stamina - 0.08);
+    this.audio.step(a === this.cat);
+  }
+  updateClimb(a, dt) {
+    const C = a.climb, p = a.obj.position, e = (k) => k * k * (3 - 2 * k);
+    C.t += dt;
+    const k1 = Math.min(1, C.t / C.T1), k2 = Math.max(0, Math.min(1, (C.t - C.T1) / C.T2));
+    const ex = C.from.x + (C.L.x - C.from.x) * 0.25, ez = C.from.z + (C.L.z - C.from.z) * 0.25;
+    p.y = C.from.y + (C.L.top - C.from.y) * e(k1);
+    p.x = C.from.x + (ex - C.from.x) * e(k1) + (C.L.x - ex) * e(k2);
+    p.z = C.from.z + (ez - C.from.z) * e(k1) + (C.L.z - ez) * e(k2);
+    a.obj.userData.climbK = k2 < 1 ? 1 - k2 * 0.7 : 0;
+    if (C.t >= C.T1 + C.T2) { p.set(C.L.x, C.L.top, C.L.z); a.climb = null; a.obj.userData.climbK = 0; }
+  }
+
   // Wegsuche (A*) auf einem 25-cm-Raster: berücksichtigt Wände, Stufen und Höhen
-  findPath(from, to, r = 0.3) {
+  findPath(from, to, r = 0.3, B = { x0: -27, x1: 27, z0: -67, z1: 27 }) {
     const S = 0.25, gi = (v) => Math.round(v / S);
     const ti = gi(to.x), tj = gi(to.z);
     const k3 = (i, j, y) => i + ',' + j + ',' + Math.round(y * 10);
@@ -430,7 +495,7 @@ class Game {
       if (cur.g > (best.get(k3(cur.i, cur.j, cur.y)) ?? 1e9) + 1e-6) continue;
       for (const [di, dj, cost] of D) {
         const ni = cur.i + di, nj = cur.j + dj, x = ni * S, z = nj * S;
-        if (x < -27 || x > 27 || z < -67 || z > 27) continue;
+        if (x < B.x0 || x > B.x1 || z < B.z0 || z > B.z1) continue;
         if (this.blocked(x, z, cur.y, r, false)) continue;
         if (di && dj && (this.blocked(cur.i * S, z, cur.y, r, false) || this.blocked(x, cur.j * S, cur.y, r, false))) continue;
         const y = this.groundAt(x, z, cur.y);
@@ -546,13 +611,21 @@ class Game {
     this.sneaking = sneaking;
     const base = a === this.cat ? (running ? 6.5 : 3.6) : sneaking ? 1.3 : running ? 4.3 : 2.5;
     let speed = 0;
+    // Klettern läuft: keine Steuerung, bis die Figur oben steht
+    if (a.climb) { this.updateClimb(a, dt); ix = iz = 0; }
+    // Leertaste vor einer hohen Kante = hochziehen
+    const ledge = canMove && !a.climb && this.pressed.Space && !a.air && a.vy === 0 && this.t - (this.lastSay ?? -9) > 0.3 && this.findLedge(a, 0.95, a === this.cat ? 1.6 : 1.9);
+    if (ledge) this.startClimb(a, ledge);
+    // Im Sprung gegen eine Kante: festhalten und hochziehen
+    else if (canMove && !a.climb && a.air && len > 0 && a.vy < 2.5) { const L = this.findLedge(a, 0.15, a === this.cat ? 0.8 : 1.15); if (L) this.startClimb(a, L); }
     // Springen (Leertaste)
-    if (canMove && this.pressed.Space && !a.air && a.vy === 0 && this.t - (this.lastSay ?? -9) > 0.3) {
+    if (canMove && !a.climb && !ledge && this.pressed.Space && !a.air && a.vy === 0 && this.t - (this.lastSay ?? -9) > 0.3) {
       a.vy = a === this.cat ? 7.6 : 7.0; a.air = true; // ca. 1,1 m (Filch) bzw. 1,3 m (Katze)
       if (a === this.filch && this.stamina > 0.05) this.stamina = Math.max(0, this.stamina - 0.05);
       this.audio.step(a === this.cat);
     }
-    if (len > 0) {
+    if (a.climb) { /* Klettern bewegt die Figur */ }
+    else if (len > 0) {
       const fx = -Math.sin(this.cam.yaw), fz = -Math.cos(this.cam.yaw);
       const rx = Math.cos(this.cam.yaw), rz = -Math.sin(this.cam.yaw);
       const mx = (fx * iz + rx * ix) / len, mz = (fz * iz + rz * ix) / len;
@@ -588,13 +661,14 @@ class Game {
     animateCat(this.cat.obj, this.cat.animSpeed, dt, t);
 
     // drinnen/draußen
-    const inside = this.filch.obj.position.z < -21.5 || this.active.obj.position.z < -21.5;
+    const inCastle = this.active.obj.position.x < 100; // Bahnhof liegt weit draußen bei x≈300
+    const inside = inCastle && (this.filch.obj.position.z < -21.5 || this.active.obj.position.z < -21.5);
     if (inside !== this.inside) {
       this.inside = inside;
       this.audio.setOutdoors(!inside);
     }
     const ll = this.filch.obj.userData.lanternLight;
-    ll.intensity = THREE.MathUtils.lerp(ll.intensity, this.filch.obj.position.z < -21 ? 5 : 0, dt * 3);
+    ll.intensity = THREE.MathUtils.lerp(ll.intensity, (this.lanternMode || 0) !== 0 ? 0 : inCastle && this.filch.obj.position.z < -21 ? 5 : 1.2, dt * 3);
 
     // Kamera platzieren
     const tgt = a.obj.position.clone().add(new THREE.Vector3(0, a === this.cat ? 0.6 : 1.55, 0));
@@ -673,6 +747,16 @@ class Game {
     const d = new THREE.Vector3().subVectors(target, c.obj.position).setY(0);
     const dist = d.length();
     if (dist > 18) { c.obj.position.copy(target); c.vy = 0; this.unstick(c); c.speed = 0; return; }
+    // hängt die Katze fest (z. B. Filch ist auf eine Kiste geklettert), springt sie hinterher
+    if (dist > 1.4 && c.lastDist !== undefined && c.lastDist - dist < dt * 0.3) c.stuckT = (c.stuckT || 0) + dt; else c.stuckT = 0;
+    c.lastDist = dist;
+    if (c.stuckT > 1.0) {
+      c.stuckT = 0;
+      const fp = f.obj.position;
+      c.obj.position.set(fp.x - Math.sin(f.yaw) * 0.7, fp.y, fp.z - Math.cos(f.yaw) * 0.7);
+      c.vy = 0; this.unstick(c);
+      return;
+    }
     if (dist > 0.5) {
       const sp = Math.min(6, dist * 2.2);
       d.normalize();
@@ -735,6 +819,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   const g = new Game();
   window.__game = g;
   window.__steps = CH1_STEPS;
+  window.__proSteps = PRO_STEPS;
   window.__mk = { makeStudent, makeChar, makePeeves, animateHumanoid, ROSTER, THREE };
   window.__sp = SPEAKERS;
 });
