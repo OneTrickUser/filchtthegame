@@ -38,6 +38,14 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
   in den 1. Stock folgen und das Mädchenklo aufräumen (Trollrotz wischen, Waschbecken aufrichten, Tür wieder einhängen).
   Kerker mit Bohlentüren im Verlies-Stil, Gittertüren, Ketten mit Fußfesseln, Stroh und Pfützen; der Troll schlägt mit der Keule zu,
   wenn er Filch erwischt, und bricht in einer kurzen Szene durch die Kerkertür. Trollspuren und Tarnumhang-Fußspuren als echte Fußabdrücke
+- **Großes Treppenhaus als Zentrale** (immer offen, auch in Kapitel 1 und während des Festessens): fünf Ebenen –
+  Senke mit dem Weg hinunter zum Kerker, feste Treppe zum Ostabsatz (Besenkammer, Pokalzimmer), eine Insel in der Mitte,
+  Westgalerie (Mädchenklo, Bibliothek) und Nordgalerie (verbotener 3. Stock, Astronomieturm). Dazwischen **drei bewegliche
+  Treppen**, die regelmäßig schwenken – solange eine Treppe nicht angedockt ist, sperrt eine Kette ihr Ende. Viele Türen sind
+  (noch) verschlossen.
+- **Geheimgänge** (Wandteppich, Statuen, Falltür, lockerer Stein): erst untersuchen und finden – Mrs. Norris wittert sie
+  (Glitzern), Filch spürt einen Luftzug. Danach kann man von jedem gefundenen Gang zu jedem anderen reisen. Gefundene Gänge
+  bleiben für immer bekannt.
 - Schloss aus der Browser-Version: Hof, Terrasse, Korridor, Fackeln mit Funken, Ritterrüstungen
 - Figuren-Galerie hinter der Tür im Korridor (alle Figuren mit eigenen Gesten)
 - Schüler-Grüppchen und Spaziergänger, „Ermahnen“, Sprechblasen
