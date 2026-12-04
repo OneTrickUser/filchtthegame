@@ -507,8 +507,6 @@ func step_alarm(fresh: bool) -> void:
 	for i in 3:
 		var sp: Vector3 = spots[i]
 		sp.y = castle.ground_at(sp.x, sp.z, 3.0)
-		if OS.has_environment("SHOT_DIR"):
-			print("ALARM spot ", spots[i], " -> ", sp.y)
 		var k := npc("s%d" % (i * 2 + 1), sp, randf() * TAU, "student")
 		k.rig.idle_type = "look"
 		var mk = g.add_marker(func(): return k.global_position if is_instance_valid(k) else Vector3(0, -100, 0))
