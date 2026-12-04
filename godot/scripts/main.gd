@@ -12,6 +12,10 @@ var station: Station
 var castle: Castle
 var gallery: Gallery
 var crowd: Crowd
+var village: Village
+var map_view: MapView
+var has_map := false
+var dark_level := false
 var filch: Actor
 var cat: Actor
 var active: Actor
@@ -62,6 +66,10 @@ func _ready() -> void:
 	ui.audio = audio
 	add_child(ui)
 	ui.menu.connect(_on_menu)
+	map_view = MapView.new()
+	map_view.g = self
+	ui.full.add_child(map_view)
+	ui.full.move_child(map_view, ui.hud.get_index() + 1)
 	setup_environment()
 	spawn_actors()
 	setup_camera()
@@ -101,12 +109,14 @@ func setup_input() -> void:
 	add_key("switch", [KEY_Q])
 	add_key("skip", [KEY_N])
 	add_key("lantern", [KEY_L])
-	add_key("music", [KEY_M])
+	add_key("map", [KEY_M])
 	add_key("pause", [KEY_ESCAPE, KEY_P])
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("pause"):
-		if state == "play":
+		if state == "play" and map_view.is_open:
+			map_view.close()
+		elif state == "play":
 			pause()
 		elif state == "pause" and Time.get_ticks_msec() - pause_time > 300:
 			resume()
@@ -115,16 +125,17 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if e is InputEventMouseButton and e.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not ui.dialog_active:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if e.is_action_pressed("map"):
+		toggle_map()
+		return
+	if map_view.is_open:
+		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		cam_yaw -= e.relative.x * 0.0035
 		cam_pitch = clampf(cam_pitch - e.relative.y * 0.003, -1.2, 0.45)
 	if e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP: cam_dist = maxf(1.8, cam_dist - 0.4)
 		if e.button_index == MOUSE_BUTTON_WHEEL_DOWN: cam_dist = minf(9.0, cam_dist + 0.4)
-	if e.is_action_pressed("music"):
-		var on := audio.toggle_music()
-		ui.btn_music.text = "Musik: " + ("An" if on else "Aus")
-		ui.toast("Musik an" if on else "Musik aus", 1.0)
 	if ui.dialog_active or control_lock:
 		return
 	if e.is_action_pressed("sneak"):
@@ -149,6 +160,20 @@ func _unhandled_input(e: InputEvent) -> void:
 		if it and it.hold <= 0.0:
 			remove_interact(it)
 			it.on_done.call()
+
+func toggle_map() -> void:
+	if map_view.is_open:
+		map_view.close()
+		return
+	if not has_map:
+		ui.toast("Du hast noch keine Karte.", 1.4)
+		return
+	if not map_view.available():
+		ui.toast("Für diese Gegend zeigt die Karte nichts.", 1.6)
+		return
+	if ui.dialog_active or control_lock:
+		return
+	map_view.open()
 
 # ---------------- Menüs & Spielstand ----------------
 func _on_menu(a: String) -> void:
@@ -191,7 +216,7 @@ func load_save() -> Dictionary:
 	return d if d is Dictionary else {}
 
 func write_save(ch: int, step: int) -> void:
-	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected }
+	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected, "map": has_map }
 	if dev_mode != "":
 		return
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -230,9 +255,12 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	ui.title_menu.visible = false
 	sneak_on = false
 	if fresh:
-		ansehen = 30.0; conf = 0; collected = []
+		ansehen = 30.0; conf = 0; collected = []; has_map = false
 	else:
 		ansehen = float(save.get("ansehen", 30.0)); conf = int(save.get("conf", 0)); collected = save.get("collected", [])
+		has_map = bool(save.get("map", false))
+	if ch >= 1:
+		has_map = true
 	ui.set_ansehen(ansehen)
 	ui.set_conf(conf)
 	await ui.fade(1.0, 0.4)
@@ -242,7 +270,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	if dev_mode == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if ch == 0:
-		load_level("station")
+		load_level("station" if step < Prologue.ARRIVAL else "village")
 		await Prologue.new(self).run(step)
 		step = 0
 	load_level("castle")
@@ -261,6 +289,7 @@ func load_level(which: String) -> void:
 	if level_root:
 		level_root.queue_free()
 	station = null
+	village = null
 	castle = null
 	gallery = null
 	crowd = null
@@ -268,19 +297,34 @@ func load_level(which: String) -> void:
 	level_root.name = "Level"
 	level_root.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(level_root)
+	map_view.close()
+	map_view.set_info({})
+	dark_level = false
 	if which == "station":
 		station = Station.new()
 		station.build(level_root)
-		_set_sky(false)
+		_set_sky("station")
 		audio.set_outdoors(false)
 		crowd = Crowd.new()
 		level_root.add_child(crowd)
 		crowd.setup(self, Crowd.station_defs())
+	elif which == "village":
+		village = Village.new()
+		station = village
+		village.build(level_root)
+		_set_sky("night")
+		dark_level = true
+		audio.set_outdoors(true)
+		crowd = Crowd.new()
+		level_root.add_child(crowd)
+		crowd.setup(self, Crowd.village_defs())
+		map_view.set_info(village.map_info())
 	else:
 		castle = Castle.new()
 		level_root.add_child(castle)
 		castle.build()
-		_set_sky(true)
+		_set_sky("dusk")
+		map_view.set_info(castle.map_info())
 		gallery = Gallery.new()
 		level_root.add_child(gallery)
 		gallery.setup(self)
@@ -333,10 +377,29 @@ func setup_environment() -> void:
 	sun.shadow_blur = 1.5
 	add_child(sun)
 
-func _set_sky(castle_dusk: bool) -> void:
+func _set_sky(mode: String) -> void:
 	var env := world_env.environment
 	var sm := ProceduralSkyMaterial.new()
-	if castle_dusk:
+	env.tonemap_exposure = 1.05
+	if mode == "night":
+		# später Abend in Hogsmeade: Nachglühen am Horizont, sonst dunkelblau
+		sm.sky_top_color = Color("0c1430")
+		sm.sky_horizon_color = Color("a8607a")
+		sm.sky_curve = 0.08
+		sm.ground_horizon_color = Color("3a2a36")
+		sm.ground_bottom_color = Color("0c0a10")
+		sm.sun_angle_max = 8.0
+		env.ambient_light_energy = 0.5
+		env.tonemap_exposure = 1.2
+		env.fog_light_color = Color("3a3450")
+		env.fog_density = 0.01
+		env.fog_sky_affect = 0.35
+		env.volumetric_fog_density = 0.02
+		env.volumetric_fog_albedo = Color(0.6, 0.6, 0.75)
+		sun.light_color = Color("ff9f70")
+		sun.light_energy = 0.55
+		sun.look_at_from_position(Vector3(-80, 14, -40), Vector3.ZERO)
+	elif mode == "dusk":
 		# Abendhimmel wie im Browser: tiefblau oben, rosa am Horizont
 		sm.sky_top_color = Color("3557a0")
 		sm.sky_horizon_color = Color("efc1d2")
@@ -353,7 +416,7 @@ func _set_sky(castle_dusk: bool) -> void:
 		sun.light_color = Color("ffd9a8")
 		sun.light_energy = 1.2
 		sun.look_at_from_position(Vector3(-30, 45, 25), Vector3.ZERO)
-	else:
+	else:   # Bahnhof (tagsüber)
 		sm.sky_top_color = Color(0.42, 0.52, 0.66)
 		sm.sky_horizon_color = Color(0.78, 0.8, 0.82)
 		sm.ground_horizon_color = Color(0.6, 0.6, 0.6)
@@ -411,7 +474,27 @@ func make_npc(file: String, pos: Vector3, y: float, kind := "student") -> Npc:
 	n.face(y)
 	if castle:
 		n.ground = castle.ground_at
+	_map_name(n, file)
 	return n
+
+# Namen für die Karte: Story-Figuren deutlich, alle anderen klein mit erfundenen Namen
+const MAP_NAMES := { "fred": "Fred Weasley", "george": "George Weasley", "percy": "Percy Weasley", "bomber": "Schüler mit Stinkbombe" }
+const STUDENT_NAMES := ["Edwin Haverbrook", "Lotte Pfefferkorn", "Rufus Ashdown", "Greta Moosbach", "Silas Thornwick", "Ida Fennimore",
+	"Konrad Wexley", "Hanna Brimsby", "Otto Quellwasser", "Tilda Rookwell", "Bertram Hollow", "Nell Ainsworth", "Jasper Kettleby", "Wilma Sturmhut"]
+var _name_i := 0
+var _gallery_names := {}
+func _map_name(n: Npc, file: String) -> void:
+	if MAP_NAMES.has(file):
+		n.set_map(MAP_NAMES[file], true)
+		return
+	if file.begins_with("g_"):
+		if _gallery_names.is_empty():
+			for c in JSON.parse_string(FileAccess.get_file_as_string("res://data/gallery.json")):
+				_gallery_names[c.file] = c.name
+		n.set_map(_gallery_names.get(file, "?"), false)
+		return
+	n.set_map("Mrs. Pennywhistle" if file == "mum" else STUDENT_NAMES[_name_i % STUDENT_NAMES.size()], false)
+	_name_i += 1
 
 # Sprechblase über beliebigem Objekt
 func bubble(over: Node3D, text: String, sec := 2.6, h := 2.3) -> void:
@@ -489,7 +572,9 @@ func _process(dt: float) -> void:
 		title_cam.look_at(Vector3(0, 3, 0))
 		return
 	t += dt
-	var can_move := not control_lock and not ui.dialog_active
+	if map_view.is_open and not map_view.scripted and (ui.dialog_active or control_lock):
+		map_view.close()
+	var can_move := not control_lock and not ui.dialog_active and not map_view.is_open
 	var move := Vector2.ZERO
 	if can_move:
 		move = Input.get_vector("move_l", "move_r", "move_b", "move_f")
@@ -544,7 +629,7 @@ func _process(dt: float) -> void:
 	if filch.lantern_light:
 		var want := 0.0
 		if filch.lantern_mode == 0:
-			want = 1.4 if ins else 0.35
+			want = 1.4 if (ins or dark_level) else 0.35
 		filch.lantern_light.light_energy = lerpf(filch.lantern_light.light_energy, want, minf(1.0, dt * 3.0))
 
 func cat_follow(dt: float) -> void:
@@ -636,7 +721,7 @@ func it_pos(it: Dictionary) -> Vector3:
 	return it.pos.call() if it.pos is Callable else it.pos
 
 func current_interact():
-	if ui.dialog_active or control_lock or state != "play":
+	if ui.dialog_active or control_lock or state != "play" or map_view.is_open:
 		return null
 	var best = null
 	var bd := 1e9

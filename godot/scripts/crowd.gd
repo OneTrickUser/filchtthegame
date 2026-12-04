@@ -35,6 +35,16 @@ static func station_defs() -> Array:
 		{ "type": "walker", "route": [Vector3(1.5, 0, -6), Vector3(1.5, 0, -25), Vector3(6.0, 0, -21)], "file": "kid4" },
 	]
 
+static func village_defs() -> Array:
+	return [
+		{ "type": "group", "at": Vector3(7.0, 0, -31.0), "n": 3, "r": 0.8 },
+		{ "type": "group", "at": Vector3(2.0, 0, -4.0), "n": 2, "r": 0.6, "rot": 0.8 },
+		{ "type": "single", "at": Vector3(4.0, 0, -41.0), "yaw": -PI / 2 },
+		{ "type": "walker", "route": [Vector3(2.4, 0, -12), Vector3(2.4, 0, -46), Vector3(7.5, 0, -44)] },
+		{ "type": "group", "at": Vector3(14.9, 0, -77.5), "n": 2, "r": 0.55, "rot": 0.4 },
+		{ "type": "single", "at": Vector3(21.4, 0, -107.0), "yaw": 0.3 },
+	]
+
 func next_student() -> String:
 	var f := "s%d" % (sidx % 8)
 	sidx += 1

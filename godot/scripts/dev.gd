@@ -50,6 +50,8 @@ func run(main, mode: String) -> void:
 		await mech()
 	elif mode == "story":
 		await story()
+	elif mode == "map":
+		await map_shots()
 	elif mode == "title":
 		m.show_title()
 		await secs(4.0)
@@ -159,7 +161,7 @@ func story() -> void:
 	var t0 := Time.get_ticks_msec()
 	var last := ""
 	var n := 0
-	while not m.story_done and Time.get_ticks_msec() - t0 < 300000:
+	while not m.story_done and Time.get_ticks_msec() - t0 < 520000:
 		await m.get_tree().create_timer(0.5).timeout
 		var o: String = m.ui.obj_text.text if m.ui.obj_panel.visible else ""
 		if o != last:
@@ -173,3 +175,60 @@ func story() -> void:
 	out("Ende erreicht: %s · Ansehen %d · Konfisziert %d" % [m.story_done, m.ansehen, m.conf])
 	await secs(2.0)
 	await shot("st_end")
+
+func level_mode(which: String) -> void:
+	m.load_level(which)
+	m.state = "play"
+	m.camera.current = true
+	m.ui.show_hud(true)
+	m.ui.fade_rect.color.a = 0.0
+	m.has_map = true
+
+func map_shots() -> void:
+	level_mode("village")
+	place(m.filch, Vector3(8.5, 0, -42), PI)
+	place(m.cat, Vector3(9.3, 0, -41.5), PI)
+	cam(0.5, -0.18, 5.0)
+	await secs(2.0)
+	await shot("v1_bahnhof")
+	place(m.filch, Vector3(15.0, 0, -70), PI * 0.95)
+	place(m.cat, Vector3(15.6, 0, -69.5), PI)
+	cam(0.1, -0.12, 5.0)
+	await secs(1.5)
+	await shot("v2_weg")
+	place(m.filch, Vector3(19.5, 0, -103), PI)
+	place(m.cat, Vector3(20.3, 0, -102.5), PI)
+	cam(0.15, -0.1, 5.5)
+	await secs(1.5)
+	await shot("v3_tor")
+	place(m.filch, Vector3(14.5, 0, -76), PI)
+	place(m.cat, Vector3(15.2, 0, -75.5), PI)
+	var fr: Npc = m.make_npc("fred", Vector3(17.0, 0, -94), PI)
+	var ge: Npc = m.make_npc("george", Vector3(17.6, 0, -93), PI)
+	fr.go([Vector3(18, 0, -100), Vector3(20, 0, -110)], 1.0)
+	ge.go([Vector3(18.6, 0, -100), Vector3(20.6, 0, -110)], 1.0)
+	m.add_marker(m.village.spots.gate)
+	m.ui.set_objective("Geh zum [b]Schlosstor[/b].")
+	m.filch.input_dir = Vector3(0, 0, -1)
+	await secs(1.5)
+	m.filch.input_dir = Vector3.ZERO
+	m.map_view.open()
+	await secs(2.8)
+	await shot("m1_karte")
+	m.map_view.close()
+	await secs(0.6)
+	m.map_view.greet(["Die Herren Kartenmacher grüßen Mr. Argus Filch", "und bitten ihn höflichst, seine Hakennase aus fremden Pergamenten herauszuhalten.",
+		"Ein Herr fügt hinzu: Haare waschen würde auch nicht schaden.", "Ein weiterer Herr findet die Katze hässlich."])
+	await secs(6.0)
+	await shot("m2_gruss")
+	await secs(4.0)
+	m.map_view.close()
+	level_mode("castle")
+	place(m.filch, Vector3(2, 0, -8), PI)
+	place(m.cat, Vector3(3, 0, -8), PI)
+	m.add_marker(Vector3(-3.3, 0, -42))
+	m.ui.set_objective("Sieh im Korridor nach dem Rechten.")
+	await secs(1.0)
+	m.map_view.open()
+	await secs(2.8)
+	await shot("m3_schloss")

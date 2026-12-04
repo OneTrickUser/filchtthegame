@@ -1,0 +1,397 @@
+# Hogsmeade am Abend: kleiner Bahnhof, Zug, Kutschen ohne Pferde, Weg zum Schlosstor (Zäune, Laternen, Bäume),
+# See, Dorf in der Ferne, Schloss-Silhouette auf dem Hügel. Liefert auch die Zeichnung für die Karte.
+class_name Village
+extends Station
+
+# Mittellinie des Weges (x, z) vom Bahnhofshof bis zum Tor
+const PATH := [Vector2(10, -50), Vector2(10, -60), Vector2(16, -72), Vector2(13, -86), Vector2(18, -100), Vector2(20, -110)]
+const PATH_W := 4.0
+const GATE := Vector3(20, 0, -112)
+var trees: Array = []          # Vector2
+var houses: Array = []         # Rect2 (Weltkoordinaten x/z)
+var lamps: Array = []          # Vector2
+var coaches: Array = []        # Node3D
+var gate_l: Node3D
+var gate_r: Node3D
+var gate_col: StaticBody3D
+
+func build(parent: Node3D) -> void:
+	root = Node3D.new()
+	root.name = "Village"
+	parent.add_child(root)
+	M.brick = tex_mat("brick", Color(0.92, 0.9, 0.88), 0.3)
+	M.stone = tex_mat("slab", Color(0.62, 0.6, 0.58), 0.25)
+	M.slab = tex_mat("slab", Color(0.66, 0.64, 0.6), 0.3)
+	M.wood = tex_mat("wood", Color(1, 1, 1), 0.6)
+	M.dark_wood = tex_mat("wood", Color(0.45, 0.35, 0.28), 0.6)
+	M.gravel = tex_mat("gravel", Color(0.8, 0.78, 0.74), 0.8)
+	M.dirt = tex_mat("gravel", Color(0.62, 0.5, 0.38), 0.6)
+	M.red = tex_mat("paint", Color(0.55, 0.06, 0.07), 0.3)
+	M.red.metallic = 0.2
+	M.black = tex_mat("paint", Color(0.07, 0.07, 0.08), 0.3)
+	M.black.metallic = 0.4
+	M.green_iron = tex_mat("paint", Color(0.12, 0.25, 0.18), 0.4)
+	M.gold = col_mat(Color(0.85, 0.65, 0.25), 0.35, 0.8)
+	M.steel = col_mat(Color(0.55, 0.56, 0.58), 0.3, 0.9)
+	M.iron = col_mat(Color(0.1, 0.1, 0.11), 0.5, 0.7)
+	M.window = col_mat(Color(0.9, 0.7, 0.4), 0.2, 0.0, Color(1.0, 0.66, 0.32), 0.9)
+	M.leather = tex_mat("paint", Color(0.35, 0.2, 0.12), 0.8)
+	M.tweed = tex_mat("paint", Color(0.3, 0.32, 0.22), 0.8)
+	M.lamp = col_mat(Color(1, 0.9, 0.7), 0.3, 0.0, Color(1.0, 0.8, 0.5), 4.0)
+	M.roof = tex_mat("slab", Color(0.25, 0.22, 0.24), 0.4)
+	M.leaf = col_mat(Color(0.12, 0.2, 0.1), 0.9)
+	M.pine = col_mat(Color(0.08, 0.15, 0.1), 0.9)
+	M.bark = col_mat(Color(0.25, 0.18, 0.12), 0.9)
+	M.castle = col_mat(Color(0.2, 0.2, 0.26), 0.9)
+	M.castle_win = col_mat(Color(1, 0.8, 0.45), 0.5, 0.0, Color(1.0, 0.75, 0.4), 5.0)
+	var water := StandardMaterial3D.new()
+	water.albedo_color = Color(0.05, 0.08, 0.14)
+	water.metallic = 0.6
+	water.roughness = 0.06
+	M.water = water
+	M.grass = _grass_mat()
+	build_ground()
+	build_station()
+	build_train()
+	build_yard_fences()
+	build_path()
+	build_gate()
+	build_scenery()
+	spots.exit_train = Vector3(-1.6, 0, -24.0)
+	spots.in_train = Vector3(-3.2, 0, -24.0)
+	spots.drop = Vector3(13.5, 0, -82.0)
+	spots.gate = GATE + Vector3(0, 0, 1.8)
+	spots.coach_end = Vector3(20, 0, -110)
+
+func _grass_mat() -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	var nt := NoiseTexture2D.new()
+	var n := FastNoiseLite.new()
+	n.frequency = 0.02
+	nt.noise = n
+	nt.seamless = true
+	var gr := Gradient.new()
+	gr.set_color(0, Color(0.16, 0.22, 0.11))
+	gr.set_color(1, Color(0.3, 0.36, 0.17))
+	nt.color_ramp = gr
+	m.albedo_texture = nt
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * 0.08
+	m.roughness = 0.95
+	return m
+
+# ---------------- Boden ----------------
+func build_ground() -> void:
+	# Hof + Weg-Gelände (Oberkante 0), Gleisbett liegt tiefer
+	box(Vector3(31.2, -0.5, -55), Vector3(67.2, 1.0, 170), M.grass)             # x -2.6..65
+	box(Vector3(-35, -0.5, -107.5), Vector3(60, 1.0, 65), M.grass)              # Westen hinter dem Zugende
+	box(Vector3(-35, -0.5, -20), Vector3(52, 1.0, 100), M.grass)                # hinter dem Gleis
+	# Bahnsteig
+	box(Vector3(1.2, -0.55, -22), Vector3(7.6, 1.1, 64), M.slab)
+	# Gleisbett
+	box(Vector3(-6.0, -1.15, -30), Vector3(6.8, 0.1, 90), M.gravel)
+	for x in [-4.92, -3.48]:
+		box(Vector3(x, -1.0, -30), Vector3(0.08, 0.16, 90), M.steel, false)
+	for i in 58:
+		box(Vector3(-4.2, -1.07, 13.5 - i * 1.5), Vector3(2.4, 0.08, 0.25), M.wood, false)
+	add_collider(Vector3(-2.6, 0.6, -22), Vector3(0.1, 1.2, 64))
+	# See im Westen
+	var lake := box(Vector3(-30, 0.02, -95), Vector3(56, 0.02, 60), M.water, false)
+	lake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+# ---------------- Bahnhof ----------------
+func build_station() -> void:
+	# Bahnhofshäuschen
+	box(Vector3(9.0, 1.8, -9.0), Vector3(6.0, 3.6, 10.0), M.dark_wood)
+	houses.append(Rect2(6.0, -14.0, 6.0, 10.0))
+	var roof := cyl(Vector3(9.0, 4.3, -9.0), 3.9, 10.6, M.roof, "z", null, -1.0, 3)
+	roof.rotation = Vector3(PI / 2, 0, PI / 2)
+	roof.scale = Vector3(0.45, 1.0, 1.0)
+	for z in [-6.0, -9.0, -12.0]:
+		box(Vector3(5.98, 1.9, z), Vector3(0.05, 1.0, 1.0), M.window, false)
+	box(Vector3(5.98, 1.1, -9.0), Vector3(0.06, 2.2, 1.1), M.wood, false)
+	sign_board(Vector3(5.9, 3.25, -9.0), 3.0, 0.55, "HOGSMEADE", -PI / 2, Color(0.12, 0.08, 0.05), 80)
+	# Bahnsteiglampen
+	for z in [4.0, -8.0, -20.0, -32.0, -44.0]:
+		lamp_post(Vector2(3.8, z), z == -20.0 or z == -44.0)
+	for z in [-2.0, -38.0]:
+		bench(Vector3(4.3, 0, z), -PI / 2)
+	# Kutschen ohne Pferde (ziehen gleich los)
+	for i in 3:
+		var c := coach(Vector3(12.8, 0, -22.0 - i * 6.5), PI)
+		coaches.append(c)
+	spots.board_door = Vector3(-2.0, 0, -24.0)
+	spots.van_door = Vector3(-2.0, 0, -8.0)
+
+func coach(p: Vector3, rot_y: float) -> Node3D:
+	var g := Node3D.new()
+	g.position = p
+	g.rotation.y = rot_y
+	root.add_child(g)
+	box(Vector3(0, 1.3, 0), Vector3(1.5, 1.4, 2.2), M.black, false, g)
+	box(Vector3(0, 2.05, 0), Vector3(1.7, 0.1, 2.4), M.black, false, g)
+	for s in [-1.0, 1.0]:
+		box(Vector3(s * 0.76, 1.45, 0.2), Vector3(0.03, 0.55, 0.8), M.window, false, g)
+	for z in [-0.8, 0.8]:
+		for x in [-0.8, 0.8]:
+			cyl(Vector3(x, 0.5, z), 0.5, 0.06, M.dark_wood, "x", g, -1.0, 16)
+	box(Vector3(0, 0.6, -1.6), Vector3(0.08, 0.08, 1.4), M.dark_wood, false, g)
+	cyl(Vector3(0.7, 2.2, 1.05), 0.08, 0.2, M.lamp, "y", g, -1.0, 8)
+	return g
+
+func lamp_post(p: Vector2, light := true) -> void:
+	cyl(Vector3(p.x, 1.5, p.y), 0.07, 3.0, M.iron, "y", null, 0.09, 8)
+	cyl(Vector3(p.x, 3.15, p.y), 0.16, 0.35, M.lamp, "y", null, 0.1, 6)
+	cyl(Vector3(p.x, 3.38, p.y), 0.02, 0.12, M.iron, "y", null, 0.2, 6)
+	lamps.append(p)
+	if light:
+		var ol := OmniLight3D.new()
+		ol.position = Vector3(p.x, 3.0, p.y)
+		ol.light_color = Color(1.0, 0.75, 0.45)
+		ol.light_energy = 1.8
+		ol.omni_range = 10.0
+		root.add_child(ol)
+
+# ---------------- Zäune ----------------
+func fence(a: Vector2, b: Vector2, posts := true) -> void:
+	var d := b - a
+	var L := d.length()
+	if L < 0.05:
+		return
+	var yaw := atan2(d.x, d.y)
+	var mid := (a + b) / 2.0
+	if posts:
+		var n := maxi(1, int(L / 2.4))
+		for i in n + 1:
+			var p := a.lerp(b, float(i) / n)
+			box(Vector3(p.x, 0.55, p.y), Vector3(0.14, 1.1, 0.14), M.dark_wood, false)
+		for y in [0.45, 0.9]:
+			var r := box(Vector3(mid.x, y, mid.y), Vector3(0.06, 0.09, L), M.dark_wood, false)
+			r.rotation.y = yaw
+	add_collider(Vector3(mid.x, 0.8, mid.y), Vector3(0.3, 1.6, L + 0.3), yaw)
+
+func build_yard_fences() -> void:
+	fence(Vector2(-2.6, 10), Vector2(14, 10))
+	fence(Vector2(14, 10), Vector2(14, -50))
+	fence(Vector2(-2.6, -54), Vector2(7.4, -50))
+	fence(Vector2(14, -50), Vector2(12.6, -50))
+
+# ---------------- Weg ----------------
+func _offset(pts: Array, d: float) -> Array:
+	var out: Array = []
+	for i in pts.size():
+		var a: Vector2 = pts[maxi(0, i - 1)]
+		var b: Vector2 = pts[mini(pts.size() - 1, i + 1)]
+		var t := (b - a).normalized()
+		var n := Vector2(-t.y, t.x)
+		out.append(pts[i] + n * d)
+	return out
+
+func build_path() -> void:
+	for i in PATH.size() - 1:
+		var a: Vector2 = PATH[i]
+		var b: Vector2 = PATH[i + 1]
+		var d := b - a
+		var s := box(Vector3((a.x + b.x) / 2, 0.012, (a.y + b.y) / 2), Vector3(PATH_W, 0.02, d.length() + PATH_W * 0.6), M.dirt, false)
+		s.rotation.y = atan2(d.x, d.y)
+	# Weg auf dem Hof bis zum Bahnsteig
+	box(Vector3(9.0, 0.012, -38), Vector3(PATH_W, 0.02, 26), M.dirt, false)
+	for side in [-1.0, 1.0]:
+		var o := _offset(PATH, side * (PATH_W / 2.0 + 0.6))
+		for i in o.size() - 1:
+			fence(o[i], o[i + 1])
+	# Laternen abwechselnd links/rechts
+	var k := 0
+	for i in PATH.size() - 1:
+		var a: Vector2 = PATH[i]
+		var b: Vector2 = PATH[i + 1]
+		var n := int(a.distance_to(b) / 7.0)
+		for j in n:
+			var p := a.lerp(b, (j + 0.5) / n)
+			var t := (b - a).normalized()
+			var side := 1.0 if k % 2 == 0 else -1.0
+			lamp_post(p + Vector2(-t.y, t.x) * side * (PATH_W / 2.0 + 0.2), k % 2 == 0)
+			k += 1
+
+# ---------------- Tor ----------------
+func build_gate() -> void:
+	var g := GATE
+	for s in [-1.0, 1.0]:
+		var px: float = g.x + s * 3.0
+		box(Vector3(px, 2.25, g.z), Vector3(1.2, 4.5, 1.2), M.stone)
+		box(Vector3(px, 4.6, g.z), Vector3(1.4, 0.2, 1.4), M.stone, false)
+		var orb := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.4
+		sm.height = 0.8
+		orb.mesh = sm
+		orb.material_override = M.stone
+		orb.position = Vector3(px, 5.1, g.z)
+		root.add_child(orb)
+		cyl(Vector3(px, 3.4, g.z + 0.7), 0.15, 0.4, M.lamp, "y", null, 0.1, 6)
+	var ol := OmniLight3D.new()
+	ol.position = g + Vector3(0, 3.6, 1.6)
+	ol.light_color = Color(1.0, 0.75, 0.45)
+	ol.light_energy = 2.4
+	ol.omni_range = 12.0
+	ol.shadow_enabled = true
+	root.add_child(ol)
+	# Mauer links und rechts
+	box(Vector3((g.x - 3.6 - 45.0) / 2.0, 1.5, g.z), Vector3(g.x - 3.6 + 45.0, 3.0, 0.8), M.stone)
+	box(Vector3((g.x + 3.6 + 70.0) / 2.0, 1.5, g.z), Vector3(70.0 - g.x - 3.6, 3.0, 0.8), M.stone)
+	# Flügel (drehen an den Pfeilern)
+	gate_l = Node3D.new()
+	gate_l.position = Vector3(g.x - 2.4, 0, g.z)
+	root.add_child(gate_l)
+	gate_r = Node3D.new()
+	gate_r.position = Vector3(g.x + 2.4, 0, g.z)
+	root.add_child(gate_r)
+	for pair in [[gate_l, 1.0], [gate_r, -1.0]]:
+		var leaf: Node3D = pair[0]
+		var dir: float = pair[1]
+		for i in 9:
+			box(Vector3(dir * (0.15 + i * 0.27), 1.7, 0), Vector3(0.05, 3.4, 0.05), M.iron, false, leaf)
+		for y in [0.3, 1.6, 3.2]:
+			box(Vector3(dir * 1.2, y, 0), Vector3(2.4, 0.08, 0.06), M.iron, false, leaf)
+	gate_col = add_collider(Vector3(g.x, 1.7, g.z), Vector3(4.8, 3.4, 0.4))
+
+func open_gate() -> void:
+	gate_col.queue_free()
+	var tw := root.create_tween().set_parallel(true)
+	tw.tween_property(gate_l, "rotation:y", 1.6, 2.0).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(gate_r, "rotation:y", -1.6, 2.0).set_trans(Tween.TRANS_SINE)
+
+# ---------------- Landschaft ----------------
+func _near_path(p: Vector2, d: float) -> bool:
+	for i in PATH.size() - 1:
+		var a: Vector2 = PATH[i]
+		var b: Vector2 = PATH[i + 1]
+		var ab := b - a
+		var k := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		if p.distance_to(a + ab * k) < d:
+			return true
+	return false
+
+func tree(p: Vector2, s: float, pine: bool) -> void:
+	trees.append(p)
+	if pine:
+		cyl(Vector3(p.x, 0.8 * s, p.y), 0.15 * s, 1.6 * s, M.bark, "y", null, -1.0, 6)
+		for k in 3:
+			cyl(Vector3(p.x, (2.0 + k * 1.3) * s, p.y), 0.05, 2.2 * s, M.pine, "y", null, (1.6 - k * 0.4) * s, 7)
+	else:
+		cyl(Vector3(p.x, 1.4 * s, p.y), 0.2 * s, 2.8 * s, M.bark, "y", null, 0.28 * s, 6)
+		for k in 3:
+			var c := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 1.4 * s
+			sm.height = 2.4 * s
+			sm.radial_segments = 10
+			sm.rings = 6
+			c.mesh = sm
+			c.material_override = M.leaf
+			c.position = Vector3(p.x + sin(k * 2.1) * 0.7 * s, (3.2 + k * 0.5) * s, p.y + cos(k * 2.1) * 0.7 * s)
+			root.add_child(c)
+	add_collider(Vector3(p.x, 1.5, p.y), Vector3(0.5 * s, 3.0, 0.5 * s))
+
+func house(c: Vector2, w: float, d: float, h: float, rot := 0.0) -> void:
+	var g := Node3D.new()
+	g.position = Vector3(c.x, 0, c.y)
+	g.rotation.y = rot
+	root.add_child(g)
+	box(Vector3(0, h / 2, 0), Vector3(w, h, d), M.stone if int(c.x) % 2 == 0 else M.dark_wood, false, g)
+	var roof := cyl(Vector3(0, h + w * 0.3, 0), w * 0.62, d + 0.6, M.roof, "z", g, -1.0, 3)
+	roof.rotation = Vector3(PI / 2, 0, PI / 2)
+	roof.scale = Vector3(0.6, 1.0, 1.0)
+	box(Vector3(w * 0.25, h + w * 0.5, d * 0.2), Vector3(0.5, 1.4, 0.5), M.brick, false, g)
+	for i in 3:
+		box(Vector3(-w / 2 - 0.02, h * 0.55, -d / 3 + i * d / 3), Vector3(0.05, 0.8, 0.6), M.window, false, g)
+	houses.append(Rect2(c.x - w / 2, c.y - d / 2, w, d))
+
+func build_scenery() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4711
+	var n := 0
+	var tries := 0
+	while n < 70 and tries < 2000:
+		tries += 1
+		var p := Vector2(rng.randf_range(-6, 34), rng.randf_range(-118, 14))
+		if p.x < 15.0 and p.y > -52.0:
+			continue   # Bahnhofshof
+		if p.x < 3.0 and p.y > -64.0:
+			continue
+		if p.x < 4.0 and p.y < -64.0 and p.y > -126.0 and p.x < 0.0:
+			continue   # See
+		if _near_path(p, PATH_W / 2.0 + 2.0):
+			continue
+		if p.x > 26.0 and p.y > -80.0 and p.y < -30.0:
+			continue   # Dorf
+		tree(p, rng.randf_range(0.8, 1.3), rng.randf() < 0.55)
+		n += 1
+	# Hogsmeade-Häuser östlich
+	for h in [[Vector2(31, -36), 5.0, 7.0, 4.0, 0.1], [Vector2(36, -48), 6.0, 8.0, 5.0, -0.1], [Vector2(31, -58), 5.0, 6.0, 3.6, 0.05],
+		[Vector2(38, -66), 6.5, 7.5, 4.6, 0.2], [Vector2(32, -76), 5.0, 6.0, 4.0, -0.15]]:
+		house(h[0], h[1], h[2], h[3], h[4])
+	# Hügel
+	for hl in [[Vector3(55, -6, -60), 30.0], [Vector3(-60, -10, -40), 34.0], [Vector3(60, -8, -140), 40.0], [Vector3(-40, -12, -170), 45.0]]:
+		var mi := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = hl[1]
+		sm.height = hl[1] * 0.8
+		mi.mesh = sm
+		mi.material_override = M.grass
+		mi.position = hl[0]
+		root.add_child(mi)
+	# Schloss auf dem Hügel in der Ferne
+	var hill := MeshInstance3D.new()
+	var hm := SphereMesh.new()
+	hm.radius = 60.0
+	hm.height = 40.0
+	hill.mesh = hm
+	hill.material_override = M.grass
+	hill.position = Vector3(25, -6, -220)
+	root.add_child(hill)
+	var cb := Vector3(25, 13, -215)
+	box(cb + Vector3(0, 6, 0), Vector3(36, 12, 16), M.castle, false)
+	box(cb + Vector3(-10, 11, 8), Vector3(10, 10, 8), M.castle, false)
+	for tw in [[Vector3(-18, 0, -6), 3.0, 26.0], [Vector3(18, 0, -6), 3.2, 22.0], [Vector3(-6, 0, 9), 2.4, 30.0], [Vector3(10, 0, 8), 2.6, 18.0],
+		[Vector3(2, 0, -9), 3.6, 34.0], [Vector3(24, 0, 6), 2.0, 16.0]]:
+		var p: Vector3 = cb + tw[0]
+		var r: float = tw[1]
+		var h: float = tw[2]
+		cyl(p + Vector3(0, h / 2, 0), r, h, M.castle, "y", null, -1.0, 12)
+		cyl(p + Vector3(0, h + r * 1.1, 0), 0.05, r * 2.2, M.roof, "y", null, r * 1.15, 12)
+		for k in 3:
+			box(p + Vector3(sin(k * 1.7) * r * 0.7, h * (0.45 + k * 0.15), r * 0.95), Vector3(0.5, 0.9, 0.2), M.castle_win, false)
+	for i in 14:
+		box(cb + Vector3(-15 + i * 2.2, 3 + (i % 3) * 3.0, 8.05), Vector3(0.6, 1.0, 0.1), M.castle_win, false)
+
+# ---------------- Karte ----------------
+func map_info() -> Dictionary:
+	var shapes: Array = []
+	shapes.append({ "t": "water", "r": Rect2(-58, -125, 56, 60), "label": "Der See" })
+	shapes.append({ "t": "rect", "r": Rect2(-2.6, -54, 7.6, 64), "fill": 0.0, "w": 1.5 })   # Bahnsteig
+	shapes.append({ "t": "rails", "x": -4.2, "z0": 14.0, "z1": -74.0 })
+	shapes.append({ "t": "rect", "r": Rect2(-5.6, -67.5, 2.8, 75.5), "fill": 0.55, "w": 1.5 })   # Zug
+	for h in houses:
+		shapes.append({ "t": "rect", "r": h, "fill": 1.0, "w": 2.0 })
+	for c in coaches:
+		shapes.append({ "t": "rect", "r": Rect2(c.position.x - 0.8, c.position.z - 1.2, 1.6, 2.4), "fill": 0.5, "w": 1.0, "dyn": c })
+	shapes.append({ "t": "path", "pts": [Vector2(9, -26)] + PATH, "w": PATH_W })
+	shapes.append({ "t": "fence", "pts": [Vector2(-2.6, 10), Vector2(14, 10), Vector2(14, -50), Vector2(12.6, -50)] })
+	shapes.append({ "t": "fence", "pts": [Vector2(7.4, -50), Vector2(-2.6, -54)] })
+	for side in [-1.0, 1.0]:
+		shapes.append({ "t": "fence", "pts": _offset(PATH, side * (PATH_W / 2.0 + 0.6)) })
+	shapes.append({ "t": "wall", "pts": [Vector2(-45, GATE.z), Vector2(GATE.x - 3.6, GATE.z)] })
+	shapes.append({ "t": "wall", "pts": [Vector2(GATE.x + 3.6, GATE.z), Vector2(70, GATE.z)] })
+	shapes.append({ "t": "gate", "p": Vector2(GATE.x, GATE.z) })
+	shapes.append({ "t": "trees", "pts": trees })
+	shapes.append({ "t": "lamps", "pts": lamps })
+	var labels := [
+		["Bahnhof Hogsmeade", Vector2(6, 14.5), 26, 0.0], ["Hogwarts-Express", Vector2(-9.5, -28), 20, -PI / 2],
+		["Kutschen", Vector2(20, -30), 20, 0.0], ["Dorf Hogsmeade", Vector2(34, -88), 26, 0.0], ["Weg zum Schloss", Vector2(4.5, -76), 22, -1.35],
+		["Schlosstor", Vector2(33, -108.6), 22, 0.0], ["↑ nach Hogwarts", Vector2(20, -120.5), 20, 0.0],
+	]
+	for l in labels:
+		shapes.append({ "t": "label", "text": l[0], "p": l[1], "size": l[2], "rot": l[3] })
+	return { "title": "Hogsmeade & der Weg hinauf", "bounds": Rect2(-30, -124, 74, 142), "shapes": shapes }

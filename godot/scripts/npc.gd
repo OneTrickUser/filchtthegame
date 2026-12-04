@@ -22,6 +22,8 @@ var head_h := 1.95
 var ground: Callable          # (x, z, y) -> Bodenhöhe
 var manual := false           # Story-Skript steuert Animation/Drehung selbst
 var auto_anim := true
+var map_name := ""            # Name auf der Karte ("" = nicht eingezeichnet)
+var map_important := false
 
 func setup(scene_path: String, kind := "student", h := 1.95) -> void:
 	model = load(scene_path).instantiate()
@@ -54,6 +56,12 @@ func setup(scene_path: String, kind := "student", h := 1.95) -> void:
 	bubble.position.y = head_h + 0.35
 	bubble.visible = false
 	add_child(bubble)
+
+func set_map(n: String, important := true) -> void:
+	map_name = n
+	map_important = important
+	if not is_in_group("map_people"):
+		add_to_group("map_people")
 
 func set_solid(v: bool) -> void:
 	body_shape.disabled = not v

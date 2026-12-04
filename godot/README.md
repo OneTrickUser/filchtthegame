@@ -12,7 +12,10 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 
 ## Inhalt
 - Hauptmenü (Neues Spiel / Fortsetzen), Pause-Menü (Musik, Steuerung, letzter Checkpoint, Hauptmenü), Spielstand
-- Prolog: Absperrung (BONK), Koffer-Parcours, Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler
+- Prolog: Absperrung (BONK), Gepäck-Chaos, Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler,
+  Zugfahrt – Ankunft in Hogsmeade am Abend und Fußweg hinauf zum Schlosstor
+- **Die Karte (M):** Pergament im Stil einer gewissen Karte zweier Rotschöpfe – faltet sich auf, Tinte breitet sich aus,
+  Fußspuren mit Namensbändern für alle Leute, Aufgabenziel rot markiert. Hinlaufen muss man selbst.
 - Kapitel 1: Peeves' Schleim wischen (E halten), Ritterrüstung zusammenbauen, Zwillinge mit Mrs. Norris aufspüren,
   Sichtkegel + Entdeckungsmesser, Peeves als halber Verbündeter (lenkt ab – meistens)
 - Schloss aus der Browser-Version: Hof, Terrasse, Korridor, Fackeln mit Funken, Ritterrüstungen
@@ -23,11 +26,13 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 ## Steuerung
 WASD laufen · Maus Kamera (ins Bild klicken) · Mausrad Zoom · Shift rennen · C schleichen an/aus ·
 Leertaste springen / an Kanten hochziehen · E benutzen (halten = wischen) · Q Filch ↔ Mrs. Norris ·
-L Laterne · M Musik · N Aufgabe überspringen · Esc/P Pause
+M Karte · L Laterne · N Aufgabe überspringen · Esc/P Pause (dort auch Musik an/aus)
 
 ## Für die Entwicklung
 - Schloss neu exportieren: `node scripts/export-godot-world.cjs` (im Hauptordner)
 - Figuren neu exportieren: `node scripts/export-godot-chars.cjs [regex]`
-- Texturen / Geräusche neu erzeugen: `python3 godot/tools/make_textures.py`, `python3 godot/tools/make_audio.py`
-- Automatische Tests: `godot --path godot -- --dev=story` (bzw. `--dev=mech`, `--dev=shots`, `--dev=title`);
+- Texturen / Geräusche / Pergament neu erzeugen: `python3 godot/tools/make_textures.py`, `python3 godot/tools/make_audio.py`,
+  `python3 godot/tools/make_parchment.py`
+- Schriften der Karte (Caveat, Homemade Apple, IM Fell English) stehen unter OFL bzw. Apache-Lizenz, siehe `fonts/LICENSE-*.txt`
+- Automatische Tests: `godot --path godot -- --dev=story` (bzw. `--dev=mech`, `--dev=shots`, `--dev=map`, `--dev=title`);
   Bilder landen in `$SHOT_DIR`

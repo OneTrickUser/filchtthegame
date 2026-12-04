@@ -401,23 +401,30 @@ func make_steam(pos: Vector3, spread: float, rise: float, amount: int) -> GPUPar
 
 # ---------------- Tutorial-Hindernisse ----------------
 func build_obstacles() -> void:
-	# Kofferreihe quer über den Bahnsteig (drüberspringen)
+	# umgekippte Kofferreihe quer über den Bahnsteig – rechts an der Wand ist eine Lücke zum Herumgehen
 	var x := -2.2
 	var i := 0
-	while x < 10.6:
+	while x < 7.0:
 		var w := 0.8 + fmod(i * 0.37, 0.5)
 		var h := 0.45 + fmod(i * 0.23, 0.15)
 		var m: Material = M.leather if i % 2 == 0 else M.tweed
 		box(Vector3(x + w / 2, h / 2, 3.0), Vector3(w - 0.05, h, 0.55), m, false)
 		x += w
 		i += 1
-	add_collider(Vector3(4.2, 0.3, 3.0), Vector3(12.8, 0.6, 0.6))
+	add_collider(Vector3((x - 2.2) / 2.0, 0.3, 3.0), Vector3(x + 2.2, 0.6, 0.6))
 	spots.row = Vector3(4.0, 0, 4.4)
-	# Kistenstapel (hochziehen) mit Schrankkoffer obendrauf
+	# Kistenstapel (nur Deko)
 	box(Vector3(7.5, 0.45, -5.0), Vector3(1.6, 0.9, 1.4), M.wood)
 	box(Vector3(7.5, 1.3, -5.0), Vector3(1.4, 0.8, 1.2), M.wood)
-	spots.stack_top = 1.7
-	spots.trunk = Vector3(7.5, 1.7, -5.0)
+	# Gepäckkarre hinten am Bahnsteig – darauf steht Filchs Truhe
+	var cart := Vector3(8.6, 0, -25.5)
+	box(cart + Vector3(0, 0.34, 0), Vector3(1.0, 0.08, 1.6), M.wood, false)
+	for cx in [-0.4, 0.4]:
+		for cz in [-0.6, 0.6]:
+			cyl(cart + Vector3(cx, 0.15, cz), 0.15, 0.06, M.black, "x")
+	box(cart + Vector3(0, 0.75, 0.82), Vector3(0.06, 0.9, 0.06), M.black, false)
+	add_collider(cart + Vector3(0, 0.35, 0), Vector3(1.0, 0.7, 1.6))
+	spots.trunk = cart + Vector3(0, 0.38, 0)
 	# Nische aus Kisten: nur die Katze passt durch die Lücke
 	box(Vector3(8.2, 1.3, -14.5), Vector3(1.6, 2.6, 0.6), M.wood)
 	box(Vector3(10.2, 1.3, -14.5), Vector3(1.4, 2.6, 0.6), M.wood)

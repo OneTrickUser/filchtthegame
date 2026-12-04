@@ -8,8 +8,11 @@ var ph := randf() * 10.0
 var t := 0.0
 var look_at_target: Node3D
 var custom_arms := false
+var map_name := "Peeves"
+var map_important := true
 
 func _ready() -> void:
+	add_to_group("map_people")
 	model = load("res://models/peeves.glb").instantiate()
 	add_child(model)
 	for k in ["body", "head", "armL", "armR", "legL", "legR"]:

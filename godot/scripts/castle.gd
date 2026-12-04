@@ -449,3 +449,24 @@ func _pop(h: Array) -> Dictionary:
 			var tmp = h[m]; h[m] = h[c]; h[c] = tmp
 			c = m
 	return top
+
+# ---------------- Karte ----------------
+func map_info() -> Dictionary:
+	var shapes: Array = []
+	for c in data.colliders:
+		var r := Rect2(c.minX, c.minZ, c.maxX - c.minX, c.maxZ - c.minZ)
+		var low: bool = c.top < 1.5
+		shapes.append({ "t": "rect", "r": r, "fill": 0.0 if low else 1.0, "w": 1.0 if low else 1.6 })
+	for a in data.armor:
+		shapes.append({ "t": "rect", "r": Rect2(a.p[0] - 0.3, a.p[2] - 0.3, 0.6, 0.6), "fill": 1.0, "w": 1.0 })
+	var gr: Dictionary = data.galleryRoom
+	shapes.append({ "t": "rect", "r": Rect2(gr.X0, gr.Z1, gr.X1 - gr.X0, gr.Z0 - gr.Z1), "fill": 0.0, "w": 0.8 })
+	shapes.append({ "t": "trees", "pts": [Vector2(spots.tree.x, spots.tree.z)] })
+	var labels := [
+		["Schlosshof", Vector2(5, -13), 30, 0.0], ["Terrasse", Vector2(-15, -9), 22, -PI / 2], ["Garten", Vector2(8, 16.5), 18, 0.0],
+		["Brunnen", Vector2(17.5, 9.5), 18, 0.0], ["Korridor", Vector2(0, -31), 24, -PI / 2], ["Figuren-Galerie", Vector2(12, -38), 20, 0.0],
+		["Hausmeister-Büro", Vector2(0, -64), 20, 0.0], ["Treppe", Vector2(-8.2, 4.5), 15, 0.0],
+	]
+	for l in labels:
+		shapes.append({ "t": "label", "text": l[0], "p": l[1], "size": l[2], "rot": l[3] })
+	return { "title": "Schloss Hogwarts · Hof & Korridore", "bounds": Rect2(-25, -68, 50, 93), "shapes": shapes }

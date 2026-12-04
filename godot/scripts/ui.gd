@@ -14,9 +14,9 @@ const SPEAKERS := {
 }
 const CONTROLS := [
 	["W A S D", "Laufen"], ["Maus", "Kamera (Klick ins Bild fängt die Maus)"], ["Shift", "Rennen (kostet Puste)"],
-	["C", "Schleichen an/aus"], ["Leertaste", "Springen / an Kanten hochziehen"], ["E (halten)", "Benutzen / Wischen / Aufheben"],
+	["C", "Schleichen an/aus"], ["M", "Karte auf-/zuklappen"], ["Leertaste", "Springen / an Kanten hochziehen"], ["E (halten)", "Benutzen / Wischen / Aufheben"],
 	["Q", "Wechsel Filch ↔ Mrs. Norris"], ["Leertaste / E / Klick", "Dialog weiter"], ["L", "Laterne an / aus / wegstecken"],
-	["N", "Aufgabe sofort erledigen"], ["M", "Musik an/aus"], ["Mausrad", "Kamera-Abstand"], ["Esc", "Pause"],
+	["N", "Aufgabe sofort erledigen"], ["Mausrad", "Kamera-Abstand"], ["Esc", "Pause (dort auch Musik an/aus)"],
 ]
 
 var audio: Sfx
@@ -348,7 +348,7 @@ func _build_hud() -> void:
 	# unten links: Hinweise
 	help = lbl(15, Color(1, 0.95, 0.85, 0.75))
 	outline(help, 6)
-	help.text = "[Q] Mrs. Norris · [C] Schleichen · [L] Laterne · [N] Aufgabe überspringen · [Esc] Pause"
+	help.text = "[Q] Mrs. Norris · [C] Schleichen · [M] Karte · [L] Laterne · [N] Aufgabe überspringen · [Esc] Pause"
 	place(help, Control.PRESET_BOTTOM_LEFT, 20, -34, 1200, -10)
 	hud.add_child(help)
 	q_hint = help
@@ -482,7 +482,7 @@ func set_prompt(t: String, progress := -1.0) -> void:
 func set_char(cat: bool) -> void:
 	char_name.text = "Mrs. Norris" if cat else "Argus Filch"
 	char_pt.texture = portraits.get("norris" if cat else "filch")
-	help.text = ("[Q] Filch" if cat else "[Q] Mrs. Norris") + " · [C] Schleichen · [L] Laterne · [N] Aufgabe überspringen · [Esc] Pause"
+	help.text = ("[Q] Filch" if cat else "[Q] Mrs. Norris") + " · [C] Schleichen · [M] Karte · [L] Laterne · [N] Aufgabe überspringen · [Esc] Pause"
 
 func set_ansehen(v: float) -> void:
 	ans_bar.value = v

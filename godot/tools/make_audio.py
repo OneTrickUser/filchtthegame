@@ -120,3 +120,10 @@ n = int(L * SR)
 tail = b[n:]; b = b[:n]; b[:len(tail)] += tail  # Nachklang an den Anfang (nahtlose Schleife)
 save('music', b / np.max(np.abs(b)) * 0.8)
 print('ok', len(os.listdir(OUT)))
+
+# Pergament: Rascheln beim Auf-/Zuklappen der Karte, Kratzen der Tinte
+def rustle(b):
+    for i in range(7):
+        noise(b, 0.05 + random.random() * 0.05, 2500 + random.random() * 3000, 1.2, 0.12 + random.random() * 0.08, i * 0.045 + random.random() * 0.02)
+make(0.45, rustle, 'paper', 2.5)
+make(0.9, lambda b: [noise(b, 0.06, 4500 + random.random() * 1500, 6, 0.05, i * 0.12 + random.random() * 0.03) for i in range(7)], 'ink', 3.0)

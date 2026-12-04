@@ -2,7 +2,8 @@
 class_name Prologue
 extends RefCounted
 
-const STEPS := ["Bahnhof", "Gepäck", "Schlüssel", "Stinkbombe", "Einsteigen"]
+const STEPS := ["Bahnhof", "Gepäck", "Schlüssel", "Stinkbombe", "Einsteigen", "Ankunft"]
+const ARRIVAL := 5
 var g
 var S: Dictionary
 var percy: Npc
@@ -12,13 +13,16 @@ func _init(game) -> void:
 
 func run(start := 0) -> void:
 	S = g.station.spots
-	percy = g.make_npc("percy", Vector3(4.5, -30, 11), 0.0)
-	percy.look_target = g.filch
-	percy.rig.idle_type = "hips"
-	var steps := [step_muggle, step_platform, step_keys, step_sneak, step_board]
+	_make_percy()
+	var steps := [step_muggle, step_platform, step_keys, step_sneak, step_board, step_arrival]
 	for i in range(start, steps.size()):
 		g.write_save(0, i)
 		await steps[i].call(i == start)
+
+func _make_percy() -> void:
+	percy = g.make_npc("percy", Vector3(4.5, -30, 11), 0.0)
+	percy.look_target = g.filch
+	percy.rig.idle_type = "hips"
 
 func place_percy(p: Vector3, yaw := 0.0) -> void:
 	percy.global_position = p
@@ -105,35 +109,36 @@ func step_platform(fresh: bool) -> void:
 	await g.say([
 		["erzaehler", "Dampf, Eulen, Gedränge. Gleis 9¾."],
 		["percy", "Willkommen auf dem Gleis! Oh – da ist wohl ein Gepäckwagen umgekippt."],
-		["percy", "Kommen Sie einfach über die Koffer rüber, Mr. Filch."],
+		["percy", "Gehen Sie einfach außen um die Koffer herum, Mr. Filch."],
 	])
-	ui.tip("Mit der [b]Leertaste[/b] springst du über die Koffer.", 9.0)
-	ui.set_objective("Spring über die umgefallenen [b]Koffer[/b] zu Percy.")
+	ui.tip("[b]WASD[/b] laufen · [b]Shift[/b] rennen (kostet Puste) · Springen geht mit der [b]Leertaste[/b], ist aber selten nötig.", 9.0)
+	ui.set_objective("Geh um die umgefallenen [b]Koffer[/b] herum zu Percy.")
+	var mk0 = g.add_marker(Vector3(5.5, 0, -0.8))
 	g.skip_fn = func(): g.place_actor(g.filch, Vector3(5.0, 0, 0.8), PI)
-	await g.wait_until(func(): return g.filch.global_position.z < 2.2 and g.filch.is_on_floor())
+	await g.wait_until(func(): return g.filch.global_position.z < 2.2)
 	g.skip_fn = Callable()
-	# Truhe oben auf dem Kistenstapel
+	g.remove_marker(mk0)
+	# Truhe auf der Gepäckkarre ganz hinten am Bahnsteig
 	var trunk := make_trunk()
 	g.lnode(trunk)
 	trunk.global_position = S.trunk
 	await g.say([
-		["percy", "Sehr gut! Ihre Truhe … ist leider ganz oben auf dem Kistenstapel gelandet."],
-		["filch", "Selbstverständlich ist sie das."],
+		["percy", "Sehr gut! Ihre Truhe … steht leider noch ganz hinten auf einer Gepäckkarre."],
+		["filch", "Selbstverständlich tut sie das."],
 	])
-	ui.tip("Lauf an eine hohe Kante und drück die [b]Leertaste[/b], um dich [b]hochzuziehen[/b]. Im Sprung hältst du dich an Kanten fest.", 11.0)
-	ui.set_objective("Hol deine [b]Truhe[/b] vom Kistenstapel [font_size=16](hochziehen mit Leertaste)[/font_size].")
-	var mk = g.add_marker(S.trunk, 1.0)
+	ui.set_objective("Hol deine [b]Truhe[/b] von der Gepäckkarre hinten am Bahnsteig.")
+	var mk = g.add_marker(S.trunk, 1.4)
 	var got := { "v": false }
-	g.add_interact({ "pos": S.trunk, "r": 1.6, "label": "Truhe nehmen", "cond": func(): return g.filch.carried == null and g.filch.global_position.y > S.trunk.y - 0.3,
+	g.add_interact({ "pos": S.trunk, "r": 1.7, "label": "Truhe nehmen", "cond": func(): return g.filch.carried == null,
 		"on_done": func(): got.v = true })
-	g.skip_fn = func(): g.place_actor(g.filch, S.trunk + Vector3(-0.3, 0.05, 0.3), PI); got.v = true
+	g.skip_fn = func(): g.place_actor(g.filch, S.trunk + Vector3(-1.2, -S.trunk.y, 0.3), PI); got.v = true
 	await g.wait_until(func(): return got.v)
 	g.skip_fn = Callable()
 	g.interactables.clear()
 	g.remove_marker(mk)
 	g.filch.carry(trunk)
 	g.audio.play("pickup", -4.0)
-	ui.tip("Du trägst die Truhe. Spring einfach vom Stapel runter.", 6.0)
+	ui.tip("Du trägst die Truhe – schwer genug, rennen ist damit nicht drin.", 6.0)
 	ui.set_objective("Bring die Truhe zum [b]Gepäckwagen[/b] des Zuges.")
 	mk = g.add_marker(S.van_door)
 	var loaded := { "v": false }
@@ -329,7 +334,184 @@ func step_board(fresh: bool) -> void:
 	await ui.fade(1.0, 1.2)
 	ui.set_objective("")
 
+# ---------------------------------------------------- 5: Ankunft in Hogsmeade, Weg zum Schloss, die Karte
+func step_arrival(_fresh: bool) -> void:
+	var ui: GameUI = g.ui
+	g.control_lock = true
+	await ui.fade(1.0, 0.3)
+	ui.show_hud(false)
+	ui.set_objective("")
+	await ui.show_card("Stunden später", "Hogsmeade", "Der Zug hält. Draußen ist es längst dunkel geworden.", 3.2)
+	if g.village == null:
+		g.load_level("village")
+	S = g.station.spots
+	_make_percy()
+	var V: Village = g.village
+	place_percy(Vector3(1.0, 0, -26.5), -PI / 2)
+	g.place_actor(g.filch, S.exit_train + Vector3(0, 0.4, 0), PI / 2)
+	g.place_actor(g.cat, S.exit_train + Vector3(0.6, 0.4, 1.0), PI / 2)
+	g.set_camera_behind(g.filch)
+	g.cam_pitch = -0.16
+	g.filch.lantern_mode = 0
+	g.audio.play("whoosh", -6.0)
+	ui.fade(0.0, 1.4)
+	await g.wait(0.8)
+	ui.show_hud(true)
+	await g.say([
+		["erzaehler", "Hogsmeade. Die Erstklässler setzen mit Booten über den See, alle anderen fahren mit den Kutschen hinauf."],
+		["percy", "Mr. Filch! Die Kutschen sind leider voll. Die Lehrer haben die letzte genommen."],
+		["filch", "Natürlich haben sie das. Dann laufe ich eben. Wie jedes Jahr."],
+		["percy", "Es ist gar nicht weit! Immer den Weg entlang bis zum Schlosstor."],
+		["filch", "Gar nicht weit. Mit meinem Rücken ist alles weit."],
+	])
+	# Kutschen fahren los (ohne Pferde – jedenfalls ohne sichtbare)
+	var route: Array = [Vector2(9.0, -40.0)] + Village.PATH + [Vector2(20.0, -116.0)]
+	var cs := { "t": 0.0 }
+	var coach_fn := func(dt: float):
+		cs.t += dt
+		for i in V.coaches.size():
+			var c: Node3D = V.coaches[i]
+			if not is_instance_valid(c) or not c.visible:
+				continue
+			var tt: float = cs.t - i * 3.5
+			if tt <= 0.0:
+				continue
+			var d := tt * 4.0
+			var pts: Array = [Vector2(c.get_meta("x0", c.position.x), c.get_meta("z0", c.position.z))] + route
+			if not c.has_meta("x0"):
+				c.set_meta("x0", c.position.x)
+				c.set_meta("z0", c.position.z)
+			var k := 0
+			while k < pts.size() - 1 and d > pts[k].distance_to(pts[k + 1]):
+				d -= pts[k].distance_to(pts[k + 1])
+				k += 1
+			if k >= pts.size() - 1 or pts[k].y < -109.0:
+				c.visible = false
+				continue
+			var p: Vector2 = pts[k].move_toward(pts[k + 1], d)
+			var dir: Vector2 = pts[k + 1] - pts[k]
+			c.position = Vector3(p.x, 0, p.y)
+			c.rotation.y = lerp_angle(c.rotation.y, atan2(dir.x, dir.y) + PI, 0.1)
+	var coach_tick := Ticker.new(coach_fn)
+	g.lnode(coach_tick)
+	ui.set_objective("Folge dem Weg hinauf zum [b]Schlosstor[/b].")
+	ui.tip("Raus aus dem Bahnhofshof und den Weg hinauf. Shift rennt – aber Filch geht schnell die Puste aus.", 9.0)
+	var mk = g.add_marker(S.gate)
+	g.skip_fn = func(): g.place_actor(g.filch, Vector3(16.0, 0, -70.0), PI)
+	await g.wait_until(func(): return g.filch.global_position.z < -64.0)
+	g.skip_fn = Callable()
+	# Die Zwillinge rennen vorbei – und verlieren etwas
+	var f: Vector3 = g.filch.global_position
+	var fred: Npc = g.make_npc("fred", Vector3(10.0, 0, -54.0), PI)
+	var george: Npc = g.make_npc("george", Vector3(10.8, 0, -52.5), PI)
+	var run: Array = []
+	for p in Village.PATH.slice(1) + [Vector2(20.0, -122.0)]:
+		run.append(Vector3(p.x, 0, p.y))
+	for n in [fred, george]:
+		n.set_solid(false)
+		n.look_target = null
+	fred.go(run, 5.6)
+	george.go(run.map(func(v): return v + Vector3(0.7, 0, 0.6)), 5.4)
+	g.audio.play("cackle", -8.0, 0.8)
+	await g.wait_until(func(): return fred.global_position.distance_to(g.filch.global_position) < 4.0 or fred.global_position.z < g.filch.global_position.z)
+	g.bubble(fred, "Abend, Mr. Filch!", 2.0, 2.2)
+	await g.wait(0.6)
+	g.bubble(george, "Schöne Nacht für einen Spaziergang!", 2.2, 2.2)
+	await g.wait_until(func(): return fred.global_position.z < g.filch.global_position.z - 4.0)
+	var drop: Vector3 = fred.global_position
+	drop.y = 0.02
+	var parch := make_parchment()
+	g.lnode(parch)
+	parch.global_position = drop
+	g.audio.play("paper", -6.0)
+	var bye := func():
+		await g.wait_until(func(): return not is_instance_valid(fred) or fred.arrived())
+		if is_instance_valid(fred): fred.queue_free()
+		if is_instance_valid(george): george.queue_free()
+	bye.call()
+	await g.wait(0.6)
+	await g.say([
+		["filch", "Die Weasley-Zwillinge. Natürlich. Kaum aus dem Zug, schon in vollem Galopp."],
+		["norris", "Miau!"],
+		["filch", "Was ist, meine Süße? … Die haben was verloren."],
+	])
+	ui.set_objective("Heb auf, was die Zwillinge verloren haben.")
+	var mk2 = g.add_marker(drop, 1.0)
+	var got := { "v": false }
+	g.add_interact({ "pos": drop, "r": 1.6, "label": "Pergament aufheben", "on_done": func(): got.v = true })
+	await g.wait_until(func(): return got.v)
+	g.interactables.clear()
+	g.remove_marker(mk2)
+	parch.queue_free()
+	g.audio.play("pickup", -4.0)
+	await g.say([
+		["filch", "Ein leeres Stück Pergament. Was wollen zwei Weasleys mit einem leeren …"],
+		["filch", "Ich warne dich, Pergament. Ich bin der Hausmeister. Zeig mir, was du verbirgst!"],
+	])
+	g.control_lock = true
+	await g.map_view.greet([
+		"Die Herren Kartenmacher grüßen Mr. Argus Filch",
+		"und bitten ihn höflichst, seine Hakennase aus fremden Pergamenten herauszuhalten.",
+		"Ein Herr fügt hinzu: Haare waschen würde auch nicht schaden.",
+		"Ein weiterer Herr findet die Katze hässlich.",
+	])
+	g.map_view.close()
+	g.control_lock = false
+	await g.say([
+		["filch", "Die Katze?! WIE KANN ES – … Moment."],
+		["filch", "Wege. Mauern. Der See. Das ist eine KARTE. Und da laufen Fußspuren drüber. Mit Namen!"],
+		["norris", "Mrrrau."],
+		["filch", "„Fred Weasley“, „George Weasley“ – direkt vor mir, auf dem Weg zum Tor. Hab ich euch."],
+		["filch", "Die behalte ich. Konfisziert!"],
+	])
+	g.has_map = true
+	g.add_conf(1)
+	g.add_ansehen(3, "Seltsames Pergament konfisziert")
+	g.write_save(0, ARRIVAL)
+	ui.tip("Drück [b]M[/b] für die [b]Karte[/b]: Sie zeigt wichtige Leute und dein Ziel – hinlaufen musst du selbst.", 12.0)
+	ui.set_objective("Schau mit [b]M[/b] auf die Karte.")
+	g.skip_fn = func(): pass
+	await g.wait_until(func(): return g.map_view.is_open or not g.skip_fn.is_valid())
+	g.skip_fn = Callable()
+	ui.set_objective("Geh zum [b]Schlosstor[/b].")
+	var at := { "v": false }
+	g.add_interact({ "pos": S.gate, "r": 2.4, "label": "Tor öffnen", "on_done": func(): at.v = true })
+	await g.wait_until(func(): return at.v)
+	g.interactables.clear()
+	g.remove_marker(mk)
+	g.control_lock = true
+	V.open_gate()
+	g.audio.play("clank", -2.0, 0.7)
+	await g.wait(1.6)
+	g.say([["filch", "Zu Hause. Wenn man das so nennen will."]])
+	g.tween_pos(g.filch, g.filch.global_position + Vector3(0, 0, -3.0), 2.4)
+	await g.wait(1.0)
+	await ui.fade(1.0, 1.4)
+	while ui.dialog_active:
+		ui.advance()
+		await g.get_tree().process_frame
+	coach_tick.queue_free()
+	g.control_lock = false
+
 # ---------------------------------------------------- Gegenstände
+func make_parchment() -> Node3D:
+	var n := Node3D.new()
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.86, 0.76, 0.56)
+	m.emission_enabled = true
+	m.emission = Color(0.3, 0.24, 0.12)
+	m.roughness = 0.9
+	for i in 2:
+		var mi := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.32, 0.012, 0.22)
+		mi.mesh = bm
+		mi.material_override = m
+		mi.position.y = 0.01 + i * 0.013
+		mi.rotation.y = i * 0.25
+		n.add_child(mi)
+	return n
+
 func bomb_mat() -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color("6fa83a")
