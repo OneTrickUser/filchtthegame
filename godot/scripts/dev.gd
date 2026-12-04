@@ -58,15 +58,18 @@ func run(main, mode: String) -> void:
 		await follow_test()
 	elif mode == "climb":
 		await climb_test()
-	elif mode == "reload":
-		m.start_game(1, 5, false)
-		await secs(8.0)
-		await shot("r_game")
-		m.pause()
-		await secs(1.0)
-		m.dev_reloaded = true
-		out("Hauptmenü …")
-		m._on_menu("mainmenu")
+	elif mode == "props":
+		await props_test()
+	elif mode == "restart":
+		var flag := dir + "/restart.flag"
+		if FileAccess.file_exists(flag):
+			DirAccess.remove_absolute(flag)
+			out("nach Neustart: boot_action=%s args=%s" % [m.boot_action, OS.get_cmdline_user_args()])
+		else:
+			FileAccess.open(flag, FileAccess.WRITE).store_string("1")
+			out("starte neu (Checkpoint) …")
+			m._restart(true)
+			return
 	elif mode == "lantern":
 		level_mode("village")
 		var f = m.filch
@@ -190,7 +193,7 @@ func story() -> void:
 	var t0 := Time.get_ticks_msec()
 	var last := ""
 	var n := 0
-	while not m.story_done and Time.get_ticks_msec() - t0 < 520000:
+	while not m.story_done and Time.get_ticks_msec() - t0 < 900000:
 		await m.get_tree().create_timer(0.5).timeout
 		var o: String = m.ui.obj_text.text if m.ui.obj_panel.visible else ""
 		if o != last:
@@ -392,3 +395,42 @@ func climb_test() -> void:
 	await secs(1.0)
 	await shot("k1_oben")
 	out("Klettern: y=%.2f (soll ~1.4)" % m.filch.global_position.y)
+
+# Requisiten: Truhe tragen, Mopp, Baumkrone, Galerie-Schilder
+func props_test() -> void:
+	level_mode("station")
+	m.dev_drive = true
+	var box := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.9, 0.55, 0.5)
+	box.mesh = bm
+	var bx := Node3D.new()
+	bx.add_child(box)
+	box.position.y = 0.3
+	m.level_root.add_child(bx)
+	place(m.filch, Vector3(5, 0, -10), PI * 0.5)
+	m.filch.carry(bx, Vector3(0, 0.6, 0.62))
+	cam(PI * 0.5 + 1.2, -0.15, 3.0)
+	await secs(1.5)
+	await shot("p1_truhe")
+	m.filch.drop_carried()
+	m.filch.mopping = true
+	for i in 3:
+		await secs(0.23)
+		await shot("p2_mopp%d" % i)
+	m.filch.mopping = false
+	level_mode("village")
+	await m.village.fall_tree()
+	place(m.filch, Vector3(8.0, 0, -58.0), PI * 0.8)
+	cam(PI * 0.8 + 0.6, -0.35, 9.0)
+	await secs(1.0)
+	await shot("p3_baum")
+	m.state = "play"
+	castle_mode()
+	m.gallery.open()
+	place(m.filch, Vector3(7.0, 0, -42.5), -PI / 2)
+	await secs(8.0)
+	place(m.filch, Vector3(12.0, 0, -42.5), -PI / 2)
+	cam(-PI / 2 + 0.25, -0.1, 2.2)
+	await secs(2.0)
+	await shot("p4_schilder")

@@ -4,7 +4,6 @@ extends Node3D
 
 const SAVE_PATH := "user://filch_save.json"
 static var boot_action := ""
-static var dev_reloaded := false
 
 var ui: GameUI
 var audio: Sfx
@@ -98,16 +97,9 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--dev="):
 			dev_mode = a.substr(6)
+		elif a == "--continue":
+			boot_action = "continue"
 	await make_portraits()
-	if dev_mode != "" and dev_reloaded:
-		print("DEV: nach Neuladen im Hauptmenü")
-		show_title()
-		await get_tree().create_timer(6.0).timeout
-		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png(OS.get_environment("SHOT_DIR") + "/r_title.png")
-		print("DEV: shot r_title")
-		get_tree().quit()
-		return
 	if dev_mode != "":
 		dev_run = DevRun.new()
 		dev_run.run(self, dev_mode)
@@ -145,7 +137,8 @@ func setup_input() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("pause"):
 		if state == "play" and map_view.is_open:
-			map_view.close()
+			if not map_view.scripted:
+				map_view.close()
 		elif state == "play":
 			pause()
 		elif state == "pause" and Time.get_ticks_msec() - pause_time > 300:
@@ -187,6 +180,8 @@ func _unhandled_input(e: InputEvent) -> void:
 			it.on_done.call()
 
 func toggle_map() -> void:
+	if map_view.scripted:
+		return   # die Karte schreibt gerade (Begrüßung) – nicht zuklappen, sonst hängt die Szene
 	if map_view.is_open:
 		map_view.close()
 		return
@@ -226,13 +221,34 @@ func _on_menu(a: String) -> void:
 			var on := audio.toggle_music()
 			ui.btn_music.text = "Musik: " + ("An" if on else "Aus")
 		"checkpoint":
-			boot_action = "continue"
-			get_tree().paused = false
-			get_tree().reload_current_scene()
+			_restart(true)
 		"mainmenu":
-			boot_action = ""
-			get_tree().paused = false
-			get_tree().reload_current_scene()
+			_restart(false)
+
+# Hauptmenü / letzter Checkpoint: das Spiel sauber neu starten statt die Szene neu zu laden.
+# (Beim Neuladen liefen wartende Story-Abläufe weiter und griffen in der Release-exe auf gelöschte
+#  Objekte zu -> Absturz bzw. Hänger. Ein Neustart des Programms lässt nichts Altes übrig.)
+func _restart(cont: bool) -> void:
+	var args: Array = []
+	var user := false
+	for a in OS.get_cmdline_args():
+		if a == "--":
+			user = true
+			continue
+		if not user and a != "--continue":
+			args.append(a)
+	var ua: Array = []
+	for a in OS.get_cmdline_user_args():
+		if a != "--continue":
+			ua.append(a)
+	if cont:
+		ua.append("--continue")
+	if not ua.is_empty():
+		args.append("--")
+		args.append_array(ua)
+	ui.fade(1.0, 0.25)
+	OS.set_restart_on_exit(true, PackedStringArray(args))
+	get_tree().quit()
 
 func load_save() -> Dictionary:
 	if not FileAccess.file_exists(SAVE_PATH):
@@ -549,7 +565,14 @@ func bubble(over: Node3D, text: String, sec := 2.6, h := 2.3) -> void:
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.position.y = h
 	over.add_child(b)
-	get_tree().create_timer(sec, false).timeout.connect(func(): if is_instance_valid(b): b.queue_free())
+	# Timer hängt an der Blase selbst: wird sie mit dem Level gelöscht, verschwindet er mit
+	var tm := Timer.new()
+	tm.one_shot = true
+	tm.wait_time = sec
+	tm.autostart = true
+	tm.process_mode = Node.PROCESS_MODE_PAUSABLE
+	tm.timeout.connect(b.queue_free)
+	b.add_child(tm)
 
 func screen_pos(v: Vector3):
 	var cam := get_viewport().get_camera_3d()

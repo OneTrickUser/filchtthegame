@@ -99,6 +99,28 @@ func _find_lantern() -> void:
 	lantern_light.shadow_enabled = false
 	lantern.add_child(lantern_light)
 
+# Wischen: Mopp-Kopf schwingt vor Filch über den Boden, der Stiel zeigt immer in die Hände
+var _skel: Skeleton3D
+func _place_mop() -> void:
+	if _skel == null:
+		_skel = model.find_child("Skeleton3D", true, false) as Skeleton3D
+	var par := mop.get_parent() as Node3D
+	if _skel == null or par == null:
+		return
+	var bl := _skel.find_bone("handL")
+	var br := _skel.find_bone("handR")
+	if bl < 0 or br < 0:
+		return
+	var hl := _skel.global_transform * _skel.get_bone_global_pose(bl).origin
+	var hr := _skel.global_transform * _skel.get_bone_global_pose(br).origin
+	var hands := par.to_local((hl + hr) * 0.5)
+	var w := sin(t * 7.0)
+	var head := par.to_local(model.to_global(Vector3(w * 0.34, 0.03, 0.85 + absf(w) * 0.05)))
+	var up := (hands - head).normalized()
+	var x := up.cross(par.to_local(model.to_global(Vector3(0, 0, 1))) - par.to_local(model.to_global(Vector3.ZERO))).normalized()
+	var z := x.cross(up).normalized()
+	mop.transform = Transform3D(Basis(x, up, z), head)
+
 func set_lantern_mode(mode: int) -> void:
 	lantern_mode = mode
 	if lantern_glass and lantern_glass.material_override is StandardMaterial3D:
@@ -176,10 +198,7 @@ func _animate(dt: float) -> void:
 		if mop:
 			mop.visible = mopping
 			if mopping:
-				var w := sin(t * 7.0)
-				mop.transform = mop_base
-				mop.position.x += w * 0.18
-				mop.rotate_object_local(Vector3(0, 0, 1), -w * 0.25)
+				_place_mop()
 		var lv := not mopping and lantern_mode != 2
 		for p: Node3D in lantern_parts:
 			p.visible = lv

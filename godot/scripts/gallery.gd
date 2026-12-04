@@ -181,7 +181,7 @@ func _build_one() -> void:
 	# Schild: Platte + Schrift in einem gemeinsamen, nach hinten gekippten Halter
 	var sign := Node3D.new()
 	sign.position = Vector3(j.x - 0.63, j.y + 0.44, j.z)
-	sign.rotation.z = 0.5
+	sign.rotation.z = -0.35   # oben leicht nach hinten (Lesepult), nicht zum Betrachter
 	group.add_child(sign)
 	var plate := MeshInstance3D.new()
 	var qb := BoxMesh.new()

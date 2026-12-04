@@ -143,7 +143,7 @@ func step_platform(fresh: bool) -> void:
 	g.skip_fn = Callable()
 	g.interactables.clear()
 	g.remove_marker(mk)
-	g.filch.carry(trunk)
+	g.filch.carry(trunk, Vector3(0, 0.6, 0.62))   # vor dem Bauch – der vorgebeugte Kopf ist sonst in der Truhe
 	g.audio.play("pickup", -4.0)
 	ui.tip("Du trägst die Truhe – schwer genug, rennen ist damit nicht drin.", 6.0)
 	ui.set_objective("Bring die Truhe zum [b]Gepäckwagen[/b] des Zuges.")
@@ -331,11 +331,11 @@ func step_sneak(fresh: bool) -> void:
 	g.interactables.clear()
 	K.armed = false
 	K.state = "caught"
-	cone.queue_free()
+	cone.visible = false
 	ui.detect(null)
 	g.remove_marker(mk)
 	kid.face_point(g.filch.global_position)
-	bomb.queue_free()
+	bomb.visible = false
 	g.audio.play("success")
 	await g.say([
 		["filch", "Na, was haben wir denn da? Eine Stinkbombe. Konfisziert!"],
@@ -350,6 +350,8 @@ func step_sneak(fresh: bool) -> void:
 	kid.go([Vector3(9.0, 0, -30), Vector3(9.0, 0, -20)], 2.2)
 	await g.wait(0.1)
 	ticker.queue_free()
+	bomb.queue_free()   # erst nach dem Ticker freigeben (der hält sie in seinem Lambda)
+	cone.queue_free()
 	var cleanup := func():
 		await g.wait_until(func(): return not is_instance_valid(kid) or kid.arrived())
 		if is_instance_valid(kid): kid.queue_free()

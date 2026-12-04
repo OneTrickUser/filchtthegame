@@ -433,6 +433,19 @@ func build_dead_tree() -> void:
 		var b := cyl(Vector3(0, br[0], 0), 0.06, 1.8 * br[2], bark, "y", log_pivot, 0.1, 6)
 		b.rotation = Vector3(0.0, br[1], 0.8)
 		b.position += Vector3(cos(br[1]) * 0.6, 0.4, -sin(br[1]) * 0.6)
+	# Baumkrone (fällt mit um und landet neben dem Weg)
+	var crown_m := col_mat(Color(0.33, 0.36, 0.2), 1.0)
+	for k in 5:
+		var c := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 1.15 + 0.25 * fmod(k * 0.7, 1.0)
+		sm.height = sm.radius * 1.7
+		sm.radial_segments = 10
+		sm.rings = 6
+		c.mesh = sm
+		c.material_override = crown_m
+		c.position = Vector3(sin(k * 1.9) * 0.9, 7.4 + (k % 3) * 0.55, cos(k * 1.9) * 0.9)
+		log_pivot.add_child(c)
 	# Wurzelteller
 	cyl(Vector3(0, 0.15, 0), 0.75, 0.3, bark, "y", log_pivot, 0.5, 8)
 	add_collider(Vector3(base.x, 2.0, base.y), Vector3(0.8, 4.0, 0.8))

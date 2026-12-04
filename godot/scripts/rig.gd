@@ -88,8 +88,9 @@ func animate(speed: float, dt: float, t: float) -> void:
 		pose("upper_arm.L", -1.1 + sin(t * 5.0) * 0.2, 0, -0.15); pose("forearm.L", -0.9)
 		pose("upper_arm.R", -1.0 + cos(t * 5.0) * 0.2, 0, 0.15); pose("forearm.R", -1.0)
 	elif carrying:
-		pose("upper_arm.L", -0.4, 0, -0.25); pose("forearm.L", -0.85)
-		pose("upper_arm.R", -s * a * 0.6, 0, 0.08); pose("forearm.R", -0.25)
+		# mit beiden Armen vor dem Bauch tragen
+		pose("upper_arm.L", -0.55, 0, -0.22); pose("forearm.L", -0.95)
+		pose("upper_arm.R", -0.55, 0, 0.22); pose("forearm.R", -0.95)
 	else:
 		var lan := 0.35 if kind == "filch" else 1.0
 		pose("upper_arm.L", -s * a * 0.7 - air_k * 0.5, 0, -0.06 - air_k * 0.4)

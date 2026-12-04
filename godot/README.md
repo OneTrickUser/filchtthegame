@@ -39,5 +39,5 @@ M Karte · L Laterne · N Aufgabe überspringen · Esc/P Pause (dort auch Musik 
 - Texturen / Geräusche / Pergament neu erzeugen: `python3 godot/tools/make_textures.py`, `python3 godot/tools/make_audio.py`,
   `python3 godot/tools/make_parchment.py`
 - Schriften der Karte (Caveat, Homemade Apple, IM Fell English) stehen unter OFL bzw. Apache-Lizenz, siehe `fonts/LICENSE-*.txt`
-- Automatische Tests: `godot --path godot -- --dev=story` (bzw. `--dev=mech`, `shots`, `map`, `jump`, `follow`, `climb`, `lantern`, `reload`, `title`);
+- Automatische Tests: `godot --path godot -- --dev=story` (bzw. `--dev=mech`, `shots`, `map`, `jump`, `follow`, `climb`, `lantern`, `props`, `restart`, `title`);
   Bilder landen in `$SHOT_DIR`

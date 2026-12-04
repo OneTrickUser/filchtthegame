@@ -79,6 +79,8 @@ func greet(lines: Array) -> void:
 	for l in lines:
 		total += l.length()
 	while greet_n < total + 40.0:
+		if not is_open:
+			open()   # falls doch zugeklappt wurde: wieder auf, sonst bliebe die Szene stehen
 		await get_tree().process_frame
 	await get_tree().create_timer(1.6).timeout
 	greet_lines = []
