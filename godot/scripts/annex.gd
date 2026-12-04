@@ -308,7 +308,7 @@ func _build_head_office() -> void:
 		ear.rotation.z = sd * 0.3
 	var R: Rect2 = ROOMS.schulleiter.r
 	var wall := st.tex_mat("brick", Color(0.7, 0.6, 0.55), 0.3)
-	var rug := st.col_mat(Color(0.45, 0.12, 0.18), 0.9)
+	var rug := st.col_mat(Color(0.3, 0.07, 0.1), 0.95)
 	var red := st.col_mat(Color(0.8, 0.2, 0.1), 0.6)
 	var gold := st.col_mat(Color(0.92, 0.72, 0.3), 0.3, 0.85)
 	var silver := st.col_mat(Color(0.8, 0.82, 0.86), 0.25, 0.9)
@@ -337,14 +337,19 @@ func _build_head_office() -> void:
 	hm_orb = orb
 	# Bücherregale an den Wänden
 	for side in [R.position.y + 0.25, R.end.y - 0.25]:
+		var inw := 1.0 if side < -5.5 else -1.0
 		solid(46.0, 50.0, side - 0.25, side + 0.25, 0.0, 3.2, null)
-		deco(Vector3(48.0, 1.6, side), Vector3(4.0, 3.2, 0.5), M.wood_dark)
+		deco(Vector3(48.0, 1.6, side - inw * 0.21), Vector3(4.0, 3.2, 0.08), M.wood_dark)
+		for x in [45.96, 50.04]:
+			deco(Vector3(x, 1.6, side), Vector3(0.08, 3.2, 0.5), M.wood_dark)
+		for j in 6:
+			deco(Vector3(48.0, 0.1 + j * 0.62, side), Vector3(4.0, 0.05, 0.5), M.wood_dark)
 		for j in 5:
 			for b in 18:
 				var bx := 46.15 + b * 0.21
 				var bh := 0.36 + fmod(b * 0.37 + j, 0.2)
-				deco(Vector3(bx, 0.15 + j * 0.62 + bh / 2.0, side + (0.06 if side < -5.5 else -0.06)), Vector3(0.17, bh, 0.34),
-					st.col_mat(Color.from_hsv(fmod(b * 0.13 + j * 0.31, 1.0), 0.45, 0.45), 0.8))
+				deco(Vector3(bx, 0.125 + j * 0.62 + bh / 2.0, side + inw * 0.02), Vector3(0.17, bh, 0.34),
+					st.col_mat(Color.from_hsv(fmod(b * 0.13 + j * 0.31, 1.0), 0.5, 0.55), 0.8))
 	# Porträts früherer Schulleiter (schlafen alle)
 	for i in 4:
 		var pz := R.position.y + 1.5 + i * 2.7
