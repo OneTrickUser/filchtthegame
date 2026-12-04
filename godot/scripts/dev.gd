@@ -90,6 +90,22 @@ func run(main, mode: String) -> void:
 		m.show_title()
 		await secs(4.0)
 		await shot("t_title")
+	elif mode == "settings":
+		m.show_title()
+		await secs(2.0)
+		m._on_menu("settings")
+		await secs(1.0)
+		await shot("s_menu")
+		for q in [0, 1, 2]:
+			m.settings.v.quality = q
+			m.settings.apply(m)
+			out("Qualität %d angewendet: msaa=%d skalierung=%.2f" % [q, m.get_viewport().msaa_3d, m.get_viewport().scaling_3d_scale])
+		m.settings.v.vol_music = 0.3
+		m.settings.apply(m)
+		out("Musik-Bus dB: %.1f" % AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musik")))
+		m._on_menu("settings_back")
+		await secs(0.5)
+		await shot("s_back")
 	m.get_tree().quit()
 
 func castle_mode() -> void:

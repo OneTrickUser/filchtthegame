@@ -35,6 +35,7 @@ var markers: Array = []
 var pickups: Array = []
 var skip_fn := Callable()
 var control_lock := false
+var settings := Settings.new()
 var no_switch := false
 var cat_pinned := false
 var sneak_on := false
@@ -93,6 +94,10 @@ func _ready() -> void:
 	setup_environment()
 	spawn_actors()
 	setup_camera()
+	settings.load_file()
+	ui.settings = settings
+	settings.apply(self)
+	ui.settings_changed.connect(func(): settings.apply(self))
 	save = load_save()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--dev="):
@@ -159,8 +164,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if map_view.is_open:
 		return
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		cam_yaw -= e.relative.x * 0.0035
-		cam_pitch = clampf(cam_pitch - e.relative.y * 0.003, -1.2, 0.45)
+		var sens: float = settings.v.mouse_sens
+		cam_yaw -= e.relative.x * 0.0035 * sens
+		cam_pitch = clampf(cam_pitch - e.relative.y * 0.003 * sens * (-1.0 if settings.v.invert_y else 1.0), -1.2, 0.45)
 	if e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP: cam_dist = maxf(1.8, cam_dist - 0.4)
 		if e.button_index == MOUSE_BUTTON_WHEEL_DOWN: cam_dist = minf(9.0, cam_dist + 0.4)
@@ -208,6 +214,17 @@ func _on_menu(a: String) -> void:
 		"continue":
 			if not save.is_empty():
 				start_game(int(save.get("chapter", 1)), int(save.get("step", 0)), false)
+		"settings":
+			ui.title_menu.visible = false
+			ui.pause_menu.visible = false
+			ui.open_settings()
+		"settings_back":
+			settings.save_file()
+			ui.settings_screen.visible = false
+			if state == "title":
+				ui.title_menu.visible = true
+			else:
+				ui.pause_menu.visible = true
 		"controls":
 			ui.title_menu.visible = false
 			ui.pause_menu.visible = false
@@ -222,9 +239,6 @@ func _on_menu(a: String) -> void:
 			get_tree().quit()
 		"resume":
 			resume()
-		"music":
-			var on := audio.toggle_music()
-			ui.btn_music.text = "Musik: " + ("An" if on else "Aus")
 		"checkpoint":
 			_restart(true)
 		"mainmenu":
@@ -290,6 +304,9 @@ func pause() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 func resume() -> void:
+	if ui.settings_screen and ui.settings_screen.visible:
+		settings.save_file()
+		ui.settings_screen.visible = false
 	ui.pause_menu.visible = false
 	ui.ctrl_screen.visible = false
 	get_tree().paused = false

@@ -13,18 +13,22 @@ var birds := true   # nachts aus
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	Settings.setup_buses()
 	for i in 12:
 		var p := AudioStreamPlayer.new()
+		p.bus = "Effekte"
 		add_child(p)
 		players.append(p)
 	music = AudioStreamPlayer.new()
 	builtin = _loop(load("res://audio/music.wav"))
 	music.stream = builtin
 	music.volume_db = -9.0
+	music.bus = "Musik"
 	add_child(music)
 	wind = AudioStreamPlayer.new()
 	wind.stream = _loop(load("res://audio/wind.wav"))
 	wind.volume_db = -18.0
+	wind.bus = "Effekte"
 	add_child(wind)
 
 # Schleife kommt aus dem Import (edit/loop_mode=2, unkomprimiert). Nur falls dort nicht gesetzt,
@@ -114,7 +118,7 @@ func set_outdoors(v: bool) -> void:
 	var tw := create_tween()
 	tw.tween_property(wind, "volume_db", -18.0 if v else -28.0, 1.0)
 
-func play(name: String, vol_db := 0.0, pitch := 1.0) -> void:
+func play(name: String, vol_db := 0.0, pitch := 1.0, bus := "Effekte") -> void:
 	if not cache.has(name):
 		cache[name] = load("res://audio/%s.wav" % name)
 	for p: AudioStreamPlayer in players:
@@ -122,6 +126,7 @@ func play(name: String, vol_db := 0.0, pitch := 1.0) -> void:
 			p.stream = cache[name]
 			p.volume_db = vol_db
 			p.pitch_scale = pitch
+			p.bus = bus
 			p.play()
 			return
 
@@ -133,7 +138,7 @@ func step(cat := false) -> void:
 
 func voice(who: String) -> void:
 	var k := who if who in ["filch", "peeves", "fred", "george", "percy", "erzaehler", "dumbledore"] else ("kid" if who == "schueler" else "default")
-	play("v_%s%d" % [k, randi() % 4], -6.0, randf_range(0.95, 1.05))
+	play("v_%s%d" % [k, randi() % 4], -6.0, randf_range(0.95, 1.05), "Stimmen")
 
 func _process(dt: float) -> void:
 	bird_t -= dt

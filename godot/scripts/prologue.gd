@@ -755,7 +755,7 @@ func cine_cart() -> void:
 	g.set_camera_behind(g.filch)
 	g.update_camera(1.0)
 	var cp: Vector3 = g.camera.global_position
-	await g.cine_move(g.cine_cam.global_position, g.cine_cam.global_position - g.cine_cam.global_basis.z * 5.0, cp, cp - g.camera.global_basis.z * 5.0, 1.4, 55.0, 62.0)
+	await g.cine_move(g.cine_cam.global_position, g.cine_cam.global_position - g.cine_cam.global_basis.z * 5.0, cp, cp - g.camera.global_basis.z * 5.0, 1.4, 55.0, g.settings.v.fov)
 	g.cine_end()
 
 func make_trunk() -> Node3D:

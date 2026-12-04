@@ -34,7 +34,7 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 ## Steuerung
 WASD laufen · Maus Kamera (ins Bild klicken) · Mausrad Zoom · Shift rennen · C schleichen an/aus ·
 Leertaste springen / an Kanten hochziehen · E benutzen (halten = wischen) · Q Filch ↔ Mrs. Norris ·
-M Karte · L Laterne · N Aufgabe überspringen · Esc/P Pause (dort auch Musik an/aus)
+M Karte · L Laterne · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
 
 ## Für die Entwicklung
 - Schloss neu exportieren: `node scripts/export-godot-world.cjs` (im Hauptordner)

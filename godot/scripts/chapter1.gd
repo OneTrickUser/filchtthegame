@@ -116,7 +116,7 @@ func cine_feast(hall: GreatHall) -> void:
 	if not g.cine_skip:
 		ui.fade(0.0, 0.5)
 	var cp: Vector3 = g.camera.global_position
-	await g.cine_move(w0, fl, cp, cp - g.camera.global_basis.z * 5.0, 3.2, 55.0, 62.0)
+	await g.cine_move(w0, fl, cp, cp - g.camera.global_basis.z * 5.0, 3.2, 55.0, g.settings.v.fov)
 	ui.fade(0.0, 0.3)
 	g.cine_end()
 

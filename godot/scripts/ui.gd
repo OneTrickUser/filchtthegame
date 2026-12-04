@@ -16,7 +16,7 @@ const CONTROLS := [
 	["W A S D", "Laufen"], ["Maus", "Kamera (Klick ins Bild fängt die Maus)"], ["Shift", "Rennen (kostet Puste)"],
 	["C", "Schleichen an/aus"], ["M", "Karte auf-/zuklappen"], ["Leertaste", "Springen / an Kanten hochziehen"], ["E (halten)", "Benutzen / Wischen / Aufheben"],
 	["Q", "Wechsel Filch ↔ Mrs. Norris"], ["Leertaste / E / Klick", "Dialog weiter"], ["L", "Laterne an / aus / wegstecken"],
-	["N", "Aufgabe sofort erledigen"], ["Mausrad", "Kamera-Abstand"], ["Esc", "Pause (dort auch Musik an/aus)"],
+	["N", "Aufgabe sofort erledigen"], ["Mausrad", "Kamera-Abstand"], ["Esc", "Pause (dort auch Einstellungen)"],
 ]
 
 var audio: Sfx
@@ -60,7 +60,10 @@ var title_menu: Control
 var ctrl_screen: Control
 var pause_menu: Control
 var btn_cont: Button
-var btn_music: Button
+var settings_screen: Control
+var settings: Settings
+var fps_lbl: Label
+signal settings_changed
 var dialog_active := false
 var _advance := false
 var now := 0.0
@@ -399,6 +402,7 @@ func _build_menus() -> void:
 	tv.add_child(button("Neues Spiel", "new"))
 	btn_cont = button("Fortsetzen", "continue")
 	tv.add_child(btn_cont)
+	tv.add_child(button("Einstellungen", "settings"))
 	tv.add_child(button("Steuerung", "controls"))
 	tv.add_child(button("Beenden", "quit"))
 	var note := lbl(16, Color(0.95, 0.9, 0.8, 0.75), font_i)
@@ -451,17 +455,24 @@ func _build_menus() -> void:
 	outline(ph, 10)
 	pv.add_child(ph)
 	pv.add_child(button("Weiter", "resume"))
-	btn_music = button("Musik: An", "music")
-	pv.add_child(btn_music)
+	pv.add_child(button("Einstellungen", "settings"))
 	pv.add_child(button("Steuerung", "controls"))
 	pv.add_child(button("Letzter Checkpoint", "checkpoint"))
 	pv.add_child(button("Hauptmenü", "mainmenu"))
 	pause_menu.add_child(pv)
 	pause_menu.visible = false
 	full.add_child(pause_menu)
+	# Bildrate (oben links, nur wenn eingeschaltet)
+	fps_lbl = lbl(16, Color(1, 1, 0.8))
+	outline(fps_lbl, 6)
+	fps_lbl.position = Vector2(8, 4)
+	fps_lbl.visible = false
+	full.add_child(fps_lbl)
 
 func _process(dt: float) -> void:
 	now += dt
+	if fps_lbl.visible:
+		fps_lbl.text = "%d FPS" % Engine.get_frames_per_second()
 	if tip_panel.visible and now > tip_until:
 		tip_panel.visible = false
 	if toast_lbl.text != "" and now > toast_until:
@@ -625,3 +636,113 @@ func say(lines: Array) -> void:
 		_advance = false
 	dlg.visible = false
 	dialog_active = false
+
+# ---------------- Einstellungen ----------------
+# Wird beim ersten Öffnen gebaut (dann sind die Werte aus der Datei schon geladen).
+func open_settings() -> void:
+	if settings_screen == null:
+		_build_settings()
+	settings_screen.visible = true
+
+func _build_settings() -> void:
+	var th := Theme.new()
+	th.default_font = font_r
+	th.default_font_size = 22
+	var ink := Color(0.25, 0.15, 0.07)
+	for t in ["Label", "CheckBox"]:
+		th.set_color("font_color", t, ink)
+	for k in ["font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		th.set_color(k, "CheckBox", Color(0.45, 0.2, 0.05))
+	settings_screen = PanelContainer.new()
+	settings_screen.theme = th
+	settings_screen.add_theme_stylebox_override("panel", parchment(0.97))
+	place(settings_screen, Control.PRESET_CENTER, -470, -400, 470, 400)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 10)
+	var h := lbl(40, Color(0.45, 0.15, 0.08), font_b)
+	h.text = "Einstellungen"
+	outer.add_child(h)
+	var sc := ScrollContainer.new()
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var grid := GridContainer.new()
+	grid.columns = 3
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 18)
+	grid.add_theme_constant_override("v_separation", 8)
+	sc.add_child(grid)
+	outer.add_child(sc)
+	_section(grid, "Grafik")
+	var ob := OptionButton.new()
+	for n in Settings.QUALITY_NAMES:
+		ob.add_item(n)
+	ob.selected = int(settings.v.quality)
+	ob.item_selected.connect(func(i): _set_opt("quality", i))
+	_row(grid, "Qualität", ob, "Schatten, Kantenglättung, Sichtweite")
+	_section(grid, "Lautstärke")
+	_slider(grid, "Gesamt", "vol_master", 0.0, 1.0, 0.05, "%d %%", 100.0)
+	_slider(grid, "Musik", "vol_music", 0.0, 1.0, 0.05, "%d %%", 100.0)
+	_slider(grid, "Geräusche", "vol_sfx", 0.0, 1.0, 0.05, "%d %%", 100.0)
+	_slider(grid, "Stimmen", "vol_voice", 0.0, 1.0, 0.05, "%d %%", 100.0)
+	_section(grid, "Maus & Kamera")
+	_slider(grid, "Empfindlichkeit", "mouse_sens", 0.3, 2.5, 0.05, "%.2f×", 1.0)
+	_check(grid, "Y-Achse umkehren", "invert_y")
+	_slider(grid, "Sichtfeld", "fov", 50.0, 90.0, 1.0, "%d°", 1.0)
+	_section(grid, "Anzeige")
+	_check(grid, "Vollbild", "fullscreen")
+	_check(grid, "VSync", "vsync")
+	_check(grid, "Bildrate anzeigen", "show_fps")
+	var bb := button("Zurück", "settings_back")
+	bb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	outer.add_child(bb)
+	settings_screen.add_child(outer)
+	settings_screen.visible = false
+	full.add_child(settings_screen)
+
+func _set_opt(key: String, val) -> void:
+	settings.v[key] = val
+	settings_changed.emit()
+
+func _section(grid: GridContainer, title: String) -> void:
+	for i in 3:
+		var l := lbl(26, Color(0.55, 0.12, 0.1), font_b)
+		l.text = title if i == 0 else ""
+		grid.add_child(l)
+
+func _row(grid: GridContainer, title: String, ctl: Control, note := "") -> void:
+	var l := Label.new()
+	l.text = title
+	l.custom_minimum_size = Vector2(230, 0)
+	grid.add_child(l)
+	ctl.custom_minimum_size = Vector2(380, 0)
+	ctl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_child(ctl)
+	var n := Label.new()
+	n.text = note
+	n.add_theme_font_size_override("font_size", 17)
+	n.custom_minimum_size = Vector2(150, 0)
+	grid.add_child(n)
+
+func _slider(grid: GridContainer, title: String, key: String, lo: float, hi: float, step: float, fmt: String, mul: float) -> void:
+	var sl := HSlider.new()
+	sl.min_value = lo
+	sl.max_value = hi
+	sl.step = step
+	sl.value = float(settings.v[key])
+	sl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_row(grid, title, sl)
+	var val: Label = grid.get_child(grid.get_child_count() - 1)
+	var show := func(x: float):
+		val.text = fmt % (x * mul) if fmt.contains("%.") else fmt % int(round(x * mul))
+	show.call(sl.value)
+	var changed := func(x: float):
+		show.call(x)
+		_set_opt(key, x)
+	sl.value_changed.connect(changed)
+
+func _check(grid: GridContainer, title: String, key: String) -> void:
+	var cb := CheckBox.new()
+	cb.text = "an"
+	cb.button_pressed = bool(settings.v[key])
+	cb.toggled.connect(func(on: bool): _set_opt(key, on))
+	_row(grid, title, cb)
