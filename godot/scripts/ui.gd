@@ -58,6 +58,8 @@ var dlg_pt_box: PanelContainer
 var dlg_name: Label
 var dlg_text: RichTextLabel
 var toast_lbl: RichTextLabel
+var sub_lbl: RichTextLabel      # Untertitel in Zwischensequenzen
+var sub_until := 0.0
 var toast_until := 0.0
 var help: Label
 var char_name: Label
@@ -253,6 +255,11 @@ func _ready() -> void:
 	toast_lbl.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
 	place(toast_lbl, Control.PRESET_CENTER, -400, -190, 400, -120)
 	full.add_child(toast_lbl)
+	sub_lbl = rich(26, Color(1, 0.97, 0.9))
+	sub_lbl.add_theme_constant_override("outline_size", 9)
+	sub_lbl.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03))
+	place(sub_lbl, Control.PRESET_CENTER_BOTTOM, -520, -150, 520, -70)
+	full.add_child(sub_lbl)
 	# Entdeckt-Anzeige
 	detect_ctl = Control.new()
 	detect_ctl.size = Vector2(40, 52)
@@ -572,6 +579,8 @@ func _process(dt: float) -> void:
 		tip_panel.visible = false
 	if toast_lbl.text != "" and now > toast_until:
 		toast_lbl.text = ""
+	if sub_lbl.text != "" and now > sub_until:
+		sub_lbl.text = ""
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not dialog_active:
@@ -618,6 +627,10 @@ func tip(t: String, sec := 8.0) -> void:
 	tip_panel.visible = true
 	tip_until = now + sec
 	_refit(tip_panel)
+
+func subtitle(who: String, t: String, sec := 2.5) -> void:
+	sub_lbl.text = "[center]" + ("[color=#f0c870]%s:[/color] " % who if who != "" else "") + _fix(t) + "[/center]"
+	sub_until = now + sec
 
 func toast(t: String, sec := 2.0) -> void:
 	toast_lbl.text = "[center]" + _fix(t) + "[/center]"

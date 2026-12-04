@@ -387,6 +387,16 @@ func step_arrival(_fresh: bool) -> void:
 	await ui.fade(1.0, 0.3)
 	ui.show_hud(false)
 	ui.set_objective("")
+	# Zugfahrt (Zwischensequenz, überspringbar)
+	if true:
+		g.load_level("ride")
+		var ride: TrainRide = g.level_root.get_node("TrainRide")
+		await g.get_tree().process_frame
+		ui.fade(0.0, 1.2)
+		await ride.play()
+		await ui.fade(1.0, 0.8)
+		g.cine_end()
+		ui.show_hud(false)
 	await ui.show_card("Stunden später", "Hogsmeade", "Der Zug hält. Draußen ist es längst dunkel geworden.", 3.2)
 	if g.village == null:
 		g.load_level("village")

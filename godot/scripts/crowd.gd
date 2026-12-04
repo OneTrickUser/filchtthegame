@@ -7,6 +7,11 @@ const SCOLD := ["Nicht rennen in den Gängen!", "Hände weg von den Rüstungen!"
 	"Nach der Sperrstunde gehört ihr in die Betten!", "Wer hat hier Kaugummi hingeklebt?!"]
 const REPLY := ["Ja, Mr. Filch.", "Wir gehen ja schon!", "'Tschuldigung …", "Ich hab gar nichts gemacht!", "*murmelt* Alter Griesgram …", "Kommt nicht wieder vor."]
 const PASS_FILCH := ["Psst – Filch!", "Guten Abend, Mr. Filch …", "Schnell, weg hier.", "Bloß nicht auffallen.", "Der hat schon wieder schlechte Laune.", "Schinken."]
+# freche Schüler (etwa jeder fünfte): Sprüche oder Müll – die zu ermahnen bringt Ansehen
+const RUDE := ["Na, Filch, wieder die Katze geknutscht?", "Riecht hier nach nassem Hausmeister.", "Wisch du mal schön, Opa.",
+	"Deine Katze hat mehr Freunde als du.", "Mrs. Norris ist bestimmt deine Freundin, was?", "Schöner Mopp. Nimmst du den auch mit ins Bett?",
+	"Ey Filch, da hinten ist noch ein Fleck. Und da. Und da.", "Fang doch, du alter Sack!", "Hausmeister Griesgram, höhöhö."]
+const LITTER_SAY := ["Ups.", "Hoppla, da ist mir was runtergefallen.", "Mach's weg, Filch!", "Für dich, Hausmeister!", "*lässt was fallen* … Was denn?"]
 # Lehrer haben keine Angst vor Filch
 const PASS_TEACHER := ["Guten Abend, Argus.", "Alles ruhig in den Gängen, Argus?", "Die Böden glänzen ja heute, Argus.", "Ah, Mr. Filch. Gründlich wie immer.",
 	"Argus, Ihre Katze war wieder im Lehrerzimmer.", "Machen Sie nicht zu lange, Argus.", "Haben Sie Peeves heute schon gesehen?"]
@@ -20,6 +25,8 @@ var groups: Array = []   # { center, members, talker, next_swap, it, cool, lines
 var paths := {}
 var t := 0.0
 var sidx := 0
+var wrong_streak := 0    # Ermahnungen hintereinander, die Unschuldige trafen
+var litter: Array = []
 
 static func castle_defs() -> Array:
 	return [
@@ -101,8 +108,11 @@ func _make(file: String, p: Vector3, adult: bool) -> Dictionary:
 	npc.rig.idle_type = "look"
 	npc.rig.idle_rate = 0.8 + randf() * 0.4
 	npc.look_range = 4.5
+	# Wesen: nur ~40 % reagieren überhaupt auf Filch, davon etwa die Hälfte frech
+	var r := randf()
+	var mood := "quiet" if r < 0.6 else ("polite" if r < 0.8 else "rude")
 	var n := { "npc": npc, "adult": adult, "teacher": file.begins_with("g_"), "gid": -1, "mi": 0, "route": [], "leg": 0, "wait": 0.0, "speed": 1.35, "say_t": -99.0, "cool": 0.0, "it": null,
-		"spooked": 0.0, "base_yaw": 0.0, "members": [] }
+		"spooked": 0.0, "base_yaw": 0.0, "members": [], "mood": mood, "guilty": -99.0 }
 	npcs.append(n)
 	return n
 
@@ -130,18 +140,34 @@ func _offer(target: Dictionary) -> void:
 		target.it = null
 		target.cool = t + 35.0
 		_say(g.filch, SCOLD.pick_random(), 2.2)
-		var who: Dictionary = target.members.pick_random() if is_group else target
+		var list: Array = target.members if is_group else [target]
+		# Wer gerade frech war oder Müll fallen ließ, ist „schuldig“
+		var culprit = null
+		for m in list:
+			if m.guilty > t:
+				culprit = m
+		var who: Dictionary = culprit if culprit != null else list.pick_random()
 		var reply := func():
 			await g.wait(0.9)
 			if is_instance_valid(who.npc):
-				_say(who.npc, (["Wie bitte?!", "Ich bin hier nur zu Besuch!", "Na hören Sie mal!"] if who.get("adult", false) else REPLY).pick_random())
+				var pool: Array = ["Wie bitte?!", "Ich bin hier nur zu Besuch!", "Na hören Sie mal!"] if who.get("adult", false) else REPLY
+				if culprit == null and not who.get("adult", false):
+					pool = ["Was?! Ich hab doch gar nichts gemacht!", "Ich steh hier nur!", "Hä? Wieso ich?", "Der spinnt doch …"]
+				_say(who.npc, pool.pick_random())
 		reply.call()
-		var list: Array = target.members if is_group else [target]
 		for m in list:
 			m.spooked = t + 4.0
 			m.say_t = t + 20.0
 			m.wait = maxf(m.wait, 2.5)
-		g.add_ansehen(1)
+			m.guilty = -99.0
+		if culprit != null:
+			wrong_streak = 0
+			g.add_ansehen(1, "Frechdachs erwischt")
+		else:
+			wrong_streak += 1
+			if wrong_streak >= 5:
+				wrong_streak = 0
+				g.add_ansehen(-3, "Die Schüler beschweren sich über den Hausmeister, der grundlos herumschreit.")
 	target.it = g.add_interact({ "pos": posf, "r": 2.3 if is_group else 1.7, "who": "filch", "label": "Ermahnen", "extra": true,
 		"cond": func(): return t > target.cool, "on_done": done })
 
@@ -185,15 +211,53 @@ func _process(dt: float) -> void:
 			npc.move_speed = 0.0 if (blocked_ahead or n.spooked > t) else n.speed
 		if n.gid >= 0:
 			npc.rig.idle_type = "talk" if groups[n.gid].talker == n.mi else "listen"
-		# Spruch im Vorbeigehen
-		if Vector2(A.x - p.x, A.z - p.z).length() < 3.2 and t - n.say_t > 25.0 and randf() < dt * 0.6 and not g.ui.dialog_active:
+		# Spruch im Vorbeigehen – nur wer überhaupt reagiert (Lehrer und Eltern immer, Schüler etwa 40 %)
+		var reacts: bool = n.adult or n.teacher or n.mood != "quiet"
+		if reacts and Vector2(A.x - p.x, A.z - p.z).length() < 3.2 and t - n.say_t > 25.0 and randf() < dt * 0.6 and not g.ui.dialog_active:
 			n.say_t = t
 			var pool: Array = PASS_CAT if is_cat else PASS_FILCH
 			if n.teacher:
 				pool = PASS_TEACHER_CAT if is_cat else PASS_TEACHER
 			elif n.adult:
 				pool = PASS_PARENT
+			elif n.mood == "rude" and not is_cat:
+				n.guilty = t + 30.0
+				if randf() < 0.5 and litter.size() < 12:
+					pool = LITTER_SAY
+					_drop_litter(p)
+				else:
+					pool = RUDE
 			_say(npc, pool.pick_random())
+
+# Müll fallen lassen: zerknülltes Pergament oder Bonbonpapier – Filch kann es aufheben
+func _drop_litter(p: Vector3) -> void:
+	var n := Node3D.new()
+	g.lnode(n)
+	n.global_position = p + Vector3(randf_range(-0.5, 0.5), 0.03, randf_range(-0.5, 0.5))
+	var mi := MeshInstance3D.new()
+	var mat := StandardMaterial3D.new()
+	if randf() < 0.5:
+		var sm := SphereMesh.new()
+		sm.radius = 0.07; sm.height = 0.12; sm.radial_segments = 7; sm.rings = 4
+		mi.mesh = sm
+		mat.albedo_color = Color(0.86, 0.8, 0.64)
+	else:
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.12, 0.01, 0.07)
+		mi.mesh = bm
+		mat.albedo_color = Color.from_hsv(randf(), 0.7, 0.85)
+	mat.roughness = 0.9
+	mi.material_override = mat
+	mi.rotation.y = randf() * TAU
+	n.add_child(mi)
+	var e := { "node": n, "it": null }
+	litter.append(e)
+	e.it = g.add_interact({ "pos": n.global_position, "r": 1.2, "who": "filch", "label": "Müll aufheben", "extra": true,
+		"on_done": func():
+			g.audio.play("pickup", -8.0, 0.8)
+			litter.erase(e)
+			if is_instance_valid(n):
+				n.queue_free() })
 
 func _play_lines(gr: Dictionary) -> void:
 	for i in gr.lines.size():

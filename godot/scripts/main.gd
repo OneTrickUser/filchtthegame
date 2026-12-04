@@ -452,6 +452,12 @@ func load_level(which: String) -> void:
 		crowd = Crowd.new()
 		level_root.add_child(crowd)
 		crowd.setup(self, Crowd.station_defs())
+	elif which == "ride":
+		var ride := TrainRide.new()
+		level_root.add_child(ride)
+		ride.build(self)
+		_set_sky("dusk")
+		audio.set_outdoors(true)
 	elif which == "village":
 		village = Village.new()
 		station = village

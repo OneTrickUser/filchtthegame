@@ -106,6 +106,13 @@ func build(parent: Node3D) -> void:
 	root = Node3D.new()
 	root.name = "Station"
 	parent.add_child(root)
+	make_mats()
+	build_platform()
+	build_hall()
+	build_train()
+	build_obstacles()
+
+func make_mats() -> void:
 	M.brick = tex_mat("brick", Color(0.92, 0.9, 0.88), 0.3)
 	M.brick_dark = tex_mat("brick", Color(0.66, 0.63, 0.6), 0.3)
 	M.slab = tex_mat("slab", Color(0.72, 0.71, 0.69), 0.3)
@@ -126,10 +133,6 @@ func build(parent: Node3D) -> void:
 	M.yellow = col_mat(Color(0.95, 0.78, 0.15), 0.6)
 	M.glass = col_mat(Color(0.85, 0.9, 0.95), 0.2, 0.0, Color(0.85, 0.92, 1.0), 1.1)
 	M.lamp = col_mat(Color(1, 0.9, 0.7), 0.3, 0.0, Color(1.0, 0.8, 0.5), 3.0)
-	build_platform()
-	build_hall()
-	build_train()
-	build_obstacles()
 
 # ---------------- Bahnsteig ----------------
 func build_platform() -> void:

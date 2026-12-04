@@ -27,6 +27,8 @@ var climb_k := 0.0
 var head_yaw := 0.0
 var talk := false
 var tinker := false
+var sit := 0.0               # 0 stehen … 1 sitzen (Zugabteil)
+var sit_drop := 0.45         # so weit sinkt die Hüfte beim Sitzen
 var mopping := false
 var idle_type := ""          # look, arms, wand, sway, tap, hips, scratch, talk, listen
 var idle_rate := 1.0
@@ -112,6 +114,14 @@ func animate(speed: float, dt: float, t: float) -> void:
 			pose("upper_arm.R", -0.35 + g * 0.15, 0, 0.15); pose("forearm.R", -0.9 + g * 0.2)
 	if idle_type != "" and not moving and not mopping and not tinker and not carrying:
 		_idle(t)
+	# Sitzen: Oberschenkel waagrecht, Unterschenkel senkrecht, Hüfte abgesenkt
+	if sit > 0.01:
+		model.position.y -= sit * sit_drop
+		for sd in ["L", "R"]:
+			pose("thigh." + sd, -1.5 * sit, 0, (0.08 if sd == "L" else -0.08) * sit)
+			pose("shin." + sd, 1.5 * sit)
+			pose("foot." + sd, 0.0)
+		pose("spine", 0.12 * sit)
 	# Hochziehen an einer Kante
 	var ck := climb_k
 	if ck > 0.01:

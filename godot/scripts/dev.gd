@@ -105,6 +105,11 @@ func run(main, mode: String) -> void:
 			await secs(1.2)
 			await shot("view_%d" % vi)
 			vi += 1
+	elif mode == "ride":
+		m.start_game(0, Prologue.ARRIVAL, true)
+		for k in 24:
+			await secs(3.0)
+			await shot("ride_%02d" % k)
 	elif mode == "trollcatch":
 		m.start_game(2, 4, true)
 		await secs(7.0)
