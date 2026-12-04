@@ -57,8 +57,37 @@ var dev_drive := false
 var story_done := false
 var dbg := {}
 
+const START_FLAG := "user://start_laeuft.flag"
+
+# Stürzt das Spiel kurz nach dem Start ab (meist Grafiktreiber/Vulkan), bleibt die Marke liegen.
+# Beim nächsten Start wird dann override.cfg neben der exe angelegt -> einfache OpenGL-Grafik.
+func _crash_guard() -> bool:
+	if OS.has_feature("editor"):
+		return false
+	var ovr := OS.get_executable_path().get_base_dir().path_join("override.cfg")
+	var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
+	if FileAccess.file_exists(START_FLAG) and not compat and not FileAccess.file_exists(ovr):
+		var f := FileAccess.open(ovr, FileAccess.WRITE)
+		if f:
+			f.store_string("; Automatisch angelegt, weil das Spiel beim letzten Start abgestürzt ist.\n" +
+				"; Einfache Grafik (OpenGL). Diese Datei löschen = wieder volle Grafik.\n" +
+				"[rendering]\nrenderer/rendering_method=\"gl_compatibility\"\n")
+			f.close()
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(START_FLAG))
+			OS.set_restart_on_exit(true, OS.get_cmdline_args())
+			get_tree().quit()
+			return true
+	var m := FileAccess.open(START_FLAG, FileAccess.WRITE)
+	if m:
+		m.store_string("1")
+		m.close()
+	get_tree().create_timer(10.0, true).timeout.connect(func(): DirAccess.remove_absolute(ProjectSettings.globalize_path(START_FLAG)))
+	return false
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if _crash_guard():
+		return
 	setup_input()
 	audio = Sfx.new()
 	add_child(audio)

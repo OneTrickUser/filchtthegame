@@ -7,6 +7,13 @@ mit denselben Figuren (aus dem Browser-Spiel exportiert), neuem Licht und echter
 **Variante A – fertige Windows-Datei:** `Filch-Godot-Test-Windows.zip` entpacken, `Filch-Godot-Test.exe` doppelklicken.
 (Windows SmartScreen warnt evtl. „Unbekannter Herausgeber“ → *Weitere Informationen* → *Trotzdem ausführen*.)
 
+**Startprobleme (schwarzes Bild, Fenster geht zu):** meist der Grafiktreiber (Vulkan).
+1. Einfach nochmal `Filch-Godot-Test.exe` starten – nach einem Absturz schaltet das Spiel automatisch auf einfache Grafik
+   (legt `override.cfg` neben der exe an; löschen = wieder volle Grafik).
+2. Oder `Start-einfache-Grafik.bat` doppelklicken.
+3. Geht beides nicht: `Fehlerprotokoll.bat` starten und die entstandene `fehlerprotokoll.txt` schicken.
+   Grafiktreiber aktualisieren hilft oft auch.
+
 **Variante B – mit Godot selbst:** Godot 4.4.1 (Standard, nicht .NET) von godotengine.org herunterladen – keine Installation nötig.
 Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importieren & Bearbeiten* → **F5**.
 
