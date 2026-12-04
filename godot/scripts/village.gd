@@ -6,6 +6,8 @@ extends Station
 # Mittellinie des Weges (x, z) vom Bahnhofshof bis zum Tor
 const PATH := [Vector2(10, -50), Vector2(10, -60), Vector2(16, -72), Vector2(13, -86), Vector2(13, -97), Vector2(18, -104), Vector2(20, -110)]
 const PATH_W := 4.0
+# Fortsetzung hinter dem Tor bis zum Schlosshügel (nur zum Anschauen – die Kutschen fahren dort hinauf)
+const PATH2 := [Vector2(20, -110), Vector2(20, -124), Vector2(27, -140), Vector2(24, -158), Vector2(30, -176), Vector2(27, -192), Vector2(25, -204)]
 # Bach quer über den Weg (fließt in den See) mit Trittsteinen
 const STREAM := Rect2(-30, -94, 74, 6)
 const STONES := [Vector2(13.2, -89.4), Vector2(12.7, -91.0), Vector2(13.3, -92.6)]
@@ -200,16 +202,78 @@ func _offset(pts: Array, d: float) -> Array:
 		out.append(pts[i] + n * d)
 	return out
 
+# Catmull-Rom-Kurve durch die Wegpunkte, gleichmäßig abgetastet
+static func spline(pts: Array, step := 0.7) -> Array:
+	var out: Array = []
+	for i in pts.size() - 1:
+		var p0: Vector2 = pts[maxi(0, i - 1)]
+		var p1: Vector2 = pts[i]
+		var p2: Vector2 = pts[i + 1]
+		var p3: Vector2 = pts[mini(pts.size() - 1, i + 2)]
+		var n := maxi(2, int(p1.distance_to(p2) / step))
+		for k in n:
+			var t := float(k) / n
+			var t2 := t * t
+			var t3 := t2 * t
+			out.append(0.5 * ((2.0 * p1) + (-p0 + p2) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t3))
+	out.append(pts[-1])
+	return out
+
+# Weg als weiches Band: unregelmäßige Breite, Ränder blenden ins Gras über (keine Rechtecke mehr)
+func _ribbon(sp: Array, w: float, y: float) -> void:
+	var core := SurfaceTool.new()
+	core.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var edge := SurfaceTool.new()
+	edge.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var prev := {}
+	var acc := 0.0
+	for i in sp.size():
+		var a: Vector2 = sp[maxi(0, i - 1)]
+		var b: Vector2 = sp[mini(sp.size() - 1, i + 1)]
+		var t := (b - a).normalized()
+		var nrm := Vector2(-t.y, t.x)
+		var c: Vector2 = sp[i]
+		if i > 0:
+			acc += c.distance_to(sp[i - 1])
+		var hw := w / 2.0 * (1.0 + 0.12 * sin(acc * 0.37) + 0.07 * sin(acc * 1.3 + 1.0))
+		var gap := STREAM.grow(0.2).has_point(c)
+		var cur := { "l": c + nrm * hw, "r": c - nrm * hw, "lo": c + nrm * (hw + 0.9), "ro": c - nrm * (hw + 0.9), "gap": gap }
+		if not prev.is_empty() and not gap and not prev.gap:
+			var P := func(v: Vector2) -> Vector3: return Vector3(v.x, y, v.y)
+			for q in [[prev.l, prev.r, cur.r], [prev.l, cur.r, cur.l]]:
+				for v in q:
+					core.set_normal(Vector3.UP)
+					core.add_vertex(P.call(v))
+			for sd in [["l", "lo"], ["r", "ro"]]:
+				var i0: Vector2 = prev[sd[0]]; var o0: Vector2 = prev[sd[1]]
+				var i1: Vector2 = cur[sd[0]]; var o1: Vector2 = cur[sd[1]]
+				var quad := [[i0, 1.0], [o0, 0.0], [o1, 0.0], [i0, 1.0], [o1, 0.0], [i1, 1.0]]
+				if sd[0] == "r":
+					quad = [[i0, 1.0], [o1, 0.0], [o0, 0.0], [i0, 1.0], [i1, 1.0], [o1, 0.0]]
+				for v in quad:
+					edge.set_color(Color(1, 1, 1, v[1]))
+					edge.set_normal(Vector3.UP)
+					edge.add_vertex(Vector3(v[0].x, y - 0.002, v[0].y))
+		prev = cur
+	var mc := MeshInstance3D.new()
+	mc.mesh = core.commit()
+	var cm: StandardMaterial3D = M.dirt.duplicate()
+	cm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mc.material_override = cm
+	mc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mc)
+	var em: StandardMaterial3D = M.dirt.duplicate()
+	em.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	em.vertex_color_use_as_albedo = true
+	em.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var me := MeshInstance3D.new()
+	me.mesh = edge.commit()
+	me.material_override = em
+	me.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(me)
+
 func build_path() -> void:
-	for i in PATH.size() - 1:
-		var a: Vector2 = PATH[i]
-		var b: Vector2 = PATH[i + 1]
-		var d := b - a
-		# jedes Teilstück minimal höher, sonst flimmern die Überlappungen (z-fighting)
-		var s := box(Vector3((a.x + b.x) / 2, 0.014 + i * 0.006, (a.y + b.y) / 2), Vector3(PATH_W, 0.02, d.length() + PATH_W * 0.6), M.dirt, false)
-		s.rotation.y = atan2(d.x, d.y)
-	# Weg auf dem Hof bis zum Bahnsteig
-	box(Vector3(9.0, 0.006, -38), Vector3(PATH_W, 0.02, 26), M.dirt, false)
+	_ribbon(spline([Vector2(9.0, -24.0), Vector2(9.0, -40.0)] + PATH + PATH2.slice(1)), PATH_W, 0.016)
 	for side in [-1.0, 1.0]:
 		var o := _offset(PATH, side * (PATH_W / 2.0 + 0.6))
 		for i in o.size() - 1:
@@ -252,6 +316,8 @@ func build_gate() -> void:
 	ol.light_energy = 2.4
 	ol.omni_range = 12.0
 	ol.shadow_enabled = true
+	ol.shadow_bias = 0.35
+	ol.shadow_normal_bias = 2.5
 	root.add_child(ol)
 	# Mauer links und rechts
 	box(Vector3((g.x - 3.6 - 45.0) / 2.0, 1.5, g.z), Vector3(g.x - 3.6 + 45.0, 3.0, 0.8), M.stone)
@@ -324,7 +390,39 @@ func house(c: Vector2, w: float, d: float, h: float, rot := 0.0) -> void:
 		box(Vector3(-w / 2 - 0.02, h * 0.55, -d / 3 + i * d / 3), Vector3(0.05, 0.8, 0.6), M.window, false, g)
 	houses.append(Rect2(c.x - w / 2, c.y - d / 2, w, d))
 
+func build_beyond_gate() -> void:
+	# Wiese hinter dem Tor bis zum Schlosshügel
+	box(Vector3(20, -0.5, -220), Vector3(220, 1.0, 160), M.grass, false)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var sp := spline(PATH2)
+	var k := 0
+	for i in range(8, sp.size() - 4, 11):
+		var a: Vector2 = sp[i - 1]
+		var b: Vector2 = sp[i + 1]
+		var t := (b - a).normalized()
+		var side := 1.0 if k % 2 == 0 else -1.0
+		lamp_post(sp[i] + Vector2(-t.y, t.x) * side * (PATH_W / 2.0 + 0.4), k % 3 == 0)
+		k += 1
+	var n := 0
+	var tries := 0
+	while n < 60 and tries < 1500:
+		tries += 1
+		var p := Vector2(rng.randf_range(-30, 75), rng.randf_range(-118, -200))
+		if p.distance_to(Vector2(25, -215)) < 48.0:
+			continue
+		var near := false
+		for q in sp:
+			if p.distance_to(q) < PATH_W / 2.0 + 2.5:
+				near = true
+				break
+		if near or absf(p.y - GATE.z) < 3.0:
+			continue
+		tree(p, rng.randf_range(0.8, 1.4), rng.randf() < 0.7)
+		n += 1
+
 func build_scenery() -> void:
+	build_beyond_gate()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4711
 	var n := 0

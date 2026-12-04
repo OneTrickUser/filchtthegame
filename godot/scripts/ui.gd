@@ -737,11 +737,12 @@ func say(lines: Array) -> void:
 		var n := text.length()
 		var shown := 0.0
 		var last := 0
+		var spoken: bool = audio != null and audio.speak(who, text) > 0.0
 		while int(shown) < n:
 			await get_tree().process_frame
 			shown += get_process_delta_time() * 38.0
 			dlg_text.visible_characters = int(shown)
-			if audio and who != "norris" and int(shown) / 2 != last and int(shown) < n and text[int(shown)] != " ":
+			if audio and not spoken and who != "norris" and int(shown) / 2 != last and int(shown) < n and text[int(shown)] != " ":
 				last = int(shown) / 2
 				audio.voice(who)
 			if _advance:
@@ -751,6 +752,8 @@ func say(lines: Array) -> void:
 		while not _advance:
 			await get_tree().process_frame
 		_advance = false
+		if audio:
+			audio.stop_voice()
 	dlg.visible = false
 	dialog_active = false
 

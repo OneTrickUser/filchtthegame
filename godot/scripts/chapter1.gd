@@ -107,13 +107,11 @@ func cine_feast(hall: GreatHall) -> void:
 		ui.fade(0.0, 0.5)
 		g.audio.play("v_kid%d" % (randi() % 4), -8.0)
 	await g.cine_move(p0, l0, p1, l1, 4.0, 50.0, 55.0)
-	var dumbledore: Npc = null
-	for n: Npc in hall.npcs:
-		if n.rig.kind == "adult" and n.position.y > 0.3:
-			dumbledore = n
+	var dumbledore: Npc = hall.dumbledore
 	if dumbledore and not g.cine_skip:
+		var up: Tween = dumbledore.create_tween()
+		up.tween_property(dumbledore.rig, "sit", 0.0, 0.7).set_trans(Tween.TRANS_SINE)
 		dumbledore.say_bubble("Und nun: Haut rein!", 3.0)
-		g.audio.play("v_dumbledore%d" % (randi() % 4), -4.0)
 	await g.cine_move(p1, l1, hall.global(Vector3(0, 2.0, -28.0)), hall.global(Vector3(0, 2.6, -44)), 4.5)
 	if not g.cine_skip:
 		await ui.fade(1.0, 0.4)

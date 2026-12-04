@@ -221,7 +221,7 @@ func _process(dt: float) -> void:
 						break
 			var heard: bool = not g.filch.sneaking and g.filch.speed > 3.0 and dist < (3.0 if dis != null else 7.0)
 			if seen or heard:
-				meter += dt * (0.8 if g.filch.sneaking else 2.0) * (1.4 - minf(1.0, dist / 10.0)) + (dt * 1.2 if heard else 0.0)
+				meter += (dt * (0.8 if g.filch.sneaking else 2.0) * (1.4 - minf(1.0, dist / 10.0)) + (dt * 1.2 if heard else 0.0)) * g.sneak_mul()
 			else:
 				meter = maxf(0.0, meter - dt * 0.35)
 			cone_mat.albedo_color = Color(1.0, 0.44, 0.25, 0.2 + meter * 0.2) if meter > 0.05 else Color(1.0, 0.88, 0.4, 0.2)

@@ -27,6 +27,7 @@ var map_important := false
 var hop := false              # springt über Hindernisse/Wasser statt hindurchzugleiten
 var water: Callable           # (Vector3) -> bool: steht hier Wasser?
 var vy := 0.0
+static var gold_level := 0.1  # Dumbledores Goldbesatz (wächst mit den Kapiteln)
 var air := false
 
 func setup(scene_path: String, kind := "student", h := 1.95) -> void:
@@ -34,6 +35,8 @@ func setup(scene_path: String, kind := "student", h := 1.95) -> void:
 	add_child(model)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if scene_path.ends_with("g_dumbledore.glb"):
+		gild(model, gold_level)
 	rig = Rig.new(model, kind)
 	head_h = h
 	body = StaticBody3D.new()
@@ -88,6 +91,8 @@ func arrived() -> bool:
 func say_bubble(text: String, sec := 3.0) -> void:
 	bubble.text = text
 	bubble.visible = true
+	if Sfx.inst:
+		Sfx.inst.speak_at(self, text)
 	bubble_until = t + sec
 	talking_until = t + sec
 
@@ -149,3 +154,23 @@ func _process(dt: float) -> void:
 		rig.animate(speed, dt, t)
 	if bubble.visible and t > bubble_until:
 		bubble.visible = false
+
+# Goldbesatz auf die Robe (nur die äußere, texturierte Lage: Robe + Ärmel)
+static func gild(m: Node, lvl: float) -> void:
+	var sh: Shader = load("res://shaders/gold_trim.gdshader")
+	var k := 0
+	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
+		if not (mi.name in ["mesh_27", "mesh_28", "mesh_29"]):
+			continue
+		var base: Material = mi.mesh.surface_get_material(0)
+		if base == null:
+			continue
+		var gm := ShaderMaterial.new()
+		gm.shader = sh
+		gm.set_shader_parameter("level", lvl)
+		gm.set_shader_parameter("hem_y", mi.mesh.get_aabb().position.y + 0.005)
+		gm.set_shader_parameter("star_seed", float(k) * 3.7)
+		var mat: Material = base.duplicate()
+		mat.next_pass = gm
+		mi.set_surface_override_material(0, mat)
+		k += 1

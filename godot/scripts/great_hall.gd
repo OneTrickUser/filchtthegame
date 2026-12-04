@@ -13,6 +13,7 @@ const HOUSE_COL := [Color(0.55, 0.08, 0.08), Color(0.75, 0.6, 0.12), Color(0.12,
 const STUDENTS := ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "kid1", "kid2", "kid3", "kid4"]
 
 var npcs: Array = []
+var dumbledore: Npc
 
 func build_feast(parent: Node3D) -> void:
 	root = Node3D.new()
@@ -115,10 +116,19 @@ func seat(g) -> void:
 				n.rig.idle_type = "talk" if k % 3 == 0 else "listen"
 				k += 1
 				z -= 1.55 + fmod(k * 0.53, 0.6)
+	# Lehrer sitzen auf Stühlen, Dumbledore in der Mitte auf seinem goldenen Lehnstuhl
 	var staff := [["g_mcgonagall", -3.0], ["g_snape", -1.5], ["g_dumbledore", 0.0], ["g_hagrid", 1.8], ["g_quirrell", 3.4]]
 	for s in staff:
-		var n := _npc(s[0], Vector3(s[1], 0.5 - (0.0 if s[0] == "g_dumbledore" else 0.4), -L + 1.4), 0.0, "adult")
-		n.rig.idle_type = "talk" if s[0] == "g_dumbledore" else "look"
+		var dd: bool = s[0] == "g_dumbledore"
+		var x: float = s[1]
+		var cz := -L + 1.98
+		box(Vector3(x, 0.72, cz - 0.02), Vector3(0.62 if dd else 0.55, 0.44, 0.56), M.gold if dd else M.wood, false)
+		box(Vector3(x, 1.5 if dd else 1.3, cz - 0.3), Vector3(0.7 if dd else 0.55, 1.6 if dd else 1.2, 0.08), M.gold if dd else M.wood, false)
+		var n := _npc(s[0], Vector3(x, 0.5, cz), 0.0, "adult")
+		n.rig.sit = 1.0
+		n.rig.idle_type = "talk" if dd else "look"
+		if dd:
+			dumbledore = n
 
 func _npc(file: String, p: Vector3, yaw: float, kind: String) -> Npc:
 	var n := Npc.new()

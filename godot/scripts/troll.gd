@@ -261,7 +261,7 @@ func _watch(dt: float) -> void:
 	var seen: bool = dist < v.range and absf(diff) < HALF and absf(f.y - global_position.y) < 3.0 and dist < _dist(v, diff) + 0.25
 	var heard: bool = not g.filch.sneaking and g.filch.speed > 3.0 and dist < 6.0
 	if seen or heard:
-		meter += dt * (1.1 if g.filch.sneaking else 1.8) * (1.4 - minf(1.0, dist / 9.0)) + (dt * 1.0 if heard else 0.0)
+		meter += (dt * (1.1 if g.filch.sneaking else 1.8) * (1.4 - minf(1.0, dist / 9.0)) + (dt * 1.0 if heard else 0.0)) * g.sneak_mul()
 	else:
 		meter = maxf(0.0, meter - dt * 0.4)
 	cone_mat.albedo_color = Color(1.0, 0.3, 0.2, 0.2 + meter * 0.25) if meter > 0.05 else Color(1.0, 0.5, 0.25, 0.18)

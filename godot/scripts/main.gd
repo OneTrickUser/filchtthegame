@@ -48,6 +48,8 @@ var last_say := -9.0
 var ansehen := 30.0
 var conf := 0
 var stamina := 1.0
+var chapter := 0
+var perks := {}            # in der Werkstatt gebraut/gebastelt (bleibt im Spielstand)
 var stamina_mul := 1.0      # Level können Rennen teurer machen (Verfolgungsjagd o. Ä.)
 var hp := 100.0
 var hp_hurt_t := -99.0
@@ -342,7 +344,7 @@ func choose(title: String, options: Array) -> int:
 	return r
 
 func write_save(ch: int, step: int) -> void:
-	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected, "map": has_map }
+	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected, "map": has_map, "perks": perks }
 	if dev_mode != "":
 		return
 	var pd := _progress()
@@ -388,13 +390,16 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	ui.title_menu.visible = false
 	sneak_on = false
 	if fresh:
-		ansehen = 30.0; conf = 0; collected = []; has_map = false
+		ansehen = 30.0; conf = 0; collected = []; has_map = false; perks = {}
 	else:
 		ansehen = float(save.get("ansehen", 30.0)); conf = int(save.get("conf", 0)); collected = save.get("collected", [])
 		has_map = bool(save.get("map", false))
+		perks = save.get("perks", {})
 	if ch >= 1:
 		has_map = true
 	ui.set_ansehen(ansehen)
+	chapter = ch
+	Npc.gold_level = clampf(0.08 + float(ch) / 7.0, 0.0, 1.0)
 	conf_carried = 0
 	hp = 100.0
 	downed = false
@@ -727,6 +732,8 @@ func bubble(over: Node3D, text: String, sec := 2.6, h := 2.3) -> void:
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.position.y = h
 	over.add_child(b)
+	if over != cat:
+		audio.speak_at(over, text)
 	# Timer hängt an der Blase selbst: wird sie mit dem Level gelöscht, verschwindet er mit
 	var tm := Timer.new()
 	tm.one_shot = true
@@ -819,7 +826,7 @@ func _process(dt: float) -> void:
 	if exhausted and stamina > 0.3:
 		exhausted = false
 	if active == filch and running and not exhausted:
-		stamina = maxf(0.0, stamina - dt * 0.012 * stamina_mul)   # ~80 s Dauersprint
+		stamina = maxf(0.0, stamina - dt * 0.012 * stamina_mul * (0.6 if perks.has("tee") else 1.0))   # ~80 s Dauersprint
 	else:
 		if active == filch:
 			running = false
@@ -860,6 +867,7 @@ func _lantern(dt: float) -> void:
 		if filch.lantern_mode == 0:
 			want = 1.4 if (inside or dark_level) else 0.35
 		filch.lantern_light.light_energy = lerpf(filch.lantern_light.light_energy, want, minf(1.0, dt * 3.0))
+		filch.lantern_light.omni_range = 11.0 if perks.has("spiegel") else 7.0
 
 var cat_hopping := false
 
@@ -1027,10 +1035,33 @@ func hurt(amount: float, why := "") -> void:
 	if hp <= 0.0:
 		knocked_out()
 
+# ---- Werkstatt-Vorteile ----
+func work_mul(it: Dictionary) -> float:
+	var l := str(it.label).to_lower()
+	if perks.has("schleim") and "wisch" in l:
+		return 1.6
+	if perks.has("guertel") and it.anim == "tinker":
+		return 2.0
+	return 1.0
+
+# Entdeckungs-Tempo beim Schleichen (Filzsohlen)
+func sneak_mul() -> float:
+	return 0.65 if perks.has("sohlen") and filch.sneaking else 1.0
+
+func stored_conf() -> int:
+	return conf - conf_carried
+
+func spend_conf(n: int) -> void:
+	conf -= n
+	ui.set_conf(conf_carried, conf - conf_carried)
+	var an = level_root.get_node_or_null("Annex") if level_root else null
+	if an:
+		an.fill_shelf(conf - conf_carried)
+
 func _on_filch_landed(drop: float) -> void:
 	# Fallschaden erst ab gut 4 m, und mild: vom 3. Stock (15 m) knapp die Hälfte
 	if drop > 4.2:
-		hurt((drop - 4.2) * 4.0, "Autsch! Filchs Knie knacken bedenklich.")
+		hurt((drop - 4.2) * (2.0 if perks.has("tee") else 4.0), "Autsch! Filchs Knie knacken bedenklich.")
 
 func knocked_out() -> void:
 	# ohnmächtig: Filch wacht in seinem Büro auf – was er bei sich trug, ist weg
@@ -1105,7 +1136,7 @@ func update_interact(dt: float) -> void:
 	var label: String = it.label.call() if it.label is Callable else it.label
 	if it.hold > 0.0:
 		if Input.is_action_pressed("interact"):
-			it.progress = minf(it.hold, it.progress + dt)
+			it.progress = minf(it.hold, it.progress + dt * work_mul(it))
 			if t - hold_snd > 0.45:
 				hold_snd = t
 				audio.play(it.sound if it.sound != "" else "mop", -4.0, randf_range(0.9, 1.1))

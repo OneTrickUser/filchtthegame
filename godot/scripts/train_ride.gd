@@ -383,9 +383,11 @@ func play() -> void:
 		for ln in lines:
 			if g.cine_skip:
 				return
-			g.ui.subtitle(NAMES.get(ln[0], ""), ln[1], ln[2])
+			var vlen: float = g.audio.speak(ln[0], ln[1])
+			var dur: float = maxf(ln[2], vlen + 0.35)
+			g.ui.subtitle(NAMES.get(ln[0], ""), ln[1], dur)
 			var shot: Array = shots[ln[3]]
-			var end: float = g.t + ln[2]
+			var end: float = g.t + dur
 			while g.t < end and not g.cine_skip:
 				cam_local(shot[0], shot[1], shot[2])
 				await get_tree().process_frame

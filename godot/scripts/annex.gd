@@ -11,6 +11,7 @@ const ROOMS := {
 	"kerker": { "r": Rect2(-26, -14, 10, 38), "h": 4.8, "title": "Die Kerker" },
 	"treppen": { "r": Rect2(8, -10, 30, 34), "h": 20.0, "title": "Großes Treppenhaus" },
 	"stock1": { "r": Rect2(8, -25, 22, 13), "h": 4.2, "title": "Erster Stock · Mädchentoilette" },
+	"schulleiter": { "r": Rect2(44, -11, 11, 11), "h": 5.5, "title": "Büro des Schulleiters" },
 }
 
 var g
@@ -26,6 +27,10 @@ var kerker_exit_door: Node3D
 var treppen_kerker_door: Node3D   # dieselbe Tür von der Treppenhaus-Seite
 var letter: Node3D
 var labels: Array = []     # [Text, Position(x,z), Größe, Drehung, Raum]
+var headmaster: Npc        # Dumbledore an seinem Schreibtisch
+var hm_talks := 0
+var hm_orb: Node3D
+var hm_bird: Node3D
 
 func build(game) -> void:
 	g = game
@@ -51,6 +56,7 @@ func build(game) -> void:
 	_build_kerker()
 	_build_stairs()
 	_build_stock1()
+	_build_head_office()
 
 # ---------------- Bauhelfer (Koordinaten: x/z wie im Schloss, y relativ zum Raumboden) ----------------
 func solid(x0: float, x1: float, z0: float, z1: float, b: float, t: float, mat: Material) -> Dictionary:
@@ -225,14 +231,19 @@ func make_doors(kerker_open: Callable, kerker_exit_open: Callable) -> void:
 	add_door(Vector3(8.7, Y0, -18.0), "Zum Treppenhaus", Vector3(9.6, Y0 + 10.0, 6.0), PI / 2)
 	var locked := [
 		[Vector3(37.3, Y0 + 5.0, 16.0), "Besenkammer öffnen", "Besen. Eimer. Ein Sandwich von 1971. Sonst nichts."],
-		[Vector3(37.3, Y0 + 5.0, 6.0), "Pokalzimmer", "Das Pokalzimmer. Gestern poliert. Heute nicht. Basta."],
+		[Vector3(37.3, Y0 + 10.0, 16.5), "Pokalzimmer", "Das Pokalzimmer. Gestern poliert. Heute nicht. Basta."],
 		[Vector3(8.7, Y0 + 10.0, -4.0), "Bibliothek", "Nachts geschlossen. Madam Pince würde mich eigenhändig einbinden."],
-		[Vector3(26.0, Y0 + 15.0, 23.3), "Dritter Stock", "„Betreten verboten – auf Anordnung des Schulleiters.“ Sogar für den Hausmeister. Unerhört."],
+		[Vector3(28.0, Y0 + 15.0, 23.3), "Dritter Stock", "„Betreten verboten – auf Anordnung des Schulleiters.“ Sogar für den Hausmeister. Unerhört."],
 		[Vector3(34.0, Y0 + 15.0, 23.3), "Astronomieturm", "Abgeschlossen. Nachts nur für den Unterricht. Und für Pärchen, die ich gleich erwische."],
 	]
 	for e in locked:
 		var d := add_door(e[0], e[1], Vector3.ZERO, 0.0, func(): return false)
 		d.locked_msg = e[2]
+	# Wasserspeier am Ostabsatz → Schulleiterbüro (während des Festessens ist Dumbledore nicht da)
+	var hm_open := func(): return int(g.chapter) >= 2
+	var dh := add_door(Vector3(37.3, Y0 + 5.0, -8.0), "Wasserspeier: „Lakritzschnecke!“", Vector3(45.3, Y0, -5.5), PI / 2, hm_open)
+	dh.locked_msg = "Der Wasserspeier rührt sich nicht. Der Schulleiter ist beim Festessen – und ich kenne das neue Passwort noch nicht."
+	add_door(Vector3(44.7, Y0, -5.5), "Zum Treppenhaus", Vector3(36.6, Y0 + 5.0, -8.0), -PI / 2)
 
 func remove_doors() -> void:
 	for d in doors:
@@ -274,8 +285,198 @@ func _build_office() -> void:
 	cyl(Vector3(1.4, 0.12, -61.0), 0.42, 0.24, M.wood, null, 0.36)
 	cyl(Vector3(1.4, 0.2, -61.0), 0.34, 0.1, st.col_mat(Color(0.55, 0.15, 0.12), 0.9))
 	torch(Vector3(0.0, 2.1, -66.75), true)
+	_build_workshop()
 	door_mesh(Vector3(0, 0, -59.06), PI)
 	sign_text("Büro", Vector3(0, 2.6, -59.2), PI, 34)
+
+# ---------------- Büro des Schulleiters ----------------
+func _build_head_office() -> void:
+	# Eingang im Treppenhaus: Tür am Ostabsatz mit Wasserspeier daneben
+	door_mesh(Vector3(37.94, 5.0, -8.0), -PI / 2, 1.2, 2.4)
+	sign_text("Schulleiter", Vector3(37.8, 7.75, -8.0), -PI / 2, 26)
+	var gz := Node3D.new()
+	add_child(gz)
+	gz.position = Vector3(37.35, Y0 + 5.0, -9.35)
+	gz.rotation.y = -PI / 2
+	deco(Vector3(0, 0.35, 0), Vector3(0.7, 0.7, 0.7), M.stone_dark, gz)
+	deco(Vector3(0, 1.0, 0), Vector3(0.45, 0.65, 0.5), M.stone, gz)
+	deco(Vector3(0, 1.45, 0.18), Vector3(0.32, 0.3, 0.38), M.stone, gz)
+	for sd in [-1.0, 1.0]:
+		var wing := deco(Vector3(sd * 0.32, 1.25, -0.08), Vector3(0.08, 0.6, 0.45), M.stone_dark, gz)
+		wing.rotation.z = sd * 0.35
+		var ear := deco(Vector3(sd * 0.1, 1.66, 0.12), Vector3(0.06, 0.16, 0.06), M.stone_dark, gz)
+		ear.rotation.z = sd * 0.3
+	var R: Rect2 = ROOMS.schulleiter.r
+	var wall := st.tex_mat("brick", Color(0.7, 0.6, 0.55), 0.3)
+	var rug := st.col_mat(Color(0.45, 0.12, 0.18), 0.9)
+	var red := st.col_mat(Color(0.8, 0.2, 0.1), 0.6)
+	var gold := st.col_mat(Color(0.92, 0.72, 0.3), 0.3, 0.85)
+	var silver := st.col_mat(Color(0.8, 0.82, 0.86), 0.25, 0.9)
+	var glow := st.col_mat(Color(0.75, 0.8, 0.9), 0.1, 0.0, Color(0.7, 0.8, 1.0), 1.4)
+	shell("schulleiter", M.slab, wall, M.wood_dark)
+	door_mesh(Vector3(R.position.x + 0.06, 0, -5.5), PI / 2)
+	# Teppich, erhöhtes Podest hinten mit Schreibtisch
+	deco(Vector3(48.5, 0.01, -5.5), Vector3(5.0, 0.02, 4.2), rug)
+	solid(50.6, R.end.x, R.position.y, R.end.y, 0.0, 0.3, M.wood)
+	solid(51.4, 52.4, -7.2, -3.8, 0.3, 1.1, M.wood_dark)
+	deco(Vector3(51.9, 1.13, -5.5), Vector3(1.25, 0.06, 3.7), M.wood)
+	# goldener Lehnstuhl
+	deco(Vector3(53.25, 0.55, -5.5), Vector3(0.6, 0.5, 0.75), gold)
+	deco(Vector3(53.62, 1.45, -5.5), Vector3(0.12, 1.8, 0.85), gold)
+	deco(Vector3(53.62, 2.42, -5.5), Vector3(0.14, 0.2, 0.5), red)
+	# Sachen auf dem Tisch: Kerze, Bücherstapel, Zitronendrops-Schale, ein silbernes Gerät
+	cyl(Vector3(51.9, 1.28, -6.8), 0.05, 0.26, M.paper)
+	for i in 3:
+		deco(Vector3(51.8, 1.2 + i * 0.07, -4.3), Vector3(0.32 - i * 0.03, 0.07, 0.42), st.col_mat(Color.from_hsv(fmod(i * 0.37, 1.0), 0.5, 0.5), 0.7))
+	cyl(Vector3(51.6, 1.19, -5.0), 0.14, 0.06, silver, null, 0.09)
+	for i in 4:
+		var drop := st.cyl(Vector3(51.6 + 0.05 * cos(i * 1.6), Y0 + 1.24, -5.0 + 0.05 * sin(i * 1.6)), 0.03, 0.03, st.col_mat(Color(1.0, 0.9, 0.2), 0.3), "y", self, -1.0, 6)
+		drop.rotation.x = 0.3 * i
+	cyl(Vector3(51.9, 1.2, -6.1), 0.08, 0.1, silver)
+	var orb := st.cyl(Vector3(51.9, Y0 + 1.38, -6.1), 0.1, 0.2, silver, "y", self, 0.02, 8)
+	hm_orb = orb
+	# Bücherregale an den Wänden
+	for side in [R.position.y + 0.25, R.end.y - 0.25]:
+		solid(46.0, 50.0, side - 0.25, side + 0.25, 0.0, 3.2, null)
+		deco(Vector3(48.0, 1.6, side), Vector3(4.0, 3.2, 0.5), M.wood_dark)
+		for j in 5:
+			for b in 18:
+				var bx := 46.15 + b * 0.21
+				var bh := 0.36 + fmod(b * 0.37 + j, 0.2)
+				deco(Vector3(bx, 0.15 + j * 0.62 + bh / 2.0, side + (0.06 if side < -5.5 else -0.06)), Vector3(0.17, bh, 0.34),
+					st.col_mat(Color.from_hsv(fmod(b * 0.13 + j * 0.31, 1.0), 0.45, 0.45), 0.8))
+	# Porträts früherer Schulleiter (schlafen alle)
+	for i in 4:
+		var pz := R.position.y + 1.5 + i * 2.7
+		deco(Vector3(R.end.x - 0.05, 3.6, pz), Vector3(0.06, 1.1, 0.85), gold)
+		deco(Vector3(R.end.x - 0.09, 3.6, pz), Vector3(0.04, 0.95, 0.7), st.col_mat(Color.from_hsv(0.08 + i * 0.15, 0.4, 0.3), 0.9))
+	# Fawkes auf seiner Stange
+	cyl(Vector3(46.2, 0.75, -9.4), 0.04, 1.5, gold)
+	var bar := cyl(Vector3(46.2, 1.5, -9.4), 0.03, 0.6, gold)
+	bar.rotation.x = PI / 2
+	var fw := Node3D.new()
+	add_child(fw)
+	fw.position = Vector3(46.2, Y0 + 1.72, -9.4)
+	fw.rotation.y = PI / 2
+	var bird := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.13
+	sm.height = 0.34
+	bird.mesh = sm
+	bird.material_override = red
+	fw.add_child(bird)
+	deco(Vector3(0, 0.2, 0.08), Vector3(0.12, 0.12, 0.14), red, fw)
+	deco(Vector3(0, 0.19, 0.17), Vector3(0.04, 0.04, 0.07), gold, fw)
+	var tail := deco(Vector3(0, -0.22, -0.16), Vector3(0.08, 0.04, 0.42), st.col_mat(Color(1.0, 0.6, 0.1), 0.5, 0.0, Color(1.0, 0.45, 0.1), 0.6), fw)
+	tail.rotation.x = 0.8
+	hm_bird = fw
+	# Denkarium: Steinschale mit silbrigem Schimmer
+	cyl(Vector3(47.0, 0.45, -1.4), 0.18, 0.9, M.stone)
+	cyl(Vector3(47.0, 0.98, -1.4), 0.45, 0.18, M.stone, null, 0.3)
+	cyl(Vector3(47.0, 1.06, -1.4), 0.38, 0.02, glow)
+	# Sprechender Hut auf einem Regalbrett
+	deco(Vector3(R.end.x - 0.3, 2.3, -1.4), Vector3(0.5, 0.05, 0.8), M.wood)
+	cyl(Vector3(R.end.x - 0.3, 2.36, -1.4), 0.26, 0.06, st.col_mat(Color(0.35, 0.27, 0.18), 0.9))
+	var hat := cyl(Vector3(R.end.x - 0.3, 2.62, -1.4), 0.02, 0.48, st.col_mat(Color(0.35, 0.27, 0.18), 0.9), null, 0.16, 8)
+	hat.rotation.z = 0.25
+	# Licht
+	torch(Vector3(R.position.x + 0.25, 2.4, -2.0), true, 1.0)
+	torch(Vector3(R.position.x + 0.25, 2.4, -9.0), false, 1.0)
+	var ol := OmniLight3D.new()
+	ol.position = Vector3(50.5, Y0 + 3.8, -5.5)
+	ol.light_color = Color(1.0, 0.85, 0.65)
+	ol.light_energy = 1.4
+	ol.omni_range = 9.0
+	add_child(ol)
+	# Dumbledore sitzt hinter dem Schreibtisch
+	var dd: Npc = g.make_npc("g_dumbledore", Vector3(53.1, Y0 + 0.3, -5.5), -PI / 2, "adult")
+	dd.manual = true
+	dd.rig.sit = 1.0
+	dd.rig.idle_type = "look"
+	dd.look_target = g.filch
+	dd.set_solid(false)
+	headmaster = dd
+	g.add_interact({ "pos": Vector3(51.0, Y0 + 0.3, -5.5), "r": 1.6, "label": "Mit Dumbledore reden", "extra": true,
+		"on_done": _talk_headmaster, "cond": func(): return int(g.chapter) >= 2 })
+
+func _talk_headmaster() -> void:
+	var talks := [
+		[["dumbledore", "Ah, Argus. Ein Zitronendrops? Nein? Sie verpassen etwas."], ["filch", "Ich verpasse nie etwas, Schulleiter. Deshalb bin ich hier."]],
+		[["dumbledore", "Mrs. Norris sieht prächtig aus. Ich vermute, die Schüler sehen das anders."], ["filch", "Die Schüler sehen gar nichts. Die sehen nur zu, dass sie wegkommen."]],
+		[["filch", "Ich beantrage erneut die Erlaubnis, Schüler an den Knöcheln von der Decke zu hängen."], ["dumbledore", "Und ich lehne erneut ab, Argus. Aber Ihre Hartnäckigkeit ist bewundernswert."]],
+		[["dumbledore", "Gefällt Ihnen mein Umhang? Ich finde, er braucht noch ein wenig mehr Gold."], ["filch", "Noch MEHR? Wer soll das denn polieren?!"]],
+		[["dumbledore", "Fawkes mag Sie, wissen Sie. Er verbrennt nur in Gegenwart von Leuten, die er mag."], ["filch", "Er hat letzte Woche meinen Besen angezündet."], ["dumbledore", "Ja. Er mag Sie SEHR."]],
+	]
+	await g.say(talks[hm_talks % talks.size()])
+	hm_talks += 1
+	g.add_interact({ "pos": Vector3(51.0, Y0 + 0.3, -5.5), "r": 1.6, "label": "Mit Dumbledore reden", "extra": true,
+		"on_done": _talk_headmaster, "cond": func(): return int(g.chapter) >= 2 })
+
+# ---------------- Werkstatt im Büro: Kessel (brauen) und Werkbank (basteln) ----------------
+# Bezahlt wird mit eingelagerten konfiszierten Sachen; was man herstellt, hilft dauerhaft.
+const RECIPES := {
+	"brauen": [
+		["schleim", "Schleimlöser", 3, "Wischen geht 60 % schneller."],
+		["tee", "Knochentee", 4, "Puste hält länger, Stürze tun nur halb so weh."],
+	],
+	"basteln": [
+		["sohlen", "Filzsohlen", 3, "Beim Schleichen wird Filch langsamer entdeckt."],
+		["guertel", "Werkzeuggürtel", 2, "Reparieren geht doppelt so schnell."],
+		["spiegel", "Laternenspiegel", 2, "Die Laterne leuchtet viel weiter."],
+	],
+}
+
+func _build_workshop() -> void:
+	# Kessel auf drei Füßen mit grünem Gebräu, darunter Glut
+	var brew := st.col_mat(Color(0.35, 0.75, 0.3), 0.1, 0.0, Color(0.3, 0.8, 0.25), 0.7)
+	for k in 3:
+		var a := k * TAU / 3.0
+		var leg := cyl(Vector3(2.0 + 0.32 * cos(a), 0.2, -65.9 + 0.32 * sin(a)), 0.03, 0.42, M.iron)
+		leg.rotation = Vector3(0.2 * sin(a), 0, -0.2 * cos(a))
+	cyl(Vector3(2.0, 0.62, -65.9), 0.42, 0.5, M.iron, null, 0.3, 14)
+	cyl(Vector3(2.0, 0.85, -65.9), 0.36, 0.03, brew, null, -1.0, 14)
+	cyl(Vector3(2.0, 0.1, -65.9), 0.2, 0.08, st.col_mat(Color(0.9, 0.35, 0.1), 0.6, 0.0, Color(1.0, 0.35, 0.05), 2.0))
+	var gl := OmniLight3D.new()
+	gl.position = Vector3(2.0, Y0 + 1.0, -65.9)
+	gl.light_color = Color(0.5, 1.0, 0.45)
+	gl.light_energy = 0.6
+	gl.omni_range = 2.5
+	add_child(gl)
+	solid(1.55, 2.45, -66.35, -65.45, 0.0, 0.85, null)
+	# Werkbank mit Schraubstock und Werkzeug
+	solid(-3.3, -1.8, -60.95, -60.15, 0.0, 0.85, null)
+	deco(Vector3(-2.55, 0.83, -60.55), Vector3(1.5, 0.06, 0.8), M.wood)
+	for x in [-3.2, -1.9]:
+		deco(Vector3(x, 0.4, -60.55), Vector3(0.08, 0.8, 0.7), M.wood_dark)
+	deco(Vector3(-3.0, 0.95, -60.4), Vector3(0.16, 0.18, 0.2), M.iron)
+	deco(Vector3(-2.4, 0.875, -60.6), Vector3(0.35, 0.03, 0.05), M.iron)
+	deco(Vector3(-2.15, 0.88, -60.45), Vector3(0.05, 0.04, 0.3), M.wood_dark)
+	_offer_station("brauen", Vector3(2.0, Y0, -65.0), "Am Kessel brauen")
+	_offer_station("basteln", Vector3(-2.55, Y0, -59.8), "An der Werkbank basteln")
+
+func _offer_station(kind: String, at: Vector3, label: String) -> void:
+	g.add_interact({ "pos": at, "r": 1.3, "label": label, "extra": true, "on_done": func(): await _use_station(kind, at, label) })
+
+func _use_station(kind: String, at: Vector3, label: String) -> void:
+	var opts: Array = []
+	var list: Array = RECIPES[kind]
+	for r in list:
+		opts.append("%s – %s (%s)" % [r[1], r[3], "schon hergestellt" if g.perks.has(r[0]) else "%d Sachen" % r[2]])
+	opts.append("Lieber nicht")
+	var title := "%s · im Regal: %d konfiszierte Sachen" % ["Kessel" if kind == "brauen" else "Werkbank", g.stored_conf()]
+	var i: int = await g.choose(title, opts)
+	if i >= 0 and i < list.size():
+		var r: Array = list[i]
+		if g.perks.has(r[0]):
+			g.ui.toast("Hab ich schon. Doppelt hält nicht besser.", 2.0)
+		elif g.stored_conf() < int(r[2]):
+			g.ui.toast("Zu wenig im Regal. Erst mehr konfiszieren!", 2.2)
+		else:
+			g.spend_conf(int(r[2]))
+			g.perks[r[0]] = true
+			g.audio.play("clank" if kind == "basteln" else "whoosh", -6.0, 0.8)
+			g.ui.toast("%s fertig! %s" % [r[1], r[3]], 3.0)
+	_offer_station(kind, at, label)
 
 # Regal füllen: je konfiszierter Sache ein kleines Ding (Stinkbomben grün, Kisten, Kaugummi …)
 func fill_shelf(n: int) -> void:
@@ -771,6 +972,10 @@ func _process(dt: float) -> void:
 	if g == null:
 		return
 	_update_zone()
+	if zone == "schulleiter" and hm_orb:
+		hm_orb.rotation.y += dt * 1.3
+		hm_bird.position.y = Y0 + 1.72 + 0.015 * sin(g.t * 2.0)
+		hm_bird.rotation.y = PI / 2 + 0.3 * sin(g.t * 0.37)
 	# bewegliche Treppen schwenken regelmäßig zwischen ihren Absätzen hin und her (auch mit Filch darauf)
 	if ramps_frozen:
 		return

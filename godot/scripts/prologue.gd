@@ -349,9 +349,11 @@ func step_sneak(fresh: bool) -> void:
 	ticker.queue_free()
 	bomb.queue_free()   # erst nach dem Ticker freigeben (der hält sie in seinem Lambda)
 	cone.queue_free()
+	var kref: WeakRef = weakref(kid)
 	var cleanup := func():
-		await g.wait_until(func(): return not is_instance_valid(kid) or kid.arrived())
-		if is_instance_valid(kid): kid.queue_free()
+		await g.wait_until(func(): var k: Object = kref.get_ref(); return k == null or k.arrived())
+		var k2: Node = kref.get_ref()
+		if k2 != null: k2.queue_free()
 	cleanup.call()
 
 # ---------------------------------------------------- 4: Einsteigen
@@ -388,7 +390,7 @@ func step_arrival(_fresh: bool) -> void:
 	ui.show_hud(false)
 	ui.set_objective("")
 	# Zugfahrt (Zwischensequenz, überspringbar)
-	if true:
+	if not OS.has_environment("SKIP_RIDE"):
 		g.load_level("ride")
 		var ride: TrainRide = g.level_root.get_node("TrainRide")
 		await g.get_tree().process_frame

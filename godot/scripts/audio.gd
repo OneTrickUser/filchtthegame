@@ -10,10 +10,17 @@ var music_on := true
 var outdoors := true
 var bird_t := 2.5
 var birds := true   # nachts aus
+static var inst: Sfx
+var voice_p: AudioStreamPlayer
+var voice_on := true   # Sprachausgabe (tools/make_voices.py); aus = altes Gebrabbel
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	inst = self
 	Settings.setup_buses()
+	voice_p = AudioStreamPlayer.new()
+	voice_p.bus = "Stimmen"
+	add_child(voice_p)
 	for i in 12:
 		var p := AudioStreamPlayer.new()
 		p.bus = "Effekte"
@@ -139,6 +146,42 @@ func step(cat := false) -> void:
 func voice(who: String) -> void:
 	var k := who if who in ["filch", "peeves", "fred", "george", "percy", "erzaehler", "dumbledore"] else ("kid" if who == "schueler" else "default")
 	play("v_%s%d" % [k, randi() % 4], -6.0, randf_range(0.95, 1.05), "Stimmen")
+
+# ---- Sprachausgabe: vorab erzeugte Aufnahmen, Schlüssel wie in tools/voice_lines.py ----
+func voice_stream(who: String, text: String) -> AudioStream:
+	if not voice_on:
+		return null
+	var p := "res://audio/voice/%s.ogg" % (who + "|" + text).md5_text().substr(0, 16)
+	return load(p) if ResourceLoader.exists(p) else null
+
+# Dialogzeile sprechen; gibt die Länge zurück (oder -1, wenn es keine Aufnahme gibt)
+func speak(who: String, text: String) -> float:
+	var s := voice_stream(who, text)
+	if s == null:
+		return -1.0
+	voice_p.stop()
+	voice_p.stream = s
+	voice_p.play()
+	return s.get_length()
+
+func stop_voice() -> void:
+	voice_p.stop()
+
+# Sprechblase: kommt räumlich vom Sprecher
+func speak_at(node: Node3D, text: String) -> bool:
+	var s := voice_stream("bubble", text)
+	if s == null or not is_instance_valid(node):
+		return false
+	var p := AudioStreamPlayer3D.new()
+	p.stream = s
+	p.bus = "Stimmen"
+	p.unit_size = 7.0
+	p.max_distance = 40.0
+	p.position.y = 1.6
+	node.add_child(p)
+	p.play()
+	p.finished.connect(p.queue_free)
+	return true
 
 func _process(dt: float) -> void:
 	bird_t -= dt
