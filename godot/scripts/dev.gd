@@ -58,8 +58,14 @@ func run(main, mode: String) -> void:
 		await follow_test()
 	elif mode == "climb":
 		await climb_test()
+	elif mode == "mopsearch":
+		await mop_search()
 	elif mode == "props":
 		await props_test()
+	elif mode == "peek":
+		await peek()
+	elif mode == "cine":
+		await cine_test()
 	elif mode == "restart":
 		var flag := dir + "/restart.flag"
 		if FileAccess.file_exists(flag):
@@ -414,10 +420,26 @@ func props_test() -> void:
 	await secs(1.5)
 	await shot("p1_truhe")
 	m.filch.drop_carried()
+	place(m.filch, Vector3(-1.0, 0, -18), PI * 0.5)
 	m.filch.mopping = true
-	for i in 3:
-		await secs(0.23)
+	await secs(0.3)
+	var f = m.filch
+	out("Mopp: sichtbar=%s pos=%s filch=%s" % [f.mop.visible, f.mop.global_position, f.global_position])
+	var sk: Skeleton3D = f._skel
+	if sk:
+		var L: Vector3 = f.model.to_local(sk.global_transform * sk.get_bone_global_pose(sk.find_bone("handL")).origin)
+		var R: Vector3 = f.model.to_local(sk.global_transform * sk.get_bone_global_pose(sk.find_bone("handR")).origin)
+		var mh: Vector3 = f.model.to_local(f.mop.global_position)
+		var mt: Vector3 = f.model.to_local(f.mop.global_position + f.mop.global_transform.basis.y.normalized())
+		var dl: float = (L - mh).cross((mt - mh).normalized()).length()
+		out("Modellraum (x=Seite, y=Höhe, z=vorn): L=%s R=%s Moppkopf=%s, Abstand L-Hand zum Stiel=%.2f" % [L, R, mh, dl])
+	cam(PI * 0.5 + 1.9, -0.1, 2.6)
+	for i in 4:
+		await secs(0.25)
 		await shot("p2_mopp%d" % i)
+	cam(PI * 0.5 + 0.2, -0.25, 2.6)
+	await secs(0.3)
+	await shot("p2_mopp_vorn")
 	m.filch.mopping = false
 	level_mode("village")
 	await m.village.fall_tree()
@@ -434,3 +456,138 @@ func props_test() -> void:
 	cam(-PI / 2 + 0.25, -0.1, 2.2)
 	await secs(2.0)
 	await shot("p4_schilder")
+
+func _hand(f, sk: Skeleton3D, n: String) -> Vector3:
+	return f.model.to_local(sk.global_transform * sk.get_bone_global_pose(sk.find_bone(n)).origin)
+
+func mop_search() -> void:
+	level_mode("castle")
+	m.dev_drive = true
+	var f = m.filch
+	place(f, Vector3(-1.0, 0, -18), PI * 0.5)
+	f.mopping = true
+	f.rig.mop_sweep = 0.0
+	await secs(0.5)
+	var sk: Skeleton3D = f._skel
+	# 1) rechte Hand hoch vor die Brust
+	var best := -99.0
+	var br := Vector4()
+	for uy in [-0.5, 0.0, 0.5]:
+		for ux in [-0.8, -1.1, -1.4, -1.7]:
+			for uz in [-0.6, -0.3, 0.0, 0.3]:
+				for fa in [-0.6, -1.0, -1.4, -1.8]:
+					f.rig.mop_r = Vector3(ux, uz, fa)
+					f.rig.mop_ry = uy
+					await m.get_tree().process_frame
+					await m.get_tree().process_frame
+					var R := _hand(f, sk, "handR")
+					var sc := -absf(R.y - 1.32) * 2.0 - absf(R.x) * 2.0 - absf(R.z - 0.32) * 1.5
+					if sc > best:
+						best = sc
+						br = Vector4(ux, uz, fa, uy)
+	f.rig.mop_r = Vector3(br.x, br.y, br.z)
+	f.rig.mop_ry = br.w
+	await frames(2)
+	out("rechte Hand: Pose %s -> %s" % [br, _hand(f, sk, "handR")])
+	# 2) linke Hand tiefer auf die Linie zum Boden vor Filch
+	var bestl := 99.0
+	var bl := Vector4()
+	for uy in [-0.5, 0.0, 0.5]:
+		for ux in [-0.3, -0.6, -0.9, -1.2]:
+			for uz in [-0.2, 0.1, 0.4, 0.7]:
+				for fa in [0.0, -0.3, -0.6, -0.9]:
+					f.rig.mop_l = Vector3(ux, uz, fa)
+					f.rig.mop_ly = uy
+					await m.get_tree().process_frame
+					await m.get_tree().process_frame
+					var R := _hand(f, sk, "handR")
+					var L := _hand(f, sk, "handL")
+					var dir := L - R
+					var d := 99.0
+					if dir.y < -0.15:
+						var k: float = (R.y - 0.03) / -dir.y
+						var fl: Vector3 = R + dir * k
+						d = absf(fl.z - 0.8) + absf(fl.x) * 1.5
+					if d < bestl:
+						bestl = d
+						bl = Vector4(ux, uz, fa, uy)
+	f.rig.mop_l = Vector3(bl.x, bl.y, bl.z)
+	f.rig.mop_ly = bl.w
+	await frames(2)
+	out("linke Hand: Pose %s -> %s, Fehler %.2f" % [bl, _hand(f, sk, "handL"), bestl])
+
+# Blickpunkte für Kamerafahrten suchen: PEEK="x,y,z>x,y,z;..." (Position>Ziel)
+func peek() -> void:
+	castle_mode()
+	m.state = "play"
+	m.cine_begin()
+	var spec := OS.get_environment("PEEK")
+	if spec == "":
+		spec = "0,14,28>0,6,-22;0,8,6>0,6,-22;22,10,2>0,5,-20;-22,10,2>0,5,-20"
+	var i := 0
+	for part in spec.split(";"):
+		var ab := part.split(">")
+		var a := ab[0].split(",")
+		var b := ab[1].split(",")
+		m.cine_shot(Vector3(float(a[0]), float(a[1]), float(a[2])), Vector3(float(b[0]), float(b[1]), float(b[2])))
+		await secs(1.2)
+		await shot("peek%d" % i)
+		i += 1
+
+# Zwischensequenzen abspielen, alle 0,6 s ein Bild (CINE=1,2,3 wählt aus)
+var _snap_on := false
+var _snap_gen := 0
+func _snapper(tag: String) -> void:
+	var i := 0
+	_snap_on = true
+	_snap_gen += 1
+	var gen := _snap_gen
+	while _snap_on and gen == _snap_gen:
+		await secs(0.6)
+		if _snap_on and gen == _snap_gen:
+			await shot("%s_%02d" % [tag, i])
+			i += 1
+
+func cine_test() -> void:
+	var which := OS.get_environment("CINE")
+	if which == "":
+		which = "1,2,3"
+	if "1" in which or "2" in which:
+		level_mode("station")
+		var P := Prologue.new(m)
+		P.S = m.station.spots
+		P._make_percy()
+		if "1" in which:
+			place(m.filch, Vector3(4.5, 0, 13.1), PI)
+			place(m.cat, Vector3(3.6, 0, 13.5), PI)
+			P.place_percy(Vector3(5.5, 0, 13.4), PI)
+			_snapper("w")
+			await P.cine_barrier()
+			_snap_on = false
+			out("Wand: Filch bei %s, Percy %s" % [m.filch.global_position, P.percy.global_position])
+		if "2" in which:
+			m.ui.fade_rect.color.a = 0.0
+			place(m.filch, m.station.spots.barrier_through, PI)
+			m.set_camera_behind(m.filch)
+			P.place_percy(Vector3(5.5, 0, -0.8), PI)
+			_snapper("k")
+			await P.cine_cart()
+			_snap_on = false
+			out("Karren fertig")
+	if "3" in which:
+		castle_mode()
+		m.state = "play"
+		m.load_level("castle")
+		place(m.filch, Vector3(0, 0, -14), 0.0)
+		m.set_camera_behind(m.filch)
+		var C := Chapter1.new(m)
+		var hall := GreatHall.new()
+		hall.build_feast(m.level_root)
+		hall.seat(m)
+		out("Halle: %d Figuren" % hall.npcs.size())
+		_snapper("h")
+		await C.cine_feast(hall)
+		_snap_on = false
+		out("Festessen fertig")
+	await secs(1.0)
+	await shot("c_end")

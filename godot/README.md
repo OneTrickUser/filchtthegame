@@ -23,6 +23,9 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
   Fußspuren mit Namensbändern für alle Leute, Aufgabenziel rot markiert. Hinlaufen muss man selbst.
 - Kapitel 1 (nachts, alle Schüler beim Festessen): Peeves' Schleim wischen (E halten), Ritterrüstung zusammenbauen, Zwillinge mit Mrs. Norris aufspüren,
   Sichtkegel + Entdeckungsmesser, Peeves als halber Verbündeter (lenkt ab – meistens)
+- **Zwischensequenzen** (Kinobalken, mit Leertaste/E/Esc überspringbar): Filch hängt an Percys Ärmel und geht durch die Wand,
+  ein Gepäckwagen mit Kofferturm kippt um und verteilt die Koffer über den Bahnsteig, zu Beginn von Kapitel 1 eine Kamerafahrt
+  über den Hof, durch ein Fenster in die Große Halle zum Festessen und wieder hinaus zu Filch
 - Schloss aus der Browser-Version: Hof, Terrasse, Korridor, Fackeln mit Funken, Ritterrüstungen
 - Figuren-Galerie hinter der Tür im Korridor (alle Figuren mit eigenen Gesten)
 - Schüler-Grüppchen und Spaziergänger, „Ermahnen“, Sprechblasen
@@ -39,5 +42,6 @@ M Karte · L Laterne · N Aufgabe überspringen · Esc/P Pause (dort auch Musik 
 - Texturen / Geräusche / Pergament neu erzeugen: `python3 godot/tools/make_textures.py`, `python3 godot/tools/make_audio.py`,
   `python3 godot/tools/make_parchment.py`
 - Schriften der Karte (Caveat, Homemade Apple, IM Fell English) stehen unter OFL bzw. Apache-Lizenz, siehe `fonts/LICENSE-*.txt`
-- Automatische Tests: `godot --path godot -- --dev=story` (bzw. `--dev=mech`, `shots`, `map`, `jump`, `follow`, `climb`, `lantern`, `props`, `restart`, `title`);
+- Automatische Tests: `godot --path godot -- --dev=story` (bzw. `--dev=mech`, `shots`, `map`, `jump`, `follow`, `climb`, `lantern`, `props`, `restart`, `title`,
+  `cine` – Zwischensequenzen, Auswahl mit `CINE=1,2,3`, `peek` – Blickpunkte mit `PEEK="x,y,z>x,y,z;…"`);
   Bilder landen in `$SHOT_DIR`

@@ -135,6 +135,11 @@ func setup_input() -> void:
 	add_key("pause", [KEY_ESCAPE, KEY_P])
 
 func _unhandled_input(e: InputEvent) -> void:
+	if in_cine and state == "play" and not ui.dialog_active:
+		if e.is_action_pressed("jump") or e.is_action_pressed("interact") or e.is_action_pressed("pause"):
+			cine_skip = true
+			get_viewport().set_input_as_handled()
+		return
 	if e.is_action_pressed("pause"):
 		if state == "play" and map_view.is_open:
 			if not map_view.scripted:
@@ -639,10 +644,11 @@ func _process(dt: float) -> void:
 	var fwd := Vector3(-sin(cam_yaw), 0, -cos(cam_yaw))
 	var right := Vector3(cos(cam_yaw), 0, -sin(cam_yaw))
 	var dir := fwd * move.y + right * move.x
-	if dev_drive:
+	if dev_drive or in_cine:
 		update_camera(dt)
 		update_markers()
-		if dev_cat_follow and active == filch:
+		_lantern(dt)
+		if (dev_cat_follow or in_cine) and active == filch and not cat_pinned:
 			cat_follow(dt)
 		return
 	active.input_dir = dir
@@ -686,10 +692,13 @@ func _process(dt: float) -> void:
 	if ins != inside:
 		inside = ins
 		audio.set_outdoors(not ins and castle != null)
+	_lantern(dt)
+
+func _lantern(dt: float) -> void:
 	if filch.lantern_light:
 		var want := 0.0
 		if filch.lantern_mode == 0:
-			want = 1.4 if (ins or dark_level) else 0.35
+			want = 1.4 if (inside or dark_level) else 0.35
 		filch.lantern_light.light_energy = lerpf(filch.lantern_light.light_energy, want, minf(1.0, dt * 3.0))
 
 var cat_hopping := false
@@ -957,6 +966,71 @@ func tween_pos(n: Node3D, to: Vector3, dur: float) -> void:
 	tw.set_pause_mode(Tween.TWEEN_PAUSE_STOP)
 	tw.tween_property(n, "global_position", to, dur).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tw.finished
+
+# ---------------- Zwischensequenzen ----------------
+# Eigene Kamera, Kinobalken, Steuerung gesperrt. Leertaste/E/Esc setzt cine_skip:
+# alle cine_*-Schritte laufen dann sofort ans Ende, die Szene stellt nur noch den Endzustand her.
+var cine_cam: Camera3D
+var in_cine := false
+var cine_skip := false
+
+func cine_begin() -> void:
+	in_cine = true
+	cine_skip = false
+	control_lock = true
+	filch.input_dir = Vector3.ZERO
+	cat.input_dir = Vector3.ZERO
+	if cine_cam == null:
+		cine_cam = Camera3D.new()
+		cine_cam.fov = 55.0
+		cine_cam.near = 0.05
+		cine_cam.far = 1500.0
+		add_child(cine_cam)
+	cine_cam.global_transform = camera.global_transform
+	cine_cam.current = true
+	ui.show_hud(false)
+	ui.letterbox(true)
+
+func cine_end() -> void:
+	camera.current = true
+	ui.letterbox(false)
+	ui.show_hud(true)
+	control_lock = false
+	in_cine = false
+	cine_skip = false
+
+func cine_shot(pos: Vector3, look: Vector3, fov := 55.0) -> void:
+	cine_cam.fov = fov
+	cine_cam.global_position = pos
+	if pos.distance_to(look) > 0.01:
+		cine_cam.look_at(look)
+
+# Kamerafahrt von (p0 -> l0) nach (p1 -> l1), weich ein- und ausgeblendet
+func cine_move(p0: Vector3, l0: Vector3, p1: Vector3, l1: Vector3, sec: float, fov0 := 55.0, fov1 := 55.0) -> void:
+	var k := 0.0
+	while k < 1.0 and not cine_skip:
+		k = minf(1.0, k + minf(get_process_delta_time(), 0.05) / sec)
+		var e := smoothstep(0.0, 1.0, k)
+		cine_shot(p0.lerp(p1, e), l0.lerp(l1, e), lerpf(fov0, fov1, e))
+		await get_tree().process_frame
+
+# Figur in der Szene laufen lassen (Steuerung ist gesperrt, also Eingabe direkt setzen)
+func cine_walk(a: Actor, to: Vector3, max_sec := 6.0, run := false) -> void:
+	var end := t + max_sec
+	a.want_run = run
+	while t < end and not cine_skip and in_cine:
+		var d := Vector3(to.x - a.global_position.x, 0, to.z - a.global_position.z)
+		if d.length() < 0.25:
+			break
+		a.input_dir = d.normalized()
+		await get_tree().process_frame
+	a.input_dir = Vector3.ZERO
+	a.want_run = false
+
+func cine_wait(sec: float) -> void:
+	var end := t + sec
+	while t < end and not cine_skip:
+		await get_tree().process_frame
 
 # ---------------- Porträts für Dialoge ----------------
 func make_portraits() -> void:

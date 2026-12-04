@@ -7,6 +7,11 @@ var root: Node3D
 var M := {}
 var spots := {}
 var steam_emitters: Array = []
+var barrier_body: StaticBody3D
+# Zwischensequenz „Gepäckwagen kippt“: Koffer der Reihe (Mesh + Endlage) und der Wagen
+var row_cases: Array = []
+var cart_node: Node3D
+const CART_AT := Vector3(9.4, 0, 1.4)
 
 func tex_mat(name: String, tint := Color.WHITE, scale := 0.5, rough := 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -192,8 +197,9 @@ func build_hall() -> void:
 	box(Vector3(4.5, 5.35, 10.75), Vector3(3.0, 4.3, 1.5), M.brick)
 	# der "Durchgang": sieht aus wie Mauer, hat aber keine Kollision
 	# (für einen Squib ist die Wand eine Wand – durch kommt Filch nur mit Percy)
-	var magic := box(Vector3(4.5, 1.6, 10.75), Vector3(3.0, 3.2, 1.5), M.brick, true)
+	var magic := box(Vector3(4.5, 1.6, 10.75), Vector3(3.0, 3.2, 1.5), M.brick, false)
 	magic.name = "Barrier"
+	barrier_body = add_collider(Vector3(4.5, 1.6, 10.75), Vector3(3.0, 3.2, 1.5))
 	# Boden im Durchgang (vorher fehlte er hier – man fiel ins Nichts)
 	box(Vector3(4.5, -0.1, 10.75), Vector3(3.4, 0.2, 1.8), M.terrazzo)
 	spots.barrier = Vector3(4.5, 0, 12.4)
@@ -408,10 +414,24 @@ func build_obstacles() -> void:
 		var w := 0.8 + fmod(i * 0.37, 0.5)
 		var h := 0.45 + fmod(i * 0.23, 0.15)
 		var m: Material = M.leather if i % 2 == 0 else M.tweed
-		box(Vector3(x + w / 2, h / 2, 3.0), Vector3(w - 0.05, h, 0.55), m, false)
+		var c := box(Vector3(x + w / 2, h / 2, 3.0), Vector3(w - 0.05, h, 0.55), m, false)
+		c.rotation.y = sin(i * 2.3) * 0.12   # nicht ganz ordentlich – sie sind ja umgefallen
+		row_cases.append([c, c.transform, h])
 		x += w
 		i += 1
 	add_collider(Vector3((x - 2.2) / 2.0, 0.3, 3.0), Vector3(x + 2.2, 0.6, 0.6))
+	# der Gepäckwagen, von dem alles heruntergefallen ist (Drehpunkt an der Kante, liegt in Endlage auf der Seite)
+	cart_node = Node3D.new()
+	cart_node.position = CART_AT + Vector3(-0.5, 0, 0)
+	root.add_child(cart_node)
+	box(Vector3(0.5, 0.38, 0), Vector3(1.0, 0.08, 1.8), M.wood, false, cart_node)
+	box(Vector3(0.5, 0.75, -0.88), Vector3(1.0, 0.7, 0.05), M.wood, false, cart_node)
+	box(Vector3(0.5, 1.2, -0.88), Vector3(1.0, 0.05, 0.05), M.black, false, cart_node)
+	for wz in [-0.65, 0.65]:
+		for wx in [0.15, 0.85]:
+			cyl(Vector3(wx, 0.17, wz), 0.16, 0.06, M.black, "x", cart_node)
+	cart_node.rotation.z = 1.35
+	add_collider(CART_AT + Vector3(-0.6, 0.5, 0), Vector3(2.2, 1.0, 1.9))
 	spots.row = Vector3(4.0, 0, 4.4)
 	# Kistenstapel (nur Deko)
 	box(Vector3(7.5, 0.45, -5.0), Vector3(1.6, 0.9, 1.4), M.wood)

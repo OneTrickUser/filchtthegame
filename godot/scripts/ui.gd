@@ -277,6 +277,25 @@ func _ready() -> void:
 	card_sub.add_theme_color_override("font_outline_color", Color(0.05, 0.04, 0.03))
 	card.add_child(card_sub)
 	card.modulate.a = 0.0
+	# Kinobalken für Zwischensequenzen
+	for top in [true, false]:
+		var bar_r := ColorRect.new()
+		bar_r.color = Color(0, 0, 0, 1)
+		bar_r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		bar_r.set_anchors_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
+		bar_r.anchor_bottom = 0.0 if top else 1.0
+		bar_r.anchor_top = 0.0 if top else 1.0
+		bar_r.offset_top = 0.0
+		bar_r.offset_bottom = 0.0
+		full.add_child(bar_r)
+		cine_bars.append(bar_r)
+	cine_hint = lbl(15, Color(1, 1, 1, 0.55))
+	cine_hint.text = "[Leertaste] überspringen"
+	cine_hint.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	cine_hint.position = Vector2(-230, -34)
+	cine_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	cine_hint.modulate.a = 0.0
+	full.add_child(cine_hint)
 	# Blitz + Schwarzblende
 	flash_rect = ColorRect.new()
 	flash_rect.color = Color(1, 0.97, 0.9, 0)
@@ -457,6 +476,21 @@ func _unhandled_input(e: InputEvent) -> void:
 
 func advance() -> void:
 	_advance = true
+
+var cine_bars: Array = []
+var cine_hint: Label
+var _lb_tw: Tween
+
+# Kinobalken ein-/ausfahren (oben und unten je 11 % der Bildhöhe)
+func letterbox(on: bool, sec := 0.6) -> void:
+	var h := get_viewport().get_visible_rect().size.y * 0.11 if on else 0.0
+	if _lb_tw and _lb_tw.is_valid():
+		_lb_tw.kill()
+	var tw := create_tween().set_parallel(true)
+	_lb_tw = tw
+	tw.tween_property(cine_bars[0], "offset_bottom", h, sec).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(cine_bars[1], "offset_top", -h, sec).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(cine_hint, "modulate:a", 1.0 if on else 0.0, sec)
 
 func show_hud(v: bool) -> void:
 	hud.visible = v

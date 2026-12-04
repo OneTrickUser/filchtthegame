@@ -111,13 +111,22 @@ func _place_mop() -> void:
 	var br := _skel.find_bone("handR")
 	if bl < 0 or br < 0:
 		return
-	var hl := _skel.global_transform * _skel.get_bone_global_pose(bl).origin
-	var hr := _skel.global_transform * _skel.get_bone_global_pose(br).origin
-	var hands := par.to_local((hl + hr) * 0.5)
-	var w := sin(t * 7.0)
-	var head := par.to_local(model.to_global(Vector3(w * 0.34, 0.03, 0.85 + absf(w) * 0.05)))
-	var up := (hands - head).normalized()
-	var x := up.cross(par.to_local(model.to_global(Vector3(0, 0, 1))) - par.to_local(model.to_global(Vector3.ZERO))).normalized()
+	# Handmitte statt Handgelenk (Knochen zeigen entlang ihrer y-Achse)
+	var pl := _skel.get_bone_global_pose(bl)
+	var pr := _skel.get_bone_global_pose(br)
+	var hl := _skel.global_transform * (pl.origin + pl.basis.y.normalized() * 0.07)
+	var hr := _skel.global_transform * (pr.origin + pr.basis.y.normalized() * 0.07)
+	# Der Stiel läuft durch beide Hände (rechts oben, links tiefer); der Kopf sitzt dort, wo die Linie den Boden trifft
+	var top := par.to_local(hr)
+	var low := par.to_local(hl)
+	var up := top - low
+	if up.length() < 0.05:
+		return
+	up = up.normalized()
+	var floor_y := par.to_local(model.to_global(Vector3(0, 0.03, 0))).y
+	var head := low - up * ((low.y - floor_y) / maxf(up.y, 0.3))
+	var fwd := par.to_local(model.to_global(Vector3(0, 0, 1))) - par.to_local(model.to_global(Vector3.ZERO))
+	var x := up.cross(fwd).normalized()
 	var z := x.cross(up).normalized()
 	mop.transform = Transform3D(Basis(x, up, z), head)
 

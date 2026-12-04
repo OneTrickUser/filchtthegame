@@ -55,7 +55,11 @@ func step_intro(_fresh: bool) -> void:
 	g.control_lock = true
 	ui.show_hud(false)
 	await ui.fade(1.0, 0.01)
+	var hall := GreatHall.new()
+	hall.build_feast(g.level_root)
+	hall.seat(g)
 	await ui.show_card("Jahr 1", "Der erste Abend", "Während oben in der Großen Halle das Festessen beginnt,\nbeginnt für einen Mann die Arbeit.", 3.8)
+	await cine_feast(hall)
 	ui.fade(0.0, 1.5)
 	ui.show_hud(true)
 	ui.set_objective("")
@@ -68,6 +72,53 @@ func step_intro(_fresh: bool) -> void:
 	ui.tip("[b]WASD[/b] laufen · [b]Maus[/b] Kamera · [b]Shift[/b] rennen · [b]C[/b] schleichen an/aus · [b]L[/b] Laterne", 9.0)
 	ui.set_objective("Mach deine Abendrunde durch den Schlosshof.")
 	await g.wait(5.0)
+
+# Kamerafahrt: über den Hof zum Schloss, durch ein Fenster in die Große Halle zum Festessen – und wieder hinaus zu Filch
+const HALL_WINDOW := Vector3(7.9, 11.0, -22.0)
+func cine_feast(hall: GreatHall) -> void:
+	var ui: GameUI = g.ui
+	g.cine_begin()
+	var A := Vector3(0, 16, 30)
+	var B := Vector3(4.0, 12.0, 0.0)
+	g.cine_shot(A, Vector3(0, 7, -22))
+	ui.fade(0.0, 1.2)
+	await g.cine_move(A, Vector3(0, 7, -22), B, HALL_WINDOW, 4.0)
+	await g.cine_move(B, HALL_WINDOW, HALL_WINDOW + Vector3(0, 0.05, 2.2), HALL_WINDOW + Vector3(0, 0, -3), 2.4, 55.0, 38.0)
+	if not g.cine_skip:
+		await ui.fade(1.0, 0.3)
+	# in der Halle
+	var p0 := hall.global(Vector3(7.4, 8.5, -4.5))
+	var l0 := hall.global(Vector3(0, 1.0, -16))
+	var p1 := hall.global(Vector3(0.9, 2.5, -7.5))
+	var l1 := hall.global(Vector3(0, 1.4, -30))
+	g.cine_shot(p0, l0, 50.0)
+	if not g.cine_skip:
+		ui.fade(0.0, 0.5)
+		g.audio.play("v_kid%d" % (randi() % 4), -8.0)
+	await g.cine_move(p0, l0, p1, l1, 4.0, 50.0, 55.0)
+	var dumbledore: Npc = null
+	for n: Npc in hall.npcs:
+		if n.rig.kind == "adult" and n.position.y > 0.3:
+			dumbledore = n
+	if dumbledore and not g.cine_skip:
+		dumbledore.say_bubble("Und nun: Haut rein!", 3.0)
+		g.audio.play("v_dumbledore%d" % (randi() % 4), -4.0)
+	await g.cine_move(p1, l1, hall.global(Vector3(0, 2.0, -28.0)), hall.global(Vector3(0, 2.6, -44)), 4.5)
+	if not g.cine_skip:
+		await ui.fade(1.0, 0.4)
+	hall.free_hall()
+	# wieder hinaus: vom Fenster zurück zu Filch im leeren Hof
+	g.set_camera_behind(g.filch)
+	g.update_camera(1.0)
+	var fl: Vector3 = g.filch.global_position + Vector3.UP * 1.2
+	var w0 := HALL_WINDOW + Vector3(0, 0.1, 2.4)
+	g.cine_shot(w0, fl)
+	if not g.cine_skip:
+		ui.fade(0.0, 0.5)
+	var cp: Vector3 = g.camera.global_position
+	await g.cine_move(w0, fl, cp, cp - g.camera.global_basis.z * 5.0, 3.2, 55.0, 62.0)
+	ui.fade(0.0, 0.3)
+	g.cine_end()
 
 func step_peeves(fresh: bool) -> void:
 	var ui: GameUI = g.ui

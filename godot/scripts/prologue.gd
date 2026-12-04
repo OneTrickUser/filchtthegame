@@ -88,10 +88,7 @@ func step_muggle(_fresh: bool) -> void:
 		["filch", "Ein Weasley. Natürlich ist es ein Weasley."],
 		["percy", "Halten Sie sich an meinem Ärmel fest. Augen zu, einfach geradeaus."],
 	])
-	g.control_lock = true
-	await ui.fade(1.0, 0.7)
-	g.ui.flash()
-	g.control_lock = false
+	await cine_barrier()
 
 # ---------------------------------------------------- 1: Bahnsteig
 func step_platform(fresh: bool) -> void:
@@ -105,7 +102,7 @@ func step_platform(fresh: bool) -> void:
 	g.cam_pitch = -0.18
 	place_percy(Vector3(5.5, 0, -0.8), PI)
 	ui.fade(0.0, 0.9)
-	ui.show_hud(true)
+	await cine_cart()
 	await g.say([
 		["erzaehler", "Dampf, Eulen, Gedränge. Gleis 9¾."],
 		["percy", "Willkommen auf dem Gleis! Oh – da ist wohl ein Gepäckwagen umgekippt."],
@@ -636,6 +633,130 @@ func bomb_mat() -> StandardMaterial3D:
 	m.emission = Color("1a3a08")
 	m.roughness = 0.5
 	return m
+
+# ---------------------------------------------------- Zwischensequenzen
+# Filch hält sich an Percys Ärmel fest, beide laufen durch die Absperrung – Schnitt auf die Gleisseite.
+func cine_barrier() -> void:
+	var ui: GameUI = g.ui
+	var st: Station = g.station
+	g.cine_begin()
+	st.barrier_body.collision_layer = 0
+	var ws: float = g.filch.walk_speed
+	g.filch.walk_speed = 1.7
+	percy.look_target = null
+	g.cine_shot(Vector3(3.2, 1.9, 17.2), Vector3(4.6, 1.2, 11.5))
+	percy.go([Vector3(4.75, 0, 12.7), Vector3(4.75, 0, 7.4)], 1.75)
+	await g.cine_wait(0.5)
+	g.cine_walk(g.filch, Vector3(4.4, 0, 8.3), 8.0)
+	await g.cine_move(Vector3(3.2, 1.9, 17.2), Vector3(4.6, 1.2, 11.5), Vector3(3.9, 1.6, 15.0), Vector3(4.6, 1.3, 10.8), 2.6)
+	var end: float = g.t + 3.0
+	while g.filch.global_position.z > 11.0 and g.t < end and not g.cine_skip:
+		await g.get_tree().process_frame
+	g.audio.play("whoosh", -4.0)
+	ui.flash()
+	# Gleisseite: die beiden kommen aus der Mauer
+	g.cine_shot(Vector3(7.9, 1.5, 5.6), Vector3(4.6, 1.25, 9.8), 58.0)
+	end = g.t + 3.0
+	while g.filch.global_position.z > 8.9 and g.t < end and not g.cine_skip:
+		await g.get_tree().process_frame
+	if not g.cine_skip:
+		g.bubble(g.filch, "… Ich hasse diese Wand.", 1.8)
+	await g.cine_wait(1.4)
+	await ui.fade(1.0, 0.5)
+	g.filch.walk_speed = ws
+	st.barrier_body.collision_layer = 5
+	percy.look_target = g.filch
+	g.cine_end()
+
+# Ein Gepäckwagen mit einem Kofferturm wackelt, kippt um – und die Koffer verteilen sich quer über den Bahnsteig.
+func cine_cart() -> void:
+	var st: Station = g.station
+	var cases: Array = st.row_cases
+	var cart: Node3D = st.cart_node
+	var n := cases.size()
+	# Turm auf dem Wagen: zwei Koffer pro Lage, die nahen Koffer der Reihe liegen unten
+	var slots: Array = []
+	var y := 0.42
+	var k := 0
+	while k < n:
+		var lay_h := 0.0
+		for side in [-0.3, 0.3]:
+			if k >= n:
+				break
+			var h: float = cases[n - 1 - k][2]
+			slots.append(Transform3D(Basis(Vector3.UP, sin(k * 1.7) * 0.15), Vector3(0.5 + sin(k * 2.9) * 0.08, y + h / 2.0, side)))
+			lay_h = maxf(lay_h, h)
+			k += 1
+		y += lay_h
+	var fly: Array = []   # je Koffer: [mesh, Ende, Start (beim Loslassen), Loslass-Zeit, Dauer, Bogenhöhe, Drall, gelandet]
+	for i in n:
+		var c: Array = cases[n - 1 - i]
+		var dist: float = (c[1] as Transform3D).origin.distance_to(Station.CART_AT)
+		fly.append([c[0], c[1], Transform3D(), 1.25 + (n - 1 - i) * 0.03, 0.55 + dist * 0.045, 0.5 + dist * 0.09, (1.0 if i % 2 == 0 else -1.0) * (2.0 + fmod(i * 0.77, 2.0)), false])
+	var place_on_cart := func():
+		for i in n:
+			(fly[i][0] as Node3D).transform = cart.transform * (slots[i] as Transform3D)
+	cart.rotation.z = 0.0
+	place_on_cart.call()
+	g.cine_begin()
+	var p0 := Vector3(5.6, 2.5, 8.4)
+	var l0 := Vector3(7.2, 1.2, 2.2)
+	g.cine_shot(p0, l0)
+	var tau := 0.0
+	var landed := 0
+	var said := false
+	while landed < n and not g.cine_skip:
+		var dt := minf(g.get_process_delta_time(), 0.05)
+		tau += dt
+		if tau < 1.1:
+			cart.rotation.z = sin(tau * 13.0) * 0.06 * (tau / 1.1)
+		else:
+			var kk := clampf((tau - 1.1) / 0.6, 0.0, 1.0)
+			cart.rotation.z = 1.35 * kk * kk
+			if not said:
+				said = true
+				g.bubble(percy, "Vorsicht!", 1.6)
+				g.audio.play("whoosh", -6.0, 0.8)
+		landed = 0
+		for i in n:
+			var f: Array = fly[i]
+			var node: Node3D = f[0]
+			if tau < float(f[3]):
+				node.transform = cart.transform * (slots[i] as Transform3D)
+				continue
+			if f[2] == Transform3D():
+				f[2] = node.transform
+			var rel: float = f[3]
+			var dur: float = f[4]
+			var q := clampf((tau - rel) / dur, 0.0, 1.0)
+			var a: Transform3D = f[2]
+			var b: Transform3D = f[1]
+			var arc: float = f[5]
+			var spin: float = f[6]
+			var pos: Vector3 = a.origin.lerp(b.origin, q) + Vector3.UP * (4.0 * q * (1.0 - q) * arc)
+			var rot := Quaternion(a.basis.orthonormalized()).slerp(Quaternion(b.basis.orthonormalized()), q) * Quaternion(Vector3(0, 0, 1), (1.0 - q) * spin)
+			node.transform = Transform3D(Basis(rot), pos)
+			if q >= 1.0:
+				landed += 1
+				if not f[7]:
+					f[7] = true
+					if i % 3 == 0:
+						g.audio.play("clank", -10.0, randf_range(0.8, 1.2))
+						g.cam_shake = 0.15
+		await g.get_tree().process_frame
+	# Endzustand (auch nach dem Überspringen)
+	cart.rotation.z = 1.35
+	for f in fly:
+		(f[0] as Node3D).transform = f[1]
+	await g.cine_wait(0.7)
+	g.bubble(percy, "Ups.", 1.4)
+	await g.cine_wait(0.8)
+	# zurück hinter Filch
+	g.set_camera_behind(g.filch)
+	g.update_camera(1.0)
+	var cp: Vector3 = g.camera.global_position
+	await g.cine_move(g.cine_cam.global_position, g.cine_cam.global_position - g.cine_cam.global_basis.z * 5.0, cp, cp - g.camera.global_basis.z * 5.0, 1.4, 55.0, 62.0)
+	g.cine_end()
 
 func make_trunk() -> Node3D:
 	var st: Station = g.station

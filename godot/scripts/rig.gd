@@ -17,6 +17,11 @@ var base_y := 0.0
 var crouch := 0.0
 var air := false
 var carrying := false
+var mop_ly := 0.0
+var mop_sweep := 1.0
+var mop_ry := -0.5
+var mop_r := Vector3(-1.1, -0.3, -1.4)   # rechter Arm: Hand oben am Stiel vor der Brust
+var mop_l := Vector3(-0.6, 0.4, -0.9)   # linker Arm: Hand weiter unten am Stiel (Werte per --dev=mopsearch gesucht)
 var climb_k := 0.0
 var head_yaw := 0.0
 var talk := false
@@ -81,9 +86,11 @@ func animate(speed: float, dt: float, t: float) -> void:
 	pose("head", (sin(tt * 7.0) * 0.04 if talk else 0.0), head_yaw * 0.5, 0.0)
 	# Arme
 	if mopping:
-		var w := sin(t * 7.0) * 0.18
-		pose("upper_arm.L", -0.55 + w * 0.5, 0, -0.35 + w); pose("forearm.L", -0.7)
-		pose("upper_arm.R", -0.35 - w * 0.5, 0, 0.3 + w); pose("forearm.R", -0.9)
+		# rechte Hand oben am Stiel (vor der Brust), linke weiter unten; gewischt wird aus dem Oberkörper
+		var w := sin(t * 3.2) * mop_sweep
+		pose("chest", lean * 0.3 + 0.1, w * 0.32, 0.0)
+		pose("upper_arm.R", mop_r.x, mop_ry, mop_r.y); pose("forearm.R", mop_r.z)
+		pose("upper_arm.L", mop_l.x, mop_ly, mop_l.y); pose("forearm.L", mop_l.z)
 	elif tinker:
 		pose("upper_arm.L", -1.1 + sin(t * 5.0) * 0.2, 0, -0.15); pose("forearm.L", -0.9)
 		pose("upper_arm.R", -1.0 + cos(t * 5.0) * 0.2, 0, 0.15); pose("forearm.R", -1.0)
