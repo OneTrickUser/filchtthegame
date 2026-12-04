@@ -54,6 +54,29 @@ func run(main, mode: String) -> void:
 		await map_shots()
 	elif mode == "jump":
 		await jump_test()
+	elif mode == "follow":
+		await follow_test()
+	elif mode == "climb":
+		await climb_test()
+	elif mode == "reload":
+		m.start_game(1, 5, false)
+		await secs(8.0)
+		await shot("r_game")
+		m.pause()
+		await secs(1.0)
+		m.dev_reloaded = true
+		out("Hauptmenü …")
+		m._on_menu("mainmenu")
+	elif mode == "lantern":
+		level_mode("village")
+		var f = m.filch
+		out("Laterne: %d Teile, Glas=%s, Licht=%s" % [f.lantern_parts.size(), f.lantern_glass != null, f.lantern_light != null])
+		place(f, Vector3(10, 0, -60), PI)
+		cam(PI * 0.15, -0.15, 3.2)
+		for md in 3:
+			f.set_lantern_mode(md)
+			await secs(2.5)
+			await shot("l%d" % md)
 	elif mode == "title":
 		m.show_title()
 		await secs(4.0)
@@ -159,7 +182,11 @@ func mech() -> void:
 
 func story() -> void:
 	# komplettes Spiel mit N (überspringen) durchklicken
-	m.start_game(0, 0, true)
+	var st := OS.get_environment("DEV_START").split(",")
+	if st.size() == 2:
+		m.start_game(int(st[0]), int(st[1]), false)
+	else:
+		m.start_game(0, 0, true)
 	var t0 := Time.get_ticks_msec()
 	var last := ""
 	var n := 0
@@ -294,3 +321,74 @@ func jump_test() -> void:
 		for pt in pts:
 			await run_to(m.filch, pt, 1.6, true, tr)
 		out("Bach mit Sprüngen: nass=%s, z=%.1f (soll nass=false, z<-94.6)" % [tr.wet, m.filch.global_position.z])
+
+# Mrs. Norris folgt über die Trittsteine, ein Zwilling rennt über Stamm und Bach
+func follow_test() -> void:
+	level_mode("village")
+	m.dev_drive = true
+	m.dev_cat_follow = true
+	var v: Village = m.village
+	await v.fall_tree()
+	place(m.filch, Vector3(13.1, 0, -86.4), PI)
+	place(m.cat, Vector3(13.8, 0, -84.5), PI)
+	await frames(5)
+	var tr := { "wet": false }
+	var pts := [Vector3(13.2, 0, -89.4), Vector3(12.7, 0, -91.0), Vector3(13.3, 0, -92.6), Vector3(13.0, 0, -97.0)]
+	for pt in pts:
+		await run_to(m.filch, pt, 1.6, true, tr)
+	var cat_wet := false
+	var t0 := 0.0
+	while t0 < 8.0:
+		var cp: Vector3 = m.cat.global_position
+		if v.in_stream(cp) and cp.y < 0.2:
+			cat_wet = true
+		if t0 > 1.0 and t0 < 1.1:
+			cam(PI * 0.5, -0.25, 6.0)
+			await shot("f1_katze")
+		await m.get_tree().process_frame
+		t0 += m.get_process_delta_time()
+	out("Katze: z=%.1f nass=%s (soll z<-94, nass=false)" % [m.cat.global_position.z, cat_wet])
+	var fred: Npc = m.make_npc("fred", Vector3(11.0, 0, -58.0), PI)
+	fred.set_solid(false)
+	fred.hop = true
+	fred.water = v.in_stream
+	var run: Array = []
+	for p in Village.PATH.slice(1):
+		run.append(Vector3(p.x, 0, p.y))
+	fred.go(run, 5.6)
+	var max_log := 0.0
+	var wet_n := 0
+	t0 = 0.0
+	while t0 < 14.0 and not fred.arrived():
+		var fp: Vector3 = fred.position
+		if Vector2(fp.x, fp.z).distance_to(Village.LOG_C) < 2.0:
+			max_log = maxf(max_log, fp.y)
+		if v.in_stream(fp) and fp.y < 0.12 and not fred.air:
+			wet_n += 1
+		await m.get_tree().process_frame
+		t0 += m.get_process_delta_time()
+	out("Zwilling: Stamm max y=%.2f (soll >0.85), Bodenkontakt im Wasser=%d Bilder (soll ~0), z=%.1f" % [max_log, wet_n, fred.position.z])
+
+# Kletter-Tutorial: Filch zieht sich auf den Gepäckberg
+func climb_test() -> void:
+	level_mode("station")
+	m.dev_drive = true
+	var st: Station = m.station
+	var front: Vector3 = st.spots.pile_front
+	place(m.filch, front + Vector3(0, 0, 1.5), PI)
+	cam(PI * 0.8, -0.2, 5.0)
+	await frames(5)
+	await shot("k0_berg")
+	var t0 := 0.0
+	while t0 < 4.0 and m.filch.global_position.y < 1.2:
+		var d: Vector3 = st.spots.trunk - m.filch.global_position
+		d.y = 0
+		m.filch.input_dir = d.normalized()
+		if m.filch.is_on_floor() and m.filch.global_position.distance_to(front) < 1.2:
+			m.filch.jump()
+		await m.get_tree().process_frame
+		t0 += m.get_process_delta_time()
+	m.filch.input_dir = Vector3.ZERO
+	await secs(1.0)
+	await shot("k1_oben")
+	out("Klettern: y=%.2f (soll ~1.4)" % m.filch.global_position.y)

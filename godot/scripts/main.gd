@@ -4,6 +4,7 @@ extends Node3D
 
 const SAVE_PATH := "user://filch_save.json"
 static var boot_action := ""
+static var dev_reloaded := false
 
 var ui: GameUI
 var audio: Sfx
@@ -54,34 +55,25 @@ var hold_snd := 0.0
 var pause_time := 0
 var dev_mode := ""
 var dev_drive := false
+var dev_cat_follow := false
 var story_done := false
 var dbg := {}
 
 const START_FLAG := "user://start_laeuft.flag"
 
-# Stürzt das Spiel kurz nach dem Start ab (meist Grafiktreiber/Vulkan), bleibt die Marke liegen.
-# Beim nächsten Start wird dann override.cfg neben der exe angelegt -> einfache OpenGL-Grafik.
+# Aufräumen: Eine frühere Version hat nach Abstürzen automatisch override.cfg (einfache Grafik)
+# neben der exe angelegt. Die Abstürze lagen nicht an der Grafik -> Datei wieder entfernen.
 func _crash_guard() -> bool:
 	if OS.has_feature("editor"):
 		return false
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(START_FLAG))
 	var ovr := OS.get_executable_path().get_base_dir().path_join("override.cfg")
-	var compat := RenderingServer.get_current_rendering_method() == "gl_compatibility"
-	if FileAccess.file_exists(START_FLAG) and not compat and not FileAccess.file_exists(ovr):
-		var f := FileAccess.open(ovr, FileAccess.WRITE)
-		if f:
-			f.store_string("; Automatisch angelegt, weil das Spiel beim letzten Start abgestürzt ist.\n" +
-				"; Einfache Grafik (OpenGL). Diese Datei löschen = wieder volle Grafik.\n" +
-				"[rendering]\nrenderer/rendering_method=\"gl_compatibility\"\n")
-			f.close()
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(START_FLAG))
+	if FileAccess.file_exists(ovr) and FileAccess.get_file_as_string(ovr).begins_with("; Automatisch angelegt"):
+		DirAccess.remove_absolute(ovr)
+		if RenderingServer.get_current_rendering_method() == "gl_compatibility" and not "--rendering-method" in OS.get_cmdline_args():
 			OS.set_restart_on_exit(true, OS.get_cmdline_args())
 			get_tree().quit()
 			return true
-	var m := FileAccess.open(START_FLAG, FileAccess.WRITE)
-	if m:
-		m.store_string("1")
-		m.close()
-	get_tree().create_timer(10.0, true).timeout.connect(func(): DirAccess.remove_absolute(ProjectSettings.globalize_path(START_FLAG)))
 	return false
 
 func _ready() -> void:
@@ -107,6 +99,15 @@ func _ready() -> void:
 		if a.begins_with("--dev="):
 			dev_mode = a.substr(6)
 	await make_portraits()
+	if dev_mode != "" and dev_reloaded:
+		print("DEV: nach Neuladen im Hauptmenü")
+		show_title()
+		await get_tree().create_timer(6.0).timeout
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png(OS.get_environment("SHOT_DIR") + "/r_title.png")
+		print("DEV: shot r_title")
+		get_tree().quit()
+		return
 	if dev_mode != "":
 		dev_run = DevRun.new()
 		dev_run.run(self, dev_mode)
@@ -177,12 +178,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("skip"):
 		skip_task()
 	if e.is_action_pressed("lantern"):
-		filch.lantern_mode = (filch.lantern_mode + 1) % 3
-		if filch.lantern_glass:
-			var m := filch.lantern_glass.get_active_material(0)
-			if m is StandardMaterial3D:
-				(m as StandardMaterial3D).emission_energy_multiplier = 1.6 if filch.lantern_mode == 0 else 0.05
-		audio.play("pickup", -8.0)
+		filch.set_lantern_mode((filch.lantern_mode + 1) % 3)
 		ui.toast(["Laterne an", "Laterne aus", "Laterne weggesteckt"][filch.lantern_mode], 1.0)
 	if e.is_action_pressed("interact"):
 		var it = current_interact()
@@ -329,6 +325,7 @@ func load_level(which: String) -> void:
 	map_view.close()
 	map_view.set_info({})
 	dark_level = false
+	audio.birds = which == "station"
 	audio.set_track("bahnhof" if which == "station" else "titel")
 	if which == "station":
 		station = Station.new()
@@ -353,14 +350,20 @@ func load_level(which: String) -> void:
 		castle = Castle.new()
 		level_root.add_child(castle)
 		castle.build()
-		_set_sky("dusk")
+		# Hauptmenü: Abendstimmung mit Schülern. Kapitel 1 spielt während des Festessens:
+		# Nacht, alle Schüler sind in der Großen Halle -> Hof und Korridore leer.
+		var feast := state != "title"
+		_set_sky("night" if feast else "dusk")
+		dark_level = feast
+		audio.birds = not feast
 		map_view.set_info(castle.map_info())
 		gallery = Gallery.new()
 		level_root.add_child(gallery)
 		gallery.setup(self)
-		crowd = Crowd.new()
-		level_root.add_child(crowd)
-		crowd.setup(self, Crowd.castle_defs())
+		if not feast:
+			crowd = Crowd.new()
+			level_root.add_child(crowd)
+			crowd.setup(self, Crowd.castle_defs())
 		audio.set_outdoors(true)
 	inside = false
 
@@ -616,6 +619,8 @@ func _process(dt: float) -> void:
 	if dev_drive:
 		update_camera(dt)
 		update_markers()
+		if dev_cat_follow and active == filch:
+			cat_follow(dt)
 		return
 	active.input_dir = dir
 	var running := can_move and Input.is_action_pressed("run") and dir.length() > 0.1
@@ -664,7 +669,68 @@ func _process(dt: float) -> void:
 			want = 1.4 if (ins or dark_level) else 0.35
 		filch.lantern_light.light_energy = lerpf(filch.lantern_light.light_energy, want, minf(1.0, dt * 3.0))
 
+var cat_hopping := false
+
+# Hogsmeade: Mrs. Norris nimmt die Trittsteine, statt durchs Wasser zu laufen
+func _cat_stream(dt: float) -> bool:
+	if village == null:
+		return false
+	if cat_hopping:
+		return true
+	var s: Rect2 = Village.STREAM
+	var fp := Vector2(filch.global_position.x, filch.global_position.z)
+	var cp := Vector2(cat.global_position.x, cat.global_position.z)
+	if s.has_point(cp):
+		return false
+	if s.has_point(fp):
+		cat.input_dir = Vector3.ZERO   # am Ufer warten, bis Filch drüben ist
+		return true
+	var top := s.position.y
+	var bot := s.end.y
+	var across := (fp.y < top and cp.y > bot) or (fp.y > bot and cp.y < top)
+	if not across:
+		return false
+	var pts: Array = [Vector3(13.3, 0, bot + 0.8)]
+	for st: Vector2 in Village.STONES:
+		pts.append(Vector3(st.x, Village.STONE_TOP, st.y))
+	pts.append(Vector3(13.2, 0, top - 0.8))
+	if cp.y < top:
+		pts.reverse()
+	var start: Vector3 = pts[0]
+	var d := start - cat.global_position
+	d.y = 0
+	if d.length() < 0.6:
+		_cat_cross(pts.slice(1))
+	else:
+		cat.input_dir = d.normalized() * clampf(d.length() / 1.5, 0.4, 1.0)
+		cat.want_run = d.length() > 4.0
+	cat_stuck = 0.0
+	return true
+
+func _cat_cross(pts: Array) -> void:
+	cat_hopping = true
+	cat.input_dir = Vector3.ZERO
+	cat.set_physics_process(false)
+	for p: Vector3 in pts:
+		var a := cat.global_position
+		cat.yaw = atan2(p.x - a.x, p.z - a.z)
+		cat.model.rotation.y = cat.yaw
+		if cat.cat_anim:
+			cat.cat_anim.air = true
+		var hopf := func(k: float): cat.global_position = a.lerp(p, k) + Vector3.UP * sin(k * PI) * 0.45
+		var tw := create_tween()
+		tw.tween_method(hopf, 0.0, 1.0, 0.34)
+		await tw.finished
+		if cat.cat_anim:
+			cat.cat_anim.air = false
+		await get_tree().create_timer(0.15).timeout
+	cat.velocity = Vector3.ZERO
+	cat.set_physics_process(true)
+	cat_hopping = false
+
 func cat_follow(dt: float) -> void:
+	if _cat_stream(dt):
+		return
 	var tgt := filch.global_position - filch.forward() * 1.1 + Vector3(sin(filch.yaw + 1.6), 0, cos(filch.yaw + 1.6)) * 0.7
 	var d := tgt - cat.global_position
 	d.y = 0

@@ -6,3 +6,5 @@ world/*_[0-9]*.png
 musik/*.mp3
 musik/*.ogg
 musik/*.wav
+!textures/*.import
+!audio/*.import

@@ -120,21 +120,26 @@ func step_platform(fresh: bool) -> void:
 	g.skip_fn = Callable()
 	g.remove_marker(mk0)
 	await g.say([["percy", "Na bitte! Sehen Sie, geht doch."], ["filch", "Mein Knie sieht das anders."]])
-	# Truhe auf der Gepäckkarre ganz hinten am Bahnsteig
+	# Truhe oben auf dem Gepäckberg ganz hinten am Bahnsteig -> Klettern lernen
 	var trunk := make_trunk()
 	g.lnode(trunk)
 	trunk.global_position = S.trunk
 	await g.say([
-		["percy", "Sehr gut! Ihre Truhe … steht leider noch ganz hinten auf einer Gepäckkarre."],
-		["filch", "Selbstverständlich tut sie das."],
+		["percy", "Sehr gut! Ihre Truhe … liegt leider ganz oben auf dem Gepäckberg da hinten. Die Karre ist umgekippt."],
+		["filch", "Selbstverständlich tut sie das. Und wer klettert? Der Hausmeister."],
 	])
-	ui.set_objective("Hol deine [b]Truhe[/b] von der Gepäckkarre hinten am Bahnsteig.")
-	var mk = g.add_marker(S.trunk, 1.4)
+	ui.set_objective("Kletter auf den [b]Gepäckberg[/b] hinten am Bahnsteig und hol deine [b]Truhe[/b].")
+	var mk = g.add_marker(S.trunk, 1.0)
 	var got := { "v": false }
-	g.add_interact({ "pos": S.trunk, "r": 1.7, "label": "Truhe nehmen", "cond": func(): return g.filch.carried == null,
+	var climb_tip := { "v": false }
+	g.add_interact({ "pos": S.trunk, "r": 1.5, "label": "Truhe nehmen", "cond": func(): return g.filch.carried == null and g.filch.global_position.y > S.trunk.y - 0.4,
 		"on_done": func(): got.v = true })
-	g.skip_fn = func(): g.place_actor(g.filch, S.trunk + Vector3(-1.2, -S.trunk.y, 0.3), PI); got.v = true
-	await g.wait_until(func(): return got.v)
+	g.skip_fn = func(): g.place_actor(g.filch, S.trunk + Vector3(-0.6, 0.05, 0.3), PI); got.v = true
+	while not got.v:
+		if not climb_tip.v and g.filch.global_position.distance_to(S.pile_front) < 3.0:
+			climb_tip.v = true
+			ui.tip("Zu hoch zum Drüberspringen: Lauf an die Kante und drück die [b]Leertaste[/b] – Filch [b]zieht sich hoch[/b].", 9.0)
+		await g.get_tree().process_frame
 	g.skip_fn = Callable()
 	g.interactables.clear()
 	g.remove_marker(mk)
@@ -220,7 +225,42 @@ func step_sneak(fresh: bool) -> void:
 	bomb.material_override = bomb_mat()
 	kid.add_child(bomb)
 	bomb.position = Vector3(0.18, 1.0, 0.3)
-	var K := { "state": "busy", "t": 0.0, "next": 4.0, "meter": 0.0, "armed": false, "caught": false }
+	var K := { "state": "busy", "t": 0.0, "next": 4.0, "meter": 0.0, "armed": false, "caught": false, "ct": 0.0 }
+	# Sichtkegel wie bei den Zwillingen: zeigt, wohin der Junge schaut (Koffer werfen Sichtschatten)
+	var cone_mesh := ImmediateMesh.new()
+	var cone := MeshInstance3D.new()
+	cone.mesh = cone_mesh
+	var cmat := StandardMaterial3D.new()
+	cmat.albedo_color = Color(1.0, 0.88, 0.4, 0.2)
+	cmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	cmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	cmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	cmat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
+	cone.material_override = cmat
+	cone.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	cone.visible = false
+	g.lnode(cone)
+	cone.global_position = bp + Vector3.UP * 0.05
+	var build_cone := func():
+		var space: PhysicsDirectSpaceState3D = g.get_world_3d().direct_space_state
+		var eye := bp + Vector3.UP * 0.55
+		cone_mesh.clear_surfaces()
+		cone_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		var pa = null
+		for i in 33:
+			var a: float = kid.yaw - 0.8 + 1.6 * i / 32.0
+			var dir := Vector3(sin(a), 0, cos(a))
+			var q := PhysicsRayQueryParameters3D.create(eye, eye + dir * 9.0, 1)
+			q.exclude = [kid.body.get_rid(), g.filch.get_rid(), g.cat.get_rid()]
+			var hit: Dictionary = space.intersect_ray(q)
+			var d := 9.0 if hit.is_empty() else Vector2(hit.position.x - eye.x, hit.position.z - eye.z).length()
+			var p := dir * d
+			if pa != null:
+				cone_mesh.surface_add_vertex(Vector3.ZERO)
+				cone_mesh.surface_add_vertex(pa)
+				cone_mesh.surface_add_vertex(p)
+			pa = p
+		cone_mesh.surface_end()
 	var upd := func(dt: float):
 		if not is_instance_valid(kid):
 			return
@@ -234,6 +274,13 @@ func step_sneak(fresh: bool) -> void:
 			kid.rig.tinker = not look_back
 			kid.rig.crouch = 0.2
 			bomb.position = kid.model.transform * Vector3(0.0, 1.05, 0.32)
+			cone.visible = K.armed
+			if K.armed:
+				K.ct -= dt
+				if K.ct <= 0.0:
+					K.ct = 0.05
+					build_cone.call()
+				cmat.albedo_color = Color(1.0, 0.88, 0.4, 0.2).lerp(Color(1.0, 0.3, 0.2, 0.3), minf(1.0, K.meter))
 			if K.armed and g.state == "play" and not ui.dialog_active:
 				var f: Vector3 = g.filch.global_position
 				var dx := f.x - bp.x
@@ -287,6 +334,7 @@ func step_sneak(fresh: bool) -> void:
 	g.interactables.clear()
 	K.armed = false
 	K.state = "caught"
+	cone.queue_free()
 	ui.detect(null)
 	g.remove_marker(mk)
 	kid.face_point(g.filch.global_position)
@@ -354,7 +402,7 @@ func step_arrival(_fresh: bool) -> void:
 	g.place_actor(g.cat, S.exit_train + Vector3(0.6, 0.4, 1.0), PI / 2)
 	g.set_camera_behind(g.filch)
 	g.cam_pitch = -0.16
-	g.filch.lantern_mode = 0
+	g.filch.set_lantern_mode(0)
 	g.audio.play("whoosh", -6.0)
 	ui.fade(0.0, 1.4)
 	await g.wait(0.8)
@@ -452,6 +500,8 @@ func step_arrival(_fresh: bool) -> void:
 	for n in [fred, george]:
 		n.set_solid(false)
 		n.look_target = null
+		n.hop = true
+		n.water = V.in_stream
 	fred.go(run, 5.6)
 	george.go(run.map(func(v): return v + Vector3(0.7, 0, 0.6)), 5.4)
 	g.audio.play("cackle", -8.0, 0.8)

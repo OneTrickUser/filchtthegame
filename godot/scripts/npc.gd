@@ -24,6 +24,10 @@ var manual := false           # Story-Skript steuert Animation/Drehung selbst
 var auto_anim := true
 var map_name := ""            # Name auf der Karte ("" = nicht eingezeichnet)
 var map_important := false
+var hop := false              # springt über Hindernisse/Wasser statt hindurchzugleiten
+var water: Callable           # (Vector3) -> bool: steht hier Wasser?
+var vy := 0.0
+var air := false
 
 func setup(scene_path: String, kind := "student", h := 1.95) -> void:
 	model = load(scene_path).instantiate()
@@ -87,6 +91,25 @@ func say_bubble(text: String, sec := 3.0) -> void:
 	bubble_until = t + sec
 	talking_until = t + sec
 
+func _hop(g: float, dt: float) -> void:
+	const GRAV := 14.0
+	var wet: bool = water.is_valid() and water.call(position)
+	if air:
+		vy -= GRAV * dt
+		position.y += vy * dt
+		if position.y <= g and vy < 0.0:
+			position.y = g
+			air = false
+	elif g > position.y + 0.15 or (wet and speed > 0.0 and g < 0.1) or (g < position.y - 0.15 and wet):
+		vy = sqrt(2.0 * GRAV * (maxf(g - position.y, 0.0) + 0.45))
+		air = true
+	elif g < position.y - 0.15:
+		vy = 0.0
+		air = true
+	else:
+		position.y = g
+	rig.air = air
+
 func _process(dt: float) -> void:
 	t += dt
 	speed = 0.0
@@ -103,7 +126,10 @@ func _process(dt: float) -> void:
 			base_yaw = yaw
 	if ground.is_valid():
 		var g: float = ground.call(position.x, position.z, position.y)
-		position.y = lerpf(position.y, g, minf(1.0, dt * (10.0 if g < position.y else 18.0)))
+		if hop:
+			_hop(g, dt)
+		else:
+			position.y = lerpf(position.y, g, minf(1.0, dt * (10.0 if g < position.y else 18.0)))
 	if not manual:
 		var hy := 0.0
 		if look_target and is_instance_valid(look_target):

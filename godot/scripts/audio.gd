@@ -9,6 +9,7 @@ var wind: AudioStreamPlayer
 var music_on := true
 var outdoors := true
 var bird_t := 2.5
+var birds := true   # nachts aus
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -138,5 +139,5 @@ func _process(dt: float) -> void:
 	bird_t -= dt
 	if bird_t < 0.0:
 		bird_t = 2.5
-		if outdoors and randf() < 0.5 and not get_tree().paused:
+		if outdoors and birds and randf() < 0.5 and not get_tree().paused:
 			play("bird%d" % (randi() % 3), -10.0, randf_range(0.9, 1.15))

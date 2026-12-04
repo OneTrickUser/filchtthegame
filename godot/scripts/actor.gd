@@ -62,19 +62,49 @@ func setup(k: String, scene_path: String) -> void:
 	if mop:
 		mop_base = mop.transform
 		mop.visible = false
-	lantern = model.find_child("lantern", true, false)
-	lantern_glass = model.find_child("lanternGlass", true, false) as MeshInstance3D
-	if lantern:
-		lantern_light = OmniLight3D.new()
-		lantern_light.light_color = Color(1.0, 0.7, 0.32)
-		lantern_light.omni_range = 7.0
-		lantern_light.light_energy = 0.0
-		lantern_light.shadow_enabled = false
-		lantern_light.position = Vector3(0, -0.2, 0)
-		lantern.add_child(lantern_light)
+	_find_lantern()
 	floor_snap_length = 0.35
 	floor_max_angle = deg_to_rad(50)
 	safe_margin = 0.02
+
+# Der Import macht aus den Laternenteilen Knochen + BoneAttachment3D (der Knoten "lantern" wird zum Knochen).
+# Teile = alle Anhänge, deren Knochen am Knochen "lantern" hängt.
+var lantern_parts: Array = []
+func _find_lantern() -> void:
+	var sk: Skeleton3D = model.find_child("Skeleton3D", true, false) as Skeleton3D
+	var li := sk.find_bone("lantern") if sk else -1
+	if li < 0:
+		return
+	for ba: BoneAttachment3D in sk.find_children("*", "BoneAttachment3D", false, false):
+		var bi := sk.find_bone(ba.bone_name)
+		if bi >= 0 and (bi == li or sk.get_bone_parent(bi) == li):
+			lantern_parts.append(ba)
+			if ba.bone_name == "lanternGlass":
+				lantern = ba
+				for c in ba.get_children():
+					if c is MeshInstance3D:
+						lantern_glass = c
+	if lantern_parts.is_empty():
+		return
+	if lantern == null:
+		lantern = lantern_parts[0]
+	if lantern_glass:
+		var mat := lantern_glass.get_active_material(0)
+		if mat is StandardMaterial3D:
+			lantern_glass.material_override = mat.duplicate()
+	lantern_light = OmniLight3D.new()
+	lantern_light.light_color = Color(1.0, 0.7, 0.32)
+	lantern_light.omni_range = 7.0
+	lantern_light.light_energy = 0.0
+	lantern_light.shadow_enabled = false
+	lantern.add_child(lantern_light)
+
+func set_lantern_mode(mode: int) -> void:
+	lantern_mode = mode
+	if lantern_glass and lantern_glass.material_override is StandardMaterial3D:
+		var m := lantern_glass.material_override as StandardMaterial3D
+		m.emission_energy_multiplier = 1.6 if mode == 0 else 0.0
+		m.albedo_color = Color(1, 0.64, 0.19, 0.85) if mode == 0 else Color(0.35, 0.3, 0.24, 0.6)
 
 func forward() -> Vector3:
 	return Vector3(sin(yaw), 0, cos(yaw))
@@ -150,8 +180,9 @@ func _animate(dt: float) -> void:
 				mop.transform = mop_base
 				mop.position.x += w * 0.18
 				mop.rotate_object_local(Vector3(0, 0, 1), -w * 0.25)
-		if lantern:
-			lantern.visible = not mopping and lantern_mode != 2
+		var lv := not mopping and lantern_mode != 2
+		for p: Node3D in lantern_parts:
+			p.visible = lv
 	elif cat_anim:
 		cat_anim.air = air
 		cat_anim.crouch = lerpf(cat_anim.crouch, 1.0 if sneaking else 0.0, minf(1.0, dt * 8.0))

@@ -121,10 +121,10 @@ func build_cone() -> void:
 		angs.append(-HALF + 2.0 * HALF * i / SEG)
 	var eps := 0.0015
 	var r2: float = pow(view.range + 1.5, 2)
+	# Strahlen genau an allen Ecken in der Nähe – auch an niedrigen Kästen (Pflanzkübel, Stufen):
+	# deren Kanten begrenzen den Kegel über die Bodenhöhe, sonst „zuckt“ die Kontur beim Umschauen
 	for list in [castle.near_cols, castle.near_sight]:
 		for c in list:
-			if not castle.sight_blocks(c, view.hy, view.base):
-				continue
 			for xz in [[c.minX, c.minZ], [c.minX, c.maxZ], [c.maxX, c.minZ], [c.maxX, c.maxZ]]:
 				var dx: float = xz[0] - view.gx
 				var dz: float = xz[1] - view.gz

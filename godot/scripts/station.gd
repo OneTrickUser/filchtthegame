@@ -416,15 +416,24 @@ func build_obstacles() -> void:
 	# Kistenstapel (nur Deko)
 	box(Vector3(7.5, 0.45, -5.0), Vector3(1.6, 0.9, 1.4), M.wood)
 	box(Vector3(7.5, 1.3, -5.0), Vector3(1.4, 0.8, 1.2), M.wood)
-	# Gepäckkarre hinten am Bahnsteig – darauf steht Filchs Truhe
-	var cart := Vector3(8.6, 0, -25.5)
-	box(cart + Vector3(0, 0.34, 0), Vector3(1.0, 0.08, 1.6), M.wood, false)
-	for cx in [-0.4, 0.4]:
-		for cz in [-0.6, 0.6]:
-			cyl(cart + Vector3(cx, 0.15, cz), 0.15, 0.06, M.black, "x")
-	box(cart + Vector3(0, 0.75, 0.82), Vector3(0.06, 0.9, 0.06), M.black, false)
-	add_collider(cart + Vector3(0, 0.35, 0), Vector3(1.0, 0.7, 1.6))
-	spots.trunk = cart + Vector3(0, 0.38, 0)
+	# Gepäckberg hinten am Bahnsteig (Kletter-Tutorial): oben liegt Filchs Truhe, die Karre ist umgekippt
+	var pile := Vector3(8.6, 0, -25.5)
+	box(pile + Vector3(-0.55, 0.35, 0.0), Vector3(1.05, 0.7, 1.75), M.leather, false)
+	box(pile + Vector3(0.55, 0.35, 0.05), Vector3(1.05, 0.7, 1.7), M.tweed, false)
+	box(pile + Vector3(-0.3, 1.05, -0.05), Vector3(1.5, 0.7, 1.6), M.tweed, false)
+	box(pile + Vector3(0.75, 1.05, 0.0), Vector3(0.6, 0.7, 1.6), M.leather, false)
+	for sx in [-0.55, 0.55]:
+		box(pile + Vector3(sx, 0.35, 0.89), Vector3(0.3, 0.05, 0.02), M.gold, false)
+	add_collider(pile + Vector3(0, 0.7, 0), Vector3(2.2, 1.4, 1.8))
+	spots.trunk = pile + Vector3(0.1, 1.4, -0.2)
+	spots.pile_front = pile + Vector3(0, 0, 1.6)
+	# umgekippte Gepäckkarre daneben
+	var cart := Vector3(6.6, 0, -25.2)
+	var ct := box(cart + Vector3(0, 0.5, 0), Vector3(0.08, 1.0, 1.6), M.wood, false)
+	ct.rotation.z = 0.35
+	for cz in [-0.6, 0.6]:
+		cyl(cart + Vector3(0.4, 0.15, cz), 0.15, 0.06, M.black, "x")
+	add_collider(cart + Vector3(0, 0.4, 0), Vector3(0.5, 0.8, 1.6))
 	# Nische aus Kisten: nur die Katze passt durch die Lücke
 	box(Vector3(8.2, 1.3, -14.5), Vector3(1.6, 2.6, 0.6), M.wood)
 	box(Vector3(10.2, 1.3, -14.5), Vector3(1.4, 2.6, 0.6), M.wood)

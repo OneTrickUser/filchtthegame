@@ -100,7 +100,7 @@ func build_ground() -> void:
 	box(Vector3(-35, -0.5, -107.5), Vector3(60, 1.0, 65), M.grass)              # Westen hinter dem Zugende
 	box(Vector3(-35, -0.5, -20), Vector3(52, 1.0, 100), M.grass)                # hinter dem Gleis
 	# Bahnsteig
-	box(Vector3(1.2, -0.55, -22), Vector3(7.6, 1.1, 64), M.slab)
+	box(Vector3(1.2, -0.54, -22), Vector3(7.6, 1.1, 64), M.slab)   # 1 cm über der Wiese (kein Flimmern)
 	# Gleisbett
 	box(Vector3(-6.0, -1.15, -30), Vector3(6.8, 0.1, 90), M.gravel)
 	for x in [-4.92, -3.48]:
@@ -205,10 +205,11 @@ func build_path() -> void:
 		var a: Vector2 = PATH[i]
 		var b: Vector2 = PATH[i + 1]
 		var d := b - a
-		var s := box(Vector3((a.x + b.x) / 2, 0.012, (a.y + b.y) / 2), Vector3(PATH_W, 0.02, d.length() + PATH_W * 0.6), M.dirt, false)
+		# jedes Teilstück minimal höher, sonst flimmern die Überlappungen (z-fighting)
+		var s := box(Vector3((a.x + b.x) / 2, 0.014 + i * 0.006, (a.y + b.y) / 2), Vector3(PATH_W, 0.02, d.length() + PATH_W * 0.6), M.dirt, false)
 		s.rotation.y = atan2(d.x, d.y)
 	# Weg auf dem Hof bis zum Bahnsteig
-	box(Vector3(9.0, 0.012, -38), Vector3(PATH_W, 0.02, 26), M.dirt, false)
+	box(Vector3(9.0, 0.006, -38), Vector3(PATH_W, 0.02, 26), M.dirt, false)
 	for side in [-1.0, 1.0]:
 		var o := _offset(PATH, side * (PATH_W / 2.0 + 0.6))
 		for i in o.size() - 1:
@@ -390,7 +391,7 @@ func build_stream() -> void:
 	wm.albedo_color = Color(0.1, 0.16, 0.24)
 	wm.metallic = 0.5
 	wm.roughness = 0.1
-	var w := box(Vector3(STREAM.get_center().x, 0.03, STREAM.get_center().y), Vector3(STREAM.size.x, 0.02, STREAM.size.y), wm, false)
+	var w := box(Vector3(STREAM.get_center().x, 0.075, STREAM.get_center().y), Vector3(STREAM.size.x, 0.02, STREAM.size.y), wm, false)
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Ufersteine
 	var rng := RandomNumberGenerator.new()

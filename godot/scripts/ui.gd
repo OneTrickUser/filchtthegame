@@ -236,6 +236,7 @@ func _ready() -> void:
 	ps.corner_detail = 16
 	dlg_pt_box.add_theme_stylebox_override("panel", ps)
 	dlg_pt_box.custom_minimum_size = Vector2(136, 136)
+	dlg_pt_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	dlg_pt_box.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	dlg_pt = TextureRect.new()
 	dlg_pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -463,11 +464,20 @@ func show_hud(v: bool) -> void:
 func set_objective(t: String) -> void:
 	obj_panel.visible = t != ""
 	obj_text.text = t
+	_refit(obj_panel)
+
+# RichTextLabel (fit_content) kennt seine Höhe erst nach dem Umbruch -> Kasten danach neu anpassen
+func _refit(c: Control) -> void:
+	for i in 2:
+		await get_tree().process_frame
+		if is_instance_valid(c):
+			c.reset_size()
 
 func tip(t: String, sec := 8.0) -> void:
 	tip_text.text = "[center]" + t + "[/center]"
 	tip_panel.visible = true
 	tip_until = now + sec
+	_refit(tip_panel)
 
 func toast(t: String, sec := 2.0) -> void:
 	toast_lbl.text = "[center]" + t + "[/center]"

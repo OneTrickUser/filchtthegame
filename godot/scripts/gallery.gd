@@ -149,19 +149,12 @@ func _plan() -> void:
 			z -= w / 2.0
 
 func _request() -> void:
-	if requested:
-		return
 	requested = true
-	for j in jobs:
-		ResourceLoader.load_threaded_request("res://models/%s.glb" % j.c.file)
 
+# Ein Modell pro Bild laden (früher im Hintergrund-Thread – konnte beim Zurück ins Hauptmenü hängen)
 func _build_one() -> void:
-	var j: Dictionary = jobs[0]
-	var path := "res://models/%s.glb" % j.c.file
-	if ResourceLoader.load_threaded_get_status(path) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
-		return
-	jobs.pop_front()
-	var ps: PackedScene = ResourceLoader.load_threaded_get(path)
+	var j: Dictionary = jobs.pop_front()
+	var ps: PackedScene = load("res://models/%s.glb" % j.c.file)
 	if ps == null:
 		return
 	var m: Node3D = ps.instantiate()
@@ -185,30 +178,36 @@ func _build_one() -> void:
 	post.material_override = pm
 	post.position = Vector3(j.x - 0.6, j.y + 0.2, j.z)
 	group.add_child(post)
+	# Schild: Platte + Schrift in einem gemeinsamen, nach hinten gekippten Halter
+	var sign := Node3D.new()
+	sign.position = Vector3(j.x - 0.63, j.y + 0.44, j.z)
+	sign.rotation.z = 0.5
+	group.add_child(sign)
 	var plate := MeshInstance3D.new()
 	var qb := BoxMesh.new()
-	qb.size = Vector3(0.02, 0.19, 0.62)
+	qb.size = Vector3(0.02, 0.26, 0.72)
 	plate.mesh = qb
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = Color(0.85, 0.72, 0.42)
 	gm.metallic = 0.6
 	gm.roughness = 0.4
 	plate.material_override = gm
-	plate.position = Vector3(j.x - 0.63, j.y + 0.42, j.z)
-	plate.rotation.z = 0.5
-	group.add_child(plate)
+	sign.add_child(plate)
 	var l := Label3D.new()
 	l.text = "%s\nab Jahr %d" % [j.c.name, j.c.year]
 	l.font = load("res://fonts/Caladea-Bold.ttf")
-	l.font_size = 22
-	l.pixel_size = 0.0035
+	l.font_size = 20
+	l.pixel_size = 0.003
+	l.width = 220.0
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.line_spacing = -4.0
 	l.modulate = Color(0.23, 0.14, 0.04)
 	l.outline_size = 0
 	l.shaded = false
-	l.position = Vector3(j.x - 0.645, j.y + 0.425, j.z)
+	l.double_sided = false
+	l.position = Vector3(-0.016, 0, 0)
 	l.rotation = Vector3(0, -PI / 2, 0)
-	l.rotate_object_local(Vector3.RIGHT, -0.5)
-	group.add_child(l)
+	sign.add_child(l)
 	castle.add_box_collider({ "minX": j.x - 0.3, "maxX": j.x + 0.3, "minZ": j.z - 0.3, "maxZ": j.z + 0.3, "top": j.y + 1.8, "bottom": j.y })
 
 func in_room(p: Vector3) -> bool:

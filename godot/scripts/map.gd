@@ -227,9 +227,20 @@ func _draw() -> void:
 	draw_string(f_ui, Vector2((S.x - hs.x) / 2.0, paper.end.y + 34.0 * k), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, int(18 * k), Color(1, 0.95, 0.85, 0.8 * alpha))
 
 func _greeting() -> void:
-	var fs := int(27 * k)
 	var w := paper.size.x * 0.8
-	var y := paper.position.y + paper.size.y * 0.3
+	# Schriftgröße so wählen, dass alle Zeilen aufs Pergament passen
+	var fs := int(27 * k)
+	var gap := 26.0 * k
+	var total := 0.0
+	while fs > 10:
+		total = 0.0
+		for l in greet_lines:
+			total += f_hand.get_multiline_string_size(l, HORIZONTAL_ALIGNMENT_CENTER, w, fs).y + gap
+		if total - gap <= paper.size.y * 0.78:
+			break
+		fs -= 1
+		gap = 26.0 * k * fs / (27.0 * k)
+	var y := paper.position.y + maxf(paper.size.y * 0.08, (paper.size.y - (total - gap)) / 2.0)
 	var left := greet_n
 	for l in greet_lines:
 		if left <= 0.0:
@@ -238,7 +249,7 @@ func _greeting() -> void:
 		left -= l.length() + 8.0
 		var sz := f_hand.get_multiline_string_size(l, HORIZONTAL_ALIGNMENT_CENTER, w, fs)
 		draw_multiline_string(f_hand, Vector2(paper.get_center().x - w / 2.0, y + fs), s, HORIZONTAL_ALIGNMENT_CENTER, w, fs, -1, ic(alpha))
-		y += sz.y + 26.0 * k
+		y += sz.y + gap
 
 func _folds() -> void:
 	# senkrechte Faltkanten (die Karte faltet sich in Bahnen)
