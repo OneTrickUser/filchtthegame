@@ -109,15 +109,17 @@ func step_platform(fresh: bool) -> void:
 	await g.say([
 		["erzaehler", "Dampf, Eulen, Gedränge. Gleis 9¾."],
 		["percy", "Willkommen auf dem Gleis! Oh – da ist wohl ein Gepäckwagen umgekippt."],
-		["percy", "Gehen Sie einfach außen um die Koffer herum, Mr. Filch."],
+		["percy", "Kommen Sie einfach über die Koffer rüber, Mr. Filch. Ein kleiner Hüpfer!"],
+		["filch", "Ein kleiner Hüpfer. In meinem Alter."],
 	])
-	ui.tip("[b]WASD[/b] laufen · [b]Shift[/b] rennen (kostet Puste) · Springen geht mit der [b]Leertaste[/b], ist aber selten nötig.", 9.0)
-	ui.set_objective("Geh um die umgefallenen [b]Koffer[/b] herum zu Percy.")
+	ui.tip("Drück die [b]Leertaste[/b], um zu [b]springen[/b]. Mit etwas Anlauf kommst du über die Koffer.", 10.0)
+	ui.set_objective("Spring über die umgefallenen [b]Koffer[/b] zu Percy. [font_size=16](Leertaste)[/font_size]")
 	var mk0 = g.add_marker(Vector3(5.5, 0, -0.8))
 	g.skip_fn = func(): g.place_actor(g.filch, Vector3(5.0, 0, 0.8), PI)
-	await g.wait_until(func(): return g.filch.global_position.z < 2.2)
+	await g.wait_until(func(): return g.filch.global_position.z < 2.2 and g.filch.is_on_floor())
 	g.skip_fn = Callable()
 	g.remove_marker(mk0)
+	await g.say([["percy", "Na bitte! Sehen Sie, geht doch."], ["filch", "Mein Knie sieht das anders."]])
 	# Truhe auf der Gepäckkarre ganz hinten am Bahnsteig
 	var trunk := make_trunk()
 	g.lnode(trunk)
@@ -397,8 +399,48 @@ func step_arrival(_fresh: bool) -> void:
 	ui.set_objective("Folge dem Weg hinauf zum [b]Schlosstor[/b].")
 	ui.tip("Raus aus dem Bahnhofshof und den Weg hinauf. Shift rennt – aber Filch geht schnell die Puste aus.", 9.0)
 	var mk = g.add_marker(S.gate)
-	g.skip_fn = func(): g.place_actor(g.filch, Vector3(16.0, 0, -70.0), PI)
-	await g.wait_until(func(): return g.filch.global_position.z < -64.0)
+	# Wer im Bach landet, steht mit nassen Füßen wieder am Ufer
+	var dry := { "filch": S.exit_train, "cat": S.exit_train }
+	var wet_fn := func(_dt: float):
+		for a: Actor in [g.filch, g.cat]:
+			var key := "filch" if a == g.filch else "cat"
+			var p := a.global_position
+			if V.in_stream(p) and a.is_on_floor() and p.y < 0.2:
+				g.place_actor(a, dry[key] + Vector3.UP * 0.05)
+				if a == g.active:
+					g.audio.play("splat", -2.0, 1.4)
+					g.ui.toast("[b]Platsch![/b] Nasse Füße – zurück ans Ufer." if a == g.filch else "[b]Fauch![/b] Mrs. Norris hasst Wasser.", 1.8)
+					g.set_camera_behind(a)
+				else:
+					g.audio.play("meow", -6.0)
+			elif a.is_on_floor() and not Village.STREAM.grow(0.7).has_point(Vector2(p.x, p.z)):
+				dry[key] = p
+	var wet_tick := Ticker.new(wet_fn)
+	g.lnode(wet_tick)
+	# Ein toter Baum kracht über den Weg
+	g.skip_fn = func(): g.place_actor(g.filch, Vector3(11.2, 0, -59.0), PI)
+	await g.wait_until(func(): return g.filch.global_position.z < -57.5)
+	g.skip_fn = Callable()
+	g.audio.play("whoosh", -4.0, 0.6)
+	await V.fall_tree()
+	g.audio.play("clank", 0.0, 0.5)
+	g.audio.play("splat", -2.0, 0.6)
+	g.cam_shake = 0.5
+	await g.wait(0.5)
+	await g.say([
+		["filch", "WAAH! … Natürlich. Ein Baum. Heute fällt mir wirklich ALLES vor die Füße."],
+		["norris", "Miau."],
+		["filch", "Drüber? Mit meinem Knie? … Na schön. Wie bei den Koffern."],
+	])
+	ui.tip("Spring mit der [b]Leertaste[/b] über den Baumstamm – mit Anlauf ([b]Shift[/b]) geht's leichter.", 10.0)
+	ui.set_objective("Spring über den umgestürzten [b]Baum[/b]. [font_size=16](Leertaste)[/font_size]")
+	g.skip_fn = func(): g.place_actor(g.filch, Vector3(14.6, 0, -69.5), PI * 0.9)
+	await g.wait_until(func(): return V.past_log(g.filch.global_position) and g.filch.is_on_floor())
+	g.skip_fn = Callable()
+	g.add_ansehen(1, "Hürde genommen")
+	ui.set_objective("Folge dem Weg hinauf zum [b]Schlosstor[/b].")
+	g.skip_fn = func(): g.place_actor(g.filch, Vector3(15.0, 0, -75.0), PI)
+	await g.wait_until(func(): return g.filch.global_position.z < -74.0)
 	g.skip_fn = Callable()
 	# Die Zwillinge rennen vorbei – und verlieren etwas
 	var f: Vector3 = g.filch.global_position
@@ -473,6 +515,23 @@ func step_arrival(_fresh: bool) -> void:
 	g.skip_fn = func(): pass
 	await g.wait_until(func(): return g.map_view.is_open or not g.skip_fn.is_valid())
 	g.skip_fn = Callable()
+	# Der Bach: über die Trittsteine springen
+	if g.filch.global_position.z > -88.5:
+		ui.set_objective("Geh weiter den Weg hinauf zum [b]Schlosstor[/b].")
+		g.skip_fn = func(): g.place_actor(g.filch, Vector3(13.0, 0, -86.5), PI)
+		await g.wait_until(func(): return g.filch.global_position.z < -86.0)
+		g.skip_fn = Callable()
+		await g.say([
+			["filch", "Ein Bach. Natürlich ein Bach. Ich HASSE nasse Füße."],
+			["norris", "Mrrr."],
+			["filch", "Du auch, ich weiß. Also: von Stein zu Stein."],
+		])
+		ui.tip("Spring über die [b]Trittsteine[/b]. Wer danebentritt, landet im Wasser und muss zurück ans Ufer.", 10.0)
+		ui.set_objective("Überquere den Bach über die [b]Trittsteine[/b]. [font_size=16](Leertaste)[/font_size]")
+		g.skip_fn = func(): g.place_actor(g.filch, Vector3(13.0, 0, -95.5), PI)
+		await g.wait_until(func(): return g.filch.global_position.z < -94.6 and g.filch.is_on_floor())
+		g.skip_fn = Callable()
+		g.add_ansehen(1, "Trockenen Fußes")
 	ui.set_objective("Geh zum [b]Schlosstor[/b].")
 	var at := { "v": false }
 	g.add_interact({ "pos": S.gate, "r": 2.4, "label": "Tor öffnen", "on_done": func(): at.v = true })
@@ -491,6 +550,7 @@ func step_arrival(_fresh: bool) -> void:
 		ui.advance()
 		await g.get_tree().process_frame
 	coach_tick.queue_free()
+	wet_tick.queue_free()
 	g.control_lock = false
 
 # ---------------------------------------------------- Gegenstände

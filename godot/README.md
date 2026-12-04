@@ -12,8 +12,9 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 
 ## Inhalt
 - Hauptmenü (Neues Spiel / Fortsetzen), Pause-Menü (Musik, Steuerung, letzter Checkpoint, Hauptmenü), Spielstand
-- Prolog: Absperrung (BONK), Gepäck-Chaos, Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler,
-  Zugfahrt – Ankunft in Hogsmeade am Abend und Fußweg hinauf zum Schlosstor
+- Prolog: Absperrung (BONK), Sprung über die Koffer, Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler,
+  Zugfahrt – Ankunft in Hogsmeade am Abend und Fußweg hinauf zum Schlosstor: umstürzender Baum (drüberspringen),
+  Bach mit Trittsteinen (danebentreten = nasse Füße, zurück ans Ufer)
 - **Die Karte (M):** Pergament im Stil einer gewissen Karte zweier Rotschöpfe – faltet sich auf, Tinte breitet sich aus,
   Fußspuren mit Namensbändern für alle Leute, Aufgabenziel rot markiert. Hinlaufen muss man selbst.
 - Kapitel 1: Peeves' Schleim wischen (E halten), Ritterrüstung zusammenbauen, Zwillinge mit Mrs. Norris aufspüren,
@@ -34,5 +35,5 @@ M Karte · L Laterne · N Aufgabe überspringen · Esc/P Pause (dort auch Musik 
 - Texturen / Geräusche / Pergament neu erzeugen: `python3 godot/tools/make_textures.py`, `python3 godot/tools/make_audio.py`,
   `python3 godot/tools/make_parchment.py`
 - Schriften der Karte (Caveat, Homemade Apple, IM Fell English) stehen unter OFL bzw. Apache-Lizenz, siehe `fonts/LICENSE-*.txt`
-- Automatische Tests: `godot --path godot -- --dev=story` (bzw. `--dev=mech`, `--dev=shots`, `--dev=map`, `--dev=title`);
+- Automatische Tests: `godot --path godot -- --dev=story` (bzw. `--dev=mech`, `--dev=shots`, `--dev=map`, `--dev=jump`, `--dev=title`);
   Bilder landen in `$SHOT_DIR`

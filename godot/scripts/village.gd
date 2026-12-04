@@ -4,8 +4,18 @@ class_name Village
 extends Station
 
 # Mittellinie des Weges (x, z) vom Bahnhofshof bis zum Tor
-const PATH := [Vector2(10, -50), Vector2(10, -60), Vector2(16, -72), Vector2(13, -86), Vector2(18, -100), Vector2(20, -110)]
+const PATH := [Vector2(10, -50), Vector2(10, -60), Vector2(16, -72), Vector2(13, -86), Vector2(13, -97), Vector2(18, -104), Vector2(20, -110)]
 const PATH_W := 4.0
+# Bach quer über den Weg (fließt in den See) mit Trittsteinen
+const STREAM := Rect2(-30, -94, 74, 6)
+const STONES := [Vector2(13.2, -89.4), Vector2(12.7, -91.0), Vector2(13.3, -92.6)]
+const STONE_TOP := 0.4
+# umstürzender toter Baum: Fuß westlich des Weges, fällt quer darüber
+const LOG_C := Vector2(13, -66)
+var log_fallen := false
+var log_pivot: Node3D
+var log_a := Vector2.ZERO
+var log_b := Vector2.ZERO
 const GATE := Vector3(20, 0, -112)
 var trees: Array = []          # Vector2
 var houses: Array = []         # Rect2 (Weltkoordinaten x/z)
@@ -56,6 +66,8 @@ func build(parent: Node3D) -> void:
 	build_yard_fences()
 	build_path()
 	build_gate()
+	build_stream()
+	build_dead_tree()
 	build_scenery()
 	spots.exit_train = Vector3(-1.6, 0, -24.0)
 	spots.in_train = Vector3(-3.2, 0, -24.0)
@@ -211,7 +223,10 @@ func build_path() -> void:
 			var p := a.lerp(b, (j + 0.5) / n)
 			var t := (b - a).normalized()
 			var side := 1.0 if k % 2 == 0 else -1.0
-			lamp_post(p + Vector2(-t.y, t.x) * side * (PATH_W / 2.0 + 0.2), k % 2 == 0)
+			var lp := p + Vector2(-t.y, t.x) * side * (PATH_W / 2.0 + 0.2)
+			if STREAM.grow(1.0).has_point(lp):
+				continue
+			lamp_post(lp, k % 2 == 0)
 			k += 1
 
 # ---------------- Tor ----------------
@@ -324,6 +339,8 @@ func build_scenery() -> void:
 			continue   # See
 		if _near_path(p, PATH_W / 2.0 + 2.0):
 			continue
+		if STREAM.grow(1.5).has_point(p) or p.distance_to(LOG_C) < 6.0:
+			continue
 		if p.x > 26.0 and p.y > -80.0 and p.y < -30.0:
 			continue   # Dorf
 		tree(p, rng.randf_range(0.8, 1.3), rng.randf() < 0.55)
@@ -367,8 +384,90 @@ func build_scenery() -> void:
 		box(cb + Vector3(-15 + i * 2.2, 3 + (i % 3) * 3.0, 8.05), Vector3(0.6, 1.0, 0.1), M.castle_win, false)
 
 # ---------------- Karte ----------------
+# ---------------- Bach mit Trittsteinen ----------------
+func build_stream() -> void:
+	var wm := StandardMaterial3D.new()
+	wm.albedo_color = Color(0.1, 0.16, 0.24)
+	wm.metallic = 0.5
+	wm.roughness = 0.1
+	var w := box(Vector3(STREAM.get_center().x, 0.03, STREAM.get_center().y), Vector3(STREAM.size.x, 0.02, STREAM.size.y), wm, false)
+	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Ufersteine
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 99
+	var stone_m := tex_mat("slab", Color(0.5, 0.5, 0.52), 0.6)
+	M.stone_round = stone_m
+	for i in 40:
+		var x := rng.randf_range(-2, 30)
+		var z: float = STREAM.position.y + (0.0 if i % 2 == 0 else STREAM.size.y) + rng.randf_range(-0.3, 0.3)
+		if absf(x - 13.0) < 2.4:
+			continue
+		var r := rng.randf_range(0.15, 0.35)
+		cyl(Vector3(x, r * 0.3, z), r, r * 0.8, stone_m, "y", null, r * 1.2, 7)
+	# Trittsteine
+	for s in STONES:
+		cyl(Vector3(s.x, STONE_TOP / 2.0, s.y), 0.44, STONE_TOP, stone_m, "y", null, 0.52, 9)
+		add_collider(Vector3(s.x, STONE_TOP / 2.0, s.y), Vector3(0.8, STONE_TOP, 0.8))
+	sign_board(Vector3(15.6, 1.2, -86.2), 1.3, 0.4, "Vorsicht, nass!", PI, Color(0.2, 0.13, 0.07), 40)
+
+func in_stream(p: Vector3) -> bool:
+	return STREAM.has_point(Vector2(p.x, p.z))
+
+# ---------------- Toter Baum ----------------
+func _log_dir() -> Vector2:
+	var d := (Vector2(16, -72) - Vector2(10, -60)).normalized()
+	return Vector2(-d.y, d.x)   # quer zum Weg, nach Osten
+
+func build_dead_tree() -> void:
+	var n := _log_dir()
+	var base := LOG_C - n * 3.9
+	log_a = base
+	log_b = base + n * 8.0
+	log_pivot = Node3D.new()
+	log_pivot.position = Vector3(base.x, 0, base.y)
+	root.add_child(log_pivot)
+	var bark := col_mat(Color(0.58, 0.52, 0.45), 0.9)
+	cyl(Vector3(0, 4.0, 0), 0.28, 8.0, bark, "y", log_pivot, 0.42, 10)
+	for br in [[5.2, 0.8, 0.9], [6.4, -1.0, 0.7], [3.8, 2.2, 0.8], [7.2, 0.3, 0.5]]:
+		var b := cyl(Vector3(0, br[0], 0), 0.06, 1.8 * br[2], bark, "y", log_pivot, 0.1, 6)
+		b.rotation = Vector3(0.0, br[1], 0.8)
+		b.position += Vector3(cos(br[1]) * 0.6, 0.4, -sin(br[1]) * 0.6)
+	# Wurzelteller
+	cyl(Vector3(0, 0.15, 0), 0.75, 0.3, bark, "y", log_pivot, 0.5, 8)
+	add_collider(Vector3(base.x, 2.0, base.y), Vector3(0.8, 4.0, 0.8))
+
+func fall_tree() -> void:
+	var n := _log_dir()
+	var axis := Vector3(n.y, 0, -n.x).normalized()
+	var tw := root.create_tween()
+	tw.tween_method(func(a: float): log_pivot.basis = Basis(axis, a), 0.0, PI / 2.0 - 0.06, 1.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await tw.finished
+	var mid := (log_a + log_b) / 2.0
+	add_collider(Vector3(mid.x, 0.45, mid.y), Vector3(0.75, 0.9, 8.0), atan2(n.x, n.y))
+	log_fallen = true
+
+func past_log(p: Vector3) -> bool:
+	var d := (Vector2(16, -72) - Vector2(10, -60)).normalized()
+	return (Vector2(p.x, p.z) - LOG_C).dot(d) > 0.8
+
+# Bodenhöhe für Figuren ohne Physik (Zwillinge hüpfen über Stamm und Steine)
+func ground_at(x: float, z: float, _y: float) -> float:
+	var p := Vector2(x, z)
+	if log_fallen:
+		var ab := log_b - log_a
+		var k := clampf((p - log_a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		if p.distance_to(log_a + ab * k) < 0.9:
+			return 0.9
+	for s in STONES:
+		if p.distance_to(s) < 0.55:
+			return STONE_TOP
+	return 0.0
+
 func map_info() -> Dictionary:
 	var shapes: Array = []
+	shapes.append({ "t": "stream", "r": STREAM })
+	shapes.append({ "t": "stones", "pts": STONES })
+	shapes.append({ "t": "line", "pts": [log_a, log_b], "w": 5.0, "cond": func(): return log_fallen })
 	shapes.append({ "t": "water", "r": Rect2(-58, -125, 56, 60), "label": "Der See" })
 	shapes.append({ "t": "rect", "r": Rect2(-2.6, -54, 7.6, 64), "fill": 0.0, "w": 1.5 })   # Bahnsteig
 	shapes.append({ "t": "rails", "x": -4.2, "z0": 14.0, "z1": -74.0 })
@@ -389,8 +488,8 @@ func map_info() -> Dictionary:
 	shapes.append({ "t": "lamps", "pts": lamps })
 	var labels := [
 		["Bahnhof Hogsmeade", Vector2(6, 14.5), 26, 0.0], ["Hogwarts-Express", Vector2(-9.5, -28), 20, -PI / 2],
-		["Kutschen", Vector2(20, -30), 20, 0.0], ["Dorf Hogsmeade", Vector2(34, -88), 26, 0.0], ["Weg zum Schloss", Vector2(4.5, -76), 22, -1.35],
-		["Schlosstor", Vector2(33, -108.6), 22, 0.0], ["↑ nach Hogwarts", Vector2(20, -120.5), 20, 0.0],
+		["Kutschen", Vector2(20, -30), 20, 0.0], ["Dorf Hogsmeade", Vector2(35, -80.5), 26, 0.0], ["Weg zum Schloss", Vector2(4.5, -76), 22, -1.35],
+		["Schlosstor", Vector2(33, -108.6), 22, 0.0], ["↑ nach Hogwarts", Vector2(20, -120.5), 20, 0.0], ["Bach", Vector2(26, -91), 20, 0.0],
 	]
 	for l in labels:
 		shapes.append({ "t": "label", "text": l[0], "p": l[1], "size": l[2], "rot": l[3] })

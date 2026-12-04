@@ -474,6 +474,8 @@ func make_npc(file: String, pos: Vector3, y: float, kind := "student") -> Npc:
 	n.face(y)
 	if castle:
 		n.ground = castle.ground_at
+	elif village:
+		n.ground = village.ground_at
 	_map_name(n, file)
 	return n
 

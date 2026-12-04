@@ -52,6 +52,8 @@ func run(main, mode: String) -> void:
 		await story()
 	elif mode == "map":
 		await map_shots()
+	elif mode == "jump":
+		await jump_test()
 	elif mode == "title":
 		m.show_title()
 		await secs(4.0)
@@ -196,6 +198,17 @@ func map_shots() -> void:
 	cam(0.1, -0.12, 5.0)
 	await secs(1.5)
 	await shot("v2_weg")
+	await m.village.fall_tree()
+	place(m.filch, Vector3(10.6, 0, -60.5), PI * 0.9)
+	place(m.cat, Vector3(9.8, 0, -60.0), PI)
+	cam(0.25, -0.2, 5.0)
+	await secs(1.5)
+	await shot("v4_baum")
+	place(m.filch, Vector3(13.4, 0, -86.4), PI)
+	place(m.cat, Vector3(12.4, 0, -86.0), PI)
+	cam(-0.2, -0.3, 5.0)
+	await secs(1.5)
+	await shot("v5_bach")
 	place(m.filch, Vector3(19.5, 0, -103), PI)
 	place(m.cat, Vector3(20.3, 0, -102.5), PI)
 	cam(0.15, -0.1, 5.5)
@@ -232,3 +245,52 @@ func map_shots() -> void:
 	m.map_view.open()
 	await secs(2.8)
 	await shot("m3_schloss")
+
+# läuft geradeaus, springt optional, wenn ein Hindernis direkt vor einem liegt
+func run_to(a, target: Vector3, sec: float, auto_jump: bool, track: Dictionary = {}) -> void:
+	var t0 := 0.0
+	while t0 < sec:
+		var d: Vector3 = target - a.global_position
+		d.y = 0
+		a.input_dir = d.normalized() if d.length() > 0.3 else Vector3.ZERO
+		if auto_jump and a.is_on_floor():
+			var q := PhysicsRayQueryParameters3D.create(a.global_position + Vector3.UP * 0.25, a.global_position + Vector3.UP * 0.25 + d.normalized() * 0.75, 1)
+			q.exclude = [a.get_rid()]
+			var hit: bool = not m.get_world_3d().direct_space_state.intersect_ray(q).is_empty()
+			var v: Village = m.village
+			var p: Vector3 = a.global_position
+			var water_ahead: bool = v.in_stream(p + d.normalized() * 0.5) and not v.in_stream(p) or (v.in_stream(p + d.normalized() * 0.55) and p.y > 0.3)
+			if hit or water_ahead:
+				a.jump()
+		if not track.is_empty() and m.village.in_stream(a.global_position) and a.is_on_floor() and a.global_position.y < 0.2:
+			track.wet = true
+		await m.get_tree().process_frame
+		t0 += m.get_process_delta_time()
+	a.input_dir = Vector3.ZERO
+
+func jump_test() -> void:
+	level_mode("village")
+	m.dev_drive = true
+	var v: Village = m.village
+	await v.fall_tree()
+	place(m.filch, Vector3(11.0, 0, -61.0), PI)
+	await frames(5)
+	await run_to(m.filch, Vector3(15.0, 0, -71.0), 4.0, false)
+	out("Baum ohne Sprung: drüber=%s (soll false)" % v.past_log(m.filch.global_position))
+	place(m.filch, Vector3(11.0, 0, -61.0), PI)
+	await frames(5)
+	await run_to(m.filch, Vector3(15.0, 0, -71.0), 5.0, true)
+	out("Baum mit Sprung: drüber=%s (soll true)" % v.past_log(m.filch.global_position))
+	place(m.filch, Vector3(13.0, 0, -86.5), PI)
+	await frames(5)
+	var tr := { "wet": false }
+	await run_to(m.filch, Vector3(13.0, 0, -96.5), 6.0, false, tr)
+	out("Bach ohne Sprung: nass=%s (soll true)" % tr.wet)
+	for attempt in 3:
+		place(m.filch, Vector3(13.1, 0, -87.0), PI)
+		await frames(5)
+		tr = { "wet": false }
+		var pts := [Vector3(13.2, 0, -89.4), Vector3(12.7, 0, -91.0), Vector3(13.3, 0, -92.6), Vector3(13.0, 0, -96.0)]
+		for pt in pts:
+			await run_to(m.filch, pt, 1.6, true, tr)
+		out("Bach mit Sprüngen: nass=%s, z=%.1f (soll nass=false, z<-94.6)" % [tr.wet, m.filch.global_position.z])

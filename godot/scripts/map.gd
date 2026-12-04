@@ -324,7 +324,31 @@ func _srect(r: Rect2) -> Rect2:
 	return Rect2(a, b - a).abs()
 
 func _shape(s: Dictionary) -> void:
+	if s.has("cond") and not s.cond.call():
+		return
 	match s.t:
+		"stream":
+			var r := _srect(s.r)
+			var a := ink_a(r.get_center())
+			for yy in [r.position.y, r.end.y]:
+				var pts := PackedVector2Array()
+				var x := r.position.x
+				while x <= r.end.x:
+					pts.append(Vector2(x, yy + sin(x * 0.08 + yy) * 1.5 * k))
+					x += 4.0 * k
+				draw_polyline(pts, ic(a * 0.8), 1.3 * k, true)
+			var x2 := r.position.x + 14.0 * k
+			while x2 < r.end.x - 8.0 * k:
+				_wave(Vector2(x2, r.get_center().y), 5.0 * k, ic(a * 0.45))
+				x2 += 22.0 * k
+		"stones":
+			for w in s.pts:
+				var p := w2s(w)
+				draw_arc(p, 2.4 * k, 0, TAU, 10, ic(ink_a(p) * 0.9), 1.2)
+		"line":
+			var a := w2s(s.pts[0])
+			var b := w2s(s.pts[1])
+			draw_line(a, b, ic(ink_a((a + b) / 2.0) * 0.85), s.get("w", 2.0) * k)
 		"rect":
 			if not (s.r as Rect2).intersects(info.bounds):
 				return

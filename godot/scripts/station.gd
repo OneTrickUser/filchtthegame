@@ -401,10 +401,10 @@ func make_steam(pos: Vector3, spread: float, rise: float, amount: int) -> GPUPar
 
 # ---------------- Tutorial-Hindernisse ----------------
 func build_obstacles() -> void:
-	# umgekippte Kofferreihe quer über den Bahnsteig – rechts an der Wand ist eine Lücke zum Herumgehen
+	# umgekippte Kofferreihe quer über den ganzen Bahnsteig (drüberspringen – Sprung-Tutorial)
 	var x := -2.2
 	var i := 0
-	while x < 7.0:
+	while x < 11.0:
 		var w := 0.8 + fmod(i * 0.37, 0.5)
 		var h := 0.45 + fmod(i * 0.23, 0.15)
 		var m: Material = M.leather if i % 2 == 0 else M.tweed
