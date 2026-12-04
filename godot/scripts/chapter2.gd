@@ -13,10 +13,6 @@ var c1: Chapter1          # Helfer (Flecken, Stinkbomben-Wurf)
 var patrol: Patrol
 var troll: Troll
 var quirrell: Npc
-var door_kerker: Dictionary
-var door_kerker_exit: Dictionary
-var door_treppen: Dictionary
-var door_stock1: Dictionary
 var troll_left := false
 
 func _init(game) -> void:
@@ -39,6 +35,9 @@ func run(start := 0) -> void:
 	annex.build(g)
 	annex.fill_shelf(g.conf)
 	_make_doors()
+	var tun := Tunnels.new()
+	g.lnode(tun)
+	tun.setup(g, true)
 	patrol = Patrol.new()
 	g.lnode(patrol)
 	patrol.setup(g)
@@ -51,35 +50,10 @@ func run(start := 0) -> void:
 
 # ---------------- Türen ----------------
 func _make_doors() -> void:
-	var Y := -Y0   # Türen im Schloss liegen auf Höhe 0: door_mesh rechnet Y0 dazu
-	annex.door_mesh(Vector3(0, Y, -61.94), 0.0)
-	annex.sign_text("Hausmeister", Vector3(0, Y + 2.65, -61.8), 0.0, 30)
-	# Rahmen ragt 0.3 aus der Wand, damit die Holzvertäfelung des Korridors nicht über die Tür läuft
-	annex.door_mesh(Vector3(-3.72, Y, -50.0), PI / 2, 1.4, 2.3, "kerker", 0.4)
-	annex.sign_text("Kerker", Vector3(-3.45, Y + 3.6, -50.0), PI / 2, 30)
-	annex.door_mesh(Vector3(3.72, Y, -30.0), -PI / 2, 1.3, 2.3, "", 0.4)
-	annex.sign_text("Treppenhaus", Vector3(3.45, Y + 2.65, -30.0), -PI / 2, 30)
-	# Büro
-	annex.add_door(Vector3(0, 0, -61.3), "Büro betreten", Vector3(0, Y0, -60.1), PI)
-	annex.add_door(Vector3(0, Y0, -59.6), "Zum Korridor", Vector3(0, 0, -60.4), 0.0)
-	# Kerker (oben: Korridor, unten: Treppenhaus)
-	door_kerker = annex.add_door(Vector3(-3.3, 0, -50.0), "Kerkertreppe hinunter", Vector3(-21.0, Y0, 22.4), PI, func(): return kerker_open)
-	door_kerker.locked_msg = "Abgeschlossen. Den Schlüssel hat … der Hausmeister. Später."
-	annex.add_door(Vector3(-21.0, Y0, 23.3), "Hinauf in den Korridor", Vector3(-3.0, 0, -50.0), PI / 2)
-	door_kerker_exit = annex.add_door(Vector3(-21.0, Y0, -13.3), "Ins Treppenhaus", Vector3(12.0, Y0, -8.8), 0.0, func(): return troll_left)
-	door_kerker_exit.locked_msg = "Die schwere Tür klemmt."
-	annex.add_door(Vector3(12.0, Y0, -9.3), "In den Kerker", Vector3(-21.0, Y0, -12.4), 0.0)
-	# Treppenhaus (unten: Korridor, oben: 1. Stock)
-	door_treppen = annex.add_door(Vector3(3.3, 0, -30.0), "Ins Treppenhaus", Vector3(9.0, Y0, 15.0), PI / 2, func(): return treppen_open)
-	door_treppen.locked_msg = "Das Treppenhaus ist während des Festessens abgesperrt."
-	annex.add_door(Vector3(8.7, Y0, 15.0), "Zum Korridor", Vector3(3.0, 0, -30.0), -PI / 2)
-	door_stock1 = annex.add_door(Vector3(8.7, Y0 + 6.0, 5.0), "In den 1. Stock", Vector3(9.2, Y0, -18.0), PI / 2)
-	annex.add_door(Vector3(8.7, Y0, -18.0), "Zum Treppenhaus", Vector3(9.8, Y0 + 6.0, 5.0), PI / 2)
-	var broom := annex.add_door(Vector3(18.0, Y0 + 6.0, 14.8), "Besenkammer öffnen", Vector3.ZERO, 0.0, func(): return false)
-	broom.locked_msg = "Besen. Eimer. Ein Sandwich von 1971. Hier ist kein Troll."
+	annex.castle_door_meshes()
+	annex.make_doors(func(): return kerker_open, func(): return troll_left)
 
 var kerker_open := false
-var treppen_open := false
 
 func fresh_place(p: Vector3, yaw: float) -> void:
 	g.place_actor(g.filch, p, yaw)
@@ -499,33 +473,47 @@ func step_alarm(fresh: bool) -> void:
 		["erzaehler", "Dumbledores Stimme hallt magisch verstärkt durch das ganze Schloss: „Vertrauensschüler! Bringt eure Häuser sofort in die Schlafsäle!“"],
 		["filch", "Und die Ausreißer, die noch draußen herumlungern? Die sammelt natürlich der Hausmeister ein."],
 	])
-	# drei verängstigte Schüler in die Schlafsäle schicken
-	var spots := [Vector3(-12, 0, -16), Vector3(12, 0, 17), Vector3(-1.5, 0, -27)]
+	# verängstigte Schüler in die Schlafsäle schicken: drei im Hof/Korridor, drei im Treppenhaus
+	var spots := [Vector3(-12, 0, -16), Vector3(12, 0, 17), Vector3(-1.5, 0, -27),
+		Vector3(20.0, Y0, 12.0), Vector3(35.5, Y0 + 5.0, 0.0), Vector3(24.0, Y0 + 7.5, 4.6)]
+	var NK := spots.size()
 	var st := { "n": 0 }
-	var upd := func(): ui.set_objective("Schick die herumirrenden Schüler in die [b]Schlafsäle[/b] [b](%d/3)[/b]" % mini(st.n, 3))
+	var upd := func(): ui.set_objective("Schick die herumirrenden Schüler in die [b]Schlafsäle[/b] [b](%d/%d)[/b]\n[font_size=16]Drei im Hof und Korridor, drei im Treppenhaus[/font_size]" % [mini(st.n, NK), NK])
 	upd.call()
 	var kids: Array = []
-	for i in 3:
+	for i in NK:
 		var sp: Vector3 = spots[i]
-		sp.y = castle.ground_at(sp.x, sp.z, 3.0)
-		var k := npc("s%d" % (i * 2 + 1), sp, randf() * TAU, "student")
+		sp.y = castle.ground_at(sp.x, sp.z, sp.y + 1.5)
+		var k := npc("s%d" % ((i * 2 + 1) % 8), sp, randf() * TAU, "student")
 		k.rig.idle_type = "look"
 		var mk = g.add_marker(func(): return k.global_position if is_instance_valid(k) else Vector3(0, -100, 0))
 		var send := func():
 			g.remove_marker(mk)
 			st.n += 1
 			upd.call()
-			g.bubble(g.filch, ["Ab in den Schlafsaal! Sofort!", "Troll-Alarm! Lauf, du Wurm!", "Rein mit dir, aber zackig!"][i], 2.0)
+			g.bubble(g.filch, ["Ab in den Schlafsaal! Sofort!", "Troll-Alarm! Lauf, du Wurm!", "Rein mit dir, aber zackig!",
+				"Runter von meiner Treppe! Schlafsaal!", "Was stehst du hier rum? Troll! LAUF!", "Von der Insel runter und ab ins Bett!"][i], 2.0)
 			await g.wait(0.6)
 			if is_instance_valid(k):
-				g.bubble(k, ["Ja, Mr. Filch!", "Ein TROLL?!", "Mama!"][i], 1.6)
-				var path: Array = castle.find_path(k.global_position, Vector3(0, 0, -50), 0.28)
-				k.go(path if not path.is_empty() else [Vector3(0, 0, -50)], 3.6)
+				g.bubble(k, ["Ja, Mr. Filch!", "Ein TROLL?!", "Mama!", "Die Treppe hat sich gedreht!", "Bin schon weg!", "Ich komm hier nicht runter!"][i], 1.6)
+				if k.global_position.y < -20.0:
+					# im Treppenhaus: ein paar Schritte, dann durch die nächste Tür verschwunden
+					var away: Vector3 = (k.global_position - g.filch.global_position)
+					away.y = 0.0
+					k.go([k.global_position + away.normalized() * 2.5], 3.0)
+					await g.wait(1.0)
+					if is_instance_valid(k):
+						var twk := k.create_tween()
+						twk.tween_property(k, "scale", Vector3(0.01, 0.01, 0.01), 0.35)
+						twk.tween_callback(k.queue_free)
+				else:
+					var path: Array = castle.find_path(k.global_position, Vector3(0, 0, -50), 0.28)
+					k.go(path if not path.is_empty() else [Vector3(0, 0, -50)], 3.6)
 		g.add_interact({ "pos": func(): return k.global_position if is_instance_valid(k) else Vector3(0, -100, 0), "r": 1.9, "label": "In den Schlafsaal schicken", "on_done": send })
 		kids.append(k)
-	ui.tip("Die Schüler sind auf der [b]Karte (M)[/b] und mit Markierungen zu sehen.", 6.0)
-	g.skip_fn = func(): st.n = 3
-	await g.wait_until(func(): return st.n >= 3)
+	ui.tip("Die Schüler sind auf der [b]Karte (M)[/b] und mit Markierungen zu sehen. Ins [b]Treppenhaus[/b] kommst du über die Tür im Korridor.", 7.0)
+	g.skip_fn = func(): st.n = NK
+	await g.wait_until(func(): return st.n >= NK)
 	g.skip_fn = Callable()
 	await g.wait(1.5)
 	for k in kids:
@@ -683,7 +671,7 @@ func break_kerker_door(animate: bool) -> void:
 		sp2.mesh = bm2
 		sp2.material_override = wood
 		g.lnode(sp2)
-		sp2.global_position = Vector3(12.0 + rng.randf_range(-1.5, 1.5), Y0 + 0.02, -9.4 + rng.randf_range(0.0, 2.5))
+		sp2.global_position = Vector3(11.5 + rng.randf_range(-1.5, 1.5), Y0 - Annex.PIT_D + 0.02, -9.4 + rng.randf_range(0.0, 2.2))
 		sp2.rotation.y = rng.randf() * TAU
 	# ein Brett hängt noch schief an der oberen Angel
 	var hang := MeshInstance3D.new()
@@ -698,19 +686,27 @@ func break_kerker_door(animate: bool) -> void:
 # ---------------------------------------------------------------- 5: Treppenhaus
 func _troll_tracks() -> void:
 	var mat := Prints.material(Prints.troll(), Color(0.3, 0.42, 0.16, 0.8))
-	var pts: Array = []    # [Position, Laufrichtung]
-	var z := -8.0
-	while z < 19.0:
-		pts.append([Vector3(13.0 + sin(z * 0.4) * 0.6, 0.0, z), 0.0])
-		z += 1.6
-	for k in 10:
-		pts.append([Vector3(24.5, 0.3 * (k + 1), 20.0 - 1.2 * k - 0.6), PI])
-	for x in [22.0, 20.0, 18.6]:
-		pts.append([Vector3(x, 3.0, 5.0), -PI / 2])
+	var pts: Array = []    # [x, z, Laufrichtung, y-Schätzung]
+	var z := -8.6
+	while z < -2.4:
+		pts.append([11.5, z, 0.0, -Annex.PIT_D + 0.2])
+		z += 1.3
+	for p in [[13.2, -1.2], [15.4, -3.6], [17.6, -6.0]]:
+		pts.append([p[0], p[1], 2.4, 0.0])
+	var x := 19.5
+	while x < 33.0:
+		pts.append([x, -8.75, PI / 2, 5.0 * (x - 18.5) / 14.0])
+		x += 1.6
+	for zz in [-6.5, -4.5, -2.5, -0.5, 1.5]:
+		pts.append([35.0, zz, 0.0, 5.0])
+	pts.append([24.5, 4.0, -PI / 2, 7.5])
+	pts.append([22.8, 4.0, -PI / 2, 7.5])
+	for zz in [4.0, 5.5]:
+		pts.append([11.0, zz, -PI / 2, 10.0])
 	var i := 0
 	for e in pts:
-		var p: Vector3 = e[0]
-		var dir: float = e[1]
+		var dir: float = e[2]
+		var gy: float = castle.ground_at(e[0], e[1], Y0 + e[3] + 1.0)
 		var m := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
 		pm.size = Vector2(0.62, 0.72)
@@ -719,7 +715,7 @@ func _troll_tracks() -> void:
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		g.lnode(m)
 		var side := Vector3(cos(dir), 0, -sin(dir)) * (0.32 if i % 2 == 0 else -0.32)
-		m.global_position = Vector3(p.x, Y0 + p.y + 0.02, p.z) + side
+		m.global_position = Vector3(e[0], gy + 0.02, e[1]) + side
 		m.rotation.y = dir + randf_range(-0.2, 0.2)
 		m.scale.x = 1.0 if i % 2 == 0 else -1.0
 		i += 1
@@ -732,17 +728,17 @@ func step_stairs(fresh: bool) -> void:
 		break_kerker_door(false)
 		fresh_place(Vector3(-21.0, Y0, -11.5), PI)
 	_troll_tracks()
-	ui.set_objective("Folge dem Troll durch das [b]Treppenhaus[/b] hinauf in den [b]1. Stock[/b].")
+	ui.set_objective("Folge dem Troll durch das [b]Treppenhaus[/b] hinauf in den [b]1. Stock[/b] (Westgalerie).")
 	var mk = g.add_marker(Vector3(-21.0, Y0, -13.3), 2.4)
-	g.skip_fn = func(): g.place_actor(g.filch, Vector3(12.0, Y0, -8.8), 0.0)
+	g.skip_fn = func(): g.place_actor(g.filch, Vector3(11.5, Y0 - Annex.PIT_D, -8.6), 0.0)
 	await g.wait_until(func(): return annex.zone == "treppen")
 	g.remove_marker(mk)
 	await g.say([
-		["filch", "Trollspuren. Die Treppe hoch. Und dann …"],
-		["filch", "Natürlich. Die verfluchte Drehtreppe. Die macht, was sie will. Wie alles in diesem Schloss."],
+		["filch", "Trollspuren. Die Treppe hoch. Und dann über die … natürlich."],
+		["filch", "Die Drehtreppen. Die machen, was sie wollen. Wie alles in diesem Schloss."],
 	])
-	ui.tip("Die [b]Treppen bewegen sich[/b]! Warte oben auf dem Absatz, bis die Treppe zur [b]Tür „1. Stock“[/b] zeigt, dann lauf hinüber.", 10.0)
-	var mk2 = g.add_marker(Vector3(9.6, Y0 + 6.0, 5.0), 2.4)
+	ui.tip("Die [b]Treppen bewegen sich[/b]! Hängt am Ende eine [b]Kette[/b], führt sie gerade nirgendwohin – warte, bis sie zum nächsten Absatz schwenkt.", 11.0)
+	var mk2 = g.add_marker(Vector3(9.6, Y0 + 10.0, 6.0), 2.4)
 	g.skip_fn = func(): g.place_actor(g.filch, Vector3(9.2, Y0, -18.0), PI / 2)
 	await g.wait_until(func(): return annex.zone == "stock1")
 	g.skip_fn = Callable()

@@ -12,8 +12,19 @@ var twins: Twins
 func _init(game) -> void:
 	g = game
 
+var annex: Annex
+
 func run(start := 0) -> void:
 	castle = g.castle
+	# Büro, Kerker (zu), Treppenhaus-Zentrale und 1. Stock sind auch am ersten Abend zugänglich; dazu die Geheimgänge
+	annex = Annex.new()
+	g.lnode(annex)
+	annex.build(g)
+	annex.castle_door_meshes()
+	annex.make_doors(func(): return false, func(): return false)
+	var tun := Tunnels.new()
+	g.lnode(tun)
+	tun.setup(g, true)
 	# Ritterrüstung im Korridor (wird gleich auseinanderfallen)
 	armor = castle.armor_scene.instantiate()
 	g.lnode(armor)

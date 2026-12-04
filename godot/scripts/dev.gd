@@ -698,8 +698,11 @@ func rooms_test() -> void:
 	var views := [
 		["r_buero", Vector3(0.6, Y, -62.2), PI, PI + 0.5, -0.3, 3.5],
 		["r_kerker", Vector3(-21.0, Y, 20.0), PI, PI, -0.15, 4.5],
-		["r_treppen", Vector3(14.0, Y, 18.0), PI * 0.8, PI * 0.8, -0.25, 7.0],
-		["r_treppen2", Vector3(21.0, Y + 3.0, 5.0), -PI / 2, -PI / 2 + 0.3, -0.2, 5.0],
+		["r_treppen", Vector3(20.0, Y, 16.0), PI * 0.85, PI * 0.85, -0.05, 9.0],
+		["r_treppen2", Vector3(35.0, Y + 5.0, 0.0), -PI / 2, -PI / 2 + 0.3, -0.15, 7.0],
+		["r_treppen3", Vector3(11.0, Y + 10.0, 2.0), PI / 2, PI / 2 + 0.5, -0.25, 8.0],
+		["r_treppen4", Vector3(16.0, Y + 15.0, 22.0), PI, PI + 0.4, -0.5, 9.0],
+		["r_senke", Vector3(11.5, Y, 1.0), PI, PI, -0.3, 5.0],
 		["r_stock1", Vector3(12.0, Y, -16.0), PI / 2, PI / 2, -0.2, 4.0],
 		["r_korridor", Vector3(0, 0, -45), PI, PI, -0.1, 4.0],
 	]
@@ -716,41 +719,37 @@ func rooms_test() -> void:
 	C.troll.watching = true
 	await secs(2.0)
 	await shot("r_troll")
-	C.annex._set_ramp(1)
-	place(m.filch, Vector3(22.0, Y + 3.0, 4.0), -PI / 2)
-	cam(-PI / 2 + 0.6, -0.3, 7.0)
-	await secs(3.0)
-	await shot("r_ramp2")
 
-# Treppenhaus zu Fuß: Treppe hoch, über die bewegliche Treppe zum Absatz L2
+# Treppenhaus zu Fuß: feste Treppe, dann über alle drei beweglichen Treppen bis zur Nordgalerie; danach gesperrte Stellung
 func ramp_test() -> void:
 	castle_mode()
 	m.state = "play"
 	var an := Annex.new()
 	m.lnode(an)
 	an.build(m)
+	an.ramps_frozen = true
 	m.dev_drive = true
 	var Y := Annex.Y0
-	place(m.filch, Vector3(24.5, Y, 21.0), PI)
+	place(m.filch, Vector3(25.0, Y, 0.0), PI)
 	await frames(10)
-	await walk_to(m.filch, Vector3(24.5, Y, 6.0), 9.0)
-	out("nach Treppe: %s (soll y~%.1f)" % [m.filch.global_position, Y + 3.0])
-	an._set_ramp(0, true)
-	an.ramp_t = -100.0
-	await walk_to(m.filch, Vector3(18.6, Y, 5.0), 4.0)
-	await walk_to(m.filch, Vector3(9.8, Y, 5.0), 9.0)
-	out("nach Rampe: %s (soll y~%.1f, x<11)" % [m.filch.global_position, Y + 6.0])
-	cam(-PI / 2, -0.3, 6.0)
+	var route := [[Vector3(18.4, Y, -8.75), "Treppenfuß", 0.0], [Vector3(34.6, Y, -8.75), "feste Treppe oben", 5.0],
+		[Vector3(34.6, Y, 4.0), "Ostabsatz", 5.0], [Vector3(24.5, Y, 4.0), "Insel", 7.5], [Vector3(11.0, Y, 4.0), "Westgalerie", 10.0],
+		[Vector3(12.4, Y, 10.9), "vor Treppe 3", 10.0], [Vector3(13.8, Y, 12.8), "Fuß Treppe 3", 10.3],
+		[Vector3(19.4, Y, 20.3), "Ende Treppe 3", 15.0], [Vector3(20.2, Y, 22.0), "Nordgalerie", 15.0]]
+	for r in route:
+		await walk_to(m.filch, r[0], 14.0)
+		out("%s: %s (soll y~%.1f)" % [r[1], m.filch.global_position, Y + r[2]])
+	cam(PI + 0.5, -0.35, 9.0)
 	await secs(0.5)
 	await shot("ramp_top")
-	# Besenkammer-Stellung
-	place(m.filch, Vector3(21.0, Y + 3.2, 5.0), -PI / 2)
+	# gesperrte Stellung: Kette am Ende hält Filch auf
+	an._set_ramp(an.ramps[0], 1, true)
+	place(m.filch, Vector3(33.4, Y + 5.2, 4.0), -PI / 2)
 	await frames(10)
-	an._set_ramp(1, true)
-	await frames(5)
-	await walk_to(m.filch, Vector3(18.6, Y, 5.0), 3.0)
-	await walk_to(m.filch, Vector3(18.0, Y, 14.0), 9.0)
-	out("Besenkammer-Absatz: %s (soll y~%.1f)" % [m.filch.global_position, Y + 6.0])
+	await walk_to(m.filch, Vector3(33.3 - 0.8 * cos(0.9), Y, 4.0 + 0.8 * sin(0.9)), 1.5)
+	await walk_to(m.filch, Vector3(33.3 - 11.0 * cos(0.9), Y, 4.0 + 11.0 * sin(0.9)), 8.0)
+	out("gesperrt: %s (soll auf der Treppe bleiben, y>%.1f)" % [m.filch.global_position, Y + 5.5])
+	await shot("ramp_locked")
 
 # Erwachsene nebeneinander (Arme, Requisiten)
 func adults_test() -> void:

@@ -103,6 +103,9 @@ func _ready() -> void:
 	settings.apply(self)
 	ui.settings_changed.connect(func(): settings.apply(self))
 	save = load_save()
+	tunnels_found = []
+	for id in _progress().get("tunnels", []):
+		tunnels_found.append(String(id))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--dev="):
 			dev_mode = a.substr(6)
@@ -292,30 +295,53 @@ func load_save() -> Dictionary:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	return d if d is Dictionary else {}
 
-# Freigeschaltete Speicherpunkte (höchster erreichter Punkt, getrennt vom Spielstand)
-func _reached(ch: int, step: int) -> bool:
-	if UNLOCK_ALL:
-		return true
-	var best := 0
+# Fortschritt (getrennt vom Spielstand): höchster erreichter Speicherpunkt, gefundene Geheimgänge
+func _progress() -> Dictionary:
 	if FileAccess.file_exists(PROGRESS_PATH):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(PROGRESS_PATH))
 		if d is Dictionary:
-			best = int(d.get("best", 0))
-	return ch * 100 + step <= best
+			return d
+	return {}
+
+func _store_progress(d: Dictionary) -> void:
+	if dev_mode != "":
+		return
+	var pf := FileAccess.open(PROGRESS_PATH, FileAccess.WRITE)
+	if pf:
+		pf.store_string(JSON.stringify(d))
+
+func _reached(ch: int, step: int) -> bool:
+	if UNLOCK_ALL:
+		return true
+	return ch * 100 + step <= int(_progress().get("best", 0))
+
+var tunnels_found: Array = []
+func add_tunnel(id: String) -> void:
+	if id in tunnels_found:
+		return
+	tunnels_found.append(id)
+	var d := _progress()
+	d["tunnels"] = tunnels_found
+	_store_progress(d)
+
+# Auswahl mit Maus (Spiel steht still, solange die Liste offen ist)
+func choose(title: String, options: Array) -> int:
+	control_lock = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var r: int = await ui.choose(title, options)
+	if dev_mode == "" and state == "play":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	control_lock = false
+	return r
 
 func write_save(ch: int, step: int) -> void:
 	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected, "map": has_map }
 	if dev_mode != "":
 		return
-	if UNLOCK_ALL or not _reached(ch, step):
-		var best := ch * 100 + step
-		if FileAccess.file_exists(PROGRESS_PATH):
-			var d = JSON.parse_string(FileAccess.get_file_as_string(PROGRESS_PATH))
-			if d is Dictionary:
-				best = maxi(best, int(d.get("best", 0)))
-		var pf := FileAccess.open(PROGRESS_PATH, FileAccess.WRITE)
-		if pf:
-			pf.store_string(JSON.stringify({ "best": best }))
+	var pd := _progress()
+	if ch * 100 + step > int(pd.get("best", 0)):
+		pd["best"] = ch * 100 + step
+		_store_progress(pd)
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(save))

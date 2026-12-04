@@ -643,8 +643,10 @@ func detect(screen, f := 0.0) -> void:
 func _draw_detect() -> void:
 	# Ausrufezeichen-Tropfen, füllt sich von unten
 	var pts := PackedVector2Array()
-	for i in 24:
-		var a := PI + TAU * i / 24.0
+	# Bogen zwischen den Tangentenpunkten zur Spitze (sonst schneidet sich das Polygon selbst)
+	var t0 := acos(16.0 / 34.0)
+	for i in 23:
+		var a := t0 + (TAU - 2.0 * t0) * i / 22.0
 		pts.append(Vector2(20 + sin(a) * 16, 34 - cos(a) * 16))
 	pts.append(Vector2(20, 0))
 	var col := Color(0.88, 0.16, 0.1) if detect_f > 0.7 else Color(0.91, 0.69, 0.13)
@@ -812,7 +814,43 @@ func _start_rebind(action: String) -> void:
 	rebinding = action
 	_refresh_keys()
 
+# Auswahlliste (z. B. Geheimgang-Ziel). Liefert den Index oder -1 (Abbrechen / Esc).
+signal choice_made(i: int)
+var choice_panel: Control
+func choose(title: String, options: Array) -> int:
+	choice_panel = PanelContainer.new()
+	choice_panel.add_theme_stylebox_override("panel", parchment(0.97))
+	place(choice_panel, Control.PRESET_CENTER, -260, -60 - options.size() * 36, 260, 80 + options.size() * 36)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	var h := lbl(32, Color(0.45, 0.15, 0.08), font_b)
+	h.text = title
+	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(h)
+	for i in options.size():
+		var b := button(options[i], "")
+		b.custom_minimum_size = Vector2(440, 50)
+		b.add_theme_font_size_override("font_size", 22)
+		b.pressed.connect(func(): choice_made.emit(i))
+		v.add_child(b)
+		if i == 0:
+			b.call_deferred("grab_focus")
+	var c := button("Abbrechen", "")
+	c.custom_minimum_size = Vector2(440, 46)
+	c.pressed.connect(func(): choice_made.emit(-1))
+	v.add_child(c)
+	choice_panel.add_child(v)
+	full.add_child(choice_panel)
+	var r: int = await choice_made
+	choice_panel.queue_free()
+	choice_panel = null
+	return r
+
 func _input(e: InputEvent) -> void:
+	if choice_panel != null and e is InputEventKey and e.pressed and not e.echo and e.keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()
+		choice_made.emit(-1)
+		return
 	if rebinding == "" or not (e is InputEventKey) or not e.pressed or e.echo:
 		return
 	get_viewport().set_input_as_handled()
