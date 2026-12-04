@@ -937,7 +937,7 @@ func tween_pos(n: Node3D, to: Vector3, dur: float) -> void:
 
 # ---------------- Porträts für Dialoge ----------------
 func make_portraits() -> void:
-	var list := [["filch", "res://models/filch.glb", 0.12, 0.22], ["norris", "res://models/cat.glb", 0.0, 0.17], ["percy", "res://models/percy.glb", 0.1, 0.24],
+	var list := [["filch", "res://models/filch.glb", 0.0, 0.22], ["norris", "res://models/cat.glb", 0.0, 0.17], ["percy", "res://models/percy.glb", 0.1, 0.24],
 		["fred", "res://models/fred.glb", 0.09, 0.24], ["george", "res://models/george.glb", 0.09, 0.24], ["peeves", "res://models/peeves.glb", 0.0, 0.32],
 		["schueler", "res://models/bomber.glb", 0.09, 0.22]]
 	var vp := SubViewport.new()

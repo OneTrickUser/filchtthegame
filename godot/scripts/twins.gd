@@ -194,13 +194,12 @@ func _process(dt: float) -> void:
 		var look_yaw: float = s.yaw + look
 		var rng := 5.5 if g.filch.sneaking else 10.0
 		view = { "yaw": look_yaw, "range": rng, "gx": gp.x, "gz": gp.z, "hy": gp.y + 0.9, "base": gp.y }
+		# Kegel jedes Bild neu und mit genau der Blickrichtung, für die er berechnet wurde
+		# (vorher nur alle 0,05 s neu, aber jedes Bild gedreht -> Kontur rutschte und sprang = Flackern)
 		cone.global_position = gp + Vector3.UP * 0.07
-		cone.rotation.y = look_yaw
 		if cone.visible:
-			cone_t -= dt
-			if cone_t <= 0.0:
-				cone_t = 0.05
-				build_cone()
+			build_cone()
+			cone.rotation.y = look_yaw
 		if detect_on and g.state == "play" and not g.ui.dialog_active:
 			var f: Vector3 = g.filch.global_position
 			var dx := f.x - gp.x

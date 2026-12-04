@@ -276,10 +276,7 @@ func step_sneak(fresh: bool) -> void:
 			bomb.position = kid.model.transform * Vector3(0.0, 1.05, 0.32)
 			cone.visible = K.armed
 			if K.armed:
-				K.ct -= dt
-				if K.ct <= 0.0:
-					K.ct = 0.05
-					build_cone.call()
+				build_cone.call()
 				cmat.albedo_color = Color(1.0, 0.88, 0.4, 0.2).lerp(Color(1.0, 0.3, 0.2, 0.3), minf(1.0, K.meter))
 			if K.armed and g.state == "play" and not ui.dialog_active:
 				var f: Vector3 = g.filch.global_position
@@ -509,9 +506,17 @@ func step_arrival(_fresh: bool) -> void:
 	g.bubble(fred, "Abend, Mr. Filch!", 2.0, 2.2)
 	await g.wait(0.6)
 	g.bubble(george, "Schöne Nacht für einen Spaziergang!", 2.2, 2.2)
-	await g.wait_until(func(): return fred.global_position.z < g.filch.global_position.z - 4.0)
+	# fallen lassen erst auf trockenem, flachem Weg (nicht im Bach, nicht auf dem Stamm, nicht im Sprung)
+	var dry_ok := func() -> bool:
+		var fp: Vector3 = fred.global_position
+		var p2 := Vector2(fp.x, fp.z)
+		return fp.z < g.filch.global_position.z - 4.0 and not fred.air and not Village.STREAM.grow(1.2).has_point(p2) \
+			and p2.distance_to(Village.LOG_C) > 2.5 and V.ground_at(fp.x, fp.z, 0.0) < 0.05
+	await g.wait_until(dry_ok)
 	var drop: Vector3 = fred.global_position
-	drop.y = 0.02
+	drop.y = 0.07   # über allen Wegstücken
+	if g.dev_mode != "":
+		print("DEV: Pergament bei %s, Bach=%s" % [drop, V.in_stream(drop)])
 	var parch := make_parchment()
 	g.lnode(parch)
 	parch.global_position = drop
