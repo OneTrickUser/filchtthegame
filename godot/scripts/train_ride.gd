@@ -313,8 +313,8 @@ func _compartment() -> void:
 	puppets.cat = cat
 	puppets.cat_anim = ca
 	# Figuren: Filch am Fenster, gegenüber drei Lehrer
-	var seats := [["filch", Vector3(0.75, 0, 1.05), PI, "filch"], ["g_mcgonagall", Vector3(0.75, 0, -1.05), 0.0, "adult"],
-		["g_snape", Vector3(0.0, 0, -1.05), 0.0, "adult"], ["g_quirrell", Vector3(-0.75, 0, -1.05), 0.0, "adult"]]
+	var seats := [["filch", Vector3(0.75, 0, 1.08), PI, "filch"], ["g_mcgonagall", Vector3(0.75, 0, -1.0), 0.0, "adult"],
+		["g_snape", Vector3(0.0, 0, -1.0), 0.0, "adult"], ["g_quirrell", Vector3(-0.75, 0, -1.0), 0.0, "adult"]]
 	for sdef in seats:
 		var n: Npc = g.make_npc(sdef[0], Vector3.ZERO, 0.0, sdef[3])
 		n.ground = Callable()
@@ -322,6 +322,7 @@ func _compartment() -> void:
 		n.position = sdef[1]
 		n.face(sdef[2])
 		n.rig.sit = 1.0
+		n.rig.seat_h = 0.53
 		n.rig.idle_type = ""
 		n.look_range = 0.0
 		puppets[sdef[0]] = n
@@ -375,7 +376,7 @@ func play() -> void:
 	# 1) im Abteil: Schuss/Gegenschuss – die Lehrer über Filchs Schulter, Filch mit Katzenkorb von gegenüber
 	const NAMES := { "filch": "Filch", "g_mcgonagall": "McGonagall", "g_snape": "Snape", "g_quirrell": "Quirrell" }
 	var shots := {
-		"teachers": [Vector3(1.18, 1.85, 0.35), Vector3(-0.2, 1.0, -1.05), 62.0],
+		"teachers": [Vector3(1.18, 1.85, 0.1), Vector3(-0.2, 1.0, -1.05), 62.0],
 		"filch": [Vector3(0.15, 1.45, -1.32), Vector3(0.45, 1.05, 1.05), 58.0],
 		"wide": [Vector3(-1.15, 1.85, 0.7), Vector3(0.9, 0.95, -0.4), 72.0],
 	}

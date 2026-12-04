@@ -126,6 +126,7 @@ func seat(g) -> void:
 		box(Vector3(x, 1.5 if dd else 1.3, cz - 0.3), Vector3(0.7 if dd else 0.55, 1.6 if dd else 1.2, 0.08), M.gold if dd else M.wood, false)
 		var n := _npc(s[0], Vector3(x, 0.5, cz), 0.0, "adult")
 		n.rig.sit = 1.0
+		n.rig.seat_h = 0.44
 		n.rig.idle_type = "talk" if dd else "look"
 		if dd:
 			dumbledore = n

@@ -28,7 +28,11 @@ var head_yaw := 0.0
 var talk := false
 var tinker := false
 var sit := 0.0               # 0 stehen … 1 sitzen (Zugabteil)
-var sit_drop := 0.45         # so weit sinkt die Hüfte beim Sitzen
+var sit_drop := 0.45         # so weit sinkt die Hüfte beim Sitzen (Ersatz, falls kein Hüftknochen gefunden wird)
+var seat_h := -1.0           # Höhe der Sitzfläche über dem Fußpunkt (>= 0: Hüfte landet genau darauf)
+var _hip_h := -1.0           # Hüfthöhe im Stehen über dem Fußpunkt
+var _hip_local := 0.0
+var _cloaks: Array = []      # lange Umhänge: [MeshInstance3D, oben, unten] – werden beim Sitzen bis zur Sitzfläche gekürzt
 var mopping := false
 var idle_type := ""          # look, arms, wand, sway, tap, hips, scratch, talk, listen
 var idle_rate := 1.0
@@ -46,6 +50,65 @@ func _init(m: Node3D, k: String) -> void:
 		for i in s.get_bone_count():
 			r[s.get_bone_name(i)] = s.get_bone_rest(i).basis.get_rotation_quaternion()
 		rest[s] = r
+
+# Hüfthöhe aus dem Skelett und lange Umhänge suchen (einmal, beim ersten Hinsetzen)
+func _measure_hip() -> void:
+	_hip_h = 0.0
+	if not model.is_inside_tree():
+		return
+	for sk: Skeleton3D in skels:
+		var i := sk.find_bone("thighL")
+		if i < 0:
+			i = sk.find_bone("thigh.L")
+		if i < 0:
+			continue
+		var gp: Vector3 = sk.global_transform * sk.get_bone_global_rest(i).origin
+		_hip_local = (model.global_transform.affine_inverse() * gp).y
+		_hip_h = _hip_local * model.scale.y + base_y
+		break
+	if _hip_h <= 0.0:
+		return
+	# Umhänge hängen am Skelett (Skinning) – deshalb nicht kürzen, sondern per Shader unter der Sitzfläche abschneiden
+	var sh: Shader = load("res://shaders/cloak_clip.gdshader")
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh == null or mi.get_parent() is BoneAttachment3D:
+			continue
+		var bb := mi.mesh.get_aabb()
+		if not (bb.position.y < _hip_local - 0.25 and bb.end.y > _hip_local + 0.25 and bb.size.x > 0.3):
+			continue
+		for si in mi.mesh.get_surface_count():
+			var src: Material = mi.get_surface_override_material(si)
+			if src == null:
+				src = mi.mesh.surface_get_material(si)
+			var sm := ShaderMaterial.new()
+			sm.shader = sh
+			if src is BaseMaterial3D:
+				var b: BaseMaterial3D = src
+				sm.set_shader_parameter("albedo", b.albedo_color)
+				sm.set_shader_parameter("tex", b.albedo_texture)
+				sm.set_shader_parameter("use_tex", b.albedo_texture != null)
+				sm.set_shader_parameter("use_vcol", b.vertex_color_use_as_albedo)
+				sm.set_shader_parameter("rough", b.roughness)
+				sm.set_shader_parameter("metal", b.metallic)
+				sm.set_shader_parameter("uv_scale", b.uv1_scale)
+				sm.set_shader_parameter("uv_offset", b.uv1_offset)
+			if src:
+				sm.next_pass = src.next_pass
+			_cloaks.append([mi, si, src, sm])
+
+func _fold_cloaks(k: float) -> void:
+	var cy := model.global_position.y + (_hip_local - 0.05) * model.global_basis.get_scale().y
+	for c in _cloaks:
+		var mi: MeshInstance3D = c[0]
+		var sm: ShaderMaterial = c[3]
+		var on := k > 0.5
+		var want: Material = sm if on else c[2]
+		if mi.get_surface_override_material(c[1]) != want:
+			mi.set_surface_override_material(c[1], want)
+		if on:
+			sm.set_shader_parameter("clip_y", cy)
+			if sm.next_pass is ShaderMaterial:
+				(sm.next_pass as ShaderMaterial).set_shader_parameter("clip_y", cy)
 
 func pose(bone: String, x := 0.0, y := 0.0, z := 0.0) -> void:
 	var q := Quaternion(Vector3.RIGHT, x) * Quaternion(Vector3.UP, y) * Quaternion(Vector3(0, 0, 1), z)
@@ -116,12 +179,20 @@ func animate(speed: float, dt: float, t: float) -> void:
 		_idle(t)
 	# Sitzen: Oberschenkel waagrecht, Unterschenkel senkrecht, Hüfte abgesenkt
 	if sit > 0.01:
-		model.position.y -= sit * sit_drop
+		if _hip_h < 0.0:
+			_measure_hip()
+		var drop := sit_drop
+		if seat_h >= 0.0 and _hip_h > 0.0:
+			drop = maxf(0.0, _hip_h - 0.07 - seat_h)
+		model.position.y -= sit * drop
+		_fold_cloaks(sit)
 		for sd in ["L", "R"]:
 			pose("thigh." + sd, -1.5 * sit, 0, (0.08 if sd == "L" else -0.08) * sit)
 			pose("shin." + sd, 1.5 * sit)
 			pose("foot." + sd, 0.0)
 		pose("spine", 0.12 * sit)
+	elif not _cloaks.is_empty():
+		_fold_cloaks(0.0)
 	# Hochziehen an einer Kante
 	var ck := climb_k
 	if ck > 0.01:

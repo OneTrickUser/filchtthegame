@@ -5,11 +5,14 @@ render_mode cull_back;
 uniform float level = 0.2;
 uniform float hem_y = 0.04;      // Unterkante dieses Teils (Saum / Ärmelaufschlag)
 uniform float star_seed = 0.0;
+uniform float clip_y = -100000.0;   // Sitzen: unterhalb abschneiden (wie cloak_clip)
 varying vec3 p;
+varying float wy;
 
 void vertex() {
 	p = VERTEX;
 	VERTEX += NORMAL * 0.0025;
+	wy = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
 }
 
 float h(vec2 c) {
@@ -17,6 +20,7 @@ float h(vec2 c) {
 }
 
 void fragment() {
+	if (wy < clip_y) discard;
 	float a = 0.0;
 	// Saum- bzw. Ärmelband, wird breiter; ab der Hälfte ein zweites Band darüber
 	float band = 0.025 + 0.09 * level;

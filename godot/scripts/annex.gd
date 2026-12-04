@@ -397,6 +397,7 @@ func _build_head_office() -> void:
 	var dd: Npc = g.make_npc("g_dumbledore", Vector3(53.1, Y0 + 0.3, -5.5), -PI / 2, "adult")
 	dd.manual = true
 	dd.rig.sit = 1.0
+	dd.rig.seat_h = 0.5
 	dd.rig.idle_type = "look"
 	dd.look_target = g.filch
 	dd.set_solid(false)
