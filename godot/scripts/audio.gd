@@ -17,7 +17,8 @@ func _ready() -> void:
 		add_child(p)
 		players.append(p)
 	music = AudioStreamPlayer.new()
-	music.stream = _loop(load("res://audio/music.wav"))
+	builtin = _loop(load("res://audio/music.wav"))
+	music.stream = builtin
 	music.volume_db = -9.0
 	add_child(music)
 	wind = AudioStreamPlayer.new()
@@ -36,6 +37,64 @@ func start() -> void:
 		wind.play()
 	if music_on and not music.playing:
 		music.play()
+
+# ---------------- Musikstücke ----------------
+# Eigene Dateien (musik/<name>.mp3|.ogg neben der .exe oder im Projekt) haben Vorrang vor der eingebauten Musik.
+var track := ""
+var builtin: AudioStream
+var track_cache := {}
+var music_db := -9.0
+
+func _find_track(name: String) -> AudioStream:
+	if track_cache.has(name):
+		return track_cache[name]
+	var st: AudioStream = null
+	var ext_dir := OS.get_executable_path().get_base_dir().path_join("musik")
+	for ex in ["ogg", "mp3"]:
+		var fp := ext_dir.path_join(name + "." + ex)
+		if not OS.has_feature("editor") and FileAccess.file_exists(fp):
+			if ex == "ogg":
+				st = AudioStreamOggVorbis.load_from_file(fp)
+			else:
+				var m := AudioStreamMP3.new()
+				m.data = FileAccess.get_file_as_bytes(fp)
+				st = m
+			break
+	if st == null:
+		for ex in ["ogg", "mp3"]:
+			var rp := "res://musik/%s.%s" % [name, ex]
+			if ResourceLoader.exists(rp):
+				st = load(rp)
+				break
+	if st is AudioStreamMP3:
+		(st as AudioStreamMP3).loop = true
+	elif st is AudioStreamOggVorbis:
+		(st as AudioStreamOggVorbis).loop = true
+	track_cache[name] = st
+	return st
+
+func set_track(name: String) -> void:
+	if name == track:
+		return
+	track = name
+	var st := _find_track(name)
+	var target_db := -13.0
+	if st == null:
+		st = builtin
+		target_db = -9.0
+	if music.stream == st:
+		return
+	var swap := func():
+		music.stream = st
+		music.volume_db = -40.0
+		music_db = target_db
+		if music_on:
+			music.play()
+	var tw := create_tween()
+	if music.playing:
+		tw.tween_property(music, "volume_db", -40.0, 0.8)
+	tw.tween_callback(swap)
+	tw.tween_property(music, "volume_db", target_db, 1.2)
 
 func toggle_music() -> bool:
 	music_on = not music_on

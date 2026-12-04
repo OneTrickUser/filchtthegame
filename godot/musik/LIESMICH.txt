@@ -1,0 +1,9 @@
+Eigene Musik (wird nicht ins Git-Repo eingecheckt)
+
+Leg hier Dateien mit diesen Namen ab (.mp3 oder .ogg):
+  titel    – Hauptmenü, Hogsmeade, Schloss
+  bahnhof  – Bahnhof King's Cross / Gleis 9¾
+
+Fehlt eine Datei, spielt das Spiel die eingebaute, selbst erzeugte Musik.
+Im fertigen Spiel (Windows) kann man auch neben der .exe einen Ordner "musik"
+mit denselben Dateinamen anlegen – der hat dann Vorrang.

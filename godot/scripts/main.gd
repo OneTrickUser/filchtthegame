@@ -300,6 +300,7 @@ func load_level(which: String) -> void:
 	map_view.close()
 	map_view.set_info({})
 	dark_level = false
+	audio.set_track("bahnhof" if which == "station" else "titel")
 	if which == "station":
 		station = Station.new()
 		station.build(level_root)
