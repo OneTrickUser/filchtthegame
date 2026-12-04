@@ -336,8 +336,13 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		load_level("station" if step < Prologue.ARRIVAL else "village")
 		await Prologue.new(self).run(step)
 		step = 0
+	if ch <= 1:
+		load_level("castle")
+		await Chapter1.new(self).run(step)
+		step = 0
+	# Kapitel 2: Schloss frisch laden (keine Reste aus Kapitel 1)
 	load_level("castle")
-	await Chapter1.new(self).run(step)
+	await Chapter2.new(self).run(step)
 
 # ---------------- Level ----------------
 func load_level(which: String) -> void:
@@ -705,7 +710,7 @@ func _process(dt: float) -> void:
 	update_markers()
 	update_pickups(dt)
 	# drinnen / draußen
-	var ins := castle != null and (filch.global_position.z < -21.5 or active.global_position.z < -21.5)
+	var ins := castle != null and (filch.global_position.z < -21.5 or active.global_position.z < -21.5 or filch.global_position.y < -10.0)
 	if ins != inside:
 		inside = ins
 		audio.set_outdoors(not ins and castle != null)
@@ -1053,7 +1058,9 @@ func cine_wait(sec: float) -> void:
 func make_portraits() -> void:
 	var list := [["filch", "res://models/filch.glb", 0.0, 0.22], ["norris", "res://models/cat.glb", 0.0, 0.17], ["percy", "res://models/percy.glb", 0.1, 0.24],
 		["fred", "res://models/fred.glb", 0.09, 0.24], ["george", "res://models/george.glb", 0.09, 0.24], ["peeves", "res://models/peeves.glb", 0.0, 0.32],
-		["schueler", "res://models/bomber.glb", 0.09, 0.22]]
+		["schueler", "res://models/bomber.glb", 0.09, 0.22], ["hagrid", "res://models/g_hagrid.glb", 0.1, 0.3], ["quirrell", "res://models/g_quirrell.glb", 0.08, 0.24],
+		["mcgonagall", "res://models/g_mcgonagall.glb", 0.08, 0.24], ["snape", "res://models/g_snape.glb", 0.08, 0.24], ["hermine", "res://models/g_hermine.glb", 0.09, 0.23],
+		["dumbledore", "res://models/g_dumbledore.glb", 0.08, 0.26]]
 	var vp := SubViewport.new()
 	vp.size = Vector2i(192, 192)
 	vp.own_world_3d = true

@@ -105,6 +105,9 @@ func people() -> Array:
 	for n in get_tree().get_nodes_in_group("map_people"):
 		if is_instance_valid(n) and n.is_inside_tree() and n.visible and n.get("map_name") != "":
 			out.append({ "n": n, "name": n.map_name, "imp": n.map_important, "cat": false })
+	# Ebenen: Räume tief unter dem Schloss liegen in denselben x/z-Koordinaten – nur die eigene Ebene zeigen
+	if info.has("ylo"):
+		out = out.filter(func(o): return o.n.global_position.y >= info.ylo and o.n.global_position.y <= info.yhi)
 	return out
 
 func _yaw_of(n: Node3D) -> float:

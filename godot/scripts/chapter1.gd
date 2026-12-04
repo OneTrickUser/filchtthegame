@@ -376,8 +376,9 @@ func step_catch(fresh: bool) -> void:
 		var go_later := func(npc: Npc, pts: Array, delay: float):
 			await g.wait(delay)
 			npc.go(pts, 2.2)
-			await g.wait_until(func(): return npc.arrived())
-			npc.visible = false
+			await g.wait_until(func(): return not is_instance_valid(npc) or npc.arrived())
+			if is_instance_valid(npc):
+				npc.visible = false
 		go_later.call(s, path, i * 0.7)
 		i += 1
 	await g.wait(2.5)
@@ -395,10 +396,9 @@ func step_outro(_fresh: bool) -> void:
 	g.control_lock = true
 	await ui.fade(1.0, 1.5)
 	ui.show_hud(false)
-	g.write_save(1, 0)
-	g.story_done = true
-	await ui.show_card("Ende des Prototyps", "Jahr 1 geht weiter …",
-		"Troll im Mädchenklo · Nachts in der Verbotenen Abteilung · Strafarbeit im Verbotenen Wald\n\n[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d\n\n[font_size=20]Esc → Pause / Hauptmenü[/font_size]" % [int(g.ansehen), g.conf], 6.0, true)
+	await ui.show_card("Ende von Kapitel 1", "Der erste Abend",
+		"[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d" % [int(g.ansehen), g.conf], 3.5)
+	g.control_lock = false
 
 # ---------------------------------------------------------------
 func bomb_mat() -> StandardMaterial3D:

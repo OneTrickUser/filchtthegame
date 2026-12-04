@@ -1,0 +1,791 @@
+# Kapitel 2 – Halloween: Brief vom Schulrat (Mrs. Norris soll weg), Hagrids Kürbisse, Nachtpatrouille
+# beim Festessen (Schleicher, Tarnumhänge), Troll-Alarm, Schleichen im Kerker, bewegliche Treppe,
+# Aufräumen im Mädchenklo, Bericht im Büro.
+class_name Chapter2
+extends RefCounted
+
+const Y0 := Annex.Y0
+var g
+var castle: Castle
+var annex: Annex
+var c1: Chapter1          # Helfer (Flecken, Stinkbomben-Wurf)
+var patrol: Patrol
+var troll: Troll
+var quirrell: Npc
+var door_kerker: Dictionary
+var door_kerker_exit: Dictionary
+var door_treppen: Dictionary
+var door_stock1: Dictionary
+var troll_left := false
+
+func _init(game) -> void:
+	g = game
+
+func run(start := 0) -> void:
+	castle = g.castle
+	c1 = Chapter1.new(g)
+	annex = Annex.new()
+	g.lnode(annex)
+	annex.build(g)
+	annex.fill_shelf(g.conf)
+	_make_doors()
+	patrol = Patrol.new()
+	g.lnode(patrol)
+	patrol.setup(g)
+	if start >= 4:
+		troll_left = start >= 5
+	var steps := [step_office, step_pumpkins, step_patrol, step_alarm, step_kerker, step_stairs, step_bathroom, step_outro]
+	for i in range(start, steps.size()):
+		g.write_save(2, i)
+		await steps[i].call(i == start)
+
+# ---------------- Türen ----------------
+func _make_doors() -> void:
+	var Y := -Y0   # Türen im Schloss liegen auf Höhe 0: door_mesh rechnet Y0 dazu
+	annex.door_mesh(Vector3(0, Y, -61.94), 0.0)
+	annex.sign_text("Hausmeister", Vector3(0, Y + 2.65, -61.8), 0.0, 30)
+	annex.door_mesh(Vector3(-3.94, Y, -50.0), PI / 2)
+	annex.sign_text("Kerker", Vector3(-3.85, Y + 2.65, -50.0), PI / 2, 30)
+	annex.door_mesh(Vector3(3.94, Y, -30.0), -PI / 2)
+	annex.sign_text("Treppenhaus", Vector3(3.85, Y + 2.65, -30.0), -PI / 2, 30)
+	# Büro
+	annex.add_door(Vector3(0, 0, -61.3), "Büro betreten", Vector3(0, Y0, -60.1), PI)
+	annex.add_door(Vector3(0, Y0, -59.6), "Zum Korridor", Vector3(0, 0, -60.4), 0.0)
+	# Kerker (oben: Korridor, unten: Treppenhaus)
+	door_kerker = annex.add_door(Vector3(-3.3, 0, -50.0), "Kerkertreppe hinunter", Vector3(-21.0, Y0, 22.4), PI, func(): return kerker_open)
+	door_kerker.locked_msg = "Abgeschlossen. Den Schlüssel hat … der Hausmeister. Später."
+	annex.add_door(Vector3(-21.0, Y0, 23.3), "Hinauf in den Korridor", Vector3(-3.0, 0, -50.0), PI / 2)
+	door_kerker_exit = annex.add_door(Vector3(-21.0, Y0, -13.3), "Ins Treppenhaus", Vector3(12.0, Y0, -8.8), 0.0, func(): return troll_left)
+	door_kerker_exit.locked_msg = "Die schwere Tür klemmt."
+	annex.add_door(Vector3(12.0, Y0, -9.3), "In den Kerker", Vector3(-21.0, Y0, -12.4), 0.0)
+	# Treppenhaus (unten: Korridor, oben: 1. Stock)
+	door_treppen = annex.add_door(Vector3(3.3, 0, -30.0), "Ins Treppenhaus", Vector3(9.0, Y0, 15.0), PI / 2, func(): return treppen_open)
+	door_treppen.locked_msg = "Das Treppenhaus ist während des Festessens abgesperrt."
+	annex.add_door(Vector3(8.7, Y0, 15.0), "Zum Korridor", Vector3(3.0, 0, -30.0), -PI / 2)
+	door_stock1 = annex.add_door(Vector3(8.7, Y0 + 6.0, 5.0), "In den 1. Stock", Vector3(9.2, Y0, -18.0), PI / 2)
+	annex.add_door(Vector3(8.7, Y0, -18.0), "Zum Treppenhaus", Vector3(9.8, Y0 + 6.0, 5.0), PI / 2)
+	var broom := annex.add_door(Vector3(18.0, Y0 + 6.0, 14.8), "Besenkammer öffnen", Vector3.ZERO, 0.0, func(): return false)
+	broom.locked_msg = "Besen. Eimer. Ein Sandwich von 1971. Hier ist kein Troll."
+
+var kerker_open := false
+var treppen_open := false
+
+func fresh_place(p: Vector3, yaw: float) -> void:
+	g.place_actor(g.filch, p, yaw)
+	g.place_actor(g.cat, p + Vector3(0.8, 0, -0.8), yaw)
+	g.set_camera_behind(g.filch)
+	g.update_camera(1.0)
+	g.ui.fade(0.0, 0.8)
+	g.ui.show_hud(true)
+
+func _day() -> void:
+	g._set_sky("dusk")
+	g.dark_level = false
+	g.audio.birds = true
+	if g.crowd == null:
+		g.crowd = Crowd.new()
+		g.level_root.add_child(g.crowd)
+		g.crowd.setup(g, Crowd.castle_defs())
+
+func _night() -> void:
+	g._set_sky("night")
+	g.dark_level = true
+	g.audio.birds = false
+	if g.crowd:
+		for n in g.crowd.npcs:
+			if is_instance_valid(n.npc):
+				n.npc.queue_free()
+		for gr in g.crowd.groups:
+			if gr.it != null:
+				g.remove_interact(gr.it)
+		for n in g.crowd.npcs:
+			if n.it != null:
+				g.remove_interact(n.it)
+		g.crowd.queue_free()
+		g.crowd = null
+
+func npc(file: String, p: Vector3, yaw: float, kind := "adult") -> Npc:
+	var n: Npc = g.make_npc(file, p, yaw, kind)
+	n.look_target = g.filch
+	return n
+
+# ---------------------------------------------------------------- 0: Büro
+func step_office(_fresh: bool) -> void:
+	var ui: GameUI = g.ui
+	_day()
+	g.control_lock = true
+	ui.show_hud(false)
+	await ui.fade(1.0, 0.01)
+	g.place_actor(g.filch, Vector3(0.6, Y0, -62.2), PI)
+	g.place_actor(g.cat, Vector3(1.4, Y0, -61.0), PI * 0.8)
+	g.set_camera_behind(g.filch)
+	g.cam_pitch = -0.25
+	g.update_camera(1.0)
+	ui.set_objective("")
+	await ui.show_card("Jahr 1", "Halloween", "Ende Oktober. Im Schloss riecht es nach Kürbis.\nIm Büro des Hausmeisters riecht es nach Ärger.", 3.8)
+	ui.fade(0.0, 1.2)
+	ui.show_hud(true)
+	await g.say([
+		["filch", "Halloween. Der einzige Abend im Jahr, an dem die Bälger noch mehr Unsinn machen als sonst."],
+		["norris", "Miau."],
+		["filch", "Und was liegt da auf meinem Schreibtisch? Grünes Siegel … Das ist vom Schulrat."],
+	])
+	ui.set_objective("Lies den [b]Brief[/b] auf deinem Schreibtisch.")
+	var mk = g.add_marker(Vector3(-0.4, Y0 + 0.85, -63.8), 1.2)
+	var got := { "v": false }
+	g.add_interact({ "pos": Vector3(-0.4, Y0, -63.2), "r": 1.4, "label": "Brief lesen", "on_done": func(): got.v = true })
+	g.skip_fn = func(): got.v = true
+	await g.wait_until(func(): return got.v)
+	g.skip_fn = Callable()
+	g.remove_marker(mk)
+	g.audio.play("paper")
+	await g.say([
+		["brief", "„Sehr geehrter Mr. Filch, dem Schulrat liegt eine Beschwerde über Ihre Katze vor.“"],
+		["brief", "„Das Tier hat den Umhang meines Sohnes Draco zerkratzt und verfolgt Schüler auf Schritt und Tritt, als wäre es ein Aufseher.“"],
+		["brief", "„Der Schulrat wird zum Ende des Schuljahres über den Verbleib des Tieres entscheiden. Hochachtungsvoll, Lucius Malfoy.“"],
+		["filch", "Über ihren … VERBLEIB?!"],
+		["norris", "Mrrr?"],
+		["filch", "Nur über meine Leiche, Malfoy. Nur über meine dürre, alte Leiche."],
+		["filch", "Keine Angst, meine Süße. Bis zum Sommer finden wir einen Weg, den Schulrat umzustimmen. Irgendeinen."],
+	])
+	ui.toast("[b]Neues Ziel:[/b] Mrs. Norris retten – der Schulrat muss umgestimmt werden.", 4.0)
+	await g.wait(1.0)
+	await g.say([
+		["filch", "Aber erst die Arbeit. Hagrid wartet im Hof mit seinen Riesenkürbissen. Für das Festessen."],
+	])
+	ui.tip("In deinem Büro liegen alle Sachen, die du [b]konfisziert[/b] hast. Durch die [b]Tür[/b] (E) geht es zurück in den Korridor.", 8.0)
+	ui.set_objective("Geh hinaus in den [b]Schlosshof[/b] zu Hagrid.")
+	g.skip_fn = func(): g.place_actor(g.filch, Vector3(0, 0, -16), 0.0)
+	await g.wait_until(func(): return g.filch.global_position.y > -5.0 and g.filch.global_position.z > -21.0)
+	g.skip_fn = Callable()
+
+# ---------------------------------------------------------------- 1: Kürbisse
+const PILE := Vector3(7.5, 0, 3.0)
+const PUMPKIN_SPOTS := [Vector3(-2.6, 0, -19.6), Vector3(2.6, 0, -19.6), Vector3(-2.6, 0, -17.0), Vector3(2.6, 0, -17.0)]
+var pumpkins: Array = []
+
+func make_pumpkin() -> Node3D:
+	var n := Node3D.new()
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.92, 0.45, 0.08)
+	mat.roughness = 0.6
+	for i in 6:
+		var seg := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.24
+		sm.height = 0.5
+		seg.mesh = sm
+		seg.material_override = mat
+		var a := TAU * i / 6.0
+		seg.position = Vector3(sin(a) * 0.15, 0.27, cos(a) * 0.15)
+		seg.scale = Vector3(1.0, 1.0, 1.0)
+		n.add_child(seg)
+	var stem := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.03
+	cm.bottom_radius = 0.05
+	cm.height = 0.16
+	stem.mesh = cm
+	var sm2 := StandardMaterial3D.new()
+	sm2.albedo_color = Color(0.3, 0.45, 0.15)
+	stem.material_override = sm2
+	stem.position.y = 0.58
+	n.add_child(stem)
+	# Gesicht (leuchtet abends)
+	var face := StandardMaterial3D.new()
+	face.albedo_color = Color(0.15, 0.08, 0.02)
+	face.emission = Color(1.0, 0.6, 0.15)
+	face.emission_enabled = false
+	n.set_meta("face", face)
+	for p in [[Vector3(-0.1, 0.36, 0.36), Vector3(0.09, 0.07, 0.04)], [Vector3(0.1, 0.36, 0.36), Vector3(0.09, 0.07, 0.04)], [Vector3(0, 0.2, 0.37), Vector3(0.22, 0.05, 0.04)]]:
+		var b := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = p[1]
+		b.mesh = bm
+		b.material_override = face
+		b.position = p[0]
+		n.add_child(b)
+	return n
+
+func light_pumpkin(n: Node3D) -> void:
+	var face: StandardMaterial3D = n.get_meta("face")
+	face.emission_enabled = true
+	face.emission_energy_multiplier = 3.0
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.6, 0.2)
+	l.light_energy = 1.2
+	l.omni_range = 3.5
+	l.position = Vector3(0, 0.35, 0.5)
+	n.add_child(l)
+
+func step_pumpkins(fresh: bool) -> void:
+	var ui: GameUI = g.ui
+	_day()
+	if fresh:
+		fresh_place(Vector3(0, 0, -16), 0.0)
+	var hagrid := npc("g_hagrid", PILE + Vector3(-1.2, 0, 1.4), PI)
+	hagrid.rig.idle_type = "hips"
+	# Kürbishaufen
+	var pile := Node3D.new()
+	g.lnode(pile)
+	pile.global_position = PILE
+	for i in 5:
+		var p := make_pumpkin()
+		pile.add_child(p)
+		p.position = Vector3((i % 3) * 0.55 - 0.55, 0.0 if i < 3 else 0.42, (i / 3) * 0.3 - 0.15)
+		p.rotation.y = i * 1.3
+		p.scale = Vector3.ONE * (1.1 if i < 3 else 0.95)
+	var mk = g.add_marker(PILE, 2.0)
+	ui.set_objective("Geh zu [b]Hagrid[/b] und seinen Kürbissen.")
+	g.skip_fn = func(): g.place_actor(g.filch, PILE + Vector3(-2.0, 0, -1.0), 0.0)
+	await g.wait_until(func(): return g.filch.global_position.distance_to(PILE) < 4.0)
+	g.skip_fn = Callable()
+	g.remove_marker(mk)
+	await g.say([
+		["hagrid", "'n Abend, Argus! Na, was sagste? Prachtkerle, oder? Hab sie mit 'nem kleinen … ähm … Wachstumsdünger gegossen."],
+		["filch", "Wachstumsdünger. Natürlich. Und wer schleppt die Dinger rein?"],
+		["hagrid", "Ich würd ja selber, aber ich muss noch die Fledermäuse für die Halle holen. Vier Stück an den Korridor-Eingang, ja?"],
+		["filch", "Vier Kürbisse. Mein Rücken dankt es dir, Hagrid."],
+	])
+	hagrid.go([Vector3(-6, 0, -3), Vector3(0, 0, -28), Vector3(0, 0, -45)], 1.9)
+	ui.tip("Am Haufen [b]E[/b]: Kürbis nehmen. Am Ziel [b]E[/b]: abstellen. Mit Last bist du langsamer – und springen geht nicht.", 9.0)
+	var st := { "placed": 0, "peeves_done": false }
+	var slots := []
+	for i in 4:
+		slots.append(null)
+	var upd := func(): ui.set_objective("Stell die Kürbisse am Korridor-Eingang ab [b](%d/4)[/b]" % st.placed)
+	upd.call()
+	var take_it := { "it": null }
+	var place_its: Array = []
+	var markers: Array = []
+	for i in 4:
+		markers.append(null)
+	var take := func():
+		take_it.it = null
+		var p := make_pumpkin()
+		g.lnode(p)
+		g.filch.carry(p, Vector3(0, 0.62, 0.6))
+		g.audio.play("pickup", -6.0)
+	var refresh := func():
+		for i in 4:
+			var want: bool = slots[i] == null and g.filch.carried != null
+			if want and markers[i] == null:
+				markers[i] = g.add_marker(PUMPKIN_SPOTS[i], 1.4)
+			elif not want and markers[i] != null:
+				g.remove_marker(markers[i])
+				markers[i] = null
+	for i in 4:
+		var put := func():
+			var p: Node3D = g.filch.drop_carried()
+			if p == null:
+				return
+			g.lnode(p)
+			p.global_position = PUMPKIN_SPOTS[i]
+			p.rotation.y = randf() * 0.6 - 0.3 + PI
+			slots[i] = p
+			st.placed += 1
+			upd.call()
+			g.audio.play("clank", -10.0, 1.4)
+		place_its.append(put)
+	g.skip_fn = func():
+		for i in 4:
+			if slots[i] == null:
+				var p := make_pumpkin()
+				g.lnode(p)
+				p.global_position = PUMPKIN_SPOTS[i]
+				slots[i] = p
+		st.placed = 4
+		st.peeves_done = true
+	var put_its: Array = [null, null, null, null]
+	while st.placed < 4:
+		if take_it.it == null and g.filch.carried == null:
+			take_it.it = g.add_interact({ "pos": PILE, "r": 2.0, "label": "Kürbis nehmen", "cond": func(): return g.filch.carried == null, "on_done": take })
+		for i in 4:
+			if slots[i] == null and (put_its[i] == null or not g.interactables.has(put_its[i])):
+				put_its[i] = g.add_interact({ "pos": PUMPKIN_SPOTS[i], "r": 1.5, "label": "Kürbis abstellen", "cond": func(): return g.filch.carried != null, "on_done": place_its[i] })
+		refresh.call()
+		# Peeves zerplatzt den zweiten Kürbis
+		if st.placed == 2 and not st.peeves_done:
+			st.peeves_done = true
+			await _peeves_smash(slots, st, upd)
+		await g.get_tree().process_frame
+	g.skip_fn = Callable()
+	for it in put_its:
+		if it != null:
+			g.remove_interact(it)
+	if take_it.it != null:
+		g.remove_interact(take_it.it)
+	for m in markers:
+		if m != null:
+			g.remove_marker(m)
+	pumpkins = slots.duplicate()
+	g.audio.play("success")
+	await g.say([["filch", "Vier Kürbisse. Gerade. Sauber. Wehe, einer fasst sie an."]])
+	g.add_ansehen(4, "Kürbisse aufgestellt")
+	if is_instance_valid(hagrid):
+		hagrid.queue_free()
+	pile.queue_free()
+
+func _peeves_smash(slots: Array, st: Dictionary, upd: Callable) -> void:
+	var idx := -1
+	for i in 4:
+		if slots[i] != null:
+			idx = i
+	if idx < 0:
+		return
+	var target: Node3D = slots[idx]
+	var pv := Peeves.new()
+	g.lnode(pv)
+	pv.scale = Vector3.ONE * 1.3
+	pv.global_position = target.global_position + Vector3(6, 7, 6)
+	pv.look_at_target = g.filch
+	g.audio.play("cackle")
+	await g.tween_pos(pv, target.global_position + Vector3(0, 3.2, 0.5), 1.2)
+	g.audio.play("splat")
+	target.queue_free()
+	slots[idx] = null
+	st.placed -= 1
+	upd.call()
+	var stain := c1.make_stain(PUMPKIN_SPOTS[idx], 1)
+	stain.modulate = Color(1.0, 0.6, 0.2)
+	await g.say([
+		["peeves", "KÜRBISMUS! Ups, der ist mir runtergefallen. Aus Versehen. Mit Absicht."],
+		["filch", "PEEVES! Den räumst du — … er ist weg. Natürlich ist er weg."],
+	])
+	var leave := func():
+		await g.tween_pos(pv, Vector3(20, 25, 20), 2.0)
+		if is_instance_valid(pv):
+			pv.queue_free()
+	leave.call()
+	# erst wischen, dann neuen Kürbis holen
+	var wiped := { "v": false }
+	var prog := func(p: float):
+		stain.scale = Vector3.ONE * (1.0 - p * 0.75)
+	var done := func():
+		stain.queue_free()
+		wiped.v = true
+	var mk = g.add_marker(PUMPKIN_SPOTS[idx], 1.4)
+	g.ui.set_objective("Wisch den [b]Kürbismatsch[/b] weg (E halten).")
+	if g.filch.carried != null:
+		var p: Node3D = g.filch.drop_carried()
+		g.lnode(p)
+		p.global_position = g.filch.global_position + g.filch.forward() * 0.8
+		var back := p
+		var grab := func():
+			if g.filch.carried == null and is_instance_valid(back):
+				g.filch.carry(back, Vector3(0, 0.62, 0.6))
+		g.add_interact({ "pos": p.global_position, "r": 1.4, "label": "Kürbis wieder aufheben", "on_done": grab, "extra": true })
+	g.add_interact({ "pos": PUMPKIN_SPOTS[idx], "r": 1.4, "hold": 1.6, "label": "Wischen", "on_progress": prog, "on_done": done })
+	await g.wait_until(func(): return wiped.v or st.placed >= 4)
+	g.remove_marker(mk)
+	upd.call()
+
+# ---------------------------------------------------------------- 2: Nachtpatrouille beim Festessen
+func step_patrol(fresh: bool) -> void:
+	var ui: GameUI = g.ui
+	g.control_lock = true
+	await ui.fade(1.0, 0.8)
+	_night()
+	if fresh or pumpkins.is_empty():
+		pumpkins = []
+		for i in 4:
+			var p := make_pumpkin()
+			g.lnode(p)
+			p.global_position = PUMPKIN_SPOTS[i]
+			p.rotation.y = PI
+			pumpkins.append(p)
+	for p in pumpkins:
+		if is_instance_valid(p):
+			light_pumpkin(p)
+	g.place_actor(g.filch, Vector3(0, 0, -14), 0.0)
+	g.place_actor(g.cat, Vector3(1, 0, -15), 0.0)
+	g.set_camera_behind(g.filch)
+	g.update_camera(1.0)
+	ui.show_hud(false)
+	await ui.show_card("Am Abend", "Das Halloween-Festessen", "Die Schüler sitzen in der Großen Halle. Fast alle.", 3.0)
+	ui.fade(0.0, 1.0)
+	ui.show_hud(true)
+	g.control_lock = false
+	await g.say([
+		["filch", "Festessen. Das heißt: Die Gänge sind leer. Und wer jetzt draußen herumschleicht, hat etwas vor."],
+		["filch", "Laterne an, Augen auf. Heute Nacht entkommt mir keiner."],
+	])
+	ui.tip("Schüler schleichen sich vom Festessen weg. Pirsch dich an und drück [b]E[/b]. Mit [b]Laterne aus (L)[/b] und [b]Schleichen (C)[/b] sehen sie dich später.", 10.0)
+	patrol.active = true
+	patrol.max_active = 3
+	patrol.spawn_cd = 1.0
+	var goal := 3
+	var told_cloak := { "v": false }
+	g.skip_fn = func(): patrol.caught = maxi(patrol.caught, goal)
+	var last := -1
+	while patrol.caught < goal:
+		if patrol.caught != last:
+			last = patrol.caught
+			ui.set_objective("Erwische Schüler, die nachts herumschleichen [b](%d/%d)[/b]\n[font_size=16]Entwischt: %d[/font_size]" % [patrol.caught, goal, patrol.escaped])
+			if patrol.caught == 1:
+				patrol.force_cloak = 1
+		if not told_cloak.v:
+			for s in patrol.list:
+				if s.cloak and s.npc.global_position.distance_to(g.filch.global_position) < 14.0:
+					told_cloak.v = true
+					await g.say([
+						["filch", "Fußspuren … aber da ist niemand. Ein TARNUMHANG! Diese Gören werden immer dreister."],
+						["norris", "Mrrrau."],
+					])
+					ui.tip("Unsichtbare Schleicher: Folge den [b]Fußspuren[/b], schau auf die [b]Karte (M)[/b] – oder wechsle zu [b]Mrs. Norris (Q)[/b], sie sieht sie.", 11.0)
+					break
+		await g.get_tree().process_frame
+	g.skip_fn = Callable()
+	g.audio.play("success")
+	await g.say([["filch", "Drei auf einen Streich. Das Nachsitzen wird ein Fest. Ein besseres als da drin."]])
+	g.add_ansehen(5, "Nachtpatrouille")
+
+# ---------------------------------------------------------------- 3: Troll-Alarm
+func step_alarm(fresh: bool) -> void:
+	var ui: GameUI = g.ui
+	if fresh:
+		_night()
+	patrol.active = false
+	g.control_lock = true
+	await ui.fade(1.0, 0.5)
+	patrol.clear()
+	g.place_actor(g.filch, Vector3(0.5, 0, -36), PI)
+	g.place_actor(g.cat, Vector3(1.4, 0, -35), PI)
+	g.set_camera_behind(g.filch)
+	g.update_camera(1.0)
+	quirrell = npc("g_quirrell", Vector3(-3.0, 0, -50), 0.0)
+	quirrell.look_target = null
+	g.cine_begin()
+	g.cine_shot(Vector3(2.6, 1.8, -39.5), Vector3(-1.0, 1.2, -46.0))
+	ui.fade(0.0, 0.5)
+	g.audio.play("v_default0", -2.0, 1.4)
+	quirrell.go([Vector3(-0.5, 0, -45), Vector3(0.2, 0, -38.0)], 4.0)
+	g.bubble(quirrell, "TROLL! TROLL!", 1.6)
+	await g.cine_move(Vector3(2.6, 1.8, -39.5), Vector3(-1.0, 1.2, -46.0), Vector3(2.0, 1.7, -35.0), Vector3(0.2, 1.4, -38.5), 2.0)
+	await g.wait_until(func(): return quirrell.arrived() or g.cine_skip)
+	g.cine_end()
+	quirrell.face_point(g.filch.global_position)
+	await g.say([
+		["quirrell", "T-T-TROLL! Im K-K-Kerker! … D-dachte, Sie sollten es wissen."],
+	])
+	# Quirrell fällt in Ohnmacht
+	quirrell.manual = true
+	quirrell.auto_anim = false
+	var tw := quirrell.create_tween()
+	tw.tween_property(quirrell.model, "rotation:x", -PI / 2.0, 0.6).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	g.audio.play("clank", -6.0, 0.6)
+	await g.wait(0.8)
+	await g.say([
+		["filch", "Ein Troll. Im Kerker. In MEINEM Kerker. Wo meine guten Ketten hängen!"],
+		["erzaehler", "Dumbledores Stimme hallt magisch verstärkt durch das ganze Schloss: „Vertrauensschüler! Bringt eure Häuser sofort in die Schlafsäle!“"],
+		["filch", "Und die Ausreißer, die noch draußen herumlungern? Die sammelt natürlich der Hausmeister ein."],
+	])
+	# drei verängstigte Schüler in die Schlafsäle schicken
+	var spots := [Vector3(-12, 0, -16), Vector3(12, 0, 17), Vector3(-1.5, 0, -27)]
+	var st := { "n": 0 }
+	var upd := func(): ui.set_objective("Schick die herumirrenden Schüler in die [b]Schlafsäle[/b] [b](%d/3)[/b]" % mini(st.n, 3))
+	upd.call()
+	var kids: Array = []
+	for i in 3:
+		var k := npc("s%d" % (i * 2 + 1), spots[i], randf() * TAU, "student")
+		k.rig.idle_type = "look"
+		var mk = g.add_marker(func(): return k.global_position if is_instance_valid(k) else Vector3(0, -100, 0))
+		var send := func():
+			g.remove_marker(mk)
+			st.n += 1
+			upd.call()
+			g.bubble(g.filch, ["Ab in den Schlafsaal! Sofort!", "Troll-Alarm! Lauf, du Wurm!", "Rein mit dir, aber zackig!"][i], 2.0)
+			await g.wait(0.6)
+			if is_instance_valid(k):
+				g.bubble(k, ["Ja, Mr. Filch!", "Ein TROLL?!", "Mama!"][i], 1.6)
+				var path: Array = castle.find_path(k.global_position, Vector3(0, 0, -50), 0.28)
+				k.go(path if not path.is_empty() else [Vector3(0, 0, -50)], 3.6)
+		g.add_interact({ "pos": func(): return k.global_position if is_instance_valid(k) else Vector3(0, -100, 0), "r": 1.9, "label": "In den Schlafsaal schicken", "on_done": send })
+		kids.append(k)
+	ui.tip("Die Schüler sind auf der [b]Karte (M)[/b] und mit Markierungen zu sehen.", 6.0)
+	g.skip_fn = func(): st.n = 3
+	await g.wait_until(func(): return st.n >= 3)
+	g.skip_fn = Callable()
+	await g.wait(1.5)
+	for k in kids:
+		if is_instance_valid(k):
+			k.queue_free()
+	g.interactables = g.interactables.filter(func(it): return it.label != "In den Schlafsaal schicken")
+	await g.say([
+		["filch", "So. Alle weg. Und jetzt sehe ich nach, was dieses Vieh mit meinen Ketten anstellt."],
+		["norris", "Miau?"],
+		["filch", "Ja, ich weiß, dass Trolle gefährlich sind. Deswegen gehen wir ja auch LEISE."],
+	])
+	kerker_open = true
+	ui.set_objective("Geh zur [b]Kerkertreppe[/b] im Korridor.")
+	var mk2 = g.add_marker(Vector3(-3.3, 0, -50), 2.4)
+	g.skip_fn = func(): g.place_actor(g.filch, Vector3(-21.0, Y0, 22.4), PI)
+	await g.wait_until(func(): return annex.zone == "kerker")
+	g.skip_fn = Callable()
+	g.remove_marker(mk2)
+	if is_instance_valid(quirrell):
+		quirrell.queue_free()
+
+# ---------------------------------------------------------------- 4: Kerker
+const KAMMER := Rect2(-26.0, -6.3, 2.9, 5.1)     # Filchs Kettenkammer (Zelle links)
+func _spawn_troll() -> void:
+	troll = Troll.new()
+	g.lnode(troll)
+	troll.setup(g)
+	troll.global_position = Vector3(-21.0, Y0, -9.0)
+	troll.face(0.0)
+	troll.go_route([Vector3(-21.0, Y0, 17.5), Vector3(-21.0, Y0, -9.5)])
+
+func step_kerker(fresh: bool) -> void:
+	var ui: GameUI = g.ui
+	kerker_open = true
+	if fresh:
+		_night()
+		fresh_place(Vector3(-21.0, Y0, 22.4), PI)
+	_spawn_troll()
+	await g.wait(0.6)
+	g.audio.play("clank", -2.0, 0.45)
+	g.cam_shake = 0.3
+	await g.say([
+		["filch", "Da ist er. Groß, grau und … meine Güte, der stinkt ja schlimmer als Peeves' Stinkbomben."],
+		["filch", "Meine Kettenkammer ist da hinten links. Ich muss nachsehen, ob er da drin war. Ganz leise …"],
+	])
+	ui.tip("Bleib aus dem [b]roten Sichtfeld[/b] des Trolls. Versteck dich in den [b]Zellen[/b]. Mit [b]Laterne aus (L)[/b] und [b]Schleichen (C)[/b] sieht er dich schlechter.", 11.0)
+	ui.set_objective("Schleich dich zu deiner [b]Kettenkammer[/b], ohne dass der Troll dich sieht.")
+	var mk = g.add_marker(Vector3(-24.6, Y0, -3.75), 1.6)
+	troll.watching = true
+	var st := { "caught": false, "done": false }
+	troll.spotted.connect(func(): st.caught = true)
+	g.skip_fn = func(): st.done = true
+	while not st.done:
+		var p: Vector3 = g.filch.global_position
+		if KAMMER.has_point(Vector2(p.x, p.z)) and p.y < -20.0:
+			st.done = true
+		if st.caught:
+			st.caught = false
+			troll.stop_watch()
+			g.control_lock = true
+			g.audio.play("alert", 0.0, 0.5)
+			g.cam_shake = 0.6
+			g.bubble(troll, "HRRROOAAAR!", 1.6, 4.4)
+			await g.wait(0.8)
+			await ui.fade(1.0, 0.4)
+			g.place_actor(g.filch, Vector3(-21.0, Y0, 22.4), PI)
+			g.place_actor(g.cat, Vector3(-20.2, Y0, 22.9), PI)
+			g.set_camera_behind(g.filch)
+			troll.global_position = Vector3(-21.0, Y0, -9.0)
+			troll.leg = 0
+			ui.toast("Der Troll hat dich gesehen! Zum Glück ist er langsam. Nochmal – leiser.", 3.0)
+			ui.fade(0.0, 0.5)
+			g.control_lock = false
+			g.add_ansehen(-1)
+			troll.watching = true
+		await g.get_tree().process_frame
+	g.skip_fn = Callable()
+	g.remove_marker(mk)
+	troll.stop_watch()
+	g.audio.play("success", -4.0)
+	await g.say([
+		["filch", "Meine Ketten! Unversehrt. Gut geölt. Gott sei Dank."],
+		["filch", "Moment. Was macht der da …?"],
+	])
+	# Zwischensequenz: der Troll wittert etwas, bricht durch die Tür am Südende und stapft nach oben
+	g.cine_begin()
+	var tp := troll.global_position
+	g.cine_shot(Vector3(-19.6, Y0 + 2.2, -2.0), Vector3(-21.0, Y0 + 2.0, -12.0))
+	troll.manual = true
+	troll.sniff = 1.0
+	await g.cine_wait(1.0)
+	if not g.cine_skip:
+		await troll.walk_to(Vector3(-21.0, Y0, -11.8))
+	g.audio.play("clank", 0.0, 0.4)
+	g.cam_shake = 0.7
+	var door: Node3D = annex.kerker_exit_door
+	var tw := door.create_tween()
+	tw.tween_property(door, "rotation:x", -PI / 2.0 + 0.05, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	await g.cine_wait(0.8)
+	if not g.cine_skip:
+		await troll.walk_to(Vector3(-21.0, Y0, -16.0))
+	troll.visible = false
+	g.cine_end()
+	troll_left = true
+	door.rotation.x = -PI / 2.0 + 0.05
+	await g.say([
+		["filch", "Er bricht durch MEINE Tür! Ins Treppenhaus! Der will nach oben – zu den Schülern!"],
+		["filch", "Hinterher, meine Süße. Irgendwer muss ja aufschreiben, was er alles kaputt macht."],
+	])
+	troll.queue_free()
+
+# ---------------------------------------------------------------- 5: Treppenhaus
+func _troll_tracks() -> void:
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.25, 0.35, 0.15, 0.75)
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var pts: Array = []
+	var z := -8.0
+	while z < 19.0:
+		pts.append(Vector3(13.0 + sin(z * 0.4) * 0.6, 0.0, z))
+		z += 1.6
+	for k in 10:
+		pts.append(Vector3(24.5, 0.3 * (k + 1), 20.0 - 1.2 * k - 0.6))
+	for x in [22.0, 20.0, 18.6]:
+		pts.append(Vector3(x, 3.0, 5.0))
+	var i := 0
+	for p in pts:
+		var m := MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(0.45, 0.7)
+		m.mesh = pm
+		m.material_override = mat
+		g.lnode(m)
+		m.global_position = Vector3(p.x + (0.3 if i % 2 == 0 else -0.3), Y0 + p.y + 0.02, p.z)
+		m.rotation.y = randf_range(-0.3, 0.3)
+		i += 1
+
+func step_stairs(fresh: bool) -> void:
+	var ui: GameUI = g.ui
+	troll_left = true
+	if fresh:
+		_night()
+		annex.kerker_exit_door.rotation.x = -PI / 2.0 + 0.05
+		fresh_place(Vector3(-21.0, Y0, -11.5), PI)
+	_troll_tracks()
+	ui.set_objective("Folge dem Troll durch das [b]Treppenhaus[/b] hinauf in den [b]1. Stock[/b].")
+	var mk = g.add_marker(Vector3(-21.0, Y0, -13.3), 2.4)
+	g.skip_fn = func(): g.place_actor(g.filch, Vector3(12.0, Y0, -8.8), 0.0)
+	await g.wait_until(func(): return annex.zone == "treppen")
+	g.remove_marker(mk)
+	await g.say([
+		["filch", "Trollspuren. Die Treppe hoch. Und dann …"],
+		["filch", "Natürlich. Die verfluchte Drehtreppe. Die macht, was sie will. Wie alles in diesem Schloss."],
+	])
+	ui.tip("Die [b]Treppen bewegen sich[/b]! Warte oben auf dem Absatz, bis die Treppe zur [b]Tür „1. Stock“[/b] zeigt, dann lauf hinüber.", 10.0)
+	var mk2 = g.add_marker(Vector3(9.6, Y0 + 6.0, 5.0), 2.4)
+	g.skip_fn = func(): g.place_actor(g.filch, Vector3(9.2, Y0, -18.0), PI / 2)
+	await g.wait_until(func(): return annex.zone == "stock1")
+	g.skip_fn = Callable()
+	g.remove_marker(mk2)
+
+# ---------------------------------------------------------------- 6: Mädchenklo
+func step_bathroom(fresh: bool) -> void:
+	var ui: GameUI = g.ui
+	if fresh:
+		_night()
+		fresh_place(Vector3(9.2, Y0, -18.0), PI / 2)
+	# Was der Troll hinterlassen hat
+	for i in 3:
+		annex.break_sink(i, true)
+	troll = Troll.new()
+	g.lnode(troll)
+	troll.setup(g)
+	troll.global_position = Vector3(20.5, Y0 + 0.5, -15.5)
+	troll.face(2.2)
+	troll.knock_out()
+	var mc := npc("g_mcgonagall", Vector3(17.6, Y0, -17.4), -PI / 2)
+	var sn := npc("g_snape", Vector3(18.0, Y0, -14.2), -2.0)
+	var qu := npc("g_quirrell", Vector3(22.6, Y0, -18.6), -1.0)
+	var trio: Array = [npc("g_harry", Vector3(13.4, Y0, -15.0), PI / 2, "student"), npc("g_ron", Vector3(13.4, Y0, -16.2), PI / 2, "student"),
+		npc("g_hermine", Vector3(13.6, Y0, -17.4), PI / 2, "student")]
+	for k in trio:
+		k.look_target = mc
+	g.audio.play("clank", 0.0, 0.5)
+	g.cam_shake = 0.6
+	await g.wait(0.4)
+	g.audio.play("clank", -2.0, 0.35)
+	await g.say([
+		["erzaehler", "Ein gewaltiges Krachen. Dann Stille."],
+		["mcgonagall", "Mr. Filch. Gut, dass Sie da sind. Der Troll ist … erledigt."],
+		["filch", "Erledigt. Und wer erledigt DAS hier? Die Waschbecken! Die Tür! Dieser … GERUCH!"],
+		["snape", "Ich würde mich beeilen, Argus. Trollrotz trocknet schnell. Und dann hält er ewig."],
+		["quirrell", "Ich g-g-glaube, ich m-muss mich setzen …"],
+		["hermine", "Es war meine Schuld, Professor. Ich wollte ihn mir aus der Nähe ansehen …"],
+		["mcgonagall", "Fünf Punkte Abzug für Gryffindor. Und jetzt ab in die Schlafsäle. Alle drei."],
+		["filch", "(Drei Erstklässler. Gegen einen Bergtroll. Und ICH darf putzen.)"],
+	])
+	for k in trio:
+		k.look_target = null
+		k.go([Vector3(10.0, Y0, -18.0)], 2.0)
+	for t in [mc, sn, qu]:
+		t.look_target = null
+		t.go([Vector3(12.0, Y0, -16.0), Vector3(9.6, Y0, -18.0)], 1.6)
+	var gone := func():
+		await g.wait(5.0)
+		for n in trio + [mc, sn, qu]:
+			if is_instance_valid(n):
+				n.queue_free()
+	gone.call()
+	# Aufräumen: Trollrotz wischen, Waschbecken reparieren
+	var stains := [Vector3(19.0, Y0, -15.0), Vector3(21.8, Y0, -13.8), Vector3(22.5, Y0, -16.8), Vector3(18.4, Y0, -18.0), Vector3(17.0, Y0, -13.2), Vector3(13.0, Y0, -16.4)]
+	var st := { "wipe": 0, "fix": 0 }
+	var upd := func(): ui.set_objective("Räum das Mädchenklo auf: [b]Trollrotz wischen (%d/%d)[/b] · [b]Waschbecken reparieren (%d/3)[/b]" % [st.wipe, stains.size(), st.fix])
+	upd.call()
+	for i in stains.size():
+		var sp: Vector3 = stains[i]
+		var d := c1.make_stain(sp, i)
+		d.modulate = Color(0.55, 0.85, 0.35)
+		d.scale = Vector3.ONE * 1.2
+		var mk = g.add_marker(sp, 1.4)
+		var prog := func(p: float):
+			d.scale = Vector3.ONE * 1.2 * (1.0 - p * 0.75)
+		var done := func():
+			d.queue_free()
+			g.remove_marker(mk)
+			st.wipe += 1
+			upd.call()
+			g.add_ansehen(1)
+		g.add_interact({ "pos": sp, "r": 1.4, "hold": 1.8, "label": "Trollrotz wischen", "on_progress": prog, "on_done": done })
+	for i in 3:
+		var sp2: Vector3 = annex.sinks[i].global_position
+		var mk3 = g.add_marker(sp2, 2.0)
+		var fix := func():
+			annex.break_sink(i, false)
+			g.remove_marker(mk3)
+			st.fix += 1
+			upd.call()
+			g.add_ansehen(1)
+		g.add_interact({ "pos": sp2, "r": 1.6, "hold": 2.2, "label": "Waschbecken reparieren", "sound": "clank", "on_done": fix })
+	ui.tip("[b]E halten[/b]: wischen bzw. reparieren. Der Troll schläft – keine Sorge.", 7.0)
+	g.skip_fn = func():
+		st.wipe = stains.size()
+		st.fix = 3
+	await g.wait_until(func(): return st.wipe >= stains.size() and st.fix >= 3)
+	g.skip_fn = Callable()
+	g.interactables = g.interactables.filter(func(it): return not (it.label in ["Trollrotz wischen", "Waschbecken reparieren"]))
+	for mk in g.markers.duplicate():
+		g.remove_marker(mk)
+	g.audio.play("success")
+	await g.say([
+		["filch", "Sauber. Bis auf den Troll. Der passt nicht in meinen Eimer."],
+		["norris", "Miau."],
+		["filch", "Komm, meine Süße. Feierabend. Und ein Bericht an den Schulrat – damit Malfoy sieht, wer in diesem Schloss die Arbeit macht."],
+	])
+	g.add_ansehen(8, "Mädchenklo nach Troll-Besuch geputzt")
+
+# ---------------------------------------------------------------- 7: Bericht im Büro
+func step_outro(_fresh: bool) -> void:
+	var ui: GameUI = g.ui
+	g.control_lock = true
+	await ui.fade(1.0, 1.0)
+	_night()
+	annex.fill_shelf(g.conf)
+	g.place_actor(g.filch, Vector3(-0.7, Y0, -62.8), PI)
+	g.place_actor(g.cat, Vector3(1.4, Y0, -61.0), PI)
+	g.set_camera_behind(g.filch)
+	g.cam_pitch = -0.3
+	g.update_camera(1.0)
+	ui.set_objective("")
+	ui.fade(0.0, 1.0)
+	await g.say([
+		["filch", "„Bericht an den Schulrat. Halloween. Ein Troll im Kerker, Schäden im Treppenhaus und in der Mädchentoilette.“"],
+		["filch", "„Alles beseitigt vom Hausmeister. Mit Unterstützung seiner Katze, die mehr Schüler aufspürt als das gesamte Kollegium.“"],
+		["norris", "Mrrrau."],
+		["filch", "Das wird Malfoy nicht umstimmen. Aber es ist ein Anfang."],
+		["filch", "Und wenn Worte nicht reichen … es gibt da noch andere Mittel. Ein paar alte Rezepte. Ein paar … Zutaten."],
+	])
+	await ui.fade(1.0, 1.5)
+	ui.show_hud(false)
+	g.write_save(2, 0)
+	g.story_done = true
+	await ui.show_card("Ende von Kapitel 2", "Jahr 1 geht weiter …",
+		"Nachts in der Verbotenen Abteilung · Strafarbeit im Verbotenen Wald · Der Schulrat\n\n[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d\n\n[font_size=20]Esc → Pause / Hauptmenü[/font_size]" % [int(g.ansehen), g.conf], 6.0, true)

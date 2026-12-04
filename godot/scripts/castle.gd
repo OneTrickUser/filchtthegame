@@ -88,9 +88,9 @@ func _is_transparent(mi: MeshInstance3D) -> bool:
 	return false
 
 # ---------------- Kollision ----------------
-func add_box_collider(c: Dictionary, register := true) -> StaticBody3D:
+func add_box_collider(c: Dictionary, register := true, layer := 1) -> StaticBody3D:
 	var b := StaticBody3D.new()
-	b.collision_layer = 1
+	b.collision_layer = layer
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
 	var bottom: float = c.get("bottom", 0.0)
@@ -124,68 +124,72 @@ func _make_torches() -> void:
 	glow_mat.shader = load("res://shaders/glow.gdshader")
 	var i := 0
 	for p in data.torches:
-		var pos := Vector3(p[0], p[1], p[2])
-		var fl := MeshInstance3D.new()
-		var q := QuadMesh.new()
-		q.size = Vector2(0.4, 0.62)
-		fl.mesh = q
-		var fm: ShaderMaterial = flame_mat.duplicate()
-		fm.set_shader_parameter("seed", randf() * 10.0)
-		fl.material_override = fm
-		fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		fl.position = pos + Vector3(0, 0.05, 0)
-		add_child(fl)
-		var gl := MeshInstance3D.new()
-		var q2 := QuadMesh.new()
-		q2.size = Vector2(2.0, 2.0)
-		gl.mesh = q2
-		gl.material_override = glow_mat
-		gl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		gl.position = pos
-		add_child(gl)
-		var l := OmniLight3D.new()
-		l.light_color = Color(1.0, 0.62, 0.3)
-		l.omni_range = 11.0
-		l.omni_attenuation = 1.3
-		l.light_energy = 2.2
-		l.shadow_enabled = i % 2 == 0
-		l.light_volumetric_fog_energy = 0.6
-		var side := -1.0 if pos.x < 0 else 1.0
-		l.position = pos + Vector3(-side * 0.35, -0.1, 0)
-		add_child(l)
-		var sp := GPUParticles3D.new()
-		sp.amount = 10
-		sp.lifetime = 1.4
-		var pm := ParticleProcessMaterial.new()
-		pm.direction = Vector3.UP
-		pm.spread = 15.0
-		pm.initial_velocity_min = 0.4
-		pm.initial_velocity_max = 0.9
-		pm.gravity = Vector3(0, 0.3, 0)
-		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-		pm.emission_sphere_radius = 0.06
-		pm.scale_min = 0.5
-		pm.scale_max = 1.0
-		var ramp := Gradient.new()
-		ramp.set_color(0, Color(1, 0.75, 0.3, 1))
-		ramp.set_color(1, Color(1, 0.3, 0.05, 0))
-		var gt := GradientTexture1D.new()
-		gt.gradient = ramp
-		pm.color_ramp = gt
-		sp.process_material = pm
-		var em := QuadMesh.new()
-		em.size = Vector2(0.025, 0.025)
-		var emm := StandardMaterial3D.new()
-		emm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		emm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		emm.vertex_color_use_as_albedo = true
-		emm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-		em.material = emm
-		sp.draw_pass_1 = em
-		sp.position = pos + Vector3(0, 0.2, 0)
-		add_child(sp)
-		torches.append({ "fl": fl, "light": l, "ph": randf() * 10.0 })
+		add_torch(Vector3(p[0], p[1], p[2]), i % 2 == 0)
 		i += 1
+
+# Fackel mit Flamme, Glühen, Funken und flackerndem Licht (side: Richtung zur Wand, 0 = aus der Lage geraten)
+func add_torch(pos: Vector3, shadow := false, side := 0.0) -> void:
+	var fl := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(0.4, 0.62)
+	fl.mesh = q
+	var fm: ShaderMaterial = flame_mat.duplicate()
+	fm.set_shader_parameter("seed", randf() * 10.0)
+	fl.material_override = fm
+	fl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fl.position = pos + Vector3(0, 0.05, 0)
+	add_child(fl)
+	var gl := MeshInstance3D.new()
+	var q2 := QuadMesh.new()
+	q2.size = Vector2(2.0, 2.0)
+	gl.mesh = q2
+	gl.material_override = glow_mat
+	gl.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gl.position = pos
+	add_child(gl)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.62, 0.3)
+	l.omni_range = 11.0
+	l.omni_attenuation = 1.3
+	l.light_energy = 2.2
+	l.shadow_enabled = shadow
+	l.light_volumetric_fog_energy = 0.6
+	if side == 0.0:
+		side = -1.0 if pos.x < 0 else 1.0
+	l.position = pos + Vector3(-side * 0.35, -0.1, 0)
+	add_child(l)
+	var sp := GPUParticles3D.new()
+	sp.amount = 10
+	sp.lifetime = 1.4
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = Vector3.UP
+	pm.spread = 15.0
+	pm.initial_velocity_min = 0.4
+	pm.initial_velocity_max = 0.9
+	pm.gravity = Vector3(0, 0.3, 0)
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = 0.06
+	pm.scale_min = 0.5
+	pm.scale_max = 1.0
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 0.75, 0.3, 1))
+	ramp.set_color(1, Color(1, 0.3, 0.05, 0))
+	var gt := GradientTexture1D.new()
+	gt.gradient = ramp
+	pm.color_ramp = gt
+	sp.process_material = pm
+	var em := QuadMesh.new()
+	em.size = Vector2(0.025, 0.025)
+	var emm := StandardMaterial3D.new()
+	emm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	emm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	emm.vertex_color_use_as_albedo = true
+	emm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	em.material = emm
+	sp.draw_pass_1 = em
+	sp.position = pos + Vector3(0, 0.2, 0)
+	add_child(sp)
+	torches.append({ "fl": fl, "light": l, "ph": randf() * 10.0 })
 
 func _process(dt: float) -> void:
 	t += dt
@@ -247,7 +251,7 @@ func set_focus(x: float, z: float, r: float) -> void:
 	near_sight = sight_boxes.filter(func(c): return c.maxX > x - r and c.minX < x + r and c.maxZ > z - r and c.minZ < z + r)
 
 func ground_at(x: float, z: float, y: float, use_near := false) -> float:
-	var g := 0.0
+	var g := 0.0 if y > -10.0 else -1000.0   # Räume tief unter dem Schloss haben eigene Böden
 	for c in (near_cols if use_near else cands(x, z, 0.0)):
 		if x >= c.minX and x <= c.maxX and z >= c.minZ and z <= c.maxZ and c.top <= y + STEP_H + 0.01 and c.top > g:
 			g = c.top
@@ -469,4 +473,4 @@ func map_info() -> Dictionary:
 	]
 	for l in labels:
 		shapes.append({ "t": "label", "text": l[0], "p": l[1], "size": l[2], "rot": l[3] })
-	return { "title": "Schloss Hogwarts · Hof & Korridore", "bounds": Rect2(-25, -68, 50, 93), "shapes": shapes }
+	return { "title": "Schloss Hogwarts · Hof & Korridore", "bounds": Rect2(-25, -68, 50, 93), "shapes": shapes, "ylo": -10.0, "yhi": 100.0 }

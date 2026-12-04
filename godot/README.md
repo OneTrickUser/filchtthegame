@@ -1,6 +1,6 @@
 # Filch – Sieben Jahre Hogwarts (Godot-Version)
 
-Die Godot-4.4-Fassung des Browser-Spiels: **Prolog am Gleis 9¾ + Kapitel 1 „Der erste Abend“** im Schloss,
+Die Godot-4.4-Fassung des Browser-Spiels: **Prolog am Gleis 9¾ + Kapitel 1 „Der erste Abend“ + Kapitel 2 „Halloween“** im Schloss,
 mit denselben Figuren (aus dem Browser-Spiel exportiert), neuem Licht und echter Physik.
 
 ## Spielen
@@ -15,7 +15,9 @@ mit denselben Figuren (aus dem Browser-Spiel exportiert), neuem Licht und echter
 Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importieren & Bearbeiten* → **F5**.
 
 ## Inhalt
-- Hauptmenü (Neues Spiel / Fortsetzen), Pause-Menü (Musik, Steuerung, letzter Checkpoint, Hauptmenü), Spielstand
+- Hauptmenü (Neues Spiel / Fortsetzen / Einstellungen), Pause-Menü (Einstellungen, Steuerung, letzter Checkpoint, Hauptmenü), Spielstand
+- **Einstellungen:** Grafikqualität (Niedrig/Mittel/Hoch), Lautstärke getrennt (Gesamt, Musik, Effekte, Stimmen),
+  Mausempfindlichkeit, Y-Achse umkehren, Sichtfeld, Vollbild, VSync, FPS-Anzeige – werden gespeichert
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),
   Zugfahrt – Ankunft in Hogsmeade am Abend und Fußweg hinauf zum Schlosstor: umstürzender Baum (drüberspringen),
   Bach mit Trittsteinen (danebentreten = nasse Füße, zurück ans Ufer)
@@ -26,6 +28,11 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 - **Zwischensequenzen** (Kinobalken, mit Leertaste/E/Esc überspringbar): Filch hängt an Percys Ärmel und geht durch die Wand,
   ein Gepäckwagen mit Kofferturm kippt um und verteilt die Koffer über den Bahnsteig, zu Beginn von Kapitel 1 eine Kamerafahrt
   über den Hof, durch ein Fenster in die Große Halle zum Festessen und wieder hinaus zu Filch
+- **Kapitel 2 „Halloween“:** Start in Filchs Büro (Brief vom Schulrat), Kürbisse für Hagrid schleppen (Peeves zerdeppert einen),
+  **Nachtpatrouille** – Schüler schleichen durchs Schloss, manche unter einem Tarnumhang (unsichtbar, aber Fußspuren;
+  Mrs. Norris sieht und wittert sie), wer Filch sieht oder rennen hört, haut ab. Dann Troll-Alarm: Schüler in die Schlafsäle
+  schicken, durch den **Kerker** am Troll vorbei schleichen (Sichtkegel), ihm durchs **Treppenhaus** mit beweglicher Treppe
+  in den 1. Stock folgen und das Mädchenklo aufräumen
 - Schloss aus der Browser-Version: Hof, Terrasse, Korridor, Fackeln mit Funken, Ritterrüstungen
 - Figuren-Galerie hinter der Tür im Korridor (alle Figuren mit eigenen Gesten)
 - Schüler-Grüppchen und Spaziergänger, „Ermahnen“, Sprechblasen
@@ -43,5 +50,5 @@ M Karte · L Laterne · N Aufgabe überspringen · Esc/P Pause (dort auch Einste
   `python3 godot/tools/make_parchment.py`
 - Schriften der Karte (Caveat, Homemade Apple, IM Fell English) stehen unter OFL bzw. Apache-Lizenz, siehe `fonts/LICENSE-*.txt`
 - Automatische Tests: `godot --path godot -- --dev=story` (bzw. `--dev=mech`, `shots`, `map`, `jump`, `follow`, `climb`, `lantern`, `props`, `restart`, `title`,
-  `cine` – Zwischensequenzen, Auswahl mit `CINE=1,2,3`, `peek` – Blickpunkte mit `PEEK="x,y,z>x,y,z;…"`);
-  Bilder landen in `$SHOT_DIR`
+  `cine` – Zwischensequenzen, `rooms` – Kapitel-2-Räume, `settings`, Auswahl mit `CINE=1,2,3`, `peek` – Blickpunkte mit `PEEK="x,y,z>x,y,z;…"`);
+  Bilder landen in `$SHOT_DIR`; `DEV_START=2,0` startet `story` direkt bei Kapitel 2

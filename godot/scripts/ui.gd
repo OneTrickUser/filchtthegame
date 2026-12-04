@@ -11,6 +11,13 @@ const SPEAKERS := {
 	"george": ["George Weasley", Color(0.95, 0.5, 0.25)],
 	"schueler": ["Schüler", Color(0.4, 0.65, 0.35)],
 	"erzaehler": ["", Color(0.9, 0.88, 0.8)],
+	"hagrid": ["Rubeus Hagrid", Color(0.75, 0.55, 0.35)],
+	"quirrell": ["Professor Quirrell", Color(0.7, 0.55, 0.75)],
+	"mcgonagall": ["Professor McGonagall", Color(0.45, 0.7, 0.45)],
+	"snape": ["Professor Snape", Color(0.6, 0.6, 0.65)],
+	"hermine": ["Hermine Granger", Color(0.9, 0.6, 0.45)],
+	"dumbledore": ["Albus Dumbledore", Color(0.75, 0.7, 0.95)],
+	"brief": ["Brief vom Schulrat", Color(0.55, 0.8, 0.55)],
 }
 const CONTROLS := [
 	["W A S D", "Laufen"], ["Maus", "Kamera (Klick ins Bild fängt die Maus)"], ["Shift", "Rennen (kostet Puste)"],
@@ -560,17 +567,17 @@ func detect(screen, f := 0.0) -> void:
 func _draw_detect() -> void:
 	# Ausrufezeichen-Tropfen, füllt sich von unten
 	var pts := PackedVector2Array()
-	for i in 25:
+	for i in 24:
 		var a := PI + TAU * i / 24.0
 		pts.append(Vector2(20 + sin(a) * 16, 34 - cos(a) * 16))
 	pts.append(Vector2(20, 0))
 	var col := Color(0.88, 0.16, 0.1) if detect_f > 0.7 else Color(0.91, 0.69, 0.13)
 	detect_ctl.draw_colored_polygon(pts, Color(0.1, 0.07, 0.05, 0.8))
 	var clip := 50.0 - 50.0 * detect_f
-	var fill := PackedVector2Array()
-	for p in pts:
-		fill.append(Vector2(p.x, maxf(p.y, clip)))
-	detect_ctl.draw_colored_polygon(fill, col)
+	var rect := PackedVector2Array([Vector2(0, clip), Vector2(40, clip), Vector2(40, 60), Vector2(0, 60)])
+	for fill in Geometry2D.intersect_polygons(pts, rect):
+		if fill.size() >= 3:
+			detect_ctl.draw_colored_polygon(fill, col)
 	detect_ctl.draw_polyline(pts + PackedVector2Array([pts[0]]), Color(0.1, 0.07, 0.05), 2.5, true)
 	detect_ctl.draw_string(font_b, Vector2(14, 44), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Color(1, 1, 1, 0.95))
 

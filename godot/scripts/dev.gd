@@ -66,6 +66,10 @@ func run(main, mode: String) -> void:
 		await peek()
 	elif mode == "cine":
 		await cine_test()
+	elif mode == "rooms":
+		await rooms_test()
+	elif mode == "ramp":
+		await ramp_test()
 	elif mode == "restart":
 		var flag := dir + "/restart.flag"
 		if FileAccess.file_exists(flag):
@@ -215,7 +219,7 @@ func story() -> void:
 	var t0 := Time.get_ticks_msec()
 	var last := ""
 	var n := 0
-	while not m.story_done and Time.get_ticks_msec() - t0 < 900000:
+	while not m.story_done and Time.get_ticks_msec() - t0 < 2400000:
 		await m.get_tree().create_timer(0.5).timeout
 		var o: String = m.ui.obj_text.text if m.ui.obj_panel.visible else ""
 		if o != last:
@@ -607,3 +611,73 @@ func cine_test() -> void:
 		out("Festessen fertig")
 	await secs(1.0)
 	await shot("c_end")
+
+# Kapitel-2-Räume ansehen
+func rooms_test() -> void:
+	castle_mode()
+	m.state = "play"
+	var C := Chapter2.new(m)
+	C.castle = m.castle
+	C.c1 = Chapter1.new(m)
+	C.annex = Annex.new()
+	m.lnode(C.annex)
+	C.annex.build(m)
+	C.annex.fill_shelf(12)
+	C._make_doors()
+	var Y := Annex.Y0
+	var views := [
+		["r_buero", Vector3(0.6, Y, -62.2), PI, PI + 0.5, -0.3, 3.5],
+		["r_kerker", Vector3(-21.0, Y, 20.0), PI, PI, -0.15, 4.5],
+		["r_treppen", Vector3(14.0, Y, 18.0), PI * 0.8, PI * 0.8, -0.25, 7.0],
+		["r_treppen2", Vector3(21.0, Y + 3.0, 5.0), -PI / 2, -PI / 2 + 0.3, -0.2, 5.0],
+		["r_stock1", Vector3(12.0, Y, -16.0), PI / 2, PI / 2, -0.2, 4.0],
+		["r_korridor", Vector3(0, 0, -45), PI, PI, -0.1, 4.0],
+	]
+	C._spawn_troll()
+	for v in views:
+		place(m.filch, v[1], v[2])
+		cam(v[3], v[4], v[5])
+		await secs(1.5)
+		await shot(v[0])
+		out("%s: Zone=%s Boden=%.2f" % [v[0], C.annex.zone, m.filch.global_position.y])
+	# Troll aus der Nähe, bewegliche Treppe in Stellung 2
+	place(m.filch, Vector3(-21.0, Y, 2.0), PI)
+	cam(0.3, -0.1, 6.0)
+	C.troll.watching = true
+	await secs(2.0)
+	await shot("r_troll")
+	C.annex._set_ramp(1)
+	place(m.filch, Vector3(22.0, Y + 3.0, 4.0), -PI / 2)
+	cam(-PI / 2 + 0.6, -0.3, 7.0)
+	await secs(3.0)
+	await shot("r_ramp2")
+
+# Treppenhaus zu Fuß: Treppe hoch, über die bewegliche Treppe zum Absatz L2
+func ramp_test() -> void:
+	castle_mode()
+	m.state = "play"
+	var an := Annex.new()
+	m.lnode(an)
+	an.build(m)
+	m.dev_drive = true
+	var Y := Annex.Y0
+	place(m.filch, Vector3(24.5, Y, 21.0), PI)
+	await frames(10)
+	await walk_to(m.filch, Vector3(24.5, Y, 6.0), 9.0)
+	out("nach Treppe: %s (soll y~%.1f)" % [m.filch.global_position, Y + 3.0])
+	an._set_ramp(0, true)
+	an.ramp_t = -100.0
+	await walk_to(m.filch, Vector3(18.6, Y, 5.0), 4.0)
+	await walk_to(m.filch, Vector3(9.8, Y, 5.0), 9.0)
+	out("nach Rampe: %s (soll y~%.1f, x<11)" % [m.filch.global_position, Y + 6.0])
+	cam(-PI / 2, -0.3, 6.0)
+	await secs(0.5)
+	await shot("ramp_top")
+	# Besenkammer-Stellung
+	place(m.filch, Vector3(21.0, Y + 3.2, 5.0), -PI / 2)
+	await frames(10)
+	an._set_ramp(1, true)
+	await frames(5)
+	await walk_to(m.filch, Vector3(18.6, Y, 5.0), 3.0)
+	await walk_to(m.filch, Vector3(18.0, Y, 14.0), 9.0)
+	out("Besenkammer-Absatz: %s (soll y~%.1f)" % [m.filch.global_position, Y + 6.0])
