@@ -3,3 +3,4 @@ node_modules
 tests/e2e_end.png
 tests/e2e_results.json
 export/
+export-real/
