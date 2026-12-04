@@ -475,7 +475,7 @@ func step_alarm(fresh: bool) -> void:
 	])
 	# verängstigte Schüler in die Schlafsäle schicken: drei im Hof/Korridor, drei im Treppenhaus
 	var spots := [Vector3(-12, 0, -16), Vector3(12, 0, 17), Vector3(-1.5, 0, -27),
-		Vector3(20.0, Y0, 12.0), Vector3(35.5, Y0 + 5.0, 0.0), Vector3(24.0, Y0 + 7.5, 4.6)]
+		Vector3(20.0, Y0, 12.0), Vector3(34.3, Y0 + 5.0, 0.0), Vector3(24.0, Y0 + 7.5, 4.6)]
 	var NK := spots.size()
 	var st := { "n": 0 }
 	var upd := func(): ui.set_objective("Schick die herumirrenden Schüler in die [b]Schlafsäle[/b] [b](%d/%d)[/b]\n[font_size=16]Drei im Hof und Korridor, drei im Treppenhaus[/font_size]" % [mini(st.n, NK), NK])
@@ -497,15 +497,22 @@ func step_alarm(fresh: bool) -> void:
 			if is_instance_valid(k):
 				g.bubble(k, ["Ja, Mr. Filch!", "Ein TROLL?!", "Mama!", "Die Treppe hat sich gedreht!", "Bin schon weg!", "Ich komm hier nicht runter!"][i], 1.6)
 				if k.global_position.y < -20.0:
-					# im Treppenhaus: ein paar Schritte, dann durch die nächste Tür verschwunden
-					var away: Vector3 = (k.global_position - g.filch.global_position)
-					away.y = 0.0
-					k.go([k.global_position + away.normalized() * 2.5], 3.0)
-					await g.wait(1.0)
+					# im Treppenhaus: zur nächsten Tür laufen und hindurchgehen
+					var exits := { 3: [Vector3(9.0, Y0, 15.0)],
+						4: [Vector3(34.3, Y0 + 5.0, 14.5), Vector3(37.4, Y0 + 5.0, 16.0)],
+						5: [Vector3(26.3, Y0 + 7.5, 4.0), Vector3(32.9, Y0 + 5.0, 8.4), Vector3(34.3, Y0 + 5.0, 12.0),
+							Vector3(34.3, Y0 + 5.0, 14.5), Vector3(37.4, Y0 + 5.0, 16.0)] }
+					if i == 5:
+						# erst losrennen, wenn die Drehtreppe an der Insel anliegt
+						var r1: Dictionary = annex.ramps[0]
+						await g.wait_until(func(): return not is_instance_valid(k) or (r1.i == 0 and not r1.turning and r1.t < r1.period - 2.6))
 					if is_instance_valid(k):
-						var twk := k.create_tween()
-						twk.tween_property(k, "scale", Vector3(0.01, 0.01, 0.01), 0.35)
-						twk.tween_callback(k.queue_free)
+						k.go(exits[i], 3.4)
+						await g.wait_until(func(): return not is_instance_valid(k) or k.arrived())
+						if is_instance_valid(k):
+							g.audio.play("whoosh", -16.0, 0.7)
+							k.visible = false
+							k.queue_free()
 				else:
 					var path: Array = castle.find_path(k.global_position, Vector3(0, 0, -50), 0.28)
 					k.go(path if not path.is_empty() else [Vector3(0, 0, -50)], 3.6)
@@ -577,16 +584,27 @@ func step_kerker(fresh: bool) -> void:
 			g.audio.play("alert", 0.0, 0.5)
 			g.cam_shake = 0.6
 			g.bubble(troll, "HRRROOAAAR!", 1.6, 4.8)
-			await troll.swing(g.filch.global_position)
-			g.filch.velocity += (g.filch.global_position - troll.global_position).normalized() * 4.0 + Vector3.UP * 2.5
-			await g.wait(0.3)
-			await ui.fade(1.0, 0.4)
+			# der Troll stürmt heran und trifft – Filch fliegt um und bleibt liegen
+			var knock := func():
+				var away: Vector3 = g.filch.global_position - troll.global_position
+				away.y = 0.0
+				g.filch.frozen = true
+				g.audio.play("splat", 0.0, 0.6)
+				g.bubble(g.filch, "UAAH!", 1.0)
+				var ktw: Tween = g.filch.create_tween().set_parallel(true)
+				ktw.tween_property(g.filch, "global_position", g.filch.global_position + away.normalized() * 2.2, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+				ktw.tween_property(g.filch.model, "rotation:x", -PI / 2.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+			await troll.swing(g.filch.global_position, 14.0, knock)
+			await g.wait(0.9)
+			await ui.fade(1.0, 0.5)
+			g.filch.model.rotation.x = 0.0
+			g.filch.frozen = false
 			g.place_actor(g.filch, Vector3(-21.0, Y0, 22.4), PI)
 			g.place_actor(g.cat, Vector3(-20.2, Y0, 22.9), PI)
 			g.set_camera_behind(g.filch)
 			troll.global_position = Vector3(-21.0, Y0, -9.0)
 			troll.leg = 0
-			ui.toast("Der Troll hat dich gesehen! Zum Glück ist er langsam. Nochmal – leiser.", 3.0)
+			ui.toast("BUMM. Der Troll hat dich erwischt! Filch rappelt sich am Kerkereingang wieder auf. Nochmal – leiser.", 3.5)
 			ui.fade(0.0, 0.5)
 			g.control_lock = false
 			g.add_ansehen(-1)
@@ -697,12 +715,28 @@ func _troll_tracks() -> void:
 	while x < 33.0:
 		pts.append([x, -8.75, PI / 2, 5.0 * (x - 18.5) / 14.0])
 		x += 1.6
-	for zz in [-6.5, -4.5, -2.5, -0.5, 1.5]:
-		pts.append([35.0, zz, 0.0, 5.0])
-	pts.append([24.5, 4.0, -PI / 2, 7.5])
-	pts.append([22.8, 4.0, -PI / 2, 7.5])
-	for zz in [4.0, 5.5]:
-		pts.append([11.0, zz, -PI / 2, 10.0])
+	for zz in [-6.5, -4.5, -2.5, -0.5, 1.5, 3.5, 5.5, 7.5]:
+		pts.append([34.4, zz, 0.0, 5.0])
+	pts.append([24.8, 4.0, -PI / 2, 7.5])
+	pts.append([23.2, 4.0, -PI / 2, 7.5])
+	for e in [[12.4, 8.2], [11.0, 7.0], [9.8, 6.2]]:
+		pts.append([e[0], e[1], -2.2, 10.0])
+	# Spuren auf den Drehtreppen fahren mit (R1 Ostabsatz → Südinsel, R2 Südinsel → Westgalerie)
+	for ri in 2:
+		var r: Dictionary = annex.ramps[ri]
+		var nn := 7 if ri == 0 else 9
+		for k in nn:
+			var f := (k + 0.6) / (nn + 0.2)
+			var pm2 := PlaneMesh.new()
+			pm2.size = Vector2(0.62, 0.72)
+			var m2 := MeshInstance3D.new()
+			m2.mesh = pm2
+			m2.material_override = mat
+			m2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			r.body.add_child(m2)
+			m2.position = annex.ramp_local(r, f) + Vector3(0, 0.02, 0.32 if k % 2 == 0 else -0.32)
+			m2.rotation.y = (-PI / 2 if ri == 0 else PI / 2) + randf_range(-0.2, 0.2)
+			m2.scale.x = 1.0 if k % 2 == 0 else -1.0
 	var i := 0
 	for e in pts:
 		var dir: float = e[2]
@@ -737,7 +771,7 @@ func step_stairs(fresh: bool) -> void:
 		["filch", "Trollspuren. Die Treppe hoch. Und dann über die … natürlich."],
 		["filch", "Die Drehtreppen. Die machen, was sie wollen. Wie alles in diesem Schloss."],
 	])
-	ui.tip("Die [b]Treppen bewegen sich[/b]! Hängt am Ende eine [b]Kette[/b], führt sie gerade nirgendwohin – warte, bis sie zum nächsten Absatz schwenkt.", 11.0)
+	ui.tip("Die [b]Treppen schwenken[/b] zwischen den Absätzen hin und her – auch wenn du drauf stehst. Liegt eine gerade woanders an, warte oder nimm einen anderen Weg. Während sie schwenkt, sperrt eine [b]Kette[/b] das Ende.", 12.0)
 	var mk2 = g.add_marker(Vector3(9.6, Y0 + 10.0, 6.0), 2.4)
 	g.skip_fn = func(): g.place_actor(g.filch, Vector3(9.2, Y0, -18.0), PI / 2)
 	await g.wait_until(func(): return annex.zone == "stock1")

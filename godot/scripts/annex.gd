@@ -19,7 +19,7 @@ var st: Station
 var M := {}
 var zone := ""
 var doors: Array = []
-var ramps: Array = []     # bewegliche Treppen: { body, yaws, i, t, period, turning, gate, gate_vis, L, rise }
+var ramps: Array = []     # bewegliche Treppen: { body, yaws, i, t, period, turning, gate, gate_vis, L, rise, swing }
 var ramps_frozen := false  # Test: Treppen bleiben stehen
 var shelf_items: Array = []
 var kerker_exit_door: Node3D
@@ -105,8 +105,8 @@ func door_mesh(p: Vector3, rot_y: float, w := 1.3, h := 2.3, style := "", depth 
 	n.add_child(leaf)
 	leaf.position.z = fz + depth / 2.0 - 0.14
 	n.set_meta("leaf", leaf)
-	# dunkle Nische hinter dem Blatt (sichtbar, wenn die Tür fehlt)
-	deco(Vector3(0, h / 2.0, fz - depth / 2.0 + 0.02), Vector3(w, h + (w / 2.0 if style == "kerker" else 0.0), 0.04), st.col_mat(Color(0.02, 0.02, 0.025), 1.0), n)
+	# dunkle Nische hinter dem Blatt (sichtbar, wenn die Tür fehlt) – 1 cm vor der Wandfläche, sonst flackert sie
+	deco(Vector3(0, h / 2.0 + (w / 4.0 if style == "kerker" else 0.0), -0.03), Vector3(w, h + (w / 2.0 if style == "kerker" else 0.0), 0.04), st.col_mat(Color(0.02, 0.02, 0.025), 1.0), n)
 	if style == "kerker":
 		var fw := 0.34
 		for sx in [-1.0, 1.0]:
@@ -179,7 +179,7 @@ func _offer_door(d: Dictionary) -> void:
 			return
 		await travel(d.to, d.yaw)
 		_offer_door(d)
-	d.it = g.add_interact({ "pos": d.at, "r": 1.5, "label": d.label, "on_done": use })
+	d.it = g.add_interact({ "pos": d.at, "r": 1.5, "label": d.label, "on_done": use, "extra": true })
 
 func travel(to: Vector3, yaw: float) -> void:
 	g.control_lock = true
@@ -463,37 +463,45 @@ func _build_stairs() -> void:
 	# feste Treppe an der Südwand: vom Boden (x 19) hinauf zum Ostabsatz (x 33, y 5)
 	for k in 14:
 		solid(19.0 + k, 20.0 + k, -10.0, -7.5, 0.0, 5.0 * (k + 1) / 14.0, M.stone)
-	# Galerien und Insel
+	# Galerien, Balkon und Inseln
 	solid(33.0, 38.0, -10.0, 24.0, 4.6, 5.0, M.stone)            # Ostabsatz (y 5)
+	solid(33.0, 38.0, 11.5, 19.5, 9.6, 10.0, M.stone)            # Ostbalkon (y 10) über dem Ostabsatz
+	for k in 14:                                                  # feste Treppe an der Ostwand: Ostabsatz → Ostbalkon
+		solid(35.5, 38.0, -2.5 + k, -1.5 + k, 5.0, 5.0 + 5.0 * (k + 1) / 14.0, M.stone)
 	solid(8.0, 13.5, -10.0, 24.0, 9.6, 10.0, M.stone)            # Westgalerie, 1. Stock (y 10)
 	solid(8.0, 38.0, 19.5, 24.0, 14.6, 15.0, M.stone)            # Nordgalerie, 3. Stock (y 15)
-	solid(22.0, 26.0, 2.0, 6.0, 7.1, 7.5, M.stone)               # schwebende Insel (y 7.5) auf einer Säule
-	solid(23.4, 24.6, 3.4, 4.6, 0.0, 7.1, null)
-	cyl(Vector3(24.0, 3.55, 4.0), 0.75, 7.1, M.stone, null, 0.95, 16)
-	for z in [-6.0, 2.0, 10.0, 18.0]:
+	for iz in [4.0, 13.0]:                                        # zwei schwebende Inseln (y 7.5) auf Säulen
+		solid(22.0, 26.0, iz - 2.0, iz + 2.0, 7.1, 7.5, M.stone)
+		solid(23.4, 24.6, iz - 0.6, iz + 0.6, 0.0, 7.1, null)
+		cyl(Vector3(24.0, 3.55, iz), 0.75, 7.1, M.stone, null, 0.95, 16)
+	for z in [-6.0, 2.0, 18.0]:
 		deco(Vector3(33.3, 4.2, z), Vector3(0.6, 0.8, 0.5), M.stone_dark)    # Konsolen unter den Galerien
+	for z in [-6.0, 2.0, 18.0]:
 		deco(Vector3(13.2, 9.2, z), Vector3(0.6, 0.8, 0.5), M.stone_dark)
 	# Geländer (mit Kollision) an den offenen Kanten, Lücken für die Treppen
-	_rail_x(33.0, -7.5, 3.0, 5.0); _rail_x(33.0, 5.0, 24.0, 5.0)
-	_rail_z(2.0, 22.0, 26.0, 7.5); _rail_z(6.0, 22.0, 26.0, 7.5)
-	_rail_x(26.0, 2.0, 3.1, 7.5); _rail_x(26.0, 4.9, 6.0, 7.5)
-	_rail_x(22.0, 2.0, 3.1, 7.5); _rail_x(22.0, 4.9, 6.0, 7.5)
-	_rail_x(13.5, -10.0, 3.1, 10.0); _rail_x(13.5, 4.9, 10.9, 10.0); _rail_x(13.5, 14.6, 19.5, 10.0)
-	_rail_z(19.5, 13.5, 17.4, 15.0); _rail_z(19.5, 21.4, 38.0, 15.0); _rail_x(13.5, 19.5, 24.0, 15.0)
-	# Türen: Korridor (unten West), Besenkammer + Pokalzimmer (Ostabsatz), Mädchenklo + Bibliothek (Westgalerie),
+	_rail_x(33.0, -7.5, 7.0, 5.0); _rail_x(33.0, 10.0, 11.5, 5.0); _rail_x(33.0, 19.5, 24.0, 5.0)
+	_rail_x(33.0, 11.5, 12.0, 10.0); _rail_x(33.0, 14.5, 19.5, 10.0); _rail_z(11.5, 33.0, 35.5, 10.0)
+	_rail_x(35.5, -2.5, 11.5, 5.0)
+	for iz in [4.0, 13.0]:
+		_rail_z(iz - 2.0, 22.0, 26.0, 7.5); _rail_z(iz + 2.0, 22.0, 26.0, 7.5)
+		_rail_x(26.0, iz - 2.0, iz - 1.1, 7.5); _rail_x(26.0, iz + 1.1, iz + 2.0, 7.5)
+		_rail_x(22.0, iz - 2.0, iz - 1.1, 7.5); _rail_x(22.0, iz + 1.1, iz + 2.0, 7.5)
+	_rail_x(13.5, -10.0, 7.0, 10.0); _rail_x(13.5, 10.0, 12.0, 10.0); _rail_x(13.5, 14.5, 19.5, 10.0)
+	_rail_z(19.5, 13.5, 21.6, 15.0); _rail_z(19.5, 24.9, 38.0, 15.0); _rail_x(13.5, 19.5, 24.0, 15.0)
+	# Türen: Korridor (unten West), Besenkammer (Ostabsatz), Pokalzimmer (Ostbalkon), Mädchenklo + Bibliothek (Westgalerie),
 	# Verbotener Korridor + Astronomieturm (Nordgalerie)
 	door_mesh(Vector3(8.06, 0, 15.0), PI / 2)
 	sign_text("Korridor", Vector3(8.2, 2.6, 15.0), PI / 2, 30)
 	door_mesh(Vector3(37.94, 5.0, 16.0), -PI / 2, 0.9, 1.9)
 	sign_text("Besenkammer", Vector3(37.8, 7.2, 16.0), -PI / 2, 26)
-	door_mesh(Vector3(37.94, 5.0, 6.0), -PI / 2)
-	sign_text("Pokalzimmer", Vector3(37.8, 7.6, 6.0), -PI / 2, 26)
+	door_mesh(Vector3(37.94, 10.0, 16.5), -PI / 2)
+	sign_text("Pokalzimmer", Vector3(37.8, 12.6, 16.5), -PI / 2, 26)
 	door_mesh(Vector3(8.06, 10.0, 6.0), PI / 2)
 	sign_text("1. Stock · Mädchentoilette", Vector3(8.2, 12.6, 6.0), PI / 2, 28)
 	door_mesh(Vector3(8.06, 10.0, -4.0), PI / 2, 1.6, 2.6)
 	sign_text("Bibliothek", Vector3(8.2, 12.9, -4.0), PI / 2, 30)
-	door_mesh(Vector3(26.0, 15.0, 23.94), PI, 1.6, 2.6, "kerker")
-	sign_text("3. Stock – Betreten verboten!", Vector3(26.0, 18.6, 23.85), PI, 28)
+	door_mesh(Vector3(28.0, 15.0, 23.94), PI, 1.6, 2.6, "kerker")
+	sign_text("3. Stock – Betreten verboten!", Vector3(28.0, 18.6, 23.85), PI, 28)
 	door_mesh(Vector3(34.0, 15.0, 23.94), PI)
 	sign_text("Astronomieturm", Vector3(34.0, 17.6, 23.85), PI, 28)
 	# Porträts, Fackeln
@@ -503,18 +511,20 @@ func _build_stairs() -> void:
 		var z := -8.0 + i * 2.4
 		var wx := 8.05 if i % 2 == 0 else 37.95
 		var y := 2.8 + rng.randf_range(0.0, 13.0)
-		if absf(z - 6.0) < 1.6 or absf(z + 4.0) < 1.6 or absf(z - 15.0) < 1.6 or absf(z - 16.0) < 1.6:
+		if absf(z - 6.0) < 1.6 or absf(z + 4.0) < 1.6 or absf(z - 15.0) < 1.6 or absf(z - 16.0) < 1.6 or (wx > 30.0 and z > -3.0 and z < 12.0):
 			continue
 		var sgn := 1.0 if wx < 20.0 else -1.0
 		deco(Vector3(wx, y, z), Vector3(0.06, 1.3, 1.0), M.brass)
 		deco(Vector3(wx + 0.04 * sgn, y, z), Vector3(0.04, 1.1, 0.8), st.col_mat(Color.from_hsv(rng.randf(), 0.4, 0.4), 0.7))
-	for p in [Vector3(8.25, 2.5, 10.0), Vector3(37.75, 2.5, 0.0), Vector3(37.75, 7.5, 11.0), Vector3(8.25, 12.5, 1.0), Vector3(8.25, 12.5, 14.0),
+	for p in [Vector3(8.25, 2.5, 10.0), Vector3(37.75, 2.5, -6.0), Vector3(37.75, 7.5, -6.0), Vector3(8.25, 12.5, 1.0), Vector3(8.25, 12.5, 14.0),
 			Vector3(20.0, 17.5, 23.75), Vector3(30.0, 17.5, 23.75), Vector3(14.0, 1.5, -9.75), Vector3(25.0, 4.0, -9.75)]:
 		torch(p, false, 1.0 if p.x > 30.0 else (-1.0 if p.x < 9.0 else 0.0))
 	# bewegliche Treppen
-	_make_ramp(Vector3(33.3, 5.0, 4.0), 7.6, 2.5, [0.0, 0.9], 6.0, 0.0)
-	_make_ramp(Vector3(22.3, 7.5, 4.0), 9.3, 2.5, [0.0, -0.9], 7.0, 2.5)
-	_make_ramp(Vector3(13.2, 10.0, 12.0), 10.0, 5.0, [2.214, 3.0], 8.0, 4.5)
+	# bewegliche Treppen – jede liegt in JEDER Stellung an einem Absatz an (wie im Film):
+	# R1 Ostabsatz ↔ Süd-/Nordinsel, R2 Westgalerie ↔ Süd-/Nordinsel, R3 Nordgalerie ↔ Westgalerie/Ostbalkon
+	_make_ramp(Vector3(33.3, 5.0, 8.5), 2.5, [Vector2(25.7, 4.0), Vector2(25.7, 13.0)], 7.0, 0.0, 2.8)
+	_make_ramp(Vector3(13.2, 10.0, 8.5), -2.5, [Vector2(22.3, 4.0), Vector2(22.3, 13.0)], 9.0, 3.0, 2.8)
+	_make_ramp(Vector3(23.25, 15.0, 19.8), -5.0, [Vector2(13.1, 13.2), Vector2(33.4, 13.2)], 11.0, 6.0, 4.0)
 
 func _rail_x(x: float, za: float, zb: float, y: float) -> void:
 	if zb - za < 0.05:
@@ -536,9 +546,19 @@ func _rail_z(z: float, xa: float, xb: float, y: float) -> void:
 		deco(Vector3(x, y + 0.5, z), Vector3(0.06, 1.0, 0.06), M.wood_dark)
 		x += 1.2
 
-# Bewegliche Treppe: Drehpunkt am unteren Ende, sie steigt in lokaler -x-Richtung um `rise` über `L` an.
-# yaws[0] = Stellung, in der das obere Ende auf einem Absatz aufliegt; in allen anderen Stellungen sperrt eine Kette.
-func _make_ramp(pivot: Vector3, L: float, rise: float, yaws: Array, period: float, t0: float) -> Dictionary:
+# Bewegliche Treppe: Drehpunkt an einem Absatz; sie verläuft in lokaler -x-Richtung und steigt/fällt um `rise`.
+# Jede Stellung (tips: Zielpunkte xz) liegt an einem Absatz an; nur während des Schwenkens sperrt eine Kette das Ende.
+# Wer darauf steht, fährt mit.
+func _make_ramp(pivot: Vector3, rise: float, tips: Array, period: float, t0: float, swing: float) -> Dictionary:
+	var p2 := Vector2(pivot.x, pivot.z)
+	var L: float = p2.distance_to(tips[0])
+	var yaws: Array = []
+	for tp in tips:
+		var d: Vector2 = (tp - p2).normalized()
+		var yw := atan2(d.y, -d.x)        # lokal -x -> (-cos y, sin y)
+		if not yaws.is_empty():
+			yw = yaws[-1] + wrapf(yw - yaws[-1], -PI, PI)
+		yaws.append(yw)
 	var body := AnimatableBody3D.new()
 	body.collision_layer = 5
 	body.sync_to_physics = false
@@ -546,6 +566,7 @@ func _make_ramp(pivot: Vector3, L: float, rise: float, yaws: Array, period: floa
 	body.position = pivot + Vector3(0, Y0, 0)
 	var ang := atan2(rise, L)
 	var len3 := sqrt(L * L + rise * rise)
+	var ar := absf(rise)
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
 	sh.size = Vector3(len3 + 0.3, 0.3, 1.6)
@@ -556,23 +577,24 @@ func _make_ramp(pivot: Vector3, L: float, rise: float, yaws: Array, period: floa
 	var n := int(L / 0.55)
 	for k in n:
 		var f := (k + 0.5) / n
-		deco(Vector3(-L * f, rise * f - 0.12, 0), Vector3(L / n + 0.03, 0.26 + rise / n, 1.6), M.stone, body)
+		deco(Vector3(-L * f, rise * f - 0.12, 0), Vector3(L / n + 0.03, 0.26 + ar / n, 1.6), M.stone, body)
 	deco(Vector3(-L / 2.0, rise / 2.0 - 0.45, 0), Vector3(len3, 0.25, 1.4), M.stone_dark, body).rotation.z = -ang
 	for sd in [-0.85, 0.85]:
-		var rail := deco(Vector3(-L / 2.0, rise / 2.0 + 0.85, sd), Vector3(len3, 0.08, 0.06), M.wood_dark, body)
+		# Geländer an beiden Enden 0.7 m kürzer: schräger Einstieg bleibt nicht am Pfosten hängen
+		var rail := deco(Vector3(-L / 2.0, rise / 2.0 + 0.85, sd), Vector3(len3 - 1.4, 0.08, 0.06), M.wood_dark, body)
 		rail.rotation.z = -ang
 		var rc := CollisionShape3D.new()
 		var rs := BoxShape3D.new()
-		rs.size = Vector3(len3, 1.2, 0.08)
+		rs.size = Vector3(len3 - 1.4, 1.2, 0.08)
 		rc.shape = rs
 		rc.position = Vector3(-L / 2.0, rise / 2.0 + 0.5, sd)
 		rc.rotation.z = -ang
 		body.add_child(rc)
-		var k2 := 0.0
-		while k2 <= 1.0:
+		var k2 := 0.7 / L
+		while k2 <= 1.0 - 0.7 / L + 0.001:
 			deco(Vector3(-L * k2, rise * k2 + 0.4, sd), Vector3(0.05, 0.8, 0.05), M.wood_dark, body)
-			k2 += 0.2
-	# Sperrkette am oberen Ende
+			k2 += (1.0 - 1.4 / L) / (10.0 if L > 10.0 else 5.0)
+	# Sperrkette am Ende (nur während des Schwenkens)
 	var gate := CollisionShape3D.new()
 	var gs := BoxShape3D.new()
 	gs.size = Vector3(0.12, 1.4, 1.7)
@@ -591,38 +613,46 @@ func _make_ramp(pivot: Vector3, L: float, rise: float, yaws: Array, period: floa
 		gv.add_child(l)
 		l.position = Vector3(0, 0.85 - 0.12 * sin(PI * k / 8.0), -0.8 + k * 0.2)
 		l.rotation = Vector3(0, 0, PI / 2) if k % 2 == 0 else Vector3(PI / 2, 0, PI / 2)
-	var r := { "body": body, "yaws": yaws, "i": 0, "t": t0, "period": period, "turning": false, "gate": gate, "gate_vis": gv, "L": L, "rise": rise }
+	var r := { "body": body, "yaws": yaws, "i": 0, "t": t0, "period": period, "turning": false, "gate": gate, "gate_vis": gv,
+		"L": L, "rise": rise, "swing": swing }
 	ramps.append(r)
 	_set_ramp(r, 0, true)
 	return r
 
+# Punkt auf der Treppenoberfläche (f = 0 Drehpunkt … 1 Ende), lokal zum Treppenkörper
+func ramp_local(r: Dictionary, f: float) -> Vector3:
+	return Vector3(-r.L * f, r.rise * f + absf(r.rise) / (2.0 * int(r.L / 0.55)) + 0.02, 0)
+
 func _set_ramp(r: Dictionary, i: int, instant := false) -> void:
 	r.i = i
-	var docked: bool = i == 0
 	var y: float = r.yaws[i]
 	if instant:
 		r.body.rotation.y = y
-		r.gate.disabled = docked
-		r.gate_vis.visible = not docked
+		r.gate.disabled = true
+		r.gate_vis.visible = false
 		return
 	r.turning = true
 	r.gate.disabled = false
 	r.gate_vis.visible = true
-	if g:
-		g.audio.play("clank", -10.0, 0.55)
+	if g and g.filch:
+		# Steinmahlen, nur hörbar in der Nähe (früher überall als „Ding“)
+		var dd: float = g.filch.global_position.distance_to(r.body.global_position)
+		if dd < 30.0:
+			g.audio.play("whoosh", -14.0 - dd * 0.5, 0.35)
 	var tw := create_tween()
-	tw.tween_property(r.body, "rotation:y", y, 2.4).set_trans(Tween.TRANS_SINE)
+	tw.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tw.tween_property(r.body, "rotation:y", y, r.swing).set_trans(Tween.TRANS_SINE)
 	tw.finished.connect(func():
 		r.turning = false
-		r.gate.disabled = docked
-		r.gate_vis.visible = not docked)
+		r.gate.disabled = true
+		r.gate_vis.visible = false)
 
 func _on_ramp(r: Dictionary) -> bool:
 	if g == null or g.active == null:
 		return false
 	for a in [g.filch, g.cat]:
 		var lp: Vector3 = (r.body as Node3D).to_local(a.global_position)
-		if lp.x < 0.5 and lp.x > -r.L - 0.5 and absf(lp.z) < 1.3 and lp.y > -0.8 and lp.y < r.rise + 2.5:
+		if lp.x < 0.5 and lp.x > -r.L - 0.5 and absf(lp.z) < 1.3 and lp.y > minf(0.0, r.rise) - 0.8 and lp.y < maxf(0.0, r.rise) + 2.5:
 			return true
 	return false
 
@@ -741,11 +771,11 @@ func _process(dt: float) -> void:
 	if g == null:
 		return
 	_update_zone()
-	# bewegliche Treppen schwenken regelmäßig um – aber nie, während Filch oder die Katze darauf steht
+	# bewegliche Treppen schwenken regelmäßig zwischen ihren Absätzen hin und her (auch mit Filch darauf)
 	if ramps_frozen:
 		return
 	for r in ramps:
 		r.t += dt
-		if r.t > r.period and not r.turning and not _on_ramp(r):
+		if r.t > r.period and not r.turning:
 			r.t = 0.0
 			_set_ramp(r, (r.i + 1) % r.yaws.size())

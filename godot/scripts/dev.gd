@@ -110,12 +110,14 @@ func run(main, mode: String) -> void:
 		await secs(7.0)
 		var trs: Array = m.get_tree().root.find_children("*", "Node3D", true, false).filter(func(n): return n is Troll)
 		var T: Troll = trs[0]
-		var f: Vector3 = T.global_position + Vector3(sin(T.yaw), 0, cos(T.yaw)) * 4.5
+		var f: Vector3 = T.global_position + Vector3(sin(T.yaw), 0, cos(T.yaw)) * 7.0
 		place(m.filch, f, T.yaw + PI)
 		m.filch.lantern_mode = 1
 		cam(T.yaw + PI + PI + 0.6, -0.15, 5.0)
+		await secs(0.5)
+		T.spotted.emit()
 		for k in 10:
-			await secs(0.3)
+			await secs(0.22)
 			await shot("tc_%02d" % k)
 		await secs(3.0)
 		m.skip_task()
@@ -247,6 +249,18 @@ func walk_to(a, target: Vector3, sec: float) -> void:
 		var d: Vector3 = target - a.global_position
 		d.y = 0
 		a.input_dir = d.normalized() if d.length() > 0.3 else Vector3.ZERO
+		await m.get_tree().process_frame
+		t0 += m.get_process_delta_time()
+	a.input_dir = Vector3.ZERO
+
+func walk_near(a, target: Vector3, sec: float) -> void:
+	var t0 := 0.0
+	while t0 < sec:
+		var d: Vector3 = target - a.global_position
+		d.y = 0
+		if d.length() < 0.35:
+			break
+		a.input_dir = d.normalized()
 		await m.get_tree().process_frame
 		t0 += m.get_process_delta_time()
 	a.input_dir = Vector3.ZERO
@@ -732,23 +746,55 @@ func ramp_test() -> void:
 	var Y := Annex.Y0
 	place(m.filch, Vector3(25.0, Y, 0.0), PI)
 	await frames(10)
-	var route := [[Vector3(18.4, Y, -8.75), "Treppenfuß", 0.0], [Vector3(34.6, Y, -8.75), "feste Treppe oben", 5.0],
-		[Vector3(34.6, Y, 4.0), "Ostabsatz", 5.0], [Vector3(24.5, Y, 4.0), "Insel", 7.5], [Vector3(11.0, Y, 4.0), "Westgalerie", 10.0],
-		[Vector3(12.4, Y, 10.9), "vor Treppe 3", 10.0], [Vector3(13.8, Y, 12.8), "Fuß Treppe 3", 10.3],
-		[Vector3(19.4, Y, 20.3), "Ende Treppe 3", 15.0], [Vector3(20.2, Y, 22.0), "Nordgalerie", 15.0]]
+	var route := [[Vector3(18.4, Y, -8.75), "Treppenfuß", 0.0], [Vector3(34.4, Y, -8.75), "feste Treppe oben", 5.0],
+		[Vector3(34.2, Y, 8.5), "Ostabsatz an R1", 5.0], [Vector3(32.4, Y, 8.0), "R1 Anfang", 5.1], [Vector3(26.0, Y, 4.2), "R1 Ende", 7.5],
+		[Vector3(23.0, Y, 4.0), "Südinsel", 7.5], [Vector3(21.9, Y, 4.2), "R2 unten", 7.5], [Vector3(14.0, Y, 8.1), "R2 oben", 10.0],
+		[Vector3(11.0, Y, 9.0), "Westgalerie", 10.0], [Vector3(11.5, Y, 12.6), "vor R3", 10.0], [Vector3(13.6, Y, 13.5), "R3 unten", 10.2],
+		[Vector3(22.6, Y, 19.4), "R3 oben", 15.0], [Vector3(22.0, Y, 22.0), "Nordgalerie", 15.0]]
 	for r in route:
-		await walk_to(m.filch, r[0], 14.0)
+		await walk_near(m.filch, r[0], 14.0)
 		out("%s: %s (soll y~%.1f)" % [r[1], m.filch.global_position, Y + r[2]])
 	cam(PI + 0.5, -0.35, 9.0)
 	await secs(0.5)
 	await shot("ramp_top")
-	# gesperrte Stellung: Kette am Ende hält Filch auf
-	an._set_ramp(an.ramps[0], 1, true)
-	place(m.filch, Vector3(33.4, Y + 5.2, 4.0), -PI / 2)
+	# Osttreppe zum Ostbalkon
+	place(m.filch, Vector3(34.2, Y + 5.2, -4.0), 0.0)
 	await frames(10)
-	await walk_to(m.filch, Vector3(33.3 - 0.8 * cos(0.9), Y, 4.0 + 0.8 * sin(0.9)), 1.5)
-	await walk_to(m.filch, Vector3(33.3 - 11.0 * cos(0.9), Y, 4.0 + 11.0 * sin(0.9)), 8.0)
-	out("gesperrt: %s (soll auf der Treppe bleiben, y>%.1f)" % [m.filch.global_position, Y + 5.5])
+	await walk_near(m.filch, Vector3(36.7, Y, -3.5), 3.0)
+	await walk_near(m.filch, Vector3(36.7, Y, 13.5), 10.0)
+	await walk_near(m.filch, Vector3(34.0, Y, 13.4), 3.0)
+	out("Ostbalkon: %s (soll y~%.1f)" % [m.filch.global_position, Y + 10.0])
+	# R3 nach Osten schwenken und von dort hoch
+	an._set_ramp(an.ramps[2], 1, true)
+	await frames(5)
+	var r3: Dictionary = an.ramps[2]
+	out("R3 Spitze: %s Drehung %.3f Gate aus %s" % [r3.body.to_global(an.ramp_local(r3, 1.0)), r3.body.rotation.y, r3.gate.disabled])
+	cam(-PI / 2, -0.3, 6.0)
+	await secs(0.5)
+	await shot("r3_east")
+	await walk_near(m.filch, Vector3(32.9, Y, 13.5), 2.0)
+	await walk_near(m.filch, Vector3(23.7, Y, 19.4), 10.0)
+	out("R3 Ost oben: %s (soll y~%.1f)" % [m.filch.global_position, Y + 15.0])
+	# Mitfahren: auf R1 stehen, Treppe schwenkt zur Nordinsel
+	an._set_ramp(an.ramps[0], 0, true)
+	var r1: Dictionary = an.ramps[0]
+	place(m.filch, r1.body.to_global(an.ramp_local(r1, 0.6)) + Vector3(0, 0.3, 0), 0.0)
+	await secs(1.0)
+	var lp0: Vector3 = r1.body.to_local(m.filch.global_position)
+	an.ramps_frozen = false
+	r1.t = 100.0
+	await secs(3.6)
+	an.ramps_frozen = true
+	var lp1: Vector3 = r1.body.to_local(m.filch.global_position)
+	out("Mitfahren: lokal vorher %s nachher %s, Stellung %d, global %s" % [lp0, lp1, r1.i, m.filch.global_position])
+	await walk_near(m.filch, r1.body.to_global(an.ramp_local(r1, 1.0)), 4.0)
+	await walk_near(m.filch, Vector3(24.0, Y, 13.0), 2.0)
+	out("Nordinsel: %s (soll y~%.1f)" % [m.filch.global_position, Y + 7.5])
+	# Fallschaden: von der Nordgalerie-Höhe in die Tiefe
+	m.hp = 100.0
+	place(m.filch, Vector3(18.0, Y + 15.2, 0.0), 0.0)
+	await secs(2.5)
+	out("Sturz 15 m: y=%.2f Leben %.0f (soll ~55, kein Hochteleportieren)" % [m.filch.global_position.y, m.hp])
 	await shot("ramp_locked")
 
 # Erwachsene nebeneinander (Arme, Requisiten)

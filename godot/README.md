@@ -38,11 +38,14 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
   in den 1. Stock folgen und das Mädchenklo aufräumen (Trollrotz wischen, Waschbecken aufrichten, Tür wieder einhängen).
   Kerker mit Bohlentüren im Verlies-Stil, Gittertüren, Ketten mit Fußfesseln, Stroh und Pfützen; der Troll schlägt mit der Keule zu,
   wenn er Filch erwischt, und bricht in einer kurzen Szene durch die Kerkertür. Trollspuren und Tarnumhang-Fußspuren als echte Fußabdrücke
-- **Großes Treppenhaus als Zentrale** (immer offen, auch in Kapitel 1 und während des Festessens): fünf Ebenen –
-  Senke mit dem Weg hinunter zum Kerker, feste Treppe zum Ostabsatz (Besenkammer, Pokalzimmer), eine Insel in der Mitte,
-  Westgalerie (Mädchenklo, Bibliothek) und Nordgalerie (verbotener 3. Stock, Astronomieturm). Dazwischen **drei bewegliche
-  Treppen**, die regelmäßig schwenken – solange eine Treppe nicht angedockt ist, sperrt eine Kette ihr Ende. Viele Türen sind
-  (noch) verschlossen.
+- **Großes Treppenhaus als Zentrale** (immer offen, auch in Kapitel 1 und während des Festessens): Senke mit dem Weg
+  hinunter zum Kerker, feste Treppen zum Ostabsatz (Besenkammer) und weiter zum Ostbalkon (Pokalzimmer), zwei schwebende
+  Inseln, Westgalerie (Mädchenklo, Bibliothek) und Nordgalerie (verbotener 3. Stock, Astronomieturm). **Drei Drehtreppen**
+  schwenken wie im Film zwischen echten Absätzen hin und her (Ostabsatz ↔ Süd-/Nordinsel, Westgalerie ↔ Süd-/Nordinsel,
+  Nordgalerie ↔ Westgalerie/Ostbalkon) – auch mit Filch darauf. Während des Schwenkens sperrt eine Kette das Ende.
+- **Leben & Fallschaden:** Stürze ab gut 4 m tun weh (mild), Leben erholt sich langsam. Wird Filch ohnmächtig, wacht er
+  in seinem Büro auf – konfiszierte Sachen, die er noch bei sich trug, sind dann weg. Im Büro wird automatisch eingelagert.
+- **Troll:** stürmt heran, wenn er Filch entdeckt, trifft mit der Keule und wirft ihn um – dann zurück an den Kerkereingang.
 - **Geheimgänge** (Wandteppich, Statuen, Falltür, lockerer Stein): erst untersuchen und finden – Mrs. Norris wittert sie
   (Glitzern), Filch spürt einen Luftzug. Danach kann man von jedem gefundenen Gang zu jedem anderen reisen. Gefundene Gänge
   bleiben für immer bekannt.

@@ -33,7 +33,9 @@ var lantern_light: OmniLight3D
 var mopping := false
 var grab_cd := 0.0
 var lantern_mode := 0   # 0 an, 1 aus, 2 weggesteckt
-var step_h := 0.55
+var step_h := 0.5
+var air_peak := 0.0          # höchster Punkt im aktuellen Flug (für Fallschaden)
+signal landed(drop: float)
 var step_vis := 0.0
 
 func setup(k: String, scene_path: String) -> void:
@@ -166,9 +168,17 @@ func _physics_process(dt: float) -> void:
 		velocity.y -= gravity * dt
 	var y0 := global_position.y
 	var was_floor := is_on_floor()
+	if was_floor:
+		air_peak = y0
+	else:
+		air_peak = maxf(air_peak, y0)
 	move_and_slide()
-	if is_on_wall() and hv.length() > 0.2:
+	# Stufen nur im Gehen automatisch nehmen – im Sprung nicht (sonst „ploppt“ man auf Kisten)
+	if was_floor and is_on_wall() and hv.length() > 0.2:
 		_try_step(hv, dt)
+	if not was_floor and is_on_floor():
+		landed.emit(air_peak - global_position.y)
+		air_peak = global_position.y
 	# Stufen hoch/runter: Körper gleitet sanft nach, statt zu springen
 	var dy := global_position.y - y0
 	if was_floor and is_on_floor() and velocity.y < 1.0 and absf(dy) > 0.06 and absf(dy) < 0.8 and climb.is_empty():
@@ -178,10 +188,11 @@ func _physics_process(dt: float) -> void:
 		rig.step_off = step_vis
 	if is_on_floor():
 		last_safe = global_position
-	elif global_position.y < last_safe.y - 8.0:
+	elif global_position.y < last_safe.y - 30.0:
 		# Sicherheitsnetz: ins Leere gefallen -> zurück an die letzte sichere Stelle
 		global_position = last_safe + Vector3.UP * 0.1
 		velocity = Vector3.ZERO
+		air_peak = global_position.y
 	speed = Vector2(velocity.x, velocity.z).length()
 	if input_dir.length() > 0.05 and not frozen:
 		yaw = lerp_angle(yaw, atan2(input_dir.x, input_dir.z), minf(1.0, dt * 10.0))
@@ -289,6 +300,7 @@ func _update_climb(dt: float) -> void:
 		if rig: rig.climb_k = 1.0 - e2
 		if c.k >= T1 + T2:
 			climb = {}
+			air_peak = global_position.y
 			if rig: rig.climb_k = 0.0
 	speed = 0.0
 

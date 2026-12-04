@@ -65,6 +65,7 @@ var char_pt: TextureRect
 var ans_bar: ProgressBar
 var conf_lbl: Label
 var stam_bar: ProgressBar
+var hp_bar: ProgressBar
 var q_hint: Label
 var detect_ctl: Control
 var detect_f := 0.0
@@ -377,6 +378,18 @@ func _build_hud() -> void:
 	char_name = lbl(22, Color(0.98, 0.92, 0.78), font_b)
 	char_name.text = "Argus Filch"
 	v.add_child(char_name)
+	var r0 := HBoxContainer.new()
+	var hl := lbl(15, Color(0.9, 0.82, 0.65))
+	hl.text = "Leben"
+	hl.custom_minimum_size = Vector2(92, 0)
+	r0.add_child(hl)
+	hp_bar = bar(Color(0.78, 0.2, 0.16), 170, 12)
+	hp_bar.max_value = 100
+	hp_bar.step = 0.0
+	hp_bar.value = 100
+	hp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r0.add_child(hp_bar)
+	v.add_child(r0)
 	var r1 := HBoxContainer.new()
 	var al := lbl(15, Color(0.9, 0.82, 0.65))
 	al.text = "Ansehen"
@@ -625,8 +638,14 @@ func set_char(cat: bool) -> void:
 func set_ansehen(v: float) -> void:
 	ans_bar.value = v
 
-func set_conf(n: int) -> void:
-	conf_lbl.text = "Konfisziert: %d" % n
+func set_conf(carried: int, stored := -1) -> void:
+	if stored < 0:
+		conf_lbl.text = "Konfisziert: %d" % carried
+	else:
+		conf_lbl.text = "Konfisziert: %d dabei · %d im Büro" % [carried, stored]
+
+func set_hp(v: float) -> void:
+	hp_bar.value = v
 
 func set_stamina(f: float) -> void:
 	stam_bar.value = f

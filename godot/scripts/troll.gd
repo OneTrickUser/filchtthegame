@@ -272,7 +272,9 @@ func _watch(dt: float) -> void:
 		spotted.emit()
 
 # Zum Ziel drehen, ein paar schnelle Schritte darauf zu, Keule hoch – und runter
-func swing(target: Vector3) -> void:
+# Keulenschlag: Anlauf bis kurz vor das Ziel (höchstens `reach` Meter), ausholen, zuschlagen.
+# on_hit wird im Moment des Aufpralls aufgerufen.
+func swing(target: Vector3, reach := 3.0, on_hit := Callable()) -> void:
 	var was_manual := manual
 	manual = true
 	swinging = true
@@ -280,12 +282,13 @@ func swing(target: Vector3) -> void:
 	d.y = 0.0
 	yaw = atan2(d.x, d.z)
 	rotation.y = yaw
-	var lunge := clampf(d.length() - 2.4, 0.0, 3.0)
+	var lunge := clampf(d.length() - 1.9, 0.0, reach)
 	var dest := global_position + d.normalized() * lunge
+	var dur := 0.45 + lunge * 0.09
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(self, "global_position", dest, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_property(arm_r, "rotation:x", -2.7, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tw.tween_property(body, "rotation:x", -0.15, 0.45)
+	tw.tween_property(self, "global_position", dest, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(arm_r, "rotation:x", -2.7, dur).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(body, "rotation:x", -0.15, dur)
 	await tw.finished
 	await get_tree().create_timer(0.12).timeout
 	var tw2 := create_tween().set_parallel(true)
@@ -294,6 +297,8 @@ func swing(target: Vector3) -> void:
 	await tw2.finished
 	g.audio.play("clank", 2.0, 0.35)
 	g.cam_shake = 0.9
+	if on_hit.is_valid():
+		on_hit.call()
 	await get_tree().create_timer(0.5).timeout
 	var tw3 := create_tween().set_parallel(true)
 	tw3.tween_property(arm_r, "rotation:x", -0.15, 0.5)

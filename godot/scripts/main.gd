@@ -48,6 +48,11 @@ var last_say := -9.0
 var ansehen := 30.0
 var conf := 0
 var stamina := 1.0
+var stamina_mul := 1.0      # Level können Rennen teurer machen (Verfolgungsjagd o. Ä.)
+var hp := 100.0
+var hp_hurt_t := -99.0
+var downed := false
+var conf_carried := 0       # konfiszierte Sachen, die Filch noch bei sich trägt (im Büro automatisch eingelagert)
 var exhausted := false
 var collected: Array = []
 var save := {}
@@ -183,7 +188,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		sneak_on = not sneak_on
 	if e.is_action_pressed("jump") and t - last_say > 0.3:
 		if active.jump() and active == filch:
-			stamina = maxf(0.0, stamina - (0.08 if not active.climb.is_empty() else 0.05))
+			stamina = maxf(0.0, stamina - (0.02 if not active.climb.is_empty() else 0.01) * stamina_mul)
 	if e.is_action_pressed("switch") and not no_switch:
 		switch_actor(cat if active == filch else filch)
 	if e.is_action_pressed("skip"):
@@ -326,6 +331,8 @@ func add_tunnel(id: String) -> void:
 
 # Auswahl mit Maus (Spiel steht still, solange die Liste offen ist)
 func choose(title: String, options: Array) -> int:
+	if ui.choice_panel != null:
+		return -1
 	control_lock = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var r: int = await ui.choose(title, options)
@@ -388,7 +395,11 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	if ch >= 1:
 		has_map = true
 	ui.set_ansehen(ansehen)
-	ui.set_conf(conf)
+	conf_carried = 0
+	hp = 100.0
+	downed = false
+	ui.set_hp(hp)
+	ui.set_conf(conf_carried, conf)
 	await ui.fade(1.0, 0.4)
 	state = "play"
 	camera.current = true
@@ -577,6 +588,7 @@ func spawn_actors() -> void:
 	filch = Actor.new()
 	filch.setup("filch", "res://models/filch.glb")
 	add_child(filch)
+	filch.landed.connect(_on_filch_landed)
 	cat = Actor.new()
 	cat.setup("cat", "res://models/cat.glb")
 	add_child(cat)
@@ -589,6 +601,7 @@ func place_actor(a: Actor, p: Vector3, yaw = null) -> void:
 	a.velocity = Vector3.ZERO
 	a.climb = {}
 	a.last_safe = p
+	a.air_peak = p.y
 	if yaw != null:
 		a.yaw = yaw
 		a.model.rotation.y = yaw
@@ -773,6 +786,7 @@ func _process(dt: float) -> void:
 		title_cam.look_at(Vector3(0, 3, 0))
 		return
 	t += dt
+	_vitals(dt)
 	if map_view.is_open and not map_view.scripted and (ui.dialog_active or control_lock):
 		map_view.close()
 	var can_move := not control_lock and not ui.dialog_active and not map_view.is_open
@@ -799,13 +813,13 @@ func _process(dt: float) -> void:
 	if exhausted and stamina > 0.3:
 		exhausted = false
 	if active == filch and running and not exhausted:
-		stamina = maxf(0.0, stamina - dt * 0.15)
+		stamina = maxf(0.0, stamina - dt * 0.012 * stamina_mul)   # ~80 s Dauersprint
 	else:
 		if active == filch:
 			running = false
 		# im Stehen erholt sich Filch deutlich schneller als beim Gehen
 		var standing := dir.length() < 0.1 or active != filch
-		stamina = minf(1.0, stamina + dt * (0.3 if standing else 0.1))
+		stamina = minf(1.0, stamina + dt * (0.2 if standing else 0.08))
 	ui.set_stamina(stamina)
 	active.want_run = running
 	filch.sneaking = sneak_on and can_move and active == filch
@@ -974,7 +988,74 @@ func add_ansehen(v: float, why := "") -> void:
 
 func add_conf(n: int) -> void:
 	conf += n
-	ui.set_conf(conf)
+	conf_carried += n
+	ui.set_conf(conf_carried, conf - conf_carried)
+
+# ---------------- Leben ----------------
+func _vitals(dt: float) -> void:
+	if state != "play":
+		return
+	# Leben erholt sich langsam, wenn eine Weile nichts passiert ist
+	if hp < 100.0 and not downed and t - hp_hurt_t > 6.0:
+		hp = minf(100.0, hp + dt * 3.0)
+		ui.set_hp(hp)
+	# im eigenen Büro wird Konfisziertes automatisch eingelagert
+	if conf_carried > 0 and not downed and level_root:
+		var an = level_root.get_node_or_null("Annex")
+		if an != null and an.zone == "buero":
+			ui.toast("%d konfiszierte Sache%s ins Regal gestellt. Hier ist sie sicher." % [conf_carried, "" if conf_carried == 1 else "n"], 2.4)
+			conf_carried = 0
+			ui.set_conf(conf_carried, conf)
+			an.fill_shelf(conf)
+
+func hurt(amount: float, why := "") -> void:
+	if downed or state != "play" or amount <= 0.0:
+		return
+	hp = maxf(0.0, hp - amount)
+	hp_hurt_t = t
+	ui.set_hp(hp)
+	cam_shake = maxf(cam_shake, clampf(amount / 40.0, 0.15, 0.6))
+	audio.play("splat", -6.0, 0.7)
+	if why != "":
+		ui.toast(why, 1.6)
+	if hp <= 0.0:
+		knocked_out()
+
+func _on_filch_landed(drop: float) -> void:
+	# Fallschaden erst ab gut 4 m, und mild: vom 3. Stock (15 m) knapp die Hälfte
+	if drop > 4.2:
+		hurt((drop - 4.2) * 4.0, "Autsch! Filchs Knie knacken bedenklich.")
+
+func knocked_out() -> void:
+	# ohnmächtig: Filch wacht in seinem Büro auf – was er bei sich trug, ist weg
+	downed = true
+	control_lock = true
+	filch.frozen = true
+	var tw := filch.model.create_tween()
+	tw.tween_property(filch.model, "rotation:x", -PI / 2.0, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	await wait(1.2)
+	await ui.fade(1.0, 0.6)
+	filch.model.rotation.x = 0.0
+	var lost := conf_carried
+	conf -= conf_carried
+	conf_carried = 0
+	ui.set_conf(conf_carried, conf)
+	var an = level_root.get_node_or_null("Annex") if level_root else null
+	if an != null:
+		place_actor(filch, Vector3(0.0, Annex.Y0, -61.5), PI)
+		place_actor(cat, Vector3(0.8, Annex.Y0, -61.0), PI)
+	else:
+		place_actor(filch, filch.last_safe, filch.yaw)
+	set_camera_behind(filch)
+	update_camera(1.0)
+	hp = 100.0
+	ui.set_hp(hp)
+	filch.frozen = false
+	await get_tree().process_frame
+	ui.fade(0.0, 0.8)
+	control_lock = false
+	downed = false
+	ui.toast("Filch kommt in seinem Büro wieder zu sich …" + ("\n[font_size=18]%d konfiszierte Sachen, die er bei sich trug, sind weg.[/font_size]" % lost if lost > 0 else ""), 4.0)
 
 # ---------------- Interaktionen ----------------
 # o: pos (Vector3|Callable), label (String|Callable), on_done, who ("filch"|"cat"|"any"), r, cond, hold, on_progress, extra, sound

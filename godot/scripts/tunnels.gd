@@ -159,14 +159,14 @@ func _offer_search(e: Dictionary) -> void:
 		g.add_ansehen(1)
 		_offer_use(e)
 	var lbl := "Untersuchen"
-	e.it = g.add_interact({ "pos": e.def.stand, "r": 1.3, "who": "any", "label": lbl, "on_done": find })
+	e.it = g.add_interact({ "pos": e.def.stand, "r": 1.3, "who": "any", "label": lbl, "on_done": find, "extra": true })
 
 func _offer_use(e: Dictionary) -> void:
 	var use := func():
 		e.it = null
 		await _use(e)
 		_offer_use(e)
-	e.it = g.add_interact({ "pos": e.def.stand, "r": 1.4, "label": "Geheimgang benutzen", "on_done": use })
+	e.it = g.add_interact({ "pos": e.def.stand, "r": 1.4, "label": "Geheimgang benutzen", "on_done": use, "extra": true })
 
 func _use(e: Dictionary) -> void:
 	var opts: Array = []
