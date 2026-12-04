@@ -5,6 +5,7 @@ class_name Chapter2
 extends RefCounted
 
 const Y0 := Annex.Y0
+const STEPS := ["Brief vom Schulrat", "Hagrids Kürbisse", "Nachtpatrouille", "Troll-Alarm", "Im Kerker", "Die Treppe", "Mädchenklo", "Bericht"]
 var g
 var castle: Castle
 var annex: Annex
@@ -24,6 +25,15 @@ func _init(game) -> void:
 func run(start := 0) -> void:
 	castle = g.castle
 	c1 = Chapter1.new(g)
+	# Die Rüstung aus Kapitel 1 liegt immer noch so da, wie sie zusammengekracht ist
+	c1.castle = castle
+	c1.armor = castle.armor_scene.instantiate()
+	g.lnode(c1.armor)
+	c1.armor.global_position = castle.spots.brokenArmor
+	c1.armor.rotation.y = PI / 2
+	castle._shadows(c1.armor)
+	castle.add_box_collider({ "minX": -3.8, "maxX": -2.8, "minZ": -42.5, "maxZ": -41.5, "top": 2.2, "bottom": 0.0 })
+	c1.collapse_armor(false)
 	annex = Annex.new()
 	g.lnode(annex)
 	annex.build(g)
@@ -260,9 +270,17 @@ func step_pumpkins(fresh: bool) -> void:
 	var markers: Array = []
 	for i in 4:
 		markers.append(null)
+	# Der Haufen ist endlich: es wird wirklich der oberste Kürbis weggenommen
 	var take := func():
 		take_it.it = null
-		var p := make_pumpkin()
+		var p: Node3D
+		if pile.get_child_count() > 0:
+			p = pile.get_child(pile.get_child_count() - 1)
+			pile.remove_child(p)
+			p.scale = Vector3.ONE
+			p.rotation = Vector3.ZERO
+		else:
+			p = make_pumpkin()
 		g.lnode(p)
 		g.filch.carry(p, Vector3(0, 0.62, 0.6))
 		g.audio.play("pickup", -6.0)
@@ -299,7 +317,7 @@ func step_pumpkins(fresh: bool) -> void:
 	var put_its: Array = [null, null, null, null]
 	while st.placed < 4:
 		if take_it.it == null and g.filch.carried == null:
-			take_it.it = g.add_interact({ "pos": PILE, "r": 2.0, "label": "Kürbis nehmen", "cond": func(): return g.filch.carried == null, "on_done": take })
+			take_it.it = g.add_interact({ "pos": PILE, "r": 2.0, "label": "Kürbis nehmen", "cond": func(): return g.filch.carried == null and pile.get_child_count() > 0, "on_done": take })
 		for i in 4:
 			if slots[i] == null and (put_its[i] == null or not g.interactables.has(put_its[i])):
 				put_its[i] = g.add_interact({ "pos": PUMPKIN_SPOTS[i], "r": 1.5, "label": "Kürbis abstellen", "cond": func(): return g.filch.carried != null, "on_done": place_its[i] })
@@ -487,7 +505,11 @@ func step_alarm(fresh: bool) -> void:
 	upd.call()
 	var kids: Array = []
 	for i in 3:
-		var k := npc("s%d" % (i * 2 + 1), spots[i], randf() * TAU, "student")
+		var sp: Vector3 = spots[i]
+		sp.y = castle.ground_at(sp.x, sp.z, 3.0)
+		if OS.has_environment("SHOT_DIR"):
+			print("ALARM spot ", spots[i], " -> ", sp.y)
+		var k := npc("s%d" % (i * 2 + 1), sp, randf() * TAU, "student")
 		k.rig.idle_type = "look"
 		var mk = g.add_marker(func(): return k.global_position if is_instance_valid(k) else Vector3(0, -100, 0))
 		var send := func():

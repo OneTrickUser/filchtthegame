@@ -3,6 +3,10 @@
 extends Node3D
 
 const SAVE_PATH := "user://filch_save.json"
+const PROGRESS_PATH := "user://filch_progress.json"
+# Zum Testen: alle Speicherpunkte in der Levelauswahl freigeschaltet. Auf false setzen,
+# dann schaltet man sie erst durchs Spielen frei.
+const UNLOCK_ALL := true
 static var boot_action := ""
 
 var ui: GameUI
@@ -130,7 +134,7 @@ func setup_input() -> void:
 	add_key("move_l", [KEY_A, KEY_LEFT])
 	add_key("move_r", [KEY_D, KEY_RIGHT])
 	add_key("run", [KEY_SHIFT])
-	add_key("sneak", [KEY_C])
+	add_key("sneak", [KEY_CTRL])
 	add_key("jump", [KEY_SPACE])
 	add_key("interact", [KEY_E])
 	add_key("switch", [KEY_Q])
@@ -208,6 +212,11 @@ func toggle_map() -> void:
 
 # ---------------- Menüs & Spielstand ----------------
 func _on_menu(a: String) -> void:
+	if a.begins_with("level:"):
+		var parts := a.split(":")
+		ui.level_screen.visible = false
+		start_game(int(parts[1]), int(parts[2]), true)
+		return
 	match a:
 		"new":
 			start_game(0, 0, true)
@@ -228,6 +237,7 @@ func _on_menu(a: String) -> void:
 		"controls":
 			ui.title_menu.visible = false
 			ui.pause_menu.visible = false
+			ui.fill_controls()
 			ui.ctrl_screen.visible = true
 		"back":
 			ui.ctrl_screen.visible = false
@@ -235,6 +245,13 @@ func _on_menu(a: String) -> void:
 				ui.title_menu.visible = true
 			else:
 				ui.pause_menu.visible = true
+		"levels":
+			ui.title_menu.visible = false
+			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS]], _reached)
+			ui.level_screen.visible = true
+		"levels_back":
+			ui.level_screen.visible = false
+			ui.title_menu.visible = true
 		"quit":
 			get_tree().quit()
 		"resume":
@@ -275,10 +292,30 @@ func load_save() -> Dictionary:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	return d if d is Dictionary else {}
 
+# Freigeschaltete Speicherpunkte (höchster erreichter Punkt, getrennt vom Spielstand)
+func _reached(ch: int, step: int) -> bool:
+	if UNLOCK_ALL:
+		return true
+	var best := 0
+	if FileAccess.file_exists(PROGRESS_PATH):
+		var d = JSON.parse_string(FileAccess.get_file_as_string(PROGRESS_PATH))
+		if d is Dictionary:
+			best = int(d.get("best", 0))
+	return ch * 100 + step <= best
+
 func write_save(ch: int, step: int) -> void:
 	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected, "map": has_map }
 	if dev_mode != "":
 		return
+	if UNLOCK_ALL or not _reached(ch, step):
+		var best := ch * 100 + step
+		if FileAccess.file_exists(PROGRESS_PATH):
+			var d = JSON.parse_string(FileAccess.get_file_as_string(PROGRESS_PATH))
+			if d is Dictionary:
+				best = maxi(best, int(d.get("best", 0)))
+		var pf := FileAccess.open(PROGRESS_PATH, FileAccess.WRITE)
+		if pf:
+			pf.store_string(JSON.stringify({ "best": best }))
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(save))
@@ -553,7 +590,60 @@ func make_npc(file: String, pos: Vector3, y: float, kind := "student") -> Npc:
 	elif village:
 		n.ground = village.ground_at
 	_map_name(n, file)
+	if file == "g_hagrid":
+		_hagrid_props(n)
 	return n
+
+# Hagrid zaubert nicht offiziell: kein Zauberstab, dafür lugt der rosa Schirm aus der Manteltasche
+func _hagrid_props(n: Npc) -> void:
+	var sk: Skeleton3D = n.model.find_child("Skeleton3D", true, false) as Skeleton3D
+	for ba: BoneAttachment3D in n.model.find_children("*", "BoneAttachment3D", true, false):
+		if ba.bone_name.begins_with("handR"):
+			for mi in ba.find_children("*", "MeshInstance3D", true, false):
+				mi.visible = false
+	if sk == null:
+		return
+	var at := BoneAttachment3D.new()
+	at.bone_name = "hips"
+	sk.add_child(at)
+	var pink := StandardMaterial3D.new()
+	pink.albedo_color = Color(0.95, 0.45, 0.65)
+	pink.roughness = 0.6
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.25, 0.15, 0.1)
+	var u := Node3D.new()
+	at.add_child(u)
+	# Tasche: seitlich an der Hüfte auf der Seite der rechten Hand, in Skelett-Koordinaten berechnet
+	var hb := sk.get_bone_global_rest(sk.find_bone("hips"))
+	var hr := sk.get_bone_global_rest(sk.find_bone("handR")).origin
+	var side := hr - hb.origin
+	side.y = 0.0
+	var k := maxf(sk.global_transform.basis.get_scale().x, 0.001)
+	var pocket := hb.origin + side.normalized() * (0.72 / k) + Vector3(0, 0.05 / k, 0)
+	var lean := 0.25 * signf(side.x if absf(side.x) > absf(side.z) else side.z)
+	var bas := Basis.from_euler(Vector3(0, 0, -lean) if absf(side.x) > absf(side.z) else Vector3(lean, 0, 0)).scaled(Vector3.ONE / k)
+	u.transform = hb.affine_inverse() * Transform3D(bas, pocket)
+	var cone := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.06; cm.bottom_radius = 0.012; cm.height = 0.75; cm.radial_segments = 10
+	cone.mesh = cm
+	cone.material_override = pink
+	u.add_child(cone)
+	var handle := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.035; tm.outer_radius = 0.05
+	handle.mesh = tm
+	handle.material_override = dark
+	handle.position.y = 0.45
+	handle.rotation.z = PI / 2
+	u.add_child(handle)
+	var stick := MeshInstance3D.new()
+	var st := CylinderMesh.new()
+	st.top_radius = 0.012; st.bottom_radius = 0.012; st.height = 0.1
+	stick.mesh = st
+	stick.material_override = dark
+	stick.position.y = 0.41
+	u.add_child(stick)
 
 # Namen für die Karte: Story-Figuren deutlich, alle anderen klein mit erfundenen Namen
 const MAP_NAMES := { "fred": "Fred Weasley", "george": "George Weasley", "percy": "Percy Weasley", "bomber": "Schüler mit Stinkbombe" }
@@ -683,11 +773,13 @@ func _process(dt: float) -> void:
 	if exhausted and stamina > 0.3:
 		exhausted = false
 	if active == filch and running and not exhausted:
-		stamina = maxf(0.0, stamina - dt * 0.22)
+		stamina = maxf(0.0, stamina - dt * 0.15)
 	else:
 		if active == filch:
 			running = false
-		stamina = minf(1.0, stamina + dt * 0.12)
+		# im Stehen erholt sich Filch deutlich schneller als beim Gehen
+		var standing := dir.length() < 0.1 or active != filch
+		stamina = minf(1.0, stamina + dt * (0.3 if standing else 0.1))
 	ui.set_stamina(stamina)
 	active.want_run = running
 	filch.sneaking = sneak_on and can_move and active == filch
@@ -1106,6 +1198,37 @@ func make_portraits() -> void:
 		m.queue_free()
 		await get_tree().process_frame
 	vp.queue_free()
+	ui.portraits["brief"] = _letter_icon()
+
+# Porträt für Briefe: Pergament-Umschlag mit grünem Wachssiegel (Schulrat)
+func _letter_icon() -> ImageTexture:
+	var S := 192
+	var img := Image.create(S, S, false, Image.FORMAT_RGBA8)
+	img.fill(Color("4a3622"))
+	var paper := Color(0.93, 0.85, 0.66)
+	var edge := Color(0.55, 0.4, 0.22)
+	var x0 := 22; var x1 := 170; var y0 := 48; var y1 := 148
+	for y in range(y0, y1):
+		for x in range(x0, x1):
+			var c := paper.darkened(0.04 * sin(x * 0.21 + y * 0.13) + 0.03)
+			# Umschlagklappe: Linien von den oberen Ecken zur Mitte
+			var fx := absf(x - 96.0) / 74.0
+			var fy := (y - y0) / 58.0
+			if absf(fy - (1.0 - fx)) < 0.025:
+				c = edge
+			if x - x0 < 2 or x1 - x < 3 or y - y0 < 2 or y1 - y < 3:
+				c = edge
+			img.set_pixel(x, y, c)
+	# Siegel
+	for y in range(90, 136):
+		for x in range(73, 119):
+			var d := Vector2(x - 96, y - 112).length()
+			if d < 21.0 + 1.5 * sin(atan2(y - 112, x - 96) * 7.0):
+				var g := Color(0.12, 0.42, 0.2).lightened(0.25 * clampf(1.0 - d / 14.0, 0.0, 1.0))
+				if absf(d - 11.0) < 1.2:
+					g = Color(0.08, 0.28, 0.13)
+				img.set_pixel(x, y, g)
+	return ImageTexture.create_from_image(img)
 	ui.set_char(false)
 
 func _head_pos(m: Node3D) -> Vector3:

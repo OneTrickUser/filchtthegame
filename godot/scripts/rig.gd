@@ -2,6 +2,7 @@
 class_name Rig
 extends RefCounted
 
+var step_off := 0.0   # weiches Absetzen nach Stufen (vom Actor gesetzt)
 var model: Node3D
 var skels: Array = []
 var rest := {}          # Knochenname -> Ruhe-Rotation (pro Skelett)
@@ -77,7 +78,7 @@ func animate(speed: float, dt: float, t: float) -> void:
 	var bob := (absf(c) * 0.035 * (0.6 + run_f) * ga) if moving else sin(tt * 2.0) * 0.004
 	if limp and moving:
 		bob += (0.5 + 0.5 * tanh(s * 4.0)) * 0.018 * ga
-	model.position.y = base_y + bob - cr * 0.28
+	model.position.y = base_y + bob - cr * 0.28 + step_off
 	# Oberkörper
 	var lean := (run_f * 0.2 if kind == "filch" else run_f * 0.12) + cr * 0.35 + (0.3 if tinker else 0.0)
 	pose("spine", lean, s * 0.08 if moving else 0.0, 0.0)
@@ -100,10 +101,12 @@ func animate(speed: float, dt: float, t: float) -> void:
 		pose("upper_arm.R", -0.55, 0, 0.22); pose("forearm.R", -0.95)
 	else:
 		var lan := 0.35 if kind == "filch" else 1.0
-		pose("upper_arm.L", -s * a * 0.7 - air_k * 0.5, 0, -0.06 - air_k * 0.4)
-		pose("upper_arm.R", s * a * 0.7 * lan - (0.15 if kind == "filch" else 0.0) - air_k * 0.3, 0, 0.06 + air_k * 0.3)
-		pose("forearm.L", -(0.15 + maxf(0.0, s) * a * 0.6))
-		pose("forearm.R", -(0.15 + maxf(0.0, -s) * a * 0.6 * lan))
+		var ai := 0.17 if kind == "adult" else 0.0     # Erwachsene: Arme näher am Körper, Ellbogen locker
+		var el := 0.12 if kind == "adult" else 0.0
+		pose("upper_arm.L", -s * a * 0.7 - air_k * 0.5 - el * 0.4, 0, -0.06 + ai - air_k * 0.4)
+		pose("upper_arm.R", s * a * 0.7 * lan - (0.15 if kind == "filch" else 0.0) - air_k * 0.3 - el * 0.4, 0, 0.06 - ai + air_k * 0.3)
+		pose("forearm.L", -(0.15 + el + maxf(0.0, s) * a * 0.6))
+		pose("forearm.R", -(0.15 + el + maxf(0.0, -s) * a * 0.6 * lan))
 		if talk and not moving:
 			var g := sin(tt * 3.1)
 			pose("upper_arm.R", -0.35 + g * 0.15, 0, 0.15); pose("forearm.R", -0.9 + g * 0.2)
@@ -132,7 +135,7 @@ func _idle(t: float) -> void:
 	var br := sin(k * 1.7)
 	var cyc := fposmod(k * 0.11, 1.0)
 	var g := _sm((sin(cyc * TAU) - 0.1) / 0.5)
-	model.position.y = base_y + br * 0.005
+	model.position.y = base_y + br * 0.005 + step_off
 	pose("chest", br * 0.025, 0, sin(k * 0.6) * 0.015)
 	match idle_type:
 		"look":

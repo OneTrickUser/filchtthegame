@@ -19,12 +19,17 @@ const SPEAKERS := {
 	"dumbledore": ["Albus Dumbledore", Color(0.75, 0.7, 0.95)],
 	"brief": ["Brief vom Schulrat", Color(0.55, 0.8, 0.55)],
 }
+# Einträge mit "@aktion" zeigen die aktuelle Taste
 const CONTROLS := [
-	["W A S D", "Laufen"], ["Maus", "Kamera (Klick ins Bild fängt die Maus)"], ["Shift", "Rennen (kostet Puste)"],
-	["C", "Schleichen an/aus"], ["M", "Karte auf-/zuklappen"], ["Leertaste", "Springen / an Kanten hochziehen"], ["E (halten)", "Benutzen / Wischen / Aufheben"],
-	["Q", "Wechsel Filch ↔ Mrs. Norris"], ["Leertaste / E / Klick", "Dialog weiter"], ["L", "Laterne an / aus / wegstecken"],
-	["N", "Aufgabe sofort erledigen"], ["Mausrad", "Kamera-Abstand"], ["Esc", "Pause (dort auch Einstellungen)"],
+	["@move", "Laufen"], ["Maus", "Kamera (Klick ins Bild fängt die Maus)"], ["@run", "Rennen (kostet Puste)"],
+	["@sneak", "Schleichen an/aus"], ["@map", "Karte auf-/zuklappen"], ["@jump", "Springen / an Kanten hochziehen"], ["@interact", "Benutzen / Wischen / Aufheben (halten)"],
+	["@switch", "Wechsel Filch ↔ Mrs. Norris"], ["Leertaste / E / Klick", "Dialog weiter"], ["@lantern", "Laterne an / aus / wegstecken"],
+	["@skip", "Aufgabe sofort erledigen"], ["Mausrad", "Kamera-Abstand"], ["Esc", "Pause (dort auch Einstellungen, Tastenbelegung)"],
 ]
+var text_scale := 1.0:
+	set(v):
+		text_scale = v
+		_apply_text_scale()
 
 var audio: Sfx
 var portraits := {}
@@ -67,6 +72,8 @@ var title_menu: Control
 var ctrl_screen: Control
 var pause_menu: Control
 var btn_cont: Button
+var level_screen: Control
+var level_list: VBoxContainer
 var settings_screen: Control
 var settings: Settings
 var fps_lbl: Label
@@ -163,6 +170,28 @@ func button(text: String, action: String) -> Button:
 	b.add_theme_color_override("font_disabled_color", Color(0.5, 0.42, 0.35))
 	b.pressed.connect(func(): menu.emit(action))
 	return b
+
+# Levelauswahl füllen: chapters = [[Titel, [Schrittnamen...]], ...]; reached(ch, step) -> bool
+func fill_levels(chapters: Array, reached: Callable) -> void:
+	for c in level_list.get_children():
+		c.queue_free()
+	for ci in chapters.size():
+		var head := lbl(30, Color(0.45, 0.15, 0.08), font_b)
+		head.text = chapters[ci][0]
+		level_list.add_child(head)
+		var grid := GridContainer.new()
+		grid.columns = 2
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 6)
+		var names: Array = chapters[ci][1]
+		for si in names.size():
+			var open: bool = reached.call(ci, si)
+			var b := button("%d. %s" % [si + 1, names[si]] if open else "%d. ???" % (si + 1), "level:%d:%d" % [ci, si])
+			b.custom_minimum_size = Vector2(400, 46)
+			b.add_theme_font_size_override("font_size", 22)
+			b.disabled = not open
+			grid.add_child(b)
+		level_list.add_child(grid)
 
 func _ready() -> void:
 	layer = 10
@@ -409,6 +438,7 @@ func _build_menus() -> void:
 	tv.add_child(button("Neues Spiel", "new"))
 	btn_cont = button("Fortsetzen", "continue")
 	tv.add_child(btn_cont)
+	tv.add_child(button("Levelauswahl", "levels"))
 	tv.add_child(button("Einstellungen", "settings"))
 	tv.add_child(button("Steuerung", "controls"))
 	tv.add_child(button("Beenden", "quit"))
@@ -428,24 +458,40 @@ func _build_menus() -> void:
 	var ch := lbl(40, Color(0.45, 0.15, 0.08), font_b)
 	ch.text = "Steuerung"
 	cv.add_child(ch)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 30)
-	grid.add_theme_constant_override("v_separation", 6)
-	for c in CONTROLS:
-		var k := lbl(21, Color(0.35, 0.18, 0.06), font_b)
-		k.text = c[0]
-		grid.add_child(k)
-		var d := lbl(21, Color(0.22, 0.15, 0.08))
-		d.text = c[1]
-		grid.add_child(d)
-	cv.add_child(grid)
+	ctrl_grid = GridContainer.new()
+	ctrl_grid.columns = 2
+	ctrl_grid.add_theme_constant_override("h_separation", 30)
+	ctrl_grid.add_theme_constant_override("v_separation", 6)
+	cv.add_child(ctrl_grid)
 	var bb := button("Zurück", "back")
 	bb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	cv.add_child(bb)
 	ctrl_screen.add_child(cv)
 	ctrl_screen.visible = false
 	full.add_child(ctrl_screen)
+	# Levelauswahl
+	level_screen = PanelContainer.new()
+	level_screen.add_theme_stylebox_override("panel", parchment(0.97))
+	place(level_screen, Control.PRESET_CENTER, -460, -400, 460, 400)
+	var lv := VBoxContainer.new()
+	lv.add_theme_constant_override("separation", 10)
+	var lh := lbl(40, Color(0.45, 0.15, 0.08), font_b)
+	lh.text = "Levelauswahl"
+	lv.add_child(lh)
+	var lsc := ScrollContainer.new()
+	lsc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	lsc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	level_list = VBoxContainer.new()
+	level_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	level_list.add_theme_constant_override("separation", 6)
+	lsc.add_child(level_list)
+	lv.add_child(lsc)
+	var lb := button("Zurück", "levels_back")
+	lb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	lv.add_child(lb)
+	level_screen.add_child(lv)
+	level_screen.visible = false
+	full.add_child(level_screen)
 	# Pause
 	pause_menu = Control.new()
 	pause_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -475,6 +521,35 @@ func _build_menus() -> void:
 	fps_lbl.position = Vector2(8, 4)
 	fps_lbl.visible = false
 	full.add_child(fps_lbl)
+
+var ctrl_grid: GridContainer
+func fill_controls() -> void:
+	for c in ctrl_grid.get_children():
+		c.queue_free()
+	for c in CONTROLS:
+		var k := lbl(21, Color(0.35, 0.18, 0.06), font_b)
+		var key: String = c[0]
+		if key == "@move":
+			key = " ".join(["move_f", "move_l", "move_b", "move_r"].map(func(a): return Settings.key_label(settings.key_of(a))))
+		elif key.begins_with("@"):
+			key = Settings.key_label(settings.key_of(key.substr(1)))
+		k.text = key
+		ctrl_grid.add_child(k)
+		var d := lbl(21, Color(0.22, 0.15, 0.08))
+		d.text = c[1]
+		ctrl_grid.add_child(d)
+
+func _apply_text_scale() -> void:
+	var pairs := [[obj_text, 21], [tip_text, 19], [toast_lbl, 24], [dlg_text, 25]]
+	for p in pairs:
+		var r: RichTextLabel = p[0]
+		if r == null:
+			continue
+		for k in ["normal_font_size", "bold_font_size", "italics_font_size"]:
+			r.add_theme_font_size_override(k, int(p[1] * text_scale))
+
+func _fix(t: String) -> String:
+	return settings.fix_text(t) if settings else t
 
 func _process(dt: float) -> void:
 	now += dt
@@ -515,7 +590,7 @@ func show_hud(v: bool) -> void:
 
 func set_objective(t: String) -> void:
 	obj_panel.visible = t != ""
-	obj_text.text = t
+	obj_text.text = _fix(t)
 	_refit(obj_panel)
 
 # RichTextLabel (fit_content) kennt seine Höhe erst nach dem Umbruch -> Kasten danach neu anpassen
@@ -526,17 +601,18 @@ func _refit(c: Control) -> void:
 			c.reset_size()
 
 func tip(t: String, sec := 8.0) -> void:
-	tip_text.text = "[center]" + t + "[/center]"
+	tip_text.text = "[center]" + _fix(t) + "[/center]"
 	tip_panel.visible = true
 	tip_until = now + sec
 	_refit(tip_panel)
 
 func toast(t: String, sec := 2.0) -> void:
-	toast_lbl.text = "[center]" + t + "[/center]"
+	toast_lbl.text = "[center]" + _fix(t) + "[/center]"
 	toast_until = now + sec
 
 func set_prompt(t: String, progress := -1.0) -> void:
-	prompt.text = ("[E]  " + t) if t != "" else ""
+	var kl := Settings.key_label(settings.key_of("interact")) if settings else "E"
+	prompt.text = ("[%s]  %s" % [kl, t]) if t != "" else ""
 	prompt_bar.visible = t != "" and progress >= 0.0
 	if progress >= 0.0:
 		prompt_bar.value = progress
@@ -699,12 +775,53 @@ func _build_settings() -> void:
 	_check(grid, "Vollbild", "fullscreen")
 	_check(grid, "VSync", "vsync")
 	_check(grid, "Bildrate anzeigen", "show_fps")
+	_slider(grid, "Textgröße", "text_size", 0.8, 1.5, 0.05, "%d %%", 100.0)
+	_section(grid, "Tastenbelegung")
+	key_btns.clear()
+	for b in Settings.BINDS:
+		var kb := Button.new()
+		kb.add_theme_font_override("font", font_b)
+		kb.add_theme_font_size_override("font_size", 20)
+		var act: String = b[0]
+		kb.pressed.connect(func(): _start_rebind(act))
+		key_btns[act] = kb
+		_row(grid, b[1], kb)
+	var rb := Button.new()
+	rb.text = "Standard wiederherstellen"
+	rb.pressed.connect(func():
+		settings.v.keys = {}
+		_refresh_keys()
+		settings_changed.emit())
+	_row(grid, "", rb)
+	_refresh_keys()
 	var bb := button("Zurück", "settings_back")
 	bb.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	outer.add_child(bb)
 	settings_screen.add_child(outer)
 	settings_screen.visible = false
 	full.add_child(settings_screen)
+
+var key_btns := {}
+var rebinding := ""
+
+func _refresh_keys() -> void:
+	for a in key_btns:
+		key_btns[a].text = "… Taste drücken (Esc = abbrechen)" if a == rebinding else Settings.key_label(settings.key_of(a))
+
+func _start_rebind(action: String) -> void:
+	rebinding = action
+	_refresh_keys()
+
+func _input(e: InputEvent) -> void:
+	if rebinding == "" or not (e is InputEventKey) or not e.pressed or e.echo:
+		return
+	get_viewport().set_input_as_handled()
+	var code: int = e.physical_keycode if e.physical_keycode != 0 else e.keycode
+	if code != KEY_ESCAPE and code != KEY_P:
+		settings.set_key(rebinding, code)
+		settings_changed.emit()
+	rebinding = ""
+	_refresh_keys()
 
 func _set_opt(key: String, val) -> void:
 	settings.v[key] = val

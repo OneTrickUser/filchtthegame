@@ -15,9 +15,12 @@ mit denselben Figuren (aus dem Browser-Spiel exportiert), neuem Licht und echter
 Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importieren & Bearbeiten* → **F5**.
 
 ## Inhalt
-- Hauptmenü (Neues Spiel / Fortsetzen / Einstellungen), Pause-Menü (Einstellungen, Steuerung, letzter Checkpoint, Hauptmenü), Spielstand
+- Hauptmenü (Neues Spiel / Fortsetzen / **Levelauswahl** / Einstellungen), Pause-Menü (Einstellungen, Steuerung, letzter Checkpoint, Hauptmenü), Spielstand
 - **Einstellungen:** Grafikqualität (Niedrig/Mittel/Hoch), Lautstärke getrennt (Gesamt, Musik, Effekte, Stimmen),
-  Mausempfindlichkeit, Y-Achse umkehren, Sichtfeld, Vollbild, VSync, FPS-Anzeige – werden gespeichert
+  Mausempfindlichkeit, Y-Achse umkehren, Sichtfeld, Vollbild, VSync, FPS-Anzeige, **Textgröße**, **Tastenbelegung**
+  (jede Taste neu belegbar, „Standard wiederherstellen“) – werden gespeichert
+- **Levelauswahl:** jeder Speicherpunkt aus Prolog, Kapitel 1 und 2 direkt startbar. Normalerweise schaltet man sie durchs
+  Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),
   Zugfahrt – Ankunft in Hogsmeade am Abend und Fußweg hinauf zum Schlosstor: umstürzender Baum (drüberspringen),
   Bach mit Trittsteinen (danebentreten = nasse Füße, zurück ans Ufer)
@@ -39,9 +42,10 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 - Eigene Musik und Geräusche (synthetisiert), Vogelgezwitscher draußen
 
 ## Steuerung
-WASD laufen · Maus Kamera (ins Bild klicken) · Mausrad Zoom · Shift rennen · C schleichen an/aus ·
+WASD laufen · Maus Kamera (ins Bild klicken) · Mausrad Zoom · Shift rennen · Strg schleichen an/aus ·
 Leertaste springen / an Kanten hochziehen · E benutzen (halten = wischen) · Q Filch ↔ Mrs. Norris ·
 M Karte · L Laterne · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
+Alle Tasten lassen sich unter Einstellungen → Tastenbelegung ändern.
 
 ## Für die Entwicklung
 - Schloss neu exportieren: `node scripts/export-godot-world.cjs` (im Hauptordner)

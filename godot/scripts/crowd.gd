@@ -7,6 +7,11 @@ const SCOLD := ["Nicht rennen in den Gängen!", "Hände weg von den Rüstungen!"
 	"Nach der Sperrstunde gehört ihr in die Betten!", "Wer hat hier Kaugummi hingeklebt?!"]
 const REPLY := ["Ja, Mr. Filch.", "Wir gehen ja schon!", "'Tschuldigung …", "Ich hab gar nichts gemacht!", "*murmelt* Alter Griesgram …", "Kommt nicht wieder vor."]
 const PASS_FILCH := ["Psst – Filch!", "Guten Abend, Mr. Filch …", "Schnell, weg hier.", "Bloß nicht auffallen.", "Der hat schon wieder schlechte Laune.", "Schinken."]
+# Lehrer haben keine Angst vor Filch
+const PASS_TEACHER := ["Guten Abend, Argus.", "Alles ruhig in den Gängen, Argus?", "Die Böden glänzen ja heute, Argus.", "Ah, Mr. Filch. Gründlich wie immer.",
+	"Argus, Ihre Katze war wieder im Lehrerzimmer.", "Machen Sie nicht zu lange, Argus.", "Haben Sie Peeves heute schon gesehen?"]
+const PASS_PARENT := ["Oh – guten Tag.", "Ist das der Hausmeister?", "Kinder, lasst den Mann durch.", "Verzeihung!"]
+const PASS_TEACHER_CAT := ["Guten Abend, Mrs. Norris.", "Na, auf Streife, Mrs. Norris?", "Wo ist denn Argus?"]
 const PASS_CAT := ["Ist das seine Katze?", "Die Katze petzt alles!", "Mrs. Norris … dann ist er nicht weit.", "Miez, miez … lieber nicht."]
 
 var g
@@ -96,7 +101,7 @@ func _make(file: String, p: Vector3, adult: bool) -> Dictionary:
 	npc.rig.idle_type = "look"
 	npc.rig.idle_rate = 0.8 + randf() * 0.4
 	npc.look_range = 4.5
-	var n := { "npc": npc, "gid": -1, "mi": 0, "route": [], "leg": 0, "wait": 0.0, "speed": 1.35, "say_t": -99.0, "cool": 0.0, "it": null,
+	var n := { "npc": npc, "adult": adult, "teacher": file.begins_with("g_"), "gid": -1, "mi": 0, "route": [], "leg": 0, "wait": 0.0, "speed": 1.35, "say_t": -99.0, "cool": 0.0, "it": null,
 		"spooked": 0.0, "base_yaw": 0.0, "members": [] }
 	npcs.append(n)
 	return n
@@ -129,7 +134,7 @@ func _offer(target: Dictionary) -> void:
 		var reply := func():
 			await g.wait(0.9)
 			if is_instance_valid(who.npc):
-				_say(who.npc, REPLY.pick_random())
+				_say(who.npc, (["Wie bitte?!", "Ich bin hier nur zu Besuch!", "Na hören Sie mal!"] if who.get("adult", false) else REPLY).pick_random())
 		reply.call()
 		var list: Array = target.members if is_group else [target]
 		for m in list:
@@ -150,7 +155,8 @@ func _process(dt: float) -> void:
 		if not gr.no_scold and gr.it == null and t > gr.cool:
 			_offer(gr)
 		# festes Gespräch, wenn man vorbeikommt
-		if not gr.lines.is_empty() and t - gr.lines_at > 45.0 and not g.ui.dialog_active and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 7.0:
+		if not gr.lines.is_empty() and t - gr.lines_at > 45.0 and not g.ui.dialog_active and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 7.0 \
+				and absf(A.y - gr.center.y) < 3.0:
 			gr.lines_at = t
 			_play_lines(gr)
 		gr.next_swap -= dt
@@ -182,7 +188,12 @@ func _process(dt: float) -> void:
 		# Spruch im Vorbeigehen
 		if Vector2(A.x - p.x, A.z - p.z).length() < 3.2 and t - n.say_t > 25.0 and randf() < dt * 0.6 and not g.ui.dialog_active:
 			n.say_t = t
-			_say(npc, (PASS_CAT if is_cat else PASS_FILCH).pick_random())
+			var pool: Array = PASS_CAT if is_cat else PASS_FILCH
+			if n.teacher:
+				pool = PASS_TEACHER_CAT if is_cat else PASS_TEACHER
+			elif n.adult:
+				pool = PASS_PARENT
+			_say(npc, pool.pick_random())
 
 func _play_lines(gr: Dictionary) -> void:
 	for i in gr.lines.size():

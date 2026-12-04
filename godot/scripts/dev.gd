@@ -70,6 +70,42 @@ func run(main, mode: String) -> void:
 		await rooms_test()
 	elif mode == "ramp":
 		await ramp_test()
+	elif mode == "adults":
+		await adults_test()
+	elif mode == "armor":
+		castle_mode()
+		var c := Chapter1.new(m)
+		c.castle = m.castle
+		c.armor = m.castle.armor_scene.instantiate()
+		m.lnode(c.armor)
+		c.armor.global_position = m.castle.spots.brokenArmor
+		c.armor.rotation.y = PI / 2
+		place(m.filch, m.castle.spots.brokenArmor + Vector3(3.2, 0, 1.5), -PI / 2)
+		m.filch.visible = false
+		m.dev_drive = true
+		cam(-PI / 2 - 0.9, -0.25, 4.5)
+		await secs(1.0)
+		await shot("arm_0")
+		c.collapse_armor(true)
+		await secs(0.25)
+		await shot("arm_1")
+		await secs(1.5)
+		await shot("arm_2")
+	elif mode == "levels":
+		m.show_title()
+		await secs(2.0)
+		await shot("lv_title")
+		m._on_menu("levels")
+		await secs(1.0)
+		await shot("lv_list")
+		m._on_menu("levels_back")
+		m._on_menu("settings")
+		await secs(0.5)
+		var sc: Array = m.ui.settings_screen.find_children("*", "ScrollContainer", true, false)
+		if not sc.is_empty():
+			(sc[0] as ScrollContainer).scroll_vertical = 2000
+		await secs(0.5)
+		await shot("lv_keys")
 	elif mode == "restart":
 		var flag := dir + "/restart.flag"
 		if FileAccess.file_exists(flag):
@@ -681,3 +717,29 @@ func ramp_test() -> void:
 	await walk_to(m.filch, Vector3(18.6, Y, 5.0), 3.0)
 	await walk_to(m.filch, Vector3(18.0, Y, 14.0), 9.0)
 	out("Besenkammer-Absatz: %s (soll y~%.1f)" % [m.filch.global_position, Y + 6.0])
+
+# Erwachsene nebeneinander (Arme, Requisiten)
+func adults_test() -> void:
+	castle_mode()
+	m.state = "play"
+	var files := ["g_hagrid", "g_mcgonagall", "g_dumbledore", "g_snape", "s1"]
+	var ns := []
+	for i in files.size():
+		var n: Npc = m.make_npc(files[i], Vector3(-3.2 + i * 1.6, 0, 6.0), 0.0, "student" if files[i] == "s1" else "adult")
+		n.look_target = null
+		ns.append(n)
+	place(m.filch, Vector3(0, 0, 10.5), PI)
+	m.filch.visible = false
+	m.dev_drive = true
+	m.cam_dist = 7.0
+	cam(0.0, -0.05, 2.0)
+	await secs(1.5)
+	await shot("ad_front")
+	place(m.filch, Vector3(4.5, 0, 6.0), PI)
+	cam(PI / 2, -0.05, 2.0)
+	await secs(1.0)
+	await shot("ad_side")
+	ns[0].go([Vector3(-4, 0, 0)], 1.4)
+	ns[1].go([Vector3(-2, 0, 0)], 1.4)
+	await secs(1.2)
+	await shot("ad_walk")

@@ -253,11 +253,60 @@ func step_armor(fresh: bool) -> void:
 	await g.wait_until(func(): return st.placed >= 3)
 	armor_done = true
 	g.audio.play("success")
-	await g.say([
-		["filch", "Na bitte. Wie neu."],
-		["filch", "Und morgen früh läuft wieder irgendein Erstklässler daran vorbei und sagt: „Guck mal, eine Rüstung.“ Keiner sagt: „Danke, Mr. Filch.“"],
-	])
 	g.add_ansehen(8, "Rüstung repariert")
+	await g.say([["filch", "Na bitte. Wie neu."]])
+	# … hält kurz, zittert und kracht wieder zusammen
+	g.control_lock = true
+	var tw := armor.create_tween()
+	for i in 8:
+		tw.tween_property(armor, "rotation:z", 0.05 * (1.0 if i % 2 == 0 else -1.0) * (1.0 + i * 0.25), 0.09)
+	tw.tween_property(armor, "rotation:z", 0.0, 0.08)
+	g.audio.play("clank", -10.0, 1.4)
+	await g.wait(0.85)
+	await collapse_armor(true)
+	await g.wait(0.6)
+	g.control_lock = false
+	await g.say([
+		["filch", "…"],
+		["filch", "NEIN! Drei Stunden! DREI STUNDEN hab ich daran gewienert!"],
+		["norris", "Miau."],
+		["filch", "Lass sie liegen. Das war kein Zufall. Das riecht nach Absicht. Und ich weiß auch schon, nach wessen."],
+	])
+
+# Lage der heruntergefallenen Teile (relativ zum Sockel; die Wand ist auf der -x-Seite)
+const FALLEN := { "helm": [Vector3(1.35, 0.22, 0.75), Vector3(0.3, 0.8, 1.5)], "chest": [Vector3(0.85, 0.3, -0.35), Vector3(PI / 2, 0.5, 0)],
+	"shield": [Vector3(0.55, 0.05, 0.55), Vector3(PI / 2, 0, 0.4)] }
+var fallen := []
+
+# Helm, Brustpanzer und Schild fallen herunter (animiert) oder liegen gleich am Boden (Kapitelstart)
+func collapse_armor(animate: bool) -> void:
+	if not fallen.is_empty():
+		return
+	var base: Vector3 = armor.global_position
+	for n in FALLEN:
+		var part := armor.find_child(n, true, false) as Node3D
+		if part == null:
+			continue
+		var c := part.duplicate() as Node3D
+		part.visible = false
+		g.lnode(c)
+		c.visible = true
+		fallen.append(c)
+		var to: Vector3 = base + FALLEN[n][0]
+		to.y = base.y + FALLEN[n][0].y
+		if animate:
+			c.global_transform = part.global_transform
+			var t := c.create_tween().set_parallel(true)
+			t.tween_property(c, "global_position", to, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			t.tween_property(c, "rotation", FALLEN[n][1], 0.42)
+			await g.wait(0.18)
+			g.audio.play("clank", -2.0, randf_range(0.85, 1.15))
+		else:
+			c.global_position = to
+			c.rotation = FALLEN[n][1]
+	if animate:
+		await g.wait(0.3)
+		g.audio.play("clank", 0.0, 0.8)
 
 func spawn_twins() -> Twins:
 	if twins:
@@ -274,8 +323,7 @@ func step_trail(fresh: bool) -> void:
 		fresh_place(Vector3(0, 0, -38), 0.0)
 		g.audio.set_outdoors(false)
 	if armor_done:
-		for n in ["helm", "chest", "shield"]:
-			(armor.find_child(n, true, false) as Node3D).visible = true
+		collapse_armor(false)
 	var T := spawn_twins()
 	T.detect_on = true
 	await g.say([

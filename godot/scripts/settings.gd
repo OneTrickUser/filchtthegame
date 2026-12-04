@@ -4,12 +4,23 @@ extends RefCounted
 
 const PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig", "Mittel", "Hoch"]
+# Tastenbelegung: Aktion -> [Anzeigename, Standardtaste, feste Zusatztasten]
+const BINDS := [
+	["move_f", "Vorwärts", KEY_W, [KEY_UP]], ["move_b", "Rückwärts", KEY_S, [KEY_DOWN]],
+	["move_l", "Links", KEY_A, [KEY_LEFT]], ["move_r", "Rechts", KEY_D, [KEY_RIGHT]],
+	["run", "Rennen", KEY_SHIFT, []], ["sneak", "Schleichen an/aus", KEY_CTRL, []], ["jump", "Springen", KEY_SPACE, []],
+	["interact", "Benutzen", KEY_E, []], ["switch", "Filch ↔ Mrs. Norris", KEY_Q, []], ["map", "Karte", KEY_M, []],
+	["lantern", "Laterne", KEY_L, []], ["skip", "Aufgabe überspringen", KEY_N, []],
+]
+# alte Standardtasten, wie sie in Hinweistexten stehen
+const TEXT_KEYS := {"sneak": "C", "lantern": "L", "switch": "Q", "map": "M", "interact": "E", "skip": "N"}
 
 var v := {
 	"quality": 2,
 	"vol_master": 1.0, "vol_music": 0.8, "vol_sfx": 1.0, "vol_voice": 1.0,
 	"mouse_sens": 1.0, "invert_y": false, "fov": 62.0,
 	"fullscreen": false, "vsync": true, "show_fps": false,
+	"text_size": 1.0, "keys": {},
 }
 
 func load_file() -> void:
@@ -22,6 +33,65 @@ func load_file() -> void:
 	for k in v.keys():
 		if cf.has_section_key("s", k):
 			v[k] = cf.get_value("s", k)
+
+static func default_key(action: String) -> int:
+	for b in BINDS:
+		if b[0] == action:
+			return b[2]
+	return 0
+
+func key_of(action: String) -> int:
+	var k: Dictionary = v.keys
+	return int(k.get(action, default_key(action)))
+
+static func key_label(code: int) -> String:
+	match code:
+		KEY_CTRL: return "Strg"
+		KEY_SHIFT: return "Shift"
+		KEY_SPACE: return "Leertaste"
+		KEY_ALT: return "Alt"
+		KEY_TAB: return "Tab"
+		KEY_ENTER: return "Enter"
+		KEY_BACKSPACE: return "Rücktaste"
+		KEY_CAPSLOCK: return "Feststell"
+		KEY_UP: return "↑"
+		KEY_DOWN: return "↓"
+		KEY_LEFT: return "←"
+		KEY_RIGHT: return "→"
+	return OS.get_keycode_string(code)
+
+func set_key(action: String, code: int) -> void:
+	# doppelte Belegung: die andere Aktion bekommt die alte Taste
+	var old := key_of(action)
+	for b in BINDS:
+		if b[0] != action and key_of(b[0]) == code:
+			v.keys[b[0]] = old
+	v.keys[action] = code
+
+func apply_keys() -> void:
+	for b in BINDS:
+		var a: String = b[0]
+		if not InputMap.has_action(a):
+			InputMap.add_action(a)
+		InputMap.action_erase_events(a)
+		for code in [key_of(a)] + b[3]:
+			var ev := InputEventKey.new()
+			ev.physical_keycode = code
+			InputMap.action_add_event(a, ev)
+
+# Hinweistexte an die aktuelle Belegung anpassen ("(C)" -> "(Strg)")
+func fix_text(s: String) -> String:
+	for a in TEXT_KEYS:
+		var cur := key_label(key_of(a))
+		var old: String = TEXT_KEYS[a]
+		if cur == old:
+			continue
+		s = s.replace("[b]%s[/b]" % old, "[b]%s[/b]" % cur).replace("(%s)" % old, "(%s)" % cur).replace("[b]%s (halten)[/b]" % old, "[b]%s (halten)[/b]" % cur)
+	if key_of("run") != KEY_SHIFT:
+		s = s.replace("Shift", key_label(key_of("run")))
+	if key_of("jump") != KEY_SPACE:
+		s = s.replace("Leertaste", key_label(key_of("jump")))
+	return s
 
 func save_file() -> void:
 	var cf := ConfigFile.new()
@@ -48,6 +118,8 @@ static func _vol(bus: String, f: float) -> void:
 	AudioServer.set_bus_mute(i, f <= 0.001)
 
 func apply(g) -> void:
+	apply_keys()
+	g.ui.text_scale = float(v.text_size)
 	# Lautstärke
 	_vol("Master", v.vol_master)
 	_vol("Musik", v.vol_music)
