@@ -96,7 +96,11 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 - [ ] **Zutaten sammeln:** Filch geht selbst in den Wald, um Kräuter, Pilze & Co. für seine **Tränke** zu holen (passt zu „Ausdauer und Tränke“: im Büro brauen) ●●
 - [ ] **Strafarbeit im Wald:** Bestrafte Schüler müssen nachts in den Wald – Filch führt sie hin, passt auf, dass keiner abhaut, und muss selbst mit rein ●●
 - [ ] Stimmung: dunkel, Laterne wird wichtig, Geräusche, man verläuft sich leicht; die **Karte** zeigt im Wald nur den Rand / wenig ●●
-- [ ] Gefahren nur andeuten (Augen im Dunkeln, Rascheln), eigene Wesen statt Film-Kreaturen ●
+- [ ] **Wesen aus der Welt:** Zentauren, Riesenspinnen, Einhorn, Thestrale … (eigene Modelle); Gefahren erst andeuten (Augen im Dunkeln, Rascheln) ●●
+
+### Musik
+- [ ] **Hauptthema im Stil des Film-Intros:** geheimnisvoller Walzer mit Celesta/Glöckchen in Moll – als **eigene Komposition** in dieser Stimmung ●●
+- [ ] **Eigene Musik einlegen:** Spiel spielt eine selbst hineingelegte Datei (z. B. `musik/titel.ogg`) statt der eingebauten Musik ●
 
 ### Minispiele
 - [ ] **„Duellierclub“ für Filch:** Ping-Pong gegen die Wand als Training; Überblendung → für Filch sieht es aus, als könne er zaubern (am besten als **Traum** beim Schlafen); Rangliste trotzdem aufsteigen – Belohnung noch offen ●●●
