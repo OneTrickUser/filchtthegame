@@ -35,7 +35,9 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
   **Nachtpatrouille** – Schüler schleichen durchs Schloss, manche unter einem Tarnumhang (unsichtbar, aber Fußspuren;
   Mrs. Norris sieht und wittert sie), wer Filch sieht oder rennen hört, haut ab. Dann Troll-Alarm: Schüler in die Schlafsäle
   schicken, durch den **Kerker** am Troll vorbei schleichen (Sichtkegel), ihm durchs **Treppenhaus** mit beweglicher Treppe
-  in den 1. Stock folgen und das Mädchenklo aufräumen
+  in den 1. Stock folgen und das Mädchenklo aufräumen (Trollrotz wischen, Waschbecken aufrichten, Tür wieder einhängen).
+  Kerker mit Bohlentüren im Verlies-Stil, Gittertüren, Ketten mit Fußfesseln, Stroh und Pfützen; der Troll schlägt mit der Keule zu,
+  wenn er Filch erwischt, und bricht in einer kurzen Szene durch die Kerkertür. Trollspuren und Tarnumhang-Fußspuren als echte Fußabdrücke
 - Schloss aus der Browser-Version: Hof, Terrasse, Korridor, Fackeln mit Funken, Ritterrüstungen
 - Figuren-Galerie hinter der Tür im Korridor (alle Figuren mit eigenen Gesten)
 - Schüler-Grüppchen und Spaziergänger, „Ermahnen“, Sprechblasen

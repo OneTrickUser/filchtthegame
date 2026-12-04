@@ -91,6 +91,40 @@ func run(main, mode: String) -> void:
 		await shot("arm_1")
 		await secs(1.5)
 		await shot("arm_2")
+	elif mode == "views":
+		# VIEWS="x,y,z,camyaw,pitch,dist;..."  DEV_START=ch,step
+		var stv := OS.get_environment("DEV_START").split(",")
+		m.start_game(int(stv[0]), int(stv[1]), true)
+		await secs(float(OS.get_environment("VIEW_WAIT")) if OS.has_environment("VIEW_WAIT") else 6.0)
+		m.dev_drive = true
+		var vi := 0
+		for v in OS.get_environment("VIEWS").split(";"):
+			var f := v.split(",")
+			place(m.filch, Vector3(float(f[0]), float(f[1]), float(f[2])), float(f[3]))
+			cam(float(f[3]) + PI, float(f[4]), float(f[5]))
+			await secs(1.2)
+			await shot("view_%d" % vi)
+			vi += 1
+	elif mode == "trollcatch":
+		m.start_game(2, 4, true)
+		await secs(7.0)
+		var trs: Array = m.get_tree().root.find_children("*", "Node3D", true, false).filter(func(n): return n is Troll)
+		var T: Troll = trs[0]
+		var f: Vector3 = T.global_position + Vector3(sin(T.yaw), 0, cos(T.yaw)) * 4.5
+		place(m.filch, f, T.yaw + PI)
+		m.filch.lantern_mode = 1
+		cam(T.yaw + PI + PI + 0.6, -0.15, 5.0)
+		for k in 10:
+			await secs(0.3)
+			await shot("tc_%02d" % k)
+		await secs(3.0)
+		m.skip_task()
+		var t0 := Time.get_ticks_msec()
+		var k2 := 0
+		while Time.get_ticks_msec() - t0 < 14000:
+			await secs(0.35)
+			await shot("tk_%02d" % k2)
+			k2 += 1
 	elif mode == "levels":
 		m.show_title()
 		await secs(2.0)

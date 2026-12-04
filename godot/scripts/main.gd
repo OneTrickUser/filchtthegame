@@ -953,7 +953,7 @@ func add_conf(n: int) -> void:
 # ---------------- Interaktionen ----------------
 # o: pos (Vector3|Callable), label (String|Callable), on_done, who ("filch"|"cat"|"any"), r, cond, hold, on_progress, extra, sound
 func add_interact(o: Dictionary) -> Dictionary:
-	var it := { "r": 1.6, "who": "filch", "hold": 0.0, "progress": 0.0, "cond": Callable(), "on_progress": Callable(), "extra": false, "sound": "" }
+	var it := { "r": 1.6, "who": "filch", "hold": 0.0, "progress": 0.0, "cond": Callable(), "on_progress": Callable(), "extra": false, "sound": "", "anim": "" }
 	it.merge(o, true)
 	interactables.append(it)
 	return it
@@ -984,6 +984,8 @@ func current_interact():
 func update_interact(dt: float) -> void:
 	var it = current_interact()
 	filch.mopping = false
+	if filch.rig:
+		filch.rig.tinker = false
 	if it == null:
 		ui.set_prompt("")
 		return
@@ -994,7 +996,9 @@ func update_interact(dt: float) -> void:
 			if t - hold_snd > 0.45:
 				hold_snd = t
 				audio.play(it.sound if it.sound != "" else "mop", -4.0, randf_range(0.9, 1.1))
-			filch.mopping = it.sound == ""
+			filch.mopping = it.sound == "" and it.anim == ""
+			if it.anim == "tinker" and filch.rig:
+				filch.rig.tinker = true
 			if it.on_progress.is_valid():
 				it.on_progress.call(it.progress / it.hold)
 			if it.progress >= it.hold:

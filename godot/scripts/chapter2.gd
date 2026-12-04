@@ -54,10 +54,11 @@ func _make_doors() -> void:
 	var Y := -Y0   # Türen im Schloss liegen auf Höhe 0: door_mesh rechnet Y0 dazu
 	annex.door_mesh(Vector3(0, Y, -61.94), 0.0)
 	annex.sign_text("Hausmeister", Vector3(0, Y + 2.65, -61.8), 0.0, 30)
-	annex.door_mesh(Vector3(-3.94, Y, -50.0), PI / 2)
-	annex.sign_text("Kerker", Vector3(-3.85, Y + 2.65, -50.0), PI / 2, 30)
-	annex.door_mesh(Vector3(3.94, Y, -30.0), -PI / 2)
-	annex.sign_text("Treppenhaus", Vector3(3.85, Y + 2.65, -30.0), -PI / 2, 30)
+	# Rahmen ragt 0.3 aus der Wand, damit die Holzvertäfelung des Korridors nicht über die Tür läuft
+	annex.door_mesh(Vector3(-3.72, Y, -50.0), PI / 2, 1.4, 2.3, "kerker", 0.4)
+	annex.sign_text("Kerker", Vector3(-3.45, Y + 3.6, -50.0), PI / 2, 30)
+	annex.door_mesh(Vector3(3.72, Y, -30.0), -PI / 2, 1.3, 2.3, "", 0.4)
+	annex.sign_text("Treppenhaus", Vector3(3.45, Y + 2.65, -30.0), -PI / 2, 30)
 	# Büro
 	annex.add_door(Vector3(0, 0, -61.3), "Büro betreten", Vector3(0, Y0, -60.1), PI)
 	annex.add_door(Vector3(0, Y0, -59.6), "Zum Korridor", Vector3(0, 0, -60.4), 0.0)
@@ -587,8 +588,10 @@ func step_kerker(fresh: bool) -> void:
 			g.control_lock = true
 			g.audio.play("alert", 0.0, 0.5)
 			g.cam_shake = 0.6
-			g.bubble(troll, "HRRROOAAAR!", 1.6, 4.4)
-			await g.wait(0.8)
+			g.bubble(troll, "HRRROOAAAR!", 1.6, 4.8)
+			await troll.swing(g.filch.global_position)
+			g.filch.velocity += (g.filch.global_position - troll.global_position).normalized() * 4.0 + Vector3.UP * 2.5
+			await g.wait(0.3)
 			await ui.fade(1.0, 0.4)
 			g.place_actor(g.filch, Vector3(-21.0, Y0, 22.4), PI)
 			g.place_actor(g.cat, Vector3(-20.2, Y0, 22.9), PI)
@@ -609,58 +612,116 @@ func step_kerker(fresh: bool) -> void:
 		["filch", "Meine Ketten! Unversehrt. Gut geölt. Gott sei Dank."],
 		["filch", "Moment. Was macht der da …?"],
 	])
-	# Zwischensequenz: der Troll wittert etwas, bricht durch die Tür am Südende und stapft nach oben
+	# Zwischensequenz (kurz): der Troll wittert etwas, stapft zur Tür am Südende und bricht hindurch
 	g.cine_begin()
-	var tp := troll.global_position
-	g.cine_shot(Vector3(-19.6, Y0 + 2.2, -2.0), Vector3(-21.0, Y0 + 2.0, -12.0))
+	g.cine_shot(Vector3(-20.2, Y0 + 4.1, -1.5), Vector3(-21.0, Y0 + 1.3, -13.6))
 	troll.manual = true
 	troll.sniff = 1.0
-	await g.cine_wait(1.0)
+	troll.speed = 2.4
+	troll.global_position = Vector3(-21.0, Y0, -7.6)
+	troll.face(PI)
+	await g.cine_wait(0.5)
 	if not g.cine_skip:
-		await troll.walk_to(Vector3(-21.0, Y0, -11.8))
-	g.audio.play("clank", 0.0, 0.4)
-	g.cam_shake = 0.7
-	var door: Node3D = annex.kerker_exit_door
-	var tw := door.create_tween()
-	tw.tween_property(door, "rotation:x", -PI / 2.0 + 0.05, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	await g.cine_wait(0.8)
+		await troll.walk_to(Vector3(-21.0, Y0, -12.2))
+		await troll.swing(Vector3(-21.0, Y0, -14.5))
+	break_kerker_door(true)
+	await g.cine_wait(0.9)
 	if not g.cine_skip:
-		await troll.walk_to(Vector3(-21.0, Y0, -16.0))
+		await troll.walk_to(Vector3(-21.0, Y0, -15.5))
 	troll.visible = false
 	g.cine_end()
 	troll_left = true
-	door.rotation.x = -PI / 2.0 + 0.05
 	await g.say([
 		["filch", "Er bricht durch MEINE Tür! Ins Treppenhaus! Der will nach oben – zu den Schülern!"],
 		["filch", "Hinterher, meine Süße. Irgendwer muss ja aufschreiben, was er alles kaputt macht."],
 	])
 	troll.queue_free()
 
+# Kerkertür zertrümmert: Blatt fliegt nach draußen, Splitter und ein schief hängendes Brett bleiben
+var _door_broken := false
+func break_kerker_door(animate: bool) -> void:
+	if _door_broken:
+		return
+	_door_broken = true
+	var door: Node3D = annex.kerker_exit_door
+	var leaf: Node3D = door.get_meta("leaf")
+	if animate:
+		g.audio.play("clank", 2.0, 0.4)
+		g.audio.play("clank", 0.0, 0.7)
+		g.cam_shake = 0.9
+		var tw := leaf.create_tween().set_parallel(true)
+		tw.tween_property(leaf, "rotation:x", -PI / 2.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(leaf, "position:z", leaf.position.z - 1.2, 0.3)
+		tw.chain().tween_callback(func(): leaf.visible = false)
+	else:
+		leaf.visible = false
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.3, 0.2, 0.13)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	for k in 14:
+		var sp := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(rng.randf_range(0.05, 0.14), 0.04, rng.randf_range(0.25, 0.8))
+		sp.mesh = bm
+		sp.material_override = wood
+		g.lnode(sp)
+		var to := Vector3(-21.0 + rng.randf_range(-1.6, 1.6), Y0 + 0.02, -13.4 + rng.randf_range(0.0, 2.6))
+		sp.rotation.y = rng.randf() * TAU
+		if animate:
+			sp.global_position = Vector3(-21.0 + rng.randf_range(-0.6, 0.6), Y0 + rng.randf_range(0.8, 2.2), -13.8)
+			var t2 := sp.create_tween()
+			t2.tween_property(sp, "global_position", to, rng.randf_range(0.35, 0.6)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		else:
+			sp.global_position = to
+	# auf der Treppenhaus-Seite: Tür weg, Splitter auf dem Boden
+	(annex.treppen_kerker_door.get_meta("leaf") as Node3D).visible = false
+	for k in 8:
+		var sp2 := MeshInstance3D.new()
+		var bm2 := BoxMesh.new()
+		bm2.size = Vector3(rng.randf_range(0.05, 0.14), 0.04, rng.randf_range(0.3, 0.9))
+		sp2.mesh = bm2
+		sp2.material_override = wood
+		g.lnode(sp2)
+		sp2.global_position = Vector3(12.0 + rng.randf_range(-1.5, 1.5), Y0 + 0.02, -9.4 + rng.randf_range(0.0, 2.5))
+		sp2.rotation.y = rng.randf() * TAU
+	# ein Brett hängt noch schief an der oberen Angel
+	var hang := MeshInstance3D.new()
+	var hb := BoxMesh.new()
+	hb.size = Vector3(0.34, 1.9, 0.1)
+	hang.mesh = hb
+	hang.material_override = wood
+	door.add_child(hang)
+	hang.position = Vector3(-0.62, 1.5, 0.12)
+	hang.rotation.z = 0.35
+
 # ---------------------------------------------------------------- 5: Treppenhaus
 func _troll_tracks() -> void:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.25, 0.35, 0.15, 0.75)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var pts: Array = []
+	var mat := Prints.material(Prints.troll(), Color(0.3, 0.42, 0.16, 0.8))
+	var pts: Array = []    # [Position, Laufrichtung]
 	var z := -8.0
 	while z < 19.0:
-		pts.append(Vector3(13.0 + sin(z * 0.4) * 0.6, 0.0, z))
+		pts.append([Vector3(13.0 + sin(z * 0.4) * 0.6, 0.0, z), 0.0])
 		z += 1.6
 	for k in 10:
-		pts.append(Vector3(24.5, 0.3 * (k + 1), 20.0 - 1.2 * k - 0.6))
+		pts.append([Vector3(24.5, 0.3 * (k + 1), 20.0 - 1.2 * k - 0.6), PI])
 	for x in [22.0, 20.0, 18.6]:
-		pts.append(Vector3(x, 3.0, 5.0))
+		pts.append([Vector3(x, 3.0, 5.0), -PI / 2])
 	var i := 0
-	for p in pts:
+	for e in pts:
+		var p: Vector3 = e[0]
+		var dir: float = e[1]
 		var m := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
-		pm.size = Vector2(0.45, 0.7)
+		pm.size = Vector2(0.62, 0.72)
 		m.mesh = pm
 		m.material_override = mat
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		g.lnode(m)
-		m.global_position = Vector3(p.x + (0.3 if i % 2 == 0 else -0.3), Y0 + p.y + 0.02, p.z)
-		m.rotation.y = randf_range(-0.3, 0.3)
+		var side := Vector3(cos(dir), 0, -sin(dir)) * (0.32 if i % 2 == 0 else -0.32)
+		m.global_position = Vector3(p.x, Y0 + p.y + 0.02, p.z) + side
+		m.rotation.y = dir + randf_range(-0.2, 0.2)
+		m.scale.x = 1.0 if i % 2 == 0 else -1.0
 		i += 1
 
 func step_stairs(fresh: bool) -> void:
@@ -668,7 +729,7 @@ func step_stairs(fresh: bool) -> void:
 	troll_left = true
 	if fresh:
 		_night()
-		annex.kerker_exit_door.rotation.x = -PI / 2.0 + 0.05
+		break_kerker_door(false)
 		fresh_place(Vector3(-21.0, Y0, -11.5), PI)
 	_troll_tracks()
 	ui.set_objective("Folge dem Troll durch das [b]Treppenhaus[/b] hinauf in den [b]1. Stock[/b].")
@@ -694,19 +755,20 @@ func step_bathroom(fresh: bool) -> void:
 		_night()
 		fresh_place(Vector3(9.2, Y0, -18.0), PI / 2)
 	# Was der Troll hinterlassen hat
-	for i in 3:
+	for i in annex.sinks.size():
 		annex.break_sink(i, true)
+	annex.set_bath_door(true)
 	troll = Troll.new()
 	g.lnode(troll)
 	troll.setup(g)
-	troll.global_position = Vector3(20.5, Y0 + 0.5, -15.5)
-	troll.face(2.2)
+	troll.global_position = Vector3(27.6, Y0 + 0.5, -18.6)
+	troll.face(PI / 2)
 	troll.knock_out()
-	var mc := npc("g_mcgonagall", Vector3(17.6, Y0, -17.4), -PI / 2)
-	var sn := npc("g_snape", Vector3(18.0, Y0, -14.2), -2.0)
-	var qu := npc("g_quirrell", Vector3(22.6, Y0, -18.6), -1.0)
-	var trio: Array = [npc("g_harry", Vector3(13.4, Y0, -15.0), PI / 2, "student"), npc("g_ron", Vector3(13.4, Y0, -16.2), PI / 2, "student"),
-		npc("g_hermine", Vector3(13.6, Y0, -17.4), PI / 2, "student")]
+	var mc := npc("g_mcgonagall", Vector3(18.4, Y0, -17.2), -PI / 2)
+	var sn := npc("g_snape", Vector3(19.4, Y0, -20.4), -2.0)
+	var qu := npc("g_quirrell", Vector3(22.0, Y0, -22.4), -1.0)
+	var trio: Array = [npc("g_harry", Vector3(13.4, Y0, -16.6), PI / 2, "student"), npc("g_ron", Vector3(13.4, Y0, -17.8), PI / 2, "student"),
+		npc("g_hermine", Vector3(13.6, Y0, -19.0), PI / 2, "student")]
 	for k in trio:
 		k.look_target = mc
 	g.audio.play("clank", 0.0, 0.5)
@@ -728,17 +790,18 @@ func step_bathroom(fresh: bool) -> void:
 		k.go([Vector3(10.0, Y0, -18.0)], 2.0)
 	for t in [mc, sn, qu]:
 		t.look_target = null
-		t.go([Vector3(12.0, Y0, -16.0), Vector3(9.6, Y0, -18.0)], 1.6)
+		t.go([Vector3(15.0, Y0, -18.0), Vector3(9.6, Y0, -18.0)], 1.6)
 	var gone := func():
 		await g.wait(5.0)
 		for n in trio + [mc, sn, qu]:
 			if is_instance_valid(n):
 				n.queue_free()
 	gone.call()
-	# Aufräumen: Trollrotz wischen, Waschbecken reparieren
-	var stains := [Vector3(19.0, Y0, -15.0), Vector3(21.8, Y0, -13.8), Vector3(22.5, Y0, -16.8), Vector3(18.4, Y0, -18.0), Vector3(17.0, Y0, -13.2), Vector3(13.0, Y0, -16.4)]
-	var st := { "wipe": 0, "fix": 0 }
-	var upd := func(): ui.set_objective("Räum das Mädchenklo auf: [b]Trollrotz wischen (%d/%d)[/b] · [b]Waschbecken reparieren (%d/3)[/b]" % [st.wipe, stains.size(), st.fix])
+	# Aufräumen: Trollrotz wischen, Waschbecken reparieren, Tür wieder einhängen
+	var stains := [Vector3(20.5, Y0, -15.2), Vector3(24.8, Y0, -14.4), Vector3(23.0, Y0, -21.0), Vector3(18.6, Y0, -22.0), Vector3(28.4, Y0, -14.0), Vector3(13.0, Y0, -17.4)]
+	var NS: int = annex.sinks.size()
+	var st := { "wipe": 0, "fix": 0, "door": false }
+	var upd := func(): ui.set_objective("Räum das Mädchenklo auf: [b]Trollrotz wischen (%d/%d)[/b] · [b]Waschbecken reparieren (%d/%d)[/b] · [b]Tür einhängen (%d/1)[/b]" % [st.wipe, stains.size(), st.fix, NS, 1 if st.door else 0])
 	upd.call()
 	for i in stains.size():
 		var sp: Vector3 = stains[i]
@@ -755,23 +818,42 @@ func step_bathroom(fresh: bool) -> void:
 			upd.call()
 			g.add_ansehen(1)
 		g.add_interact({ "pos": sp, "r": 1.4, "hold": 1.8, "label": "Trollrotz wischen", "on_progress": prog, "on_done": done })
-	for i in 3:
+	# Reparieren: das Becken wird Stück für Stück aufgerichtet (mit Wackeln), Filch werkelt daran
+	for i in NS:
 		var sp2: Vector3 = annex.sinks[i].global_position
 		var mk3 = g.add_marker(sp2, 2.0)
+		var prog2 := func(p: float):
+			var k := clampf(p * 1.15 - 0.1, 0.0, 1.0)
+			annex.sink_k(i, k + sin(p * 40.0) * 0.03 * (1.0 - k))
 		var fix := func():
-			annex.break_sink(i, false)
+			annex.sink_k(i, 1.0)
+			g.audio.play("success", -14.0, 1.4)
 			g.remove_marker(mk3)
 			st.fix += 1
 			upd.call()
 			g.add_ansehen(1)
-		g.add_interact({ "pos": sp2, "r": 1.6, "hold": 2.2, "label": "Waschbecken reparieren", "sound": "clank", "on_done": fix })
-	ui.tip("[b]E halten[/b]: wischen bzw. reparieren. Der Troll schläft – keine Sorge.", 7.0)
+		g.add_interact({ "pos": sp2 + Vector3(0, 0, -0.6), "r": 1.6, "hold": 2.6, "label": "Waschbecken reparieren", "sound": "clank", "anim": "tinker", "on_progress": prog2, "on_done": fix })
+	var dmk = g.add_marker(Vector3(18.0, Y0, -18.0), 1.6)
+	var dprog := func(p: float):
+		annex._bath_door_k(clampf(p, 0.0, 1.0))
+	var ddone := func():
+		annex.set_bath_door(false)
+		g.remove_marker(dmk)
+		st.door = true
+		upd.call()
+		g.add_ansehen(2)
+	g.add_interact({ "pos": Vector3(18.0, Y0, -18.0), "r": 1.8, "hold": 3.0, "label": "Tür wieder einhängen", "sound": "clank", "anim": "tinker", "on_progress": dprog, "on_done": ddone })
+	ui.tip("[b]E halten[/b]: wischen, reparieren, Tür einhängen. Der Troll schläft – keine Sorge.", 7.0)
 	g.skip_fn = func():
 		st.wipe = stains.size()
-		st.fix = 3
-	await g.wait_until(func(): return st.wipe >= stains.size() and st.fix >= 3)
+		st.fix = NS
+		st.door = true
+		for i in NS:
+			annex.sink_k(i, 1.0)
+		annex.set_bath_door(false)
+	await g.wait_until(func(): return st.wipe >= stains.size() and st.fix >= NS and st.door)
 	g.skip_fn = Callable()
-	g.interactables = g.interactables.filter(func(it): return not (it.label in ["Trollrotz wischen", "Waschbecken reparieren"]))
+	g.interactables = g.interactables.filter(func(it): return not (it.label in ["Trollrotz wischen", "Waschbecken reparieren", "Tür wieder einhängen"]))
 	for mk in g.markers.duplicate():
 		g.remove_marker(mk)
 	g.audio.play("success")
@@ -799,6 +881,7 @@ func step_outro(_fresh: bool) -> void:
 	await g.say([
 		["filch", "„Bericht an den Schulrat. Halloween. Ein Troll im Kerker, Schäden im Treppenhaus und in der Mädchentoilette.“"],
 		["filch", "„Alles beseitigt vom Hausmeister. Mit Unterstützung seiner Katze, die mehr Schüler aufspürt als das gesamte Kollegium.“"],
+		["filch", "„Offen: die Kerkertür. Zertrümmert. Wird morgen früh neu eingehängt. Vom Hausmeister. Natürlich.“"],
 		["norris", "Mrrrau."],
 		["filch", "Das wird Malfoy nicht umstimmen. Aber es ist ein Anfang."],
 		["filch", "Und wenn Worte nicht reichen … es gibt da noch andere Mittel. Ein paar alte Rezepte. Ein paar … Zutaten."],

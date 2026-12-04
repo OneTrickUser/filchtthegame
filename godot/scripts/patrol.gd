@@ -31,10 +31,7 @@ var spawned := 0
 func setup(game) -> void:
 	g = game
 	castle = g.castle
-	foot_mat = StandardMaterial3D.new()
-	foot_mat.albedo_color = Color(0.12, 0.1, 0.08, 0.55)
-	foot_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	foot_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	foot_mat = Prints.material(Prints.shoe(), Color(0.12, 0.1, 0.08, 0.6))
 
 func clear() -> void:
 	for s in list:
@@ -163,7 +160,7 @@ func _footprint(s: Dictionary) -> void:
 	var npc: Npc = s.npc
 	var m := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(0.11, 0.24)
+	pm.size = Vector2(0.11, 0.26)
 	m.mesh = pm
 	m.material_override = foot_mat.duplicate()
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -172,6 +169,7 @@ func _footprint(s: Dictionary) -> void:
 	var side: Vector3 = Vector3(cos(npc.yaw), 0, -sin(npc.yaw)) * 0.1 * float(s.foot_side)
 	m.global_position = npc.global_position + side + Vector3.UP * 0.025
 	m.rotation.y = npc.yaw
+	m.scale.x = -1.0 if s.foot_side < 0.0 else 1.0
 	var tw := m.create_tween()
 	tw.tween_interval(4.0)
 	tw.tween_property(m.material_override, "albedo_color:a", 0.0, 3.0)

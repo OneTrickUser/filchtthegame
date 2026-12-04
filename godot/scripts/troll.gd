@@ -31,6 +31,7 @@ var cone_mesh: ImmediateMesh
 var cone_mat: StandardMaterial3D
 var ko := false          # bewusstlos (am Ende)
 var manual := false      # Skript steuert die Bewegung
+var swinging := false    # Keulenschlag läuft (Arm wird nicht vom Watscheln überschrieben)
 
 func setup(game) -> void:
 	g = game
@@ -53,10 +54,12 @@ func setup(game) -> void:
 	_blob(body, Vector3(0, 2.15, 0), Vector3(1.05, 1.0, 0.8), skin)           # Bauch
 	_blob(body, Vector3(0, 2.85, -0.05), Vector3(0.95, 0.65, 0.7), skin)       # Schultern
 	_box(body, Vector3(0, 1.45, 0), Vector3(1.5, 0.45, 1.0), dark)              # Lendenschurz
+	_blob(body, Vector3(0, 3.38, 0.2), Vector3(0.36, 0.3, 0.34), skin)          # kurzer, dicker Nacken
 	head = Node3D.new()
 	body.add_child(head)
-	head.position = Vector3(0, 3.3, 0.35)
-	_blob(head, Vector3(0, 0, 0), Vector3(0.32, 0.28, 0.32), skin)
+	head.position = Vector3(0, 3.72, 0.38)
+	_blob(head, Vector3(0, 0, 0), Vector3(0.36, 0.31, 0.35), skin)
+	_blob(head, Vector3(0, -0.16, 0.12), Vector3(0.3, 0.14, 0.27), skin)      # Unterkiefer
 	_blob(head, Vector3(0, -0.05, 0.27), Vector3(0.1, 0.1, 0.16), skin)        # Knollennase
 	for sx in [-1.0, 1.0]:
 		_blob(head, Vector3(sx * 0.12, 0.07, 0.25), Vector3(0.05, 0.05, 0.05), eye)
@@ -206,7 +209,8 @@ func _process(dt: float) -> void:
 	leg_l.rotation.x = sin(ph) * 0.45 * w
 	leg_r.rotation.x = -sin(ph) * 0.45 * w
 	arm_l.rotation.x = -sin(ph) * 0.3 * w + sin(t * 0.8) * 0.05
-	arm_r.rotation.x = sin(ph) * 0.2 * w - 0.15
+	if not swinging:
+		arm_r.rotation.x = sin(ph) * 0.2 * w - 0.15
 	body.rotation.z = sin(ph) * 0.07 * w
 	body.position.y = absf(sin(ph)) * 0.08 * w
 	look = sin(t * 0.9) * 0.6 * sniff
@@ -266,6 +270,37 @@ func _watch(dt: float) -> void:
 		meter = 0.0
 		g.ui.detect(null)
 		spotted.emit()
+
+# Zum Ziel drehen, ein paar schnelle Schritte darauf zu, Keule hoch – und runter
+func swing(target: Vector3) -> void:
+	var was_manual := manual
+	manual = true
+	swinging = true
+	var d := target - global_position
+	d.y = 0.0
+	yaw = atan2(d.x, d.z)
+	rotation.y = yaw
+	var lunge := clampf(d.length() - 2.4, 0.0, 3.0)
+	var dest := global_position + d.normalized() * lunge
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(self, "global_position", dest, 0.45).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_property(arm_r, "rotation:x", -2.7, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(body, "rotation:x", -0.15, 0.45)
+	await tw.finished
+	await get_tree().create_timer(0.12).timeout
+	var tw2 := create_tween().set_parallel(true)
+	tw2.tween_property(arm_r, "rotation:x", -0.9, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw2.tween_property(body, "rotation:x", 0.25, 0.14)
+	await tw2.finished
+	g.audio.play("clank", 2.0, 0.35)
+	g.cam_shake = 0.9
+	await get_tree().create_timer(0.5).timeout
+	var tw3 := create_tween().set_parallel(true)
+	tw3.tween_property(arm_r, "rotation:x", -0.15, 0.5)
+	tw3.tween_property(body, "rotation:x", 0.0, 0.5)
+	await tw3.finished
+	swinging = false
+	manual = was_manual
 
 func stop_watch() -> void:
 	watching = false
