@@ -101,7 +101,8 @@ func _make(file: String, p: Vector3, adult: bool) -> Dictionary:
 	npcs.append(n)
 	return n
 
-# Wegsuche im Hintergrund (kein Ruckeln)
+# Wegsuche beim Laden (hinter der Blende). Früher in Hintergrund-Threads – das hat auf PCs mit
+# vielen Kernen das Kollisionsraster gleichzeitig umgebaut und das Spiel abstürzen lassen.
 func _plan(n: Dictionary, k: int) -> void:
 	var from: Vector3 = n.route[k]
 	var to: Vector3 = n.route[(k + 1) % n.route.size()]
@@ -109,15 +110,9 @@ func _plan(n: Dictionary, k: int) -> void:
 	if g.castle == null:
 		paths[key] = [from, to]
 		return
-	var c: Castle = g.castle
-	var job := func():
-		var p: Array = c.find_path(from, to, 0.3)
-		if p.is_empty():
-			p = [from, to]
-		_set_path.call_deferred(key, p)
-	WorkerThreadPool.add_task(job)
-
-func _set_path(key: String, p: Array) -> void:
+	var p: Array = g.castle.find_path(from, to, 0.3)
+	if p.is_empty():
+		p = [from, to]
 	paths[key] = p
 
 func _say(npc: Node3D, text: String, sec := 2.4) -> void:

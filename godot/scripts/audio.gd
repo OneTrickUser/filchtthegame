@@ -26,10 +26,14 @@ func _ready() -> void:
 	wind.volume_db = -18.0
 	add_child(wind)
 
+# Schleife kommt aus dem Import (edit/loop_mode=2, unkomprimiert). Nur falls dort nicht gesetzt,
+# hier nachrüsten – und dann mit der echten Länge in Samples (nie über das Ende hinaus).
 func _loop(s: AudioStreamWAV) -> AudioStreamWAV:
-	s.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	s.loop_begin = 0
-	s.loop_end = s.data.size() / 2
+	if s.loop_mode == AudioStreamWAV.LOOP_DISABLED and s.format == AudioStreamWAV.FORMAT_16_BITS:
+		var frames := s.data.size() / (2 * (2 if s.stereo else 1))
+		s.loop_begin = 0
+		s.loop_end = maxi(frames - 1, 1)
+		s.loop_mode = AudioStreamWAV.LOOP_FORWARD
 	return s
 
 func start() -> void:
