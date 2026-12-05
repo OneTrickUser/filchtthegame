@@ -422,7 +422,7 @@ func build_obstacles() -> void:
 		row_cases.append([c, c.transform, h])
 		x += w
 		i += 1
-	add_collider(Vector3((x - 2.2) / 2.0, 0.3, 3.0), Vector3(x + 2.2, 0.6, 0.6))
+	add_collider(Vector3((x - 2.2) / 2.0, 0.26, 3.0), Vector3(x + 2.2, 0.52, 0.6))
 	# der Gepäckwagen, von dem alles heruntergefallen ist (Drehpunkt an der Kante, liegt in Endlage auf der Seite)
 	cart_node = Node3D.new()
 	cart_node.position = CART_AT + Vector3(-0.5, 0, 0)

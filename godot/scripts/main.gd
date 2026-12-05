@@ -640,60 +640,7 @@ func make_npc(file: String, pos: Vector3, y: float, kind := "student") -> Npc:
 	elif village:
 		n.ground = village.ground_at
 	_map_name(n, file)
-	if file == "g_hagrid":
-		_hagrid_props(n)
 	return n
-
-# Hagrid zaubert nicht offiziell: kein Zauberstab, dafür lugt der rosa Schirm aus der Manteltasche
-func _hagrid_props(n: Npc) -> void:
-	var sk: Skeleton3D = n.model.find_child("Skeleton3D", true, false) as Skeleton3D
-	for ba: BoneAttachment3D in n.model.find_children("*", "BoneAttachment3D", true, false):
-		if ba.bone_name.begins_with("handR"):
-			for mi in ba.find_children("*", "MeshInstance3D", true, false):
-				mi.visible = false
-	if sk == null:
-		return
-	var at := BoneAttachment3D.new()
-	at.bone_name = "hips"
-	sk.add_child(at)
-	var pink := StandardMaterial3D.new()
-	pink.albedo_color = Color(0.95, 0.45, 0.65)
-	pink.roughness = 0.6
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.25, 0.15, 0.1)
-	var u := Node3D.new()
-	at.add_child(u)
-	# Tasche: seitlich an der Hüfte auf der Seite der rechten Hand, in Skelett-Koordinaten berechnet
-	var hb := sk.get_bone_global_rest(sk.find_bone("hips"))
-	var hr := sk.get_bone_global_rest(sk.find_bone("handR")).origin
-	var side := hr - hb.origin
-	side.y = 0.0
-	var k := maxf(sk.global_transform.basis.get_scale().x, 0.001)
-	var pocket := hb.origin + side.normalized() * (0.72 / k) + Vector3(0, 0.05 / k, 0)
-	var lean := 0.25 * signf(side.x if absf(side.x) > absf(side.z) else side.z)
-	var bas := Basis.from_euler(Vector3(0, 0, -lean) if absf(side.x) > absf(side.z) else Vector3(lean, 0, 0)).scaled(Vector3.ONE / k)
-	u.transform = hb.affine_inverse() * Transform3D(bas, pocket)
-	var cone := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.06; cm.bottom_radius = 0.012; cm.height = 0.75; cm.radial_segments = 10
-	cone.mesh = cm
-	cone.material_override = pink
-	u.add_child(cone)
-	var handle := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.035; tm.outer_radius = 0.05
-	handle.mesh = tm
-	handle.material_override = dark
-	handle.position.y = 0.45
-	handle.rotation.z = PI / 2
-	u.add_child(handle)
-	var stick := MeshInstance3D.new()
-	var st := CylinderMesh.new()
-	st.top_radius = 0.012; st.bottom_radius = 0.012; st.height = 0.1
-	stick.mesh = st
-	stick.material_override = dark
-	stick.position.y = 0.41
-	u.add_child(stick)
 
 # Namen für die Karte: Story-Figuren deutlich, alle anderen klein mit erfundenen Namen
 const MAP_NAMES := { "fred": "Fred Weasley", "george": "George Weasley", "percy": "Percy Weasley", "bomber": "Schüler mit Stinkbombe" }
@@ -1194,9 +1141,15 @@ func remove_marker(mk: Dictionary) -> void:
 		mk.node.queue_free()
 
 func update_markers() -> void:
+	# Pfeile nur im eigenen Abschnitt zeigen (Hof / Kerker / Treppenhaus …) – sonst leuchten sie durch Wände und Böden
+	var an = level_root.get_node_or_null("Annex") if level_root else null
+	var fz := ""
+	if an and active:
+		fz = an.zone_of(active.global_position)
 	for m in markers:
 		var p = m.pos
 		var v: Vector3 = p.call() if p is Callable else p
+		m.node.visible = an == null or an.zone_of(v) == fz
 		m.node.global_position = v + Vector3.UP * (m.h + sin(t * 3.0) * 0.15)
 		m.node.rotation.y = t * 1.5
 
@@ -1347,6 +1300,7 @@ func make_portraits() -> void:
 		await get_tree().process_frame
 	vp.queue_free()
 	ui.portraits["brief"] = _letter_icon()
+	ui.set_char(active == cat and cat != null)
 
 # Porträt für Briefe: Pergament-Umschlag mit grünem Wachssiegel (Schulrat)
 func _letter_icon() -> ImageTexture:
@@ -1377,7 +1331,6 @@ func _letter_icon() -> ImageTexture:
 					g = Color(0.08, 0.28, 0.13)
 				img.set_pixel(x, y, g)
 	return ImageTexture.create_from_image(img)
-	ui.set_char(false)
 
 func _head_pos(m: Node3D) -> Vector3:
 	for s: Skeleton3D in m.find_children("*", "Skeleton3D", true, false):

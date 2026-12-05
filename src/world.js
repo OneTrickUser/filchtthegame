@@ -266,7 +266,7 @@ export function buildWorld(scene, renderer) {
     hm.userData.scale = 1.2;
     const hedge = (x, z, w, d) => {
       box(x, 0, z, w, 0.42, d, hm, { cam: false, collide: false });
-      W.colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, top: 0.75, bottom: 0 });
+      W.colliders.push({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, top: 0.55, bottom: 0 });
       const top = new THREE.CylinderGeometry(0.25, 0.25, Math.max(w, d), 10, 1);
       top.scale(1, 0.45, 1);
       if (w > d) top.rotateZ(Math.PI / 2); else top.rotateX(Math.PI / 2);
@@ -384,9 +384,30 @@ export function buildWorld(scene, renderer) {
   }
 
   // Blindbögen (wie Durchgänge im Screenshot)
-  for (const x of [-12, -4, 4, 12]) blindArch(x, 19.99, 0, -1, 2.6, 3.6, { door: true });
-  for (const z of [-12, 12]) blindArch(-19.99, z, 1, 0, 2.6, 3.6, { door: true });
-  for (const z of [-14, -6, 14]) blindArch(19.99, z, -1, 0, 2.6, 3.6, { door: true });
+  // Hof-Türen: Holztür mit Eisenbändern statt grauer Fläche
+  function yardDoor(px, pz, nx, nz) {
+    blindArch(px, pz, nx, nz, 2.6, 3.6, { door: true, recessMat: M.darkWood });
+    const along = nz !== 0;
+    const fx = px + nx * 0.22, fz = pz + nz * 0.22;
+    for (const y of [0.7, 2.5]) {
+      const g = new THREE.BoxGeometry(along ? 2.5 : 0.05, 0.12, along ? 0.05 : 2.5);
+      g.translate(fx, y, fz);
+      addMesh(g, M.iron, { cam: false });
+    }
+    // Mittelfuge + Ring
+    const fg = new THREE.BoxGeometry(along ? 0.05 : 0.04, 3.55, along ? 0.04 : 0.05);
+    fg.translate(px + nx * 0.2, 1.77, pz + nz * 0.2);
+    addMesh(fg, M.iron, { cam: false });
+    for (const s of [-0.25, 0.25]) {
+      const rg = new THREE.TorusGeometry(0.11, 0.022, 6, 14);
+      if (!along) rg.rotateY(Math.PI / 2);
+      rg.translate(fx + (along ? s : 0), 1.45, fz + (along ? 0 : s));
+      addMesh(rg, M.iron, { cam: false });
+    }
+  }
+  for (const x of [-12, -4, 4, 12]) yardDoor(x, 19.99, 0, -1);
+  for (const z of [-12, 12]) yardDoor(-19.99, z, 1, 0);
+  for (const z of [-14, -6, 14]) yardDoor(19.99, z, -1, 0);
   // Fenster oben
   const winMat = new THREE.MeshStandardMaterial({ map: TX.windowTexture(), roughness: 0.3, metalness: 0.3 });
   function windowAt(px, pz, nx, nz) {

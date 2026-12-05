@@ -157,7 +157,7 @@ func _physics_process(dt: float) -> void:
 	grab_cd -= dt
 	if not is_on_floor() and input_dir.length() > 0.3 and velocity.y < 2.5 and grab_cd <= 0.0 and carried == null and not frozen:
 		grab_cd = 0.08
-		if find_ledge(0.15, 1.15 if kind == "filch" else 0.8):
+		if find_ledge(0.15, 1.15 if kind == "filch" else 0.8, true):
 			_animate(dt)
 			return
 	var hv := input_dir.limit_length(1.0) * target
@@ -248,7 +248,7 @@ func jump() -> bool:
 		return true
 	return false
 
-func find_ledge(lmin := -1.0, lmax := -1.0) -> bool:
+func find_ledge(lmin := -1.0, lmax := -1.0, vault := false) -> bool:
 	if carried != null:
 		return false
 	if lmin < 0.0:
@@ -279,6 +279,10 @@ func find_ledge(lmin := -1.0, lmax := -1.0) -> bool:
 	q = PhysicsRayQueryParameters3D.create(top.position + Vector3.UP * 0.05, top.position + Vector3.UP * (height * 0.9), 1)
 	q.exclude = [get_rid()]
 	if not space.intersect_ray(q).is_empty():
+		return false
+	# Im Sprung über niedrige Hindernisse (Koffer): kein Hochzieh-Ruck, nur etwas mehr Schwung
+	if vault and h < 0.6:
+		velocity.y = maxf(velocity.y, sqrt(2.0 * gravity * (h + 0.12)))
 		return false
 	var dest: Vector3 = top.position + f * (radius + 0.05)
 	climb = { "start": p, "up": Vector3(p.x, top.position.y, p.z) - f * 0.02, "dest": dest, "k": 0.0, "T1": 0.6 if kind == "filch" else 0.28, "T2": 0.35 if kind == "filch" else 0.18 }

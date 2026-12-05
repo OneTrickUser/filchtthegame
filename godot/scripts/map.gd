@@ -594,9 +594,24 @@ func _banner(sp: Vector2, s: String, a: float, imp: bool) -> void:
 # ---------------- Aufgaben ----------------
 func _objectives() -> void:
 	var b: Rect2 = info.bounds
+	var an = g.level_root.get_node_or_null("Annex") if g.level_root else null
 	for m in g.markers:
 		var pv = m.pos
 		var v: Vector3 = pv.call() if pv is Callable else pv
+		if an and g.active:
+			# Ziel in einem anderen Abschnitt: auf der Karte nur die Tür dorthin zeigen
+			var fz: String = an.zone_of(g.active.global_position)
+			var mz: String = an.zone_of(v)
+			if fz != mz:
+				var d = an.door_toward(fz, mz)
+				if d == null:
+					continue
+				var dp := w2s(Vector2(d.at.x, d.at.z))
+				var da := ink_a(dp)
+				var rr := (10.0 + sin(t * 4.0) * 2.0) * k
+				draw_arc(dp, rr, 0, TAU, 24, ic(da, INK_RED), 2.0, true)
+				_text(f_hand, "→ " + an.zone_title(mz), dp + Vector2(0, -rr - 14.0 * k), 18.0, ic(da, INK_RED))
+				continue
 		var w := Vector2(v.x, v.z)
 		if b.has_point(w):
 			var p := w2s(w)

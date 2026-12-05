@@ -804,6 +804,7 @@ func _build_settings() -> void:
 	_slider(grid, "Musik", "vol_music", 0.0, 1.0, 0.05, "%d %%", 100.0)
 	_slider(grid, "Geräusche", "vol_sfx", 0.0, 1.0, 0.05, "%d %%", 100.0)
 	_slider(grid, "Stimmen", "vol_voice", 0.0, 1.0, 0.05, "%d %%", 100.0)
+	_check(grid, "Sprachausgabe (gesprochene Sätze)", "speech")
 	_section(grid, "Maus & Kamera")
 	_slider(grid, "Empfindlichkeit", "mouse_sens", 0.3, 2.5, 0.05, "%.2f×", 1.0)
 	_check(grid, "Y-Achse umkehren", "invert_y")

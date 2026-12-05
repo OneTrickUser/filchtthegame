@@ -20,7 +20,7 @@ var v := {
 	"vol_master": 1.0, "vol_music": 0.8, "vol_sfx": 1.0, "vol_voice": 1.0,
 	"mouse_sens": 1.0, "invert_y": false, "fov": 62.0,
 	"fullscreen": false, "vsync": true, "show_fps": false,
-	"text_size": 1.0, "keys": {},
+	"text_size": 1.0, "keys": {}, "speech": true,
 }
 
 func load_file() -> void:
@@ -125,6 +125,8 @@ func apply(g) -> void:
 	_vol("Musik", v.vol_music)
 	_vol("Effekte", v.vol_sfx)
 	_vol("Stimmen", v.vol_voice)
+	if g.audio:
+		g.audio.voice_on = bool(v.speech)
 	# Kamera
 	if g.camera:
 		g.camera.fov = v.fov

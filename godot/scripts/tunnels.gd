@@ -118,11 +118,11 @@ func _build(d: Dictionary) -> void:
 	sp.position = Vector3(0, 0.9 if d.kind != "trapdoor" else 0.3, 0.3)
 	sp.emitting = false
 	n.add_child(sp)
-	var e := { "def": d, "node": n, "mover": mover, "hole": hole, "sparks": sp, "it": null }
+	var e := { "def": d, "node": n, "mover": mover, "hole": hole, "sparks": sp, "it": null,
+		"rest_pos": mover.position, "rest_rot": mover.rotation }
 	items[d.id] = e
 	if d.id in g.tunnels_found:
-		_open(e, false)
-		_offer_use(e)
+		_offer_use(e)     # bleibt verschlossen – geht nur beim Benutzen kurz auf
 	else:
 		_offer_search(e)
 
@@ -148,6 +148,17 @@ func _open(e: Dictionary, animate: bool) -> void:
 		mv.position = to_pos
 		mv.rotation = to_rot
 
+# wieder zu: der Gang ist danach von außen nicht mehr zu erkennen
+func _close(e: Dictionary, delay := 0.0) -> void:
+	var mv: Node3D = e.mover
+	var tw := mv.create_tween()
+	if delay > 0.0:
+		tw.tween_interval(delay)
+	tw.set_parallel(true)
+	tw.tween_property(mv, "position", e.rest_pos, 0.9).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(mv, "rotation", e.rest_rot, 0.9).set_trans(Tween.TRANS_SINE)
+	tw.chain().tween_callback(func(): e.hole.visible = false)
+
 func _offer_search(e: Dictionary) -> void:
 	var find := func():
 		e.it = null
@@ -155,6 +166,7 @@ func _offer_search(e: Dictionary) -> void:
 		e.sparks.emitting = false
 		g.audio.play("whoosh", -6.0, 0.6)
 		_open(e, true)
+		_close(e, 3.0)
 		g.ui.toast("[b]Geheimgang entdeckt:[/b] %s!\nAb jetzt kannst du hier mit [b]E[/b] zu anderen gefundenen Geheimgängen reisen." % e.def.name, 4.5)
 		g.add_ansehen(1)
 		_offer_use(e)
@@ -185,7 +197,13 @@ func _use(e: Dictionary) -> void:
 	var d: Dictionary = opts[pick].def
 	g.control_lock = true
 	g.audio.play("whoosh", -8.0, 0.5)
+	_open(e, true)
+	await g.wait(0.6)
 	await g.ui.fade(1.0, 0.35)
+	_close(e)
+	var dest: Dictionary = opts[pick]
+	_open(dest, false)
+	_close(dest, 1.0)
 	var face: float = d.yaw + PI
 	g.place_actor(g.filch, d.stand, face)
 	g.place_actor(g.cat, d.stand + Vector3(cos(face), 0, -sin(face)) * 0.8, face)

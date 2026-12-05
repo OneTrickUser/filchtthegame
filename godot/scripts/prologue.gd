@@ -674,6 +674,14 @@ func cine_barrier() -> void:
 	if not g.cine_skip:
 		g.bubble(g.filch, "… Ich hasse diese Wand.", 1.8)
 	await g.cine_wait(1.4)
+	# irgendwo hinten auf dem Bahnsteig murmelt jemand mit
+	if not g.cine_skip:
+		var far := Node3D.new()
+		g.lnode(far)
+		far.global_position = Vector3(10.0, 0.0, -2.0)
+		g.audio.speak_at(far, "Ich hasse Dumbledore.")
+		g.get_tree().create_timer(3.0).timeout.connect(far.queue_free)
+		await g.cine_wait(1.1)
 	await ui.fade(1.0, 0.5)
 	g.filch.walk_speed = ws
 	st.barrier_body.collision_layer = 5

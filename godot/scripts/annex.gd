@@ -570,15 +570,15 @@ func _build_kerker() -> void:
 	door_mesh(Vector3(-21.0, 0, 23.94), PI, 1.4, 2.3, "kerker")
 	kerker_exit_door = door_mesh(Vector3(-21.0, 0, -13.94), 0.0, 1.8, 2.6, "kerker")
 	sign_text("Zum Treppenhaus", Vector3(-21.0, 4.1, -13.85), 0.0, 30)
-	# Filchs Kettenkammer (Zelle links, zweite von Süden): Wandbrett mit blank polierten Ketten und Fesseln
-	sign_text("Kettenkammer – Privat!", Vector3(-22.9, 3.0, -3.75), PI / 2, 26)
-	deco(Vector3(-25.9, 2.9, -3.75), Vector3(0.12, 0.25, 4.2), M.wood_dark)
+	# Filchs Kettenkammer (Zelle links, hinterste am Südende): Wandbrett mit blank polierten Ketten und Fesseln
+	sign_text("Kettenkammer – Privat!", Vector3(-22.9, 3.0, -9.25), PI / 2, 26)
+	deco(Vector3(-25.9, 2.9, -9.25), Vector3(0.12, 0.25, 4.2), M.wood_dark)
 	for k in 7:
-		_chain(Vector3(-25.78, 2.85, -5.4 + k * 0.55), 1.0, 5 + (k % 3) * 2, M.brass)
+		_chain(Vector3(-25.78, 2.85, -10.9 + k * 0.55), 1.0, 5 + (k % 3) * 2, M.brass)
 	# Truhe mit Daumenschrauben, Eimer mit Öl
-	deco(Vector3(-25.3, 0.3, -1.9), Vector3(0.8, 0.6, 1.0), M.wood_dark)
-	deco(Vector3(-25.3, 0.62, -1.9), Vector3(0.84, 0.06, 1.04), M.iron)
-	cyl(Vector3(-24.4, 0.22, -5.4), 0.2, 0.44, M.iron, null, 0.17)
+	deco(Vector3(-25.3, 0.3, -7.4), Vector3(0.8, 0.6, 1.0), M.wood_dark)
+	deco(Vector3(-25.3, 0.62, -7.4), Vector3(0.84, 0.06, 1.04), M.iron)
+	cyl(Vector3(-24.4, 0.22, -10.9), 0.2, 0.44, M.iron, null, 0.17)
 
 # Gittertür: Drehpunkt an der Angel (lokal x = 0), Tür erstreckt sich nach +x
 func _bar_door(n: Node3D, w: float, h: float) -> void:
@@ -781,14 +781,20 @@ func _make_ramp(pivot: Vector3, rise: float, tips: Array, period: float, t0: flo
 	cs.position = Vector3(-L / 2.0, rise / 2.0 - 0.15, 0)
 	cs.rotation.z = -ang
 	body.add_child(cs)
+	# bewegliche Treppe: Textur am Körper festmachen (Welt-Triplanar würde beim Drehen über die Stufen „schwimmen“)
+	if not M.has("stone_ramp"):
+		for key in ["stone", "stone_dark", "wood_dark"]:
+			var lm: BaseMaterial3D = (M[key] as BaseMaterial3D).duplicate()
+			lm.uv1_world_triplanar = false
+			M[key + "_ramp"] = lm
 	var n := int(L / 0.55)
 	for k in n:
 		var f := (k + 0.5) / n
-		deco(Vector3(-L * f, rise * f - 0.12, 0), Vector3(L / n + 0.03, 0.26 + ar / n, 1.6), M.stone, body)
-	deco(Vector3(-L / 2.0, rise / 2.0 - 0.45, 0), Vector3(len3, 0.25, 1.4), M.stone_dark, body).rotation.z = -ang
+		deco(Vector3(-L * f, rise * f - 0.12, 0), Vector3(L / n + 0.03, 0.26 + ar / n, 1.6), M.stone_ramp, body)
+	deco(Vector3(-L / 2.0, rise / 2.0 - 0.45, 0), Vector3(len3, 0.25, 1.4), M.stone_dark_ramp, body).rotation.z = -ang
 	for sd in [-0.85, 0.85]:
 		# Geländer an beiden Enden 0.7 m kürzer: schräger Einstieg bleibt nicht am Pfosten hängen
-		var rail := deco(Vector3(-L / 2.0, rise / 2.0 + 0.85, sd), Vector3(len3 - 1.4, 0.08, 0.06), M.wood_dark, body)
+		var rail := deco(Vector3(-L / 2.0, rise / 2.0 + 0.85, sd), Vector3(len3 - 1.4, 0.08, 0.06), M.wood_dark_ramp, body)
 		rail.rotation.z = -ang
 		var rc := CollisionShape3D.new()
 		var rs := BoxShape3D.new()
@@ -799,7 +805,7 @@ func _make_ramp(pivot: Vector3, rise: float, tips: Array, period: float, t0: flo
 		body.add_child(rc)
 		var k2 := 0.7 / L
 		while k2 <= 1.0 - 0.7 / L + 0.001:
-			deco(Vector3(-L * k2, rise * k2 + 0.4, sd), Vector3(0.05, 0.8, 0.05), M.wood_dark, body)
+			deco(Vector3(-L * k2, rise * k2 + 0.4, sd), Vector3(0.05, 0.8, 0.05), M.wood_dark_ramp, body)
 			k2 += (1.0 - 1.4 / L) / (10.0 if L > 10.0 else 5.0)
 	# Sperrkette am Ende (nur während des Schwenkens)
 	var gate := CollisionShape3D.new()
@@ -865,6 +871,7 @@ func _on_ramp(r: Dictionary) -> bool:
 
 # ---------------- 1. Stock: Gang + Mädchentoilette ----------------
 var sinks: Array = []
+var stock1_exit: Node3D        # Tür 1. Stock -> Treppenhaus
 var bath_door: Node3D          # Türblatt der Mädchentoilette (liegt nach dem Troll am Boden)
 var BATH_DOOR_FIXED := Transform3D(Basis.from_euler(Vector3(0, -1.3, 0)), Vector3(16.0, 0.0, -17.0))
 var BATH_DOOR_BROKEN := Transform3D(Basis.from_euler(Vector3(0, 0.45, PI / 2)), Vector3(19.5, 0.05, -18.0))
@@ -905,10 +912,22 @@ func _build_stock1() -> void:
 	torch(Vector3(8.25, 2.4, -16.0), false, -1.0)
 	torch(Vector3(29.75, 2.6, -15.0), false, 1.0)
 	torch(Vector3(29.75, 2.6, -21.5), false, 1.0)
-	door_mesh(Vector3(8.06, 0, -18.0), PI / 2)
+	stock1_exit = door_mesh(Vector3(8.06, 0, -18.0), PI / 2)
 	sign_text("Treppenhaus", Vector3(8.2, 2.6, -18.0), PI / 2, 30)
 
 # Toilettentür: eingeschlagen (liegt am Boden) bzw. wieder eingehängt (steht offen). k: 0 = kaputt, 1 = heil
+# Türblatt an der Angel aufschwenken (k 0 = zu, 1 = offen, in den Raum hinein)
+func swing_door(door: Node3D, k: float, w := 1.3) -> void:
+	var hinge: Node3D = door.get_meta("hinge") if door.has_meta("hinge") else null
+	if hinge == null:
+		var leaf: Node3D = door.get_meta("leaf")
+		hinge = Node3D.new()
+		door.add_child(hinge)
+		hinge.position = leaf.position + Vector3(-w / 2.0, 0, 0)
+		leaf.reparent(hinge, true)
+		door.set_meta("hinge", hinge)
+	hinge.rotation.y = -1.45 * k
+
 func set_bath_door(broken: bool) -> void:
 	_bath_door_k(0.0 if broken else 1.0)
 
@@ -938,6 +957,29 @@ func zone_of(p: Vector3) -> String:
 			return k
 	return ""
 
+# Tür im Abschnitt `from`, durch die es Richtung Abschnitt `to` geht (Breitensuche über die Türen)
+func door_toward(from: String, to: String):
+	var first := {}   # zone -> erste Tür ab `from`
+	var queue: Array = [from]
+	var seen := { from: true }
+	while not queue.is_empty():
+		var z: String = queue.pop_front()
+		for d in doors:
+			if zone_of(d.at) != z:
+				continue
+			var nz := zone_of(d.to)
+			if seen.has(nz):
+				continue
+			seen[nz] = true
+			first[nz] = d if z == from else first[z]
+			if nz == to:
+				return first[nz]
+			queue.append(nz)
+	return null
+
+func zone_title(z: String) -> String:
+	return "Schloss" if z == "" else String(ROOMS[z].title)
+
 func _update_zone() -> void:
 	var z := zone_of(g.filch.global_position)
 	if z == zone:
@@ -966,7 +1008,7 @@ func _ready() -> void:
 	labels = [
 		["Schreibtisch", Vector2(-0.7, -64.9), 14, 0.0, "buero"], ["Akten", Vector2(-3.0, -63.8), 13, -PI / 2, "buero"],
 		["Konfisziert", Vector2(3.0, -63.5), 13, -PI / 2, "buero"],
-		["Kettenkammer", Vector2(-24.5, -3.75), 13, 0.0, "kerker"], ["Zum Treppenhaus", Vector2(-21, -12.6), 14, 0.0, "kerker"],
+		["Kettenkammer", Vector2(-24.5, -9.25), 13, 0.0, "kerker"], ["Zum Treppenhaus", Vector2(-21, -12.6), 14, 0.0, "kerker"],
 		["Treppe nach oben", Vector2(-21, 22.6), 14, 0.0, "kerker"],
 		["Bewegliche Treppen", Vector2(24, 9.0), 14, 0.0, "treppen"], ["1. Stock (Westgalerie)", Vector2(10.8, 8.0), 12, -PI / 2, "treppen"],
 		["Ostabsatz", Vector2(35.5, 0.0), 12, PI / 2, "treppen"], ["3. Stock (Nordgalerie)", Vector2(26, 21.8), 12, 0.0, "treppen"],

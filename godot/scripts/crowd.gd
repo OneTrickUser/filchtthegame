@@ -27,6 +27,7 @@ var t := 0.0
 var sidx := 0
 var wrong_streak := 0    # Ermahnungen hintereinander, die Unschuldige trafen
 var litter: Array = []
+var talk_until := 0.0     # solange ein festes Gespräch / ein Spruch läuft: keine weiteren Sprüche
 
 static func castle_defs() -> Array:
 	return [
@@ -181,7 +182,7 @@ func _process(dt: float) -> void:
 		if not gr.no_scold and gr.it == null and t > gr.cool:
 			_offer(gr)
 		# festes Gespräch, wenn man vorbeikommt
-		if not gr.lines.is_empty() and t - gr.lines_at > 45.0 and not g.ui.dialog_active and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 7.0 \
+		if not gr.lines.is_empty() and t - gr.lines_at > 45.0 and t > talk_until and not g.ui.dialog_active and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 7.0 \
 				and absf(A.y - gr.center.y) < 3.0:
 			gr.lines_at = t
 			_play_lines(gr)
@@ -213,8 +214,9 @@ func _process(dt: float) -> void:
 			npc.rig.idle_type = "talk" if groups[n.gid].talker == n.mi else "listen"
 		# Spruch im Vorbeigehen – nur wer überhaupt reagiert (Lehrer und Eltern immer, Schüler etwa 40 %)
 		var reacts: bool = n.adult or n.teacher or n.mood != "quiet"
-		if reacts and Vector2(A.x - p.x, A.z - p.z).length() < 3.2 and t - n.say_t > 25.0 and randf() < dt * 0.6 and not g.ui.dialog_active:
+		if reacts and t > talk_until and Vector2(A.x - p.x, A.z - p.z).length() < 3.2 and t - n.say_t > 25.0 and randf() < dt * 0.6 and not g.ui.dialog_active:
 			n.say_t = t
+			talk_until = t + 3.0
 			var pool: Array = PASS_CAT if is_cat else PASS_FILCH
 			if n.teacher:
 				pool = PASS_TEACHER_CAT if is_cat else PASS_TEACHER
@@ -260,6 +262,7 @@ func _drop_litter(p: Vector3) -> void:
 				n.queue_free() })
 
 func _play_lines(gr: Dictionary) -> void:
+	talk_until = t + gr.lines.size() * 2.9 + 2.5
 	for i in gr.lines.size():
 		var ln: Array = gr.lines[i]
 		var m = gr.members[ln[0]] if ln[0] < gr.members.size() else null

@@ -35,8 +35,21 @@ func setup(scene_path: String, kind := "student", h := 1.95) -> void:
 	add_child(model)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	if scene_path.ends_with("g_hagrid.glb"):
+		# Hagrid darf nicht zaubern: kein Zauberstab (hängt als Anbauteil an der Hand)
+		for ba: BoneAttachment3D in model.find_children("*", "BoneAttachment3D", true, false):
+			for mi in ba.find_children("*", "MeshInstance3D", true, false):
+				(mi as MeshInstance3D).visible = false
 	if scene_path.ends_with("g_dumbledore.glb"):
 		gild(model, gold_level)
+	if kind == "student":
+		# hellgrauer Pullover blitzt beim Armschwingen unter den Ärmeln durch -> dunkler
+		var torso := model.find_child("mesh_0", true, false) as MeshInstance3D
+		if torso and torso.mesh and torso.mesh.surface_get_material(0) is StandardMaterial3D:
+			var tm: StandardMaterial3D = (torso.mesh.surface_get_material(0) as StandardMaterial3D).duplicate()
+			if tm.albedo_texture != null:
+				tm.albedo_color = Color(0.5, 0.5, 0.52)
+				torso.material_override = tm
 	rig = Rig.new(model, kind)
 	head_h = h
 	body = StaticBody3D.new()

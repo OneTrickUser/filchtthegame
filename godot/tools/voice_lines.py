@@ -10,7 +10,7 @@ SPEAKERS = {"filch", "peeves", "percy", "fred", "george", "schueler", "erzaehler
 # Konstanten-Listen mit Sprüchen → Stimme
 CONSTS = {
     "SCOLD": "filch", "CAUGHT_FILCH": "filch",
-    "REPLY": "kid", "PASS_FILCH": "kid", "RUDE": "kid", "LITTER_SAY": "kid", "PASS_CAT": "kid",
+    "REPLY": "kid", "PASS_FILCH": "whisper", "RUDE": "kid", "LITTER_SAY": "kid", "PASS_CAT": "whisper",
     "CLOAK_KID": "kid", "CAUGHT_KID": "kid", "SPOT_KID": "kid",
     "PASS_TEACHER": "teacher", "PASS_TEACHER_CAT": "teacher", "PASS_PARENT": "adult",
     "TAUNT_TWINS": "peeves", "BETRAY": "peeves", "DONE": "peeves",
@@ -62,10 +62,19 @@ def collect():
                 add("bubble", "adult" if adult else "kid", unesc(s))
         for m in re.finditer(r'(\w+)\.say_bubble\(' + STR, src):
             add("bubble", "dumbledore" if m.group(1) == "dumbledore" else "kid", unesc(m.group(2)))
+    add("bubble", "murmur", "Ich hasse Dumbledore.")
     return lines
 
+# Nur wenige Zeilen werden wirklich gesprochen (Wunsch: sparsam) – der Rest bleibt Text mit Gebrabbel.
+SPOKEN = {"whisper", "murmur"}
+SPOKEN_TEXT = {"… Ich hasse diese Wand."}
+
+def spoken():
+    return {k: v for k, v in collect().items() if v["voice"] in SPOKEN or v["text"] in SPOKEN_TEXT}
+
 if __name__ == "__main__":
-    L = collect()
+    L = spoken() if "--spoken" in sys.argv else collect()
+    sys.argv = [a for a in sys.argv if a != "--spoken"]
     json.dump(L, open(sys.argv[1], "w", encoding="utf-8") if len(sys.argv) > 1 else sys.stdout, ensure_ascii=False, indent=1)
     from collections import Counter
     print(len(L), Counter(v["voice"] for v in L.values()), file=sys.stderr)

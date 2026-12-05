@@ -16,6 +16,9 @@ var s_head := 70.0
 var compartment: Node3D   # hängt am 2. Wagen
 var puppets := {}
 var rng := RandomNumberGenerator.new()
+var cam_req: Array = []   # [p, look, fov] im Abteil – nach dem Zug-Update noch einmal setzen (sonst hinkt die Kamera ein Bild hinterher)
+var sun_e := -1.0
+var castle_root: Node3D
 
 static func track(s: float) -> Vector3:
 	return Vector3(A * sin(s / R), 0.0, -s)
@@ -204,19 +207,22 @@ func _castle() -> void:
 	var dark := st.col_mat(Color(0.12, 0.12, 0.15), 0.9)
 	var roof := st.col_mat(Color(0.08, 0.09, 0.14), 0.8)
 	var win := st.col_mat(Color(1, 0.8, 0.45), 0.4, 0.0, Color(1.0, 0.72, 0.35), 4.0)
-	var base := Vector3(-150, 0, -1080)
-	st.cyl(base + Vector3(0, 22, 0), 70.0, 50.0, st.col_mat(Color(0.18, 0.17, 0.17), 1.0), "y", self, 120.0, 12)
+	castle_root = Node3D.new()
+	add_child(castle_root)
+	castle_root.position = Vector3(-150, 0, -1080)
+	var base := Vector3.ZERO
+	st.cyl(base + Vector3(0, 12, 0), 70.0, 70.0, st.col_mat(Color(0.18, 0.17, 0.17), 1.0), "y", castle_root, 120.0, 12)
 	var top := base + Vector3(0, 47, 0)
 	var parts := [[Vector3(0, 14, 0), Vector3(60, 28, 26)], [Vector3(-28, 22, 8), Vector3(18, 44, 18)], [Vector3(30, 10, -6), Vector3(30, 20, 30)],
 		[Vector3(-6, 30, -10), Vector3(22, 30, 14)]]
 	for pp in parts:
-		st.box(top + pp[0], pp[1], dark, false, self)
+		st.box(top + pp[0], pp[1], dark, false, castle_root)
 	var towers := [[Vector3(-38, 0, 14), 5.0, 62.0], [Vector3(36, 0, 12), 4.0, 46.0], [Vector3(10, 0, -18), 6.0, 70.0], [Vector3(-14, 0, 22), 3.5, 40.0],
 		[Vector3(48, 0, -14), 4.5, 38.0], [Vector3(-48, 0, -6), 3.0, 34.0]]
 	for tw in towers:
 		var p: Vector3 = top + tw[0]
-		st.cyl(p + Vector3(0, tw[2] / 2.0, 0), tw[1], tw[2], dark, "y", self, -1.0, 12)
-		st.cyl(p + Vector3(0, tw[2] + tw[1] * 1.3, 0), 0.0, tw[1] * 2.6, roof, "y", self, tw[1] * 1.25, 12)
+		st.cyl(p + Vector3(0, tw[2] / 2.0, 0), tw[1], tw[2], dark, "y", castle_root, -1.0, 12)
+		st.cyl(p + Vector3(0, tw[2] + tw[1] * 1.3, 0), 0.0, tw[1] * 2.6, roof, "y", castle_root, tw[1] * 1.25, 12)
 	for i in 70:
 		var tw2: Array = towers[i % towers.size()] if i < 24 else []
 		var p2: Vector3
@@ -226,13 +232,13 @@ func _castle() -> void:
 			p2 = top + pp2[0] + Vector3(rng.randf_range(-hb.x, hb.x), rng.randf_range(-hb.y * 0.7, hb.y * 0.8), hb.z + 0.2)
 		else:
 			p2 = top + tw2[0] + Vector3(0, rng.randf_range(4.0, tw2[2] - 4.0), tw2[1] + 0.1)
-		st.box(p2, Vector3(1.2, 2.2, 0.2), win, false, self)
+		st.box(p2, Vector3(1.2, 2.2, 0.2), win, false, castle_root)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.7, 0.4)
 	l.light_energy = 3.0
 	l.omni_range = 120.0
 	l.position = top + Vector3(0, 30, 50)
-	add_child(l)
+	castle_root.add_child(l)
 
 func _train() -> void:
 	var specs := [["loco", 8.25], ["car", 0.0], ["car", 0.0], ["car", 0.0], ["car", 0.0]]
@@ -326,8 +332,9 @@ func _compartment() -> void:
 		n.rig.idle_type = ""
 		n.look_range = 0.0
 		puppets[sdef[0]] = n
-	if g.has_method("_hagrid_props"):
-		pass
+	# Abteil: keine Sonnenschatten (die „schwimmen“ bei fahrendem, schaukelndem Wagen) – Licht kommt von der Lampe
+	for mi in c.find_children("*", "MeshInstance3D", true, false):
+		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _place_train() -> void:
 	for cdef in cars:
@@ -337,16 +344,20 @@ func _place_train() -> void:
 		h.global_position = global_position + track(s) + Vector3(0, 0.55, 0)
 		h.rotation = Vector3(0, atan2(-d.x, -d.z), 0)
 		# leichtes Schaukeln
-		h.rotation.z = sin(s * 0.9 + cdef.off) * 0.006
+		h.rotation.z = sin(s * 0.35 + cdef.off) * 0.004
 
 func _process(dt: float) -> void:
 	s_head += SPEED * minf(dt, 0.05)
 	_place_train()
+	if not cam_req.is_empty():
+		var tf: Transform3D = compartment.global_transform
+		g.cine_shot(tf * (cam_req[0] as Vector3), tf * (cam_req[1] as Vector3), cam_req[2])
 	if puppets.has("cat_anim"):
 		puppets.cat_anim.animate(0.0, dt, Time.get_ticks_msec() / 1000.0)
 
 # --------------- Kameraführung ---------------
 func cam_local(p: Vector3, look: Vector3, fov := 55.0) -> void:
+	cam_req = [p, look, fov]
 	var tf: Transform3D = compartment.global_transform
 	g.cine_shot(tf * p, tf * look, fov)
 
@@ -373,19 +384,21 @@ func _line(who: String, text: String, sec: float) -> void:
 func play() -> void:
 	g.cine_begin()
 	cars[2].ext.visible = false     # Wagen von außen ausblenden, solange wir im Abteil sind
-	# 1) im Abteil: Schuss/Gegenschuss – die Lehrer über Filchs Schulter, Filch mit Katzenkorb von gegenüber
+	# im Abteil: Sonne gedämpft (Wände werfen hier keine Schatten), Lampe trägt das Licht
+	sun_e = g.sun.light_energy
+	g.sun.light_energy = sun_e * 0.25
+	# 1) im Abteil: kurz – Schuss/Gegenschuss
 	const NAMES := { "filch": "Filch", "g_mcgonagall": "McGonagall", "g_snape": "Snape", "g_quirrell": "Quirrell" }
 	var shots := {
 		"teachers": [Vector3(1.18, 1.85, 0.1), Vector3(-0.2, 1.0, -1.05), 62.0],
 		"filch": [Vector3(0.15, 1.45, -1.32), Vector3(0.45, 1.05, 1.05), 58.0],
-		"wide": [Vector3(-1.15, 1.85, 0.7), Vector3(0.9, 0.95, -0.4), 72.0],
 	}
 	var talk := func(lines: Array) -> void:
 		for ln in lines:
 			if g.cine_skip:
 				return
 			var vlen: float = g.audio.speak(ln[0], ln[1])
-			var dur: float = maxf(ln[2], vlen + 0.35)
+			var dur: float = maxf(ln[2], vlen + 0.3)
 			g.ui.subtitle(NAMES.get(ln[0], ""), ln[1], dur)
 			var shot: Array = shots[ln[3]]
 			var end: float = g.t + dur
@@ -393,38 +406,50 @@ func play() -> void:
 				cam_local(shot[0], shot[1], shot[2])
 				await get_tree().process_frame
 	await talk.call([
-		["", "Irgendwo zwischen London und den Highlands …", 2.6, "wide"],
-		["g_mcgonagall", "Argus, Ihre Katze sitzt auf meinem Reiseumhang.", 2.8, "teachers"],
-		["filch", "Mrs. Norris sitzt, wo sie will, Professor.", 2.5, "filch"],
-		["g_snape", "Wie jedes Jahr. Wie ihr Besitzer.", 2.5, "teachers"],
-		["g_quirrell", "W-w-wie lange f-fahren wir denn noch?", 2.7, "teachers"],
-		["filch", "Bis die Strecke zu Ende ist.", 2.2, "filch"],
+		["g_mcgonagall", "Argus, Ihre Katze sitzt auf meinem Umhang.", 2.4, "teachers"],
+		["filch", "Mrs. Norris sitzt, wo sie will.", 2.0, "filch"],
 	])
 	g.ui.subtitle("", "", 0.0)
 	# 2) Filch schaut aus dem Fenster – Kamera folgt seinem Blick nach draußen
-	await cam_move_local(Vector3(0.15, 1.45, -1.32), Vector3(0.45, 1.05, 1.05), Vector3(0.2, 1.55, 0.55), Vector3(1.4, 1.45, -0.6), 2.2, 58.0, 55.0)
-	await hold_local(Vector3(0.2, 1.55, 0.55), Vector3(1.4, 1.45, -0.6), 1.0)
+	await cam_move_local(Vector3(0.15, 1.45, -1.32), Vector3(0.45, 1.05, 1.05), Vector3(0.2, 1.55, 0.55), Vector3(1.4, 1.45, -0.6), 1.4, 58.0, 55.0)
 	var shown := { "v": false }
-	await cam_move_local(Vector3(0.2, 1.55, 0.55), Vector3(1.4, 1.45, -0.6), Vector3(9.0, 3.4, -2.0), Vector3(0.0, 1.5, -10.0), 3.2, 55.0, 60.0,
+	await cam_move_local(Vector3(0.2, 1.55, 0.55), Vector3(1.4, 1.45, -0.6), Vector3(9.0, 3.4, -2.0), Vector3(0.0, 1.5, -10.0), 2.6, 55.0, 60.0,
 		func(e: float):
 			if e > 0.35 and not shown.v:
 				shown.v = true
-				cars[2].ext.visible = true)
+				cars[2].ext.visible = true
+				g.sun.light_energy = sun_e)
 	cars[2].ext.visible = true
-	# 3) außen: neben dem Zug her, dann zurück auf einen Hügel – der Zug schlängelt sich durch die Landschaft
-	var end1: float = g.t + 3.5
+	g.sun.light_energy = sun_e
+	# 3) außen: kurz neben dem Zug her …
+	var end1: float = g.t + 2.5
 	while g.t < end1 and not g.cine_skip:
-		var k: float = 1.0 - (end1 - g.t) / 3.5
+		var k: float = 1.0 - (end1 - g.t) / 2.5
 		cam_local(Vector3(9.0 + k * 6.0, 3.4 + k * 3.0, -2.0 - k * 6.0), Vector3(0.0, 1.5, -10.0 - k * 14.0), 60.0)
 		await get_tree().process_frame
-	var hill := global_position + track(s_head + 120.0) + Vector3(55.0, 26.0, 20.0)
-	var end2: float = g.t + 6.0
-	while g.t < end2 and not g.cine_skip:
-		var look: Vector3 = (cars[0].holder as Node3D).global_position.lerp((cars[4].holder as Node3D).global_position, 0.5)
-		g.cine_shot(hill, look, 48.0)
+	cam_req = []
+	# 4) … dann hinter und über dem Zug: vorne taucht hinter dem See das Schloss auf, der Zug fährt darauf zu
+	# Schloss für die Schlusseinstellung vor den Zug setzen (auf einem Felsen hinter dem Hügelland)
+	var ahead := s_head + 270.0
+	castle_root.global_position = global_position + track(ahead) + Vector3(-35.0, -8.0, 0.0)
+	for mi in castle_root.find_children("*", "MeshInstance3D", true, false):
+		var mm = (mi as MeshInstance3D).material_override if (mi as MeshInstance3D).material_override else (mi as MeshInstance3D).mesh.surface_get_material(0)
+		if mm is BaseMaterial3D:
+			var m2: BaseMaterial3D = (mm as BaseMaterial3D).duplicate()
+			m2.disable_fog = true
+			(mi as MeshInstance3D).material_override = m2
+	var castle: Vector3 = castle_root.global_position + Vector3(0, 70, 0)
+	var T := 7.0
+	var t0: float = g.t
+	while g.t < t0 + T and not g.cine_skip:
+		var k: float = (g.t - t0) / T
+		var e := smoothstep(0.0, 1.0, k)
+		var tail: Vector3 = (cars[4].holder as Node3D).global_position
+		var head: Vector3 = (cars[0].holder as Node3D).global_position
+		var fwd: Vector3 = (head - tail).normalized()
+		var side := fwd.cross(Vector3.UP).normalized()
+		var cp: Vector3 = tail - fwd * lerpf(16.0, 26.0, e) + Vector3.UP * lerpf(5.0, 13.0, e) + side * lerpf(6.0, 2.0, e)
+		var look: Vector3 = head.lerp(castle, lerpf(0.15, 0.9, e))
+		g.cine_shot(cp, look, lerpf(55.0, 40.0, e))
 		await get_tree().process_frame
-	# 4) Blick nach vorn: hinter dem See das Schloss
-	var p0: Vector3 = (cars[0].holder as Node3D).global_position + Vector3(14, 9, 6)
-	var tgt := global_position + Vector3(-150, 70, -1080)
-	await g.cine_move(p0, tgt, p0 + Vector3(-6, 3, -18), tgt, 5.0, 50.0, 38.0)
-	await g.cine_wait(1.0)
+	await g.cine_wait(0.6)

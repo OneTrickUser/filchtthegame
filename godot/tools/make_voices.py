@@ -28,6 +28,8 @@ VOICES = {
     "fred": ("mls-medium", 7, 2, 1.1, None),
     "george": ("mls-medium", 7, 2.4, 1.1, None),
     "hermine": ("mls-medium", 101, 3, 1.15, None),
+    "whisper": ("thorsten_emotional-medium", 7, 4, 1.1, "highpass=f=200,volume=0.8"),
+    "murmur": ("thorsten_emotional-medium", 2, -1.5, 0.9, "lowpass=f=2500,aecho=0.8:0.7:60:0.35"),
     "kid0": ("mls-medium", 40, 4, 1.08, None),
     "kid1": ("mls-medium", 101, 3, 1.1, None),
     "kid2": ("mls-medium", 7, 3.5, 1.05, None),
@@ -76,7 +78,7 @@ def render(voice, text, out):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    lines = voice_lines.collect()
+    lines = voice_lines.spoken()
     keep = set()
     n = 0
     for k, ln in lines.items():

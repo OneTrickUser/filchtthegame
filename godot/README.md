@@ -22,11 +22,13 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 - **Levelauswahl:** jeder Speicherpunkt aus Prolog, Kapitel 1 und 2 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),
-  **Zugfahrt** als Zwischensequenz (Filch mit Katzenkorb und Lehrern im Abteil, dann aus dem Fenster hinaus über die Landschaft
-  bis zum Schloss) – Ankunft in Hogsmeade am Abend und geschwungener Fußweg hinauf zum Schlosstor: umstürzender Baum (drüberspringen),
+  **Zugfahrt** als kurze Zwischensequenz (zwei Sätze im Abteil, dann aus dem Fenster hinaus; am Ende fährt der Zug
+  auf das Schloss zu) – Ankunft in Hogsmeade am Abend und geschwungener Fußweg hinauf zum Schlosstor: umstürzender Baum (drüberspringen),
   Bach mit Trittsteinen (danebentreten = nasse Füße, zurück ans Ufer); hinter dem Tor führt der Laternenweg weiter bis zum Schloss
 - **Die Karte (M):** Pergament im Stil einer gewissen Karte zweier Rotschöpfe – faltet sich auf, Tinte breitet sich aus,
-  Fußspuren mit Namensbändern für alle Leute, Aufgabenziel rot markiert. Hinlaufen muss man selbst.
+  Fußspuren mit Namensbändern für alle Leute, Aufgabenziel rot markiert. Hinlaufen muss man selbst. Liegt das Ziel in
+  einem anderen Abschnitt (Kerker, Treppenhaus …), zeigt die Karte die Tür dorthin; die gelben Pfeile im Spiel erscheinen
+  nur im eigenen Abschnitt
 - Kapitel 1 (nachts, alle Schüler beim Festessen): Peeves' Schleim wischen (E halten), Ritterrüstung zusammenbauen, Zwillinge mit Mrs. Norris aufspüren,
   Sichtkegel + Entdeckungsmesser, Peeves als halber Verbündeter (lenkt ab – meistens)
 - **Zwischensequenzen** (Kinobalken, mit Leertaste/E/Esc überspringbar): Filch hängt an Percys Ärmel und geht durch die Wand,
@@ -55,8 +57,9 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 - Schüler-Grüppchen und Spaziergänger, Sprechblasen. Nur etwa 40 % reagieren auf Filch, davon ist gut die Hälfte frech
   oder lässt Müll fallen (aufheben). **Ermahnen** der Schuldigen bringt Ansehen; wer fünfmal hintereinander Unschuldige
   anschnauzt, verliert Ansehen
-- **Sprachausgabe:** alle Dialoge, Sprechblasen und die Zugfahrt sind auf Deutsch vertont (lokal erzeugt mit Piper,
-  eigene Stimme je Figur). Lautstärke unter Einstellungen → Stimmen
+- **Sprachausgabe:** nur noch vereinzelt – tuschelnde Schüler und ein paar Sätze („… Ich hasse diese Wand.“, im
+  Hintergrund „Ich hasse Dumbledore.“), lokal erzeugt mit Piper. Ganz abschalten: Einstellungen → „Sprachausgabe“;
+  Lautstärke unter Einstellungen → Stimmen
 - **Dumbledore** trägt mit jedem Kapitel mehr Gold am Umhang, sitzt beim Festessen auf seinem goldenen Lehnstuhl und ab
   Kapitel 2 in seinem **Büro** (Wasserspeier am Ostabsatz des Treppenhauses) – man kann mit ihm reden
 - Eigene Musik und Geräusche (synthetisiert), Vogelgezwitscher draußen

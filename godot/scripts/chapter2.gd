@@ -543,14 +543,14 @@ func step_alarm(fresh: bool) -> void:
 		quirrell.queue_free()
 
 # ---------------------------------------------------------------- 4: Kerker
-const KAMMER := Rect2(-26.0, -6.3, 2.9, 5.1)     # Filchs Kettenkammer (Zelle links)
+const KAMMER := Rect2(-26.0, -11.8, 2.9, 5.1)    # Filchs Kettenkammer (hinterste Zelle links, ganz am Südende)
 func _spawn_troll() -> void:
 	troll = Troll.new()
 	g.lnode(troll)
 	troll.setup(g)
 	troll.global_position = Vector3(-21.0, Y0, -9.0)
 	troll.face(0.0)
-	troll.go_route([Vector3(-21.0, Y0, 17.5), Vector3(-21.0, Y0, -9.5)])
+	troll.go_route([Vector3(-21.0, Y0, 17.5), Vector3(-21.0, Y0, -7.5)])
 
 func step_kerker(fresh: bool) -> void:
 	var ui: GameUI = g.ui
@@ -564,11 +564,11 @@ func step_kerker(fresh: bool) -> void:
 	g.cam_shake = 0.3
 	await g.say([
 		["filch", "Da ist er. Groß, grau und … meine Güte, der stinkt ja schlimmer als Peeves' Stinkbomben."],
-		["filch", "Meine Kettenkammer ist da hinten links. Ich muss nachsehen, ob er da drin war. Ganz leise …"],
+		["filch", "Meine Kettenkammer ist ganz hinten links, am anderen Ende. Ich muss nachsehen, ob er da drin war. Ganz leise …"],
 	])
 	ui.tip("Bleib aus dem [b]roten Sichtfeld[/b] des Trolls. Versteck dich in den [b]Zellen[/b]. Mit [b]Laterne aus (L)[/b] und [b]Schleichen (C)[/b] sieht er dich schlechter.", 11.0)
 	ui.set_objective("Schleich dich zu deiner [b]Kettenkammer[/b], ohne dass der Troll dich sieht.")
-	var mk = g.add_marker(Vector3(-24.6, Y0, -3.75), 1.6)
+	var mk = g.add_marker(Vector3(-24.6, Y0, -9.25), 1.6)
 	troll.watching = true
 	var st := { "caught": false, "done": false }
 	troll.spotted.connect(func(): st.caught = true)
@@ -783,7 +783,8 @@ func step_bathroom(fresh: bool) -> void:
 	var ui: GameUI = g.ui
 	if fresh:
 		_night()
-		fresh_place(Vector3(9.2, Y0, -18.0), PI / 2)
+	# Filch steht etwas abseits der Tür – gleich gehen alle anderen hier hinaus
+	fresh_place(Vector3(11.2, Y0, -15.6), PI / 2)
 	# Was der Troll hinterlassen hat
 	for i in annex.sinks.size():
 		annex.break_sink(i, true)
@@ -815,18 +816,39 @@ func step_bathroom(fresh: bool) -> void:
 		["mcgonagall", "Fünf Punkte Abzug für Gryffindor. Und jetzt ab in die Schlafsäle. Alle drei."],
 		["filch", "(Drei Erstklässler. Gegen einen Bergtroll. Und ICH darf putzen.)"],
 	])
-	for k in trio:
-		k.look_target = null
-		k.go([Vector3(10.0, Y0, -18.0)], 2.0)
-	for t in [mc, sn, qu]:
-		t.look_target = null
-		t.go([Vector3(15.0, Y0, -18.0), Vector3(9.6, Y0, -18.0)], 1.6)
-	var gone := func():
-		await g.wait(5.0)
-		for n in trio + [mc, sn, qu]:
+	# alle gehen nacheinander durch die Tür zum Treppenhaus hinaus (Tür schwingt auf, danach wieder zu)
+	var leavers: Array = trio + [mc, sn, qu]
+	for n in leavers:
+		n.look_target = null
+	var leave := func():
+		var door: Node3D = annex.stock1_exit
+		var tw := door.create_tween()
+		tw.tween_method(func(k: float): annex.swing_door(door, k), 0.0, 1.0, 0.6)
+		for i in leavers.size():
+			var n: Npc = leavers[i]
+			if is_instance_valid(n):
+				var lane := -18.0 + (0.25 if i % 2 == 0 else -0.25)
+				n.go([Vector3(10.4, Y0, lane), Vector3(9.3, Y0, -18.0), Vector3(6.6, Y0, -18.0)], 2.0 if i < 3 else 1.6)
+			await g.wait(0.7)
+		var t_end: float = g.t + 9.0
+		while g.t < t_end:
+			var any := false
+			for n in leavers:
+				if is_instance_valid(n):
+					if n.global_position.x < 7.6:
+						n.queue_free()
+					else:
+						any = true
+			if not any:
+				break
+			await g.get_tree().process_frame
+		for n in leavers:
 			if is_instance_valid(n):
 				n.queue_free()
-	gone.call()
+		var tw2 := door.create_tween()
+		tw2.tween_method(func(k: float): annex.swing_door(door, k), 1.0, 0.0, 0.7)
+		g.audio.play("clank", -12.0, 1.3)
+	leave.call()
 	# Aufräumen: Trollrotz wischen, Waschbecken reparieren, Tür wieder einhängen
 	var stains := [Vector3(20.5, Y0, -15.2), Vector3(24.8, Y0, -14.4), Vector3(23.0, Y0, -21.0), Vector3(18.6, Y0, -22.0), Vector3(28.4, Y0, -14.0), Vector3(13.0, Y0, -17.4)]
 	var NS: int = annex.sinks.size()
