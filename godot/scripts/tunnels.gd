@@ -6,13 +6,14 @@ extends Node3D
 const Y0 := Annex.Y0
 # id, Name, Art, Objekt-Position, Blickrichtung des Objekts (lokal +z zeigt vom Objekt weg), Standpunkt, im Annex?
 const DEFS := [
-	{ "id": "korridor", "name": "Wandteppich im Korridor", "kind": "tapestry", "obj": Vector3(3.97, 0.0, -38.0), "yaw": -PI / 2, "stand": Vector3(3.0, 0.0, -38.0), "annex": false },
+	{ "id": "korridor", "name": "Wandteppich im Korridor", "kind": "tapestry", "obj": Vector3(3.74, 0.0, -38.0), "yaw": -PI / 2, "stand": Vector3(3.0, 0.0, -38.0), "annex": false },
 	{ "id": "hof", "name": "Statue im Schlosshof", "kind": "statue", "obj": Vector3(19.3, 0.0, -12.0), "yaw": -PI / 2, "stand": Vector3(17.9, 0.0, -12.0), "annex": false },
 	{ "id": "buero", "name": "Falltür im Büro", "kind": "trapdoor", "obj": Vector3(2.6, Y0, -65.6), "yaw": 0.0, "stand": Vector3(2.6, Y0, -64.4), "annex": true },
 	{ "id": "kerker", "name": "Lockerer Stein im Kerker", "kind": "stone", "obj": Vector3(-19.5, Y0, 23.98), "yaw": PI, "stand": Vector3(-19.5, Y0, 22.9), "annex": true },
 	{ "id": "treppen", "name": "Ritterstatue im 3. Stock", "kind": "statue", "obj": Vector3(37.3, Y0 + 15.0, 21.8), "yaw": -PI / 2, "stand": Vector3(36.0, Y0 + 15.0, 21.8), "annex": true },
 ]
 
+const HOLE_SHADER := preload("res://shaders/secret_hole.gdshader")
 var g
 var items := {}          # id -> { def, node, mover, hole, sparks, it }
 var hinted := {}
@@ -42,6 +43,22 @@ func _box(p: Node3D, c: Vector3, s: Vector3, m: Material) -> MeshInstance3D:
 	p.add_child(mi)
 	return mi
 
+# Öffnung als einzelne Fläche (UV 0..1 über die ganze Öffnung – für den Gang-Shader)
+func _hole(p: Node3D, c: Vector3, size: Vector2, m: Material, flat := false) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	if flat:
+		var pm := PlaneMesh.new()
+		pm.size = size
+		mi.mesh = pm
+	else:
+		var q := QuadMesh.new()
+		q.size = size
+		mi.mesh = q
+	mi.material_override = m
+	mi.position = c
+	p.add_child(mi)
+	return mi
+
 func _build(d: Dictionary) -> void:
 	var n := Node3D.new()
 	add_child(n)
@@ -49,11 +66,12 @@ func _build(d: Dictionary) -> void:
 	n.rotation.y = d.yaw + PI      # lokal +z zeigt zum Standpunkt
 	var mover := Node3D.new()
 	n.add_child(mover)
-	var dark := _mat(Color(0.02, 0.02, 0.02), 1.0)
+	var dark := ShaderMaterial.new()
+	dark.shader = HOLE_SHADER
 	var hole: MeshInstance3D
 	match d.kind:
 		"tapestry":
-			hole = _box(n, Vector3(0, 1.1, 0.0), Vector3(1.0, 2.0, 0.02), dark)
+			hole = _hole(n, Vector3(0, 1.1, 0.012), Vector2(1.0, 2.0), dark)
 			mover.position = Vector3(0, 2.55, 0.03)
 			var cloth := _mat(Color(0.42, 0.1, 0.12), 0.95)
 			_box(mover, Vector3(0, -1.15, 0), Vector3(1.4, 2.3, 0.03), cloth)
@@ -61,7 +79,7 @@ func _build(d: Dictionary) -> void:
 			_box(mover, Vector3(0, -1.15, 0.03), Vector3(0.9, 1.7, 0.01), cloth)
 			_box(mover, Vector3(0, 0.02, 0), Vector3(1.6, 0.06, 0.06), _mat(Color(0.3, 0.2, 0.1)))
 		"statue":
-			hole = _box(n, Vector3(0, 1.05, -0.05), Vector3(0.9, 1.9, 0.02), dark)
+			hole = _hole(n, Vector3(0, 1.05, -0.04), Vector2(0.9, 1.9), dark)
 			var stone := _mat(Color(0.55, 0.54, 0.5), 0.9)
 			_box(mover, Vector3(0, 0.35, 0.3), Vector3(0.9, 0.7, 0.7), stone)
 			var body := MeshInstance3D.new()
@@ -87,14 +105,15 @@ func _build(d: Dictionary) -> void:
 			hat.rotation.z = -0.25
 			mover.add_child(hat)
 		"stone":
-			hole = _box(n, Vector3(0, 0.55, 0.0), Vector3(0.7, 0.9, 0.02), dark)
+			hole = _hole(n, Vector3(0, 0.55, 0.012), Vector2(0.7, 0.9), dark)
 			_box(mover, Vector3(0, 0.55, 0.04), Vector3(0.72, 0.42, 0.1), _mat(Color(0.33, 0.3, 0.28), 0.95))
 			_box(mover, Vector3(0, 0.55, 0.095), Vector3(0.05, 0.05, 0.02), _mat(Color(0.2, 0.18, 0.15)))   # kleines Zeichen
 		"trapdoor":
-			hole = _box(n, Vector3(0, 0.006, 0), Vector3(0.9, 0.01, 0.9), dark)
+			hole = _hole(n, Vector3(0, 0.008, 0), Vector2(0.9, 0.9), dark, true)
 			mover.position = Vector3(0, 0.02, -0.45)
 			_box(mover, Vector3(0, 0, 0.45), Vector3(0.95, 0.04, 0.95), _mat(Color(0.35, 0.25, 0.15), 0.9))
 			_box(mover, Vector3(0, 0.03, 0.75), Vector3(0.16, 0.03, 0.04), _mat(Color(0.2, 0.2, 0.22), 0.4))
+	hole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hole.visible = false
 	# Glitzern, wenn Mrs. Norris in der Nähe ist
 	var sp := GPUParticles3D.new()
@@ -121,6 +140,8 @@ func _build(d: Dictionary) -> void:
 	var e := { "def": d, "node": n, "mover": mover, "hole": hole, "sparks": sp, "it": null,
 		"rest_pos": mover.position, "rest_rot": mover.rotation }
 	items[d.id] = e
+	if OS.has_environment("TUNNEL_OPEN"):      # Test: alle Gänge offen zeigen
+		_open(e, false)
 	if d.id in g.tunnels_found:
 		_offer_use(e)     # bleibt verschlossen – geht nur beim Benutzen kurz auf
 	else:
@@ -140,11 +161,15 @@ func _open(e: Dictionary, animate: bool) -> void:
 		"trapdoor":
 			to_rot = Vector3(-1.9, 0, 0)
 	e.hole.visible = true
+	var hm: ShaderMaterial = (e.hole as MeshInstance3D).material_override
 	if animate:
+		var fade := mv.create_tween()
+		fade.tween_method(func(k: float): hm.set_shader_parameter("open_k", k), 0.0, 1.0, 0.6)
 		var tw := mv.create_tween().set_parallel(true)
 		tw.tween_property(mv, "position", to_pos, 0.9).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(mv, "rotation", to_rot, 0.9).set_trans(Tween.TRANS_SINE)
 	else:
+		hm.set_shader_parameter("open_k", 1.0)
 		mv.position = to_pos
 		mv.rotation = to_rot
 
@@ -157,6 +182,8 @@ func _close(e: Dictionary, delay := 0.0) -> void:
 	tw.set_parallel(true)
 	tw.tween_property(mv, "position", e.rest_pos, 0.9).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(mv, "rotation", e.rest_rot, 0.9).set_trans(Tween.TRANS_SINE)
+	var hm: ShaderMaterial = (e.hole as MeshInstance3D).material_override
+	tw.chain().tween_method(func(k: float): hm.set_shader_parameter("open_k", k), 1.0, 0.0, 0.4)
 	tw.chain().tween_callback(func(): e.hole.visible = false)
 
 func _offer_search(e: Dictionary) -> void:

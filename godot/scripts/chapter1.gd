@@ -106,6 +106,12 @@ func cine_feast(hall: GreatHall) -> void:
 	if not g.cine_skip:
 		ui.fade(0.0, 0.5)
 		g.audio.play("v_kid%d" % (randi() % 4), -8.0)
+		# irgendwo an einem Haustisch murmelt jemand …
+		var far := Node3D.new()
+		g.lnode(far)
+		far.global_position = hall.global(Vector3(2.6, 1.2, -9.5))
+		g.get_tree().create_timer(1.6).timeout.connect(func(): if is_instance_valid(far): g.audio.speak_at(far, "Ich hasse Dumbledore."))
+		g.get_tree().create_timer(6.0).timeout.connect(far.queue_free)
 	await g.cine_move(p0, l0, p1, l1, 4.0, 50.0, 55.0)
 	var dumbledore: Npc = hall.dumbledore
 	if dumbledore and not g.cine_skip:
