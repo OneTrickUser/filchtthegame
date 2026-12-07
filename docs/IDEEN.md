@@ -126,35 +126,35 @@ Grobe Sprüche und Beleidigungen sind okay, **rassistische und behindertenfeindl
 - [ ] „Los Drache, verbrenn Harry, ICH WILL FLEISCH!“ – „Ich komm da gleich hoch und GEB DIR FLEISCH!“ (Quidditch-/Turnier-Tribüne)
 - [ ] „Hey, die Wolke da sieht aus wie ich! Na los Hagrid, salutier!“ – „Jawohl, Sir!“ – „Gut gemacht, Soldat.“
 - [ ] „Existenztheorie: Ist etwas da, nur weil wir es sehen?“ – „Ich darf über sowas nicht nachdenken, sonst platzt mein Gehirn.“
-- [ ] „Ich hab glaub ich grade meine Zunge verschluckt … das ist nicht gut.“
+- [x] ✅ „Ich hab glaub ich grade meine Zunge verschluckt … das ist nicht gut.“
 - [ ] Hauswirtschaftslehre-Lehrer: „Guten Morgen Kinder, ich bin der Udo!“ / „Da steht gar nicht Udo!“ / „Da steht gar nicht Eier!“ – „Ich hab gesagt, du sollst die Schnauze halten!“
-- [ ] „Scheiß Quietscheschuhe!“ → passt perfekt zu den **Schuh-Upgrades** (leise Schuhe)
+- [x] ✅ „Scheiß Quietscheschuhe!“ → passt perfekt zu den **Schuh-Upgrades** (leise Schuhe)
 - [ ] „Erstmal ne Pepsi.“ / „Reg dich ab und bestell dir ne Cola.“ – „Barkeeper, noch ne Colaaa!“
 - [ ] „Hehehe … Popobums.“ / Snape: „Hehehe, ihr habt Pimmel gesagt.“
-- [ ] „Wollt ihr Kinder WOAS ZUM NOASCHEN?!“ (Süßigkeitenwagen im Zug / Händler)
+- [x] ✅ „Wollt ihr Kinder WOAS ZUM NOASCHEN?!“ (Süßigkeitenwagen im Zug / Händler)
 - [ ] „Sweet, ein Bausparvertrag!“ (Geschenk/Kiste öffnen)
-- [ ] „Das ist eine gute Frage – 10 Punkte für Gryffindor!“
+- [x] ✅ „Das ist eine gute Frage – 10 Punkte für Gryffindor!“
 - [ ] „In den Pestbeulen sind Maden!“ – „Den Maden geht's doch gut.“
-- [ ] „Ey HALLO, ein Schwein!“
-- [ ] „Ich kack Fische.“ / „Ich hab nen Freischwimmer.“
+- [x] ✅ „Ey HALLO, ein Schwein!“
+- [x] ✅ „Ich kack Fische.“ / „Ich hab nen Freischwimmer.“
 - [ ] „Mein Bein hab ich beim Kartoffelschälen verloren …“ → Filch-Ausrede für sein Hinken
 - [ ] „Wenn die alten nicht kaputt sind, werden die gefälligst weiterbenutzt! Geld wächst nicht auf Bäumen!“ – „Ist das ein Kelch aus purem Gold?“ – „Halt die Fresse.“ → **Filch** beim Bohnen-Handel
-- [ ] „Alter, ich kann kein Englisch!“
-- [ ] „Ron, du kannst doch gar nix! Das ist so n einfacher Satz!“ – „Deine Mom ist n einfacher Satz!“
+- [x] ✅ „Alter, ich kann kein Englisch!“
+- [x] ✅ „Ron, du kannst doch gar nix! Das ist so n einfacher Satz!“ – „Deine Mom ist n einfacher Satz!“
 - [ ] „Harry, Giiirl! Deine Augenbrauen!“
 - [ ] „Ich bin nicht tot, ich rieche nur so!“ → Geist im Schloss
-- [ ] „Guten Tag Amanda!“ – „Wer zum Teufel ist Amanda?“
+- [x] ✅ „Guten Tag Amanda!“ – „Wer zum Teufel ist Amanda?“
 - [ ] Kobold-Bank: „STEMPELN, STEMPELN! DU SCHEISS SPARBUCH, ICH STEMPEL DICH TOT!“
-- [ ] „Ich kenn ein Lied, das geht jedem auf die Nerven …“ → **Peeves-Lied**
-- [ ] „Der ist böse und der bleibt auch böse!“
+- [x] ✅ „Ich kenn ein Lied, das geht jedem auf die Nerven …“ → **Peeves-Lied**
+- [x] ✅ „Der ist böse und der bleibt auch böse!“
 - [ ] Wütende Menge: „Wir sind unzufrieden!“
-- [ ] „Ich bin so auffällig unauffällig.“ → Schleich-Tutorial
-- [ ] „Ne Geleebanane … lecker.“ / „Zitronenbonbons?“ – Dumbledore verteilt ungefragt Zitronenbonbons („für dich und für dich …“)
+- [x] ✅ „Ich bin so auffällig unauffällig.“ → Schleich-Tutorial
+- [x] ✅ „Ne Geleebanane … lecker.“ / „Zitronenbonbons?“ – Dumbledore verteilt ungefragt Zitronenbonbons („für dich und für dich …“)
 - [ ] „Wir sind nicht mehr Fred und George. Wir sind jetzt Tim und Struppi.“
-- [ ] „Ich hab seit drei Jahren nicht gekackt und mir geht's PRIMA.“
-- [ ] „Das ist dein Problem, mein Freund.“ (Filch-Standardantwort)
+- [x] ✅ „Ich hab seit drei Jahren nicht gekackt und mir geht's PRIMA.“
+- [x] ✅ „Das ist dein Problem, mein Freund.“ (Filch-Standardantwort)
 - [ ] „Ich mag die Wand. Die ist so schön kalt und steinig.“
 - [ ] „Rosinen?!“ / „Aber NUR NUSS!“ / „FruCHTgemÜse“ / „Herzlichen Kuchen“ / „Soup Soup Soup“
 - [ ] „Hi Madame.“ – „Was möchtest du?“ – „Einen Flummi.“ (Händler)
-- [ ] „Wir haben Koffer, wir haben Koffer!“ → **Bahnhof-Prolog**
+- [x] ✅ „Wir haben Koffer, wir haben Koffer!“ → **Bahnhof-Prolog**
 - [ ] Dumbledore mit Megafon: „RUHE BITTE, ICH KANN NICHT VERSTEHEN, WAS LUPIN SAGT!“

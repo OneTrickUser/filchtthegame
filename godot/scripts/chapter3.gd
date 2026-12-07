@@ -519,6 +519,7 @@ func step_detention(fresh: bool) -> void:
 	await g.say([
 		["hagrid", "N'Abend, Argus. Da sind sie ja. Alle vier, sehr gut."],
 		["filch", "Alle vier. Einer wollte einem Mondkalb hinterher, einer zu Papi. Ich wünsche viel Vergnügen im Wald."],
+		["hagrid", "Der Malfoy-Junge? Der ist böse und der bleibt auch böse!"],
 		["hagrid", "Keine Sorge, ich pass auf sie auf. Fang, mein Hund, ist ja auch dabei."],
 		["filch", "Ich bleib am Waldrand. Falls einer schreiend rausgerannt kommt. Ich hör's gern."],
 	])

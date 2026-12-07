@@ -2,7 +2,7 @@
 class_name PeevesHelper
 extends Node
 
-const TAUNT_TWINS := ["Huhu, Weasleys! Hier oben! Bäääh!", "Rotschöpfe, Rotschöpfe, Stinkbombendiebe!", "Wer hat Peevesys Stinkbomben geklaut? IHR!", "Hey, ihr zwei! Eure Mama hat angerufen! Hihi!"]
+const TAUNT_TWINS := ["Huhu, Weasleys! Hier oben! Bäääh!", "Rotschöpfe, Rotschöpfe, Stinkbombendiebe!", "Wer hat Peevesys Stinkbomben geklaut? IHR!", "Hey, ihr zwei! Eure Mama hat angerufen! Hihi!", "Ich kenn ein Lied, das geht jedem auf die Nerven …"]
 const DONE := ["Den Rest machst du, Filchi! Hihi!", "Schnell jetzt, Hausmeisterchen!", "Peevesy war nie hier!"]
 const BETRAY := ["… und FILCHI ist übrigens DA DRÜBEN! Hihihi!", "Oh – psst, Filch schleicht sich gerade an! Ups. Hihi!"]
 

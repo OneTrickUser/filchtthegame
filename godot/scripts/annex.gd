@@ -507,6 +507,8 @@ func _talk_headmaster() -> void:
 		[["dumbledore", "Mrs. Norris sieht prächtig aus. Ich vermute, die Schüler sehen das anders."], ["filch", "Die Schüler sehen gar nichts. Die sehen nur zu, dass sie wegkommen."]],
 		[["filch", "Ich beantrage erneut die Erlaubnis, Schüler an den Knöcheln von der Decke zu hängen."], ["dumbledore", "Und ich lehne erneut ab, Argus. Aber Ihre Hartnäckigkeit ist bewundernswert."]],
 		[["dumbledore", "Gefällt Ihnen mein Umhang? Ich finde, er braucht noch ein wenig mehr Gold."], ["filch", "Noch MEHR? Wer soll das denn polieren?!"]],
+		[["dumbledore", "Zitronenbonbons?"], ["filch", "Nein. Danke."], ["dumbledore", "Ne Geleebanane … lecker."]],
+		[["filch", "Schulleiter, warum redet eigentlich der Hut da oben im Regal?"], ["dumbledore", "Das ist eine gute Frage – 10 Punkte für Gryffindor!"], ["filch", "Ich bin nicht in Gryffindor."]],
 		[["dumbledore", "Fawkes mag Sie, wissen Sie. Er verbrennt nur in Gegenwart von Leuten, die er mag."], ["filch", "Er hat letzte Woche meinen Besen angezündet."], ["dumbledore", "Ja. Er mag Sie SEHR."]],
 	]
 	await g.say(talks[hm_talks % talks.size()])
@@ -576,6 +578,8 @@ func _use_station(kind: String, at: Vector3, label: String) -> void:
 		else:
 			g.spend_conf(int(r[2]))
 			g.perks[r[0]] = true
+			if r[0] == "sohlen":
+				await g.say([["filch", "Scheiß Quietscheschuhe!"]])
 			g.audio.play("clank" if kind == "basteln" else "whoosh", -6.0, 0.8)
 			g.ui.toast("%s fertig! %s" % [r[1], r[3]], 3.0)
 	_offer_station(kind, at, label)

@@ -388,7 +388,7 @@ func play() -> void:
 	sun_e = g.sun.light_energy
 	g.sun.light_energy = sun_e * 0.25
 	# 1) im Abteil: kurz – Schuss/Gegenschuss
-	const NAMES := { "filch": "Filch", "g_mcgonagall": "McGonagall", "g_snape": "Snape", "g_quirrell": "Quirrell" }
+	const NAMES := { "trolley": "Vom Gang", "filch": "Filch", "g_mcgonagall": "McGonagall", "g_snape": "Snape", "g_quirrell": "Quirrell" }
 	var shots := {
 		"teachers": [Vector3(1.18, 1.85, 0.1), Vector3(-0.2, 1.0, -1.05), 62.0],
 		"filch": [Vector3(0.15, 1.45, -1.32), Vector3(0.45, 1.05, 1.05), 58.0],
@@ -408,6 +408,7 @@ func play() -> void:
 	await talk.call([
 		["g_mcgonagall", "Argus, Ihre Katze sitzt auf meinem Umhang.", 2.4, "teachers"],
 		["filch", "Mrs. Norris sitzt, wo sie will.", 2.0, "filch"],
+		["trolley", "Wollt ihr Kinder WOAS ZUM NOASCHEN?!", 2.2, "filch"],
 	])
 	g.ui.subtitle("", "", 0.0)
 	# 2) Filch schaut aus dem Fenster – Kamera folgt seinem Blick nach draußen

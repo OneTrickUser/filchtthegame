@@ -46,7 +46,8 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
   Vorratskammer im Kerker – für Sickel kaufen oder heimlich nehmen, wenn er wegschaut; **Strafarbeit**: vier Schüler über
   die Ländereien zu Hagrid bringen und Ausreißer zurückpfeifen; **Zwielichtpilze** am Waldrand; erster Trank am Kessel).
   Dazwischen ist alles frei begehbar, nichts muss:
-  - **Ländereien** (Tür im Hof): Schlossfassade, Hagrids Hütte mit Kürbisbeet, See, Waldrand, Gewächshäuser, Weg Richtung
+  - **Ländereien** (Tür im Hof): Schloss mit Torturm und Uhr, Türmen, Großer Halle und Silhouette für die Fernsicht,
+    Schneemann und Weihnachtsbaum am Portal, Eulerei, Bootshaus, Felsen, Bänke, Hagrids Hütte mit Kürbisbeet, See, Waldrand, Gewächshäuser, Weg Richtung
     Quidditch-Feld und Tor nach Hogsmeade – Schnee, Laternen. Wald, Feld und Dorf sind noch Platzhalter (Schild + Hinweis).
   - **Sickel & Nebenjobs:** Rüstungen ölen, Pokale polieren (Pokalzimmer), Müll aufheben. Angekündigt: Duellierclub für
     Squibs, Tribünen fegen, Zutaten im Wald, Geheimgang nach Hogsmeade. Neue Jobs = ein Eintrag in `FreeRoam.jobs()`.
@@ -68,9 +69,10 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 - Schüler-Grüppchen und Spaziergänger, Sprechblasen. Nur etwa 40 % reagieren auf Filch, davon ist gut die Hälfte frech
   oder lässt Müll fallen (aufheben). **Ermahnen** der Schuldigen bringt Ansehen; wer fünfmal hintereinander Unschuldige
   anschnauzt, verliert Ansehen
-- **Sprachausgabe:** nur noch vereinzelt – tuschelnde Schüler und ein paar Sätze („… Ich hasse diese Wand.“, im
-  Hintergrund „Ich hasse Dumbledore.“), lokal erzeugt mit Piper. Ganz abschalten: Einstellungen → „Sprachausgabe“;
-  Lautstärke unter Einstellungen → Stimmen
+- **Sprachausgabe:** nur noch für direkte Zitate aus deutschen Fan-Synchros (Hagrid-„fett“-Gespräch, Dumbledores
+  Zitronenbonbons, „Schinken.“ …) plus „… Ich hasse diese Wand.“ / „Ich hasse Dumbledore.“. Schüler zitieren nur ganz selten.
+  Alles andere ist Text mit Gebrabbel. Stimmen nur noch aus Einzelsprecher-Modellen (verständlicher); pro Zeile werden
+  mehrere Aufnahmen erzeugt und die per Spracherkennung verständlichste behalten. Abschalten: Einstellungen → „Sprachausgabe“
 - **Dumbledore** trägt mit jedem Kapitel mehr Gold am Umhang, sitzt beim Festessen auf seinem goldenen Lehnstuhl und ab
   Kapitel 2 in seinem **Büro** (Wasserspeier am Ostabsatz des Treppenhauses) – man kann mit ihm reden
 - Eigene Musik und Geräusche (synthetisiert), Vogelgezwitscher draußen
@@ -84,8 +86,9 @@ Alle Tasten lassen sich unter Einstellungen → Tastenbelegung ändern.
 ## Für die Entwicklung
 - Schloss neu exportieren: `node scripts/export-godot-world.cjs` (im Hauptordner)
 - Figuren neu exportieren: `node scripts/export-godot-chars.cjs [regex]`
-- Sprachausgabe neu erzeugen (nur fehlende/geänderte Zeilen): `PIPER_VOICES=<ordner mit de_DE-*.onnx> python godot/tools/make_voices.py`
-  (braucht `pip install piper-tts` und ffmpeg; Stimmen: thorsten, thorsten_emotional, kerstin, mls)
+- Sprachausgabe neu erzeugen (nur fehlende/geänderte Zeilen): `VOICE_TAKES=8 PIPER_VOICES=<ordner mit de_DE-*.onnx> python godot/tools/make_voices.py`
+  (braucht `pip install piper-tts faster-whisper` und ffmpeg; Stimmen: thorsten-high, thorsten_emotional, karlsson, pavoque, eva_k, kerstin).
+  Welche Zeilen gesprochen werden: `QUOTES` in `godot/tools/voice_lines.py`
 - Texturen / Geräusche / Pergament neu erzeugen: `python3 godot/tools/make_textures.py`, `python3 godot/tools/make_audio.py`,
   `python3 godot/tools/make_parchment.py`
 - Schriften der Karte (Caveat, Homemade Apple, IM Fell English) stehen unter OFL bzw. Apache-Lizenz, siehe `fonts/LICENSE-*.txt`

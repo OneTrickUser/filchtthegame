@@ -5,7 +5,7 @@ Sprechblasen (g.bubble / say_bubble) laufen unter wer = "bubble"."""
 import hashlib, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SPEAKERS = {"filch", "peeves", "percy", "fred", "george", "schueler", "erzaehler", "hagrid", "quirrell",
+SPEAKERS = {"trolley", "filch", "peeves", "percy", "fred", "george", "schueler", "erzaehler", "hagrid", "quirrell",
             "mcgonagall", "snape", "hermine", "dumbledore", "brief", "g_mcgonagall", "g_snape", "g_quirrell", ""}
 # Konstanten-Listen mit Sprüchen → Stimme
 CONSTS = {
@@ -65,12 +65,51 @@ def collect():
     add("bubble", "murmur", "Ich hasse Dumbledore.")
     return lines
 
-# Nur wenige Zeilen werden wirklich gesprochen (Wunsch: sparsam) – der Rest bleibt Text mit Gebrabbel.
-SPOKEN = {"whisper", "murmur"}
-SPOKEN_TEXT = {"… Ich hasse diese Wand."}
+# Gesprochen werden NUR direkte Zitate (Fan-Synchro-Anspielungen) + die zwei Wand-/Dumbledore-Sätze.
+# (wer, Text genau wie im Skript, Stimme). wer = "bubble" für Sprechblasen, sonst die Sprecher-ID im Dialog.
+QUOTES = [
+    ("bubble", "Hagrid? Ist das nicht dieser hässliche, haarige Kerl?", "mcgonagall"),
+    ("bubble", "Sie haben „fett“ vergessen.", "dumbledore"),
+    ("bubble", "Ich hasse Dumbledore.", "murmur"),
+    ("bubble", "… Ich hasse diese Wand.", "filch"),
+    ("bubble", "Das ist dein Problem, mein Freund.", "filch"),
+    ("filch", "Ich bin so auffällig unauffällig.", "filch"),
+    ("filch", "Scheiß Quietscheschuhe!", "filch!"),
+    ("dumbledore", "Zitronenbonbons?", "dumbledore"),
+    ("dumbledore", "Ne Geleebanane … lecker.", "dumbledore"),
+    ("dumbledore", "Das ist eine gute Frage – 10 Punkte für Gryffindor!", "dumbledore"),
+    ("hagrid", "Der Malfoy-Junge? Der ist böse und der bleibt auch böse!", "hagrid"),
+    ("trolley", "Wollt ihr Kinder WOAS ZUM NOASCHEN?!", "trolley"),
+    ("bubble", "Ich kenn ein Lied, das geht jedem auf die Nerven …", "peeves"),
+    ("bubble", "Wir haben Koffer, wir haben Koffer!", "kid_g"),
+    ("bubble", "Schinken.", "kid_b"),
+    ("bubble", "Ey HALLO, ein Schwein!", "kid_b"),
+    ("bubble", "Alter, ich kann kein Englisch!", "kid_a"),
+    ("bubble", "Ich hab glaub ich grade meine Zunge verschluckt … das ist nicht gut.", "kid_c"),
+    ("bubble", "Ich kack Fische.", "kid_b"),
+    ("bubble", "Ich hab nen Freischwimmer.", "kid_a"),
+    ("bubble", "Ich hab seit drei Jahren nicht gekackt und mir geht's PRIMA.", "kid_a"),
+    ("bubble", "Ron, du kannst doch gar nix! Das ist so n einfacher Satz!", "kid_g"),
+    ("bubble", "Deine Mom ist n einfacher Satz!", "kid_a"),
+    ("bubble", "Guten Tag Amanda!", "kid_c"),
+    ("bubble", "Wer zum Teufel ist Amanda?", "kid_g"),
+]
+# Aussprache-Hilfen für die Sprachsynthese (Text im Spiel bleibt gleich)
+SAY = {"Hagrid?": "Haagried?", "WOAS ZUM NOASCHEN": "woas zum Noaschen", "HALLO": "hallo", "PRIMA": "prima", "Gryffindor": "Griffindor", "10": "zehn",
+       "„fett“": ", fett,", "Dumbledore.": "Dumbledor.", "Geleebanane": "Gelee-Banane", "Malfoy": "Malfoi", "Tag Amanda": "Tag, Amanda", "nen Frei": "'nen Frei"}
 
 def spoken():
-    return {k: v for k, v in collect().items() if v["voice"] in SPOKEN or v["text"] in SPOKEN_TEXT}
+    all_lines = collect()
+    out = {}
+    for who, text, voice in QUOTES:
+        k = key(who, text)
+        if k not in all_lines:
+            print("WARNUNG: Zitat nicht im Spiel gefunden:", who, text, file=sys.stderr)
+        say = text
+        for a, b in SAY.items():
+            say = say.replace(a, b)
+        out[k] = {"who": who, "voice": voice, "text": text, "say": say}
+    return out
 
 if __name__ == "__main__":
     L = spoken() if "--spoken" in sys.argv else collect()

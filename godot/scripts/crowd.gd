@@ -3,10 +3,14 @@
 class_name Crowd
 extends Node
 
-const SCOLD := ["Nicht rennen in den Gängen!", "Hände weg von den Rüstungen!", "Schuhe abtreten! Hier wurde gewischt!", "Ich hab dich im Auge, Bürschchen.",
+const SCOLD := ["Nicht rennen in den Gängen!", "Hände weg von den Rüstungen!", "Schuhe abtreten! Hier wurde gewischt!", "Ich hab dich im Auge, Bürschchen.", "Das ist dein Problem, mein Freund.",
 	"Nach der Sperrstunde gehört ihr in die Betten!", "Wer hat hier Kaugummi hingeklebt?!"]
 const REPLY := ["Ja, Mr. Filch.", "Wir gehen ja schon!", "'Tschuldigung …", "Ich hab gar nichts gemacht!", "*murmelt* Alter Griesgram …", "Kommt nicht wieder vor."]
-const PASS_FILCH := ["Psst – Filch!", "Guten Abend, Mr. Filch …", "Schnell, weg hier.", "Bloß nicht auffallen.", "Der hat schon wieder schlechte Laune.", "Schinken."]
+const PASS_FILCH := ["Psst – Filch!", "Guten Abend, Mr. Filch …", "Schnell, weg hier.", "Bloß nicht auffallen.", "Der hat schon wieder schlechte Laune."]
+# ganz selten: Schüler zitieren (die einzigen Schülersätze mit Sprachausgabe)
+const QUOTE_KID := ["Schinken.", "Ey HALLO, ein Schwein!", "Alter, ich kann kein Englisch!", "Ich hab glaub ich grade meine Zunge verschluckt … das ist nicht gut.",
+	"Ich kack Fische.", "Ich hab nen Freischwimmer.", "Ich hab seit drei Jahren nicht gekackt und mir geht's PRIMA."]
+const QUOTE_PAIRS := [["Ron, du kannst doch gar nix! Das ist so n einfacher Satz!", "Deine Mom ist n einfacher Satz!"], ["Guten Tag Amanda!", "Wer zum Teufel ist Amanda?"]]
 # freche Schüler (etwa jeder fünfte): Sprüche oder Müll – die zu ermahnen bringt Ansehen
 const RUDE := ["Na, Filch, wieder die Katze geknutscht?", "Riecht hier nach nassem Hausmeister.", "Wisch du mal schön, Opa.",
 	"Deine Katze hat mehr Freunde als du.", "Mrs. Norris ist bestimmt deine Freundin, was?", "Schöner Mopp. Nimmst du den auch mit ins Bett?",
@@ -27,6 +31,7 @@ var t := 0.0
 var sidx := 0
 var wrong_streak := 0    # Ermahnungen hintereinander, die Unschuldige trafen
 var litter: Array = []
+var quote_t := -60.0      # letzter Zitat-Spruch (selten halten)
 var talk_until := 0.0     # solange ein festes Gespräch / ein Spruch läuft: keine weiteren Sprüche
 
 static func castle_defs() -> Array:
@@ -43,7 +48,7 @@ static func castle_defs() -> Array:
 static func station_defs() -> Array:
 	return [
 		{ "type": "group", "at": Vector3(7.6, 0, -1.6), "files": ["mum", "kid1", "kid2"], "adult0": true, "r": 0.8 },
-		{ "type": "group", "at": Vector3(5.2, 0, -9.0), "n": 2, "r": 0.6, "rot": 0.6 },
+		{ "type": "group", "at": Vector3(5.2, 0, -9.0), "n": 2, "r": 0.6, "rot": 0.6, "lines": [[0, "Wir haben Koffer, wir haben Koffer!"]] },
 		{ "type": "single", "at": Vector3(-5.0, 0, 18.0), "yaw": 1.2, "file": "kid3" },
 		{ "type": "walker", "route": [Vector3(1.5, 0, -6), Vector3(1.5, 0, -25), Vector3(6.0, 0, -21)], "file": "kid4" },
 	]
@@ -186,6 +191,12 @@ func _process(dt: float) -> void:
 				and absf(A.y - gr.center.y) < 3.0:
 			gr.lines_at = t
 			_play_lines(gr)
+		# ganz selten: zwei Schüler zitieren sich gegenseitig
+		elif gr.lines.is_empty() and not gr.no_scold and gr.members.size() >= 2 and not gr.members[0].adult and not gr.members[0].teacher and t > talk_until and t - quote_t > 150.0 \
+				and not g.ui.dialog_active and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 6.0 and absf(A.y - gr.center.y) < 3.0 and randf() < dt * 0.04:
+			quote_t = t
+			var qp: Array = QUOTE_PAIRS[randi() % QUOTE_PAIRS.size()]
+			_play_lines({ "lines": [[0, qp[0]], [1, qp[1]]], "members": gr.members, "talker": 0, "next_swap": 0.0 })
 		gr.next_swap -= dt
 		if gr.next_swap < 0.0:
 			gr.talker = (gr.talker + 1) % maxi(1, gr.members.size())
@@ -229,6 +240,9 @@ func _process(dt: float) -> void:
 					_drop_litter(p)
 				else:
 					pool = RUDE
+			if pool == PASS_FILCH and t - quote_t > 90.0 and randf() < 0.1:
+				pool = QUOTE_KID
+				quote_t = t
 			_say(npc, pool.pick_random())
 
 # Müll fallen lassen: zerknülltes Pergament oder Bonbonpapier – Filch kann es aufheben

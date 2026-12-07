@@ -14,29 +14,21 @@ VD = os.environ.get("PIPER_VOICES", ".")
 ECHO = "highpass=f=90,aecho=0.6:0.5:18:0.15"
 # Stimme → (Modell, Sprecher, Halbtöne, Tempo, Filter)
 VOICES = {
+    # Nur Einzelsprecher-Modelle: das Mehrsprecher-Modell (mls) verschluckt ganze Wörter.
     "filch": ("thorsten_emotional-medium", 2, -2.5, 0.95, ECHO),
     "filch!": ("thorsten_emotional-medium", 1, -2.5, 0.95, ECHO),
     "erzaehler": ("thorsten-high", None, 0, 0.92, None),
-    "brief": ("thorsten-high", None, -1, 0.9, None),
-    "mcgonagall": ("kerstin-low", None, -0.5, 0.92, None),
-    "dumbledore": ("mls-medium", 12, -3, 0.85, "aecho=0.7:0.6:40:0.2"),
-    "snape": ("thorsten-high", None, -4, 0.82, None),
-    "quirrell": ("mls-medium", 101, -1, 0.95, None),
-    "hagrid": ("thorsten_emotional-medium", 4, -5, 0.9, None),
-    "peeves": ("thorsten_emotional-medium", 0, 5, 1.15, None),
-    "percy": ("mls-medium", 40, 1, 1.05, None),
-    "fred": ("mls-medium", 7, 2, 1.1, None),
-    "george": ("mls-medium", 7, 2.4, 1.1, None),
-    "hermine": ("mls-medium", 101, 3, 1.15, None),
-    "whisper": ("thorsten_emotional-medium", 7, 4, 1.1, "highpass=f=200,volume=0.8"),
+    "mcgonagall": ("eva_k-x_low", None, 0, 0.97, None),
+    "dumbledore": ("thorsten-high", None, -3, 0.88, "aecho=0.7:0.6:40:0.15"),
+    "hagrid": ("pavoque-low", None, -3, 0.95, "bass=g=4"),
+    "snape": ("karlsson-low", None, -3, 0.85, None),
+    "peeves": ("thorsten_emotional-medium", 0, 5, 1.1, None),
+    "trolley": ("kerstin-low", None, 2, 1.0, "highpass=f=150,aecho=0.6:0.4:30:0.2"),
     "murmur": ("thorsten_emotional-medium", 2, -1.5, 0.9, "lowpass=f=2500,aecho=0.8:0.7:60:0.35"),
-    "kid0": ("mls-medium", 40, 4, 1.08, None),
-    "kid1": ("mls-medium", 101, 3, 1.1, None),
-    "kid2": ("mls-medium", 7, 3.5, 1.05, None),
-    "teacher0": ("kerstin-low", None, -0.5, 0.95, None),
-    "teacher1": ("thorsten-high", None, -2, 0.92, None),
-    "adult0": ("thorsten_emotional-medium", 4, 0, 1.0, None),
-    "adult1": ("kerstin-low", None, 0.5, 1.0, None),
+    "kid_a": ("pavoque-low", None, 5, 1.05, None),
+    "kid_b": ("thorsten_emotional-medium", 0, 3, 1.05, None),
+    "kid_c": ("karlsson-low", None, 3, 1.05, None),
+    "kid_g": ("eva_k-x_low", None, 4, 1.05, None),
 }
 _models = {}
 
@@ -65,16 +57,52 @@ def render(voice, text, out):
     m, spk, st, tempo, flt = VOICES[voice]
     pv = model(m)
     buf = io.BytesIO()
-    with wave.open(buf, "wb") as w:
-        pv.synthesize_wav(text, w, SynthesisConfig(speaker_id=spk) if spk is not None else None)
-    sr = pv.config.sample_rate
     f = 2 ** (st / 12.0)
-    af = "asetrate=%d*%f,aresample=44100,atempo=%f" % (sr, f, tempo / f)
+    # Tempo über die Synthese selbst (length_scale) statt atempo – klingt deutlich sauberer
+    with wave.open(buf, "wb") as w:
+        pv.synthesize_wav(text, w, SynthesisConfig(speaker_id=spk, length_scale=f / tempo))
+    sr = pv.config.sample_rate
+    af = "asetrate=%d*%f,aresample=44100" % (sr, f)
     if flt:
         af += "," + flt
     af += ",loudnorm=I=-18:TP=-2,aresample=32000"
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "pipe:0", "-af", af, "-ac", "1",
                     "-c:a", "libvorbis", "-q:a", "3", out], input=buf.getvalue(), check=True)
+
+# Optional: mehrere Aufnahmen je Zeile, die verständlichste behalten (braucht faster-whisper).
+# VOICE_TAKES=6 python make_voices.py
+TAKES = int(os.environ.get("VOICE_TAKES", "1"))
+_asr = None
+
+def intelligibility(path, text):
+    global _asr
+    import numpy as np, difflib
+    if _asr is None:
+        from faster_whisper import WhisperModel
+        _asr = WhisperModel("small", device="cpu", compute_type="int8")
+    raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout
+    a = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+    segs, _ = _asr.transcribe(a, language="de", beam_size=1)
+    norm = lambda s: re.sub(r"[^a-zäöüß ]", "", s.lower()).split()
+    return difflib.SequenceMatcher(None, norm(text), norm(" ".join(x.text for x in segs))).ratio()
+
+def render_best(voice, say, text, out):
+    if TAKES <= 1:
+        render(voice, say, out)
+        return 1.0
+    best = -1.0
+    for i in range(TAKES):
+        tmp = out + ".take.ogg"
+        render(voice, say, tmp)
+        r = intelligibility(tmp, text)
+        if r > best:
+            best = r
+            os.replace(tmp, out)
+        if best >= 0.99:
+            break
+    if os.path.exists(out + ".take.ogg"):
+        os.remove(out + ".take.ogg")
+    return best
 
 def main():
     os.makedirs(OUT, exist_ok=True)
@@ -82,16 +110,16 @@ def main():
     keep = set()
     n = 0
     for k, ln in lines.items():
-        text = clean(ln["text"])
+        text = clean(ln.get("say", ln["text"]))
         if not text:
             continue
         keep.add(k + ".ogg")
         out = os.path.join(OUT, k + ".ogg")
         if os.path.exists(out):
             continue
-        render(pick(ln["voice"], ln["text"]), text, out)
+        q = render_best(ln["voice"], text, clean(ln["text"]), out)
         n += 1
-        print(n, ln["voice"], text[:60], flush=True)
+        print(n, ln["voice"], "%.2f" % q, text[:60], flush=True)
     for f in os.listdir(OUT):
         if f.endswith(".ogg") and f not in keep:
             os.remove(os.path.join(OUT, f))
