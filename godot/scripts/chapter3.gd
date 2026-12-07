@@ -201,7 +201,7 @@ func step_library(fresh: bool) -> void:
 	lamp.omni_range = 6.0
 	g.lnode(lamp)
 	lamp.global_position = Vector3(-6.6, B + 1.0, -8.8)
-	var lamp_mesh := annex.cyl(Vector3(-6.6, 10.12, -8.8), 0.1, 0.24, annex.st.col_mat(Color(1.0, 0.8, 0.4), 0.3, 0.0, Color(1.0, 0.7, 0.3), 3.0))
+	var lamp_mesh := _lantern(Vector3(-6.6, B, -8.8))
 	var book := annex.deco(Vector3(-6.2, 10.03, -8.2), Vector3(0.36, 0.06, 0.28), annex.st.col_mat(Color(0.25, 0.08, 0.06), 0.7))
 	book.rotation.y = 0.6
 	var ghost := npc("s3", Vector3(-6.6, B, -9.2), 0.0, "student")
@@ -233,10 +233,7 @@ func step_library(fresh: bool) -> void:
 	g.lnode(prints)
 	ghost.go([Vector3(-6.6, B, -4.0), Vector3(-3.0, B, -4.0), Vector3(4.6, B, -4.0), Vector3(6.4, B, -4.0)], 4.2)
 	var side := { "v": 1.0, "t": 0.0, "last": ghost.global_position }
-	var fmat := StandardMaterial3D.new()
-	fmat.albedo_color = Color(0.12, 0.1, 0.08, 0.75)
-	fmat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	fmat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var fmat := Prints.material(Prints.shoe(), Color(0.12, 0.1, 0.08, 0.7))
 	g.audio.play("step0", -2.0, 1.3)
 	await g.say([["filch", "Schritte! Da rennt einer – und ich sehe niemanden. Ein Tarnumhang. SCHON WIEDER!"]])
 	var t0 := Time.get_ticks_msec()
@@ -249,9 +246,11 @@ func step_library(fresh: bool) -> void:
 			pm.size = Vector2(0.11, 0.26)
 			m.mesh = pm
 			m.material_override = fmat
+			m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			prints.add_child(m)
-			m.global_position = ghost.global_position + Vector3(cos(ghost.yaw), 0, -sin(ghost.yaw)) * 0.1 * side.v + Vector3.UP * 0.02
+			m.global_position = ghost.global_position + Vector3(cos(ghost.yaw), 0, -sin(ghost.yaw)) * 0.1 * side.v + Vector3.UP * 0.025
 			m.rotation.y = ghost.yaw
+			m.scale.x = -1.0 if side.v < 0.0 else 1.0
 		await g.get_tree().process_frame
 	g.audio.play("clank", -6.0, 0.6)
 	ghost.queue_free()
@@ -274,11 +273,44 @@ func step_library(fresh: bool) -> void:
 		["filch", "Zutaten: eine Prise gemahlenes Horn – Snape hat welches. Drei Zwielichtpilze vom Rand des Verbotenen Waldes. Und ein Kessel. Hab ich."],
 		["filch", "Die Seite nehm ich mit. Fürs Protokoll: Der Dieb mit dem Umhang hat sie herausgerissen. Nicht ich."],
 	])
+	ui.set_objective("")
 	if heard.close and not heard.v:
 		g.add_ansehen(3, "Leise angepirscht")
 	lamp.queue_free()
 	lamp_mesh.queue_free()
 	prints.queue_free()
+
+# Liegengebliebene Sturmlaterne: Fuß, Messingrahmen, Glas mit Flamme, Dach, Bügel
+func _lantern(p: Vector3) -> Node3D:
+	var st = annex.st
+	var n := Node3D.new()
+	g.lnode(n)
+	n.global_position = p
+	n.rotation.y = 0.4
+	var metal = st.col_mat(Color(0.28, 0.22, 0.12), 0.45, 0.8)
+	var glass = st.col_mat(Color(1.0, 0.85, 0.55, 0.45), 0.05, 0.0, Color(1.0, 0.7, 0.3), 1.2)
+	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	annex.deco(Vector3(0, 0.03, 0), Vector3(0.2, 0.06, 0.2), metal, n)
+	annex.deco(Vector3(0, 0.07, 0), Vector3(0.16, 0.02, 0.16), metal, n)
+	annex.deco(Vector3(0, 0.2, 0), Vector3(0.13, 0.24, 0.13), glass, n)
+	for sx in [-1.0, 1.0]:
+		for sz in [-1.0, 1.0]:
+			annex.deco(Vector3(sx * 0.075, 0.2, sz * 0.075), Vector3(0.02, 0.27, 0.02), metal, n)
+	st.cyl(Vector3(0, 0.16, 0), 0.012, 0.05, st.col_mat(Color(0.9, 0.88, 0.8), 0.9), "y", n)
+	var flame = st.cyl(Vector3(0, 0.2, 0), 0.012, 0.05, st.col_mat(Color(1.0, 0.8, 0.3), 0.5, 0.0, Color(1.0, 0.65, 0.2), 6.0), "y", n, 0.025, 8)
+	flame.scale = Vector3(1, 1, 1)
+	annex.deco(Vector3(0, 0.335, 0), Vector3(0.18, 0.03, 0.18), metal, n)
+	st.cyl(Vector3(0, 0.39, 0), 0.0, 0.09, metal, "y", n, 0.1, 4).rotation.y = PI / 4
+	st.cyl(Vector3(0, 0.45, 0), 0.02, 0.04, metal, "y", n)
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.07; tm.outer_radius = 0.085
+	ring.mesh = tm
+	ring.material_override = metal
+	n.add_child(ring)
+	ring.position = Vector3(0, 0.5, 0)
+	ring.rotation.x = PI / 2
+	return n
 
 # ---------------------------------------------------------------- 2: Snapes Vorräte
 func step_snape(fresh: bool) -> void:

@@ -24,10 +24,13 @@ func build(game) -> void:
 	add_child(dim)
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", ui.parchment(0.97))
-	p.set_anchors_preset(Control.PRESET_CENTER)
 	p.custom_minimum_size = Vector2(820, 560)
-	p.position = Vector2(-410, -280)
 	add_child(p)
+	# fest in der Bildschirmmitte (Anker Mitte, Offsets symmetrisch – unabhängig davon, wann die Größe feststeht)
+	ui.place(p, Control.PRESET_CENTER, -430, -300, 430, 300)
+	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	p.grow_vertical = Control.GROW_DIRECTION_BOTH
+	z_index = 50
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	p.add_child(v)

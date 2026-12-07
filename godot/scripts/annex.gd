@@ -103,69 +103,265 @@ func torch(p: Vector3, shadow := false, side := 0.0) -> void:
 	deco(p + Vector3(0, -0.35, 0), Vector3(0.12, 0.4, 0.12), M.iron)
 
 # Tür mit Steinrahmen. depth: wie weit der Rahmen aus der Wand ragt (verdeckt Vertäfelungen dahinter).
-# style "kerker": schwere Bohlentür mit Rundbogen, Eisenbändern, Nieten und vergittertem Guckloch.
+# Alle Türen haben die schwere Grundform (Quaderlaibung, Rundbogen mit Schlussstein, eisenbeschlagene Bohlen mit
+# Gitterbändern, Angelbändern, Nieten, vergitterter Klappe, Riegel). style = Ziel der Tür, gibt Farbe + Erkennungszeichen:
+# kerker (Kette, Schloss, Schleim), verboten (Bretter + Kette), buero/korridor (Katzenklappe, Schlüsselbund),
+# treppen (Hauswappen), klo (Pfütze, „Außer Betrieb“), bibliothek (offenes Buch), schulleiter (Gold, Stern),
+# besen (Besen + Eimer), pokal (Pokal), astro (blau, Mond + Sterne).
 # Das Türblatt hängt an n.get_meta("leaf") (Drehpunkt unten), damit es aufgebrochen werden kann.
-func door_mesh(p: Vector3, rot_y: float, w := 1.3, h := 2.3, style := "", depth := 0.2) -> Node3D:
+const DOOR_WOOD := {
+	"kerker": Color(0.17, 0.11, 0.07), "verboten": Color(0.2, 0.12, 0.08), "buero": Color(0.27, 0.17, 0.1),
+	"korridor": Color(0.27, 0.17, 0.1), "treppen": Color(0.3, 0.2, 0.13), "klo": Color(0.34, 0.29, 0.22),
+	"bibliothek": Color(0.38, 0.23, 0.12), "schulleiter": Color(0.26, 0.11, 0.1), "besen": Color(0.36, 0.27, 0.16),
+	"pokal": Color(0.3, 0.2, 0.13), "astro": Color(0.11, 0.14, 0.3),
+}
+func door_mesh(p: Vector3, rot_y: float, w := 1.3, h := 2.3, style := "treppen", depth := 0.2) -> Node3D:
+	var dungeon := style == "kerker" or style == "verboten"
 	var n := Node3D.new()
 	add_child(n)
 	n.position = p + Vector3(0, Y0, 0)
 	n.rotation.y = rot_y
 	var fz := depth / 2.0 - 0.1       # Rahmen ragt nach vorne (+z) heraus
+	var front := fz + depth / 2.0     # Vorderkante des Rahmens
 	var leaf := Node3D.new()
 	n.add_child(leaf)
-	leaf.position.z = fz + depth / 2.0 - 0.14
+	leaf.position.z = front - 0.14
 	n.set_meta("leaf", leaf)
+	var R := w / 2.0
+	var hr := h - R                    # Höhe des geraden Teils, darüber der Rundbogen
+	if dungeon:
+		hr = h                         # Kerker: Bogen sitzt obendrauf (Tür höher)
+	var top := hr + R
+	var fw := 0.42 if dungeon else 0.34
+	var stone: Material = st.col_mat(Color(0.2, 0.19, 0.18), 0.95) if dungeon else M.stone_dark
+	var gold := st.col_mat(Color(0.85, 0.66, 0.25), 0.3, 0.9)
+	var iron: Material = st.col_mat(Color(0.12, 0.1, 0.09), 0.6, 0.7)
+	if style == "schulleiter" or style == "pokal":
+		iron = st.col_mat(Color(0.42, 0.3, 0.14), 0.45, 0.8)    # dunkle Bronze, Gold nur fürs Zeichen
 	# dunkle Nische hinter dem Blatt (sichtbar, wenn die Tür fehlt) – 1 cm vor der Wandfläche, sonst flackert sie
-	deco(Vector3(0, h / 2.0 + (w / 4.0 if style == "kerker" else 0.0), -0.03), Vector3(w, h + (w / 2.0 if style == "kerker" else 0.0), 0.04), st.col_mat(Color(0.02, 0.02, 0.025), 1.0), n)
-	if style == "kerker":
-		var fw := 0.34
-		for sx in [-1.0, 1.0]:
-			# grob behauene Steinquader als Laibung
-			for k in 5:
-				var bh := h / 5.0
-				var jut := 0.04 if k % 2 == 0 else 0.0
-				deco(Vector3(sx * (w / 2.0 + fw / 2.0 + jut / 2.0), bh * (k + 0.5), fz), Vector3(fw + jut, bh - 0.03, depth), M.stone_dark, n)
-		# Rundbogen aus Keilsteinen
-		var R := w / 2.0
-		for k in 7:
-			var a := PI * (k + 0.5) / 7.0
-			var ks := deco(Vector3(cos(a) * (R + fw / 2.0), h + sin(a) * (R + fw / 2.0), fz), Vector3(fw, R * 0.48, depth), M.stone_dark, n)
-			ks.rotation.z = a - PI / 2.0
-		# Bohlen
-		var planks := 5
-		for k in planks:
-			var pw := w / planks
-			var col := Color(0.3, 0.2, 0.13).darkened(0.12 * ((k * 7) % 3) / 2.0)
-			deco(Vector3(-w / 2.0 + pw * (k + 0.5), h / 2.0, 0), Vector3(pw - 0.025, h, 0.12), st.col_mat(col, 0.9), leaf)
-		# Bogenfeld oben als Halbscheibe
-		st.cyl(Vector3(0, h, -0.01), R - 0.01, 0.1, st.col_mat(Color(0.28, 0.19, 0.12), 0.9), "z", leaf, -1.0, 16)
-		# Eisenbänder mit Nieten
-		for yy in [0.35, h * 0.5, h - 0.35]:
-			deco(Vector3(0, yy, 0.07), Vector3(w * 0.98, 0.1, 0.03), M.iron, leaf)
-			for k in 6:
-				deco(Vector3(-w * 0.42 + k * w * 0.168, yy, 0.09), Vector3(0.04, 0.04, 0.03), M.iron, leaf)
-		# Guckloch mit Gitter
-		deco(Vector3(0, h * 0.72, 0.065), Vector3(0.36, 0.26, 0.02), st.col_mat(Color(0.03, 0.03, 0.03), 1.0), leaf)
-		for k in 3:
-			deco(Vector3(-0.1 + k * 0.1, h * 0.72, 0.08), Vector3(0.025, 0.28, 0.025), M.iron, leaf)
-		# Ringgriff
-		var ring := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.07; tm.outer_radius = 0.1
-		ring.mesh = tm
-		ring.material_override = M.iron
-		leaf.add_child(ring)
-		ring.position = Vector3(w * 0.3, h * 0.45, 0.1)
-		ring.rotation.x = PI / 2
-		return n
-	deco(Vector3(0, h / 2.0, 0), Vector3(w, h, 0.12), M.wood_dark, leaf)
-	deco(Vector3(0, h + 0.08, fz), Vector3(w + 0.3, 0.16, depth), M.stone_dark, n)
+	deco(Vector3(0, top / 2.0, -0.03), Vector3(w, top, 0.04), st.col_mat(Color(0.02, 0.02, 0.025), 1.0), n)
+	# Laibung aus groben, leicht verkippten Quadern
+	var rows := 6 if dungeon else 5
 	for sx in [-1.0, 1.0]:
-		deco(Vector3(sx * (w / 2.0 + 0.08), h / 2.0, fz), Vector3(0.16, h + 0.1, depth), M.stone_dark, n)
-	deco(Vector3(w * 0.32, h * 0.48, 0.08), Vector3(0.08, 0.08, 0.06), M.brass, leaf)
-	for yy in [0.4, h - 0.4]:
-		deco(Vector3(0, yy, 0.07), Vector3(w * 0.95, 0.07, 0.03), M.iron, leaf)
+		for k in rows:
+			var bh := hr / rows
+			var jut := (0.07 if dungeon else 0.05) if (k + (1 if sx > 0 else 0)) % 2 == 0 else 0.0
+			var q := deco(Vector3(sx * (R + fw / 2.0 + jut / 2.0), bh * (k + 0.5), fz + jut * 0.5), Vector3(fw + jut, bh - 0.035, depth + jut), stone, n)
+			q.rotation.z = (0.03 if k % 2 == 0 else -0.025) * sx
+	# Rundbogen aus Keilsteinen mit vorstehendem Schlussstein
+	var nk := 9 if dungeon else 7
+	for k in nk:
+		var a := PI * (k + 0.5) / nk
+		var key := k == nk / 2
+		var ks := deco(Vector3(cos(a) * (R + fw / 2.0), hr + sin(a) * (R + fw / 2.0), fz + (0.06 if key else 0.0)), Vector3(fw * (1.3 if key else 1.0), R * (0.42 if dungeon else 0.46) * (1.25 if key else 1.0), depth + (0.12 if key else 0.0)), stone, n)
+		ks.rotation.z = a - PI / 2.0
+	# Bohlen in Zielfarbe
+	var base: Color = DOOR_WOOD.get(style, DOOR_WOOD["treppen"])
+	var planks := 6 if dungeon else 5
+	for k in planks:
+		var pw := w / planks
+		var col := base.darkened(0.12 * ((k * 7) % 3) / 2.0)
+		deco(Vector3(-R + pw * (k + 0.5), hr / 2.0, 0), Vector3(pw - 0.025, hr, 0.12), st.col_mat(col, 0.9), leaf)
+	st.cyl(Vector3(0, hr, -0.01), R - 0.01, 0.1, st.col_mat(base.darkened(0.12), 0.9), "z", leaf, -1.0, 16)
+	# drei Eisenbänder quer mit Nieten, das obere/untere läuft als langes Angelband mit Spitze aus
+	for yy in [0.45, hr * 0.5, hr - 0.45]:
+		deco(Vector3(-R * 0.08, yy, 0.085), Vector3(w * 0.84, 0.11, 0.03), iron, leaf)
+		var tip := deco(Vector3(R * 0.34, yy, 0.085), Vector3(0.14, 0.14, 0.03), iron, leaf)
+		tip.rotation.z = PI / 4
+		for k in 5:
+			deco(Vector3(-R * 0.82 + k * R * 0.36, yy, 0.105), Vector3(0.045, 0.045, 0.03), iron, leaf)
+	# nur der Kerker: Gitterbänder diagonal übers Blatt
+	if style == "kerker":
+		for sgn in [-1.0, 1.0]:
+			for k in 4:
+				var bar := deco(Vector3((-R * 0.55 + k * R * 0.37), hr / 2.0, 0.07), Vector3(0.05, hr * 1.12, 0.025), iron, leaf)
+				bar.rotation.z = sgn * 0.42
+	# Astronomieturm: goldene Sterne aufs Blatt
+	if style == "astro":
+		for yy in range(4):
+			for xx in range(4):
+				var sy := 0.75 + yy * (hr - 1.2) / 3.0 + 0.12
+				for a2 in [0.0, PI / 4]:
+					deco(Vector3(-R * 0.66 + xx * R * 0.44, sy, 0.09), Vector3(0.06, 0.06, 0.03), gold, leaf).rotation.z = a2
+	# vergitterte Klappe
+	var hy := hr * 0.74
+	deco(Vector3(0, hy, 0.07), Vector3(0.42, 0.3, 0.03), st.col_mat(Color(0.02, 0.02, 0.02), 1.0), leaf)
+	for k in 4:
+		deco(Vector3(-0.15 + k * 0.1, hy, 0.095), Vector3(0.03, 0.34, 0.03), iron, leaf)
+	deco(Vector3(0, hy, 0.095), Vector3(0.46, 0.03, 0.03), iron, leaf)
+	# Riegel
+	deco(Vector3(R * 0.55, hr * 0.46, 0.11), Vector3(0.5, 0.07, 0.06), iron, leaf)
+	deco(Vector3(R * 0.72, hr * 0.46, 0.11), Vector3(0.08, 0.16, 0.08), iron, leaf)
+	# Ringgriff
+	var ring := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.09 if dungeon else 0.075
+	tm.outer_radius = 0.13 if dungeon else 0.11
+	ring.mesh = tm
+	ring.material_override = iron
+	leaf.add_child(ring)
+	ring.position = Vector3(w * 0.3, hr * 0.38, 0.1)
+	ring.rotation.x = PI / 2
+	_door_sign(style, n, leaf, R, hr, h, front, fw, iron, gold)
+	# Kollision: die ganze Tür samt Rahmen ist massiv (Türen sind Übergänge per E, man läuft nie hindurch)
+	var ext := R + fw + 0.05
+	var zb := -0.05
+	var zf := fz + depth / 2.0 + 0.05
+	var corners := [Vector3(-ext, 0, zb), Vector3(ext, 0, zb), Vector3(-ext, 0, zf), Vector3(ext, 0, zf)]
+	var lo := Vector2(1e9, 1e9)
+	var hi := Vector2(-1e9, -1e9)
+	for c in corners:
+		var wc: Vector3 = n.position + (c as Vector3).rotated(Vector3.UP, rot_y)
+		lo = Vector2(minf(lo.x, wc.x), minf(lo.y, wc.z))
+		hi = Vector2(maxf(hi.x, wc.x), maxf(hi.y, wc.z))
+	castle.add_box_collider({ "minX": lo.x, "maxX": hi.x, "minZ": lo.y, "maxZ": hi.y, "top": n.position.y + top + fw, "bottom": n.position.y }, true, 5)
 	return n
+
+func _door_torus(parent: Node3D, pos: Vector3, ri: float, ro: float, mat: Material, rot := Vector3(PI / 2, 0, 0)) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = ri
+	t.outer_radius = ro
+	mi.mesh = t
+	mi.material_override = mat
+	parent.add_child(mi)
+	mi.position = pos
+	mi.rotation = rot
+	return mi
+
+# Erkennungszeichen je Ziel (im Bogenfeld des Blatts bzw. vor der Tür)
+func _door_sign(style: String, n: Node3D, leaf: Node3D, R: float, hr: float, h: float, front: float, fw: float, iron: Material, gold: Material) -> void:
+	var ey := hr + R * 0.42             # Mitte des Bogenfelds
+	match style:
+		"kerker", "verboten":
+			# Kette mit Vorhängeschloss am Riegel
+			for k in 5:
+				_door_torus(leaf, Vector3(R * 0.62, hr * 0.46 - 0.06 - k * 0.075, 0.13), 0.025, 0.045, iron, Vector3(PI / 2, 0, (k % 2) * PI / 2))
+			deco(Vector3(R * 0.62, hr * 0.46 - 0.46, 0.13), Vector3(0.12, 0.14, 0.06), M.brass, leaf)
+			if style == "kerker":
+				# grüner Schleim läuft aus den Fugen, Totenkopf-Nagel im Bogenfeld
+				var slime := st.col_mat(Color(0.16, 0.3, 0.1), 0.25, 0.0, Color(0.1, 0.25, 0.05), 0.25)
+				for e in [[-1.0, 0.9, 0.7], [1.0, 0.5, 1.1], [-1.0, 0.25, 0.45]]:
+					deco(Vector3(e[0] * (R + fw * 0.5), hr * e[1], front + 0.02), Vector3(0.07, e[2], 0.02), slime, n)
+				var bone := st.col_mat(Color(0.82, 0.78, 0.66), 0.8)
+				var sk := MeshInstance3D.new()
+				var sm := SphereMesh.new()
+				sm.radius = 0.11; sm.height = 0.2
+				sk.mesh = sm
+				sk.material_override = bone
+				leaf.add_child(sk)
+				sk.position = Vector3(0, ey + 0.03, 0.1)
+				deco(Vector3(0, ey - 0.09, 0.1), Vector3(0.12, 0.07, 0.1), bone, leaf)
+				for sx in [-0.04, 0.04]:
+					deco(Vector3(sx, ey + 0.02, 0.2), Vector3(0.035, 0.04, 0.02), st.col_mat(Color(0.02, 0.02, 0.02), 1.0), leaf)
+			else:
+				# Bretter quer vernagelt: Betreten verboten
+				var board := st.col_mat(Color(0.5, 0.38, 0.24), 0.9)
+				for sgn in [-1.0, 1.0]:
+					var b := deco(Vector3(0, hr * 0.55, 0.17), Vector3(R * 2.5, 0.2, 0.04), board, leaf)
+					b.rotation.z = sgn * 0.55
+				var red := st.col_mat(Color(0.6, 0.06, 0.05), 0.7)
+				deco(Vector3(0, ey, 0.1), Vector3(0.5, 0.2, 0.03), red, leaf)
+		"buero", "korridor":
+			# Katzenklappe für Mrs Norris + Schlüsselbund am Haken
+			deco(Vector3(-R * 0.35, 0.2, 0.08), Vector3(0.32, 0.3, 0.05), st.col_mat(Color(0.04, 0.03, 0.02), 1.0), leaf)
+			deco(Vector3(-R * 0.35, 0.21, 0.11), Vector3(0.26, 0.24, 0.02), st.col_mat(DOOR_WOOD["buero"].lightened(0.2), 0.8), leaf)
+			deco(Vector3(-R * 0.35, 0.33, 0.12), Vector3(0.3, 0.03, 0.03), M.brass, leaf)
+			deco(Vector3(R * 0.45, hr * 0.62, 0.1), Vector3(0.04, 0.04, 0.08), iron, leaf)
+			_door_torus(leaf, Vector3(R * 0.45, hr * 0.62 - 0.08, 0.13), 0.05, 0.065, M.brass, Vector3(0, 0, 0))
+			for k in 3:
+				var key := deco(Vector3(R * 0.45 + (k - 1) * 0.04, hr * 0.62 - 0.2, 0.14), Vector3(0.025, 0.16, 0.015), M.brass, leaf)
+				key.rotation.z = (k - 1) * 0.35
+			# kleine Katzensilhouette im Bogenfeld
+			var cat := st.col_mat(Color(0.08, 0.07, 0.07), 0.9)
+			deco(Vector3(0, ey - 0.04, 0.1), Vector3(0.2, 0.14, 0.03), cat, leaf)
+			deco(Vector3(0.08, ey + 0.07, 0.1), Vector3(0.11, 0.1, 0.03), cat, leaf)
+			for sx in [0.05, 0.11]:
+				var ear := deco(Vector3(sx, ey + 0.13, 0.1), Vector3(0.04, 0.04, 0.03), cat, leaf)
+				ear.rotation.z = PI / 4
+			var tail := deco(Vector3(-0.13, ey + 0.02, 0.1), Vector3(0.03, 0.16, 0.03), cat, leaf)
+			tail.rotation.z = 0.5
+		"treppen":
+			# Wappen der vier Häuser
+			var cols := [Color(0.6, 0.1, 0.08), Color(0.1, 0.38, 0.18), Color(0.8, 0.62, 0.1), Color(0.12, 0.2, 0.55)]
+			for k in 4:
+				var x := (k - 1.5) * R * 0.36
+				var y := ey - absf(k - 1.5) * 0.06
+				deco(Vector3(x, y + 0.03, 0.1), Vector3(0.13, 0.12, 0.03), st.col_mat(cols[k], 0.6), leaf)
+				var tipm := deco(Vector3(x, y - 0.04, 0.1), Vector3(0.092, 0.092, 0.03), st.col_mat(cols[k], 0.6), leaf)
+				tipm.rotation.z = PI / 4
+		"klo":
+			# Pfütze vor der Tür, tropfendes Rohr, Schild „Außer Betrieb“
+			var water := st.col_mat(Color(0.3, 0.42, 0.5), 0.05, 0.2)
+			water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			water.albedo_color.a = 0.6
+			var pud := cyl(Vector3(0.15, 0.012, front + 0.5), 0.55, 0.01, water, n, -1.0, 18)
+			pud.scale = Vector3(1.3, 1.0, 0.8)
+			deco(Vector3(R + fw * 0.6, h * 0.85, front + 0.04), Vector3(0.08, h * 0.3, 0.08), st.col_mat(Color(0.35, 0.22, 0.12), 0.5, 0.6), n)
+			deco(Vector3(R + fw * 0.6, h * 0.69, front + 0.04), Vector3(0.11, 0.05, 0.11), st.col_mat(Color(0.35, 0.22, 0.12), 0.5, 0.6), n)
+			var sign := deco(Vector3(0, hr * 0.55, 0.12), Vector3(0.62, 0.22, 0.02), st.col_mat(Color(0.85, 0.8, 0.65), 0.9), leaf)
+			sign.rotation.z = 0.08
+			var l := Label3D.new()
+			l.text = "Außer Betrieb"
+			l.font = load("res://fonts/Caladea-Bold.ttf")
+			l.font_size = 26
+			l.pixel_size = 0.0035
+			l.modulate = Color(0.35, 0.06, 0.04)
+			l.position = Vector3(0, hr * 0.55, 0.135)
+			l.rotation.z = 0.08
+			leaf.add_child(l)
+			# Wassertropfen im Bogenfeld
+			var drop := MeshInstance3D.new()
+			var dm := SphereMesh.new()
+			dm.radius = 0.08; dm.height = 0.2
+			drop.mesh = dm
+			drop.material_override = st.col_mat(Color(0.35, 0.6, 0.85), 0.1, 0.1, Color(0.2, 0.45, 0.7), 0.4)
+			leaf.add_child(drop)
+			drop.position = Vector3(0, ey - 0.02, 0.1)
+		"bibliothek":
+			# offenes Buch im Bogenfeld, Messingecken
+			var cover := st.col_mat(Color(0.35, 0.08, 0.07), 0.8)
+			var page := st.col_mat(Color(0.92, 0.88, 0.76), 0.9)
+			for sx in [-1.0, 1.0]:
+				var c := deco(Vector3(sx * 0.12, ey, 0.09), Vector3(0.24, 0.2, 0.03), cover, leaf)
+				c.rotation.z = -sx * 0.18
+				var pg := deco(Vector3(sx * 0.115, ey + 0.01, 0.11), Vector3(0.21, 0.17, 0.02), page, leaf)
+				pg.rotation.z = -sx * 0.18
+				for li in 3:
+					var ln := deco(Vector3(sx * 0.115, ey + 0.05 - li * 0.04, 0.125), Vector3(0.14, 0.012, 0.01), st.col_mat(Color(0.3, 0.25, 0.2), 1.0), leaf)
+					ln.rotation.z = -sx * 0.18
+			for sx in [-1.0, 1.0]:
+				for yy in [0.12, hr - 0.12]:
+					deco(Vector3(sx * (R - 0.09), yy, 0.08), Vector3(0.14, 0.14, 0.02), M.brass, leaf)
+		"schulleiter":
+			# Purpur und Gold, goldener Stern
+			deco(Vector3(0, ey, 0.085), Vector3(0.34, 0.34, 0.02), st.col_mat(Color(0.3, 0.1, 0.35), 0.6), leaf).rotation.z = PI / 4
+			for a in [0.0, PI / 4]:
+				deco(Vector3(0, ey, 0.1), Vector3(0.17, 0.17, 0.03), gold, leaf).rotation.z = a
+		"besen":
+			# Besen lehnt an der Wand, Eimer daneben
+			var stick := st.cyl(Vector3(R + fw + 0.2, 0.75, front + 0.15), 0.025, 1.5, st.col_mat(Color(0.45, 0.32, 0.18), 0.8), "y", n)
+			stick.rotation.z = 0.18
+			var br := st.cyl(Vector3(R + fw + 0.31, 0.12, front + 0.15), 0.07, 0.3, st.col_mat(Color(0.7, 0.58, 0.3), 1.0), "y", n, 0.13, 10)
+			br.rotation.z = 0.18
+			st.cyl(Vector3(-R - fw - 0.25, 0.16, front + 0.2), 0.17, 0.32, st.col_mat(Color(0.45, 0.46, 0.48), 0.4, 0.7), "y", n, 0.13, 14)
+			_door_torus(n, Vector3(-R - fw - 0.25, 0.34, front + 0.2), 0.15, 0.165, iron, Vector3(0, 0, 0.5))
+			# gekreuzte Besen im Bogenfeld
+			for sgn in [-1.0, 1.0]:
+				var s2 := deco(Vector3(0, ey, 0.1), Vector3(0.025, 0.36, 0.02), st.col_mat(Color(0.6, 0.45, 0.25), 0.8), leaf)
+				s2.rotation.z = sgn * 0.6
+		"pokal":
+			var cup := st.cyl(Vector3(0, ey + 0.05, 0.11), 0.09, 0.13, gold, "y", leaf, 0.05, 14)
+			cup.scale.z = 0.4
+			deco(Vector3(0, ey - 0.06, 0.11), Vector3(0.03, 0.1, 0.03), gold, leaf)
+			deco(Vector3(0, ey - 0.12, 0.11), Vector3(0.14, 0.03, 0.04), gold, leaf)
+			for sx in [-1.0, 1.0]:
+				_door_torus(leaf, Vector3(sx * 0.1, ey + 0.06, 0.11), 0.025, 0.04, gold, Vector3(0, 0, 0))
+		"astro":
+			# Mondsichel aus zwei Scheiben
+			st.cyl(Vector3(0, ey, 0.09), 0.14, 0.02, gold, "z", leaf, -1.0, 20)
+			st.cyl(Vector3(0.06, ey + 0.03, 0.1), 0.12, 0.02, st.col_mat(DOOR_WOOD["astro"], 0.8), "z", leaf, -1.0, 20)
+
 
 func sign_text(text: String, p: Vector3, rot_y: float, size := 40) -> Label3D:
 	var l := st.label(text, p + Vector3(0, Y0, 0), size, Color(0.95, 0.9, 0.75), rot_y, 8)
@@ -208,11 +404,11 @@ func travel(to: Vector3, yaw: float) -> void:
 # Türen im Schloss (Korridor + Büro), mit tiefem Rahmen vor der Holzvertäfelung
 func castle_door_meshes() -> void:
 	var Y := -Y0
-	door_mesh(Vector3(0, Y, -61.94), 0.0)
-	sign_text("Hausmeister", Vector3(0, Y + 2.65, -61.8), 0.0, 30)
+	door_mesh(Vector3(0, Y, -61.94), 0.0, 1.8, 2.8, "buero", 0.8)
+	sign_text("Hausmeister", Vector3(0, Y + 3.55, -61.2), 0.0, 30)
 	door_mesh(Vector3(-3.72, Y, -50.0), PI / 2, 1.4, 2.3, "kerker", 0.4)
 	sign_text("Kerker", Vector3(-3.45, Y + 3.6, -50.0), PI / 2, 30)
-	door_mesh(Vector3(3.72, Y, -30.0), -PI / 2, 1.3, 2.3, "", 0.4)
+	door_mesh(Vector3(3.72, Y, -30.0), -PI / 2, 1.3, 2.3, "treppen", 0.4)
 	sign_text("Treppenhaus", Vector3(3.45, Y + 2.65, -30.0), -PI / 2, 30)
 
 # Alle Übergänge. Das Treppenhaus ist immer offen; Kerker und Kerker-Südtür hängen an Bedingungen.
@@ -297,7 +493,7 @@ func _build_office() -> void:
 	cyl(Vector3(1.4, 0.2, -61.0), 0.34, 0.1, st.col_mat(Color(0.55, 0.15, 0.12), 0.9))
 	torch(Vector3(0.0, 2.1, -66.75), true)
 	_build_workshop()
-	door_mesh(Vector3(0, 0, -59.06), PI)
+	door_mesh(Vector3(0, 0, -59.06), PI, 1.3, 2.3, "korridor")
 	sign_text("Büro", Vector3(0, 2.6, -59.2), PI, 34)
 
 # ---------------- Bibliothek (1. Stock, ab Kapitel 3) ----------------
@@ -307,7 +503,7 @@ func build_library() -> void:
 	has_library = true
 	shell("bibliothek", M.wood_dark, M.stone, M.stone_dark)
 	var B := LIB_B
-	door_mesh(Vector3(7.54, B, -4.0), -PI / 2)
+	door_mesh(Vector3(7.54, B, -4.0), -PI / 2, 1.3, 2.3, "treppen")
 	sign_text("Bibliothek", Vector3(8.0, B + 2.65, -4.0), PI / 2, 30)
 	sign_text("Ruhe!", Vector3(7.5, B + 2.9, -2.6), -PI / 2, 26)
 	var rng := RandomNumberGenerator.new()
@@ -356,6 +552,7 @@ func build_library() -> void:
 		cyl(Vector3(-3.0, B + 0.5, zp), 0.05, 1.0, M.brass)
 	var rope := cyl(Vector3(-3.0, B + 0.9, -4.0), 0.025, 1.9, st.col_mat(Color(0.55, 0.08, 0.1), 0.9))
 	rope.rotation.x = PI / 2
+	solid(-3.08, -2.92, -5.0, -3.0, B, B + 0.8, null)     # Kordel: man muss drüberspringen
 	sign_text("Verbotene Abteilung", Vector3(-2.9, B + 3.3, -4.0), PI / 2, 30)
 	# Lesetische vorn
 	for z in [-0.5, 2.0, -7.5, -10.0]:
@@ -388,7 +585,7 @@ func build_library() -> void:
 # ---------------- Büro des Schulleiters ----------------
 func _build_head_office() -> void:
 	# Eingang im Treppenhaus: Tür am Ostabsatz mit Wasserspeier daneben
-	door_mesh(Vector3(37.94, 5.0, -8.0), -PI / 2, 1.2, 2.4)
+	door_mesh(Vector3(37.94, 5.0, -8.0), -PI / 2, 1.2, 2.4, "schulleiter")
 	sign_text("Schulleiter", Vector3(37.8, 7.75, -8.0), -PI / 2, 26)
 	var gz := Node3D.new()
 	add_child(gz)
@@ -410,7 +607,7 @@ func _build_head_office() -> void:
 	var silver := st.col_mat(Color(0.8, 0.82, 0.86), 0.25, 0.9)
 	var glow := st.col_mat(Color(0.75, 0.8, 0.9), 0.1, 0.0, Color(0.7, 0.8, 1.0), 1.4)
 	shell("schulleiter", M.slab, wall, M.wood_dark)
-	door_mesh(Vector3(R.position.x + 0.06, 0, -5.5), PI / 2)
+	door_mesh(Vector3(R.position.x + 0.06, 0, -5.5), PI / 2, 1.3, 2.3, "treppen")
 	# Teppich, erhöhtes Podest hinten mit Schreibtisch
 	deco(Vector3(48.5, 0.01, -5.5), Vector3(5.0, 0.02, 4.2), rug)
 	solid(50.6, R.end.x, R.position.y, R.end.y, 0.0, 0.3, M.wood)
@@ -797,19 +994,19 @@ func _build_stairs() -> void:
 	_rail_z(19.5, 13.5, 21.6, 15.0); _rail_z(19.5, 24.9, 38.0, 15.0); _rail_x(13.5, 19.5, 24.0, 15.0)
 	# Türen: Korridor (unten West), Besenkammer (Ostabsatz), Pokalzimmer (Ostbalkon), Mädchenklo + Bibliothek (Westgalerie),
 	# Verbotener Korridor + Astronomieturm (Nordgalerie)
-	door_mesh(Vector3(8.06, 0, 15.0), PI / 2)
+	door_mesh(Vector3(8.06, 0, 15.0), PI / 2, 1.3, 2.3, "korridor")
 	sign_text("Korridor", Vector3(8.2, 2.6, 15.0), PI / 2, 30)
-	door_mesh(Vector3(37.94, 5.0, 16.0), -PI / 2, 0.9, 1.9)
+	door_mesh(Vector3(37.94, 5.0, 16.0), -PI / 2, 0.9, 1.9, "besen")
 	sign_text("Besenkammer", Vector3(37.8, 7.2, 16.0), -PI / 2, 26)
-	door_mesh(Vector3(37.94, 10.0, 16.5), -PI / 2)
+	door_mesh(Vector3(37.94, 10.0, 16.5), -PI / 2, 1.3, 2.3, "pokal")
 	sign_text("Pokalzimmer", Vector3(37.8, 12.6, 16.5), -PI / 2, 26)
-	door_mesh(Vector3(8.06, 10.0, 6.0), PI / 2)
+	door_mesh(Vector3(8.06, 10.0, 6.0), PI / 2, 1.3, 2.3, "klo")
 	sign_text("1. Stock · Mädchentoilette", Vector3(8.2, 12.6, 6.0), PI / 2, 28)
-	door_mesh(Vector3(8.06, 10.0, -4.0), PI / 2, 1.6, 2.6)
+	door_mesh(Vector3(8.06, 10.0, -4.0), PI / 2, 1.6, 2.6, "bibliothek")
 	sign_text("Bibliothek", Vector3(8.2, 12.9, -4.0), PI / 2, 30)
-	door_mesh(Vector3(28.0, 15.0, 23.94), PI, 1.6, 2.6, "kerker")
+	door_mesh(Vector3(28.0, 15.0, 23.94), PI, 1.6, 2.6, "verboten")
 	sign_text("3. Stock – Betreten verboten!", Vector3(28.0, 18.6, 23.85), PI, 28)
-	door_mesh(Vector3(34.0, 15.0, 23.94), PI)
+	door_mesh(Vector3(34.0, 15.0, 23.94), PI, 1.3, 2.3, "astro")
 	sign_text("Astronomieturm", Vector3(34.0, 17.6, 23.85), PI, 28)
 	# Porträts, Fackeln
 	var rng := RandomNumberGenerator.new()
@@ -1012,7 +1209,7 @@ func _build_stock1() -> void:
 	torch(Vector3(8.25, 2.4, -16.0), false, -1.0)
 	torch(Vector3(29.75, 2.6, -15.0), false, 1.0)
 	torch(Vector3(29.75, 2.6, -21.5), false, 1.0)
-	stock1_exit = door_mesh(Vector3(8.06, 0, -18.0), PI / 2)
+	stock1_exit = door_mesh(Vector3(8.06, 0, -18.0), PI / 2, 1.3, 2.3, "treppen")
 	sign_text("Treppenhaus", Vector3(8.2, 2.6, -18.0), PI / 2, 30)
 
 # Toilettentür: eingeschlagen (liegt am Boden) bzw. wieder eingehängt (steht offen). k: 0 = kaputt, 1 = heil
