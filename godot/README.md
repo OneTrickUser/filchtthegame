@@ -53,8 +53,15 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
   - **Ländereien** (Tür im Hof): Schloss mit Torturm und Uhr, Türmen, Großer Halle und Silhouette für die Fernsicht,
     Schneemann und Weihnachtsbaum am Portal, Eulerei, Bootshaus, Felsen, Bänke, Hagrids Hütte mit Kürbisbeet, See, Waldrand, Gewächshäuser, Weg Richtung
     Quidditch-Feld und Tor nach Hogsmeade – Schnee, Laternen. Wald, Feld und Dorf sind noch Platzhalter (Schild + Hinweis).
-  - **Sickel & Nebenjobs:** Rüstungen ölen, Pokale polieren (Pokalzimmer), Müll aufheben. Angekündigt: Duellierclub für
-    Squibs, Tribünen fegen, Zutaten im Wald, Geheimgang nach Hogsmeade. Neue Jobs = ein Eintrag in `FreeRoam.jobs()`.
+  - **Sickel & Nebenjobs:** Rüstungen ölen, Pokale polieren (Pokalzimmer), Müll aufheben, **Duellierclub für Squibs**.
+    Angekündigt: Tribünen fegen, Zutaten im Wald, Geheimgang nach Hogsmeade. Neue Jobs = ein Eintrag in `FreeRoam.jobs()`.
+  - **Duellierclub (Besenkammer am Ostabsatz):** Flummi gegen die Wand. A/W/D = Bahn links/Mitte/rechts – **halten** blockt
+    (sicher, wenig Punkte), **im letzten Moment drücken** fängt; danach mit A/W/D zurückwerfen, aber nicht auf den
+    Mülltonnendeckel (der deckt eine Bahn, Ball kommt schneller zurück). S = ducken bei hohen Bällen, Maus halten = blocken,
+    E = aufhören. Drei Fehler beenden die Runde. Ab Combo 8 wird's in Filchs Kopf ein echtes Duell gegen Snape, Lockhart
+    oder Malfoy (doppelte Punkte) – der erste Fehler holt ihn zurück, Flummi ins Gesicht. Rangliste der Squibs an der Wand:
+    4 Sickel je überholtem Platz; Platz 1 bringt den **Goldenen Flummi** (Pokal im Büro + Fähigkeit: Geworfenes von
+    frechen Schülern – Müll, Stinkbomben – mit E aus der Luft fangen).
   - **Notizbuch (J):** Hauptsache (Tränke für den Schulrat, Zutaten, aktuelles Ziel), Nebenjobs, Kram (Sickel, Tag, Geheimgänge).
   - **Schwarzes Brett** und **Pritsche** im Büro: Schlafen wechselt zwischen Tag und Nacht, ein neuer Tag erneuert die Jobs.
 - **Großes Treppenhaus als Zentrale** (immer offen, auch in Kapitel 1 und während des Festessens): Senke mit dem Weg

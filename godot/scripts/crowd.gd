@@ -247,6 +247,10 @@ func _process(dt: float) -> void:
 
 # Müll fallen lassen: zerknülltes Pergament oder Bonbonpapier – Filch kann es aufheben
 func _drop_litter(p: Vector3) -> void:
+	# Goldener Flummi (Duellierclub): Filch kann Geworfenes mit E aus der Luft fangen
+	if g.perks.has("flummi") and g.active == g.filch and not g.control_lock:
+		if await _throw_at_filch(p):
+			return
 	var n := Node3D.new()
 	g.lnode(n)
 	n.global_position = p + Vector3(randf_range(-0.5, 0.5), 0.03, randf_range(-0.5, 0.5))
@@ -277,6 +281,40 @@ func _drop_litter(p: Vector3) -> void:
 			litter.erase(e)
 			if is_instance_valid(n):
 				n.queue_free() })
+
+func _throw_at_filch(p: Vector3) -> bool:
+	var stink := randf() < 0.35
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.08; sm.height = 0.15
+	mi.mesh = sm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color("6fa83a") if stink else Color(0.86, 0.8, 0.64)
+	mi.material_override = mat
+	g.lnode(mi)
+	var a := p + Vector3.UP * 1.3
+	g.ui.tip("[b]E[/b] – fangen!" + (" (Stinkbombe!)" if stink else ""), 1.0)
+	var t0 := 0.0
+	var caught := false
+	while t0 < 0.9:
+		var b: Vector3 = g.filch.global_position + Vector3.UP * 1.1
+		var k := t0 / 0.9
+		mi.global_position = a.lerp(b, k) + Vector3.UP * sin(k * PI) * 0.6
+		if Input.is_action_just_pressed("interact"):
+			caught = true
+			break
+		await g.get_tree().process_frame
+		t0 += g.get_process_delta_time()
+	mi.queue_free()
+	if caught:
+		g.audio.play("pickup", -6.0, 1.5)
+		g.add_sickel(1, "Gefangen! Goldener-Flummi-Reflexe")
+		if stink:
+			g.add_ansehen(1, "Stinkbombe abgefangen")
+		return true
+	if stink:
+		g.ui.toast("Pfui! Stinkbombe. Das riecht bis zum Astronomieturm.", 2.0)
+	return false
 
 func _play_lines(gr: Dictionary) -> void:
 	talk_until = t + gr.lines.size() * 2.9 + 2.5

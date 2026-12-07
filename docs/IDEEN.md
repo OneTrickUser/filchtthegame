@@ -103,7 +103,7 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 - [ ] **Eigene Musik einlegen:** Spiel spielt eine selbst hineingelegte Datei (z. B. `musik/titel.ogg`) statt der eingebauten Musik ●
 
 ### Minispiele
-- [ ] **„Duellierclub“ für Filch:** Ping-Pong gegen die Wand als Training; Überblendung → für Filch sieht es aus, als könne er zaubern (am besten als **Traum** beim Schlafen); Rangliste trotzdem aufsteigen – Belohnung noch offen ●●●
+- [x] **„Duellierclub“ für Filch:** Ping-Pong gegen die Wand als Training; Überblendung → für Filch sieht es aus, als könne er zaubern (am besten als **Traum** beim Schlafen); Rangliste trotzdem aufsteigen – Belohnung noch offen ●●●
 
 ### Figuren und Humor
 - [ ] **Mrs. Norris** optisch näher an die Filme ●●

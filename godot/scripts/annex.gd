@@ -13,6 +13,7 @@ const ROOMS := {
 	"stock1": { "r": Rect2(8, -25, 22, 13), "h": 4.2, "title": "Erster Stock · Mädchentoilette" },
 	"schulleiter": { "r": Rect2(44, -11, 11, 11), "h": 5.5, "title": "Büro des Schulleiters" },
 	"bibliothek": { "r": Rect2(-8, -12, 15.6, 16), "h": 6.0, "y": 10.0, "title": "Bibliothek" },
+	"duell": { "r": Rect2(44, 9, 6, 14), "h": 3.6, "y": 5.0, "title": "Besenkammer · Duellierclub für Squibs" },
 }
 
 var g
@@ -437,6 +438,7 @@ func make_doors(kerker_open: Callable, kerker_exit_open: Callable) -> void:
 	]
 	if int(g.chapter) >= 3:
 		locked.remove_at(1)    # Pokalzimmer: dort gibt es jetzt den Nebenjob „Pokale polieren“
+		locked.remove_at(0)    # Besenkammer: jetzt der Duellierclub (Tür legt Duel an)
 	# Bibliothek (1. Stock, Westgalerie) – ab Kapitel 3 offen
 	if has_library:
 		add_door(Vector3(8.7, Y0 + 10.0, -4.0), "Bibliothek", Vector3(6.4, Y0 + 10.0, -4.0), -PI / 2)

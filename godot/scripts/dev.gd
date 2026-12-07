@@ -91,6 +91,8 @@ func run(main, mode: String) -> void:
 		await shot("arm_1")
 		await secs(1.5)
 		await shot("arm_2")
+	elif mode == "duel":
+		await duel_test()
 	elif mode == "hitbox":
 		await hitbox_test()
 	elif mode == "views":
@@ -892,4 +894,56 @@ func hitbox_test() -> void:
 	an._use_station("brauen", Vector3(2.0, -40, -65.0), "Am Kessel brauen")
 	await secs(1.0)
 	await shot("kessel")
+	m.get_tree().quit()
+
+# Duellierclub: Bot spielt (fängt, wirft auf freie Bahn), dann absichtlich 3 Fehler
+func _tap(action: String) -> void:
+	Input.action_press(action)
+	await frames(2)
+	Input.action_release(action)
+
+func duel_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var d: Duel = m.freeroam.duel
+	m.place_actor(m.filch, d.W(45.2, 0, 21.0), PI / 2)
+	await secs(1.0)
+	await shot("duel_room")
+	m.perks["duel_intro"] = true
+	d.start()
+	await secs(1.5)
+	await shot("duel_real")
+	var acts := 0
+	var shot_f := false
+	var t0 := Time.get_ticks_msec()
+	while acts < 40 and Time.get_ticks_msec() - t0 < 900000:
+		if d.phase == "in" and d.dur - d.pt < 0.1:
+			if d.lane == 3:
+				Input.action_press("move_b")
+				while d.phase == "in":
+					await frames(1)
+				Input.action_release("move_b")
+			else:
+				await _tap(["move_l", "move_f", "move_r"][d.lane])
+			acts += 1
+		elif d.phase == "hold":
+			await frames(10)
+			var free := (d.lid_lane + 1) % 3
+			await _tap(["move_l", "move_f", "move_r"][free])
+		if d.fantasy and not shot_f and d.phase == "in" and d.pt > 0.2:
+			shot_f = true
+			await shot("duel_fantasy")
+		await frames(1)
+	out("Duell: Punkte %d, Combo %d, Fantasie gesehen %s" % [d.score, d.combo, shot_f])
+	# jetzt nichts mehr drücken -> 3 Fehler
+	t0 = Time.get_ticks_msec()
+	while d.playing and Time.get_ticks_msec() - t0 < 300000:
+		await secs(1.0)
+		out("phase=%s pt=%.2f dur=%.2f lane=%d err=%d fps=%d" % [d.phase, d.pt, d.dur, d.lane, d.errors, Engine.get_frames_per_second()])
+	await secs(1.0)
+	await shot("duel_end")
+	await secs(4.0)
+	out("Duell Ende: best=%d flummi=%s sickel=%d" % [int(m.perks.get("duel_best", 0)), m.perks.has("flummi"), m.sickel])
+	await shot("duel_after")
 	m.get_tree().quit()

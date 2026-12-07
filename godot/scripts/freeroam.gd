@@ -23,6 +23,7 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	name = "FreeRoam"
 	_office_props()
 	refresh_day()
+	place_trophy()
 
 # ---------------- Jobs ----------------
 func jobs() -> Array:
@@ -33,8 +34,8 @@ func jobs() -> Array:
 			"desc": "Tagsüber werfen freche Schüler Papier und Bonbonpapier weg. Aufheben, einstecken, kassieren.", "spawn": Callable() },
 		{ "id": "pokale", "title": "Pokale polieren", "area": "annex", "status": "open", "pay": "5 Sickel (täglich)",
 			"desc": "Im Pokalzimmer (Treppenhaus, 2. Absatz) wartet eine Vitrine voller angelaufener Pokale.", "spawn": _spawn_trophies },
-		{ "id": "duell", "title": "Duellierclub für Squibs", "area": "annex", "status": "soon", "pay": "Ruhm, Ehre, vielleicht Sickel",
-			"desc": "Ping-Pong gegen die Wand – für Filch fühlt es sich an wie ein echtes Duell. Rangliste inklusive.", "spawn": _spawn_duel_sign },
+		{ "id": "duell", "title": "Duellierclub für Squibs", "area": "annex", "status": "open", "pay": "4 Sickel je überholtem Platz, Goldener Flummi",
+			"desc": "Besenkammer am Ostabsatz: Flummi gegen die Wand. Blocken, fangen, zurückwerfen – an der Rangliste der Squibs vorbei. Ab einer guten Combo wird's ein echtes Duell. In Filchs Kopf.", "spawn": _spawn_duel },
 		{ "id": "tribuene", "title": "Quidditch-Tribünen fegen", "area": "grounds", "status": "soon", "pay": "8 Sickel",
 			"desc": "Nach jedem Spiel: Popcorn, Wimpel, verlorene Zähne. Das Feld liegt hinter dem Hügel.", "spawn": Callable() },
 		{ "id": "wald", "title": "Zutaten im Verbotenen Wald", "area": "grounds", "status": "soon", "pay": "Trankzutaten",
@@ -94,11 +95,55 @@ func _spawn_trophies() -> void:
 			_mark("pokale")
 			g.add_sickel(5, "Pokale glänzen wieder (bis morgen)") })
 
-func _spawn_duel_sign() -> void:
+var duel: Duel
+var trophy: Node3D
+
+func _spawn_duel() -> void:
 	if annex == null:
 		return
-	_add({ "pos": Vector3(37.3, Annex.Y0 + 5.0, 12.5), "r": 1.3, "label": "Duellierclub für Squibs (Aushang)",
-		"on_done": func(): g.ui.toast("„Duellierclub für Squibs – Training: Ball gegen die Wand. Bald.“\nHandschriftlich: A. Filch, Vorsitzender.", 3.5) })
+	if duel == null:
+		duel = Duel.new()
+		add_child(duel)
+		duel.setup(g, annex)
+	_add({ "pos": Vector3(37.3, Annex.Y0 + 5.0, 12.5), "r": 1.3, "label": "Aushang lesen (Duellierclub)",
+		"on_done": func():
+			g.ui.toast("„Duellierclub für Squibs – Training täglich, Besenkammer. Zauberstab nicht nötig.“\nHandschriftlich: A. Filch, Vorsitzender.", 3.5)
+			_spawn_duel_sign_again() })
+	_spawn_duel_start()
+
+func _spawn_duel_sign_again() -> void:
+	_add({ "pos": Vector3(37.3, Annex.Y0 + 5.0, 12.5), "r": 1.3, "label": "Aushang lesen (Duellierclub)",
+		"on_done": func():
+			g.ui.toast("„Duellierclub für Squibs – Training täglich, Besenkammer. Zauberstab nicht nötig.“\nHandschriftlich: A. Filch, Vorsitzender.", 3.5)
+			_spawn_duel_sign_again() })
+
+func _spawn_duel_start() -> void:
+	_add({ "pos": duel.W(47.0, 0, 20.6), "r": 1.4, "label": "Flummi-Duell starten",
+		"on_done": func():
+			duel.start()
+			await duel.finished
+			_spawn_duel_start() })
+
+# Goldener Flummi im Büro (Wandbrett an der Westwand)
+func place_trophy() -> void:
+	if annex == null or is_instance_valid(trophy) or not g.perks.has("flummi"):
+		return
+	trophy = Node3D.new()
+	add_child(trophy)
+	var gold := annex.st.col_mat(Color(0.95, 0.75, 0.25), 0.25, 0.9, Color(0.6, 0.45, 0.1), 0.6)
+	annex.deco(Vector3(-3.82, 1.55, -63.6), Vector3(0.3, 0.05, 0.6), annex.M.wood_dark, trophy)
+	annex.deco(Vector3(-3.78, 1.62, -63.6), Vector3(0.16, 0.1, 0.16), annex.M.wood_dark, trophy)
+	var b := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = 0.09; sm.height = 0.18
+	b.mesh = sm
+	b.material_override = gold
+	trophy.add_child(b)
+	b.position = Vector3(-3.78, Annex.Y0 + 1.76, -63.6)
+	annex.sign_text("Goldener Flummi", Vector3(-3.8, 2.0, -63.6), PI / 2, 16)
+	for c in trophy.get_children():
+		if c is MeshInstance3D and c != b:
+			c.position.y += Annex.Y0
 
 # ---------------- Büro: Schwarzes Brett + Pritsche ----------------
 func _office_props() -> void:
