@@ -51,7 +51,7 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 - **Troll:** stürmt heran, wenn er Filch entdeckt, trifft mit der Keule und wirft ihn um – dann zurück an den Kerkereingang.
 - **Geheimgänge** (Wandteppich, Statuen, Falltür, lockerer Stein): erst untersuchen und finden – Mrs. Norris wittert sie
   (Glitzern), Filch spürt einen Luftzug. Danach kann man von jedem gefundenen Gang zu jedem anderen reisen. Gefundene Gänge
-  bleiben für immer bekannt.
+  gehören zum Spielstand – bei „Neues Spiel“ (oder einem Level aus der Auswahl) muss man sie wieder entdecken.
 - Schloss aus der Browser-Version: Hof, Terrasse, Korridor, Fackeln mit Funken, Ritterrüstungen
 - Figuren-Galerie hinter der Tür im Korridor (alle Figuren mit eigenen Gesten)
 - Schüler-Grüppchen und Spaziergänger, Sprechblasen. Nur etwa 40 % reagieren auf Filch, davon ist gut die Hälfte frech

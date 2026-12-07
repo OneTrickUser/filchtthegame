@@ -1,5 +1,5 @@
 # Geheimgänge: erst finden (untersuchen; Mrs. Norris wittert sie und lässt sie glitzern), danach als Schnellreise nutzbar.
-# Einmal gefunden bleibt ein Gang für immer bekannt (in der Fortschrittsdatei gespeichert).
+# Gefundene Gänge gehören zum Spielstand – ein neues Spiel muss sie wieder entdecken.
 class_name Tunnels
 extends Node3D
 

@@ -110,9 +110,6 @@ func _ready() -> void:
 	settings.apply(self)
 	ui.settings_changed.connect(func(): settings.apply(self))
 	save = load_save()
-	tunnels_found = []
-	for id in _progress().get("tunnels", []):
-		tunnels_found.append(String(id))
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--dev="):
 			dev_mode = a.substr(6)
@@ -302,7 +299,7 @@ func load_save() -> Dictionary:
 	var d = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
 	return d if d is Dictionary else {}
 
-# Fortschritt (getrennt vom Spielstand): höchster erreichter Speicherpunkt, gefundene Geheimgänge
+# Fortschritt (getrennt vom Spielstand): höchster erreichter Speicherpunkt
 func _progress() -> Dictionary:
 	if FileAccess.file_exists(PROGRESS_PATH):
 		var d = JSON.parse_string(FileAccess.get_file_as_string(PROGRESS_PATH))
@@ -326,10 +323,7 @@ var tunnels_found: Array = []
 func add_tunnel(id: String) -> void:
 	if id in tunnels_found:
 		return
-	tunnels_found.append(id)
-	var d := _progress()
-	d["tunnels"] = tunnels_found
-	_store_progress(d)
+	tunnels_found.append(id)   # gehört zum Spielstand: ein neues Spiel muss sie wieder finden
 
 # Auswahl mit Maus (Spiel steht still, solange die Liste offen ist)
 func choose(title: String, options: Array) -> int:
@@ -344,7 +338,7 @@ func choose(title: String, options: Array) -> int:
 	return r
 
 func write_save(ch: int, step: int) -> void:
-	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected, "map": has_map, "perks": perks }
+	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected, "map": has_map, "perks": perks, "tunnels": tunnels_found }
 	if dev_mode != "":
 		return
 	var pd := _progress()
@@ -391,7 +385,11 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	sneak_on = false
 	if fresh:
 		ansehen = 30.0; conf = 0; collected = []; has_map = false; perks = {}
+		tunnels_found = []
 	else:
+		tunnels_found = []
+		for id in save.get("tunnels", []):
+			tunnels_found.append(String(id))
 		ansehen = float(save.get("ansehen", 30.0)); conf = int(save.get("conf", 0)); collected = save.get("collected", [])
 		has_map = bool(save.get("map", false))
 		perks = save.get("perks", {})
