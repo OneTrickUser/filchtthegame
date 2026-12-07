@@ -864,16 +864,30 @@ func _start_rebind(action: String) -> void:
 # Auswahlliste (z. B. Geheimgang-Ziel). Liefert den Index oder -1 (Abbrechen / Esc).
 signal choice_made(i: int)
 var choice_panel: Control
-func choose(title: String, options: Array) -> int:
+func choose(title: String, options: Array, info := "") -> int:
 	choice_panel = PanelContainer.new()
 	choice_panel.add_theme_stylebox_override("panel", parchment(0.97))
-	place(choice_panel, Control.PRESET_CENTER, -260, -60 - options.size() * 36, 260, 80 + options.size() * 36)
+	var extra := 0 if info == "" else 40 + info.count("\n") * 14
+	place(choice_panel, Control.PRESET_CENTER, -260, -60 - options.size() * 36 - extra, 260, 80 + options.size() * 36 + extra)
+	choice_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	choice_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
 	var h := lbl(32, Color(0.45, 0.15, 0.08), font_b)
 	h.text = title
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	v.add_child(h)
+	if info != "":
+		var inf := RichTextLabel.new()
+		inf.bbcode_enabled = true
+		inf.fit_content = true
+		inf.scroll_active = false
+		inf.custom_minimum_size = Vector2(440, 0)
+		inf.add_theme_font_size_override("normal_font_size", 18)
+		inf.add_theme_font_size_override("bold_font_size", 18)
+		inf.add_theme_color_override("default_color", Color(0.22, 0.16, 0.1))
+		inf.text = info
+		v.add_child(inf)
 	for i in options.size():
 		var b := button(options[i], "")
 		b.custom_minimum_size = Vector2(440, 50)

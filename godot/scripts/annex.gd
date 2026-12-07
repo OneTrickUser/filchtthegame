@@ -758,14 +758,58 @@ func _build_workshop() -> void:
 func _offer_station(kind: String, at: Vector3, label: String) -> void:
 	g.add_interact({ "pos": at, "r": 1.3, "label": label, "extra": true, "on_done": func(): await _use_station(kind, at, label) })
 
+# Story-Rezept am Kessel (setzt das Kapitel): { "name", "needs": {id: n}, "names": {id: Anzeigename}, "brew": Callable }
+var special_brew := {}
+
+func _inventory_info() -> String:
+	var parts: Array = []
+	var names: Dictionary = special_brew.get("names", {})
+	for id in g.items:
+		parts.append("%s ×%d" % [names.get(id, id), int(g.items[id])])
+	var inv := ", ".join(parts) if not parts.is_empty() else "nichts"
+	return "[b]Dabei:[/b] %s\n[b]Sickel:[/b] %d   ·   [b]Im Regal:[/b] %d konfiszierte Sachen" % [inv, g.sickel, g.stored_conf()]
+
+func _special_missing() -> Array:
+	var miss: Array = []
+	var names: Dictionary = special_brew.get("names", {})
+	for id in special_brew.needs:
+		var have := int(g.items.get(id, 0))
+		var need := int(special_brew.needs[id])
+		if have < need:
+			miss.append("%s (%d/%d)" % [names.get(id, id), have, need])
+	return miss
+
 func _use_station(kind: String, at: Vector3, label: String) -> void:
 	var opts: Array = []
 	var list: Array = RECIPES[kind]
+	var sp := kind == "brauen" and not special_brew.is_empty()
+	var info := ""
+	if sp:
+		var names: Dictionary = special_brew.get("names", {})
+		var zut: Array = []
+		for id in special_brew.needs:
+			zut.append("%s %d/%d" % [names.get(id, id), mini(int(g.items.get(id, 0)), int(special_brew.needs[id])), int(special_brew.needs[id])])
+		opts.append("★ %s – %s" % [special_brew.name, ", ".join(zut)])
+		info = _inventory_info()
 	for r in list:
 		opts.append("%s – %s (%s)" % [r[1], r[3], "schon hergestellt" if g.perks.has(r[0]) else "%d Sachen" % r[2]])
 	opts.append("Lieber nicht")
 	var title := "%s · im Regal: %d konfiszierte Sachen" % ["Kessel" if kind == "brauen" else "Werkbank", g.stored_conf()]
-	var i: int = await g.choose(title, opts)
+	if sp:
+		title = "Kessel"
+	var i: int = await g.choose(title, opts, info)
+	if sp:
+		if i == 0:
+			var miss := _special_missing()
+			if not miss.is_empty():
+				g.ui.toast("Es fehlt noch: " + ", ".join(miss), 3.0)
+			else:
+				var cb: Callable = special_brew.brew
+				special_brew = {}
+				await cb.call()
+			_offer_station(kind, at, label)
+			return
+		i -= 1
 	if i >= 0 and i < list.size():
 		var r: Array = list[i]
 		if g.perks.has(r[0]):

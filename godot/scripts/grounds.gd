@@ -18,7 +18,7 @@ const PATHS := [
 	[Vector2(-6, -18), Vector2(10, 10), Vector2(14, 40), Vector2(4, 80), Vector2(0, 122)],
 	[Vector2(10, 10), Vector2(40, 12), Vector2(86, 10)],
 	[Vector2(14, 40), Vector2(36, 62)],
-	[Vector2(-30, 22), Vector2(-50, 44), Vector2(-64, 52)],
+	[Vector2(-30, 22), Vector2(-31.5, 28), Vector2(-32.7, 34.5), Vector2(-40, 40), Vector2(-50, 46), Vector2(-64, 52)],
 ]
 
 var g
@@ -207,8 +207,14 @@ func _castle_front() -> void:
 		st.box(v(bx, 18.1, -45.75), Vector3(2.6, 0.18, 0.18), M.iron, false)
 		var tip := st.box(v(bx, 11.9, -45.75), Vector3(1.56, 1.56, 0.06), st.col_mat(house_cols[i], 0.85), false)
 		tip.rotation.z = PI / 4
-	for k in 3:
-		st.box(v(0, 0.12 + k * 0.24, -43.2 - k * 0.6 + 1.2), Vector3(12.0 - k * 1.6, 0.24, 1.2), M.castle_dark, false)
+	# Treppe: zwei Stufen + Podest bis zur Tür, alles begehbar (Stufen 0,2 m < Stufenhöhe)
+	solid(-5.0, 5.0, -45.4, -42.6, 0.0, 0.6, M.castle_dark)
+	solid(-5.6, 5.6, -42.6, -42.0, 0.0, 0.4, M.castle_dark)
+	solid(-6.2, 6.2, -42.0, -41.4, 0.0, 0.2, M.castle_dark)
+	# Tür, Pilaster und Laternen sind massiv – man läuft nicht mehr hinein
+	solid(-3.4, 3.4, -45.4, -44.5, 0.0, 8.0, null)
+	for sd in [-1.0, 1.0]:
+		solid(sd * 4.0 - 0.55, sd * 4.0 + 0.55, -45.4, -43.95, 0.0, 10.0, null)
 	st.label("Hogwarts", v(0, 12.6, -45.0), 80, Color(0.9, 0.82, 0.55), 0.0, 8)
 	# Ecktürme der Front
 	for t in [[-42.0, -52.0, 6.0, 32.0], [42.0, -52.0, 6.0, 32.0], [-75.0, -57.0, 5.0, 27.0], [95.0, -57.0, 5.0, 27.0]]:

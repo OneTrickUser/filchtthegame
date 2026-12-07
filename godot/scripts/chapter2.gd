@@ -47,6 +47,7 @@ func run(start := 0) -> void:
 	for i in range(start, steps.size()):
 		g.write_save(2, i)
 		await steps[i].call(i == start)
+		g.ui.set_objective("")    # zwischen Aufgaben: nichts anzeigen
 
 # ---------------- Türen ----------------
 func _make_doors() -> void:

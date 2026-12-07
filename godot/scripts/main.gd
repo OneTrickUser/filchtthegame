@@ -347,12 +347,12 @@ func add_tunnel(id: String) -> void:
 	tunnels_found.append(id)   # gehört zum Spielstand: ein neues Spiel muss sie wieder finden
 
 # Auswahl mit Maus (Spiel steht still, solange die Liste offen ist)
-func choose(title: String, options: Array) -> int:
+func choose(title: String, options: Array, info := "") -> int:
 	if ui.choice_panel != null:
 		return -1
 	control_lock = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var r: int = await ui.choose(title, options)
+	var r: int = await ui.choose(title, options, info)
 	if dev_mode == "" and state == "play":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	control_lock = false

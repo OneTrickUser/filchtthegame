@@ -18,6 +18,7 @@ func run(start := 0) -> void:
 	for i in range(start, steps.size()):
 		g.write_save(0, i)
 		await steps[i].call(i == start)
+		g.ui.set_objective("")    # zwischen Aufgaben: nichts anzeigen
 
 func _make_percy() -> void:
 	percy = g.make_npc("percy", Vector3(4.5, -30, 11), 0.0)

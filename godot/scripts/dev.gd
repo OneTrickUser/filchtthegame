@@ -91,6 +91,8 @@ func run(main, mode: String) -> void:
 		await shot("arm_1")
 		await secs(1.5)
 		await shot("arm_2")
+	elif mode == "hitbox":
+		await hitbox_test()
 	elif mode == "views":
 		# VIEWS="x,y,z,camyaw,pitch,dist;..."  DEV_START=ch,step
 		var stv := OS.get_environment("DEV_START").split(",")
@@ -827,3 +829,67 @@ func adults_test() -> void:
 	ns[1].go([Vector3(-2, 0, 0)], 1.4)
 	await secs(1.2)
 	await shot("ad_walk")
+
+# Kollisionstest: Kordel, Felsturm, Portal, Hoftür, Kerkertür (headless-fähig, Ausgabe per out)
+func _go(a, target: Vector3, sec: float, jump_at := -1.0) -> void:
+	var t0 := 0.0
+	while t0 < sec:
+		var d: Vector3 = target - a.global_position
+		d.y = 0
+		if d.length() < 0.25:
+			break
+		a.input_dir = d.normalized()
+		if jump_at > 0.0 and d.length() < jump_at and a.is_on_floor():
+			a.jump()
+		await m.get_tree().process_frame
+		t0 += m.get_process_delta_time()
+	a.input_dir = Vector3.ZERO
+
+func hitbox_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = true
+	var f = m.filch
+	m.chapter_ref._mushroom_spots()
+	await frames(3)
+	place(f, Vector3(0.0, -30, -4.0), -PI / 2)
+	await frames(5)
+	await _go(f, Vector3(-6.0, -30, -4.0), 3.0)
+	out("Kordel ohne Sprung: x=%.2f (soll > -3)" % f.global_position.x)
+	place(f, Vector3(-1.0, -30, -4.0), -PI / 2)
+	await frames(5)
+	await _go(f, Vector3(-6.0, -30, -4.0), 3.0, 3.6)
+	out("Kordel mit Sprung: x=%.2f (soll < -3.2)" % f.global_position.x)
+	var Yg := Grounds.Y
+	place(f, Vector3(-47.0, Yg, 54.0), -0.6)
+	await frames(5)
+	for e in [[-49.0, 56.0], [-50.6, 58.4], [-52.9, 59.6], [-55.2, 61.0], [-57.4, 63.0]]:
+		await _go(f, Vector3(e[0], Yg, e[1]), 2.5, 2.2)
+		await secs(0.4)
+		out("Turm Stufe (%.1f,%.1f): pos=(%.1f, h=%.2f, %.1f)" % [e[0], e[1], f.global_position.x, f.global_position.y - Yg, f.global_position.z])
+	place(f, Vector3(0.0, Yg, -38.0), PI)
+	await frames(5)
+	await _go(f, Vector3(0.0, Yg, -47.0), 4.0)
+	out("Portal: z=%.2f h=%.2f (soll z>-44.6, h~0.6)" % [f.global_position.z, f.global_position.y - Yg])
+	place(f, Vector3(3.0, Yg, -38.0), PI)
+	await frames(5)
+	await _go(f, Vector3(4.0, Yg, -46.0), 4.0)
+	out("Pilaster: z=%.2f (soll > -44.1)" % f.global_position.z)
+	place(f, Vector3(-4.0, 0, 16.0), 0.0)
+	await frames(5)
+	await _go(f, Vector3(-4.0, 0, 22.0), 3.0)
+	out("Hoftür: z=%.2f" % f.global_position.z)
+	place(f, Vector3(-0.5, 0, -50.0), -PI / 2)
+	await frames(5)
+	await _go(f, Vector3(-5.0, 0, -50.0), 3.0)
+	out("Kerkertür: x=%.2f (soll > -3.3)" % f.global_position.x)
+	var an = m.chapter_ref.annex
+	m.add_item("rezept", 1); m.add_item("zwielichtpilz", 2)
+	an.special_brew = { "name": "Besänftigungstrank", "needs": { "rezept": 1, "hornpulver": 1, "zwielichtpilz": 3 },
+		"names": { "rezept": "Rezeptseite", "hornpulver": "Hornpulver", "zwielichtpilz": "Zwielichtpilze" }, "brew": func(): pass }
+	place(f, Vector3(2.0, -40, -64.6), PI)
+	await frames(5)
+	an._use_station("brauen", Vector3(2.0, -40, -65.0), "Am Kessel brauen")
+	await secs(1.0)
+	await shot("kessel")
+	m.get_tree().quit()

@@ -48,6 +48,7 @@ func run(start := 0) -> void:
 	for i in range(start, steps.size()):
 		g.write_save(1, i)
 		await steps[i].call(i == start)
+		g.ui.set_objective("")    # zwischen Aufgaben: nichts anzeigen
 
 func fresh_place(p: Vector3, yaw: float) -> void:
 	g.place_actor(g.filch, p, yaw)

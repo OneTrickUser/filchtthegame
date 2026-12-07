@@ -59,6 +59,7 @@ func run(start := 0) -> void:
 	for i in range(start, steps.size()):
 		g.write_save(3, i)
 		await steps[i].call(i == start)
+		g.ui.set_objective("")    # zwischen Aufgaben: nichts anzeigen
 
 # ---------------- Helfer ----------------
 func fresh_place(p: Vector3, yaw: float) -> void:
@@ -555,32 +556,38 @@ func step_detention(fresh: bool) -> void:
 		["hagrid", "Keine Sorge, ich pass auf sie auf. Fang, mein Hund, ist ja auch dabei."],
 		["filch", "Ich bleib am Waldrand. Falls einer schreiend rausgerannt kommt. Ich hör's gern."],
 	])
+	await g.say([
+		["filch", "Und wo wachsen diese Zwielichtpilze? Ich brauch drei Stück."],
+		["hagrid", "Die verstecken sich, Argus. Unter umgestürzten Stämmen, zwischen Felsen – und einer wächst immer oben auf dem alten Felsturm, wo kein Reh hinkommt."],
+		["filch", "Klettern. In meinem Alter. Großartig."],
+	])
+	# um die Hütte herum, nicht durch sie hindurch
+	var Yg := Grounds.Y
+	var route := [Vector3(-31.5, Yg, 29.0), Vector3(-32.7, Yg, 34.5), Vector3(-40.0, Yg, 40.0), Vector3(-50.0, Yg, 46.0),
+		Grounds.FOREST_GATE + Vector3(4, 0, -3), Grounds.FOREST_GATE + Vector3(-6, 0, 2)]
 	for k in kids:
-		k.npc.go([Grounds.FOREST_GATE + Vector3(4, 0, -3), Grounds.FOREST_GATE + Vector3(-6, 0, 2)], 1.6)
-	hag.go([Grounds.FOREST_GATE + Vector3(4, 0, -3), Grounds.FOREST_GATE + Vector3(-6, 0, 2)], 1.6)
-	# Zwielichtpilze am Waldrand
-	var spots := [Vector3(-58.5, Grounds.Y, 46.0), Vector3(-62.0, Grounds.Y, 57.5), Vector3(-54.5, Grounds.Y, 55.0)]
+		k.npc.go(route, 1.6)
+	hag.go(route, 1.6)
+	# Zwielichtpilze am Waldrand: versteckt (Stamm, Felsnische, Felsturm), keine Marker
+	var spots := _mushroom_spots()
 	var picked := { "n": 0 }
-	var nodes: Array = []
 	for p in spots:
 		var shroom := _mushroom()
 		g.lnode(shroom)
 		shroom.global_position = p
-		nodes.append(shroom)
-		var mkp = g.add_marker(p, 1.0)
-		g.add_interact({ "pos": p, "r": 1.3, "label": "Zwielichtpilz pflücken", "hold": 1.0, "anim": "tinker",
+		g.add_interact({ "pos": p, "r": 1.2, "label": "Zwielichtpilz pflücken", "hold": 1.0, "anim": "tinker",
 			"on_done": func():
 				picked.n += 1
 				shroom.queue_free()
-				g.remove_marker(mkp)
 				g.add_item("zwielichtpilz", 1)
 				g.audio.play("pickup", -6.0, 1.2) })
-	ui.set_objective("Pflück [b]Zwielichtpilze[/b] am Waldrand (0/3).")
+	var obj := "Such [b]Zwielichtpilze[/b] am Waldrand (%d/3).\n[font_size=16]Unter Stämmen, zwischen Felsen, oben auf dem Felsturm. Sie leuchten schwach.[/font_size]"
+	ui.set_objective(obj % 0)
 	var last := 0
 	while picked.n < 3:
 		if picked.n != last:
 			last = picked.n
-			ui.set_objective("Pflück [b]Zwielichtpilze[/b] am Waldrand (%d/3)." % picked.n)
+			ui.set_objective(obj % picked.n)
 		for k in kids:
 			if is_instance_valid(k.npc) and k.npc.arrived():
 				k.npc.queue_free()
@@ -614,9 +621,38 @@ func _call_back(k: Dictionary) -> void:
 		n.global_position = g.filch.global_position + Vector3(-sin(g.filch.yaw), 0, -cos(g.filch.yaw)) * 2.0 if n.global_position.distance_to(g.filch.global_position) > 30.0 else n.global_position
 	g.audio.play("whistle" if ResourceLoader.exists("res://audio/whistle.wav") else "alert", -8.0, 1.6)
 
+# Baut die drei Fundorte und gibt die Pilzpositionen zurück
+func _mushroom_spots() -> Array:
+	var gr: Grounds = g.grounds
+	var Yg := Grounds.Y
+	var bark := annex.st.col_mat(Color(0.24, 0.17, 0.11), 0.95)
+	var rock: Material = gr.M.rock
+	var snow := annex.st.col_mat(Color(0.82, 0.84, 0.9), 0.9)
+	# 1) umgestürzter Stamm, Pilz auf der wegabgewandten Seite
+	var trunk := annex.st.cyl(Vector3(-56.0, Yg + 0.45, 43.0), 0.45, 5.4, bark, "x", null, -1.0, 10)
+	trunk.rotation.y = 0.12
+	annex.st.cyl(Vector3(-53.2, Yg + 0.45, 42.66), 0.47, 0.06, annex.st.col_mat(Color(0.55, 0.42, 0.28), 0.9), "x", null, -1.0, 10).rotation.y = 0.12
+	gr.solid(-58.7, -53.3, 42.4, 43.6, 0.0, 0.9, null)
+	annex.st.box(Vector3(-56.0, Yg + 0.92, 43.0), Vector3(5.0, 0.06, 0.6), snow, false)
+	var a := Vector3(-56.6, Yg, 42.15)
+	# 2) Felsnische: drei Brocken, Öffnung zum Wald hin
+	for r in [[-64.5, 61.6, 1.4, 1.6], [-63.0, 59.6, 1.2, 1.3], [-66.2, 59.4, 1.1, 1.5]]:
+		var c := annex.st.cyl(Vector3(r[0], Yg + r[3] * 0.5, r[1]), r[2] * 0.75, r[3], rock, "y", null, r[2], 7)
+		c.rotation.y = r[0]
+		gr.solid(r[0] - r[2] * 0.8, r[0] + r[2] * 0.8, r[1] - r[2] * 0.8, r[1] + r[2] * 0.8, 0.0, r[3], null)
+	var b := Vector3(-64.6, Yg, 59.7)
+	# 3) Felsturm: Blöcke wie eine Treppe, jeder 0,8 m höher, mit Lücken zum Springen
+	var steps := [[-49.0, 56.0, 0.8, 1.8], [-50.6, 58.4, 1.6, 1.5], [-52.9, 59.6, 2.4, 1.5], [-55.2, 61.0, 3.2, 1.4], [-57.4, 63.0, 4.0, 2.0]]
+	for e in steps:
+		var hs: float = e[3] / 2.0
+		gr.solid(e[0] - hs, e[0] + hs, e[1] - hs, e[1] + hs, 0.0, e[2], rock)
+		annex.st.box(Vector3(e[0], Yg + e[2] + 0.03, e[1]), Vector3(e[3] * 0.9, 0.06, e[3] * 0.9), snow, false)
+	var c3 := Vector3(-57.6, Yg + 4.06, 63.2)
+	return [a, b, c3]
+
 func _mushroom() -> Node3D:
 	var n := Node3D.new()
-	var glow := annex.st.col_mat(Color(0.55, 0.45, 0.95), 0.4, 0.0, Color(0.5, 0.4, 1.0), 2.2)
+	var glow := annex.st.col_mat(Color(0.5, 0.42, 0.85), 0.4, 0.0, Color(0.5, 0.4, 1.0), 1.1)
 	var stem := annex.st.col_mat(Color(0.85, 0.82, 0.75), 0.8)
 	for k in 3:
 		var o := Vector3(cos(k * 2.1) * 0.16, 0, sin(k * 2.1) * 0.16)
@@ -640,8 +676,8 @@ func _mushroom() -> Node3D:
 		n.add_child(cap)
 	var l := OmniLight3D.new()
 	l.light_color = Color(0.55, 0.45, 1.0)
-	l.light_energy = 0.8
-	l.omni_range = 3.0
+	l.light_energy = 0.5
+	l.omni_range = 2.2
 	l.position = Vector3(0, 0.4, 0)
 	n.add_child(l)
 	return n
@@ -658,10 +694,23 @@ func step_brew(fresh: bool) -> void:
 	ui.set_objective("Zurück ins [b]Büro[/b] – an den [b]Kessel[/b].")
 	var mk = g.add_marker(Vector3(2.0, Y0 + 0.6, -65.9), 1.2)
 	var done := { "v": false }
-	g.add_interact({ "pos": Vector3(1.4, Y0, -65.1), "r": 1.5, "label": "Besänftigungstrank brauen", "hold": 4.0, "anim": "tinker", "sound": "clank",
-		"cond": func(): return zone() == "buero",
-		"on_done": func(): done.v = true })
-	g.skip_fn = func(): done.v = true
+	ui.tip("Am Kessel [b]E[/b] → [b]Besänftigungstrank[/b] auswählen.", 6.0)
+	annex.special_brew = { "name": "Besänftigungstrank", "needs": { "rezept": 1, "hornpulver": 1, "zwielichtpilz": 3 },
+		"names": { "rezept": "Rezeptseite", "hornpulver": "Hornpulver", "zwielichtpilz": "Zwielichtpilze", "trank_schulrat": "Besänftigungstrank" },
+		"brew": func():
+			g.control_lock = true
+			if g.filch.rig:
+				g.filch.rig.tinker = true
+			for k in 4:
+				g.audio.play("clank" if k % 2 == 0 else "whoosh", -8.0, 0.7 + k * 0.1)
+				await g.wait(0.8)
+			if g.filch.rig:
+				g.filch.rig.tinker = false
+			g.control_lock = false
+			done.v = true }
+	g.skip_fn = func():
+		annex.special_brew = {}
+		done.v = true
 	await g.wait_until(func(): return done.v)
 	g.skip_fn = Callable()
 	g.remove_marker(mk)

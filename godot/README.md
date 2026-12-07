@@ -44,7 +44,11 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 - **Kapitel 3 „Weihnachten“ – ab hier offene Welt:** Die Hauptquest läuft weiter (Rezept für einen Besänftigungstrank
   aus der **Verbotenen Abteilung** der Bibliothek – nachts, mit einem unsichtbaren Besucher; **Hornpulver** aus Snapes
   Vorratskammer im Kerker – für Sickel kaufen oder heimlich nehmen, wenn er wegschaut; **Strafarbeit**: vier Schüler über
-  die Ländereien zu Hagrid bringen und Ausreißer zurückpfeifen; **Zwielichtpilze** am Waldrand; erster Trank am Kessel).
+  die Ländereien zu Hagrid bringen und Ausreißer zurückpfeifen; drei versteckte **Zwielichtpilze** am Waldrand – unter
+  einem Stamm, in einer Felsnische, oben auf dem Felsturm (Kletterpartie); erster Trank am Kessel: **E → Trank auswählen**,
+  das Menü zeigt Zutaten und Inventar).
+  Türen zeigen ihr Ziel: Katzenklappe = Hausmeister, Hauswappen = Treppenhaus, Buch = Bibliothek, Pfütze = Mädchenklo,
+  Pokal, Mond = Astronomieturm, Gold/Stern = Schulleiter, Kette + Totenkopf = Kerker, vernagelt = verboten.
   Dazwischen ist alles frei begehbar, nichts muss:
   - **Ländereien** (Tür im Hof): Schloss mit Torturm und Uhr, Türmen, Großer Halle und Silhouette für die Fernsicht,
     Schneemann und Weihnachtsbaum am Portal, Eulerei, Bootshaus, Felsen, Bänke, Hagrids Hütte mit Kürbisbeet, See, Waldrand, Gewächshäuser, Weg Richtung
