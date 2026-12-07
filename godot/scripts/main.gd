@@ -68,6 +68,15 @@ var dev_mode := ""
 var dev_drive := false
 var dev_cat_follow := false
 var story_done := false
+# offene Welt (ab Kapitel 3)
+var sickel := 0             # Geld aus Nebenjobs
+var items := {}             # Trankzutaten und Questsachen: id -> Anzahl
+var day := 1
+var day_done := {}          # Nebenjobs, die heute schon erledigt sind
+var freeroam: FreeRoam
+var journal: Journal
+var chapter_ref             # laufendes Kapitel-Skript (für Tag/Nacht)
+var grounds: Grounds
 var dbg := {}
 
 const START_FLAG := "user://start_laeuft.flag"
@@ -102,6 +111,9 @@ func _ready() -> void:
 	map_view.g = self
 	ui.full.add_child(map_view)
 	ui.full.move_child(map_view, ui.hud.get_index() + 1)
+	journal = Journal.new()
+	ui.full.add_child(journal)
+	journal.build(self)
 	setup_environment()
 	spawn_actors()
 	setup_camera()
@@ -148,12 +160,18 @@ func setup_input() -> void:
 	add_key("skip", [KEY_N])
 	add_key("lantern", [KEY_L])
 	add_key("map", [KEY_M])
+	add_key("journal", [KEY_J])
 	add_key("pause", [KEY_ESCAPE, KEY_P])
 
 func _unhandled_input(e: InputEvent) -> void:
 	if in_cine and state == "play" and not ui.dialog_active:
 		if e.is_action_pressed("jump") or e.is_action_pressed("interact") or e.is_action_pressed("pause"):
 			cine_skip = true
+			get_viewport().set_input_as_handled()
+		return
+	if journal.is_open:
+		if e.is_action_pressed("pause") or e.is_action_pressed("journal"):
+			journal.close()
 			get_viewport().set_input_as_handled()
 		return
 	if e.is_action_pressed("pause"):
@@ -171,6 +189,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if e.is_action_pressed("map"):
 		toggle_map()
+		return
+	if e.is_action_pressed("journal") and not map_view.is_open and not ui.dialog_active and not in_cine:
+		journal.open()
 		return
 	if map_view.is_open:
 		return
@@ -254,7 +275,7 @@ func _on_menu(a: String) -> void:
 				ui.pause_menu.visible = true
 		"levels":
 			ui.title_menu.visible = false
-			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS]], _reached)
+			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS], ["Kapitel 3 – Weihnachten", Chapter3.STEPS]], _reached)
 			ui.level_screen.visible = true
 		"levels_back":
 			ui.level_screen.visible = false
@@ -338,7 +359,8 @@ func choose(title: String, options: Array) -> int:
 	return r
 
 func write_save(ch: int, step: int) -> void:
-	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected, "map": has_map, "perks": perks, "tunnels": tunnels_found }
+	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected, "map": has_map, "perks": perks, "tunnels": tunnels_found,
+		"sickel": sickel, "items": items, "day": day }
 	if dev_mode != "":
 		return
 	var pd := _progress()
@@ -386,7 +408,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	if fresh:
 		ansehen = 30.0; conf = 0; collected = []; has_map = false; perks = {}
 		tunnels_found = []
+		sickel = 0; items = {}; day = 1
 	else:
+		sickel = int(save.get("sickel", 0)); items = save.get("items", {}); day = int(save.get("day", 1))
 		tunnels_found = []
 		for id in save.get("tunnels", []):
 			tunnels_found.append(String(id))
@@ -396,6 +420,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	if ch >= 1:
 		has_map = true
 	ui.set_ansehen(ansehen)
+	ui.set_money(sickel, ch >= 3)
 	chapter = ch
 	Npc.gold_level = clampf(0.08 + float(ch) / 7.0, 0.0, 1.0)
 	conf_carried = 0
@@ -414,12 +439,23 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		await Prologue.new(self).run(step)
 		step = 0
 	if ch <= 1:
+		chapter = 1
 		load_level("castle")
 		await Chapter1.new(self).run(step)
 		step = 0
 	# Kapitel 2: Schloss frisch laden (keine Reste aus Kapitel 1)
+	if ch <= 2:
+		chapter = 2
+		load_level("castle")
+		chapter_ref = Chapter2.new(self)
+		await chapter_ref.run(step)
+		step = 0
+	# Kapitel 3: offene Welt (Ländereien, Nebenjobs) + Weihnachten
+	chapter = 3
+	ui.set_money(sickel, true)
 	load_level("castle")
-	await Chapter2.new(self).run(step)
+	chapter_ref = Chapter3.new(self)
+	await chapter_ref.run(step)
 
 # ---------------- Level ----------------
 func load_level(which: String) -> void:
@@ -436,6 +472,11 @@ func load_level(which: String) -> void:
 	station = null
 	village = null
 	castle = null
+	freeroam = null
+	grounds = null
+	day_done = {}
+	if journal:
+		journal.close()
 	gallery = null
 	crowd = null
 	level_root = Node3D.new()
@@ -747,7 +788,7 @@ func _process(dt: float) -> void:
 	_vitals(dt)
 	if map_view.is_open and not map_view.scripted and (ui.dialog_active or control_lock):
 		map_view.close()
-	var can_move := not control_lock and not ui.dialog_active and not map_view.is_open
+	var can_move := not control_lock and not ui.dialog_active and not map_view.is_open and not journal.is_open
 	var move := Vector2.ZERO
 	if can_move:
 		move = Input.get_vector("move_l", "move_r", "move_b", "move_f")
@@ -944,6 +985,17 @@ func add_ansehen(v: float, why := "") -> void:
 	ansehen = clampf(ansehen + v, 0.0, 100.0)
 	ui.set_ansehen(ansehen)
 	ui.toast("%s%d Ansehen%s" % ["+" if v > 0 else "", int(v), ("\n[font_size=18]" + why + "[/font_size]") if why != "" else ""], 1.8)
+
+func add_sickel(n: int, why := "") -> void:
+	sickel = maxi(0, sickel + n)
+	ui.set_money(sickel)
+	if n != 0:
+		ui.toast("%s%d Sickel%s" % ["+" if n > 0 else "", n, ("\n[font_size=18]" + why + "[/font_size]") if why != "" else ""], 1.8)
+
+func add_item(id: String, n := 1) -> void:
+	items[id] = int(items.get(id, 0)) + n
+	if int(items[id]) <= 0:
+		items.erase(id)
 
 func add_conf(n: int) -> void:
 	conf += n
@@ -1251,7 +1303,7 @@ func make_portraits() -> void:
 		["fred", "res://models/fred.glb", 0.09, 0.24], ["george", "res://models/george.glb", 0.09, 0.24], ["peeves", "res://models/peeves.glb", 0.0, 0.32],
 		["schueler", "res://models/bomber.glb", 0.09, 0.22], ["hagrid", "res://models/g_hagrid.glb", 0.1, 0.3], ["quirrell", "res://models/g_quirrell.glb", 0.08, 0.24],
 		["mcgonagall", "res://models/g_mcgonagall.glb", 0.08, 0.24], ["snape", "res://models/g_snape.glb", 0.08, 0.24], ["hermine", "res://models/g_hermine.glb", 0.09, 0.23],
-		["dumbledore", "res://models/g_dumbledore.glb", 0.08, 0.26]]
+		["dumbledore", "res://models/g_dumbledore.glb", 0.08, 0.26], ["draco", "res://models/g_draco.glb", 0.09, 0.23]]
 	var vp := SubViewport.new()
 	vp.size = Vector2i(192, 192)
 	vp.own_world_3d = true

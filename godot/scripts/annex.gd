@@ -12,6 +12,7 @@ const ROOMS := {
 	"treppen": { "r": Rect2(8, -10, 30, 34), "h": 20.0, "title": "Großes Treppenhaus" },
 	"stock1": { "r": Rect2(8, -25, 22, 13), "h": 4.2, "title": "Erster Stock · Mädchentoilette" },
 	"schulleiter": { "r": Rect2(44, -11, 11, 11), "h": 5.5, "title": "Büro des Schulleiters" },
+	"bibliothek": { "r": Rect2(-8, -12, 15.6, 16), "h": 6.0, "y": 10.0, "title": "Bibliothek" },
 }
 
 var g
@@ -31,6 +32,8 @@ var headmaster: Npc        # Dumbledore an seinem Schreibtisch
 var hm_talks := 0
 var hm_orb: Node3D
 var hm_bird: Node3D
+var has_library := false
+var lib_lamp: Node3D
 
 func build(game) -> void:
 	g = game
@@ -83,16 +86,17 @@ func cyl(c: Vector3, r: float, h: float, mat: Material, parent: Node3D = null, r
 func shell(room: String, floor_m: Material, wall_m: Material, ceil_m: Material) -> void:
 	var R: Rect2 = ROOMS[room].r
 	var h: float = ROOMS[room].h
+	var b: float = ROOMS[room].get("y", 0.0)
 	var x0 := R.position.x
 	var x1 := R.end.x
 	var z0 := R.position.y
 	var z1 := R.end.y
-	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z1 + 0.4, -0.5, 0.0, floor_m)
-	solid(x0 - 0.4, x0, z0, z1, 0.0, h, wall_m)
-	solid(x1, x1 + 0.4, z0, z1, 0.0, h, wall_m)
-	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z0, 0.0, h, wall_m)
-	solid(x0 - 0.4, x1 + 0.4, z1, z1 + 0.4, 0.0, h, wall_m)
-	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z1 + 0.4, h, h + 0.4, ceil_m)
+	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z1 + 0.4, b - 0.5, b, floor_m)
+	solid(x0 - 0.4, x0, z0, z1, b, b + h, wall_m)
+	solid(x1, x1 + 0.4, z0, z1, b, b + h, wall_m)
+	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z0, b, b + h, wall_m)
+	solid(x0 - 0.4, x1 + 0.4, z1, z1 + 0.4, b, b + h, wall_m)
+	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z1 + 0.4, b + h, b + h + 0.4, ceil_m)
 
 func torch(p: Vector3, shadow := false, side := 0.0) -> void:
 	castle.add_torch(p + Vector3(0, Y0, 0), shadow, side)
@@ -232,10 +236,17 @@ func make_doors(kerker_open: Callable, kerker_exit_open: Callable) -> void:
 	var locked := [
 		[Vector3(37.3, Y0 + 5.0, 16.0), "Besenkammer öffnen", "Besen. Eimer. Ein Sandwich von 1971. Sonst nichts."],
 		[Vector3(37.3, Y0 + 10.0, 16.5), "Pokalzimmer", "Das Pokalzimmer. Gestern poliert. Heute nicht. Basta."],
-		[Vector3(8.7, Y0 + 10.0, -4.0), "Bibliothek", "Nachts geschlossen. Madam Pince würde mich eigenhändig einbinden."],
 		[Vector3(28.0, Y0 + 15.0, 23.3), "Dritter Stock", "„Betreten verboten – auf Anordnung des Schulleiters.“ Sogar für den Hausmeister. Unerhört."],
 		[Vector3(34.0, Y0 + 15.0, 23.3), "Astronomieturm", "Abgeschlossen. Nachts nur für den Unterricht. Und für Pärchen, die ich gleich erwische."],
 	]
+	if int(g.chapter) >= 3:
+		locked.remove_at(1)    # Pokalzimmer: dort gibt es jetzt den Nebenjob „Pokale polieren“
+	# Bibliothek (1. Stock, Westgalerie) – ab Kapitel 3 offen
+	if has_library:
+		add_door(Vector3(8.7, Y0 + 10.0, -4.0), "Bibliothek", Vector3(6.4, Y0 + 10.0, -4.0), -PI / 2)
+		add_door(Vector3(7.1, Y0 + 10.0, -4.0), "Zur Galerie", Vector3(9.6, Y0 + 10.0, -4.0), PI / 2)
+	else:
+		locked.append([Vector3(8.7, Y0 + 10.0, -4.0), "Bibliothek", "Nachts geschlossen. Madam Pince würde mich eigenhändig einbinden."])
 	for e in locked:
 		var d := add_door(e[0], e[1], Vector3.ZERO, 0.0, func(): return false)
 		d.locked_msg = e[2]
@@ -288,6 +299,91 @@ func _build_office() -> void:
 	_build_workshop()
 	door_mesh(Vector3(0, 0, -59.06), PI)
 	sign_text("Büro", Vector3(0, 2.6, -59.2), PI, 34)
+
+# ---------------- Bibliothek (1. Stock, ab Kapitel 3) ----------------
+# Regalreihen beiderseits eines Mittelgangs (z -5..-3), Lesetische vorn, hinten die Verbotene Abteilung hinter Gittern.
+const LIB_B := 10.0
+func build_library() -> void:
+	has_library = true
+	shell("bibliothek", M.wood_dark, M.stone, M.stone_dark)
+	var B := LIB_B
+	door_mesh(Vector3(7.54, B, -4.0), -PI / 2)
+	sign_text("Bibliothek", Vector3(8.0, B + 2.65, -4.0), PI / 2, 30)
+	sign_text("Ruhe!", Vector3(7.5, B + 2.9, -2.6), -PI / 2, 26)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var books: Array = []   # [Mitte, Größe, Farbe]
+	var shelf := func(x0: float, x1: float, z0: float, z1: float, h: float) -> void:
+		solid(x0, x1, z0, z1, B, B + h, M.wood_dark)
+		var along_x := (x1 - x0) > (z1 - z0)
+		var L := (x1 - x0) if along_x else (z1 - z0)
+		for lvl in 4:
+			var y := B + 0.35 + lvl * 0.6
+			var k := 0.0
+			while k < L - 0.2:
+				var w := rng.randf_range(0.05, 0.11)
+				var bh := rng.randf_range(0.3, 0.45)
+				var col := Color.from_hsv(rng.randf_range(0.0, 0.12) if rng.randf() < 0.6 else rng.randf(), rng.randf_range(0.35, 0.7), rng.randf_range(0.2, 0.55))
+				for sd in [-1.0, 1.0]:
+					var c: Vector3
+					if along_x:
+						c = Vector3(x0 + 0.1 + k, y + bh / 2.0, (z0 + z1) / 2.0 + sd * ((z1 - z0) / 2.0 + 0.01))
+						books.append([c, Vector3(w, bh, 0.06), col])
+					else:
+						c = Vector3((x0 + x1) / 2.0 + sd * ((x1 - x0) / 2.0 + 0.01), y + bh / 2.0, z0 + 0.1 + k)
+						books.append([c, Vector3(0.06, bh, w), col])
+				k += w + 0.01
+	# offene Abteilung: Reihen parallel zum Gang
+	for z in [-0.8, 1.8]:
+		shelf.call(-2.0, 4.0, z - 0.3, z + 0.3, 2.6)
+	for z in [-7.2, -9.8]:
+		shelf.call(-2.0, 4.0, z - 0.3, z + 0.3, 2.6)
+	shelf.call(-2.0, 7.2, 3.5, 3.95, 3.2)
+	shelf.call(-2.0, 7.2, -11.95, -11.5, 3.2)
+	# Verbotene Abteilung hinter Gittern (x -8..-3)
+	shelf.call(-7.95, -7.5, -11.5, 3.5, 3.2)
+	shelf.call(-5.8, -5.2, -11.0, -6.2, 2.6)
+	shelf.call(-5.8, -5.2, -1.8, 3.0, 2.6)
+	for z0z1 in [[-12.0, -5.0], [-3.0, 4.0]]:
+		solid(-3.1, -2.95, z0z1[0], z0z1[1], B, B + 2.8, null)
+		var zz: float = z0z1[0] + 0.15
+		while zz < z0z1[1]:
+			cyl(Vector3(-3.02, B + 1.4, zz), 0.02, 2.8, M.iron, null, -1.0, 5)
+			zz += 0.25
+		deco(Vector3(-3.02, B + 2.8, (z0z1[0] + z0z1[1]) / 2.0), Vector3(0.08, 0.08, z0z1[1] - z0z1[0]), M.iron)
+	# Absperrkordel am Durchgang
+	for zp in [-4.95, -3.05]:
+		cyl(Vector3(-3.0, B + 0.5, zp), 0.05, 1.0, M.brass)
+	var rope := cyl(Vector3(-3.0, B + 0.9, -4.0), 0.025, 1.9, st.col_mat(Color(0.55, 0.08, 0.1), 0.9))
+	rope.rotation.x = PI / 2
+	sign_text("Verbotene Abteilung", Vector3(-2.9, B + 3.3, -4.0), PI / 2, 30)
+	# Lesetische vorn
+	for z in [-0.5, 2.0, -7.5, -10.0]:
+		solid(4.9, 6.9, z - 0.5, z + 0.5, B, B + 0.78, M.wood)
+		cyl(Vector3(5.9, B + 0.9, z), 0.04, 0.22, M.paper)
+	# Bücher als MultiMesh (sonst hunderte Einzelteile)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	mm.mesh = BoxMesh.new()
+	mm.instance_count = books.size()
+	for i in books.size():
+		var b: Array = books[i]
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(b[1]), (b[0] as Vector3) + Vector3(0, Y0, 0)))
+		mm.set_instance_color(i, b[2])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	var bm := StandardMaterial3D.new()
+	bm.vertex_color_use_as_albedo = true
+	bm.roughness = 0.8
+	mmi.material_override = bm
+	add_child(mmi)
+	torch(Vector3(7.2, B + 2.4, 1.0), false, -1.0)
+	torch(Vector3(7.2, B + 2.4, -9.0), false, -1.0)
+	torch(Vector3(-2.6, B + 2.4, -11.6), false, 0.0)
+	labels.append(["Verbotene Abteilung", Vector2(-5.5, -4.0), 13, -PI / 2, "bibliothek"])
+	labels.append(["Lesetische", Vector2(5.9, -4.0), 12, -PI / 2, "bibliothek"])
+	labels.append(["Zur Galerie", Vector2(6.4, -2.6), 11, 0.0, "bibliothek"])
 
 # ---------------- Büro des Schulleiters ----------------
 func _build_head_office() -> void:
@@ -952,6 +1048,8 @@ func sink_k(i: int, k: float) -> void:
 func zone_of(p: Vector3) -> String:
 	if p.y > -20.0:
 		return ""
+	if p.y < -200.0:
+		return "gelaende"
 	for k in ROOMS:
 		if (ROOMS[k].r as Rect2).grow(0.5).has_point(Vector2(p.x, p.z)):
 			return k
@@ -978,6 +1076,8 @@ func door_toward(from: String, to: String):
 	return null
 
 func zone_title(z: String) -> String:
+	if z == "gelaende":
+		return "Ländereien"
 	return "Schloss" if z == "" else String(ROOMS[z].title)
 
 func _update_zone() -> void:
@@ -986,13 +1086,16 @@ func _update_zone() -> void:
 		return
 	zone = z
 	g.map_view.set_info(castle.map_info() if z == "" else map_info(z))
-	g.audio.set_outdoors(z == "" and g.filch.global_position.z > -21.5)
+	g.audio.set_outdoors(z == "gelaende" or (z == "" and g.filch.global_position.z > -21.5))
 
 func map_info(room: String) -> Dictionary:
+	if room == "gelaende":
+		return g.grounds.map_info() if g.grounds else {}
 	var R: Rect2 = ROOMS[room].r
+	var base: float = ROOMS[room].get("y", 0.0)
 	var shapes: Array = []
 	for c in castle.colliders:
-		if c.top < Y0 - PIT_D - 0.1 or c.bottom > Y0 + float(ROOMS[room].h) - 0.5:
+		if c.top < Y0 + base - PIT_D - 0.1 or c.bottom > Y0 + base + float(ROOMS[room].h) - 0.5:
 			continue
 		var r := Rect2(c.minX, c.minZ, c.maxX - c.minX, c.maxZ - c.minZ)
 		if not r.intersects(R.grow(0.6)) or r.size.x > R.size.x + 0.5 and r.size.y > R.size.y + 0.5:
@@ -1002,7 +1105,7 @@ func map_info(room: String) -> Dictionary:
 	for l in labels:
 		if l[4] == room:
 			shapes.append({ "t": "label", "text": l[0], "p": l[1], "size": l[2], "rot": l[3] })
-	return { "title": ROOMS[room].title, "bounds": R.grow(2.0), "shapes": shapes, "ylo": Y0 - 5.0, "yhi": Y0 + float(ROOMS[room].h) + 2.0 }
+	return { "title": ROOMS[room].title, "bounds": R.grow(2.0), "shapes": shapes, "ylo": Y0 + base - 5.0, "yhi": Y0 + base + float(ROOMS[room].h) + 2.0 }
 
 func _ready() -> void:
 	labels = [

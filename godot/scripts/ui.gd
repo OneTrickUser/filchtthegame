@@ -17,13 +17,14 @@ const SPEAKERS := {
 	"snape": ["Professor Snape", Color(0.6, 0.6, 0.65)],
 	"hermine": ["Hermine Granger", Color(0.9, 0.6, 0.45)],
 	"dumbledore": ["Albus Dumbledore", Color(0.75, 0.7, 0.95)],
+	"draco": ["Draco Malfoy", Color(0.8, 0.85, 0.75)],
 	"brief": ["Brief vom Schulrat", Color(0.55, 0.8, 0.55)],
 }
 # Einträge mit "@aktion" zeigen die aktuelle Taste
 const CONTROLS := [
 	["@move", "Laufen"], ["Maus", "Kamera (Klick ins Bild fängt die Maus)"], ["@run", "Rennen (kostet Puste)"],
 	["@sneak", "Schleichen an/aus"], ["@map", "Karte auf-/zuklappen"], ["@jump", "Springen / an Kanten hochziehen"], ["@interact", "Benutzen / Wischen / Aufheben (halten)"],
-	["@switch", "Wechsel Filch ↔ Mrs. Norris"], ["Leertaste / E / Klick", "Dialog weiter"], ["@lantern", "Laterne an / aus / wegstecken"],
+	["@switch", "Wechsel Filch ↔ Mrs. Norris"], ["Leertaste / E / Klick", "Dialog weiter"], ["@lantern", "Laterne an / aus / wegstecken"], ["@journal", "Notizbuch (Hauptsache, Nebenjobs, Sickel)"],
 	["@skip", "Aufgabe sofort erledigen"], ["Mausrad", "Kamera-Abstand"], ["Esc", "Pause (dort auch Einstellungen, Tastenbelegung)"],
 ]
 var text_scale := 1.0:
@@ -66,6 +67,7 @@ var char_name: Label
 var char_pt: TextureRect
 var ans_bar: ProgressBar
 var conf_lbl: Label
+var money_lbl: Label
 var stam_bar: ProgressBar
 var hp_bar: ProgressBar
 var q_hint: Label
@@ -421,6 +423,10 @@ func _build_hud() -> void:
 	conf_lbl = lbl(16, Color(0.75, 0.95, 0.55), font_b)
 	conf_lbl.text = "Konfisziert: 0"
 	v.add_child(conf_lbl)
+	money_lbl = lbl(16, Color(0.95, 0.82, 0.4), font_b)
+	money_lbl.text = "Sickel: 0"
+	money_lbl.visible = false
+	v.add_child(money_lbl)
 	h.add_child(v)
 	p.add_child(h)
 	hud.add_child(p)
@@ -656,6 +662,11 @@ func set_conf(carried: int, stored := -1) -> void:
 		conf_lbl.text = "Konfisziert: %d" % carried
 	else:
 		conf_lbl.text = "Konfisziert: %d dabei · %d im Büro" % [carried, stored]
+
+func set_money(n: int, show = null) -> void:
+	money_lbl.text = "Sickel: %d  ·  [J] Notizbuch" % n
+	if show != null:
+		money_lbl.visible = bool(show)
 
 func set_hp(v: float) -> void:
 	hp_bar.value = v

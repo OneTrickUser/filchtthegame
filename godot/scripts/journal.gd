@@ -1,0 +1,130 @@
+# Filchs Notizbuch (Taste J): Hauptquest, Nebenjobs, Geld, gefundene Geheimgänge.
+# Liest alles aus dem laufenden Spiel – neue Nebenjobs tauchen automatisch auf (FreeRoam.jobs()).
+class_name Journal
+extends Control
+
+var g
+var ui: GameUI
+var is_open := false
+var page := "quest"
+var body: RichTextLabel
+var tabs: HBoxContainer
+
+func build(game) -> void:
+	g = game
+	ui = g.ui
+	name = "Journal"
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	visible = false
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.45)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(dim)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", ui.parchment(0.97))
+	p.set_anchors_preset(Control.PRESET_CENTER)
+	p.custom_minimum_size = Vector2(820, 560)
+	p.position = Vector2(-410, -280)
+	add_child(p)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 10)
+	p.add_child(v)
+	var head := ui.lbl(30, Color(0.3, 0.18, 0.08), ui.font_b)
+	head.text = "Filchs Notizbuch"
+	v.add_child(head)
+	tabs = HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 8)
+	v.add_child(tabs)
+	for t in [["quest", "Hauptsache"], ["jobs", "Nebenjobs"], ["misc", "Kram"]]:
+		var b := Button.new()
+		b.text = t[1]
+		b.add_theme_font_override("font", ui.font_b)
+		b.add_theme_font_size_override("font_size", 18)
+		var pg: String = t[0]
+		b.pressed.connect(func(): show_page(pg))
+		tabs.add_child(b)
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(780, 420)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	v.add_child(sc)
+	body = ui.rich(19, Color(0.22, 0.14, 0.07))
+	body.custom_minimum_size = Vector2(760, 0)
+	sc.add_child(body)
+	var foot := ui.lbl(15, Color(0.4, 0.28, 0.15))
+	foot.text = "[J] oder [Esc] schließen"
+	v.add_child(foot)
+
+func open(pg := "quest") -> void:
+	if is_open:
+		show_page(pg)
+		return
+	is_open = true
+	visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	show_page(pg)
+	g.audio.play("paper", -6.0)
+
+func close() -> void:
+	if not is_open:
+		return
+	is_open = false
+	visible = false
+	if g.state == "play" and g.dev_mode == "":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+func show_page(pg: String) -> void:
+	page = pg
+	var s := ""
+	match pg:
+		"quest":
+			s = _quest_text()
+		"jobs":
+			s = _jobs_text()
+		_:
+			s = _misc_text()
+	body.text = s
+
+func _quest_text() -> String:
+	var s := "[font_size=24][b]Rettet Mrs. Norris![/b][/font_size]\n"
+	s += "Der Schulrat entscheidet am Ende des Schuljahres, ob die Katze gehen muss. Lucius Malfoy will sie weg.\n"
+	s += "Plan: [b]verbotene Tränke[/b] brauen und damit die Herren vom Schulrat … umstimmen.\n\n"
+	s += "[b]Tränke für den Schulrat:[/b] %d von %d\n" % [int(g.items.get("trank_schulrat", 0)), 3]
+	var ing: Array = []
+	for k in Chapter3.ITEM_NAMES:
+		if int(g.items.get(k, 0)) > 0:
+			ing.append(Chapter3.ITEM_NAMES[k])
+	s += "[b]Zutaten dabei:[/b] %s\n\n" % (", ".join(ing) if not ing.is_empty() else "keine")
+	var obj := ""
+	if g.ui.obj_panel.visible:
+		obj = g.ui.obj_text.text
+	s += "[font_size=22][b]Jetzt gerade[/b][/font_size]\n%s\n\n" % (obj if obj != "" else "Nichts Dringendes. Zeit für Nebenjobs – oder ein Nickerchen.")
+	s += "[i]Zwischendurch darfst du frei herumlaufen. Schlafen im Büro (Pritsche) wechselt zwischen Tag und Nacht.[/i]"
+	return s
+
+func _jobs_text() -> String:
+	var s := "[font_size=22][b]Nebenjobs[/b][/font_size]   [color=#7a5a20]Sickel: %d[/color]\n" % g.sickel
+	s += "[i]Kein Muss – aber Geld kann man immer brauchen (z. B. für Snapes „Preise“).[/i]\n\n"
+	if g.freeroam == null:
+		return s + "Gerade nicht verfügbar."
+	for j in g.freeroam.jobs():
+		var soon: bool = j.status == "soon"
+		var done: int = g.freeroam.job_done_today(j.id)
+		s += "[b]%s[/b]%s\n" % [j.title, "  [color=#8a6a4a](kommt bald)[/color]" if soon else ("  [color=#3a7a2a](heute schon %dx)[/color]" % done if done > 0 else "")]
+		s += "%s\n[color=#6a4a2a]Lohn: %s · Ort: %s[/color]\n\n" % [j.desc, j.pay, { "castle": "Schloss", "annex": "Schloss (innen)", "grounds": "Ländereien" }.get(j.area, "?")]
+	return s
+
+func _misc_text() -> String:
+	var s := "[font_size=22][b]Kram[/b][/font_size]\n\n"
+	s += "[b]Sickel:[/b] %d\n" % g.sickel
+	s += "[b]Ansehen:[/b] %d\n" % int(g.ansehen)
+	s += "[b]Konfisziert (im Regal):[/b] %d\n" % g.stored_conf()
+	s += "[b]Tag:[/b] %d (%s)\n" % [g.day, "Nacht" if g.dark_level else "Tag"]
+	s += "[b]Geheimgänge gefunden:[/b] %d von %d\n" % [g.tunnels_found.size(), Tunnels.DEFS.size()]
+	var pk: Array = []
+	for r in Annex.RECIPES.brauen + Annex.RECIPES.basteln:
+		if g.perks.has(r[0]):
+			pk.append(r[1])
+	s += "[b]Hergestellt:[/b] %s\n" % (", ".join(pk) if not pk.is_empty() else "noch nichts")
+	return s

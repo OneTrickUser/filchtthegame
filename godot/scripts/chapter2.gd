@@ -845,6 +845,8 @@ func step_bathroom(fresh: bool) -> void:
 		for n in leavers:
 			if is_instance_valid(n):
 				n.queue_free()
+		if not is_instance_valid(door):
+			return
 		var tw2 := door.create_tween()
 		tw2.tween_method(func(k: float): annex.swing_door(door, k), 1.0, 0.0, 0.7)
 		g.audio.play("clank", -12.0, 1.3)
@@ -940,7 +942,6 @@ func step_outro(_fresh: bool) -> void:
 	])
 	await ui.fade(1.0, 1.5)
 	ui.show_hud(false)
-	g.write_save(2, 0)
-	g.story_done = true
-	await ui.show_card("Ende von Kapitel 2", "Jahr 1 geht weiter …",
-		"Nachts in der Verbotenen Abteilung · Strafarbeit im Verbotenen Wald · Der Schulrat\n\n[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d\n\n[font_size=20]Esc → Pause / Hauptmenü[/font_size]" % [int(g.ansehen), g.conf], 6.0, true)
+	await ui.show_card("Ende von Kapitel 2", "Halloween",
+		"[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d" % [int(g.ansehen), g.conf], 3.5)
+	g.control_lock = false

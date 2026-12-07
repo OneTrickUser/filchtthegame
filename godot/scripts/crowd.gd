@@ -257,6 +257,9 @@ func _drop_litter(p: Vector3) -> void:
 	e.it = g.add_interact({ "pos": n.global_position, "r": 1.2, "who": "filch", "label": "Müll aufheben", "extra": true,
 		"on_done": func():
 			g.audio.play("pickup", -8.0, 0.8)
+			if g.freeroam != null:
+				g.day_done["muell"] = int(g.day_done.get("muell", 0)) + 1
+				g.add_sickel(1, "Müll aufgesammelt")
 			litter.erase(e)
 			if is_instance_valid(n):
 				n.queue_free() })

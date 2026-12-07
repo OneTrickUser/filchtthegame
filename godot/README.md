@@ -19,7 +19,7 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 - **Einstellungen:** Grafikqualität (Niedrig/Mittel/Hoch), Lautstärke getrennt (Gesamt, Musik, Effekte, Stimmen),
   Mausempfindlichkeit, Y-Achse umkehren, Sichtfeld, Vollbild, VSync, FPS-Anzeige, **Textgröße**, **Tastenbelegung**
   (jede Taste neu belegbar, „Standard wiederherstellen“) – werden gespeichert
-- **Levelauswahl:** jeder Speicherpunkt aus Prolog, Kapitel 1 und 2 direkt startbar. Normalerweise schaltet man sie durchs
+- **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–3 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),
   **Zugfahrt** als kurze Zwischensequenz (zwei Sätze im Abteil, dann aus dem Fenster hinaus; am Ende fährt der Zug
@@ -41,6 +41,17 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
   in den 1. Stock folgen und das Mädchenklo aufräumen (Trollrotz wischen, Waschbecken aufrichten, Tür wieder einhängen).
   Kerker mit Bohlentüren im Verlies-Stil, Gittertüren, Ketten mit Fußfesseln, Stroh und Pfützen; der Troll schlägt mit der Keule zu,
   wenn er Filch erwischt, und bricht in einer kurzen Szene durch die Kerkertür. Trollspuren und Tarnumhang-Fußspuren als echte Fußabdrücke
+- **Kapitel 3 „Weihnachten“ – ab hier offene Welt:** Die Hauptquest läuft weiter (Rezept für einen Besänftigungstrank
+  aus der **Verbotenen Abteilung** der Bibliothek – nachts, mit einem unsichtbaren Besucher; **Hornpulver** aus Snapes
+  Vorratskammer im Kerker – für Sickel kaufen oder heimlich nehmen, wenn er wegschaut; **Strafarbeit**: vier Schüler über
+  die Ländereien zu Hagrid bringen und Ausreißer zurückpfeifen; **Zwielichtpilze** am Waldrand; erster Trank am Kessel).
+  Dazwischen ist alles frei begehbar, nichts muss:
+  - **Ländereien** (Tür im Hof): Schlossfassade, Hagrids Hütte mit Kürbisbeet, See, Waldrand, Gewächshäuser, Weg Richtung
+    Quidditch-Feld und Tor nach Hogsmeade – Schnee, Laternen. Wald, Feld und Dorf sind noch Platzhalter (Schild + Hinweis).
+  - **Sickel & Nebenjobs:** Rüstungen ölen, Pokale polieren (Pokalzimmer), Müll aufheben. Angekündigt: Duellierclub für
+    Squibs, Tribünen fegen, Zutaten im Wald, Geheimgang nach Hogsmeade. Neue Jobs = ein Eintrag in `FreeRoam.jobs()`.
+  - **Notizbuch (J):** Hauptsache (Tränke für den Schulrat, Zutaten, aktuelles Ziel), Nebenjobs, Kram (Sickel, Tag, Geheimgänge).
+  - **Schwarzes Brett** und **Pritsche** im Büro: Schlafen wechselt zwischen Tag und Nacht, ein neuer Tag erneuert die Jobs.
 - **Großes Treppenhaus als Zentrale** (immer offen, auch in Kapitel 1 und während des Festessens): Senke mit dem Weg
   hinunter zum Kerker, feste Treppen zum Ostabsatz (Besenkammer) und weiter zum Ostbalkon (Pokalzimmer), zwei schwebende
   Inseln, Westgalerie (Mädchenklo, Bibliothek) und Nordgalerie (verbotener 3. Stock, Astronomieturm). **Drei Drehtreppen**
@@ -67,7 +78,7 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 ## Steuerung
 WASD laufen · Maus Kamera (ins Bild klicken) · Mausrad Zoom · Shift rennen · Strg schleichen an/aus ·
 Leertaste springen / an Kanten hochziehen · E benutzen (halten = wischen) · Q Filch ↔ Mrs. Norris ·
-M Karte · L Laterne · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
+M Karte · J Notizbuch · L Laterne · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
 Alle Tasten lassen sich unter Einstellungen → Tastenbelegung ändern.
 
 ## Für die Entwicklung
@@ -80,4 +91,4 @@ Alle Tasten lassen sich unter Einstellungen → Tastenbelegung ändern.
 - Schriften der Karte (Caveat, Homemade Apple, IM Fell English) stehen unter OFL bzw. Apache-Lizenz, siehe `fonts/LICENSE-*.txt`
 - Automatische Tests: `godot --path godot -- --dev=story` (bzw. `--dev=mech`, `shots`, `map`, `jump`, `follow`, `climb`, `lantern`, `props`, `restart`, `title`,
   `cine` – Zwischensequenzen, `rooms` – Kapitel-2-Räume, `settings`, Auswahl mit `CINE=1,2,3`, `peek` – Blickpunkte mit `PEEK="x,y,z>x,y,z;…"`);
-  Bilder landen in `$SHOT_DIR`; `DEV_START=2,0` startet `story` direkt bei Kapitel 2
+  Bilder landen in `$SHOT_DIR`; `DEV_START=2,0` startet `story` direkt bei Kapitel 2 (`3,0` bei Kapitel 3)
