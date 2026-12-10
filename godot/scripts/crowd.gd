@@ -91,7 +91,7 @@ func setup(game, defs: Array) -> void:
 				n.npc.face(n.base_yaw)
 				grp.members.append(n)
 		elif d.type == "walker":
-			var n := _make(d.get("file", next_student()), d.route[0], false)
+			var n := _make(d.get("file", next_student()), d.route[0], d.get("adult", false))
 			n.route = d.route
 			n.leg = 0
 			n.wait = 1.0 + randf() * 3.0
@@ -105,9 +105,31 @@ func setup(game, defs: Array) -> void:
 	for gr in groups:
 		if not gr.no_scold:
 			_offer(gr)
+			if g.freeroam != null:
+				_offer_bags(gr)
 	for n in npcs:
 		if n.gid < 0:
 			_offer(n)
+
+# Offene Welt: Mrs. Norris kann in den Schultaschen einer Gruppe wühlen (einmal am Tag je Gruppe)
+func _offer_bags(gr: Dictionary) -> void:
+	var key := "taschen_%d_%d" % [int(gr.center.x), int(gr.center.z)]
+	if g.day_done.has(key):
+		return
+	var bag := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.34, 0.26, 0.14)
+	bag.mesh = bm
+	bag.material_override = g.level_root.get_node("Annex").st.col_mat(Color(0.32, 0.22, 0.14), 0.9) if g.level_root.has_node("Annex") else null
+	g.lnode(bag)
+	bag.global_position = gr.center + Vector3(0.0, 0.13, 0.0)
+	bag.rotation.y = randf() * TAU
+	gr["bag"] = bag
+	gr["bag_it"] = g.add_interact({ "pos": gr.center, "r": 1.3, "who": "cat", "label": "In den Schultaschen wühlen", "extra": true, "hold": 1.2,
+		"on_done": func():
+			g.day_done[key] = 1
+			gr.bag_it = null
+			g.ruf.steal_from_bag() })
 
 func _make(file: String, p: Vector3, adult: bool) -> Dictionary:
 	var npc: Npc = g.make_npc(file, p, 0.0, "adult" if adult else "student")
@@ -117,7 +139,7 @@ func _make(file: String, p: Vector3, adult: bool) -> Dictionary:
 	# Wesen: nur ~40 % reagieren überhaupt auf Filch, davon etwa die Hälfte frech
 	var r := randf()
 	var mood := "quiet" if r < 0.6 else ("polite" if r < 0.8 else "rude")
-	var n := { "npc": npc, "adult": adult, "teacher": file.begins_with("g_"), "gid": -1, "mi": 0, "route": [], "leg": 0, "wait": 0.0, "speed": 1.35, "say_t": -99.0, "cool": 0.0, "it": null,
+	var n := { "npc": npc, "file": file, "adult": adult, "teacher": file.begins_with("g_"), "gid": -1, "mi": 0, "route": [], "leg": 0, "wait": 0.0, "speed": 1.35, "say_t": -99.0, "cool": 0.0, "it": null,
 		"spooked": 0.0, "base_yaw": 0.0, "members": [], "mood": mood, "guilty": -99.0 }
 	npcs.append(n)
 	return n
@@ -171,6 +193,8 @@ func _offer(target: Dictionary) -> void:
 			g.add_ansehen(1, "Frechdachs erwischt")
 			if g.freeroam != null:
 				g.ruf.nudge("schueler", -0.5)
+				if not culprit.get("adult", false):
+					g.ruf.confiscate_from()
 		else:
 			wrong_streak += 1
 			if g.freeroam != null:
@@ -228,7 +252,7 @@ func _process(dt: float) -> void:
 		if n.gid >= 0:
 			npc.rig.idle_type = "talk" if groups[n.gid].talker == n.mi else "listen"
 		# Spruch im Vorbeigehen – nur wer überhaupt reagiert (Lehrer und Eltern immer, Schüler etwa 40 %)
-		var reacts: bool = n.adult or n.teacher or n.mood != "quiet"
+		var reacts: bool = (n.adult or n.teacher or n.mood != "quiet") and not (g.freeroam != null and g.ruf.cloaked())
 		if reacts and t > talk_until and Vector2(A.x - p.x, A.z - p.z).length() < 3.2 and t - n.say_t > 25.0 and randf() < dt * 0.6 and not g.ui.dialog_active:
 			n.say_t = t
 			talk_until = t + 3.0

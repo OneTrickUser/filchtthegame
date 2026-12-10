@@ -122,37 +122,39 @@ Grundgedanke: Mrs. Norris ist Filchs stärkstes Werkzeug, aber jeder Einsatz hat
 mit der Katze zu lösen. Und egal welchen Weg man geht: „überall mittelmäßig“ reicht am Ende **nicht** für die Rettung.
 
 **Mehrere Ruf-Werte statt einem Ansehen**
-- [ ] **Ansehen bei Lehrern:** hoch → leichter bei Snape einbrechen, Lehrer lassen sich beeinflussen ●●
-- [ ] **Ansehen bei Schülern:** hoch → Kampagne „Die Katze ist gut für die Schule“ möglich ●●
-  - zu niedrig → nachts bricht jemand ins Büro ein, klaut etwas oder macht etwas kaputt; Büro muss man sichern können
-- [ ] **„Das andere“ (offen):** z. B. Draht zu Peeves – Stinkbomben an Peeves geben statt behalten, gemeinsame Sache
+- [x] ✅ **Ansehen bei Lehrern:** hoch (ab 60) → Snape schaut beim Einbruch weniger genau hin; ab 50 gutes Wort bei McGonagall ●●
+- [x] ✅ **Ansehen bei Schülern:** hoch → Kampagne „Die Katze ist gut für die Schule“ möglich ●●
+  - ✅ zu niedrig → nachts bricht jemand ins Büro ein, klaut etwas oder macht etwas kaputt; Büro muss man sichern können (Schloss)
+- [x] ✅ **„Das andere“ → Draht zu Peeves + Ruf in der Unterwelt (Händler am Bootshaus):** z. B. Draht zu Peeves – Stinkbomben an Peeves geben statt behalten, gemeinsame Sache
   machen; schlecht fürs Ansehen, aber Peeves hilft dann ●●
-- [ ] Ansehen soll **deutlich stärker fallen** können als bisher ●
+- [x] ✅ Ansehen soll **deutlich stärker fallen** können als bisher ●
 
 **Katzen-Waage**
-- [ ] Je mehr man die Katze einsetzt, desto mehr **Beschwerden** ●●
-- [ ] Katze in verbotenen Bereichen oder bei illegalen Aktionen **gesehen** → negativer **Katzenbericht** ●●
-- [ ] Unbemerkt: Ansehen sinkt nur leicht („Gerüchte“, nicht beweisbar); gesehen: Bericht ●
-- [ ] Alle Katzenberichte hängen an einem **Brett im Büro** ●
-- [ ] **Regelmäßige Überprüfungen** wegen der Katze → zwischendurch Plus- oder Minuspunkte für die Rettung ●●
+- [x] ✅ Je mehr man die Katze einsetzt, desto mehr **Beschwerden** ●●
+- [x] ✅ Katze in verbotenen Bereichen oder bei illegalen Aktionen **gesehen** → negativer **Katzenbericht** ●●
+- [x] ✅ Unbemerkt: Ansehen sinkt nur leicht („Gerüchte“, nicht beweisbar); gesehen: Bericht ●
+- [x] ✅ Alle Katzenberichte hängen an einem **Brett im Büro** ●
+- [x] ✅ **Regelmäßige Überprüfungen** wegen der Katze → zwischendurch Plus- oder Minuspunkte für die Rettung ●●
 
 **Illegales und Erwischtwerden**
-- [ ] Wer mit etwas Illegalem erwischt wird (z. B. Fund beim toten Troll), verliert den Gegenstand und Ansehen ●●
-- [ ] Katze bestiehlt Schüler in den Schlafsälen → Ansehen bei Schülern sinkt ●●
-- [ ] **Tarnumhänge** konfiszieren und sammeln; jeder hält nur 1–2 Einsätze ●●
+- [x] ✅ Wer mit etwas Illegalem erwischt wird (umgesetzt: Gestohlenes aus Schultaschen, Fundstücke aus verbotenen Bereichen; Troll-Fund folgt), verliert den Gegenstand und Ansehen ●●
+- [x] ✅ Katze bestiehlt Schüler (vorerst Schultaschen im Erdgeschoss, Schlafsäle folgen) → Ansehen bei Schülern sinkt ●●
+- [x] ✅ **Tarnumhänge** konfiszieren und sammeln; jeder hält nur 1–2 Einsätze ●●
 
 **Freiwillige gute Taten**
-- [ ] Schüler verliert etwas, die Katze findet es, der Schüler freut sich → Schüler-Ansehen; im Wechsel auch für Lehrer ●●
-- [ ] Trotzdem muss insgesamt niedriges Ansehen möglich bleiben (Abwägung offen)
+- [x] ✅ Schüler verliert etwas, die Katze findet es, der Schüler freut sich → Schüler-Ansehen; im Wechsel auch für Lehrer ●●
+- [ ] Trotzdem muss insgesamt niedriges Ansehen möglich bleiben (Abwägung offen – nach dem Testen nachjustieren)
+- [ ] **Urteil am Schuljahresende** (Rettungspunkte ≥ 100?) in einem späteren Kapitel ●●
+- [ ] Katze in **Schlafsälen**, **Troll-Fund**, Peeves-Chaos ab Draht 70 ●
 
 **Wege, die Katze zu retten (Rettungspunkte)**
-- [ ] **Briefe fälschen:** einfach, aber wenig Rettungspunkte ●
-- [ ] **Mittelfeld:** 1–2 weitere Wege mit mittlerem Risiko und mittlerem Ertrag (offen) ●●
-- [ ] **Lehrer beeinflussen** (Tränke): schwierig, viele Punkte; erwischt → große Folgen, oder es geht schief ●●●
-- [ ] **Schüler-Kampagne:** nur bei wirklich hohem Schüler-Ansehen ●●
+- [x] ✅ **Briefe fälschen:** einfach, aber wenig Rettungspunkte ●
+- [x] ✅ **Mittelfeld:** Rattenplage-Nachweis, Schüler-Petition, Gutachten von Hagrid, gutes Wort; dazu Schulrat erpressen (riskant) ●●
+- [x] ✅ **Lehrer beeinflussen** (Tränke): schwierig, viele Punkte; erwischt → große Folgen, oder es geht schief ●●●
+- [x] ✅ **Schüler-Kampagne:** nur bei wirklich hohem Schüler-Ansehen ●●
 
 **Leben (offen)**
-- [ ] Entweder bei 0 im **Bett aufwachen** – oder Leben abschaffen, dafür **Humpeln** nach zu tiefem Sturz ●●
+- [x] ✅ Entweder bei 0 im **Bett aufwachen** – oder Leben abschaffen, dafür **Humpeln** nach zu tiefem Sturz ●●
 
 ## 9. Gag-Sammlung (Anspielungen auf deutsche Fan-Synchros)
 Nur als **kurze Einzeiler** im Vorbeigehen, auf Schildern, in Sammelkarten-Texten o. Ä. – keine ganzen Szenen nachspielen.

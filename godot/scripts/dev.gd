@@ -95,6 +95,12 @@ func run(main, mode: String) -> void:
 		await duel_test()
 	elif mode == "hitbox":
 		await hitbox_test()
+	elif mode == "ruf":
+		await ruf_test()
+	elif mode == "uw":
+		await uw_test()
+	elif mode == "rettung":
+		await rettung_test()
 	elif mode == "views":
 		# VIEWS="x,y,z,camyaw,pitch,dist;..."  DEV_START=ch,step
 		var stv := OS.get_environment("DEV_START").split(",")
@@ -901,6 +907,211 @@ func _tap(action: String) -> void:
 	Input.action_press(action)
 	await frames(2)
 	Input.action_release(action)
+
+func _find_it(label: String):
+	for it in m.interactables:
+		if typeof(it.label) == TYPE_STRING and it.label == label:
+			return it
+	return null
+
+func ruf_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var r: Ruf = m.ruf
+	if m.crowd == null:
+		m.chapter_ref._day()
+		await secs(3.0)
+	# 1) Lehrerkontrolle
+	m.add_item("drachenblut", 1)
+	var teacher = null
+	for n in m.crowd.npcs:
+		if n.teacher and n.file == "g_quirrell":
+			teacher = n
+	out("Quirrell da: %s" % (teacher != null))
+	var a0: float = m.ansehen
+	for k in 6:
+		if not m.items.has("drachenblut"):
+			break
+		r._check_cool.clear()
+		var tp: Vector3 = teacher.npc.global_position
+		m.place_actor(m.filch, tp + Vector3(1.2, 0, 0), -PI / 2)
+		m.set_camera_behind(m.filch)
+		await secs(1.0)
+		if k == 0:
+			await shot("ruf_check")
+		await secs(3.0)
+	out("Kontrolle: Phiole weg=%s Ansehen %.1f -> %.1f" % [not m.items.has("drachenblut"), a0, m.ansehen])
+	# 2) Schublade
+	m.add_item("stinkbombe", 2); m.add_item("ring", 1)
+	out("eingelagert: %d · Schublade: %s" % [r.store_all(), r.lager_text().replace("\n", " | ")])
+	# 3) Einbruch
+	r.schueler = 5.0
+	m.sickel = 20
+	for k in 8:
+		var before := r.einbrueche.size()
+		await r._break_in()
+		if r.einbrueche.size() > before:
+			break
+	out("Einbrüche: %s · Sickel %d · Schublade: %s" % [str(r.einbrueche), m.sickel, r.lager_text().replace("\n", " | ")])
+	# 4) Tarnumhang
+	m.add_item("tarnumhang", 2)
+	r.use_cloak()
+	await secs(1.0)
+	m.place_actor(m.filch, m.filch.global_position, 0.0)
+	await shot("ruf_cloak")
+	out("Umhang aktiv %.1f · Rest %d" % [r.cloak_t, int(m.items.get("tarnumhang", 0))])
+	r.cloak_t = 0.05
+	await secs(0.5)
+	# 5) Fundsache
+	var it = _find_it("Schnüffeln … Fundsache!")
+	out("Fundsache-Interaktion: %s" % (it != null))
+	if it:
+		it.on_done.call()
+		var s0 := r.schueler
+		var l0: float = m.ansehen
+		m.freeroam._deliver_lost()
+		out("Fund abgegeben: Schüler %.1f->%.1f Lehrer %.1f->%.1f gute Taten %d" % [s0, r.schueler, l0, m.ansehen, r.gute_taten])
+	# 6) Schultaschen
+	it = _find_it("In den Schultaschen wühlen")
+	out("Taschen-Interaktion: %s" % (it != null))
+	if it:
+		var s1 := r.schueler
+		it.on_done.call()
+		out("Taschen: Schüler %.1f->%.1f Items %s" % [s1, r.schueler, str(m.items)])
+	# 7) verbotene Fundstücke
+	for lb in ["Knurrendes Buch schnappen", "Phiole stibitzen", "Socke klauen"]:
+		out("%s: %s" % [lb, _find_it(lb) != null])
+	# 8) Büro mit Schublade
+	m.place_actor(m.filch, Vector3(0.5, Annex.Y0, -61.0), -PI * 0.75)
+	m.set_camera_behind(m.filch)
+	m.cam_dist = 2.5
+	await secs(2.0)
+	await shot("ruf_drawer")
+	m.journal.open("misc")
+	await secs(3.0)
+	await shot("ruf_journal")
+	m.journal.close()
+
+func _pick(i: int) -> void:
+	await secs(0.8)
+	m.ui.choice_made.emit(i)
+	await secs(0.4)
+
+func uw_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	var uw: Unterwelt = fr.uw
+	var r: Ruf = m.ruf
+	m.add_item("stinkbombe", 3); m.add_item("kracher", 1)
+	var tp := Unterwelt.PEEVES_TALK + Vector3(0, Annex.Y0, 0)
+	m.place_actor(m.filch, tp + Vector3(1.2, 0, 1.0), -PI * 0.75)
+	m.set_camera_behind(m.filch)
+	m.level_root.get_node("Annex")._update_zone()
+	await secs(2.0)
+	await shot("uw_peeves")
+	uw._peeves()
+	await secs(1.0)
+	await shot("uw_peeves_menu")
+	for k in 3:
+		await _pick(0)
+	out("Peeves nach 3 Stinkbomben: %.1f · Lehrer %.1f" % [r.peeves, m.ansehen])
+	await _pick(1)          # Kracher? nein: [Kracher, Schmiere, Tschüss] -> Schmiere
+	out("Schmiere: guard %.0f traitor %s peeves %.1f" % [r.peeves_guard, r.peeves_traitor, r.peeves])
+	# Nacht: der Mann am Bootshaus
+	fr.set_daytime(false)
+	await secs(2.0)
+	out("Händler da: %s" % (uw.dealer != null and is_instance_valid(uw.dealer)))
+	m.place_actor(m.filch, Vector3(66.6, Grounds.Y, 58.8), 0.0)
+	m.set_camera_behind(m.filch)
+	await secs(3.0)
+	await shot("uw_dealer")
+	m.add_item("ring", 1); r.lager["socke"] = 1
+	r.unterwelt = 30.0
+	m.sickel = 5
+	uw._dealer(fr)
+	await secs(1.0)
+	await shot("uw_dealer_menu")
+	await _pick(0)
+	out("Nach Verkauf: Sickel %d Unterwelt %.1f Tasche %s Schrank %s" % [m.sickel, r.unterwelt, str(m.items), str(r.lager)])
+	await _pick(4)
+	out("Gekauft: %s Sickel %d" % [str(m.items), m.sickel])
+	await _pick(-1)
+	m.journal.open("katze")
+	await secs(2.0)
+	await shot("uw_journal")
+	m.journal.close()
+
+func rettung_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	var rt: Rettung = fr.rt
+	var r: Ruf = m.ruf
+	if m.crowd == null:
+		fr.set_daytime(true)
+		await secs(3.0)
+	# Briefe
+	m.add_item("briefpapier", 1)
+	r.schueler = 80.0
+	rt._desk()
+	await secs(1.0)
+	await shot("rt_desk")
+	await _pick(0)          # Brief auf Papier
+	out("Brief: Rettung %d · Briefe %d" % [r.rettung, int(r.wege.get("letters", 0))])
+	await _pick(0)          # (kein Brief mehr heute) -> Petition aufsetzen
+	out("Petition: %s" % str(r.wege.get("petition", -1)))
+	await _pick(0)          # Kampagne
+	await secs(6.0)
+	out("Kampagne: Rettung %d" % r.rettung)
+	await _pick(-1)
+	# Petition: alle Unterschriften
+	var signs := 0
+	for k in 3:
+		for it in m.interactables.duplicate():
+			if typeof(it.label) == TYPE_STRING and it.label == "Petition unterschreiben lassen":
+				it.on_done.call()
+				signs += 1
+		m.day_done.clear()
+	out("Unterschriften: %d (Versuche %d)" % [int(r.wege.petition), signs])
+	r.wege["petition"] = Rettung.PETITION_GOAL
+	await rt._teachers()
+	out("Petition abgegeben: Rettung %d" % r.rettung)
+	# Ratten
+	m.add_item("ratten", 1)
+	for n in m.crowd.npcs:
+		if n.teacher and is_instance_valid(n.npc):
+			n.npc.global_position = Vector3(30, 0, 30)   # Lehrer weg
+	m.place_actor(m.filch, Rettung.RAT_SPOT + Vector3(1.5, 0, 0), -PI / 2)
+	m.set_camera_behind(m.filch)
+	rt._release_rats()
+	await secs(2.0)
+	await shot("rt_rats")
+	for e in rt.rats.duplicate():
+		if rt.rats.size() > 1:
+			rt._catch(e)
+	await secs(1.0)
+	out("Ratten übrig %d, gefangen %d" % [rt.rats.size(), int(r.wege.caught)])
+	rt._catch(rt.rats[0])
+	out("Ratten fertig: Rettung %d" % r.rettung)
+	# Hagrid
+	await rt._hagrid()
+	m.add_item("drachenblut", 1)
+	await rt._hagrid()
+	out("Hagrid: Stufe %d · Rettung %d" % [int(r.wege.hagrid), r.rettung])
+	# Erpressung
+	m.add_item("akte", 1)
+	r.unterwelt = 45.0
+	out("Erpressung möglich: %s" % rt.can_blackmail())
+	await rt.blackmail()
+	out("Nach Erpressung: Rettung %d · Log %d Einträge" % [r.rettung, r.rescue_log.size()])
+	m.journal.open("katze")
+	await secs(2.0)
+	await shot("rt_journal")
+	m.journal.close()
 
 func duel_test() -> void:
 	m.start_game(3, 1, true)

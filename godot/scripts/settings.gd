@@ -11,9 +11,10 @@ const BINDS := [
 	["run", "Rennen", KEY_SHIFT, []], ["sneak", "Schleichen an/aus", KEY_CTRL, []], ["jump", "Springen", KEY_SPACE, []],
 	["interact", "Benutzen", KEY_E, []], ["switch", "Filch ↔ Mrs. Norris", KEY_Q, []], ["map", "Karte", KEY_M, []],
 	["lantern", "Laterne", KEY_L, []], ["journal", "Notizbuch", KEY_J, []], ["skip", "Aufgabe überspringen", KEY_N, []],
+	["cloak", "Tarnumhang", KEY_T, []],
 ]
 # alte Standardtasten, wie sie in Hinweistexten stehen
-const TEXT_KEYS := {"sneak": "C", "lantern": "L", "switch": "Q", "map": "M", "interact": "E", "skip": "N", "journal": "J"}
+const TEXT_KEYS := {"sneak": "C", "lantern": "L", "switch": "Q", "map": "M", "interact": "E", "skip": "N", "journal": "J", "cloak": "T"}
 
 var v := {
 	"quality": 2,

@@ -1,0 +1,180 @@
+# Etappe C: Draht zu Peeves und Schwarzmarkt (Ruf in der Unterwelt).
+#  - Peeves schwebt am Pokalzimmer-Absatz: Stinkbomben & Co. schenken → Draht steigt (Lehrer-Ansehen sinkt etwas).
+#    Ab 25: Schmiere stehen (2 Min. keine Katzenberichte – meistens). Ab 50: warnt vor der Inspektion.
+#  - Der Mann am Bootshaus (nur nachts): kauft Konfisziertes und Gestohlenes, verkauft Nützliches je nach Ruf.
+class_name Unterwelt
+extends Node
+
+const PEEVES_POS := Vector3(35.6, 11.7, 14.2)     # lokal (Annex), Pokalzimmer-Absatz
+const PEEVES_TALK := Vector3(36.6, 10.0, 15.6)
+const DEALER_POS := Vector2(66.6, 61.6)            # Ländereien, neben der Bootshaustür
+const SHOP := [
+	# id, Name, Preis, nötiger Unterwelt-Ruf
+	["zwielichtpilz", "Zwielichtpilz (frisch, angeblich)", 6, 5],
+	["hornpulver", "Hornpulver (fragt nicht, wovon)", 10, 10],
+	["tarnumhang", "Tarnumhang-Ladung (geflickt)", 14, 15],
+	["ratten", "Käfig mit zwölf Ratten", 15, 25],
+	["briefpapier", "Briefpapier des Schulrats (echt gefälscht)", 20, 30],
+]
+const PEEVES_HI := ["Filchiii! Hast du was für Peevesy?", "Der Hausmeister! Hihi! Bringst du Geschenke?", "Na, Filchi-Pupsi? Was Stinkiges dabei?"]
+const PEEVES_THX := ["OH JAAA! Das gibt ein Fest im Zaubertränkeklassenzimmer!", "Hihihi! Filchi ist doch nicht so übel!", "Die stell ich Snape unters Pult. Psst!"]
+const PEEVES_BETRAY := ["MRS. NORRIS IST IN DER VERBOTENEN ECKE! HIHIHI!", "Schmiere stehen? Peevesy? Hahaha – PROFESSOOOR!"]
+
+var g
+var annex: Annex
+var grounds: Grounds
+var pv: Peeves
+var dealer: Npc
+
+func setup(game, an: Annex, gr: Grounds) -> void:
+	g = game
+	annex = an
+	grounds = gr
+	name = "Unterwelt"
+	if annex:
+		pv = Peeves.new()
+		g.lnode(pv)
+		pv.global_position = PEEVES_POS + Vector3(0, Annex.Y0, 0)
+		pv.look_at_target = g.filch
+		_peeves_it()
+
+func _peeves_it() -> void:
+	g.add_interact({ "pos": PEEVES_TALK + Vector3(0, Annex.Y0, 0), "r": 2.2, "label": "Mit Peeves reden", "extra": true, "on_done": _peeves })
+
+# ---------------- Peeves ----------------
+func _count(ids: Array) -> int:
+	var n := 0
+	for id in ids:
+		n += int(g.items.get(id, 0)) + int(g.ruf.lager.get(id, 0))
+	return n
+
+func _take(ids: Array) -> String:
+	for id in ids:
+		if int(g.items.get(id, 0)) > 0:
+			g.add_item(id, -1)
+			return id
+		if int(g.ruf.lager.get(id, 0)) > 0:
+			g.ruf.lager[id] = int(g.ruf.lager[id]) - 1
+			if int(g.ruf.lager[id]) <= 0:
+				g.ruf.lager.erase(id)
+			return id
+	return ""
+
+func _peeves() -> void:
+	_peeves_it()
+	var r: Ruf = g.ruf
+	g.bubble(pv, PEEVES_HI.pick_random(), 2.2, 1.6)
+	while true:
+		var opts: Array = []
+		var acts: Array = []
+		var sb := _count(["stinkbombe"])
+		var other := _count(["kracher", "kotzpastille"])
+		if sb > 0:
+			opts.append("Stinkbombe schenken (%d da)" % sb); acts.append("stink")
+		if other > 0:
+			opts.append("Kracher / Kotzpastillen schenken (%d da)" % other); acts.append("other")
+		if r.peeves >= 25.0:
+			opts.append("„Steh Schmiere, Peeves.“ – 2 Min. keine Katzenberichte (meistens)"); acts.append("guard")
+		opts.append("Tschüss, Nervensäge"); acts.append("close")
+		var info := "[b]Draht zu Peeves:[/b] %d\n" % int(r.peeves)
+		info += "Ab 25: Peeves steht Schmiere, wenn Mrs. Norris irgendwo ist, wo sie nicht sein darf.\n"
+		info += "Ab 50: Peeves verrät dir, wann der Inspektor kommt.%s\n" % (" [color=#2a7a2a](aktiv)[/color]" if r.peeves >= 50.0 else "")
+		info += "[i]Jedes Geschenk landet irgendwo im Schloss. Die Lehrer ahnen, wer dahintersteckt.[/i]"
+		if sb + other == 0 and r.peeves < 25.0:
+			info += "\n\n[i]Peeves will Stinkbomben. Ermahne freche Schüler – manche haben welche dabei.[/i]"
+		var c: int = await g.choose("Peeves", opts, info)
+		if c < 0 or acts[c] == "close":
+			return
+		match acts[c]:
+			"stink", "other":
+				var id := _take(["stinkbombe"] if acts[c] == "stink" else ["kracher", "kotzpastille"])
+				if id != "":
+					r.add("peeves", 8.0 if id == "stinkbombe" else 6.0, "%s an Peeves verschenkt" % Ruf.thing_name(id))
+					g.bubble(pv, PEEVES_THX.pick_random(), 2.4, 1.6)
+					g.audio.play("pickup", -8.0, 1.6)
+					g.add_ansehen(-1.0, "silent")
+			"guard":
+				r.add("peeves", -6.0, "Peeves steht Schmiere")
+				r.peeves_guard = 120.0
+				r.peeves_traitor = randf() < 0.15
+				g.bubble(pv, "Peevesy passt auf! Ehrenwort! Hihi …", 2.2, 1.6)
+				return
+
+# ---------------- Der Mann am Bootshaus (nachts) ----------------
+func spawn_dealer(fr: FreeRoam) -> void:
+	if grounds == null or not g.dark_level:
+		return
+	var p := Vector3(DEALER_POS.x, Grounds.Y, DEALER_POS.y)
+	dealer = g.make_npc("g_pettigrew", p, PI, "adult")
+	dealer.look_target = g.filch
+	dealer.set_meta("map_name", "Der Mann am Bootshaus")
+	fr.nodes.append(dealer)
+	var lamp := OmniLight3D.new()
+	lamp.light_color = Color(1.0, 0.7, 0.35)
+	lamp.light_energy = 1.2
+	lamp.omni_range = 5.0
+	lamp.position = Vector3(0.6, 1.4, -0.4)
+	dealer.add_child(lamp)
+	fr._add({ "pos": p + Vector3(0, 0, -1.2), "r": 1.8, "label": "Mit dem Mann am Bootshaus reden", "on_done": func(): _dealer(fr) })
+
+func _sellable() -> Array:
+	var out: Array = []
+	for id in Ruf.THINGS:
+		var n := int(g.items.get(id, 0)) + int(g.ruf.lager.get(id, 0))
+		if n > 0 and not id in ["ratten", "briefpapier", "akte"]:
+			out.append([id, n])
+	return out
+
+func _dealer(fr: FreeRoam) -> void:
+	fr._add({ "pos": dealer.global_position + Vector3(0, 0, -1.2), "r": 1.8, "label": "Mit dem Mann am Bootshaus reden", "on_done": func(): _dealer(fr) })
+	var r: Ruf = g.ruf
+	g.bubble(dealer, ["Psst. Hausmeister. Was haste?", "Nicht so laut. Die Fische hören mit.", "Ah, der Mann mit der Katze. Geschäfte?"].pick_random(), 2.4, 2.3)
+	while true:
+		var opts: Array = []
+		var acts: Array = []
+		var sell := _sellable()
+		var total := 0
+		for s in sell:
+			total += int(Ruf.THINGS[s[0]].wert) * int(s[1])
+		if total > 0:
+			opts.append("Alles verkaufen (%d Sickel)" % total); acts.append(["sellall"])
+		for it in SHOP:
+			if r.unterwelt >= float(it[3]):
+				opts.append("Kaufen: %s – %d Sickel" % [it[1], it[2]]); acts.append(["buy", it])
+		if fr.rt and fr.rt.can_blackmail():
+			opts.append("Die Akte „Schulrat – privat“ … einem Schulrat zeigen lassen (riskant!)"); acts.append(["blackmail"])
+		opts.append("Lieber nicht"); acts.append(["close"])
+		var info := "[b]Ruf in der Unterwelt:[/b] %d\n" % int(r.unterwelt)
+		var locked: Array = []
+		for it in SHOP:
+			if r.unterwelt < float(it[3]):
+				locked.append("%s (ab %d)" % [it[1], it[3]])
+		if not locked.is_empty():
+			info += "[i]Noch nicht im Angebot: %s[/i]\n" % ", ".join(locked)
+		info += "Er kauft Konfisziertes und Gestohlenes – aus der Tasche und aus dem Aktenschrank."
+		var c: int = await g.choose("Der Mann am Bootshaus", opts, info)
+		if c < 0 or acts[c][0] == "close":
+			return
+		match acts[c][0]:
+			"blackmail":
+				await fr.rt.blackmail()
+				return
+			"sellall":
+				var k := 0
+				for s in sell:
+					g.items.erase(s[0])
+					r.lager.erase(s[0])
+					k += int(s[1])
+				g.add_sickel(total, "%d Sachen verscherbelt" % k)
+				r.add("unterwelt", minf(20.0, 2.0 * k), "Geschäfte am Bootshaus")
+				if randf() < 0.12:
+					g.add_ansehen(-3.0, "Jemand hat Filch nachts am Bootshaus gesehen …")
+			"buy":
+				var it: Array = acts[c][1]
+				if g.sickel < int(it[2]):
+					g.bubble(dealer, "Kein Geld, kein Geschäft.", 1.8, 2.3)
+				else:
+					g.add_sickel(-int(it[2]), it[1])
+					g.add_item(it[0], 1)
+					r.nudge("unterwelt", 1.0)
+					g.audio.play("pickup", -8.0, 0.9)

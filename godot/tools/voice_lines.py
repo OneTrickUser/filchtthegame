@@ -14,6 +14,7 @@ CONSTS = {
     "CLOAK_KID": "kid", "CAUGHT_KID": "kid", "SPOT_KID": "kid",
     "PASS_TEACHER": "teacher", "PASS_TEACHER_CAT": "teacher", "PASS_PARENT": "adult",
     "TAUNT_TWINS": "peeves", "BETRAY": "peeves", "DONE": "peeves",
+    "SIGN_YES": "kid", "SIGN_NO": "kid", "PEEVES_HI": "peeves", "PEEVES_THX": "peeves", "PEEVES_BETRAY": "peeves",
 }
 # erstes Argument von g.bubble(...) → Stimme
 TARGET = {"g.filch": "filch", "quirrell": "quirrell", "fred": "fred", "george": "george", "percy": "percy",

@@ -70,6 +70,30 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
     bringt Beschwerden. Alle 4–9 Tage kommt **unangekündigt** ein Inspektor vom Schulrat und rechnet ab →
     **Rettungspunkte** (Ziel 100; viele Wege, nur die Summe zählt, überall „mittel“ reicht nicht).
     Leben: tiefer Sturz = **Humpeln** (langsam, kein Springen) bis zum Schlafen; bei 0 Leben aufwachen auf der Pritsche (ein paar Sickel weg).
+  - **Kram & Illegales:** Ermahnte Übeltäter haben manchmal was dabei → **konfisziert** (Stinkbomben, Kracher, Liebestrank …,
+    selten ein **Tarnumhang**: 2 Ladungen, Taste **T**, 45 s – keine Kontrollen, keine Katzenberichte, Schüler sehen nichts).
+    Mrs. Norris kann in **Schultaschen** wühlen (Sickel, Schokofrösche, Ringe – Schüler-Ansehen sinkt, manchmal Katzenbericht)
+    und in verbotenen Bereichen Dinge stibitzen (Buch aus der Verbotenen Abteilung, Phiole aus Snapes Vorrat, Dumbledores Socke).
+    Gestohlenes/Verbotenes ist **illegal**: Lehrer (z. B. Quirrell auf seiner Runde) nehmen es Filch ab, Ansehen sinkt.
+    Sicher ist es im **Aktenschrank „Konfisziert & höchst gefährlich“** im Büro.
+  - **Fundsachen (nur Mrs. Norris):** täglich zwei verlorene Dinge im Erdgeschoss, ab in die **Fundkiste** im Büro –
+    abwechselnd freut sich ein Schüler oder ein Lehrer (Ansehen, gute Tat für die Inspektion).
+  - **Einbrüche:** Ist das Schüler-Ansehen unter 30, bricht nachts manchmal jemand ins Büro ein (Sachen aus dem Schrank,
+    Sickel). Dagegen: Vorhängeschloss (12 Sickel, hält meistens) oder Zauberschloss (30 Sickel, hält immer).
+  - **Draht zu Peeves** (schwebt am Pokalzimmer-Absatz im Treppenhaus): Stinkbomben, Kracher, Kotzpastillen verschenken →
+    Draht steigt, Lehrer-Ansehen sinkt ein bisschen. Ab 25: Peeves steht 2 Minuten **Schmiere** (keine Katzenberichte –
+    außer er petzt doch, ca. 15 %). Ab 50: Peeves verrät am Vorabend, wann der Inspektor kommt. Peeves vergisst schnell (−2 pro Tag).
+  - **Der Mann am Bootshaus** (Ländereien, **nur nachts**): kauft alles Konfiszierte und Gestohlene (Tasche + Aktenschrank)
+    → Sickel und **Ruf in der Unterwelt**. Je nach Ruf verkauft er Zwielichtpilze, Hornpulver, Tarnumhang-Ladungen,
+    einen Käfig Ratten und gefälschtes Schulrats-Briefpapier. Manchmal sieht einer zu (Lehrer-Ansehen).
+  - **Wege zur Rettung** (Übersicht im Notizbuch unter „Ruf & Katze“; nicht alle nötig, nur genug – Ziel 100):
+    Briefe an den Schulrat (Schreibtisch, leicht, wenig, max. 6, können auffliegen) ·
+    **Rattenplage** (Ratten vom Bootshaus im Korridor freilassen, Mrs. Norris fängt sie in 90 s vor Publikum – Lehrer dürfen's nicht sehen) ·
+    **Schüler-Petition** (ab Schüler 50: 12 Unterschriften, dann zu Dumbledore) · **Gutachten von Hagrid** (will Drachenblut aus Snapes Vorrat) ·
+    **Gutes Wort** bei McGonagall (ab Lehrer 50, alle 3 Tage, klappt nicht immer) ·
+    **Schulrat erpressen** (Akte aus dem Schulleiterbüro + Unterwelt 40 – viel Gewinn oder viel Ärger) ·
+    **Tränke für den Schulrat** (Hauptquest) · **Kampagne** „Schutzpatronin von Hogwarts“ (ab Schüler 75).
+    Das Urteil am Schuljahresende kommt in einem späteren Kapitel.
   - **Schwarzes Brett** und **Pritsche** im Büro: Schlafen wechselt zwischen Tag und Nacht, ein neuer Tag erneuert die Jobs.
 - **Großes Treppenhaus als Zentrale** (immer offen, auch in Kapitel 1 und während des Festessens): Senke mit dem Weg
   hinunter zum Kerker, feste Treppen zum Ostabsatz (Besenkammer) und weiter zum Ostbalkon (Pokalzimmer), zwei schwebende

@@ -78,7 +78,11 @@ func _day() -> void:
 	if g.crowd == null:
 		g.crowd = Crowd.new()
 		g.level_root.add_child(g.crowd)
-		g.crowd.setup(g, Crowd.castle_defs())
+		var defs := Crowd.castle_defs()
+		# ein Lehrer auf Runde (kontrolliert Filchs Taschen, wenn er Verbotenes dabeihat)
+		defs.append({ "type": "walker", "file": "g_quirrell", "adult": true, "speed": 1.1,
+			"route": [Vector3(-2, 0, 16), Vector3(-6, 0, -3), Vector3(0, 0, -28), Vector3(6, 0, -11)] })
+		g.crowd.setup(g, defs)
 
 func _night() -> void:
 	g._set_sky("night")
@@ -94,6 +98,11 @@ func _night() -> void:
 		for n in g.crowd.npcs:
 			if n.it != null:
 				g.remove_interact(n.it)
+		for gr in g.crowd.groups:
+			if gr.get("bag_it") != null:
+				g.remove_interact(gr.bag_it)
+			if gr.has("bag") and is_instance_valid(gr.bag):
+				gr.bag.queue_free()
 		g.crowd.queue_free()
 		g.crowd = null
 
@@ -428,11 +437,13 @@ func _snape_sees(sn: Npc) -> bool:
 	var f: Vector3 = g.filch.global_position
 	var p := sn.global_position
 	var d := Vector2(f.x - p.x, f.z - p.z)
-	if absf(f.y - p.y) > 2.0 or d.length() > 11.0:
+	# Hohes Ansehen bei Lehrern: Snape schaut nicht so genau hin, wenn der Hausmeister herumschleicht
+	var trust: bool = g.ansehen >= 60.0
+	if absf(f.y - p.y) > 2.0 or d.length() > (8.0 if trust else 11.0):
 		return false
 	if d.length() < 1.6:
 		return true
-	if absf(wrapf(atan2(d.x, d.y) - sn.yaw, -PI, PI)) > 1.1:
+	if absf(wrapf(atan2(d.x, d.y) - sn.yaw, -PI, PI)) > (0.8 if trust else 1.1):
 		return false
 	return castle.sight_clear(p + Vector3.UP * 1.6, f + Vector3.UP * 1.2)
 
@@ -718,6 +729,7 @@ func step_brew(fresh: bool) -> void:
 	for k in ["hornpulver", "zwielichtpilz"]:
 		g.items.erase(k)
 	g.add_item("trank_schulrat", 1)
+	g.ruf.add_rescue(12, "Besänftigungstrank für den Schulrat gebraut")
 	g.audio.play("whoosh", -4.0, 0.6)
 	g.audio.play("success")
 	await g.say([

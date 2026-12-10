@@ -164,6 +164,7 @@ func setup_input() -> void:
 	add_key("lantern", [KEY_L])
 	add_key("map", [KEY_M])
 	add_key("journal", [KEY_J])
+	add_key("cloak", [KEY_T])
 	add_key("pause", [KEY_ESCAPE, KEY_P])
 
 func _unhandled_input(e: InputEvent) -> void:

@@ -64,6 +64,7 @@ func open(pg := "quest") -> void:
 		show_page(pg)
 		return
 	is_open = true
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	visible = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	show_page(pg)
@@ -108,6 +109,8 @@ func _quest_text() -> String:
 	s += "[i]Zwischendurch darfst du frei herumlaufen. Schlafen im Büro (Pritsche) wechselt zwischen Tag und Nacht.[/i]"
 	return s
 
+const PETITION_GOAL := 12
+
 func _bar(v: float) -> String:
 	var n := int(round(v / 10.0))
 	return "[color=#7a5a20]%s[/color][color=#c8b898]%s[/color] %d" % ["■".repeat(n), "■".repeat(10 - n), int(v)]
@@ -119,7 +122,7 @@ func _cat_text() -> String:
 	s += "[b]Ruf[/b]\n"
 	s += "Lehrer      %s\n" % _bar(g.ansehen)
 	s += "Schüler     %s\n" % _bar(r.schueler)
-	s += "Peeves      %s\n" % _bar(r.peeves)
+	s += "Peeves      %s%s\n" % [_bar(r.peeves), "  (warnt vor der Inspektion)" if r.peeves >= 50.0 else ""]
 	s += "Unterwelt   %s\n\n" % _bar(r.unterwelt)
 	s += "[b]Katzen-Waage[/b] (seit der letzten Überprüfung)\n"
 	s += "Mit Mrs. Norris unterwegs: %d Min. · Beschwerden: %d · gute Taten: %d\n" % [int(r.cat_time / 60.0), r.beschwerden, r.gute_taten]
@@ -131,6 +134,20 @@ func _cat_text() -> String:
 		for i in range(r.berichte.size() - 1, maxi(-1, r.berichte.size() - 13), -1):
 			var b: Dictionary = r.berichte[i]
 			s += "Tag %d: %s%s\n" % [int(b.day), b.text, "  [color=#8a6a4a](geprüft)[/color]" if b.get("checked", false) else ""]
+	s += "\n[b]Wege zur Rettung[/b] [font_size=15](nicht alle nötig – nur genug)[/font_size]\n"
+	var w: Dictionary = r.wege
+	var lines: Array = [
+		["Briefe an den Schulrat (Schreibtisch)", "%d von 6" % int(w.get("letters", 0)), "leicht, wenig"],
+		["Rattenplage beweisen (Ratten vom Bootshaus)", "%d× versucht" % int(w.get("rats", 0)) if int(w.get("rats", 0)) > 0 else "offen", "mittel"],
+		["Schüler-Petition (ab Schüler 50)", "abgegeben" if int(w.get("petition", -1)) > PETITION_GOAL else ("%d von %d" % [int(w.petition), PETITION_GOAL] if int(w.get("petition", -1)) >= 0 else "offen"), "mittel"],
+		["Gutachten von Hagrid", ["offen", "will Drachenblut", "erledigt"][int(w.get("hagrid", 0))], "mittel"],
+		["Gutes Wort bei Lehrern (ab Lehrer 50)", "alle 3 Tage", "mittel, unsicher"],
+		["Schulrat erpressen (Akte + Unterwelt 40)", "erledigt" if w.get("erpressung", false) else ("Akte da" if r.has_thing("akte") else "offen"), "viel – oder viel Ärger"],
+		["Tränke für den Schulrat (Hauptsache)", "%d gebraut" % int(g.items.get("trank_schulrat", 0)), "viel"],
+		["Kampagne (ab Schüler 75)", "erledigt" if w.get("kampagne", false) else "offen", "viel"],
+	]
+	for l in lines:
+		s += "• %s – [b]%s[/b] [color=#8a6a4a](%s)[/color]\n" % l
 	if not r.rescue_log.is_empty():
 		s += "\n[b]Woher die Rettungspunkte kommen[/b]\n"
 		for i in range(r.rescue_log.size() - 1, maxi(-1, r.rescue_log.size() - 9), -1):
@@ -162,4 +179,20 @@ func _misc_text() -> String:
 		if g.perks.has(r[0]):
 			pk.append(r[1])
 	s += "[b]Hergestellt:[/b] %s\n" % (", ".join(pk) if not pk.is_empty() else "noch nichts")
+	if g.freeroam != null:
+		var r: Ruf = g.ruf
+		var pocket: Array = []
+		for id in g.items:
+			if Ruf.THINGS.has(id):
+				pocket.append("%d× %s%s" % [int(g.items[id]), Ruf.thing_name(id), " [color=#a02020](illegal!)[/color]" if Ruf.is_illegal(id) else ""])
+		s += "\n[b]In der Tasche:[/b]\n%s\n" % ("\n".join(pocket) if not pocket.is_empty() else "nichts Verdächtiges")
+		if not r.fund.is_empty():
+			s += "[b]Fundsache:[/b] %s (→ Fundkiste im Büro)\n" % r.fund.name
+		s += "\n[b]Schublade im Büro:[/b]\n%s\n" % r.lager_text()
+		s += "[b]Türschloss:[/b] %s\n" % ["keins", "Vorhängeschloss", "Zauberschloss"][r.schloss]
+		if not r.einbrueche.is_empty():
+			s += "\n[b]Einbrüche:[/b]\n"
+			for i in range(r.einbrueche.size() - 1, maxi(-1, r.einbrueche.size() - 6), -1):
+				s += "Tag %d: %s\n" % [int(r.einbrueche[i].day), r.einbrueche[i].text]
+		s += "\n[i]Illegales (Gestohlenes, Verbotenes) nehmen Lehrer Filch ab, wenn sie es bei ihm finden. In der Schublade ist es sicher – solange keiner einbricht. Tarnumhang: Taste T.[/i]\n"
 	return s
