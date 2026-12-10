@@ -74,6 +74,7 @@ var items := {}             # Trankzutaten und Questsachen: id -> Anzahl
 var day := 1
 var day_done := {}          # Nebenjobs, die heute schon erledigt sind
 var freeroam: FreeRoam
+var ruf: Ruf                # Ruf-Achsen, Katzen-Waage, Rettungspunkte, Humpeln
 var journal: Journal
 var chapter_ref             # laufendes Kapitel-Skript (für Tag/Nacht)
 var grounds: Grounds
@@ -111,6 +112,8 @@ func _ready() -> void:
 	map_view.g = self
 	ui.full.add_child(map_view)
 	ui.full.move_child(map_view, ui.hud.get_index() + 1)
+	ruf = Ruf.new(self)
+	add_child(ruf)
 	journal = Journal.new()
 	ui.full.add_child(journal)
 	journal.build(self)
@@ -360,7 +363,7 @@ func choose(title: String, options: Array, info := "") -> int:
 
 func write_save(ch: int, step: int) -> void:
 	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected, "map": has_map, "perks": perks, "tunnels": tunnels_found,
-		"sickel": sickel, "items": items, "day": day }
+		"sickel": sickel, "items": items, "day": day, "ruf": ruf.to_dict() }
 	if dev_mode != "":
 		return
 	var pd := _progress()
@@ -409,7 +412,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		ansehen = 30.0; conf = 0; collected = []; has_map = false; perks = {}
 		tunnels_found = []
 		sickel = 0; items = {}; day = 1
+		ruf.reset()
 	else:
+		ruf.from_dict(save.get("ruf", {}))
 		sickel = int(save.get("sickel", 0)); items = save.get("items", {}); day = int(save.get("day", 1))
 		tunnels_found = []
 		for id in save.get("tunnels", []):
@@ -421,6 +426,8 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		has_map = true
 	ui.set_ansehen(ansehen)
 	ui.set_money(sickel, ch >= 3)
+	ruf.heal()
+	ui.set_schueler(ruf.schueler, ch >= 3)
 	chapter = ch
 	Npc.gold_level = clampf(0.08 + float(ch) / 7.0, 0.0, 1.0)
 	conf_carried = 0
@@ -982,8 +989,12 @@ func skip_task() -> bool:
 	return n > 0
 
 func add_ansehen(v: float, why := "") -> void:
+	if v < 0.0 and chapter >= 3:
+		v *= 1.5                      # Ansehen fällt schneller, als es steigt
 	ansehen = clampf(ansehen + v, 0.0, 100.0)
 	ui.set_ansehen(ansehen)
+	if why == "silent":
+		return
 	ui.toast("%s%d Ansehen%s" % ["+" if v > 0 else "", int(v), ("\n[font_size=18]" + why + "[/font_size]") if why != "" else ""], 1.8)
 
 func add_sickel(n: int, why := "") -> void:
@@ -1059,6 +1070,8 @@ func _on_filch_landed(drop: float) -> void:
 	# Fallschaden erst ab gut 4 m, und mild: vom 3. Stock (15 m) knapp die Hälfte
 	if drop > 4.2:
 		hurt((drop - 4.2) * (2.0 if perks.has("tee") else 4.0), "Autsch! Filchs Knie knacken bedenklich.")
+	if freeroam != null and drop > (4.6 if perks.has("tee") else 3.4) and not downed:
+		ruf.start_hobble()
 
 func knocked_out() -> void:
 	# ohnmächtig: Filch wacht in seinem Büro auf – was er bei sich trug, ist weg
@@ -1075,7 +1088,19 @@ func knocked_out() -> void:
 	conf_carried = 0
 	ui.set_conf(conf_carried, conf)
 	var an = level_root.get_node_or_null("Annex") if level_root else null
-	if an != null:
+	var bed_msg := ""
+	if freeroam != null:
+		# offene Welt: Filch wacht auf seiner Pritsche auf – Tag/Nacht ist vorbei, ein paar Sickel fehlen
+		var lost_s := mini(10, int(ceil(sickel * 0.2)))
+		sickel -= lost_s
+		ui.set_money(sickel)
+		place_actor(filch, Vector3(2.0, Annex.Y0, -62.6), PI / 2)
+		place_actor(cat, Vector3(1.2, Annex.Y0, -62.0), PI)
+		var was_night: bool = dark_level
+		freeroam.set_daytime(was_night)
+		ruf.heal()
+		bed_msg = "Filch wacht auf seiner Pritsche auf. %s ist vorbei.%s" % ["Die Nacht" if was_night else "Der Tag", ("\n[font_size=18]Beim Arzt (Madam Pomfrey) gelassen: %d Sickel.[/font_size]" % lost_s) if lost_s > 0 else ""]
+	elif an != null:
 		place_actor(filch, Vector3(0.0, Annex.Y0, -61.5), PI)
 		place_actor(cat, Vector3(0.8, Annex.Y0, -61.0), PI)
 	else:
@@ -1089,6 +1114,11 @@ func knocked_out() -> void:
 	ui.fade(0.0, 0.8)
 	control_lock = false
 	downed = false
+	if bed_msg != "":
+		ui.toast(bed_msg + (("\n[font_size=18]%d konfiszierte Sachen sind weg.[/font_size]" % lost) if lost > 0 else ""), 4.0)
+		if not dark_level:
+			await ruf.on_new_day()
+		return
 	ui.toast("Filch kommt in seinem Büro wieder zu sich …" + ("\n[font_size=18]%d konfiszierte Sachen, die er bei sich trug, sind weg.[/font_size]" % lost if lost > 0 else ""), 4.0)
 
 # ---------------- Interaktionen ----------------

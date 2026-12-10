@@ -66,6 +66,9 @@ var help: Label
 var char_name: Label
 var char_pt: TextureRect
 var ans_bar: ProgressBar
+var ans_lbl: Label
+var sch_bar: ProgressBar
+var sch_row: HBoxContainer
 var conf_lbl: Label
 var money_lbl: Label
 var stam_bar: ProgressBar
@@ -402,6 +405,7 @@ func _build_hud() -> void:
 	var r1 := HBoxContainer.new()
 	var al := lbl(15, Color(0.9, 0.82, 0.65))
 	al.text = "Ansehen"
+	ans_lbl = al
 	al.custom_minimum_size = Vector2(92, 0)
 	r1.add_child(al)
 	ans_bar = bar(Color(0.85, 0.65, 0.2), 170, 14)
@@ -409,6 +413,17 @@ func _build_hud() -> void:
 	ans_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	r1.add_child(ans_bar)
 	v.add_child(r1)
+	sch_row = HBoxContainer.new()
+	var scl := lbl(15, Color(0.9, 0.82, 0.65))
+	scl.text = "Schüler"
+	scl.custom_minimum_size = Vector2(92, 0)
+	sch_row.add_child(scl)
+	sch_bar = bar(Color(0.55, 0.75, 0.35), 170, 12)
+	sch_bar.max_value = 100
+	sch_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sch_row.add_child(sch_bar)
+	sch_row.visible = false
+	v.add_child(sch_row)
 	var r2 := HBoxContainer.new()
 	var sl := lbl(15, Color(0.9, 0.82, 0.65))
 	sl.text = "Puste"
@@ -656,6 +671,13 @@ func set_char(cat: bool) -> void:
 
 func set_ansehen(v: float) -> void:
 	ans_bar.value = v
+
+# Ab Kapitel 3: zwei Ansehen-Balken (Lehrer / Schüler)
+func set_schueler(v: float, show = null) -> void:
+	sch_bar.value = v
+	if show != null:
+		sch_row.visible = bool(show)
+		ans_lbl.text = "Lehrer" if bool(show) else "Ansehen"
 
 func set_conf(carried: int, stored := -1) -> void:
 	if stored < 0:

@@ -40,7 +40,7 @@ func build(game) -> void:
 	tabs = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	v.add_child(tabs)
-	for t in [["quest", "Hauptsache"], ["jobs", "Nebenjobs"], ["misc", "Kram"]]:
+	for t in [["quest", "Hauptsache"], ["katze", "Ruf & Katze"], ["jobs", "Nebenjobs"], ["misc", "Kram"]]:
 		var b := Button.new()
 		b.text = t[1]
 		b.add_theme_font_override("font", ui.font_b)
@@ -85,6 +85,8 @@ func show_page(pg: String) -> void:
 			s = _quest_text()
 		"jobs":
 			s = _jobs_text()
+		"katze":
+			s = _cat_text()
 		_:
 			s = _misc_text()
 	body.text = s
@@ -106,6 +108,36 @@ func _quest_text() -> String:
 	s += "[i]Zwischendurch darfst du frei herumlaufen. Schlafen im Büro (Pritsche) wechselt zwischen Tag und Nacht.[/i]"
 	return s
 
+func _bar(v: float) -> String:
+	var n := int(round(v / 10.0))
+	return "[color=#7a5a20]%s[/color][color=#c8b898]%s[/color] %d" % ["■".repeat(n), "■".repeat(10 - n), int(v)]
+
+func _cat_text() -> String:
+	var r: Ruf = g.ruf
+	var s := "[font_size=22][b]Rettungspunkte: %d von %d[/b][/font_size]\n[i]%s[/i]\n" % [r.rettung, Ruf.RESCUE_GOAL, r.rescue_rank()]
+	s += "[font_size=16]Viele Wege führen zur Rettung – man muss nicht alle gehen, aber insgesamt genug. Überall nur „mittel“ reicht nicht.[/font_size]\n\n"
+	s += "[b]Ruf[/b]\n"
+	s += "Lehrer      %s\n" % _bar(g.ansehen)
+	s += "Schüler     %s\n" % _bar(r.schueler)
+	s += "Peeves      %s\n" % _bar(r.peeves)
+	s += "Unterwelt   %s\n\n" % _bar(r.unterwelt)
+	s += "[b]Katzen-Waage[/b] (seit der letzten Überprüfung)\n"
+	s += "Mit Mrs. Norris unterwegs: %d Min. · Beschwerden: %d · gute Taten: %d\n" % [int(r.cat_time / 60.0), r.beschwerden, r.gute_taten]
+	s += "[i]Die nächste Überprüfung kommt unangekündigt.[/i]%s\n\n" % ("  Humpelt gerade: ja (hinlegen hilft)" if r.hobble > 0.0 else "")
+	s += "[b]Katzenberichte[/b] (Brett im Büro)\n"
+	if r.berichte.is_empty():
+		s += "Keine. Mrs. Norris ist ein Engel. Offiziell.\n"
+	else:
+		for i in range(r.berichte.size() - 1, maxi(-1, r.berichte.size() - 13), -1):
+			var b: Dictionary = r.berichte[i]
+			s += "Tag %d: %s%s\n" % [int(b.day), b.text, "  [color=#8a6a4a](geprüft)[/color]" if b.get("checked", false) else ""]
+	if not r.rescue_log.is_empty():
+		s += "\n[b]Woher die Rettungspunkte kommen[/b]\n"
+		for i in range(r.rescue_log.size() - 1, maxi(-1, r.rescue_log.size() - 9), -1):
+			var e: Dictionary = r.rescue_log[i]
+			s += "Tag %d: %s%d – %s\n" % [int(e.day), "+" if int(e.pts) >= 0 else "", int(e.pts), e.text]
+	return s
+
 func _jobs_text() -> String:
 	var s := "[font_size=22][b]Nebenjobs[/b][/font_size]   [color=#7a5a20]Sickel: %d[/color]\n" % g.sickel
 	s += "[i]Kein Muss – aber Geld kann man immer brauchen (z. B. für Snapes „Preise“).[/i]\n\n"
@@ -121,7 +153,7 @@ func _jobs_text() -> String:
 func _misc_text() -> String:
 	var s := "[font_size=22][b]Kram[/b][/font_size]\n\n"
 	s += "[b]Sickel:[/b] %d\n" % g.sickel
-	s += "[b]Ansehen:[/b] %d\n" % int(g.ansehen)
+	s += "[b]Ansehen:[/b] Lehrer %d · Schüler %d\n" % [int(g.ansehen), int(g.ruf.schueler)]
 	s += "[b]Konfisziert (im Regal):[/b] %d\n" % g.stored_conf()
 	s += "[b]Tag:[/b] %d (%s)\n" % [g.day, "Nacht" if g.dark_level else "Tag"]
 	s += "[b]Geheimgänge gefunden:[/b] %d von %d\n" % [g.tunnels_found.size(), Tunnels.DEFS.size()]

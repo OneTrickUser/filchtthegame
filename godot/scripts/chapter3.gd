@@ -125,6 +125,7 @@ func _sleep_to_night(text: String) -> void:
 	await ui.fade(1.0, 0.8)
 	await ui.show_card("", "Zzz …", "", 1.0)
 	g.freeroam.set_daytime(false)
+	g.ruf.heal()
 	g.place_actor(g.filch, Vector3(2.0, Y0, -62.6), PI / 2)
 	g.place_actor(g.cat, Vector3(1.2, Y0, -61.6), PI)
 	g.set_camera_behind(g.filch)

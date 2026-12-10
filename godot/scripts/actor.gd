@@ -9,6 +9,8 @@ var cat_anim: CatAnim
 var radius := 0.32
 var height := 1.7
 var walk_speed := 2.5
+var speed_mul := 1.0      # z. B. Humpeln
+var no_jump := false
 var run_speed := 4.3
 var sneak_speed := 1.3
 var jump_v := 6.6
@@ -154,6 +156,7 @@ func _physics_process(dt: float) -> void:
 		target = sneak_speed if sneaking else (run_speed if want_run else walk_speed)
 		if carried:
 			target = minf(target, walk_speed * 0.85)
+		target *= speed_mul
 	grab_cd -= dt
 	if not is_on_floor() and input_dir.length() > 0.3 and velocity.y < 2.5 and grab_cd <= 0.0 and carried == null and not frozen:
 		grab_cd = 0.08
@@ -239,7 +242,7 @@ func _animate(dt: float) -> void:
 
 # Springen – oder, wenn vorne eine passende Kante ist, hochziehen
 func jump() -> bool:
-	if not climb.is_empty() or frozen:
+	if not climb.is_empty() or frozen or no_jump:
 		return false
 	if is_on_floor() and find_ledge():
 		return true

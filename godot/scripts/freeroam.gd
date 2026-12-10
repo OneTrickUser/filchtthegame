@@ -155,6 +155,12 @@ func _office_props() -> void:
 	for k in 5:
 		annex.deco(Vector3(1.9 + (k % 3) * 0.32, 1.78 - (k / 3) * 0.36, -59.16), Vector3(0.24, 0.3, 0.01), annex.M.paper)
 	annex.sign_text("Nebenjobs", Vector3(2.3, 2.2, -59.15), PI, 22)
+	# Brett mit den Katzenberichten (Westwand)
+	annex.deco(Vector3(-3.93, 1.6, -61.9), Vector3(0.05, 0.9, 1.1), annex.st.col_mat(Color(0.4, 0.28, 0.18), 0.9))
+	for k in 4:
+		annex.deco(Vector3(-3.89, 1.78 - (k / 2) * 0.36, -62.15 + (k % 2) * 0.5), Vector3(0.01, 0.3, 0.24), annex.M.paper)
+	annex.sign_text("Katzenberichte", Vector3(-3.88, 2.2, -61.9), PI / 2, 20)
+	g.add_interact({ "pos": Vector3(-3.1, Y, -61.9), "r": 1.2, "label": "Katzenberichte ansehen", "extra": true, "on_done": _cat_board })
 	g.add_interact({ "pos": Vector3(2.3, Y, -59.9), "r": 1.2, "label": "Schwarzes Brett lesen", "extra": true, "on_done": _board })
 	# Pritsche
 	annex.solid(2.55, 3.35, -64.4, -62.2, 0.0, 0.42, annex.M.wood_dark)
@@ -162,6 +168,10 @@ func _office_props() -> void:
 	annex.deco(Vector3(2.95, 0.53, -64.05), Vector3(0.6, 0.08, 0.4), annex.M.paper)
 	g.add_interact({ "pos": Vector3(2.2, Y, -63.3), "r": 1.1, "label": func(): return "Schlafen (bis zum Abend)" if not g.dark_level else "Schlafen (bis zum Morgen)",
 		"extra": true, "on_done": _sleep })
+
+func _cat_board() -> void:
+	g.add_interact({ "pos": Vector3(-3.1, Annex.Y0, -61.9), "r": 1.2, "label": "Katzenberichte ansehen", "extra": true, "on_done": _cat_board })
+	g.journal.open("katze")
 
 func _board() -> void:
 	g.add_interact({ "pos": Vector3(2.3, Annex.Y0, -59.9), "r": 1.2, "label": "Schwarzes Brett lesen", "extra": true, "on_done": _board })
@@ -186,7 +196,10 @@ func sleep_through() -> void:
 	g.update_camera(1.0)
 	await g.ui.fade(0.0, 0.8)
 	g.control_lock = false
+	g.ruf.heal()
 	g.ui.toast("Ein neuer Tag. Neue Flecken, neue Jobs." if not g.dark_level else "Es ist Nacht. Zeit für die Runde.", 2.2)
+	if not g.dark_level:
+		await g.ruf.on_new_day()
 
 # true = Tag, false = Nacht. Ein neuer Tag erneuert die Nebenjobs.
 func set_daytime(day: bool) -> void:

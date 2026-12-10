@@ -169,8 +169,12 @@ func _offer(target: Dictionary) -> void:
 		if culprit != null:
 			wrong_streak = 0
 			g.add_ansehen(1, "Frechdachs erwischt")
+			if g.freeroam != null:
+				g.ruf.nudge("schueler", -0.5)
 		else:
 			wrong_streak += 1
+			if g.freeroam != null:
+				g.ruf.nudge("schueler", -1.0)
 			if wrong_streak >= 5:
 				wrong_streak = 0
 				g.add_ansehen(-3, "Die Schüler beschweren sich über den Hausmeister, der grundlos herumschreit.")
@@ -244,6 +248,8 @@ func _process(dt: float) -> void:
 				pool = QUOTE_KID
 				quote_t = t
 			_say(npc, pool.pick_random())
+			if is_cat and g.freeroam != null and (n.teacher or n.adult or randf() < 0.3):
+				g.ruf.complaint("Jemand hat sich über Mrs. Norris beschwert.")
 
 # Müll fallen lassen: zerknülltes Pergament oder Bonbonpapier – Filch kann es aufheben
 func _drop_litter(p: Vector3) -> void:

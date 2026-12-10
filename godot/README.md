@@ -62,7 +62,14 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
     oder Malfoy (doppelte Punkte) – der erste Fehler holt ihn zurück, Flummi ins Gesicht. Rangliste der Squibs an der Wand:
     4 Sickel je überholtem Platz; Platz 1 bringt den **Goldenen Flummi** (Pokal im Büro + Fähigkeit: Geworfenes von
     frechen Schülern – Müll, Stinkbomben – mit E aus der Luft fangen).
-  - **Notizbuch (J):** Hauptsache (Tränke für den Schulrat, Zutaten, aktuelles Ziel), Nebenjobs, Kram (Sickel, Tag, Geheimgänge).
+  - **Notizbuch (J):** Hauptsache (Tränke für den Schulrat, Zutaten, aktuelles Ziel), **Ruf & Katze**, Nebenjobs, Kram (Sickel, Tag, Geheimgänge).
+  - **Ruf & Katze (Entwurf, wächst noch):** Ansehen gibt es jetzt bei **Lehrern** und **Schülern** (zweiter Balken im HUD,
+    ab Kapitel 3), dazu später Draht zu Peeves und Ruf in der Unterwelt. Ansehen fällt schneller, als es steigt.
+    Mrs. Norris in verbotenen Bereichen (Schulleiterbüro, Verbotene Abteilung, Snapes Vorratskammer): wer sie sieht,
+    schreibt einen **Katzenbericht** (Brett im Büro); unbemerkt sinkt das Ansehen nur leise (Gerüchte). Viel Katzeneinsatz
+    bringt Beschwerden. Alle 4–9 Tage kommt **unangekündigt** ein Inspektor vom Schulrat und rechnet ab →
+    **Rettungspunkte** (Ziel 100; viele Wege, nur die Summe zählt, überall „mittel“ reicht nicht).
+    Leben: tiefer Sturz = **Humpeln** (langsam, kein Springen) bis zum Schlafen; bei 0 Leben aufwachen auf der Pritsche (ein paar Sickel weg).
   - **Schwarzes Brett** und **Pritsche** im Büro: Schlafen wechselt zwischen Tag und Nacht, ein neuer Tag erneuert die Jobs.
 - **Großes Treppenhaus als Zentrale** (immer offen, auch in Kapitel 1 und während des Festessens): Senke mit dem Weg
   hinunter zum Kerker, feste Treppen zum Ostabsatz (Besenkammer) und weiter zum Ostbalkon (Pokalzimmer), zwei schwebende
