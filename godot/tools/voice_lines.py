@@ -93,6 +93,7 @@ QUOTES = [
     ("bubble", "Deine Mom ist n einfacher Satz!", "kid_a"),
     ("bubble", "Guten Tag Amanda!", "kid_c"),
     ("bubble", "Wer zum Teufel ist Amanda?", "kid_g"),
+    ("snape", "Kutscher, fahre weiter!", "snape"),
 ]
 # Aussprache-Hilfen für die Sprachsynthese (Text im Spiel bleibt gleich)
 SAY = {"Hagrid?": "Haagried?", "WOAS ZUM NOASCHEN": "woas zum Noaschen", "HALLO": "hallo", "PRIMA": "prima", "Gryffindor": "Griffindor", "10": "zehn",

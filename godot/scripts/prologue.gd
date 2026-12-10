@@ -420,6 +420,7 @@ func step_arrival(_fresh: bool) -> void:
 	await g.say([
 		["erzaehler", "Hogsmeade. Die Erstklässler setzen mit Booten über den See, alle anderen fahren mit den Kutschen hinauf."],
 		["percy", "Mr. Filch! Die Kutschen sind leider voll. Die Lehrer haben die letzte genommen."],
+		["snape", "Kutscher, fahre weiter!"],
 		["filch", "Natürlich haben sie das. Dann laufe ich eben. Wie jedes Jahr."],
 		["percy", "Es ist gar nicht weit! Immer den Weg entlang bis zum Schlosstor."],
 		["filch", "Gar nicht weit. Mit meinem Rücken ist alles weit."],

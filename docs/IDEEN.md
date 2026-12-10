@@ -116,6 +116,44 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 ### Ganz weit in der Zukunft
 - [ ] **Koop:** einer Filch, einer Mrs. Norris (Wechsel per Knopf) – oder **„Soft-Koop“**: Katze als kleiner Begleiter, der im Einzelspieler nicht stört und im Koop nicht langweilig wird ●●●
 
+## 10. Ruf, Katze und Rettung (Entwurf, noch offen)
+
+Grundgedanke: Mrs. Norris ist Filchs stärkstes Werkzeug, aber jeder Einsatz hat einen Preis. Man muss abwägen, statt alles
+mit der Katze zu lösen. Und egal welchen Weg man geht: „überall mittelmäßig“ reicht am Ende **nicht** für die Rettung.
+
+**Mehrere Ruf-Werte statt einem Ansehen**
+- [ ] **Ansehen bei Lehrern:** hoch → leichter bei Snape einbrechen, Lehrer lassen sich beeinflussen ●●
+- [ ] **Ansehen bei Schülern:** hoch → Kampagne „Die Katze ist gut für die Schule“ möglich ●●
+  - zu niedrig → nachts bricht jemand ins Büro ein, klaut etwas oder macht etwas kaputt; Büro muss man sichern können
+- [ ] **„Das andere“ (offen):** z. B. Draht zu Peeves – Stinkbomben an Peeves geben statt behalten, gemeinsame Sache
+  machen; schlecht fürs Ansehen, aber Peeves hilft dann ●●
+- [ ] Ansehen soll **deutlich stärker fallen** können als bisher ●
+
+**Katzen-Waage**
+- [ ] Je mehr man die Katze einsetzt, desto mehr **Beschwerden** ●●
+- [ ] Katze in verbotenen Bereichen oder bei illegalen Aktionen **gesehen** → negativer **Katzenbericht** ●●
+- [ ] Unbemerkt: Ansehen sinkt nur leicht („Gerüchte“, nicht beweisbar); gesehen: Bericht ●
+- [ ] Alle Katzenberichte hängen an einem **Brett im Büro** ●
+- [ ] **Regelmäßige Überprüfungen** wegen der Katze → zwischendurch Plus- oder Minuspunkte für die Rettung ●●
+
+**Illegales und Erwischtwerden**
+- [ ] Wer mit etwas Illegalem erwischt wird (z. B. Fund beim toten Troll), verliert den Gegenstand und Ansehen ●●
+- [ ] Katze bestiehlt Schüler in den Schlafsälen → Ansehen bei Schülern sinkt ●●
+- [ ] **Tarnumhänge** konfiszieren und sammeln; jeder hält nur 1–2 Einsätze ●●
+
+**Freiwillige gute Taten**
+- [ ] Schüler verliert etwas, die Katze findet es, der Schüler freut sich → Schüler-Ansehen; im Wechsel auch für Lehrer ●●
+- [ ] Trotzdem muss insgesamt niedriges Ansehen möglich bleiben (Abwägung offen)
+
+**Wege, die Katze zu retten (Rettungspunkte)**
+- [ ] **Briefe fälschen:** einfach, aber wenig Rettungspunkte ●
+- [ ] **Mittelfeld:** 1–2 weitere Wege mit mittlerem Risiko und mittlerem Ertrag (offen) ●●
+- [ ] **Lehrer beeinflussen** (Tränke): schwierig, viele Punkte; erwischt → große Folgen, oder es geht schief ●●●
+- [ ] **Schüler-Kampagne:** nur bei wirklich hohem Schüler-Ansehen ●●
+
+**Leben (offen)**
+- [ ] Entweder bei 0 im **Bett aufwachen** – oder Leben abschaffen, dafür **Humpeln** nach zu tiefem Sturz ●●
+
 ## 9. Gag-Sammlung (Anspielungen auf deutsche Fan-Synchros)
 Nur als **kurze Einzeiler** im Vorbeigehen, auf Schildern, in Sammelkarten-Texten o. Ä. – keine ganzen Szenen nachspielen.
 Grobe Sprüche und Beleidigungen sind okay, **rassistische und behindertenfeindliche Sprüche nicht**.
@@ -145,6 +183,7 @@ Grobe Sprüche und Beleidigungen sind okay, **rassistische und behindertenfeindl
 - [ ] „Ich bin nicht tot, ich rieche nur so!“ → Geist im Schloss
 - [x] ✅ „Guten Tag Amanda!“ – „Wer zum Teufel ist Amanda?“
 - [ ] Kobold-Bank: „STEMPELN, STEMPELN! DU SCHEISS SPARBUCH, ICH STEMPEL DICH TOT!“
+- [x] ✅ „Kutscher, fahre weiter!“ → Lehrer in der letzten Kutsche (Prolog)
 - [x] ✅ „Ich kenn ein Lied, das geht jedem auf die Nerven …“ → **Peeves-Lied**
 - [x] ✅ „Der ist böse und der bleibt auch böse!“
 - [ ] Wütende Menge: „Wir sind unzufrieden!“
