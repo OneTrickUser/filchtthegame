@@ -52,9 +52,9 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
   Dazwischen ist alles frei begehbar, nichts muss:
   - **Ländereien** (Tür im Hof): Schloss mit Torturm und Uhr, Türmen, Großer Halle und Silhouette für die Fernsicht,
     Schneemann und Weihnachtsbaum am Portal, Eulerei, Bootshaus, Felsen, Bänke, Hagrids Hütte mit Kürbisbeet, See, Waldrand, Gewächshäuser, Weg Richtung
-    Quidditch-Feld und Tor nach Hogsmeade – Schnee, Laternen. Wald, Feld und Dorf sind noch Platzhalter (Schild + Hinweis).
+    Quidditch-Feld und Tor nach Hogsmeade – Schnee, Laternen. Wald, Feld und Dorf sind begehbar.
   - **Sickel & Nebenjobs:** Rüstungen ölen, Pokale polieren (Pokalzimmer), Müll aufheben, **Duellierclub für Squibs**.
-    Angekündigt: Tribünen fegen, Zutaten im Wald, Geheimgang nach Hogsmeade. Neue Jobs = ein Eintrag in `FreeRoam.jobs()`.
+    Neue Jobs = ein Eintrag in `FreeRoam.jobs()`.
   - **Duellierclub (Besenkammer am Ostabsatz):** Flummi gegen die Wand. A/W/D = Bahn links/Mitte/rechts – **halten** blockt
     (sicher, wenig Punkte), **im letzten Moment drücken** fängt; danach mit A/W/D zurückwerfen, aber nicht auf den
     Mülltonnendeckel (der deckt eine Bahn, Ball kommt schneller zurück). S = ducken bei hohen Bällen, Maus halten = blocken,
@@ -132,6 +132,12 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
     oder Tagesprophet.
   - **Quidditch-Tribünen fegen** (jeder 3. Tag, tagsüber): durchs Feldtor im Osten unter die Tribünen – Popcorn, Wimpel,
     verlorene Zähne, 8 Sickel. Von oben brüllt jemand nach Fleisch.
+  - **Geheimgang nach Hogsmeade** (bucklige Hexe im Korridor): Mrs. Norris wittert erst den Luftzug, dann „Dissendium!“.
+    Im Dorf: Honigtopf, Zonkos (Konfisziertes verkaufen), Drei Besen (Butterbier, Rosmertas Tratsch mit Hinweisen),
+    Eulenpost (Brief ans Ministerium), Derwisch & Banges (Lampenöl, Zauberschloss). Nachts hat nur der Pub offen.
+  - **Pärchen erwischen** (nachts ab Tag 3): Kichern in dunklen Ecken – leise anschleichen, sonst laufen sie weg.
+  - **Schneeballschlacht** (jeder 5. Tag, Ländereien): vier Schüler bewerfen Filch – alle einfangen.
+  - **Thestral** (nachts im Wald): nur Mrs. Norris sieht ihn. Anschnurren gibt Thestralhaar.
 - **Mrs. Norris** sieht jetzt näher an den Filmen aus: hager, graubraun getigert, große Laternenaugen (eigene Version).
 - **Speichern:** Pause → „Speichern“ (3 Slots), Hauptmenü → „Laden“. Im freien Spiel wird nach jedem Schlafen automatisch gespeichert.
   - **Schwarzes Brett** und **Pritsche** im Büro: Schlafen wechselt zwischen Tag und Nacht, ein neuer Tag erneuert die Jobs.

@@ -238,6 +238,9 @@ func toggle_map() -> void:
 	if not has_map:
 		ui.toast("Du hast noch keine Karte.", 1.4)
 		return
+	if freeroam != null and freeroam.dorf != null and freeroam.dorf.inside:
+		ui.toast("Die Karte zeigt nur Hogwarts. Hogsmeade kennt sie nicht.", 1.8)
+		return
 	if freeroam != null and freeroam.wald != null and freeroam.wald.is_inside(active.global_position):
 		ui.toast("Im Verbotenen Wald zeigt die Karte nur Bäume. Sehr viele Bäume.", 1.8)
 		return

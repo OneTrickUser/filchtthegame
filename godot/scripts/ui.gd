@@ -20,6 +20,7 @@ const SPEAKERS := {
 	"draco": ["Draco Malfoy", Color(0.8, 0.85, 0.75)],
 	"lucius": ["Lucius Malfoy (Schulrat)", Color(0.85, 0.85, 0.8)],
 	"brief": ["Brief vom Schulrat", Color(0.55, 0.8, 0.55)],
+	"rosmerta": ["Madam Rosmerta", Color(0.95, 0.7, 0.5)],
 }
 # Einträge mit "@aktion" zeigen die aktuelle Taste
 const CONTROLS := [

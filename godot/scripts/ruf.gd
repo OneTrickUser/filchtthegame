@@ -33,6 +33,7 @@ const THINGS := {
 	"trollkeule": { "name": "Splitter der Trollkeule", "kind": "verboten", "wert": 8 },
 	"spinnengift": { "name": "Spinnengift (aus dem Nest im Wald, tropft)", "kind": "verboten", "wert": 12 },
 	"poltergeist_schleim": { "name": "Poltergeist-Schleim (riecht nach Erdbeere)", "kind": "konfisziert", "wert": 3 },
+	"thestralhaar": { "name": "Thestral-Schweifhaar (unsichtbares Pferd, sagt die Katze)", "kind": "verboten", "wert": 18 },
 	"akte": { "name": "Akte „Schulrat – privat“ aus Dumbledores Büro", "kind": "verboten", "wert": 0 },
 }
 const STUDENT_LOOT := ["stinkbombe", "stinkbombe", "kotzpastille", "kracher", "zinkkarten", "liebestrank"]

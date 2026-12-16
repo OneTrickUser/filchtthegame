@@ -19,6 +19,8 @@ var boss: PeevesBoss
 var halle: Halle
 var vs: Verschwoerung
 var feld: Feld
+var dorf: Dorf
+var ex: Extras
 var wald: Wald
 var nodes: Array = []          # Deko dieses Tages (Ölkännchen-Glanz usw.)
 var sleep_hook := Callable()   # Hauptquest: "schlafen" startet den nächsten Schritt (gibt true zurück, wenn übernommen)
@@ -49,6 +51,12 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	vs = Verschwoerung.new()
 	add_child(vs)
 	vs.setup(g, self)
+	dorf = Dorf.new()
+	add_child(dorf)
+	dorf.setup(g, self)
+	ex = Extras.new()
+	add_child(ex)
+	ex.setup(g, self)
 	if gr:
 		wald = Wald.new()
 		g.lnode(wald)
@@ -85,8 +93,8 @@ func jobs() -> Array:
 			"desc": "Jeden dritten Tag ist Quidditch. Danach: Popcorn, Wimpel, verlorene Zähne unter den Tribünen. Feldtor im Osten der Ländereien.", "spawn": Callable() },
 		{ "id": "wald", "title": "Zutaten im Verbotenen Wald", "area": "grounds", "status": "open", "pay": "Trankzutaten",
 			"desc": "Kräuter, Spinnengift und Einhornhaar für die verbotenen Tränke. Die Spinne mit der Laterne weglocken, dann holt Mrs. Norris das Gift. Nur mit Mut.", "spawn": Callable() },
-		{ "id": "hogsmeade", "title": "Geheimgang nach Hogsmeade", "area": "annex", "status": "soon", "pay": "Einkaufen im Dorf",
-			"desc": "Irgendwo im Schloss soll ein Gang ins Dorf führen. Schüler dürfen da nicht hin. Der Hausmeister … mal sehen.", "spawn": Callable() },
+		{ "id": "hogsmeade", "title": "Geheimgang nach Hogsmeade", "area": "castle", "status": "open", "pay": "Einkaufen im Dorf",
+			"desc": "Irgendwo im Korridor soll ein Gang ins Dorf führen – Mrs. Norris riecht so was. Im Dorf: Honigtopf, Zonkos (kauft Konfisziertes zurück!), Drei Besen, Eulenpost, Derwisch & Banges.", "spawn": Callable() },
 	]
 
 func job_done_today(id: String) -> int:
@@ -125,6 +133,10 @@ func refresh_day() -> void:
 		vs.spawn()
 	if feld:
 		feld.spawn()
+	if dorf:
+		dorf.spawn()
+	if ex:
+		ex.spawn()
 
 func _add(o: Dictionary) -> Dictionary:
 	o["extra"] = true

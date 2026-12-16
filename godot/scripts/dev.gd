@@ -123,6 +123,10 @@ func run(main, mode: String) -> void:
 		await feld_test()
 	elif mode == "catlook":
 		await catlook_test()
+	elif mode == "dorf":
+		await dorf_test()
+	elif mode == "extras":
+		await extras_test()
 	elif mode == "views":
 		# VIEWS="x,y,z,camyaw,pitch,dist;..."  DEV_START=ch,step
 		var stv := OS.get_environment("DEV_START").split(",")
@@ -1811,6 +1815,129 @@ func catlook_test() -> void:
 	out("Abstand Katze %.1f" % m.cat.global_position.distance_to(m.filch.global_position))
 	m.settings.v["koop"] = false
 	m.koop.fake = {}
+
+func dorf_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	m.day = 4
+	if m.dark_level:
+		fr.set_daytime(true)
+	await secs(1.5)
+	var dorf: Dorf = fr.dorf
+	m.place_actor(m.filch, Dorf.STATUE + Vector3(-1.6, 0.05, 1.5), PI * 0.75)
+	m.set_camera_behind(m.filch)
+	await secs(1.5)
+	await shot("d_statue")
+	var si = _find_it("An der buckligen Hexe schnuppern (Luftzug?)")
+	out("Schnupper-Interact: %s" % (si != null))
+	if si:
+		m.remove_interact(si)
+		await si.on_done.call()
+	var gi = _find_it("„Dissendium!“ – Geheimgang nach Hogsmeade")
+	out("Gang bekannt %s · Interact %s" % [dorf.known(), gi != null])
+	m.sickel = 40
+	m.conf = 6
+	m.conf_carried = 0
+	if gi:
+		m.remove_interact(gi)
+		await gi.on_done.call()
+	await secs(2.0)
+	out("im Dorf: %s · y %.0f" % [dorf.inside, m.filch.global_position.y])
+	await shot("d_street")
+	m.place_actor(m.filch, Dorf.AT + Vector3(0, 0.05, -18.0), PI)
+	m.set_camera_behind(m.filch)
+	await secs(1.5)
+	await shot("d_street2")
+	for e in [["Drei Besen", 0], ["Zonkos Scherzartikelladen", 0], ["Eulenpost", 0], ["Derwisch & Banges", 1], ["Honigtopf", 0]]:
+		var s0: int = m.sickel
+		var r0: int = m.ruf.rettung
+		_pick(e[1])
+		await dorf._shop(e[0])
+		await secs(0.5)
+		out("%s: Sickel %+d · Rettung %+d · Schloss %d · Lager %d" % [e[0], m.sickel - s0, m.ruf.rettung - r0, m.ruf.schloss, m.stored_conf()])
+	_pick(1)
+	await dorf._shop("Drei Besen")
+	var bi = _find_it("Zurück durch den Geheimgang")
+	out("Rückweg: %s" % (bi != null))
+	if bi:
+		m.remove_interact(bi)
+		await bi.on_done.call()
+	await secs(1.5)
+	out("zurück: im Dorf %s · Pos %s" % [dorf.inside, str(m.filch.global_position.snapped(Vector3.ONE * 0.1))])
+
+func extras_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	m.day = 4
+	if not m.dark_level:
+		fr.set_daytime(false)
+	else:
+		fr.refresh_day()
+	await secs(1.5)
+	var ex: Extras = fr.ex
+	out("Pärchen: %d · Thestral %s" % [ex.couples.size(), ex.thestral != null])
+	if ex.couples.size() >= 2:
+		var c0: Dictionary = ex.couples[0]
+		m.filch.set_lantern_mode(1)
+		m.sneak_on = true
+		m.place_actor(m.filch, c0.pos + Vector3(0, 0.05, 6.0), 0.0)
+		m.set_camera_behind(m.filch)
+		m.level_root.get_node("Annex")._update_zone()
+		await secs(2.0)
+		await shot("e_couple")
+		out("nach 6 m: geflohen %s" % c0.fled)
+		m.place_actor(m.filch, c0.pos + Vector3(0, 0.05, 2.0), 0.0)
+		await secs(8.0)
+		out("Paar 1 erwischt: %s" % c0.caught)
+		var c1: Dictionary = ex.couples[1]
+		m.sneak_on = false
+		m.filch.set_lantern_mode(0)
+		m.place_actor(m.filch, c1.pos + Vector3(0, 0.05, 7.0), 0.0)
+		m.level_root.get_node("Annex")._update_zone()
+		await secs(2.0)
+		out("Paar 2 (laut): geflohen %s" % c1.fled)
+	# Thestral
+	if ex.thestral:
+		await fr.wald._go(true)
+		var tp: Vector3 = ex.thestral.global_position
+		m.switch_actor(m.cat)
+		m.place_actor(m.cat, tp + Vector3(1.5, 0.3, -3.0), 0.0)
+		m.place_actor(m.filch, tp + Vector3(3.0, 0.3, -4.0), 0.0)
+		m.set_camera_behind(m.cat)
+		await secs(1.5)
+		await shot("e_thestral")
+		out("Thestral sichtbar als Katze: %s" % ex.thestral.visible)
+		m.switch_actor(m.filch)
+		await secs(0.5)
+		out("… als Filch: %s" % ex.thestral.visible)
+		var ti = _find_it("Das unsichtbare Ding anschnurren")
+		if ti:
+			m.remove_interact(ti)
+			ti.on_done.call()
+		await secs(4.0)
+		out("Thestralhaar %d" % int(m.items.get("thestralhaar", 0)))
+		await fr.wald._go(false)
+	# Schneeballschlacht (Tag 7 = 5*1+2)
+	m.day = 6
+	fr.set_daytime(true)
+	await secs(1.5)
+	out("Tag %d · Schnee %s" % [m.day, not ex.snow.is_empty()])
+	if not ex.snow.is_empty():
+		m.place_actor(m.filch, Extras.SNOW_AT + Vector3(0, 0.05, 12.0), 0.0)
+		m.set_camera_behind(m.filch)
+		await secs(6.0)
+		await shot("e_snow")
+		out("Schneeball läuft %s · Treffer %d" % [ex.snow.on, ex.snow.hits])
+		for k in ex.snow.kids.duplicate():
+			if is_instance_valid(k.npc):
+				m.place_actor(m.filch, k.npc.global_position + Vector3(1.0, 0.05, 0), 0.0)
+				await secs(1.0)
+		await secs(2.0)
+		out("Schnee vorbei: %s · erledigt %s" % [ex.snow.is_empty(), m.day_done.has("schnee")])
 
 func _count_it(label: String) -> int:
 	var n := 0
