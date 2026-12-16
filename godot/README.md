@@ -143,7 +143,7 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
   mehrere Aufnahmen erzeugt und die per Spracherkennung verständlichste behalten. Abschalten: Einstellungen → „Sprachausgabe“
 - **Dumbledore** trägt mit jedem Kapitel mehr Gold am Umhang, sitzt beim Festessen auf seinem goldenen Lehnstuhl und ab
   Kapitel 2 in seinem **Büro** (Wasserspeier am Ostabsatz des Treppenhauses) – man kann mit ihm reden
-- Eigene Musik und Geräusche (synthetisiert), Vogelgezwitscher draußen
+- Eigene Musik und Geräusche (synthetisiert), eigenes Titelthema (Celesta-Walzer in e-Moll, `tools/make_theme.py`), Vogelgezwitscher draußen
 
 ## Steuerung
 WASD laufen · Maus Kamera (ins Bild klicken) · Mausrad Zoom · Shift rennen · Strg schleichen an/aus ·

@@ -99,7 +99,7 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 - [x] **Wesen aus der Welt:** Zentauren, Riesenspinnen, Einhorn, Thestrale … (eigene Modelle); Gefahren erst andeuten (Augen im Dunkeln, Rascheln) ●●
 
 ### Musik
-- [ ] **Hauptthema im Stil des Film-Intros:** geheimnisvoller Walzer mit Celesta/Glöckchen in Moll – als **eigene Komposition** in dieser Stimmung ●●
+- ✅ **Hauptthema im Stil des Film-Intros:** geheimnisvoller Walzer mit Celesta/Glöckchen in Moll – als **eigene Komposition** in dieser Stimmung ●● → `tools/make_theme.py` erzeugt `audio/theme.wav` (Titel + Schloss, wenn keine eigene Musikdatei liegt)
 - [x] **Eigene Musik einlegen:** Spiel spielt eine selbst hineingelegte Datei (z. B. `musik/titel.ogg`) statt der eingebauten Musik ●
 
 ### Minispiele

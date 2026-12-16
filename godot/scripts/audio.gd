@@ -28,6 +28,8 @@ func _ready() -> void:
 		players.append(p)
 	music = AudioStreamPlayer.new()
 	builtin = _loop(load("res://audio/music.wav"))
+	if ResourceLoader.exists("res://audio/theme.wav"):
+		builtin_theme = _loop(load("res://audio/theme.wav"))
 	music.stream = builtin
 	music.volume_db = -9.0
 	music.bus = "Musik"
@@ -58,6 +60,7 @@ func start() -> void:
 # Eigene Dateien (musik/<name>.mp3|.ogg neben der .exe oder im Projekt) haben Vorrang vor der eingebauten Musik.
 var track := ""
 var builtin: AudioStream
+var builtin_theme: AudioStream     # eigenes Titelthema (Celesta-Walzer, tools/make_theme.py)
 var track_cache := {}
 var music_db := -9.0
 
@@ -96,7 +99,7 @@ func set_track(name: String) -> void:
 	var st := _find_track(name)
 	var target_db := -13.0
 	if st == null:
-		st = builtin
+		st = builtin_theme if (name == "titel" and builtin_theme != null) else builtin
 		target_db = -9.0
 	if music.stream == st:
 		return
