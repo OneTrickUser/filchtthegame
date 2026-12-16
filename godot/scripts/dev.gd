@@ -119,6 +119,10 @@ func run(main, mode: String) -> void:
 		await rundem_test()
 	elif mode == "koop":
 		await koop_test()
+	elif mode == "feld":
+		await feld_test()
+	elif mode == "catlook":
+		await catlook_test()
 	elif mode == "views":
 		# VIEWS="x,y,z,camyaw,pitch,dist;..."  DEV_START=ch,step
 		var stv := OS.get_environment("DEV_START").split(",")
@@ -1733,6 +1737,80 @@ func koop_test() -> void:
 		out("Wahl %d: %s · Rettung +%d · Stufe %d" % [pick, m.ruf.wege.get("vs_res", "-"), m.ruf.rettung - r0, m.freeroam.vs.stage()])
 	m.ruf.wege["vs"] = 3
 	out("Schreibtisch-Option: %s" % m.freeroam.vs.desk_option())
+
+func feld_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	m.day = 2
+	if m.dark_level:
+		fr.set_daytime(true)
+	else:
+		fr.set_daytime(false)
+		fr.set_daytime(true)
+	await secs(1.5)
+	out("Tag %d · Spieltag %s · Sachen %d · Tor %s" % [m.day, fr.feld.match_day(), fr.feld.left, _find_it("Zum Quidditch-Feld") != null])
+	await fr.feld._go(true)
+	await secs(4.0)
+	await shot("f_in")
+	var s0: int = m.sickel
+	var labels := []
+	for e in Feld.STUFF:
+		labels.append(e[0])
+	for k in 20:
+		var it = null
+		for x in m.interactables:
+			if typeof(x.label) == TYPE_STRING and labels.has(x.label):
+				it = x
+				break
+		if it == null:
+			break
+		m.place_actor(m.filch, it.pos + Vector3(0.5, 0.05, 0), 0.0)
+		await secs(0.3)
+		if k == 0:
+			m.set_camera_behind(m.filch)
+			await secs(1.0)
+			await shot("f_litter")
+		m.remove_interact(it)
+		it.on_done.call()
+	await secs(1.0)
+	out("übrig %d · Sickel +%d · erledigt %s" % [fr.feld.left, m.sickel - s0, m.day_done.has("tribuene")])
+	await fr.feld._go(false)
+	await secs(1.0)
+	out("zurück: x %.1f" % m.filch.global_position.x)
+
+func catlook_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	if m.dark_level:
+		m.freeroam.set_daytime(true)
+	await secs(1.5)
+	m.switch_actor(m.cat)
+	m.place_actor(m.cat, Vector3(-2.0, 0.05, 8.0), 0.3)
+	m.place_actor(m.filch, Vector3(1.5, 0.05, 6.0), 0.0)
+	m.cam_dist = 2.2
+	m.cam_pitch = -0.1
+	for k in 3:
+		m.cam_yaw = m.cat.yaw + [0.3, 1.4, 2.8][k]
+		await secs(1.2)
+		await shot("c_cat%d" % k)
+	m.cam_dist = 4.4
+	m.cam_pitch = -0.25
+	m.switch_actor(m.filch)
+	m.settings.v["koop"] = true
+	m.place_actor(m.filch, Vector3(0.0, 0.05, 6.0), PI)
+	m.place_actor(m.cat, Vector3(0.8, 0.05, 6.0), PI)
+	m.set_camera_behind(m.filch)
+	m.koop.fake = { "x": 0.6, "y": -0.8, "buttons": [] }
+	await secs(2.5)
+	m.koop.fake = { "x": 0.0, "y": 0.0, "buttons": [] }
+	await secs(1.0)
+	await shot("c_koop")
+	out("Abstand Katze %.1f" % m.cat.global_position.distance_to(m.filch.global_position))
+	m.settings.v["koop"] = false
+	m.koop.fake = {}
 
 func _count_it(label: String) -> int:
 	var n := 0

@@ -18,6 +18,7 @@ var buero: Buero
 var boss: PeevesBoss
 var halle: Halle
 var vs: Verschwoerung
+var feld: Feld
 var wald: Wald
 var nodes: Array = []          # Deko dieses Tages (Ölkännchen-Glanz usw.)
 var sleep_hook := Callable()   # Hauptquest: "schlafen" startet den nächsten Schritt (gibt true zurück, wenn übernommen)
@@ -52,6 +53,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 		wald = Wald.new()
 		g.lnode(wald)
 		wald.setup(g, gr, self)
+		feld = Feld.new()
+		g.lnode(feld)
+		feld.setup(g, gr, self)
 	if an:
 		buero = Buero.new()
 		add_child(buero)
@@ -77,8 +81,8 @@ func jobs() -> Array:
 			"desc": "Besenkammer am Ostabsatz: Flummi gegen die Wand. Blocken, fangen, zurückwerfen – an der Rangliste der Squibs vorbei. Ab einer guten Combo wird's ein echtes Duell. In Filchs Kopf.", "spawn": _spawn_duel },
 		{ "id": "fund", "title": "Fundsachen (nur Mrs. Norris)", "area": "castle", "status": "open", "pay": "Ansehen bei Schülern oder Lehrern",
 			"desc": "Täglich verliert jemand etwas im Schloss. Nur Mrs. Norris riecht es. Ab in die Fundkiste im Büro – mal freut sich ein Schüler, mal ein Lehrer.", "spawn": _spawn_lost },
-		{ "id": "tribuene", "title": "Quidditch-Tribünen fegen", "area": "grounds", "status": "soon", "pay": "8 Sickel",
-			"desc": "Nach jedem Spiel: Popcorn, Wimpel, verlorene Zähne. Das Feld liegt hinter dem Hügel.", "spawn": Callable() },
+		{ "id": "tribuene", "title": "Quidditch-Tribünen fegen", "area": "grounds", "status": "open", "pay": "8 Sickel (an Spieltagen)",
+			"desc": "Jeden dritten Tag ist Quidditch. Danach: Popcorn, Wimpel, verlorene Zähne unter den Tribünen. Feldtor im Osten der Ländereien.", "spawn": Callable() },
 		{ "id": "wald", "title": "Zutaten im Verbotenen Wald", "area": "grounds", "status": "open", "pay": "Trankzutaten",
 			"desc": "Kräuter, Spinnengift und Einhornhaar für die verbotenen Tränke. Die Spinne mit der Laterne weglocken, dann holt Mrs. Norris das Gift. Nur mit Mut.", "spawn": Callable() },
 		{ "id": "hogsmeade", "title": "Geheimgang nach Hogsmeade", "area": "annex", "status": "soon", "pay": "Einkaufen im Dorf",
@@ -119,6 +123,8 @@ func refresh_day() -> void:
 		wald.spawn()
 	if vs:
 		vs.spawn()
+	if feld:
+		feld.spawn()
 
 func _add(o: Dictionary) -> Dictionary:
 	o["extra"] = true

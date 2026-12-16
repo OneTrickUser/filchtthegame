@@ -130,6 +130,8 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
     Mrs. Norris, ein Brief von „Malfoy & Partner“ – und nachts sägt jemand an den Säulen. Auf die Lauer legen
     (Laterne aus, schleichen, nicht erwischen lassen), dann am Schreibtisch entscheiden: Dumbledore, Erpressung
     oder Tagesprophet.
+  - **Quidditch-Tribünen fegen** (jeder 3. Tag, tagsüber): durchs Feldtor im Osten unter die Tribünen – Popcorn, Wimpel,
+    verlorene Zähne, 8 Sickel. Von oben brüllt jemand nach Fleisch.
 - **Mrs. Norris** sieht jetzt näher an den Filmen aus: hager, graubraun getigert, große Laternenaugen (eigene Version).
 - **Speichern:** Pause → „Speichern“ (3 Slots), Hauptmenü → „Laden“. Im freien Spiel wird nach jedem Schlafen automatisch gespeichert.
   - **Schwarzes Brett** und **Pritsche** im Büro: Schlafen wechselt zwischen Tag und Nacht, ein neuer Tag erneuert die Jobs.
