@@ -31,6 +31,10 @@ var g
 var fr: FreeRoam
 var traps: Array = []        # { a, b, node, mat, it, key }
 var juice_t := 0.0
+var munter_t := 0.0
+
+func drain_mul() -> float:
+	return 0.0 if munter_t > 0.0 else (0.5 if juice_t > 0.0 else 1.0)
 var _oil_warned := false
 var benny: Npc
 var _benny_day := -1
@@ -76,7 +80,16 @@ func _process(dt: float) -> void:
 	# Kürbissaft
 	if juice_t > 0.0:
 		juice_t -= dt
-	if g.active == g.filch and g.stamina <= 0.03 and int(g.items.get("kuerbissaft", 0)) > 0:
+	if munter_t > 0.0:
+		munter_t -= dt
+	if g.active == g.filch and g.stamina <= 0.03 and int(g.items.get("muntermacher", 0)) > 0:
+		g.add_item("muntermacher", -1)
+		g.stamina = 1.0
+		g.exhausted = false
+		munter_t = 120.0
+		g.audio.play("pickup", -8.0, 0.4)
+		g.bubble(g.filch, "*gluck* … BLÄÄRGH. – Oh. OH! Ich fühl mich wie vierzig!", 2.4, 2.25)
+	elif g.active == g.filch and g.stamina <= 0.03 and int(g.items.get("kuerbissaft", 0)) > 0:
 		g.add_item("kuerbissaft", -1)
 		g.stamina = 1.0
 		g.exhausted = false

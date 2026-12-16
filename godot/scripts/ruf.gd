@@ -28,6 +28,7 @@ const THINGS := {
 	"ratten": { "name": "Käfig mit zwölf Ratten", "kind": "verboten", "wert": 0 },
 	"briefpapier": { "name": "Gefälschtes Briefpapier des Schulrats", "kind": "verboten", "wert": 0 },
 	"bausparvertrag": { "name": "Bausparvertrag (Gringotts, 0,5 % Zinsen)", "kind": "gestohlen", "wert": 4 },
+	"einhornhaar": { "name": "Einhornhaar (aus dem Verbotenen Wald)", "kind": "verboten", "wert": 25 },
 	"trollzahn": { "name": "Trollzahn (vom Halloween-Troll, faustgroß)", "kind": "verboten", "wert": 15 },
 	"trollkeule": { "name": "Splitter der Trollkeule", "kind": "verboten", "wert": 8 },
 	"akte": { "name": "Akte „Schulrat – privat“ aus Dumbledores Büro", "kind": "verboten", "wert": 0 },

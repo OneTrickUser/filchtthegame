@@ -16,6 +16,7 @@ var spawned: Array = []        # Interaktionen dieses Tages (werden beim Schlafe
 var kk: Kleinkram
 var buero: Buero
 var boss: PeevesBoss
+var wald: Wald
 var nodes: Array = []          # Deko dieses Tages (Ölkännchen-Glanz usw.)
 var sleep_hook := Callable()   # Hauptquest: "schlafen" startet den nächsten Schritt (gibt true zurück, wenn übernommen)
 var uw: Unterwelt              # Peeves-Draht + Schwarzmarkt
@@ -39,6 +40,10 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	boss = PeevesBoss.new()
 	add_child(boss)
 	boss.setup(g, self)
+	if gr:
+		wald = Wald.new()
+		g.lnode(wald)
+		wald.setup(g, gr, self)
 	if an:
 		buero = Buero.new()
 		add_child(buero)
@@ -102,6 +107,8 @@ func refresh_day() -> void:
 		kk.spawn()
 	if boss:
 		boss.spawn()
+	if wald:
+		wald.spawn()
 
 func _add(o: Dictionary) -> Dictionary:
 	o["extra"] = true
@@ -394,6 +401,8 @@ func _drawer() -> void:
 			opts.append("Büro verschönern … (%d von %d Stück)" % [buero.owned(), Buero.STUFF.size()]); acts.append("buero")
 		if kk and kk.erb_stage() == 0 and g.day >= 2:
 			opts.append("Was ist das ganz hinten? Ein alter Brief …"); acts.append("erb")
+		if int(g.items.get("waldkraut", 0)) >= 3:
+			opts.append("Muntermacher brauen (3 Waldkräuter)"); acts.append("munter")
 		if int(g.items.get("kuerbis", 0)) > 0:
 			opts.append("Kürbis im Kessel auspressen (2 Flaschen Kürbissaft)"); acts.append("juice")
 		if r.schloss == 0:
@@ -413,6 +422,11 @@ func _drawer() -> void:
 				_deliver_lost()
 			"juice":
 				kk.press_juice()
+			"munter":
+				g.add_item("waldkraut", -3)
+				g.add_item("muntermacher", 1)
+				g.audio.play("whoosh", -8.0, 0.5)
+				g.ui.toast("Ein [b]Muntermacher[/b]. Riecht nach Wald und Verzweiflung. Filch trinkt ihn, wenn die Puste leer ist: 2 Minuten ohne Ermüdung.", 3.2)
 			"erb":
 				await kk.read_letter()
 			"buero":

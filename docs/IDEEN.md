@@ -94,9 +94,9 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 
 ### Der Verbotene Wald
 - [x] **Zutaten sammeln:** Filch geht selbst in den Wald, um Kräuter, Pilze & Co. für seine **Tränke** zu holen (passt zu „Ausdauer und Tränke“: im Büro brauen) ●●
-- [ ] **Strafarbeit im Wald:** Bestrafte Schüler müssen nachts in den Wald – Filch führt sie hin, passt auf, dass keiner abhaut, und muss selbst mit rein ●●
-- [ ] Stimmung: dunkel, Laterne wird wichtig, Geräusche, man verläuft sich leicht; die **Karte** zeigt im Wald nur den Rand / wenig ●●
-- [ ] **Wesen aus der Welt:** Zentauren, Riesenspinnen, Einhorn, Thestrale … (eigene Modelle); Gefahren erst andeuten (Augen im Dunkeln, Rascheln) ●●
+- [x] **Strafarbeit im Wald:** Bestrafte Schüler müssen nachts in den Wald – Filch führt sie hin, passt auf, dass keiner abhaut, und muss selbst mit rein ●●
+- [x] Stimmung: dunkel, Laterne wird wichtig, Geräusche, man verläuft sich leicht; die **Karte** zeigt im Wald nur den Rand / wenig ●●
+- [x] **Wesen aus der Welt:** Zentauren, Riesenspinnen, Einhorn, Thestrale … (eigene Modelle); Gefahren erst andeuten (Augen im Dunkeln, Rascheln) ●●
 
 ### Musik
 - [ ] **Hauptthema im Stil des Film-Intros:** geheimnisvoller Walzer mit Celesta/Glöckchen in Moll – als **eigene Komposition** in dieser Stimmung ●●

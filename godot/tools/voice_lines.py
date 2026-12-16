@@ -118,10 +118,16 @@ QUOTES = [
     ("filch", "Wenn die alten nicht kaputt sind, werden die gefälligst weiterbenutzt! Geld wächst nicht auf Bäumen!", "filch!"),
     ("filch", "Halt die Fresse.", "filch"),
     ("george", "Wir sind nicht mehr Fred und George. Wir sind jetzt Tim und Struppi.", "kid_a"),
+    ("bubble", "Los Drache, verbrenn Harry, ICH WILL FLEISCH!", "kid_b"),
+    ("bubble", "Ich komm da gleich hoch und GEB DIR FLEISCH!", "kid_a"),
+    ("bubble", "Guten Morgen Kinder, ich bin der Udo!", "kid_a"),
+    ("bubble", "Da steht gar nicht Udo!", "kid_c"),
+    ("bubble", "Da steht gar nicht Eier!", "kid_b"),
+    ("bubble", "Ich hab gesagt, du sollst die Schnauze halten!", "kid_a"),
     ("bubble", "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!", "filch"),
 ]
 # Aussprache-Hilfen für die Sprachsynthese (Text im Spiel bleibt gleich)
-SAY = {"Hagrid?": "Haagried?", "WOAS ZUM NOASCHEN": "woas zum Noaschen", "HALLO": "hallo", "PRIMA": "prima", "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!": "Stempeln, stempeln! Du Scheiß Formular, ich stempel dich tot!", "Gryffindor": "Griffindor", "10": "zehn",
+SAY = {"Hagrid?": "Haagried?", "WOAS ZUM NOASCHEN": "woas zum Noaschen", "HALLO": "hallo", "PRIMA": "prima", "ICH WILL FLEISCH!": "ich will Fleisch!", "GEB DIR FLEISCH!": "geb dir Fleisch!", "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!": "Stempeln, stempeln! Du Scheiß Formular, ich stempel dich tot!", "Gryffindor": "Griffindor", "10": "zehn",
        "„fett“": ", fett,", "Dumbledore.": "Dumbledor.", "Geleebanane": "Gelee-Banane", "Malfoy": "Malfoi", "Tag Amanda": "Tag, Amanda", "nen Frei": "'nen Frei", "NUR NUSS": "nur Nuss", "Giiirl": "Görl", "ICH!": "Ich!", "POKALPOLIERER": "Pokalpolierer", "UNSICHTBARER HAUSMEISTER": "unsichtbarer Hausmeister", "ne Pepsi": "'ne Pepsi", "ne Cola": "'ne Cola"}
 
 def spoken():

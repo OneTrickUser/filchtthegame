@@ -13,7 +13,9 @@ const QUOTE_KID := ["Schinken.", "Ey HALLO, ein Schwein!", "Alter, ich kann kein
 	"Harry, Giiirl! Deine Augenbrauen!", "Ich mag die Wand. Die ist so schön kalt und steinig.", "Rosinen?!", "Aber NUR NUSS!", "Herzlichen Kuchen!", "Hehehe … Popobums."]
 const QUOTE_PAIRS := [["Ron, du kannst doch gar nix! Das ist so n einfacher Satz!", "Deine Mom ist n einfacher Satz!"], ["Guten Tag Amanda!", "Wer zum Teufel ist Amanda?"],
 	["Existenztheorie: Ist etwas da, nur weil wir es sehen?", "Ich darf über sowas nicht nachdenken, sonst platzt mein Gehirn."],
-	["In den Pestbeulen sind Maden!", "Den Maden geht's doch gut."], ["Erstmal ne Pepsi.", "Reg dich ab und bestell dir ne Cola."]]
+	["In den Pestbeulen sind Maden!", "Den Maden geht's doch gut."], ["Erstmal ne Pepsi.", "Reg dich ab und bestell dir ne Cola."],
+	["Los Drache, verbrenn Harry, ICH WILL FLEISCH!", "Ich komm da gleich hoch und GEB DIR FLEISCH!"],
+	["Guten Morgen Kinder, ich bin der Udo!", "Da steht gar nicht Udo!", "Da steht gar nicht Eier!", "Ich hab gesagt, du sollst die Schnauze halten!"]]
 # freche Schüler (etwa jeder fünfte): Sprüche oder Müll – die zu ermahnen bringt Ansehen
 const RUDE := ["Na, Filch, wieder die Katze geknutscht?", "Riecht hier nach nassem Hausmeister.", "Wisch du mal schön, Opa.",
 	"Deine Katze hat mehr Freunde als du.", "Mrs. Norris ist bestimmt deine Freundin, was?", "Schöner Mopp. Nimmst du den auch mit ins Bett?",
@@ -227,7 +229,10 @@ func _process(dt: float) -> void:
 				and not g.ui.dialog_active and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 6.0 and absf(A.y - gr.center.y) < 3.0 and randf() < dt * 0.04:
 			quote_t = t
 			var qp: Array = QUOTE_PAIRS[randi() % QUOTE_PAIRS.size()]
-			_play_lines({ "lines": [[0, qp[0]], [1, qp[1]]], "members": gr.members, "talker": 0, "next_swap": 0.0 })
+			var ql: Array = []
+			for qi in qp.size():
+				ql.append([[0, 1, 2, 0][qi] % gr.members.size(), qp[qi]])
+			_play_lines({ "lines": ql, "members": gr.members, "talker": 0, "next_swap": 0.0 })
 		gr.next_swap -= dt
 		if gr.next_swap < 0.0:
 			gr.talker = (gr.talker + 1) % maxi(1, gr.members.size())

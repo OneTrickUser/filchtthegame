@@ -109,6 +109,8 @@ func run(main, mode: String) -> void:
 		await rundeh_test()
 	elif mode == "rundei":
 		await rundei_test()
+	elif mode == "rundej":
+		await rundej_test()
 	elif mode == "views":
 		# VIEWS="x,y,z,camyaw,pitch,dist;..."  DEV_START=ch,step
 		var stv := OS.get_environment("DEV_START").split(",")
@@ -1381,6 +1383,100 @@ func rundei_test() -> void:
 		await secs(2.0)
 	await secs(5.0)
 	out("Boss: aktiv %s fertig %s Rettung %d Peeves %.0f" % [fr.boss.active, m.ruf.wege.get("boss_done", false), m.ruf.rettung, m.ruf.peeves])
+
+func rundej_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	m.day = 3
+	if not m.dark_level:
+		fr.set_daytime(false)
+	else:
+		fr.refresh_day()
+	await secs(2.0)
+	var wd: Wald = fr.wald
+	out("Gatter: %s · Kräuter %d · Einhorn %s · Strafarbeit %s" % [_find_it("In den Verbotenen Wald") != null, _count_it("Waldkräuter pflücken"), wd.unicorn.visible, _find_it("Strafarbeit: zwei Schüler in den Wald führen") != null])
+	# Strafarbeit starten
+	m.place_actor(m.filch, Grounds.ENTRY + Vector3(0, 0.05, 2.0), PI)
+	var si = _find_it("Strafarbeit: zwei Schüler in den Wald führen")
+	if si:
+		await si.on_done.call()
+	await secs(1.0)
+	# zum Gatter laufen (teleportieren), Schüler folgen
+	m.place_actor(m.filch, Grounds.FOREST_GATE + Vector3(3.0, 0.05, 0), -PI / 2)
+	m.set_camera_behind(m.filch)
+	await secs(4.0)
+	await shot("j_gate")
+	var gi = _find_it("In den Verbotenen Wald")
+	if gi:
+		await wd._go(true)
+	await secs(2.5)
+	out("Drin: inside %s · Kinder-Abstand %s" % [wd.inside, str(wd.duty.kids.map(func(k): return snappedf(k.npc.global_position.distance_to(m.filch.global_position), 0.1)))])
+	await shot("j_inside")
+	for p in Wald.PATH:
+		var q: Vector3 = wd.W(p.x, p.y)
+		q.y = m.ground_at(q.x, q.z, q.y + 1.0) + 0.05
+		m.place_actor(m.filch, q, -PI / 2)
+		await secs(3.0)
+	m.set_camera_behind(m.filch)
+	await secs(3.0)
+	await shot("j_clearing")
+	out("Phase %s · Abstände %s" % [wd.duty.phase, str(wd.duty.kids.map(func(k): return snappedf(k.npc.global_position.distance_to(m.filch.global_position), 0.1)))])
+	# Flucht simulieren und einfangen
+	var k: Dictionary = wd.duty.kids[0]
+	wd.duty.flee_cd = 0.0
+	wd.duty.phase = "zurueck"
+	await secs(3.0)
+	var runner = null
+	for kk in wd.duty.kids:
+		if kk.flee:
+			runner = kk
+	out("Flucht: %s" % (runner != null))
+	if runner:
+		m.place_actor(m.filch, runner.npc.global_position + Vector3(1.0, 0.05, 0), 0.0)
+		await secs(1.0)
+		out("eingefangen: %s" % (not runner.flee))
+	# zurück
+	var rp := Wald.PATH.duplicate()
+	rp.reverse()
+	for p in rp:
+		var q: Vector3 = wd.W(p.x, p.y)
+		q.y = m.ground_at(q.x, q.z, q.y + 1.0) + 0.05
+		m.place_actor(m.filch, q, PI / 2)
+		await secs(3.0)
+	await wd._go(false)
+	await secs(3.0)
+	m.place_actor(m.filch, Grounds.FOREST_GATE + Vector3(4.0, 0.05, 0), PI / 2)
+	await secs(3.0)
+	out("Strafarbeit vorbei: %s · Rettung %d · Kräuter %d" % [wd.duty.is_empty(), m.ruf.rettung, int(m.items.get("waldkraut", 0))])
+	# Spinne + Einhorn
+	await wd._go(true)
+	var np: Vector3 = wd.W(Wald.NEST.x + 9.0, Wald.NEST.z)
+	np.y = m.ground_at(np.x, np.z, np.y + 1.0) + 0.05
+	m.place_actor(m.filch, np, -PI / 2)
+	m.set_camera_behind(m.filch)
+	await secs(1.0)
+	m.place_actor(m.filch, np + Vector3(-2.5, 0, 0), -PI / 2)
+	await secs(1.2)
+	await shot("j_spider")
+	out("Spinne: Puste %.2f" % m.stamina)
+	var up: Vector3 = wd.W(Wald.UNICORN.x + 3.0, Wald.UNICORN.z + 3.0)
+	up.y = m.ground_at(up.x, up.z, up.y + 1.0) + 0.05
+	m.switch_actor(m.cat)
+	m.place_actor(m.cat, up, -PI * 0.75)
+	m.place_actor(m.filch, up + Vector3(4, 0, 4), 0.0)
+	m.set_camera_behind(m.cat)
+	await secs(1.5)
+	await shot("j_unicorn")
+	var ui_ = _find_it("Ganz leise anschleichen …")
+	if ui_:
+		ui_.on_done.call()
+	await secs(4.0)
+	out("Einhornhaar: %d" % int(m.items.get("einhornhaar", 0)))
+	m.toggle_map()
+	await secs(0.5)
+	out("Karte offen im Wald: %s" % m.map_view.is_open)
 
 func _count_it(label: String) -> int:
 	var n := 0

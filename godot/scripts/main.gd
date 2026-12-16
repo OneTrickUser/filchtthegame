@@ -236,6 +236,9 @@ func toggle_map() -> void:
 	if not has_map:
 		ui.toast("Du hast noch keine Karte.", 1.4)
 		return
+	if freeroam != null and freeroam.wald != null and freeroam.wald.is_inside(active.global_position):
+		ui.toast("Im Verbotenen Wald zeigt die Karte nur Bäume. Sehr viele Bäume.", 1.8)
+		return
 	if not map_view.available():
 		ui.toast("Für diese Gegend zeigt die Karte nichts.", 1.6)
 		return
@@ -892,7 +895,7 @@ func _process(dt: float) -> void:
 	if exhausted and stamina > 0.3:
 		exhausted = false
 	if active == filch and running and not exhausted:
-		stamina = maxf(0.0, stamina - dt * 0.012 * stamina_mul * (0.6 if perks.has("tee") else 1.0) * (0.5 if freeroam != null and freeroam.kk != null and freeroam.kk.juice_t > 0.0 else 1.0))   # ~80 s Dauersprint
+		stamina = maxf(0.0, stamina - dt * 0.012 * stamina_mul * (0.6 if perks.has("tee") else 1.0) * (freeroam.kk.drain_mul() if freeroam != null and freeroam.kk != null else 1.0))   # ~80 s Dauersprint
 	else:
 		if active == filch:
 			running = false

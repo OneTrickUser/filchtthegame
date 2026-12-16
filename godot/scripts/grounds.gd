@@ -27,6 +27,7 @@ var st: Station
 var M := {}
 var winter := true
 var trees: Array = []
+var forest_pts: Array = []    # alle Baumstandorte (Wald.gd braucht sie für Kollision)
 var lamps: Array = []
 var placeholders: Array = []
 var smoke: GPUParticles3D
@@ -462,6 +463,7 @@ func _forest() -> void:
 			if absf(x) < 6.0:
 				continue
 		pts.append(Vector3(x, 0, z))
+	forest_pts = pts
 	mm.instance_count = pts.size()
 	for i in pts.size():
 		var s := rng.randf_range(0.8, 1.6)
