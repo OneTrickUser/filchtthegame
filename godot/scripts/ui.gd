@@ -18,6 +18,7 @@ const SPEAKERS := {
 	"hermine": ["Hermine Granger", Color(0.9, 0.6, 0.45)],
 	"dumbledore": ["Albus Dumbledore", Color(0.75, 0.7, 0.95)],
 	"draco": ["Draco Malfoy", Color(0.8, 0.85, 0.75)],
+	"lucius": ["Lucius Malfoy (Schulrat)", Color(0.85, 0.85, 0.8)],
 	"brief": ["Brief vom Schulrat", Color(0.55, 0.8, 0.55)],
 }
 # Einträge mit "@aktion" zeigen die aktuelle Taste
@@ -479,6 +480,7 @@ func _build_menus() -> void:
 	tv.add_child(button("Neues Spiel", "new"))
 	btn_cont = button("Fortsetzen", "continue")
 	tv.add_child(btn_cont)
+	tv.add_child(button("Laden", "loadslot"))
 	tv.add_child(button("Levelauswahl", "levels"))
 	tv.add_child(button("Einstellungen", "settings"))
 	tv.add_child(button("Steuerung", "controls"))
@@ -541,7 +543,7 @@ func _build_menus() -> void:
 	ps.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pause_menu.add_child(ps)
 	var pv := VBoxContainer.new()
-	place(pv, Control.PRESET_CENTER, -190, -230, 190, 230)
+	place(pv, Control.PRESET_CENTER, -190, -260, 190, 260)
 	pv.add_theme_constant_override("separation", 14)
 	var ph := lbl(54, Color(0.98, 0.9, 0.7), font_b)
 	ph.text = "Pause"
@@ -549,6 +551,7 @@ func _build_menus() -> void:
 	outline(ph, 10)
 	pv.add_child(ph)
 	pv.add_child(button("Weiter", "resume"))
+	pv.add_child(button("Speichern", "saveslot"))
 	pv.add_child(button("Einstellungen", "settings"))
 	pv.add_child(button("Steuerung", "controls"))
 	pv.add_child(button("Letzter Checkpoint", "checkpoint"))

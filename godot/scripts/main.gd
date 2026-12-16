@@ -165,6 +165,7 @@ func setup_input() -> void:
 	add_key("map", [KEY_M])
 	add_key("journal", [KEY_J])
 	add_key("cloak", [KEY_T])
+	add_key("spit", [KEY_G])
 	add_key("pause", [KEY_ESCAPE, KEY_P])
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -288,6 +289,10 @@ func _on_menu(a: String) -> void:
 			get_tree().quit()
 		"resume":
 			resume()
+		"saveslot":
+			save_to_slot()
+		"loadslot":
+			load_from_slot()
 		"checkpoint":
 			_restart(true)
 		"mainmenu":
@@ -374,6 +379,73 @@ func write_save(ch: int, step: int) -> void:
 	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(save))
+
+# Zwischenspeichern im freien Spiel (nach dem Schlafen): Checkpoint bleibt, aber Tag/Ruf/Sachen werden mitgespeichert
+func autosave() -> void:
+	if save.is_empty():
+		return
+	write_save(int(save.get("chapter", chapter)), int(save.get("step", 0)))
+
+# ---------------- Speicher-Slots ----------------
+const SLOT_FMT := "user://slot_%d.json"
+const SLOTS := 3
+const CH_NAMES := ["Prolog", "Kapitel 1", "Kapitel 2", "Kapitel 3"]
+
+func _slot_data(i: int) -> Dictionary:
+	var p := SLOT_FMT % i
+	if not FileAccess.file_exists(p):
+		return {}
+	var d = JSON.parse_string(FileAccess.get_file_as_string(p))
+	return d if d is Dictionary else {}
+
+func _slot_label(i: int) -> String:
+	var d := _slot_data(i)
+	if d.is_empty():
+		return "Slot %d – leer" % i
+	var ch := int(d.get("chapter", 0))
+	return "Slot %d – %s, Tag %d · %s" % [i, CH_NAMES[clampi(ch, 0, CH_NAMES.size() - 1)], int(d.get("day", 1)), str(d.get("saved_at", ""))]
+
+func _slot_labels() -> Array:
+	var a: Array = []
+	for i in range(1, SLOTS + 1):
+		a.append(_slot_label(i))
+	return a
+
+func save_to_slot() -> void:
+	ui.pause_menu.visible = false
+	var opts := _slot_labels()
+	opts.append("Zurück")
+	var c: int = await choose("Spiel speichern", opts, "Gespeichert wird der Stand ab dem letzten Checkpoint – mit Tag, Sickeln, Ruf und Sachen.")
+	if c >= 0 and c < SLOTS:
+		autosave()
+		var d := save.duplicate(true)
+		var t := Time.get_datetime_dict_from_system()
+		d["saved_at"] = "%02d.%02d. %02d:%02d" % [t.day, t.month, t.hour, t.minute]
+		var f := FileAccess.open(SLOT_FMT % (c + 1), FileAccess.WRITE)
+		if f:
+			f.store_string(JSON.stringify(d))
+			f.close()
+			ui.toast("Gespeichert in Slot %d." % (c + 1), 1.6)
+	if state == "pause":
+		ui.pause_menu.visible = true
+
+func load_from_slot() -> void:
+	ui.title_menu.visible = false
+	var opts := _slot_labels()
+	opts.append("Zurück")
+	var c: int = await choose("Spielstand laden", opts)
+	if c >= 0 and c < SLOTS:
+		var d := _slot_data(c + 1)
+		if not d.is_empty():
+			save = d
+			if dev_mode == "":
+				var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+				if f:
+					f.store_string(JSON.stringify(save))
+			start_game(int(save.get("chapter", 1)), int(save.get("step", 0)), false)
+			return
+		ui.toast("Der Slot ist leer.", 1.4)
+	ui.title_menu.visible = true
 
 func show_title() -> void:
 	state = "title"
@@ -820,7 +892,7 @@ func _process(dt: float) -> void:
 	if exhausted and stamina > 0.3:
 		exhausted = false
 	if active == filch and running and not exhausted:
-		stamina = maxf(0.0, stamina - dt * 0.012 * stamina_mul * (0.6 if perks.has("tee") else 1.0))   # ~80 s Dauersprint
+		stamina = maxf(0.0, stamina - dt * 0.012 * stamina_mul * (0.6 if perks.has("tee") else 1.0) * (0.5 if freeroam != null and freeroam.kk != null and freeroam.kk.juice_t > 0.0 else 1.0))   # ~80 s Dauersprint
 	else:
 		if active == filch:
 			running = false

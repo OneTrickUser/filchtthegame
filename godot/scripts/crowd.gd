@@ -9,8 +9,11 @@ const REPLY := ["Ja, Mr. Filch.", "Wir gehen ja schon!", "'Tschuldigung …", "I
 const PASS_FILCH := ["Psst – Filch!", "Guten Abend, Mr. Filch …", "Schnell, weg hier.", "Bloß nicht auffallen.", "Der hat schon wieder schlechte Laune."]
 # ganz selten: Schüler zitieren (die einzigen Schülersätze mit Sprachausgabe)
 const QUOTE_KID := ["Schinken.", "Ey HALLO, ein Schwein!", "Alter, ich kann kein Englisch!", "Ich hab glaub ich grade meine Zunge verschluckt … das ist nicht gut.",
-	"Ich kack Fische.", "Ich hab nen Freischwimmer.", "Ich hab seit drei Jahren nicht gekackt und mir geht's PRIMA."]
-const QUOTE_PAIRS := [["Ron, du kannst doch gar nix! Das ist so n einfacher Satz!", "Deine Mom ist n einfacher Satz!"], ["Guten Tag Amanda!", "Wer zum Teufel ist Amanda?"]]
+	"Ich kack Fische.", "Ich hab nen Freischwimmer.", "Ich hab seit drei Jahren nicht gekackt und mir geht's PRIMA.",
+	"Harry, Giiirl! Deine Augenbrauen!", "Ich mag die Wand. Die ist so schön kalt und steinig.", "Rosinen?!", "Aber NUR NUSS!", "Herzlichen Kuchen!", "Hehehe … Popobums."]
+const QUOTE_PAIRS := [["Ron, du kannst doch gar nix! Das ist so n einfacher Satz!", "Deine Mom ist n einfacher Satz!"], ["Guten Tag Amanda!", "Wer zum Teufel ist Amanda?"],
+	["Existenztheorie: Ist etwas da, nur weil wir es sehen?", "Ich darf über sowas nicht nachdenken, sonst platzt mein Gehirn."],
+	["In den Pestbeulen sind Maden!", "Den Maden geht's doch gut."], ["Erstmal ne Pepsi.", "Reg dich ab und bestell dir ne Cola."]]
 # freche Schüler (etwa jeder fünfte): Sprüche oder Müll – die zu ermahnen bringt Ansehen
 const RUDE := ["Na, Filch, wieder die Katze geknutscht?", "Riecht hier nach nassem Hausmeister.", "Wisch du mal schön, Opa.",
 	"Deine Katze hat mehr Freunde als du.", "Mrs. Norris ist bestimmt deine Freundin, was?", "Schöner Mopp. Nimmst du den auch mit ins Bett?",
@@ -276,9 +279,9 @@ func _process(dt: float) -> void:
 				g.ruf.complaint("Jemand hat sich über Mrs. Norris beschwert.")
 
 # Müll fallen lassen: zerknülltes Pergament oder Bonbonpapier – Filch kann es aufheben
-func _drop_litter(p: Vector3) -> void:
+func _drop_litter(p: Vector3, no_throw := false) -> void:
 	# Goldener Flummi (Duellierclub): Filch kann Geworfenes mit E aus der Luft fangen
-	if g.perks.has("flummi") and g.active == g.filch and not g.control_lock:
+	if not no_throw and g.perks.has("flummi") and g.active == g.filch and not g.control_lock:
 		if await _throw_at_filch(p):
 			return
 	var n := Node3D.new()
@@ -308,6 +311,8 @@ func _drop_litter(p: Vector3) -> void:
 			if g.freeroam != null:
 				g.day_done["muell"] = int(g.day_done.get("muell", 0)) + 1
 				g.add_sickel(1, "Müll aufgesammelt")
+				if g.freeroam.kk:
+					g.freeroam.kk.bean_drop("lag im Müll (noch gut!)", 0.18)
 			litter.erase(e)
 			if is_instance_valid(n):
 				n.queue_free() })

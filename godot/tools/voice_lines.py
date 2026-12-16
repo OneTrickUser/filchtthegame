@@ -95,10 +95,34 @@ QUOTES = [
     ("bubble", "Guten Tag Amanda!", "kid_c"),
     ("bubble", "Wer zum Teufel ist Amanda?", "kid_g"),
     ("snape", "Kutscher, fahre weiter!", "snape"),
+    ("lucius", "Kutscher, fahre weiter!", "snape"),
+    ("bubble", "Harry, Giiirl! Deine Augenbrauen!", "kid_g"),
+    ("bubble", "Ich mag die Wand. Die ist so schön kalt und steinig.", "kid_c"),
+    ("bubble", "Rosinen?!", "kid_b"),
+    ("bubble", "Aber NUR NUSS!", "kid_a"),
+    ("bubble", "Herzlichen Kuchen!", "kid_c"),
+    ("bubble", "Hehehe … Popobums.", "kid_b"),
+    ("bubble", "Existenztheorie: Ist etwas da, nur weil wir es sehen?", "kid_g"),
+    ("bubble", "Ich darf über sowas nicht nachdenken, sonst platzt mein Gehirn.", "kid_a"),
+    ("bubble", "In den Pestbeulen sind Maden!", "kid_c"),
+    ("bubble", "Den Maden geht's doch gut.", "kid_b"),
+    ("bubble", "Erstmal ne Pepsi.", "kid_a"),
+    ("bubble", "Reg dich ab und bestell dir ne Cola.", "kid_g"),
+    ("bubble", "ICH! Als POKALPOLIERER!", "filch!"),
+    ("bubble", "ICH! Als UNSICHTBARER HAUSMEISTER!", "filch!"),
+    ("bubble", "Mein Bein hab ich beim Kartoffelschälen verloren …", "filch"),
+    ("filch", "Hey, die Wolke da sieht aus wie ich! Na los Hagrid, salutier!", "filch"),
+    ("hagrid", "Jawohl, Sir!", "hagrid"),
+    ("filch", "Gut gemacht, Soldat.", "filch"),
+    ("filch", "Hi Madame.", "filch"),
+    ("filch", "Wenn die alten nicht kaputt sind, werden die gefälligst weiterbenutzt! Geld wächst nicht auf Bäumen!", "filch!"),
+    ("filch", "Halt die Fresse.", "filch"),
+    ("george", "Wir sind nicht mehr Fred und George. Wir sind jetzt Tim und Struppi.", "kid_a"),
+    ("bubble", "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!", "filch"),
 ]
 # Aussprache-Hilfen für die Sprachsynthese (Text im Spiel bleibt gleich)
-SAY = {"Hagrid?": "Haagried?", "WOAS ZUM NOASCHEN": "woas zum Noaschen", "HALLO": "hallo", "PRIMA": "prima", "Gryffindor": "Griffindor", "10": "zehn",
-       "„fett“": ", fett,", "Dumbledore.": "Dumbledor.", "Geleebanane": "Gelee-Banane", "Malfoy": "Malfoi", "Tag Amanda": "Tag, Amanda", "nen Frei": "'nen Frei"}
+SAY = {"Hagrid?": "Haagried?", "WOAS ZUM NOASCHEN": "woas zum Noaschen", "HALLO": "hallo", "PRIMA": "prima", "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!": "Stempeln, stempeln! Du Scheiß Formular, ich stempel dich tot!", "Gryffindor": "Griffindor", "10": "zehn",
+       "„fett“": ", fett,", "Dumbledore.": "Dumbledor.", "Geleebanane": "Gelee-Banane", "Malfoy": "Malfoi", "Tag Amanda": "Tag, Amanda", "nen Frei": "'nen Frei", "NUR NUSS": "nur Nuss", "Giiirl": "Görl", "ICH!": "Ich!", "POKALPOLIERER": "Pokalpolierer", "UNSICHTBARER HAUSMEISTER": "unsichtbarer Hausmeister", "ne Pepsi": "'ne Pepsi", "ne Cola": "'ne Cola"}
 
 def spoken():
     all_lines = collect()

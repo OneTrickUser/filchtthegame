@@ -75,10 +75,13 @@ func _peeves() -> void:
 			opts.append("Kracher / Kotzpastillen schenken (%d da)" % other); acts.append("other")
 		if r.peeves >= 25.0:
 			opts.append("„Steh Schmiere, Peeves.“ – 2 Min. keine Katzenberichte (meistens)"); acts.append("guard")
+		if r.peeves >= 70.0 and g.crowd != null and not g.dark_level and not g.day_done.has("peeves_chaos"):
+			opts.append("„Peeves … mach mal Chaos im Erdgeschoss.“ (Müll = Sickel)"); acts.append("chaos")
 		opts.append("Tschüss, Nervensäge"); acts.append("close")
 		var info := "[b]Draht zu Peeves:[/b] %d\n" % int(r.peeves)
 		info += "Ab 25: Peeves steht Schmiere, wenn Mrs. Norris irgendwo ist, wo sie nicht sein darf.\n"
 		info += "Ab 50: Peeves verrät dir, wann der Inspektor kommt.%s\n" % (" [color=#2a7a2a](aktiv)[/color]" if r.peeves >= 50.0 else "")
+		info += "Ab 70: Peeves zettelt tagsüber Chaos an – hinterher gibt's viel Müll (und Sickel) zum Aufsammeln.\n"
 		info += "[i]Jedes Geschenk landet irgendwo im Schloss. Die Lehrer ahnen, wer dahintersteckt.[/i]"
 		if sb + other == 0 and r.peeves < 25.0:
 			info += "\n\n[i]Peeves will Stinkbomben. Ermahne freche Schüler – manche haben welche dabei.[/i]"
@@ -93,12 +96,32 @@ func _peeves() -> void:
 					g.bubble(pv, PEEVES_THX.pick_random(), 2.4, 1.6)
 					g.audio.play("pickup", -8.0, 1.6)
 					g.add_ansehen(-1.0, "silent")
+			"chaos":
+				g.day_done["peeves_chaos"] = 1
+				r.add("peeves", -15.0, "Peeves tobt sich aus")
+				g.bubble(pv, "CHAOOOS! Hihihihi! Wasserbomben für alle!", 2.4, 1.6)
+				await chaos()
+				return
 			"guard":
 				r.add("peeves", -6.0, "Peeves steht Schmiere")
 				r.peeves_guard = 120.0
 				r.peeves_traitor = randf() < 0.15
 				g.bubble(pv, "Peevesy passt auf! Ehrenwort! Hihi …", 2.2, 1.6)
 				return
+
+# Peeves-Chaos: Müll überall im Erdgeschoss, Schüler begeistert, Lehrer nicht
+func chaos() -> void:
+	if g.crowd == null:
+		return
+	var spots := [Vector3(-5, 0, 13), Vector3(-6, 0, -3), Vector3(0, 0, -28), Vector3(6, 0, -11), Vector3(-2, 0, 16), Vector3(11.5, 0, -16), Vector3(-1.5, 0, -49)]
+	for k in 14:
+		var p: Vector3 = spots[k % spots.size()] + Vector3(randf_range(-1.5, 1.5), 0, randf_range(-1.5, 1.5))
+		g.crowd._drop_litter(Vector3(p.x, g.ground_at(p.x, p.z, 1.0), p.z), true)
+	g.ui.toast("Aus dem Erdgeschoss: Kreischen, Klirren, Peeves' Lachen. Danach: [b]14 Haufen Müll[/b].", 3.0)
+	await g.wait(3.2)
+	g.ui.toast("Dumbledore (mit magischem Megafon): „RUHE BITTE, ICH KANN NICHT VERSTEHEN, WAS LUPIN SAGT!“\n[font_size=18]Es ist niemand namens Lupin im Schloss.[/font_size]", 3.5)
+	g.ruf.add("schueler", 3.0, "„Bester Tag des Jahres!“")
+	g.add_ansehen(-3.0, "Chaos im Schloss – und der Hausmeister grinst.")
 
 # ---------------- Der Mann am Bootshaus (nachts) ----------------
 func spawn_dealer(fr: FreeRoam) -> void:
@@ -128,6 +151,18 @@ func _sellable() -> Array:
 func _dealer(fr: FreeRoam) -> void:
 	fr._add({ "pos": dealer.global_position + Vector3(0, 0, -1.2), "r": 1.8, "label": "Mit dem Mann am Bootshaus reden", "on_done": func(): _dealer(fr) })
 	var r: Ruf = g.ruf
+	if not g.ruf.wege.get("dealer_met", false):
+		g.ruf.wege["dealer_met"] = true
+		await g.say([
+			["erzaehler", "Am Bootshaus lehnt ein kleiner Mann mit spitzer Nase und sehr nervösen Fingern."],
+			["filch", "Hi Madame."],
+			["erzaehler", "„Madame“ zuckt mit der Nase. „Was möchtest du?“"],
+			["filch", "Einen Flummi. – Nein. Geschäfte. Ich hab Sachen. Konfiszierte Sachen."],
+			["erzaehler", "„Neue Laterne gefällig? Frisch vom Laster gefallen.“"],
+			["filch", "Wenn die alten nicht kaputt sind, werden die gefälligst weiterbenutzt! Geld wächst nicht auf Bäumen!"],
+			["erzaehler", "„Ist das an deinem Gürtel ein Kelch aus purem Gold?“"],
+			["filch", "Halt die Fresse."],
+		])
 	g.bubble(dealer, ["Psst. Hausmeister. Was haste?", "Nicht so laut. Die Fische hören mit.", "Ah, der Mann mit der Katze. Geschäfte?"].pick_random(), 2.4, 2.3)
 	while true:
 		var opts: Array = []
@@ -138,6 +173,10 @@ func _dealer(fr: FreeRoam) -> void:
 			total += int(Ruf.THINGS[s[0]].wert) * int(s[1])
 		if total > 0:
 			opts.append("Alles verkaufen (%d Sickel)" % total); acts.append(["sellall"])
+		if not g.perks.has("spuckrohr") and r.unterwelt >= 10.0:
+			opts.append("Kaufen: Spuckrohr (Zauberstab für Arme) – 8 Sickel"); acts.append(["spuck"])
+		if g.ruf.oil < 95.0:
+			opts.append("Kaufen: Lampenöl (O'Connell's) – 3 Sickel"); acts.append(["oil"])
 		for it in SHOP:
 			if r.unterwelt >= float(it[3]):
 				opts.append("Kaufen: %s – %d Sickel" % [it[1], it[2]]); acts.append(["buy", it])
@@ -156,6 +195,20 @@ func _dealer(fr: FreeRoam) -> void:
 		if c < 0 or acts[c][0] == "close":
 			return
 		match acts[c][0]:
+			"spuck":
+				if g.sickel < 8:
+					g.ui.toast("Zu wenig Sickel.", 1.5)
+				else:
+					g.add_sickel(-8, "Spuckrohr")
+					g.perks["spuckrohr"] = true
+					g.bubble(g.filch, "Endlich. Ein Zauberstab. Fast.", 2.2, 2.25)
+					g.ui.tip("[b]Spuckrohr:[/b] Taste [b]G[/b] schießt eine Allerlei-Bohne. Schüler erschrecken, Lehrer gucken böse.", 4.0)
+			"oil":
+				if g.sickel < 3:
+					g.ui.toast("Zu wenig Sickel.", 1.5)
+				else:
+					g.add_sickel(-3, "Lampenöl")
+					fr.kk.add_oil(100.0, "„Frisch vom Laster gefallen.“")
 			"blackmail":
 				await fr.rt.blackmail()
 				return

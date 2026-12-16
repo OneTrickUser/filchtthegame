@@ -413,7 +413,9 @@ func step_catch(fresh: bool) -> void:
 		["george", "Neu? Bringt Ihre Augen richtig zur Geltung."],
 		["filch", "Spart euch das! Früher hat man Schüler wie euch an den Fußgelenken im Kerker aufgehängt. Die Ketten hab ich noch. Gut geölt. Für alle Fälle …"],
 		["fred", "Wir freuen uns schon riesig drauf."],
-		["filch", "Nachsitzen! Alle beide! Und die Kiste hier wird BESCHLAGNAHMT."],
+		["filch", "Nachsitzen! Alle beide! Namen?"],
+		["george", "Wir sind nicht mehr Fred und George. Wir sind jetzt Tim und Struppi."],
+		["filch", "Nachsitzen, Tim. Nachsitzen, Struppi. Und die Kiste hier wird BESCHLAGNAHMT."],
 	])
 	if helper.helped:
 		await g.say([

@@ -49,7 +49,7 @@ func spawn() -> void:
 			"cond": func(): return int(w.get("petition", -1)) >= PETITION_GOAL or (g.ansehen >= 50.0 and g.day - int(w.get("goodword_day", -9)) >= 3),
 			"on_done": _teachers })
 	# Hagrid
-	if fr.grounds and int(w.get("hagrid", 0)) < 2:
+	if fr.grounds:
 		fr._add({ "pos": Grounds.HUT_DOOR + Vector3(-0.4, 0, -1.8), "r": 1.6, "label": "An Hagrids Tür klopfen", "on_done": _hagrid })
 
 # Petition: Schüler unterschreiben lassen
@@ -79,10 +79,13 @@ func _desk() -> void:
 			opts.append("Brief als „besorgte Mutter eines Erstklässlers“"); acts.append("plain")
 		if int(w.get("petition", -1)) < 0 and r.schueler >= 50.0:
 			opts.append("Petition aufsetzen: „Mrs. Norris bleibt!“"); acts.append("petition")
+		if not r.verdict_done() and r.rettung >= Ruf.RESCUE_GOAL:
+			opts.append("Anhörung beim Schulrat jetzt beantragen (genug Punkte!)"); acts.append("hearing")
 		if not w.get("kampagne", false) and r.schueler >= 75.0:
 			opts.append("Kampagne starten: „Mrs. Norris – Schutzpatronin von Hogwarts“"); acts.append("kampagne")
 		opts.append("Fertig"); acts.append("close")
 		var info := "[b]Rettungspunkte:[/b] %d von %d – %s\n" % [r.rettung, Ruf.RESCUE_GOAL, r.rescue_rank()]
+		info += ("[b]Urteil:[/b] Mrs. Norris bleibt!\n" if r.verdict_done() else "[b]Anhörung des Schulrats:[/b] Tag %d (heute ist Tag %d)\n" % [r.hearing_day(), g.day])
 		info += "Briefe geschrieben: %d von 6 (danach liest sie keiner mehr)%s\n" % [letters, " · heute schon einer" if g.day_done.has("brief") else ""]
 		if int(w.get("petition", -1)) >= 0:
 			info += "Petition: %d von %d Unterschriften\n" % [mini(int(w.petition), PETITION_GOAL), PETITION_GOAL]
@@ -100,6 +103,9 @@ func _desk() -> void:
 				w["petition"] = 0
 				g.ui.toast("Petition aufgesetzt. Jetzt tagsüber Schüler unterschreiben lassen (E bei Schülern).", 3.0)
 				_spawn_petition()
+			"hearing":
+				await r.hearing()
+				return
 			"kampagne":
 				w["kampagne"] = true
 				g.audio.play("success")
@@ -114,6 +120,9 @@ func _letter(paper: bool) -> void:
 	if paper:
 		g.ruf.take_thing("briefpapier")
 	g.audio.play("paper", -6.0)
+	if n == 0 or randf() < 0.35:
+		g.bubble(g.filch, "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!", 2.6, 2.25)
+		g.audio.play("clank", -8.0, 1.6)
 	var caught := randf() < (0.15 if paper else 0.3)
 	if caught:
 		g.ruf.add_rescue(-5, "Gefälschter Brief aufgeflogen („Die Handschrift riecht nach Katzenfutter“)")
@@ -186,10 +195,16 @@ func _hagrid() -> void:
 			["hagrid", "Hier. „Mrs. Norris ist ein Geschöpf von großem Wert für die Schule.“ Unterschrieben, R. Hagrid, Wildhüter. Mit Stempel. Also, mit Daumen."],
 		])
 		g.ruf.add_rescue(14, "Gutachten von Hagrid")
+	elif st == 2:
+		var gags := [
+			[["filch", "Hey, die Wolke da sieht aus wie ich! Na los Hagrid, salutier!"], ["hagrid", "Jawohl, Sir!"], ["filch", "Gut gemacht, Soldat."]],
+			[["hagrid", "Felsenkekse, Argus? Frisch gebacken. Letzte Woche."], ["filch", "Ich hab noch Zähne. Will ich behalten."]],
+			[["hagrid", "Wie geht's Mrs. Norris? Fang lässt grüßen."], ["filch", "Sag Fang, wenn er sie noch einmal ansabbert, wird er zu einem Bettvorleger."]],
+		]
+		await g.say(gags.pick_random())
 	else:
 		await g.say([["hagrid", "Noch kein Drachenblut, Argus? Snapes Vorratskammer, unten im Kerker. Aber ich hab nix gesagt."]])
-	if int(w.get("hagrid", 0)) < 2:
-		fr._add({ "pos": Grounds.HUT_DOOR + Vector3(-0.4, 0, -1.8), "r": 1.6, "label": "An Hagrids Tür klopfen", "on_done": _hagrid })
+	fr._add({ "pos": Grounds.HUT_DOOR + Vector3(-0.4, 0, -1.8), "r": 1.6, "label": "An Hagrids Tür klopfen", "on_done": _hagrid })
 
 # ---------------- Schulrat erpressen (beim Mann am Bootshaus) ----------------
 func can_blackmail() -> bool:

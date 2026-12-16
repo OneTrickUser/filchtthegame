@@ -118,6 +118,7 @@ func _bar(v: float) -> String:
 func _cat_text() -> String:
 	var r: Ruf = g.ruf
 	var s := "[font_size=22][b]Rettungspunkte: %d von %d[/b][/font_size]\n[i]%s[/i]\n" % [r.rettung, Ruf.RESCUE_GOAL, r.rescue_rank()]
+	s += ("[b]Urteil: Mrs. Norris bleibt![/b]\n" if r.verdict_done() else "[b]Anhörung des Schulrats:[/b] Tag %d – noch %d Tage%s\n" % [r.hearing_day(), maxi(0, r.hearing_day() - g.day), " (Bewährung)" if r.wege.get("bewaehrung", false) else ""])
 	s += "[font_size=16]Viele Wege führen zur Rettung – man muss nicht alle gehen, aber insgesamt genug. Überall nur „mittel“ reicht nicht.[/font_size]\n\n"
 	s += "[b]Ruf[/b]\n"
 	s += "Lehrer      %s\n" % _bar(g.ansehen)
@@ -158,6 +159,7 @@ func _cat_text() -> String:
 func _jobs_text() -> String:
 	var s := "[font_size=22][b]Nebenjobs[/b][/font_size]   [color=#7a5a20]Sickel: %d[/color]\n" % g.sickel
 	s += "[i]Kein Muss – aber Geld kann man immer brauchen (z. B. für Snapes „Preise“).[/i]\n\n"
+	s += "[color=#6a3a2a][b]Mitteilung des Schulleiters:[/b] Aufgrund außerordentlicher Ausgaben (ein gewisser Kelch für ein gewisses Turnier, man muss vorsorgen) gibt es in diesem Schuljahr [b]kein Lampenöl und keine Kerzen[/b] für den Hausmeister. Das Budget für Putzmittel wurde in Zitronenbrausebonbons umgewandelt. Gez. A. Dumbledore[/color]\n\n"
 	if g.freeroam == null:
 		return s + "Gerade nicht verfügbar."
 	for j in g.freeroam.jobs():
@@ -194,5 +196,18 @@ func _misc_text() -> String:
 			s += "\n[b]Einbrüche:[/b]\n"
 			for i in range(r.einbrueche.size() - 1, maxi(-1, r.einbrueche.size() - 6), -1):
 				s += "Tag %d: %s\n" % [int(r.einbrueche[i].day), r.einbrueche[i].text]
+		var kk_items: Array = []
+		for id in [["bohne", "Allerlei-Bohnen"], ["kuerbis", "Kürbis"], ["kuerbissaft", "Kürbissaft"], ["stolperdraht", "Stolperdraht (konfisziert)"]]:
+			if int(g.items.get(id[0], 0)) > 0:
+				kk_items.append("%d× %s" % [int(g.items[id[0]]), id[1]])
+		if not kk_items.is_empty():
+			s += "\n[b]Sonstiges:[/b] %s\n" % ", ".join(kk_items)
+		s += "[b]Lampenöl:[/b] %s%s\n" % [_bar(r.oil), "  (Mamas Ölkännchen)" if g.perks.has("erbstueck") else ""]
+		if int(r.wege.get("erb", 0)) in [1, 2]:
+			s += "[b]Familienerbstück:[/b] %s\n" % ["", "Den Schlüssel findet, wer kalt und feucht nicht scheut – und eine Katzennase hat.", "Ein Schlüssel „A. F.“ – passt zu irgendwas im Büro."][int(r.wege.erb)]
+		var cards: Array = []
+		for i in Kleinkram.CARDS.size():
+			cards.append(Kleinkram.CARDS[i][0] if g.perks.has("karte_%d" % i) else "???")
+		s += "\n[b]Sammelkarten „Berühmte Squibs“ (%d/%d):[/b]\n%s\n" % [cards.count("???") * -1 + cards.size(), cards.size(), ", ".join(cards)]
 		s += "\n[i]Illegales (Gestohlenes, Verbotenes) nehmen Lehrer Filch ab, wenn sie es bei ihm finden. In der Schublade ist es sicher – solange keiner einbricht. Tarnumhang: Taste T.[/i]\n"
 	return s

@@ -93,7 +93,22 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
     **Gutes Wort** bei McGonagall (ab Lehrer 50, alle 3 Tage, klappt nicht immer) ·
     **Schulrat erpressen** (Akte aus dem Schulleiterbüro + Unterwelt 40 – viel Gewinn oder viel Ärger) ·
     **Tränke für den Schulrat** (Hauptquest) · **Kampagne** „Schutzpatronin von Hogwarts“ (ab Schüler 75).
-    Das Urteil am Schuljahresende kommt in einem späteren Kapitel.
+  - **Anhörung des Schulrats** (Tag 30, Erinnerung am Vortag): ab 100 Rettungspunkten bleibt Mrs. Norris
+    („Kutscher, fahre weiter!“), 70–99 = 10 Tage Bewährung, darunter Fehlurteil + Einspruch (neue Anhörung in 14 Tagen).
+  - **Schlafsaal der Erstklässler** (Nordgalerie, Tür zu – nur Mrs. Norris kommt durch die Katzenklappe): Koffer durchwühlen,
+    nachts wacht manchmal einer auf. **Troll-Fund** im Klo (Zahn, Keulensplitter), **Peeves-Chaos** ab Draht 70.
+  - **Kleinkram:** Kürbis am Beet ernten → im Aktenschrank zu **Kürbissaft** pressen (Filch trinkt automatisch, wenn die
+    Puste leer ist). **Lampenöl:** die Laterne verbraucht Öl (nur im freien Spiel), Nachschub vom Mann am Bootshaus oder
+    beim Rüstungen-Ölen. **Stolperdrähte:** täglich drei im Erdgeschoss – schleichend oder mit Mrs. Norris entdecken und
+    entschärfen, sonst liegt Filch flach. **Sammelkarten „Berühmte Squibs“:** acht Stück überall versteckt (Notizbuch → Kram).
+  - **Allerlei-Bohnen** (beim Müllsammeln, Konfiszieren, aus Schultaschen) sind die Schülerwährung: **Bohnen-Benny** im Hof
+    tauscht sie gegen Kürbissaft, Karten-Tipps, Gerüchte über den Inspektor oder guten Ruf – oder Filch isst selbst eine
+    (Geschmack: Überraschung). **Spuckrohr** (vom Mann am Bootshaus, Taste **G**): schießt Bohnen – Schüler erschrecken
+    und lassen was fallen, Lehrer gucken böse, Peeves ist begeistert.
+  - **Familienerbstück:** ein alter Brief ganz hinten im Aktenschrank (ab Tag 2) führt zu einem Schlüssel im Kerker
+    (nur Mrs. Norris riecht ihn) – und zur untersten Schublade im eigenen Büro. Belohnung: Mamas Ölkännchen (Laterne braucht kaum noch Öl).
+  - **Albtraum:** manchmal träumt Filch beim Schlafen in der Nacht – spielbar: Müll, der sich beim Aufheben verdoppelt.
+- **Speichern:** Pause → „Speichern“ (3 Slots), Hauptmenü → „Laden“. Im freien Spiel wird nach jedem Schlafen automatisch gespeichert.
   - **Schwarzes Brett** und **Pritsche** im Büro: Schlafen wechselt zwischen Tag und Nacht, ein neuer Tag erneuert die Jobs.
 - **Großes Treppenhaus als Zentrale** (immer offen, auch in Kapitel 1 und während des Festessens): Senke mit dem Weg
   hinunter zum Kerker, feste Treppen zum Ostabsatz (Besenkammer) und weiter zum Ostbalkon (Pokalzimmer), zwei schwebende
@@ -122,7 +137,7 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
 ## Steuerung
 WASD laufen · Maus Kamera (ins Bild klicken) · Mausrad Zoom · Shift rennen · Strg schleichen an/aus ·
 Leertaste springen / an Kanten hochziehen · E benutzen (halten = wischen) · Q Filch ↔ Mrs. Norris ·
-M Karte · J Notizbuch · L Laterne · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
+M Karte · J Notizbuch · L Laterne · T Tarnumhang · G Spuckrohr · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
 Alle Tasten lassen sich unter Einstellungen → Tastenbelegung ändern.
 
 ## Für die Entwicklung

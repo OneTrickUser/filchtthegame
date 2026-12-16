@@ -9,6 +9,7 @@ class_name Ruf
 extends Node
 
 const RESCUE_GOAL := 100            # so viele Rettungspunkte braucht es am Ende
+const HEARING_DAY := 30             # Anhörung des Schulrats (kann vorgezogen werden, wenn genug Punkte da sind)
 const WITNESSES := ["ein Porträt", "der Fast Kopflose Nick", "die Graue Dame", "ein Vertrauensschüler", "der Fette Mönch", "eine Ritterrüstung (angeblich)"]
 const INSPECTORS := ["Inspektor Kniesel", "Inspektorin Pfennigfuchs", "Inspektor Grummelbart"]
 # Kram, den Filch einsteckt. kind: konfisziert (darf er), gestohlen / verboten (illegal – Lehrer nehmen es ihm ab)
@@ -26,6 +27,9 @@ const THINGS := {
 	"socke": { "name": "Eine von Dumbledores Socken (Wolle, lila)", "kind": "verboten", "wert": 6 },
 	"ratten": { "name": "Käfig mit zwölf Ratten", "kind": "verboten", "wert": 0 },
 	"briefpapier": { "name": "Gefälschtes Briefpapier des Schulrats", "kind": "verboten", "wert": 0 },
+	"bausparvertrag": { "name": "Bausparvertrag (Gringotts, 0,5 % Zinsen)", "kind": "gestohlen", "wert": 4 },
+	"trollzahn": { "name": "Trollzahn (vom Halloween-Troll, faustgroß)", "kind": "verboten", "wert": 15 },
+	"trollkeule": { "name": "Splitter der Trollkeule", "kind": "verboten", "wert": 8 },
 	"akte": { "name": "Akte „Schulrat – privat“ aus Dumbledores Büro", "kind": "verboten", "wert": 0 },
 }
 const STUDENT_LOOT := ["stinkbombe", "stinkbombe", "kotzpastille", "kracher", "zinkkarten", "liebestrank"]
@@ -57,6 +61,7 @@ var cloak_t := 0.0              # Tarnumhang aktiv (Sekunden)
 var fund: Dictionary = {}       # Fundsache, die Mrs. Norris gerade im Maul trägt
 var _check_cool := {}
 var _checking := false
+var oil := 100.0                # Lampenöl der Laterne (Kleinkram.gd)
 var wege := {}                  # Stand der Rettungswege (Rettung.gd): Briefe, Ratten, Petition, Hagrid …
 var peeves_guard := 0.0         # Peeves steht Schmiere (Sekunden)
 var peeves_traitor := false     # … oder verpetzt sie doch
@@ -76,7 +81,7 @@ func reset() -> void:
 func to_dict() -> Dictionary:
 	return { "schueler": schueler, "peeves": peeves, "unterwelt": unterwelt, "rettung": rettung, "berichte": berichte,
 		"beschwerden": beschwerden, "cat_time": cat_time, "geruechte": geruechte, "gute_taten": gute_taten,
-		"next_check": next_check, "checks": checks, "rescue_log": rescue_log, "lager": lager, "schloss": schloss, "einbrueche": einbrueche, "wege": wege }
+		"next_check": next_check, "checks": checks, "rescue_log": rescue_log, "lager": lager, "schloss": schloss, "einbrueche": einbrueche, "wege": wege, "oil": oil }
 
 func from_dict(d: Dictionary) -> void:
 	reset()
@@ -84,7 +89,7 @@ func from_dict(d: Dictionary) -> void:
 	rettung = int(d.get("rettung", 0)); berichte = d.get("berichte", []); beschwerden = int(d.get("beschwerden", 0))
 	cat_time = float(d.get("cat_time", 0.0)); geruechte = float(d.get("geruechte", 0.0)); gute_taten = int(d.get("gute_taten", 0))
 	next_check = int(d.get("next_check", 6)); checks = int(d.get("checks", 0)); rescue_log = d.get("rescue_log", [])
-	lager = d.get("lager", {}); schloss = int(d.get("schloss", 0)); einbrueche = d.get("einbrueche", []); wege = d.get("wege", {})
+	lager = d.get("lager", {}); schloss = int(d.get("schloss", 0)); einbrueche = d.get("einbrueche", []); wege = d.get("wege", {}); oil = float(d.get("oil", 100.0))
 
 # ---------------- Werte ändern ----------------
 func add(axis: String, v: float, why := "") -> void:
@@ -170,6 +175,8 @@ func pocket_things() -> Array:
 
 # Ermahnter Übeltäter: manchmal hat er was dabei
 func confiscate_from() -> void:
+	if g.freeroam and g.freeroam.kk:
+		g.freeroam.kk.bean_drop("aus der Hosentasche des Übeltäters", 0.3)
 	if randf() > 0.35:
 		return
 	var id: String = "tarnumhang" if randf() < 0.06 else STUDENT_LOOT.pick_random()
@@ -180,6 +187,8 @@ func confiscate_from() -> void:
 
 # Mrs. Norris wühlt in Schultaschen
 func steal_from_bag() -> void:
+	if g.freeroam and g.freeroam.kk:
+		g.freeroam.kk.bean_drop("Mrs. Norris bringt eine aus der Tasche mit", 0.4)
 	var r := randf()
 	var id := ""
 	if r < 0.3:
@@ -201,6 +210,35 @@ func steal_from_bag() -> void:
 		add("schueler", -4, "„Die Katze klaut!“")
 	else:
 		nudge("schueler", -2.0)          # verschwundene Sachen: alle tuscheln, keiner kann's beweisen
+		geruechte += 1.0
+
+# Mrs. Norris im Schlafsaal: Koffer durchwühlen (mehr Beute als Schultaschen, mehr Ärger)
+func steal_dorm(who: String, night: bool) -> void:
+	var r := randf()
+	var id := ""
+	if r < 0.06:
+		id = "bausparvertrag"
+		g.bubble(g.cat if is_instance_valid(g.cat) else g.filch, "Sweet, ein Bausparvertrag!", 2.0, 0.9)
+	elif r < 0.28:
+		g.add_sickel(randi_range(2, 6), "Aus %s' Koffer. Taschengeld von Oma." % who)
+	elif r < 0.48:
+		id = "schokofrosch"
+	elif r < 0.6:
+		id = "ring"
+	elif r < 0.9:
+		id = STUDENT_LOOT.pick_random()
+	else:
+		id = "tarnumhang"
+	if id != "":
+		g.add_item(id, 2 if id == "tarnumhang" else 1)
+		g.ui.toast("Aus %s' Koffer: [b]%s[/b]" % [who, thing_name(id)], 2.2)
+	g.audio.play("pickup", -12.0, 1.3)
+	if night and randf() < 0.35 and cloak_t <= 0.0:
+		g.ui.toast("%s (verschlafen): „… Mrs. Norris? MRS. NORRIS IST IM SCHLAFSAAL!“" % who, 2.6)
+		report("Mrs. Norris hat nachts im Schlafsaal Koffer durchwühlt.", -3)
+		add("schueler", -5, "Die Katze war im Schlafsaal!")
+	else:
+		nudge("schueler", -2.5)          # morgen fehlt was – alle verdächtigen den Hausmeister
 		geruechte += 1.0
 
 # Schublade im Büro: alles Konfiszierte und Gestohlene einlagern (dort sucht kein Lehrer)
@@ -228,6 +266,7 @@ func use_cloak() -> void:
 		g.ui.toast("Kein Tarnumhang. Erst einem Schüler einen abnehmen.", 1.8)
 		return
 	g.add_item("tarnumhang", -1)
+	g.bubble(g.filch, "ICH! Als UNSICHTBARER HAUSMEISTER!", 2.0, 2.25)
 	cloak_t = 45.0
 	_ghost(true)
 	g.audio.play("whoosh", -10.0, 1.3)
@@ -311,6 +350,8 @@ func forbidden_here(p: Vector3) -> String:
 		"kerker":
 			if p.x > -19.0 and p.z > 10.0 and p.z < 15.5:
 				return "in Snapes Vorratskammer"
+		"schlafsaal":
+			return "im Schlafsaal der Erstklässler"
 	return ""
 
 func _process(dt: float) -> void:
@@ -374,6 +415,8 @@ func _process(dt: float) -> void:
 		_forbid_t = 0.0
 		if randf() < 0.3:
 			seen_by = WITNESSES.pick_random()
+			if seen_by == "der Fette Mönch":
+				g.ui.toast("Der Fette Mönch schwebt durch die Wand: „Keine Sorge, ich bin nicht tot – ich rieche nur so!“", 2.6)
 		else:
 			geruechte += 1.0
 			g.ansehen = maxf(0.0, g.ansehen - 0.4)        # leise, unbewiesen
@@ -387,6 +430,7 @@ func start_hobble() -> void:
 	if hobble > 0.0:
 		return
 	hobble = 1.0
+	g.bubble(g.filch, ["Mein Bein hab ich beim Kartoffelschälen verloren …", "Aua. Mein Kartoffelschälbein.", "Das war die Treppe. Die hat das extra gemacht."].pick_random(), 2.4, 2.25)
 	g.filch.speed_mul = 0.55
 	g.filch.no_jump = true
 	g.ui.toast("Filch humpelt. Kein Springen, kein Rennen – bis er sich hinlegt." + (" (Knochentee hilft schon ein bisschen.)" if g.perks.has("tee") else ""), 3.0)
@@ -401,10 +445,18 @@ func on_new_day() -> void:
 	heal()
 	peeves = maxf(0.0, peeves - 2.0)      # Peeves vergisst schnell
 	await _break_in()
+	# Wochenbudget (Satire): zweckgebunden für Kerzen, die es nicht gibt – Filch gibt's für was anderes aus
+	if g.day % 7 == 0:
+		g.add_sickel(12, "Wochenbudget von Dumbledore: „Ausschließlich für Kerzen.“ Kerzen sind abgeschafft.")
+		await g.wait(2.0)
 	if peeves >= 50.0 and g.day == next_check - 1:
 		g.ui.toast("Peeves (kichernd im Kamin): „Morgen kommt der Mann vom Schulrat! Psst! Hihi!“", 3.5)
 	if g.day >= next_check:
 		await inspection()
+	if not verdict_done() and g.day == hearing_day() - 1:
+		g.ui.toast("Morgen ist die Anhörung des Schulrats. Rettungspunkte: %d von %d." % [rettung, RESCUE_GOAL], 3.0)
+	if not verdict_done() and g.day >= hearing_day():
+		await hearing()
 
 # Niedriges Ansehen bei Schülern: nachts bricht jemand ins Büro ein
 func _break_in() -> void:
@@ -434,7 +486,7 @@ func _break_in() -> void:
 		g.sickel -= lost
 		g.ui.set_money(g.sickel)
 		lines.append("Aus der Kaffeedose fehlen %d Sickel." % lost)
-	lines.append(["Die Katzenberichte hängen verkehrt herum.", "Jemand hat „FILCH STINKT“ auf den Spiegel geschrieben. Mit Seife. Das ist fast Putzen.",
+	lines.append(["Ein Zettel an der Tür: „WIR SIND UNZUFRIEDEN!“", "Die Katzenberichte hängen verkehrt herum.", "Jemand hat „FILCH STINKT“ auf den Spiegel geschrieben. Mit Seife. Das ist fast Putzen.",
 		"Die Pritsche ist voller Krümel.", "Die Ketten an der Wand sind verknotet."].pick_random())
 	einbrueche.append({ "day": g.day, "text": "%s waren drin. %s" % [who, lines[0]] })
 	g.control_lock = true
@@ -475,11 +527,64 @@ func inspection() -> void:
 		e["checked"] = true
 	beschwerden = 0; cat_time = 0.0; geruechte = 0.0; gute_taten = 0
 	var who: String = INSPECTORS[checks % INSPECTORS.size()]
+	if randf() < 0.35:
+		lines.append(["[i]Laut Akte ist dies Mrs. Norris Nr. 7. „Seltsam“, murmelt der Inspektor. Dumbledore pfeift unschuldig.[/i]",
+			"[i]Der Inspektor vergleicht ein altes Foto mit der Katze. „Die war doch grau-getigert?“ – „Das ist das Licht.“[/i]"].pick_random())
 	g.control_lock = true
 	await g.ui.show_card("Unangekündigte Überprüfung", "%s vom Schulrat" % who,
 		"\n".join(lines) + "\n\n[b]Ergebnis: %s%d Rettungspunkte[/b]" % ["+" if pts >= 0 else "", pts], 5.0)
 	g.control_lock = false
 	add_rescue(pts, "Überprüfung durch %s" % who)
+
+# ---------------- Anhörung des Schulrats: das Urteil ----------------
+func hearing_day() -> int:
+	return int(wege.get("hearing_day", HEARING_DAY))
+
+func verdict_done() -> bool:
+	return wege.get("urteil", "") == "bleibt"
+
+func hearing() -> void:
+	if verdict_done():
+		return
+	g.control_lock = true
+	var n: int = rettung
+	await g.ui.show_card("Anhörung", "Der Schulrat tagt in Filchs Büro. Wegen der Katze.",
+		"Rettungspunkte: [b]%d von %d[/b]\n%s" % [n, RESCUE_GOAL, rescue_rank()], 4.0)
+	g.control_lock = false
+	if n >= RESCUE_GOAL:
+		wege["urteil"] = "bleibt"
+		await g.say([
+			["lucius", "Briefe. Eine Petition. Ein Gutachten von einem … Wildhüter. Und die Ratten sind tatsächlich weg."],
+			["lucius", "Der Schulrat hat beraten. Widerwillig. Die Katze … bleibt."],
+			["dumbledore", "Ich gratuliere, Argus. Und Ihnen auch, Mrs. Norris."],
+			["filch", "Hast du gehört, meine Süße? Wir bleiben. WIR BLEIBEN!"],
+			["norris", "Mrrrau."],
+			["lucius", "Kutscher, fahre weiter!"],
+		])
+		g.perks["norris_bleibt"] = true
+		g.audio.play("success")
+		await g.ui.show_card("Mrs. Norris bleibt!", "Der Schulrat zieht ab. Lucius Malfoy schaut, als hätte er in eine Zitrone gebissen.",
+			"Belohnung: 25 Sickel – und eine Katze, die man behalten darf.", 4.0)
+		g.add_sickel(25, "Dumbledore spendiert. Ausnahmsweise.")
+	elif n >= 70 and not wege.get("bewaehrung", false):
+		wege["bewaehrung"] = true
+		wege["hearing_day"] = g.day + 10
+		await g.say([
+			["lucius", "Nicht überzeugend. Aber auch nicht ganz … wertlos."],
+			["dumbledore", "Ich schlage zehn Tage Bewährung vor, Lucius."],
+			["lucius", "Zehn Tage. Dann ist Schluss, Argus."],
+		])
+		g.ui.toast("Bewährung! Neue Anhörung an Tag %d." % hearing_day(), 3.0)
+	else:
+		wege["fehlurteile"] = int(wege.get("fehlurteile", 0)) + 1
+		wege["hearing_day"] = g.day + 14
+		await g.say([
+			["lucius", "Das ist … erbärmlich. Die Katze geht. Packen Sie den Korb, Filch."],
+			["filch", "NEIN! Nicht Mrs. Norris! Nehmen Sie lieber … Peeves!"],
+			["dumbledore", "Lucius, ich habe Einspruch eingelegt. Beim gesamten Schulrat. Das dauert zwei Wochen."],
+			["lucius", "Zwei Wochen. Genießen Sie sie. Kutscher, fahre weiter!"],
+		])
+		g.ui.toast("Einspruch läuft! Neue Anhörung an Tag %d – bis dahin mehr Rettungspunkte sammeln." % hearing_day(), 3.5)
 
 func rescue_rank() -> String:
 	var r := float(rettung) / RESCUE_GOAL

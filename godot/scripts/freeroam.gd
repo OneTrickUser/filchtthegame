@@ -13,10 +13,12 @@ var g
 var annex: Annex
 var grounds: Grounds
 var spawned: Array = []        # Interaktionen dieses Tages (werden beim Schlafen erneuert)
+var kk: Kleinkram
 var nodes: Array = []          # Deko dieses Tages (Ölkännchen-Glanz usw.)
 var sleep_hook := Callable()   # Hauptquest: "schlafen" startet den nächsten Schritt (gibt true zurück, wenn übernommen)
 var uw: Unterwelt              # Peeves-Draht + Schwarzmarkt
 var rt: Rettung                # Wege, die Katze zu retten
+var dorm: Dorm                 # Schlafsaal (nur Mrs. Norris)
 
 func setup(game, an: Annex, gr: Grounds) -> void:
 	g = game
@@ -29,6 +31,13 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	rt = Rettung.new()
 	add_child(rt)
 	rt.setup(g, self)
+	kk = Kleinkram.new()
+	add_child(kk)
+	kk.setup(g, self)
+	if annex:
+		dorm = Dorm.new()
+		g.lnode(dorm)
+		dorm.setup(g, annex)
 	_office_props()
 	refresh_day()
 	place_trophy()
@@ -73,10 +82,15 @@ func refresh_day() -> void:
 		if j.spawn.is_valid():
 			j.spawn.call()
 	_spawn_forbidden()
+	_spawn_troll()
 	if uw:
 		uw.spawn_dealer(self)
 	if rt:
 		rt.spawn()
+	if dorm:
+		dorm.spawn(self)
+	if kk:
+		kk.spawn()
 
 func _add(o: Dictionary) -> Dictionary:
 	o["extra"] = true
@@ -98,7 +112,11 @@ func _spawn_armor() -> void:
 			"on_done": func():
 				g.day_done[key] = 1
 				_mark("ruestung")
+				if job_done_today("ruestung") == 1:
+					g.ui.tip("[i]O'Connell's Odorless Oil – for squeaky armour, shiny lamps and slicked-back hair.[/i] Filch benutzt es für alles drei.", 3.5)
 				g.audio.play("pickup", -8.0, 1.3)
+				if kk:
+					kk.add_oil(8.0, "Ein Schluck fürs Laternchen abgezweigt.")
 				g.add_sickel(2, "Rüstung geölt – quietscht nicht mehr") })
 
 # Pokalzimmer: einmal täglich die Vitrine polieren
@@ -108,6 +126,7 @@ func _spawn_trophies() -> void:
 	_add({ "pos": Vector3(37.3, Annex.Y0 + 10.0, 16.5), "r": 1.4, "label": "Pokale polieren", "hold": 3.0, "anim": "tinker", "sound": "clank",
 		"on_done": func():
 			_mark("pokale")
+			g.bubble(g.filch, "ICH! Als POKALPOLIERER!", 2.0, 2.25)
 			g.add_sickel(5, "Pokale glänzen wieder (bis morgen)") })
 
 var duel: Duel
@@ -308,6 +327,46 @@ func _spawn_forbidden() -> void:
 			g.audio.play("pickup", -8.0, 0.9)
 			g.ui.toast("Mrs. Norris hat: [b]%s[/b]\n[font_size=18]Illegal! Lehrer dürfen das bei Filch nicht finden – ab in die Schublade im Büro.[/font_size]" % Ruf.thing_name(id), 3.0) })
 
+# ---------------- Troll-Fund (Mädchenklo): Überbleibsel vom Halloween-Troll, nur einmal ----------------
+func _spawn_troll() -> void:
+	if annex == null:
+		return
+	var Y := Annex.Y0
+	for s in [["trollzahn", Vector3(28.7, Y, -20.6), "Was ist das da unter dem Waschbecken …?"], ["trollkeule", Vector3(24.6, Y, -21.6), "Holzsplitter aufheben"]]:
+		var id: String = s[0]
+		if g.ruf.wege.get("fund_" + id, false):
+			continue
+		var p: Vector3 = s[1]
+		var n := Node3D.new()
+		g.lnode(n)
+		n.global_position = p
+		var mi := MeshInstance3D.new()
+		var mat := StandardMaterial3D.new()
+		if id == "trollzahn":
+			var cm := CylinderMesh.new()
+			cm.top_radius = 0.01; cm.bottom_radius = 0.07; cm.height = 0.22
+			mi.mesh = cm
+			mi.rotation.z = 1.3
+			mi.position.y = 0.07
+			mat.albedo_color = Color(0.82, 0.78, 0.6)
+		else:
+			var bm := BoxMesh.new()
+			bm.size = Vector3(0.5, 0.08, 0.12)
+			mi.mesh = bm
+			mi.position.y = 0.04
+			mi.rotation.y = 0.7
+			mat.albedo_color = Color(0.4, 0.3, 0.18)
+		mi.material_override = mat
+		n.add_child(mi)
+		nodes.append(n)
+		_add({ "pos": p, "r": 1.0, "who": "any", "label": s[2], "on_done": func():
+			g.ruf.wege["fund_" + id] = true
+			if is_instance_valid(n):
+				n.queue_free()
+			g.add_item(id, 1)
+			g.audio.play("pickup", -6.0, 0.7)
+			g.ui.toast("[b]%s[/b]\n[font_size=18]Beweisstück aus der Halloweennacht. Eigentlich Schuleigentum – wenn ein Lehrer das sieht, ist es weg. Der Mann am Bootshaus zahlt gut.[/font_size]" % Ruf.thing_name(id), 3.5) })
+
 # ---------------- Schublade & Türschloss ----------------
 func _drawer() -> void:
 	g.add_interact({ "pos": Vector3(-2.6, Annex.Y0, -63.2), "r": 1.2, "label": "Aktenschrank & Fundkiste", "extra": true, "who": "any", "on_done": _drawer })
@@ -320,6 +379,10 @@ func _drawer() -> void:
 			opts.append("Fundsache in die Fundkiste: %s" % r.fund.name); acts.append("fund")
 		if n > 0:
 			opts.append("Alles aus der Tasche einlagern (%d Sorten)" % n); acts.append("store")
+		if kk and kk.erb_stage() == 0 and g.day >= 2:
+			opts.append("Was ist das ganz hinten? Ein alter Brief …"); acts.append("erb")
+		if int(g.items.get("kuerbis", 0)) > 0:
+			opts.append("Kürbis im Kessel auspressen (2 Flaschen Kürbissaft)"); acts.append("juice")
 		if r.schloss == 0:
 			opts.append("Vorhängeschloss an die Tür (12 Sickel) – hält meistens"); acts.append("lock1")
 		if r.schloss <= 1:
@@ -335,6 +398,10 @@ func _drawer() -> void:
 		match acts[c]:
 			"fund":
 				_deliver_lost()
+			"juice":
+				kk.press_juice()
+			"erb":
+				await kk.read_letter()
 			"store":
 				var k := r.store_all()
 				g.audio.play("clank", -10.0, 1.2)
@@ -369,6 +436,8 @@ func sleep_through() -> void:
 	await g.ui.fade(1.0, 0.8)
 	g.audio.play("whoosh", -14.0, 0.4)
 	await g.ui.show_card("", "Zzz …", "", 1.2)
+	if g.dark_level and kk and await kk.maybe_dream():
+		await g.ui.show_card("", "Zzz …", "", 1.0)
 	set_daytime(g.dark_level)
 	g.place_actor(g.filch, Vector3(2.0, Annex.Y0, -62.6), PI / 2)
 	g.set_camera_behind(g.filch)
@@ -379,6 +448,7 @@ func sleep_through() -> void:
 	g.ui.toast("Ein neuer Tag. Neue Flecken, neue Jobs." if not g.dark_level else "Es ist Nacht. Zeit für die Runde.", 2.2)
 	if not g.dark_level:
 		await g.ruf.on_new_day()
+	g.autosave()
 
 # true = Tag, false = Nacht. Ein neuer Tag erneuert die Nebenjobs.
 func set_daytime(day: bool) -> void:

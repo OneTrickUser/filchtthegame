@@ -101,6 +101,12 @@ func run(main, mode: String) -> void:
 		await uw_test()
 	elif mode == "rettung":
 		await rettung_test()
+	elif mode == "rundee":
+		await rundee_test()
+	elif mode == "rundeg":
+		await rundeg_test()
+	elif mode == "rundeh":
+		await rundeh_test()
 	elif mode == "views":
 		# VIEWS="x,y,z,camyaw,pitch,dist;..."  DEV_START=ch,step
 		var stv := OS.get_environment("DEV_START").split(",")
@@ -993,6 +999,11 @@ func ruf_test() -> void:
 	await shot("ruf_journal")
 	m.journal.close()
 
+func _pick_seq(a: Array) -> void:
+	for i in a:
+		await secs(2.5)
+		m.ui.choice_made.emit(i)
+
 func _pick(i: int) -> void:
 	await secs(0.8)
 	m.ui.choice_made.emit(i)
@@ -1112,6 +1123,215 @@ func rettung_test() -> void:
 	await secs(2.0)
 	await shot("rt_journal")
 	m.journal.close()
+
+func rundee_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	var r: Ruf = m.ruf
+	if m.crowd == null:
+		fr.set_daytime(true)
+		await secs(3.0)
+	# Schlafsaal: Katze vor die Klappe, durch, Koffer
+	m.switch_actor(m.cat)
+	m.place_actor(m.cat, Vector3(16.0, Annex.Y0 + 15.0, 22.6), 0.0)
+	m.place_actor(m.filch, Vector3(18.0, Annex.Y0 + 15.0, 21.5), 0.0)
+	m.set_camera_behind(m.cat)
+	await secs(2.0)
+	await shot("e_flap_out")
+	var it = _find_it("Durch die Katzenklappe")
+	out("Klappe außen: %s" % (it != null))
+	if it:
+		await it.on_done.call()
+	await secs(1.5)
+	out("Katze im Schlafsaal: zone=%s pos=%s" % [m.level_root.get_node("Annex").zone_of(m.cat.global_position), str(m.cat.global_position)])
+	await shot("e_dorm")
+	m.cam_yaw = PI + 0.6
+	m.cam_dist = 5.0
+	await secs(1.0)
+	await shot("e_dorm2")
+	var n := 0
+	for k in m.interactables.duplicate():
+		if typeof(k.label) == TYPE_STRING and k.label.begins_with("Koffer durchwühlen"):
+			n += 1
+			if n <= 2:
+				k.on_done.call()
+	out("Koffer: %d · Items %s · Schüler %.1f" % [n, str(m.items), r.schueler])
+	m.switch_actor(m.filch)
+	# Troll
+	out("Troll-Funde: %s %s" % [_find_it("Was ist das da unter dem Waschbecken …?") != null, _find_it("Holzsplitter aufheben") != null])
+	m.place_actor(m.filch, Vector3(26.5, Annex.Y0, -19.5), PI * 0.6)
+	m.set_camera_behind(m.filch)
+	m.level_root.get_node("Annex")._update_zone()
+	await secs(2.0)
+	await shot("e_troll")
+	# Peeves-Chaos
+	var l0: int = m.crowd.litter.size()
+	await fr.uw.chaos()
+	await secs(1.0)
+	out("Chaos: Müll %d -> %d" % [l0, m.crowd.litter.size()])
+	# Anhörung: zu wenig, dann genug
+	r.rettung = 40
+	await r.hearing()
+	out("Urteil 1: %s Tag %d Fehl %d" % [str(r.wege.get("urteil", "")), r.hearing_day(), int(r.wege.get("fehlurteile", 0))])
+	r.rettung = 104
+	await r.hearing()
+	out("Urteil 2: %s perk %s" % [str(r.wege.get("urteil", "")), m.perks.has("norris_bleibt")])
+
+func rundeg_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	var r: Ruf = m.ruf
+	if m.crowd == null:
+		fr.set_daytime(true)
+		await secs(3.0)
+	var kk: Kleinkram = fr.kk
+	out("Fallen: %d · Karten-Interacts: %d · Kürbis: %s" % [kk.traps.size(), _count_it("Sammelkarte aufheben"), _find_it("Kürbis ernten (Hagrid merkt das nicht)") != null])
+	# Stolperdraht: Filch läuft drüber
+	var tr: Dictionary = kk.traps[0]
+	var c: Vector3 = (tr.a + tr.b) * 0.5
+	m.place_actor(m.filch, c + Vector3(0, 0.05, 0), 0.0)
+	m.set_camera_behind(m.filch)
+	await secs(2.5)
+	await shot("g_trip")
+	out("Nach Draht: Fallen %d · Puste %.2f · Ansehen %.1f" % [kk.traps.size(), m.stamina, m.ansehen])
+	# Katze entdeckt Draht 2
+	var tr2: Dictionary = kk.traps[0]
+	var c2: Vector3 = (tr2.a + tr2.b) * 0.5
+	m.switch_actor(m.cat)
+	m.place_actor(m.cat, c2 + Vector3(1.5, 0.05, 0), 0.0)
+	m.set_camera_behind(m.cat)
+	await secs(1.5)
+	await shot("g_glow")
+	out("Draht gesehen: %s" % tr2.seen)
+	m.switch_actor(m.filch)
+	m.place_actor(m.filch, c2 + Vector3(0, 0.05, 1.2), 0.0)
+	await secs(0.5)
+	tr2.it.on_done.call()
+	out("Entschärft: Fallen %d · Items %s" % [kk.traps.size(), str(m.items)])
+	# Kürbis + Saft
+	var ki = _find_it("Kürbis ernten (Hagrid merkt das nicht)")
+	if ki:
+		ki.on_done.call()
+	kk.press_juice()
+	m.stamina = 0.0
+	await secs(0.5)
+	out("Saft: Puste %.2f · Saft übrig %d · juice_t %.0f" % [m.stamina, int(m.items.get("kuerbissaft", 0)), kk.juice_t])
+	# Öl
+	m.ui.obj_panel.visible = false
+	r.oil = 0.5
+	m.filch.set_lantern_mode(0)
+	await secs(1.0)
+	out("Öl leer: Laterne-Modus %d · Öl %.1f" % [m.filch.lantern_mode, r.oil])
+	kk.add_oil(100.0, "Test")
+	# Karten einsammeln
+	for k in m.interactables.duplicate():
+		if typeof(k.label) == TYPE_STRING and k.label == "Sammelkarte aufheben":
+			k.on_done.call()
+			await secs(0.2)
+	await secs(4.5)
+	out("Karten: %d · Sickel %d" % [kk.cards_found(), m.sickel])
+	m.journal.open("misc")
+	out("journal offen")
+	await secs(1.0)
+	out("nach secs")
+	await shot("g_journal")
+	m.journal.close()
+	# Stolpern mit Umfallen
+	var tr3: Dictionary = kk.traps[0]
+	m.place_actor(m.filch, (tr3.a + tr3.b) * 0.5 + Vector3(0, 0.05, 0), 0.0)
+	await secs(0.8)
+	await shot("g_fall")
+	await secs(3.0)
+	out("wieder auf: frozen %s lock %s" % [m.filch.frozen, m.control_lock])
+	# Bohnen-Benny + Spuckrohr
+	m.items["bohne"] = 20
+	m.place_actor(m.filch, Kleinkram.BENNY_POS + Vector3(0, 0.05, 2.2), PI)
+	m.set_camera_behind(m.filch)
+	await secs(1.5)
+	await shot("h_benny")
+	var bi = _find_it("Mit Bohnen-Benny handeln")
+	out("Benny: %s" % (bi != null))
+	if bi:
+		_pick_seq([1, 3, 4])
+		await bi.on_done.call()
+	await secs(1.0)
+	out("nach Gerücht+Essen: Bohnen %d" % int(m.items.get("bohne", 0)))
+	m.perks["spuckrohr"] = true
+	var tgt = null
+	for n in m.crowd.npcs:
+		if is_instance_valid(n.npc) and not n.adult:
+			tgt = n; break
+	var tp: Vector3 = tgt.npc.global_position
+	var dir := Vector3(0, 0, 3.0)
+	m.place_actor(m.filch, tp + dir, PI)
+	await secs(0.3)
+	out("fwd %s zum Ziel %s" % [str(m.filch.forward()), str((tp - m.filch.global_position).normalized())])
+	m.set_camera_behind(m.filch)
+	var s0: float = m.ruf.schueler
+	await fr.kk.spit()
+	await secs(0.3)
+	await shot("h_spit")
+	out("Spuck: Schüler %.1f -> %.1f" % [s0, m.ruf.schueler])
+
+func rundeh_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	if m.crowd == null:
+		fr.set_daytime(true)
+	await secs(3.0)
+	if OS.has_environment("DREAM_ONLY"):
+		m.control_lock = true
+		await m.ui.fade(1.0, 0.3)
+		fr.kk.dream_len = 9.0
+		_dream_poke()
+		await fr.kk.dream()
+		await _dream_after()
+		return
+	m.items["bohne"] = 20
+	m.place_actor(m.filch, Kleinkram.BENNY_POS + Vector3(0, 0.05, 2.4), PI)
+	m.set_camera_behind(m.filch)
+	await secs(1.5)
+	await shot("h_benny")
+	var bi = _find_it("Mit Bohnen-Benny handeln")
+	out("Benny: %s" % (bi != null))
+	if bi:
+		_pick_seq([0, 1, 4, 5])
+		await bi.on_done.call()
+	await secs(1.0)
+	out("nach Handel: Bohnen %d · Saft %d" % [int(m.items.get("bohne", 0)), int(m.items.get("kuerbissaft", 0))])
+	# Albtraum
+	m.control_lock = true
+	await m.ui.fade(1.0, 0.3)
+	_dream_poke()
+	await fr.kk.dream()
+	await _dream_after()
+
+func _dream_poke() -> void:
+	await secs(4.0)
+	await shot("h_dream")
+	var lit := _count_it("Müll aufheben")
+	var k := 0
+	for it in m.interactables.duplicate():
+		if typeof(it.label) == TYPE_STRING and it.label == "Müll aufheben" and k < 3:
+			it.on_done.call(); k += 1
+	out("Traum-Müll: %d -> %d" % [lit, _count_it("Müll aufheben")])
+
+func _dream_after() -> void:
+	await m.ui.fade(0.0, 0.3)
+	out("Traum vorbei: Müll %d · lock %s" % [_count_it("Müll aufheben"), m.control_lock])
+
+func _count_it(label: String) -> int:
+	var n := 0
+	for k in m.interactables:
+		if typeof(k.label) == TYPE_STRING and k.label == label:
+			n += 1
+	return n
 
 func duel_test() -> void:
 	m.start_game(3, 1, true)
