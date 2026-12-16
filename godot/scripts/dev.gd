@@ -107,6 +107,8 @@ func run(main, mode: String) -> void:
 		await rundeg_test()
 	elif mode == "rundeh":
 		await rundeh_test()
+	elif mode == "rundei":
+		await rundei_test()
 	elif mode == "views":
 		# VIEWS="x,y,z,camyaw,pitch,dist;..."  DEV_START=ch,step
 		var stv := OS.get_environment("DEV_START").split(",")
@@ -1325,6 +1327,60 @@ func _dream_poke() -> void:
 func _dream_after() -> void:
 	await m.ui.fade(0.0, 0.3)
 	out("Traum vorbei: Müll %d · lock %s" % [_count_it("Müll aufheben"), m.control_lock])
+
+func rundei_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	# Büro einrichten
+	m.sickel = 100
+	_pick_seq([0, 0, 0, 0])
+	await fr.buero.menu()
+	await secs(4.0)
+	out("Büro: %d Stück · schick %s · Rettung %d · Sickel %d" % [fr.buero.owned(), fr.buero.fancy(), m.ruf.rettung, m.sickel])
+	m.place_actor(m.filch, Vector3(0.0, Annex.Y0, -60.2), PI)
+	m.set_camera_behind(m.filch)
+	m.cam_dist = 3.5
+	await secs(1.5)
+	await shot("i_office")
+	m.place_actor(m.filch, Vector3(-0.5, Annex.Y0, -65.5), 0.0)
+	m.set_camera_behind(m.filch)
+	await secs(1.0)
+	await shot("i_office2")
+	# Peeves-Endkampf
+	m.ruf.wege["boss_active"] = true
+	fr.boss.spawn()
+	m.place_actor(m.filch, Vector3(24.0, Annex.Y0 + 15.0, 20.3), 0.0)
+	m.set_camera_behind(m.filch)
+	m.level_root.get_node("Annex")._update_zone()
+	await secs(1.5)
+	await shot("i_boss0")
+	var bi = _find_it("Peeves stellen: Halsband her!")
+	out("Boss-Interact: %s" % (bi != null))
+	if bi:
+		await bi.on_done.call()
+	await secs(2.0)
+	m.perks["spuckrohr"] = true
+	m.items["bohne"] = 5
+	for i in 4:
+		var sp: Vector3 = PeevesBoss.SPOTS[fr.boss.spot] + Vector3(0, Annex.Y0, 0)
+		m.place_actor(m.filch, sp + Vector3(0, 0.05, -2.0), 0.0)
+		m.set_camera_behind(m.filch)
+		m.level_root.get_node("Annex")._update_zone()
+		await secs(2.5)
+		if i == 1:
+			await fr.kk.spit()
+			out("Betäubt: %.1f" % fr.boss.stun)
+		await shot("i_boss%d" % (i + 1))
+		var it = _find_it("Peeves schnappen!")
+		out("Treffer %d: interact %s spot %d stamina %.2f" % [i + 1, it != null, fr.boss.spot, m.stamina])
+		if it:
+			m.remove_interact(it)
+			await it.on_done.call()
+		await secs(2.0)
+	await secs(5.0)
+	out("Boss: aktiv %s fertig %s Rettung %d Peeves %.0f" % [fr.boss.active, m.ruf.wege.get("boss_done", false), m.ruf.rettung, m.ruf.peeves])
 
 func _count_it(label: String) -> int:
 	var n := 0

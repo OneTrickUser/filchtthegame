@@ -39,7 +39,8 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 		_peeves_it()
 
 func _peeves_it() -> void:
-	g.add_interact({ "pos": PEEVES_TALK + Vector3(0, Annex.Y0, 0), "r": 2.2, "label": "Mit Peeves reden", "extra": true, "on_done": _peeves })
+	g.add_interact({ "pos": PEEVES_TALK + Vector3(0, Annex.Y0, 0), "r": 2.2, "label": "Mit Peeves reden", "extra": true, "on_done": _peeves,
+		"cond": func(): return not g.ruf.wege.get("boss_active", false) })
 
 # ---------------- Peeves ----------------
 func _count(ids: Array) -> int:

@@ -14,6 +14,8 @@ var annex: Annex
 var grounds: Grounds
 var spawned: Array = []        # Interaktionen dieses Tages (werden beim Schlafen erneuert)
 var kk: Kleinkram
+var buero: Buero
+var boss: PeevesBoss
 var nodes: Array = []          # Deko dieses Tages (Ölkännchen-Glanz usw.)
 var sleep_hook := Callable()   # Hauptquest: "schlafen" startet den nächsten Schritt (gibt true zurück, wenn übernommen)
 var uw: Unterwelt              # Peeves-Draht + Schwarzmarkt
@@ -34,6 +36,13 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	kk = Kleinkram.new()
 	add_child(kk)
 	kk.setup(g, self)
+	boss = PeevesBoss.new()
+	add_child(boss)
+	boss.setup(g, self)
+	if an:
+		buero = Buero.new()
+		add_child(buero)
+		buero.setup(g, self, an)
 	if annex:
 		dorm = Dorm.new()
 		g.lnode(dorm)
@@ -91,6 +100,8 @@ func refresh_day() -> void:
 		dorm.spawn(self)
 	if kk:
 		kk.spawn()
+	if boss:
+		boss.spawn()
 
 func _add(o: Dictionary) -> Dictionary:
 	o["extra"] = true
@@ -379,6 +390,8 @@ func _drawer() -> void:
 			opts.append("Fundsache in die Fundkiste: %s" % r.fund.name); acts.append("fund")
 		if n > 0:
 			opts.append("Alles aus der Tasche einlagern (%d Sorten)" % n); acts.append("store")
+		if buero and not buero.fancy():
+			opts.append("Büro verschönern … (%d von %d Stück)" % [buero.owned(), Buero.STUFF.size()]); acts.append("buero")
 		if kk and kk.erb_stage() == 0 and g.day >= 2:
 			opts.append("Was ist das ganz hinten? Ein alter Brief …"); acts.append("erb")
 		if int(g.items.get("kuerbis", 0)) > 0:
@@ -402,6 +415,8 @@ func _drawer() -> void:
 				kk.press_juice()
 			"erb":
 				await kk.read_letter()
+			"buero":
+				await buero.menu()
 			"store":
 				var k := r.store_all()
 				g.audio.play("clank", -10.0, 1.2)
@@ -446,8 +461,12 @@ func sleep_through() -> void:
 	g.control_lock = false
 	g.ruf.heal()
 	g.ui.toast("Ein neuer Tag. Neue Flecken, neue Jobs." if not g.dark_level else "Es ist Nacht. Zeit für die Runde.", 2.2)
+	if buero:
+		buero.on_wake()
 	if not g.dark_level:
 		await g.ruf.on_new_day()
+		if boss:
+			await boss.on_new_day()
 	g.autosave()
 
 # true = Tag, false = Nacht. Ein neuer Tag erneuert die Nebenjobs.

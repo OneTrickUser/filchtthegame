@@ -381,6 +381,25 @@ func spit() -> void:
 			var l := d.length()
 			if l < bd and l > 0.3 and fwd.dot(d / l) > 0.82:
 				best = n; bd = l
+	# Peeves im Endkampf: Bohne betäubt ihn
+	var boss: PeevesBoss = fr.boss
+	if boss and boss.active and boss.pv():
+		var pd: Vector3 = boss.pv().global_position - from
+		var pl := pd.length()
+		if pl < 16.0 and pl < bd + 2.0 and fwd.dot(Vector3(pd.x, 0, pd.z).normalized()) > 0.8:
+			var pea_p := MeshInstance3D.new()
+			var smp := SphereMesh.new()
+			smp.radius = 0.035; smp.height = 0.07
+			pea_p.mesh = smp
+			g.lnode(pea_p)
+			pea_p.global_position = from
+			g.audio.play("whoosh", -6.0, 2.2)
+			var twp := pea_p.create_tween()
+			twp.tween_property(pea_p, "global_position", boss.pv().global_position + Vector3(0, 0.8, 0), maxf(0.12, pl / 22.0))
+			await twp.finished
+			pea_p.queue_free()
+			boss.stun_hit()
+			return
 	var to: Vector3 = from + fwd * 10.0 + Vector3(0, -1.0, 0)
 	if best != null:
 		to = best.npc.global_position + Vector3(0, 1.4, 0)

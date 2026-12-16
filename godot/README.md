@@ -108,6 +108,11 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
   - **Familienerbstück:** ein alter Brief ganz hinten im Aktenschrank (ab Tag 2) führt zu einem Schlüssel im Kerker
     (nur Mrs. Norris riecht ihn) – und zur untersten Schublade im eigenen Büro. Belohnung: Mamas Ölkännchen (Laterne braucht kaum noch Öl).
   - **Albtraum:** manchmal träumt Filch beim Schlafen in der Nacht – spielbar: Müll, der sich beim Aufheben verdoppelt.
+  - **Schickes Büro:** im Aktenschrank-Menü „Büro verschönern“ – Teppich, Mrs.-Norris-Gemälde, Ohrensessel
+    (Puste voll + kein Humpeln nach dem Schlafen), Kronleuchter mit ewigen Kerzen (morgens Lampenöl). Alles zusammen: Rettungspunkte.
+  - **Peeves als Endgegner** (ab Tag 12): Peeves klaut Mrs. Norris' Halsband und verschanzt sich oben im Treppenhaus.
+    Viermal schnappen in 4 Minuten, während er zwischen den Absätzen hin- und herspringt und Wasserbomben wirft
+    (ausweichen!). Spuckrohr-Treffer betäuben ihn kurz. Verloren? Am nächsten Tag nochmal.
 - **Speichern:** Pause → „Speichern“ (3 Slots), Hauptmenü → „Laden“. Im freien Spiel wird nach jedem Schlafen automatisch gespeichert.
   - **Schwarzes Brett** und **Pritsche** im Büro: Schlafen wechselt zwischen Tag und Nacht, ein neuer Tag erneuert die Jobs.
 - **Großes Treppenhaus als Zentrale** (immer offen, auch in Kapitel 1 und während des Festessens): Senke mit dem Weg

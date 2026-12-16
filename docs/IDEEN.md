@@ -13,9 +13,9 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
   - Mit den Tränken **Leute vom Schulrat** (und andere) gefügig machen, bis genug ihre Meinung ändern
   - ~~Variante C: vergessener Zauber, der ihr Leben verlängert~~ (vorerst nicht)
 - [ ] Zutaten bekommt man von einzelnen **„Bossen“** oder durch besonders schwere Missionen ●●
-- [ ] **Peeves als Endgegner** ●●
+- [x] **Peeves als Endgegner** ●●
 - Weitere mögliche Ziele (alternativ oder als Nebenziele):
-  - [ ] Filch bekommt ein **richtig schickes neues Büro** ●●
+  - [x] Filch bekommt ein **richtig schickes neues Büro** ●●
   - [ ] Filch deckt eine **Verschwörung** auf, die Hogwarts zerstören würde ●●●
   - [x] Filch findet ein **Familienerbstück** ●
 
