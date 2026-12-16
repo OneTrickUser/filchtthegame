@@ -12,11 +12,11 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
   - Zutaten auf **abwechslungsreiche Wege** besorgen, damit es nicht langweilig wird: z. B. für Snape etwas besorgen, ihn bestechen oder bedrohen, damit er eine bestimmte Zutat herausrückt
   - Mit den Tränken **Leute vom Schulrat** (und andere) gefügig machen, bis genug ihre Meinung ändern
   - ~~Variante C: vergessener Zauber, der ihr Leben verlängert~~ (vorerst nicht)
-- [ ] Zutaten bekommt man von einzelnen **„Bossen“** oder durch besonders schwere Missionen ●●
+- [x] ✅ Zutaten bekommt man von einzelnen **„Bossen“** oder durch besonders schwere Missionen ●● → Trank 2: Spinnengift (Spinne mit der Laterne weglocken, Katze holt es) + Trollzahn; Trank 3: Poltergeist-Schleim (Peeves-Endkampf) + Einhornhaar
 - [x] **Peeves als Endgegner** ●●
 - Weitere mögliche Ziele (alternativ oder als Nebenziele):
   - [x] Filch bekommt ein **richtig schickes neues Büro** ●●
-  - [ ] Filch deckt eine **Verschwörung** auf, die Hogwarts zerstören würde ●●●
+  - [x] ✅ Filch deckt eine **Verschwörung** auf, die Hogwarts zerstören würde ●●● → Lucius sägt nachts an den Säulen („Parkhaus für 4000 Besen“): Riss → Katzenfährte → Lauer (Laterne aus, schleichen) → Dumbledore / Erpressung / Tagesprophet
   - [x] Filch findet ein **Familienerbstück** ●
 
 ## 2. Nacht, Licht und Laterne
@@ -89,7 +89,7 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 - [x] **Speichern mit eigenen Slots** (Speichermenü, Zwischenspeichern) ●●
 - [x] **Offene Welt:** frei bewegen, nicht nur dort, wo gerade die Quest ist ●●●
 - [x] **Tag/Nacht dauerhaft**, umschalten durch **Schlafen im eigenen Zimmer**; manches nur tags/nachts, NPCs/Händler an anderen Orten ●●●
-- [ ] Geschichten dürfen auch woanders spielen (Große Halle, Cutscenes …), nicht nur Hof/Korridor ●
+- [x] ✅ Geschichten dürfen auch woanders spielen (Große Halle, Cutscenes …), nicht nur Hof/Korridor ● → alle 4 Tage Abendessen in der Großen Halle: Dumbledores Ansagen (mit echten Hinweisen), manchmal Essensschlacht zum Aufwischen
 - [x] ✅ *umgesetzt* **Ein paar Schüler** stehen/laufen herum, reagieren auf Filch, lassen sich ermahnen ●●
 
 ### Der Verbotene Wald
@@ -106,7 +106,7 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 - [x] **„Duellierclub“ für Filch:** Ping-Pong gegen die Wand als Training; Überblendung → für Filch sieht es aus, als könne er zaubern (am besten als **Traum** beim Schlafen); Rangliste trotzdem aufsteigen – Belohnung noch offen ●●●
 
 ### Figuren und Humor
-- [ ] **Mrs. Norris** optisch näher an die Filme ●●
+- [x] ✅ **Mrs. Norris** optisch näher an die Filme ●● → hager, staubig graubraun mit Tigerstreifen, große Laternenaugen, Backenbüschel (eigene Version)
 - [x] ✅ *umgesetzt* **Peeves** optisch überarbeitet (blass-bläulich, Riesengrinsen, Strubbelhaar, rot gemusterter Gehrock, gelbe Fliege, Ringelsocken – eigene Version) ●●
 - [x] ✅ *teilweise umgesetzt (Zwillinge ablenken, verpetzt Filch manchmal)* **Peeves** macht Ärger, ist aber auch ein bisschen **Verbündeter** und hilft zwischendurch ●●
 - [x] Running Gag: **Es ist nicht seine erste Mrs. Norris** – Dumbledore ersetzt sie heimlich immer wieder ●
@@ -114,7 +114,7 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 - [ ] Weitere **kurze Anspielungen** auf deutsche Fan-Parodien (Synchros, Podcast) – dafür eine Liste mit Lieblings-Gags sammeln (nur kurze Zitate/Anspielungen, keine ganzen Szenen) ●
 
 ### Ganz weit in der Zukunft
-- [ ] **Koop:** einer Filch, einer Mrs. Norris (Wechsel per Knopf) – oder **„Soft-Koop“**: Katze als kleiner Begleiter, der im Einzelspieler nicht stört und im Koop nicht langweilig wird ●●●
+- [x] ✅ *Soft-Koop umgesetzt* **Koop:** einer Filch, einer Mrs. Norris (Wechsel per Knopf) – oder **„Soft-Koop“**: Katze als kleiner Begleiter, der im Einzelspieler nicht stört und im Koop nicht langweilig wird ●●● → Einstellung „Gamepad steuert Mrs. Norris“: Spieler 2 läuft, springt, schleicht und erledigt Katzen-Aktionen per Gamepad; ohne Einstellung folgt sie wie bisher
 
 ## 10. Ruf, Katze und Rettung (Entwurf, noch offen)
 
@@ -163,11 +163,11 @@ Grobe Sprüche und Beleidigungen sind okay, **rassistische und behindertenfeindl
 - [x] ✅ „Hagrid? Ist das nicht dieser hässliche, haarige Kerl?“ – „Sie haben ‚fett‘ vergessen.“ (Korridor)
 - [x] ✅ „Schinken.“ (zufälliger Schülerspruch)
 - [x] „Ich! Als [Rolle]!“ → z. B. Filch: **„ICH! Als HAUSMEISTER!“**
-- [ ] „Los Drache, verbrenn Harry, ICH WILL FLEISCH!“ – „Ich komm da gleich hoch und GEB DIR FLEISCH!“ (Quidditch-/Turnier-Tribüne)
+- [x] ✅ „Los Drache, verbrenn Harry, ICH WILL FLEISCH!“ – „Ich komm da gleich hoch und GEB DIR FLEISCH!“ (Quidditch-/Turnier-Tribüne)
 - [x] „Hey, die Wolke da sieht aus wie ich! Na los Hagrid, salutier!“ – „Jawohl, Sir!“ – „Gut gemacht, Soldat.“
 - [x] „Existenztheorie: Ist etwas da, nur weil wir es sehen?“ – „Ich darf über sowas nicht nachdenken, sonst platzt mein Gehirn.“
 - [x] ✅ „Ich hab glaub ich grade meine Zunge verschluckt … das ist nicht gut.“
-- [ ] Hauswirtschaftslehre-Lehrer: „Guten Morgen Kinder, ich bin der Udo!“ / „Da steht gar nicht Udo!“ / „Da steht gar nicht Eier!“ – „Ich hab gesagt, du sollst die Schnauze halten!“
+- [x] ✅ Hauswirtschaftslehre-Lehrer: „Guten Morgen Kinder, ich bin der Udo!“ / „Da steht gar nicht Udo!“ / „Da steht gar nicht Eier!“ – „Ich hab gesagt, du sollst die Schnauze halten!“
 - [x] ✅ „Scheiß Quietscheschuhe!“ → passt perfekt zu den **Schuh-Upgrades** (leise Schuhe)
 - [x] „Erstmal ne Pepsi.“ / „Reg dich ab und bestell dir ne Cola.“ – „Barkeeper, noch ne Colaaa!“
 - [x] „Hehehe … Popobums.“ / Snape: „Hehehe, ihr habt Pimmel gesagt.“

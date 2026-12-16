@@ -60,6 +60,7 @@ func setup(k: String, scene_path: String) -> void:
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	if kind == "cat":
+		CatAnim.restyle(model)
 		cat_anim = CatAnim.new(model)
 	else:
 		rig = Rig.new(model, kind)

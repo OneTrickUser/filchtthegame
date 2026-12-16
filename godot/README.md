@@ -119,6 +119,18 @@ Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importie
     aber Mrs. Norris kann sich anschleichen (Einhornhaar, wertvoll beim Mann am Bootshaus).
     **Strafarbeit** (manche Nächte ab Tag 3): zwei Nachsitzer vom Schlossportal zur Lichtung führen und wieder raus –
     wer abhaut, muss eingefangen werden.
+  - **Schulrat-Tränke 2 und 3** (Zutaten von „Bossen“, Rezept erscheint am Kessel):
+    Starker Besänftigungstrank = **Spinnengift** (Spinne mit brennender Laterne vom Nest weglocken, dann holt
+    Mrs. Norris den Giftbeutel) + Trollzahn + 2 Waldkräuter; Vergiss-den-Kater-Trank = **Poltergeist-Schleim**
+    (Peeves-Endkampf) + Einhornhaar + 2 Waldkräuter. Je Trank viele Rettungspunkte.
+  - **Abendessen in der Großen Halle** (alle 4 Tage beim Wechsel in die Nacht): Dumbledore macht Ansagen – Gags und
+    echte Hinweise (Anhörung, Peeves, Snapes Vorräte). Manchmal bricht eine **Essensschlacht** los: 8 Flecken in
+    80 Sekunden wegwischen, während Pudding fliegt.
+  - **Die Verschwörung** (ab Tag 5): Ein Riss in der Korridorwand, ein Zettel mit „L“, eine Haaröl-Fährte für
+    Mrs. Norris, ein Brief von „Malfoy & Partner“ – und nachts sägt jemand an den Säulen. Auf die Lauer legen
+    (Laterne aus, schleichen, nicht erwischen lassen), dann am Schreibtisch entscheiden: Dumbledore, Erpressung
+    oder Tagesprophet.
+- **Mrs. Norris** sieht jetzt näher an den Filmen aus: hager, graubraun getigert, große Laternenaugen (eigene Version).
 - **Speichern:** Pause → „Speichern“ (3 Slots), Hauptmenü → „Laden“. Im freien Spiel wird nach jedem Schlafen automatisch gespeichert.
   - **Schwarzes Brett** und **Pritsche** im Büro: Schlafen wechselt zwischen Tag und Nacht, ein neuer Tag erneuert die Jobs.
 - **Großes Treppenhaus als Zentrale** (immer offen, auch in Kapitel 1 und während des Festessens): Senke mit dem Weg
@@ -150,6 +162,9 @@ WASD laufen · Maus Kamera (ins Bild klicken) · Mausrad Zoom · Shift rennen ·
 Leertaste springen / an Kanten hochziehen · E benutzen (halten = wischen) · Q Filch ↔ Mrs. Norris ·
 M Karte · J Notizbuch · L Laterne · T Tarnumhang · G Spuckrohr · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
 Alle Tasten lassen sich unter Einstellungen → Tastenbelegung ändern.
+**Koop (Soft-Koop):** Einstellungen → Koop → „Gamepad steuert Mrs. Norris“. Dann spielt Spieler 1 Filch mit Tastatur/Maus
+und Spieler 2 die Katze mit dem Gamepad: linker Stick laufen · A springen · X halten = Katzen-Aktion · RB rennen ·
+LB schleichen · Y miauen. Die Kamera bleibt bei Filch; läuft die Katze zu weit weg, kommt sie zurück.
 
 ## Für die Entwicklung
 - Schloss neu exportieren: `node scripts/export-godot-world.cjs` (im Hauptordner)

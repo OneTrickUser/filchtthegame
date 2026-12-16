@@ -190,6 +190,10 @@ func _win() -> void:
 	g.add_ansehen(5.0, "Der Hausmeister hat Peeves besiegt!")
 	g.ruf.add("schueler", 3.0, "„Hast du gehört? Filch hat PEEVES fertiggemacht!“")
 	g.ruf.peeves = maxf(g.ruf.peeves, 30.0)
+	g.add_item("poltergeist_schleim", 1)
+	g.ui.toast("+1 Poltergeist-Schleim – Zutat für den dritten Schulrat-Trank!", 3.0)
+	if fr.kk:
+		fr.kk.setup_brew()
 	var p := pv()
 	var tw := p.create_tween()
 	tw.tween_property(p, "global_position", fr.uw.PEEVES_POS + Vector3(0, Annex.Y0, 0), 2.0)

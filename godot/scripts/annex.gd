@@ -772,11 +772,14 @@ func _inventory_info() -> String:
 	var inv := ", ".join(parts) if not parts.is_empty() else "nichts"
 	return "[b]Dabei:[/b] %s\n[b]Sickel:[/b] %d   ·   [b]Im Regal:[/b] %d konfiszierte Sachen" % [inv, g.sickel, g.stored_conf()]
 
+func _have(id: String) -> int:
+	return g.ruf.has_count(id) if g.get("ruf") else int(g.items.get(id, 0))
+
 func _special_missing() -> Array:
 	var miss: Array = []
 	var names: Dictionary = special_brew.get("names", {})
 	for id in special_brew.needs:
-		var have := int(g.items.get(id, 0))
+		var have := _have(id)
 		var need := int(special_brew.needs[id])
 		if have < need:
 			miss.append("%s (%d/%d)" % [names.get(id, id), have, need])
@@ -791,7 +794,7 @@ func _use_station(kind: String, at: Vector3, label: String) -> void:
 		var names: Dictionary = special_brew.get("names", {})
 		var zut: Array = []
 		for id in special_brew.needs:
-			zut.append("%s %d/%d" % [names.get(id, id), mini(int(g.items.get(id, 0)), int(special_brew.needs[id])), int(special_brew.needs[id])])
+			zut.append("%s %d/%d" % [names.get(id, id), mini(_have(id), int(special_brew.needs[id])), int(special_brew.needs[id])])
 		opts.append("★ %s – %s" % [special_brew.name, ", ".join(zut)])
 		info = _inventory_info()
 	for r in list:

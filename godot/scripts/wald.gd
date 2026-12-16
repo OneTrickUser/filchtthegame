@@ -24,6 +24,9 @@ var _eye_cd := 3.0
 var _rustle_cd := 6.0
 var spider: Node3D
 var _spider_cd := 0.0
+var _lured := false             # Spinne folgt Filchs Laterne weg vom Nest
+var _attacking := false
+var _stare := 0.0
 var unicorn: Node3D
 var _uni_gone := false
 # Strafarbeit
@@ -202,6 +205,17 @@ func spawn() -> void:
 				var tw := unicorn.create_tween()
 				tw.tween_property(unicorn, "global_position", unicorn.global_position + Vector3(-6, 0, -4), 2.0)
 				tw.tween_callback(func(): unicorn.visible = false; unicorn.global_position = W(UNICORN.x, UNICORN.z)) })
+	# Spinnengift: Spinne mit der Laterne weglocken, dann schleicht Mrs. Norris ins Nest
+	if not g.day_done.has("spinnengift"):
+		fr._add({ "pos": W(NEST.x + 1.5, NEST.z), "r": 1.8, "who": "cat", "hold": 2.5, "label": "Giftbeutel aus dem Netz zupfen",
+			"cond": func(): return _spider_away(),
+			"on_done": func():
+				g.day_done["spinnengift"] = 1
+				g.add_item("spinnengift", 1)
+				g.audio.play("pickup", -4.0, 0.7)
+				g.ui.show_card("Mrs. Norris", "Spinnengift", "Ein prall gefüllter Giftbeutel. Zutat für den zweiten Schulrat-Trank – zusammen mit einem Trollzahn und zwei Waldkräutern.", 3.5)
+				if fr.kk:
+					fr.kk.setup_brew() })
 	# Waldkräuter
 	var rng := RandomNumberGenerator.new()
 	rng.seed = g.day * 7919 + 3
@@ -313,9 +327,39 @@ func _process(dt: float) -> void:
 	# Spinne
 	_spider_cd -= dt
 	var sd: float = Vector2(g.filch.global_position.x - NEST.x, g.filch.global_position.z - NEST.z).length()
-	if sd < 7.5 and _spider_cd <= 0.0 and g.active == g.filch:
-		_spider_cd = 10.0
-		_spider_attack()
+	if not _attacking:
+		var lit: bool = g.filch.lantern_mode == 0 and is_inside(g.filch.global_position)
+		var to_f: Vector3 = g.filch.global_position - spider.global_position
+		to_f.y = 0.0
+		if not _lured:
+			_stare = 0.0
+		if not _lured and lit and sd < 16.0 and sd >= 7.5 and _spider_cd <= 0.0:
+			_lured = true
+			g.audio.play("whoosh", -8.0, 0.4)
+			if not g.day_done.has("spinnengift"):
+				g.ui.tip("Die Spinne krabbelt auf das [b]Laternenlicht[/b] zu – jetzt mit [b]Mrs. Norris[/b] ins Nest!", 4.0)
+		if _lured:
+			var home: Vector3 = W(NEST.x, NEST.z)
+			if not lit or sd > 22.0:
+				_lured = false
+				var back := spider.create_tween()
+				back.tween_property(spider, "global_position", home, 2.5)
+			elif to_f.length() < 3.0:
+				spider.rotation.y = atan2(to_f.x, to_f.z)
+				_stare += dt              # starrt erst ins Licht, dann springt sie
+				if _stare > 6.0:
+					_lured = false
+					_stare = 0.0
+					_spider_cd = 10.0
+					_spider_attack()
+			else:
+				spider.rotation.y = atan2(to_f.x, to_f.z)
+				var np: Vector3 = spider.global_position + to_f.normalized() * 0.8 * dt
+				np.y = g.ground_at(np.x, np.z, np.y + 1.0)
+				spider.global_position = np
+		elif sd < 7.5 and _spider_cd <= 0.0 and g.active == g.filch:
+			_spider_cd = 10.0
+			_spider_attack()
 	# Einhorn flieht vor lautem Filch
 	if unicorn.visible and not _uni_gone:
 		var ud: float = Vector2(g.filch.global_position.x - UNICORN.x, g.filch.global_position.z - UNICORN.z).length()
@@ -326,7 +370,11 @@ func _process(dt: float) -> void:
 			tw.tween_property(unicorn, "global_position", unicorn.global_position + Vector3(-8, 0, -6), 1.5)
 			tw.tween_callback(func(): unicorn.visible = false; unicorn.global_position = W(UNICORN.x, UNICORN.z))
 
+func _spider_away() -> bool:
+	return Vector2(spider.global_position.x - NEST.x, spider.global_position.z - NEST.z).length() > 4.5
+
 func _spider_attack() -> void:
+	_attacking = true
 	var to: Vector3 = g.filch.global_position
 	var start := spider.global_position
 	var dir: Vector3 = to - start
@@ -345,6 +393,8 @@ func _spider_attack() -> void:
 	await g.wait(1.0)
 	var back := spider.create_tween()
 	back.tween_property(spider, "global_position", W(NEST.x, NEST.z), 1.2)
+	await back.finished
+	_attacking = false
 
 func _fog(on: bool) -> void:
 	var env: Environment = g.world_env.environment

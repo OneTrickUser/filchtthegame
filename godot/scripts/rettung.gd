@@ -83,6 +83,8 @@ func _desk() -> void:
 			opts.append("Anhörung beim Schulrat jetzt beantragen (genug Punkte!)"); acts.append("hearing")
 		if not w.get("kampagne", false) and r.schueler >= 75.0:
 			opts.append("Kampagne starten: „Mrs. Norris – Schutzpatronin von Hogwarts“"); acts.append("kampagne")
+		if fr.vs and fr.vs.desk_option():
+			opts.append("★ Die Verschwörung: Beweise gegen Lucius Malfoy …"); acts.append("vs")
 		opts.append("Fertig"); acts.append("close")
 		var info := "[b]Rettungspunkte:[/b] %d von %d – %s\n" % [r.rettung, Ruf.RESCUE_GOAL, r.rescue_rank()]
 		info += ("[b]Urteil:[/b] Mrs. Norris bleibt!\n" if r.verdict_done() else "[b]Anhörung des Schulrats:[/b] Tag %d (heute ist Tag %d)\n" % [r.hearing_day(), g.day])
@@ -106,6 +108,8 @@ func _desk() -> void:
 			"hearing":
 				await r.hearing()
 				return
+			"vs":
+				await fr.vs.decide()
 			"kampagne":
 				w["kampagne"] = true
 				g.audio.play("success")

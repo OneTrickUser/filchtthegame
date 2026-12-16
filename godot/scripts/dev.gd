@@ -111,6 +111,14 @@ func run(main, mode: String) -> void:
 		await rundei_test()
 	elif mode == "rundej":
 		await rundej_test()
+	elif mode == "rundek":
+		await rundek_test()
+	elif mode == "rundel":
+		await rundel_test()
+	elif mode == "rundem":
+		await rundem_test()
+	elif mode == "koop":
+		await koop_test()
 	elif mode == "views":
 		# VIEWS="x,y,z,camyaw,pitch,dist;..."  DEV_START=ch,step
 		var stv := OS.get_environment("DEV_START").split(",")
@@ -1477,6 +1485,254 @@ func rundej_test() -> void:
 	m.toggle_map()
 	await secs(0.5)
 	out("Karte offen im Wald: %s" % m.map_view.is_open)
+
+func rundek_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	m.day = 5
+	m.items["trank_schulrat"] = 1
+	if not m.dark_level:
+		fr.set_daytime(false)
+	else:
+		fr.refresh_day()
+	await secs(2.0)
+	# Mrs. Norris Nahaufnahme
+	m.switch_actor(m.cat)
+	m.place_actor(m.cat, Vector3(0.0, Annex.Y0 + 0.05, -62.0), 0.6)
+	m.level_root.get_node("Annex")._update_zone()
+	m.cam_dist = 2.0
+	m.cam_pitch = -0.12
+	for k in 3:
+		m.cam_yaw = m.cat.yaw + [0.0, 1.2, 2.4][k]
+		await secs(1.2)
+		await shot("k_cat%d" % k)
+	m.cam_dist = 4.4
+	m.cam_pitch = -0.25
+	m.switch_actor(m.filch)
+	out("Rezept am Kessel: %s" % fr.annex.special_brew.get("name", "-"))
+	# Wald: Spinne weglocken
+	var wd: Wald = fr.wald
+	await wd._go(true)
+	await secs(1.0)
+	out("Gift-Interact: %s" % (_find_it("Giftbeutel aus dem Netz zupfen") != null))
+	var fp: Vector3 = wd.W(Wald.NEST.x + 11.0, Wald.NEST.z)
+	fp.y = m.ground_at(fp.x, fp.z, fp.y + 1.0) + 0.05
+	m.place_actor(m.filch, fp, -PI / 2)
+	m.filch.set_lantern_mode(0)
+	m.set_camera_behind(m.filch)
+	await secs(5.0)
+	out("gelockt: %s · weg vom Nest: %s" % [wd._lured, wd._spider_away()])
+	await shot("k_lure")
+	m.switch_actor(m.cat)
+	var cp: Vector3 = wd.W(Wald.NEST.x + 1.5, Wald.NEST.z + 1.0)
+	cp.y = m.ground_at(cp.x, cp.z, cp.y + 1.0) + 0.05
+	m.place_actor(m.cat, cp, PI)
+	m.set_camera_behind(m.cat)
+	await secs(1.0)
+	await shot("k_nest")
+	var gi = _find_it("Giftbeutel aus dem Netz zupfen")
+	out("Gift cond: %s" % (gi != null and gi.cond.call()))
+	if gi:
+		m.remove_interact(gi)
+		gi.on_done.call()
+	await secs(9.0)
+	out("Spinnengift %d · Puste %.2f · gelockt %s" % [int(m.items.get("spinnengift", 0)), m.stamina, wd._lured])
+	m.switch_actor(m.filch)
+	await wd._go(false)
+	# Trank 2
+	m.add_item("trollzahn", 1); m.add_item("waldkraut", 4)
+	fr.kk.setup_brew()
+	out("Rezept jetzt: %s · fehlt %s" % [fr.annex.special_brew.get("name", "-"), str(fr.annex._special_missing())])
+	var cb: Callable = fr.annex.special_brew.brew
+	fr.annex.special_brew = {}
+	await cb.call()
+	await secs(1.0)
+	out("Trank2: Tränke %d · trank2 %s · Rettung %d · Rezept nun %s" % [int(m.items.get("trank_schulrat", 0)), m.ruf.wege.get("trank2", false), m.ruf.rettung, fr.annex.special_brew.get("name", "-")])
+	# Peeves-Sieg → Schleim, Einhorn → Trank 3
+	await fr.boss._win()
+	await secs(3.0)
+	m.add_item("einhornhaar", 1)
+	fr.kk.setup_brew()
+	out("Schleim %d · fehlt %s" % [int(m.items.get("poltergeist_schleim", 0)), str(fr.annex._special_missing())])
+	cb = fr.annex.special_brew.brew
+	fr.annex.special_brew = {}
+	await cb.call()
+	await secs(1.0)
+	out("Trank3: Tränke %d · Rezept nun '%s'" % [int(m.items.get("trank_schulrat", 0)), fr.annex.special_brew.get("name", "-")])
+	out(m.journal._quest_text().substr(0, 900))
+	m.journal.open("quest")
+	await secs(1.5)
+	await shot("k_journal")
+
+func rundel_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	m.day = 4
+	m.ruf.schueler = 10.0
+	m.day_done = {}
+	out("Halle fällig: %s" % fr.halle.due())
+	var hl: Halle = fr.halle
+	var done := { "v": false }
+	var run := func():
+		await hl.evening()
+		done.v = true
+	run.call()
+	var shots := 0
+	while not hl.fighting and not done.v:
+		await secs(2.0)
+		if hl.hall and shots < 3:
+			shots += 1
+			await shot("l_hall%d" % shots)
+	out("Essensschlacht: %s · Flecken %d" % [hl.fighting, hl.splats.size()])
+	await secs(4.0)
+	await shot("l_fight0")
+	for s in hl.splats.duplicate():
+		if s.it != null:
+			m.place_actor(m.filch, s.it.pos + Vector3(0.6, 0.05, 0), 0.0)
+			await secs(1.0)
+			var it = s.it
+			m.remove_interact(it)
+			it.on_done.call()
+	await secs(1.0)
+	await shot("l_fight1")
+	out("geputzt %d · Treffer %d · fighting %s" % [hl.cleaned, hl.hits, hl.fighting])
+	var w := 0
+	while not done.v and w < 60:
+		await secs(1.0)
+		w += 1
+	out("Halle fertig: %s · Halle weg %s · Filch y %.1f · Rettung %d" % [done.v, hl.hall == null, m.filch.global_position.y, m.ruf.rettung])
+	await shot("l_back")
+	# Katze bei Tageslicht im Hof
+	fr.set_daytime(true)
+	await secs(2.0)
+	m.switch_actor(m.cat)
+	m.place_actor(m.cat, Vector3(-2.0, 0.05, 8.0), 0.3)
+	m.place_actor(m.filch, Vector3(1.5, 0.05, 6.0), 0.0)
+	m.cam_dist = 2.2
+	m.cam_pitch = -0.1
+	for k in 2:
+		m.cam_yaw = m.cat.yaw + [0.3, 1.4][k]
+		await secs(1.2)
+		await shot("l_cat%d" % k)
+
+func rundem_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	var fr: FreeRoam = m.freeroam
+	m.day = 5
+	if m.dark_level:
+		fr.set_daytime(true)
+		m.day = 5
+	fr.refresh_day()
+	await secs(2.0)
+	var vs: Verschwoerung = fr.vs
+	var ci = _find_it("Riss in der Wand untersuchen")
+	out("Riss: %s" % (ci != null))
+	m.place_actor(m.filch, Verschwoerung.CRACK + Vector3(1.6, 0.05, 0), -PI / 2)
+	m.set_camera_behind(m.filch)
+	await secs(1.5)
+	await shot("m_crack")
+	if ci:
+		m.remove_interact(ci)
+		await ci.on_done.call()
+	out("Stufe %d · Fährte %s" % [vs.stage(), _find_it("Fährte aufnehmen (Haaröl …)") != null])
+	m.switch_actor(m.cat)
+	for i in 4:
+		var ti = _find_it("Fährte aufnehmen (Haaröl …)")
+		if ti == null:
+			ti = _find_it("Hinter der Rüstung kratzen")
+		if ti == null:
+			break
+		m.place_actor(m.cat, ti.pos + Vector3(0.5, 0.05, 0.5), 0.0)
+		m.set_camera_behind(m.cat)
+		await secs(1.0)
+		if i == 0:
+			await shot("m_trail")
+		m.remove_interact(ti)
+		await ti.on_done.call()
+		await secs(0.5)
+	out("Stufe %d · Brief %d" % [vs.stage(), int(m.items.get("vs_brief", 0))])
+	m.switch_actor(m.filch)
+	fr.set_daytime(false)
+	await secs(2.0)
+	out("Lucius da: %s" % (vs.lucius != null))
+	# erst erwischen lassen (Laterne an)
+	m.filch.set_lantern_mode(0)
+	m.place_actor(m.filch, Verschwoerung.SAW_AT + Vector3(-1.5, 0.05, 6.0), PI)
+	m.set_camera_behind(m.filch)
+	var w := 0
+	while vs.lucius != null and not vs._spotted and w < 20:
+		await secs(1.0)
+		w += 1
+	await shot("m_caught")
+	out("erwischt: %s · fail %d" % [vs._spotted, int(m.ruf.wege.get("vs_fail", -1))])
+	await secs(8.0)
+	# nächste Nacht: leise beobachten
+	m.ruf.wege["vs_fail"] = -1
+	fr.refresh_day()
+	await secs(1.0)
+	m.filch.set_lantern_mode(1)
+	m.sneak_on = true
+	m.place_actor(m.filch, Verschwoerung.SAW_AT + Vector3(-1.5, 0.05, 7.0), PI)
+	m.set_camera_behind(m.filch)
+	w = 0
+	while vs.stage() == 2 and not vs._spotted and w < 40:
+		await secs(1.0)
+		w += 1
+		if w == 3:
+			await shot("m_watch")
+	out("Stufe %d · watch %.1f · erwischt %s" % [vs.stage(), vs.watch, vs._spotted])
+	await secs(6.0)
+	_pick(0)
+	await vs.decide()
+	await secs(2.0)
+	out("Ergebnis %s · Stufe %d · Rettung %d" % [m.ruf.wege.get("vs_res", "-"), vs.stage(), m.ruf.rettung])
+	out(m.journal._quest_text().substr(0, 1200))
+
+func koop_test() -> void:
+	m.start_game(3, 1, true)
+	await secs(6.0)
+	m.dev_drive = false
+	m.settings.v["koop"] = true
+	m.place_actor(m.filch, Vector3(0.0, 0.05, 6.0), PI)
+	m.place_actor(m.cat, Vector3(0.8, 0.05, 6.0), PI)
+	m.set_camera_behind(m.filch)
+	m.koop.fake = { "x": 0.0, "y": -1.0, "buttons": [JOY_BUTTON_RIGHT_SHOULDER] }
+	var c0: Vector3 = m.cat.global_position
+	await secs(2.5)
+	out("Koop an: %s · Katze lief %.1f m · Filch bewegt %.1f" % [m.koop.on(), m.cat.global_position.distance_to(c0), m.filch.global_position.distance_to(Vector3(0.0, 0.05, 6.0))])
+	m.koop.fake = { "x": 0.0, "y": 0.0, "buttons": [] }
+	await secs(0.5)
+	var done := { "v": false }
+	m.add_interact({ "pos": m.cat.global_position + Vector3(0.3, 0, 0), "r": 1.5, "who": "cat", "hold": 1.0, "label": "Testding beschnuppern", "extra": true,
+		"on_done": func(): done.v = true })
+	await secs(0.5)
+	await shot("koop0")
+	out("Label: %s '%s'" % [m.koop.label.visible, m.koop.label.text])
+	m.koop.fake = { "x": 0.0, "y": 0.0, "buttons": [JOY_BUTTON_X] }
+	await secs(2.0)
+	out("Katzen-Aktion per Gamepad: %s" % done.v)
+	m.koop.fake = { "x": 0.0, "y": 0.0, "buttons": [] }
+	m.place_actor(m.cat, m.filch.global_position + Vector3(40, 0, 0), 0.0)
+	await secs(0.5)
+	out("Leine: Abstand %.1f" % m.cat.global_position.distance_to(m.filch.global_position))
+	m.settings.v["koop"] = false
+	m.koop.fake = {}
+	# Verschwörung: Entscheidung
+	for pick in [0, 1, 2]:
+		m.ruf.wege["vs"] = 3
+		var r0: int = m.ruf.rettung
+		_pick(pick)
+		await m.freeroam.vs.decide()
+		await secs(1.0)
+		out("Wahl %d: %s · Rettung +%d · Stufe %d" % [pick, m.ruf.wege.get("vs_res", "-"), m.ruf.rettung - r0, m.freeroam.vs.stage()])
+	m.ruf.wege["vs"] = 3
+	out("Schreibtisch-Option: %s" % m.freeroam.vs.desk_option())
 
 func _count_it(label: String) -> int:
 	var n := 0

@@ -48,3 +48,96 @@ func animate(speed: float, dt: float, t: float) -> void:
 			tail[i].rotation.z = sin(t * 2.0 + i * 0.6) * 0.12
 	if head:
 		head.rotation.y = 0.0 if speed > 0.05 else sin(t * 0.7) * 0.4
+
+# Mrs. Norris näher an die Filme: hager, staubig graubraun mit dunklen Tigerstreifen,
+# große gelb-orange „Laternenaugen“, struppige Backenbüschel, dünner Schwanz.
+static func restyle(m: Node3D) -> void:
+	if m.has_meta("restyled"):
+		return
+	m.set_meta("restyled", true)
+	var fur := StandardMaterial3D.new()
+	fur.albedo_color = Color("76695a"); fur.roughness = 1.0
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color("4b4136"); dark.roughness = 1.0
+	var stripe := StandardMaterial3D.new()
+	stripe.albedo_color = Color("594c3e"); stripe.roughness = 1.0
+	var eye := StandardMaterial3D.new()
+	eye.albedo_color = Color("f0a530"); eye.emission_enabled = true
+	eye.emission = Color("e8901c"); eye.emission_energy_multiplier = 1.3; eye.roughness = 0.2
+	var body: Node3D = m.find_child("body", true, false)
+	var head: Node3D = m.find_child("head", true, false)
+	if body == null or head == null:
+		return
+	# Rumpf: schmaler, mit Streifen (Ringe im Mesh-Raum, Längsachse = y)
+	var torso := body.get_node_or_null("Mesh") as MeshInstance3D
+	if torso:
+		torso.material_override = fur
+		torso.scale = Vector3(0.84, 1.0, 0.86)
+		var aabb := torso.mesh.get_aabb()
+		var r := minf(aabb.size.x, aabb.size.z) * 0.5 + 0.0015
+		for k in 3:
+			var ring := MeshInstance3D.new()
+			var cm := CylinderMesh.new()
+			cm.top_radius = r; cm.bottom_radius = r; cm.height = 0.03; cm.radial_segments = 20
+			ring.mesh = cm
+			ring.material_override = stripe
+			ring.position = aabb.get_center() + Vector3(0, -0.11 + k * 0.08, 0)
+			torso.add_child(ring)
+	for n in ["legFL", "legFR", "legBL", "legBR"]:
+		var leg: Node3D = body.find_child(n, false, false)
+		if leg:
+			for c in leg.get_children():
+				if c is MeshInstance3D:
+					c.material_override = dark
+					c.scale = Vector3(0.8, 1.0, 0.8)
+	# Kopf
+	var kids := head.get_children()
+	for c in kids:
+		if not (c is MeshInstance3D):
+			continue
+		var mi := c as MeshInstance3D
+		var col := Color.WHITE
+		var mt = mi.mesh.surface_get_material(0)
+		if mt is StandardMaterial3D:
+			col = mt.albedo_color
+		if col.is_equal_approx(Color("ffd23a")) or (mt is StandardMaterial3D and mt.emission_enabled):
+			mi.material_override = eye
+			mi.scale = Vector3(1.18, 1.12, 1.1)
+		elif mi.position.y > 0.06:                       # Ohren: größer, spitzer
+			mi.material_override = dark
+			mi.scale = Vector3(0.95, 1.35, 0.9)
+			mi.position.y += 0.012
+		elif mi.position.z > 0.09:                       # Nase
+			pass
+		elif mi.position.z > 0.04:                       # Schnauze: schmaler
+			mi.material_override = fur
+			mi.scale = Vector3(0.95, 0.66, 1.0)
+		else:                                            # Schädel: schmaler, länger
+			mi.material_override = fur
+			mi.scale = Vector3(0.9, 0.88, 1.02)
+	# Stirnstreifen + struppige Backenbüschel
+	for k in 3:
+		var s := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.012, 0.004, 0.05)
+		s.mesh = bm
+		s.material_override = stripe
+		s.position = Vector3((k - 1) * 0.022, 0.072, 0.02)
+		head.add_child(s)
+	for side in [-1.0, 1.0]:
+		var tuft := MeshInstance3D.new()
+		var tm := CylinderMesh.new()
+		tm.top_radius = 0.0; tm.bottom_radius = 0.016; tm.height = 0.04; tm.radial_segments = 6
+		tuft.mesh = tm
+		tuft.material_override = fur
+		tuft.position = Vector3(side * 0.066, -0.03, -0.01)
+		tuft.rotation = Vector3(-0.9, 0, -side * 1.9)     # zur Seite und nach hinten/unten
+		head.add_child(tuft)
+	# Schwanz: dünner, mit Ringeln
+	var i := 0
+	for seg in m.find_children("tail*", "Node3D", true, false):
+		for c in seg.get_children():
+			if c is MeshInstance3D:
+				c.material_override = stripe if i % 2 == 0 else dark
+				c.scale = Vector3(0.72, 1.0, 0.72)
+		i += 1

@@ -16,6 +16,8 @@ var spawned: Array = []        # Interaktionen dieses Tages (werden beim Schlafe
 var kk: Kleinkram
 var buero: Buero
 var boss: PeevesBoss
+var halle: Halle
+var vs: Verschwoerung
 var wald: Wald
 var nodes: Array = []          # Deko dieses Tages (Ölkännchen-Glanz usw.)
 var sleep_hook := Callable()   # Hauptquest: "schlafen" startet den nächsten Schritt (gibt true zurück, wenn übernommen)
@@ -40,6 +42,12 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	boss = PeevesBoss.new()
 	add_child(boss)
 	boss.setup(g, self)
+	halle = Halle.new()
+	add_child(halle)
+	halle.setup(g, self)
+	vs = Verschwoerung.new()
+	add_child(vs)
+	vs.setup(g, self)
 	if gr:
 		wald = Wald.new()
 		g.lnode(wald)
@@ -71,8 +79,8 @@ func jobs() -> Array:
 			"desc": "Täglich verliert jemand etwas im Schloss. Nur Mrs. Norris riecht es. Ab in die Fundkiste im Büro – mal freut sich ein Schüler, mal ein Lehrer.", "spawn": _spawn_lost },
 		{ "id": "tribuene", "title": "Quidditch-Tribünen fegen", "area": "grounds", "status": "soon", "pay": "8 Sickel",
 			"desc": "Nach jedem Spiel: Popcorn, Wimpel, verlorene Zähne. Das Feld liegt hinter dem Hügel.", "spawn": Callable() },
-		{ "id": "wald", "title": "Zutaten im Verbotenen Wald", "area": "grounds", "status": "soon", "pay": "Trankzutaten",
-			"desc": "Kräuter, Pilze und Schlimmeres für die verbotenen Tränke. Nur mit Laterne. Und Mut.", "spawn": Callable() },
+		{ "id": "wald", "title": "Zutaten im Verbotenen Wald", "area": "grounds", "status": "open", "pay": "Trankzutaten",
+			"desc": "Kräuter, Spinnengift und Einhornhaar für die verbotenen Tränke. Die Spinne mit der Laterne weglocken, dann holt Mrs. Norris das Gift. Nur mit Mut.", "spawn": Callable() },
 		{ "id": "hogsmeade", "title": "Geheimgang nach Hogsmeade", "area": "annex", "status": "soon", "pay": "Einkaufen im Dorf",
 			"desc": "Irgendwo im Schloss soll ein Gang ins Dorf führen. Schüler dürfen da nicht hin. Der Hausmeister … mal sehen.", "spawn": Callable() },
 	]
@@ -109,6 +117,8 @@ func refresh_day() -> void:
 		boss.spawn()
 	if wald:
 		wald.spawn()
+	if vs:
+		vs.spawn()
 
 func _add(o: Dictionary) -> Dictionary:
 	o["extra"] = true
@@ -481,6 +491,8 @@ func sleep_through() -> void:
 		await g.ruf.on_new_day()
 		if boss:
 			await boss.on_new_day()
+	elif halle and halle.due():
+		await halle.evening()
 	g.autosave()
 
 # true = Tag, false = Nacht. Ein neuer Tag erneuert die Nebenjobs.

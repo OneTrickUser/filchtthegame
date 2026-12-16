@@ -101,7 +101,22 @@ func _quest_text() -> String:
 	for k in Chapter3.ITEM_NAMES:
 		if int(g.items.get(k, 0)) > 0:
 			ing.append(Chapter3.ITEM_NAMES[k])
-	s += "[b]Zutaten dabei:[/b] %s\n\n" % (", ".join(ing) if not ing.is_empty() else "keine")
+	s += "[b]Zutaten dabei:[/b] %s\n" % (", ".join(ing) if not ing.is_empty() else "keine")
+	if int(g.items.get("trank_schulrat", 0)) >= 1:
+		for b in Kleinkram.BREWS:
+			var parts: Array = []
+			for id in b.needs:
+				parts.append("%s %d/%d" % [Kleinkram.BREW_NAMES.get(id, id), mini(g.ruf.has_count(id), int(b.needs[id])), int(b.needs[id])])
+			s += "• %s: %s\n" % [b.name, "[color=#2a6a2a][b]gebraut[/b][/color]" if g.ruf.wege.get(b.key, false) else ", ".join(parts)]
+		s += "[i]Spinnengift: Spinne im Wald mit der Laterne weglocken, Mrs. Norris holt's. Trollzahn: Troll-Fund. Schleim: Peeves besiegen. Einhornhaar: nachts, nur die Katze.[/i]\n"
+	s += "\n"
+	var vst := int(g.ruf.wege.get("vs", 0))
+	if vst >= 1:
+		var vtxt: String = ["", "Ein Zettel mit „L“. Mrs. Norris soll der Haaröl-Spur im Korridor folgen.",
+			"Brief von „Malfoy & Partner“: Jemand sägt nachts an den Säulen. Nachts im Korridor auf die Lauer legen – Laterne aus, schleichen.",
+			"Lucius Malfoy beim Sägen beobachtet! Am Schreibtisch entscheiden, was mit den Beweisen passiert.",
+			"Aufgedeckt. Hogwarts bleibt stehen. Vorerst."][mini(vst, 4)]
+		s += "[b]Die Verschwörung:[/b] %s\n\n" % vtxt
 	var obj := ""
 	if g.ui.obj_panel.visible:
 		obj = g.ui.obj_text.text

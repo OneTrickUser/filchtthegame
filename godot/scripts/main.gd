@@ -76,6 +76,7 @@ var day_done := {}          # Nebenjobs, die heute schon erledigt sind
 var freeroam: FreeRoam
 var ruf: Ruf                # Ruf-Achsen, Katzen-Waage, Rettungspunkte, Humpeln
 var journal: Journal
+var koop: Koop               # Soft-Koop: Gamepad steuert Mrs. Norris
 var chapter_ref             # laufendes Kapitel-Skript (für Tag/Nacht)
 var grounds: Grounds
 var dbg := {}
@@ -114,6 +115,7 @@ func _ready() -> void:
 	ui.full.move_child(map_view, ui.hud.get_index() + 1)
 	ruf = Ruf.new(self)
 	add_child(ruf)
+	koop = Koop.new(self)
 	journal = Journal.new()
 	ui.full.add_child(journal)
 	journal.build(self)
@@ -765,7 +767,7 @@ func make_npc(file: String, pos: Vector3, y: float, kind := "student") -> Npc:
 	return n
 
 # Namen für die Karte: Story-Figuren deutlich, alle anderen klein mit erfundenen Namen
-const MAP_NAMES := { "fred": "Fred Weasley", "george": "George Weasley", "percy": "Percy Weasley", "bomber": "Schüler mit Stinkbombe" }
+const MAP_NAMES := { "fred": "Fred Weasley", "george": "George Weasley", "percy": "Percy Weasley", "bomber": "Schüler mit Stinkbombe", "g_lucius_malfoy": "Lucius Malfoy" }
 const STUDENT_NAMES := ["Edwin Haverbrook", "Lotte Pfefferkorn", "Rufus Ashdown", "Greta Moosbach", "Silas Thornwick", "Ida Fennimore",
 	"Konrad Wexley", "Hanna Brimsby", "Otto Quellwasser", "Tilda Rookwell", "Bertram Hollow", "Nell Ainsworth", "Jasper Kettleby", "Wilma Sturmhut"]
 var _name_i := 0
@@ -845,6 +847,13 @@ func update_camera(dt: float) -> void:
 	if active == filch and filch.sneaking:
 		h = 1.25
 	var tgt := active.global_position + Vector3.UP * h
+	var koop_extra := 0.0
+	if koop and koop.on() and not in_cine:
+		# Koop: Kamera zwischen Filch und Katze, weiter weg je größer der Abstand
+		var cd: float = cat.global_position.distance_to(filch.global_position)
+		if cd < 20.0 and absf(cat.global_position.y - filch.global_position.y) < 4.0:
+			tgt = tgt.lerp(cat.global_position + Vector3.UP * 0.6, 0.4)
+			koop_extra = clampf(cd * 0.45, 0.0, 6.0)
 	cam_pivot.global_position = cam_pivot.global_position.lerp(tgt, minf(1.0, dt * 10.0))
 	if cam_pivot.global_position.distance_to(tgt) > 6.0:
 		cam_pivot.global_position = tgt
@@ -853,7 +862,7 @@ func update_camera(dt: float) -> void:
 		cam_shake -= dt
 		sk = Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * 0.04 * cam_shake / 0.4
 	cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, 0) + sk
-	var want := cam_dist if active == filch else cam_dist * 0.68
+	var want := (cam_dist if active == filch else cam_dist * 0.68) + koop_extra
 	spring.spring_length = lerpf(spring.spring_length, want, minf(1.0, dt * 6.0))
 
 # ---------------- Spielschleife ----------------
@@ -909,8 +918,13 @@ func _process(dt: float) -> void:
 	other.want_run = false
 	other.sneaking = false
 	if other == cat and not cat_pinned:
-		cat_follow(dt)
+		if koop.on():
+			koop.drive(dt, can_move)
+		else:
+			koop.hide()
+			cat_follow(dt)
 	else:
+		koop.hide()
 		other.input_dir = Vector3.ZERO
 	# Schritte
 	if active.speed > 0.3 and active.is_on_floor():
@@ -1442,6 +1456,8 @@ func make_portraits() -> void:
 	cam.current = true
 	for e in list:
 		var m: Node3D = load(e[1]).instantiate()
+		if e[0] == "norris":
+			CatAnim.restyle(m)
 		vp.add_child(m)
 		m.rotation.y = -0.25 if e[0] == "george" else 0.25
 		var hp := _head_pos(m)

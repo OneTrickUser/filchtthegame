@@ -52,6 +52,7 @@ func spawn() -> void:
 	_spawn_cards()
 	_spawn_patch()
 	_spawn_traps()     # tags von Schülern gespannt, nachts erst recht
+	setup_brew()
 
 # ---------------- Kürbissaft ----------------
 func _spawn_patch() -> void:
@@ -578,3 +579,65 @@ func _spawn_erb() -> void:
 					g.audio.play("pickup", -4.0, 0.7)
 					await g.ui.show_card("Familienerbstück", "Mamas Ölkännchen", "„Wird nie ganz leer.“ – Die Laterne braucht ab jetzt viel weniger Öl.", 4.0)
 					g.bubble(g.filch, "Die ganze Zeit … in meinem eigenen Büro. *schnief*", 3.0, 2.25) })
+
+# ---------------- Schulrat-Tränke 2 und 3: Zutaten von „Bossen“ ----------------
+# Trank 1 kommt aus Kapitel 3. Die beiden weiteren brauchen je eine Zutat von einem „Boss“ bzw. aus einer schweren Mission:
+#  - Starker Besänftigungstrank: Spinnengift (Nest im Wald – Spinne weglocken, Katze holt's) + Trollzahn (Troll-Fund) + 2 Waldkraut
+#  - Vergiss-den-Kater-Trank: Poltergeist-Schleim (Peeves-Endkampf) + Einhornhaar (Wald, nachts) + 2 Waldkraut
+const BREWS := [
+	{ "key": "trank2", "name": "Starker Besänftigungstrank", "needs": { "spinnengift": 1, "trollzahn": 1, "waldkraut": 2 } },
+	{ "key": "trank3", "name": "Vergiss-den-Kater-Trank", "needs": { "poltergeist_schleim": 1, "einhornhaar": 1, "waldkraut": 2 } },
+]
+const BREW_NAMES := { "spinnengift": "Spinnengift", "trollzahn": "Trollzahn", "waldkraut": "Waldkraut",
+	"poltergeist_schleim": "Poltergeist-Schleim", "einhornhaar": "Einhornhaar", "trank_schulrat": "Schulrat-Trank" }
+
+func _brew_score(b: Dictionary) -> float:
+	var s := 0.0
+	for id in b.needs:
+		s += minf(float(g.ruf.has_count(id)), float(b.needs[id])) / float(b.needs[id])
+	return s
+
+func setup_brew() -> void:
+	var an: Annex = fr.annex
+	if an == null or int(g.items.get("trank_schulrat", 0)) < 1:
+		return
+	if not an.special_brew.is_empty() and not an.special_brew.has("kk"):
+		return                     # Story-Rezept hat Vorrang
+	var w: Dictionary = g.ruf.wege
+	var open: Array = BREWS.filter(func(b): return not w.get(b.key, false))
+	if open.is_empty():
+		an.special_brew = {}
+		return
+	open.sort_custom(func(a, b): return _brew_score(a) > _brew_score(b))
+	var b: Dictionary = open[0]
+	an.special_brew = { "kk": true, "name": b.name, "needs": b.needs, "names": BREW_NAMES, "brew": func(): await _brew(b) }
+
+func _brew(b: Dictionary) -> void:
+	g.control_lock = true
+	for id in b.needs:
+		for k in int(b.needs[id]):
+			g.ruf.take_thing(id)
+		if int(g.items.get(id, 0)) <= 0:
+			g.items.erase(id)
+	if g.filch.rig:
+		g.filch.rig.tinker = true
+	for k in 5:
+		g.audio.play("clank" if k % 2 == 0 else "whoosh", -8.0, 0.6 + k * 0.1)
+		await g.wait(0.8)
+	if g.filch.rig:
+		g.filch.rig.tinker = false
+	g.control_lock = false
+	g.ruf.wege[b.key] = true
+	g.add_item("trank_schulrat", 1)
+	g.audio.play("success")
+	var lines: Array = [["erzaehler", "Der Kessel spuckt, zischt und wird dann ganz still. Eine Flasche. Sie leuchtet ein bisschen."]]
+	if b.key == "trank2":
+		lines += [["filch", "Spinnengift und Trollzahn. Wer davon trinkt, nickt zu allem. Sogar zu Katzen."], ["norris", "Mrrrau."]]
+	else:
+		lines += [["filch", "Ein Schluck, und der Schulrat vergisst, dass er Katzen je nicht leiden konnte."],
+			["filch", "Peeves' Schleim riecht übrigens nach Erdbeere. Das macht mir Angst."]]
+	var n := int(g.items.get("trank_schulrat", 0))
+	lines.append(["filch", "%d von drei Flaschen. %s" % [n, "Das reicht für den ganzen Schulrat!" if n >= 3 else "Eine fehlt noch."]])
+	await g.say(lines)
+	g.ruf.add_rescue(14, "%s für den Schulrat gebraut" % b.name)
+	setup_brew()

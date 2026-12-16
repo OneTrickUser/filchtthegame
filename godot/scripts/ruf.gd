@@ -31,6 +31,8 @@ const THINGS := {
 	"einhornhaar": { "name": "Einhornhaar (aus dem Verbotenen Wald)", "kind": "verboten", "wert": 25 },
 	"trollzahn": { "name": "Trollzahn (vom Halloween-Troll, faustgroß)", "kind": "verboten", "wert": 15 },
 	"trollkeule": { "name": "Splitter der Trollkeule", "kind": "verboten", "wert": 8 },
+	"spinnengift": { "name": "Spinnengift (aus dem Nest im Wald, tropft)", "kind": "verboten", "wert": 12 },
+	"poltergeist_schleim": { "name": "Poltergeist-Schleim (riecht nach Erdbeere)", "kind": "konfisziert", "wert": 3 },
 	"akte": { "name": "Akte „Schulrat – privat“ aus Dumbledores Büro", "kind": "verboten", "wert": 0 },
 }
 const STUDENT_LOOT := ["stinkbombe", "stinkbombe", "kotzpastille", "kracher", "zinkkarten", "liebestrank"]
@@ -158,6 +160,9 @@ func illegal_in_pocket() -> Array:
 # Tasche oder Aktenschrank
 func has_thing(id: String) -> bool:
 	return int(g.items.get(id, 0)) > 0 or int(lager.get(id, 0)) > 0
+
+func has_count(id: String) -> int:
+	return int(g.items.get(id, 0)) + int(lager.get(id, 0))
 
 func take_thing(id: String) -> void:
 	if int(g.items.get(id, 0)) > 0:
@@ -552,6 +557,15 @@ func hearing() -> void:
 	await g.ui.show_card("Anhörung", "Der Schulrat tagt in Filchs Büro. Wegen der Katze.",
 		"Rettungspunkte: [b]%d von %d[/b]\n%s" % [n, RESCUE_GOAL, rescue_rank()], 4.0)
 	g.control_lock = false
+	match str(wege.get("vs_res", "")):
+		"dumbledore":
+			await g.say([["dumbledore", "Bevor wir beginnen: Mr. Malfoy nimmt heute nur als Zuhörer teil. Wegen gewisser … Säulen."]])
+		"erpressung":
+			await g.say([["lucius", "(gepresst) Ich habe meine Meinung über Katzen … überdacht. Teilweise."]])
+		"prophet":
+			await g.say([["lucius", "Und legen Sie den Tagespropheten weg, Albus. Das war eine STATIKPRÜFUNG."]])
+	if int(g.items.get("trank_schulrat", 0)) >= 3:
+		await g.say([["erzaehler", "Der Schulrat riecht leicht nach Kamille. Einer summt. Ein anderer streichelt geistesabwesend seinen Hut."]])
 	if n >= RESCUE_GOAL:
 		wege["urteil"] = "bleibt"
 		await g.say([

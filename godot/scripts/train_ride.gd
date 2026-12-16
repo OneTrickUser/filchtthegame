@@ -309,6 +309,7 @@ func _compartment() -> void:
 	st.cyl(Vector3(0.0, 0.62, 1.05), 0.32, 0.22, basket, "y", c, -1.0, 14)
 	st.cyl(Vector3(0.0, 0.7, 1.05), 0.27, 0.08, st.col_mat(Color(0.5, 0.15, 0.2), 0.95), "y", c, -1.0, 14)
 	var cat: Node3D = load("res://models/cat.glb").instantiate()
+	CatAnim.restyle(cat)
 	c.add_child(cat)
 	cat.position = Vector3(0.0, 0.6, 1.02)     # tief im Korb: sieht aus, als läge sie eingerollt darin
 	cat.rotation.y = -2.4

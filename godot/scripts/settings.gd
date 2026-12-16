@@ -21,7 +21,7 @@ var v := {
 	"vol_master": 1.0, "vol_music": 0.8, "vol_sfx": 1.0, "vol_voice": 1.0,
 	"mouse_sens": 1.0, "invert_y": false, "fov": 62.0,
 	"fullscreen": false, "vsync": true, "show_fps": false,
-	"text_size": 1.0, "keys": {}, "speech": true,
+	"text_size": 1.0, "keys": {}, "speech": true, "koop": false,
 }
 
 func load_file() -> void:
