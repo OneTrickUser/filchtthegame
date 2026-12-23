@@ -71,8 +71,13 @@ func material_for(name: String) -> Material:
 		"Dach": m = _tri("roof_slates_02", {"scale": 0.45, "snow": 1.0, "bright": 0.7, "blend_sharp": 3.0})
 		"Eisen": m = _tri("rusty_metal_02", {"scale": 1.6, "bright": 0.3, "metal": 1.0, "rough_add": 0.1, "grime": 0.0, "snow": 0.6})
 		"Schnee": m = _tri("snow_02", {"scale": 0.45, "bright": 1.0, "snow": 1.0, "grime": 0.0, "sparkle": 1.0})
-		"Teppich": m = _tri("quatrefoil_jacquard_fabric", {"scale": 2.2, "bright": 0.42, "tint": Color(0.42, 0.1, 0.09), "tint_mix": 0.45, "grime": 0.0, "rough_add": 0.25, "normal_strength": 1.6})
-		"Banner0": m = _tri("velour_velvet", {"scale": 1.0, "bright": 0.38, "tint": Color(0.5, 0.1, 0.08), "tint_mix": 0.5, "grime": 0.0})
+		"Teppich":
+			var cm := ShaderMaterial.new()
+			cm.shader = preload("res://shaders/carpet.gdshader")
+			cm.set_shader_parameter("fibre_n", _tex("wool_boucle", "nor_gl"))
+			cm.set_shader_parameter("fibre_a", _tex("wool_boucle", "diff"))
+			m = cm
+		"Banner0": m = _tri("velour_velvet", {"scale": 1.0, "bright": 0.3, "tint": Color(0.45, 0.06, 0.05), "tint_mix": 0.7, "grime": 0.0, "normal_strength": 1.5})
 		"Banner1": m = _tri("velour_velvet", {"scale": 1.0, "bright": 0.5, "tint": Color(0.15, 0.55, 0.25), "tint_mix": 1.0, "grime": 0.0})
 		"Banner2": m = _tri("velour_velvet", {"scale": 1.0, "bright": 0.5, "tint": Color(0.18, 0.3, 0.75), "tint_mix": 1.0, "grime": 0.0})
 		"Banner3": m = _tri("velour_velvet", {"scale": 1.0, "bright": 0.7, "tint": Color(1.0, 0.85, 0.2), "tint_mix": 1.0, "grime": 0.0})

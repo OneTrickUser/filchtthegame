@@ -36,6 +36,9 @@ var cat_last_dist := 0.0
 var fps_acc := 0.0
 var fps_n := 0
 var auto_done := false
+var prints: Prints
+var foot_side := 1.0
+var cat_step_acc := 0.0
 
 func _ready() -> void:
 	shots = "--shots" in OS.get_cmdline_user_args() or "--preview" in OS.get_cmdline_user_args()
@@ -69,6 +72,8 @@ func _ready() -> void:
 		set_camera_behind(filch)
 		breath = Fx.breath()
 		add_child(breath)
+	prints = Prints.new()
+	add_child(prints)
 	hud = Hud.new()
 	add_child(hud)
 	hud.main = self
@@ -279,11 +284,18 @@ func _process(dt: float) -> void:
 		else:
 			other.input_dir = Vector3.ZERO
 	if active.speed > 0.3 and active.is_on_floor():
-		step_acc += dt * active.speed * (1.4 if active == cat else 0.8)
+		step_acc += dt * active.speed * (1.4 if active == cat else (1.2 if active.speed < 3.0 else 0.9))
 		if step_acc > 1.0:
 			step_acc = 0.0
 			if not filch.sneaking or active == cat:
 				_step(active == cat)
+			else:
+				_footprint(filch)
+	if cat and cat != active and cat.speed > 0.3 and cat.is_on_floor():
+		cat_step_acc += dt * cat.speed * 1.4
+		if cat_step_acc > 1.0:
+			cat_step_acc = 0.0
+			_footprint(cat)
 	update_camera(dt)
 	var ins := active.global_position.z < -21.5
 	if ins != inside:
@@ -422,7 +434,20 @@ func _audio() -> void:
 	audio_meow.volume_db = -6.0
 	add_child(audio_meow)
 
+func _footprint(a: Actor) -> void:
+	if a.global_position.z < -21.2 or a.global_position.y > 0.3 or not a.is_on_floor():
+		return
+	var side := Vector3(cos(a.yaw), 0, -sin(a.yaw))
+	if a == cat:
+		for k in 2:
+			foot_side = -foot_side
+			prints.add(a.global_position + side * 0.045 * foot_side + a.forward() * (0.12 if k == 0 else -0.1), a.yaw, true)
+	else:
+		foot_side = -foot_side
+		prints.add(a.global_position + side * 0.11 * foot_side, a.yaw, false)
+
 func _step(is_cat: bool) -> void:
+	_footprint(cat if is_cat else filch)
 	if is_cat:
 		return
 	step_player.stream = steps[randi() % steps.size()]
@@ -522,15 +547,29 @@ func _preview() -> void:
 		filch.input_dir = Vector3.ZERO
 	if only == "" or "game" in only:
 		# normale Spielkamera hinter Filch
-		place_actor(filch, Vector3(0, 0.1, 3.0), PI)
+		place_actor(filch, Vector3(0, 0.1, 6.0), PI)
 		if cat:
-			place_actor(cat, Vector3(0.8, 0.1, 3.6), PI)
+			place_actor(cat, Vector3(0.8, 0.1, 6.6), PI)
 		cam_yaw = 0.0
 		camera.current = true
-		for i in 30:
+		shots = false
+		Input.action_press("move_f")
+		await _sec(2.2)
+		Input.action_release("move_f")
+		await _sec(0.5)
+		shots = true
+		for i in 20:
 			update_camera(1.0 / 30.0)
 			await get_tree().process_frame
 		await _shot("p_game", 1)
+		var cam2 := Camera3D.new()
+		add_child(cam2)
+		cam2.attributes = camera.attributes
+		cam2.current = true
+		var fp := filch.global_position
+		cam2.look_at_from_position(fp + Vector3(1.2, 1.5, 2.6), fp + Vector3(0, 0, 2.0), Vector3.UP)
+		await _shot("p_spuren", 12)
+		camera.current = true
 		place_actor(filch, Vector3(0, 0.1, -30.0), PI)
 		for i in 30:
 			update_camera(1.0 / 30.0)
@@ -575,6 +614,7 @@ func _selftest() -> void:
 	await _sec(1.5)
 	_check("Rennen ~4.3 m/s", absf(filch.speed - 4.3) < 0.4, "%.2f" % filch.speed)
 	_check("Puste sinkt beim Rennen", stamina < st0, "%.3f -> %.3f" % [st0, stamina])
+	_check("Fußspuren im Schnee", prints.items.size() > 3, str(prints.items.size()))
 	Input.action_release("run")
 	Input.action_release("move_f")
 	await _sec(0.6)

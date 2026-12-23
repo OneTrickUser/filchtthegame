@@ -57,6 +57,7 @@ func setup(k: String, scene_path: String) -> void:
 	model.add_child(inst)
 	for mi in inst.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		(mi as MeshInstance3D).layers = 2       # keine Fußspur-Decals auf der Figur
 		CharMats.apply(mi as MeshInstance3D)
 	anim = AnimCtl.new()
 	anim.setup(inst, kind)
