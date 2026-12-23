@@ -8,6 +8,16 @@ var moon: DirectionalLight3D
 var torches: Array = []      # [OmniLight3D, base_energy, seed]
 var spawn := Vector3(0, 0.1, 4)
 var spawn_yaw := PI
+var interact: Array = []     # {pos, text, sound, label}
+
+const LINES := {
+	"KTuer": ["Abgeschlossen. Gut so.", "Verriegelt. Wie es sich gehört.", "Zu. Niemand schleicht hier durch – außer mir."],
+	"Haupttor": ["Das Haupttor ist nachts verriegelt. Ich hab den Schlüssel. Nur ich.", "Fest zu. Kein Schüler kommt hier raus."],
+	"Ruestung": ["*klonk* So. Gerade gerückt. Peeves, du Mistkerl.", "Wieder schief. Irgendwer hat am Helm gedreht."],
+	"Bild": ["Der feine Herr glotzt mich wieder an.", "„Gute Nacht, Argus.“ – „Halt die Klappe.“", "Staubig. Morgen abwischen. Vielleicht."],
+	"Brunnen": ["Zugefroren. Kein Wasser bis zum Frühling.", "Da unten liegt bestimmt wieder ein Kaugummi."],
+	"Fass": ["Leer. Irgendwer hat das Butterbier gefunden.", "Riecht nach Stinkbombe. Weasleys."],
+}
 var snow_fx: GPUParticles3D
 var quality := 2
 var _tex_cache := {}
@@ -118,6 +128,7 @@ func build(q: int) -> void:
 					mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if mi.name.begins_with("Fern"):
 				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			_maybe_interact(mi)
 		elif n is Node3D and not (n is StaticBody3D) and not (n is CollisionShape3D):
 			var nn := String(n.name)
 			if nn.begins_with("Fackel"):
@@ -136,6 +147,50 @@ func build(q: int) -> void:
 	_probes()
 	_snowfall()
 	_fog_volumes()
+
+# ---------- Interaktion (E) ----------
+func _maybe_interact(mi: MeshInstance3D) -> void:
+	var nm := String(mi.name)
+	var key := ""
+	var label := ""
+	var snd := "clank"
+	if nm.begins_with("KTuer") and nm.contains("Tuer") and not nm.contains("Band"):
+		key = "KTuer"; label = "Tür prüfen"
+	elif nm.begins_with("Haupttor_Tuer"):
+		key = "Haupttor"; label = "Tor prüfen"
+	elif (nm == "Ruestung0" or nm == "Ruestung1") or (nm.begins_with("Ruestung") and nm.length() <= 10):
+		key = "Ruestung"; label = "Rüstung zurechtrücken"
+	elif nm.begins_with("Bild") and nm.length() <= 5:
+		key = "Bild"; label = "Gemälde ansehen"; snd = ""
+	elif nm.begins_with("Brunnen") and not nm.contains("Pfosten") and not nm.contains("Dach"):
+		key = "Brunnen"; label = "In den Brunnen schauen"; snd = ""
+	elif nm.begins_with("Fass") and nm.length() <= 5:
+		key = "Fass"; label = "Fass prüfen"; snd = "clank"
+	if key == "":
+		return
+	var aabb := mi.global_transform * mi.get_aabb()
+	var c := aabb.get_center()
+	for it in interact:
+		if it.key == key and (it.pos as Vector3).distance_to(c) < 1.0:
+			return
+	interact.append({"pos": c, "key": key, "label": label, "sound": snd, "n": 0})
+
+func interact_near(p: Vector3, maxd := 1.9) -> Dictionary:
+	var best := {}
+	var bd := maxd
+	for it in interact:
+		var q: Vector3 = it.pos
+		var d := Vector2(q.x - p.x, q.z - p.z).length()
+		if d < bd and absf(q.y - p.y) < 3.0:
+			bd = d
+			best = it
+	return best
+
+func interact_line(it: Dictionary) -> String:
+	var l: Array = LINES[it.key]
+	var s: String = l[it.n % l.size()]
+	it.n += 1
+	return s
 
 # ---------- Licht ----------
 func _environment() -> void:

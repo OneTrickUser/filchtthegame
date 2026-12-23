@@ -12,6 +12,12 @@ var intro_l: Label
 var q_btn: Button
 var sens_l: Label
 var font: Font
+var say_l: Label
+var say_t := 0.0
+var prompt_l: Label
+var map_box: Control
+var journal_box: Control
+var map_draw: Control
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -69,10 +75,36 @@ func _ready() -> void:
 	intro_l.position = Vector2(28, 22)
 	intro_l.modulate.a = 0.0
 	add_child(intro_l)
+	# Filchs Sprechzeile (unten, kursiv-ähnlich)
+	say_l = Label.new()
+	say_l.add_theme_font_override("font", font)
+	say_l.add_theme_font_size_override("font_size", 24)
+	say_l.add_theme_color_override("font_color", Color(1.0, 0.93, 0.8))
+	say_l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	say_l.add_theme_constant_override("shadow_offset_x", 2)
+	say_l.add_theme_constant_override("shadow_offset_y", 2)
+	say_l.anchor_left = 0.5; say_l.anchor_right = 0.5; say_l.anchor_top = 0.86
+	say_l.offset_left = -520; say_l.offset_right = 520
+	say_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	say_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(say_l)
+	prompt_l = Label.new()
+	prompt_l.add_theme_font_override("font", font)
+	prompt_l.add_theme_font_size_override("font_size", 20)
+	prompt_l.add_theme_color_override("font_color", Color(0.95, 0.88, 0.62))
+	prompt_l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	prompt_l.add_theme_constant_override("shadow_offset_x", 2)
+	prompt_l.add_theme_constant_override("shadow_offset_y", 2)
+	prompt_l.anchor_left = 0.5; prompt_l.anchor_right = 0.5; prompt_l.anchor_top = 0.62
+	prompt_l.offset_left = -300; prompt_l.offset_right = 300
+	prompt_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(prompt_l)
+	_build_map()
+	_build_journal()
 	_build_pause()
 
 func intro() -> void:
-	intro_l.text = "FILCH – HD-Demo\nWASD laufen · Shift rennen · Strg schleichen · Leertaste springen/hochziehen\nQ Mrs. Norris · L Laterne · Maus Kamera · Mausrad Zoom · F1 Grafik · F11 Vollbild · Esc Pause"
+	intro_l.text = "FILCH – HD-Demo\nWASD laufen · Shift rennen · Strg schleichen · Leertaste springen/hochziehen · E prüfen\nQ Mrs. Norris · L Laterne · M Karte · J Notizen · Maus Kamera · Mausrad Zoom · F1 Grafik · F11 Vollbild · Esc Pause"
 	var tw := create_tween()
 	tw.tween_property(intro_l, "modulate:a", 1.0, 1.5)
 	tw.tween_interval(9.0)
@@ -90,7 +122,124 @@ func set_stamina(v: float) -> void:
 	var fg: StyleBoxFlat = bar.get_theme_stylebox("fill")
 	fg.bg_color = Color(0.55, 0.75, 0.9) if not main.exhausted else Color(0.85, 0.4, 0.3)
 
+func say(t: String) -> void:
+	say_l.text = t
+	say_l.modulate.a = 1.0
+	say_t = 3.5
+
+func prompt(t: String) -> void:
+	if prompt_l.text != t:
+		prompt_l.text = t
+
+func _parchment() -> PanelContainer:
+	var p := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.86, 0.79, 0.62, 0.97)
+	sb.border_color = Color(0.45, 0.33, 0.2)
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(4)
+	sb.shadow_color = Color(0, 0, 0, 0.5)
+	sb.shadow_size = 12
+	sb.content_margin_left = 26; sb.content_margin_right = 26; sb.content_margin_top = 20; sb.content_margin_bottom = 20
+	p.add_theme_stylebox_override("panel", sb)
+	p.anchor_left = 0.5; p.anchor_right = 0.5; p.anchor_top = 0.5; p.anchor_bottom = 0.5
+	p.visible = false
+	add_child(p)
+	return p
+
+func _ink(l: Label, size: int) -> void:
+	l.add_theme_font_override("font", font)
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", Color(0.25, 0.15, 0.08))
+
+func _build_map() -> void:
+	map_box = _parchment()
+	map_box.offset_left = -330; map_box.offset_right = 330; map_box.offset_top = -330; map_box.offset_bottom = 330
+	var vb := VBoxContainer.new()
+	map_box.add_child(vb)
+	var t := Label.new(); t.text = "Burghof & Nordkorridor"; _ink(t, 28)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vb.add_child(t)
+	map_draw = Control.new()
+	map_draw.custom_minimum_size = Vector2(600, 540)
+	map_draw.draw.connect(_draw_map)
+	vb.add_child(map_draw)
+
+func _mp(x: float, z: float) -> Vector2:
+	# Welt (x -17..17, z 11..-59) -> Karte
+	return Vector2(300 + x * 7.2, 40 + (11.0 - z) * 7.0)
+
+func _draw_map() -> void:
+	var ink := Color(0.3, 0.18, 0.09)
+	var faint := Color(0.3, 0.18, 0.09, 0.35)
+	var c := map_draw
+	# Hof
+	c.draw_rect(Rect2(_mp(-16.5, 10), _mp(16.5, -21) - _mp(-16.5, 10)), ink, false, 3.0)
+	for sx in [-1.0, 1.0]:
+		c.draw_line(_mp(sx * 11.65, 9.6), _mp(sx * 11.65, -20.6), faint, 2.0)
+		for k in 9:
+			c.draw_circle(_mp(sx * 11.65, 8.0 - k * 3.55), 2.5, ink)
+	c.draw_arc(_mp(0, -4), 1.3 * 7.2, 0, TAU, 24, ink, 2.0)
+	c.draw_line(_mp(-2.0, 10), _mp(2.0, 10), Color(0.86, 0.79, 0.62), 4.0)
+	# Korridor
+	c.draw_rect(Rect2(_mp(-3.3, -22.4), _mp(3.3, -58) - _mp(-3.3, -22.4)), ink, false, 3.0)
+	c.draw_line(_mp(-1.7, -21), _mp(1.7, -21), Color(0.86, 0.79, 0.62), 5.0)
+	var lbl := func(txt: String, p: Vector2):
+		c.draw_string(font, p, txt, HORIZONTAL_ALIGNMENT_CENTER, 200, 16, ink)
+	lbl.call("Brunnen", _mp(0, -4) + Vector2(-100, 26))
+	lbl.call("Westarkade", _mp(-14, -5) + Vector2(-100, 0))
+	lbl.call("Ostarkade", _mp(14, -5) + Vector2(-100, 0))
+	lbl.call("Haupttor", _mp(0, 10) + Vector2(-100, 20))
+	lbl.call("Nordkorridor", _mp(0, -40) + Vector2(-100, 0))
+	# Figuren
+	if main and main.filch:
+		var p: Vector3 = main.filch.global_position
+		var mp := _mp(p.x, p.z)
+		var f: Vector3 = main.filch.forward()
+		c.draw_circle(mp, 7, Color(0.55, 0.1, 0.08))
+		c.draw_line(mp, mp + Vector2(f.x, -f.z) * 16, Color(0.55, 0.1, 0.08), 3.0)
+		c.draw_string(font, mp + Vector2(10, -8), "Ich", HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(0.55, 0.1, 0.08))
+	if main and main.cat:
+		var q: Vector3 = main.cat.global_position
+		c.draw_circle(_mp(q.x, q.z), 5, Color(0.35, 0.3, 0.25))
+		c.draw_string(font, _mp(q.x, q.z) + Vector2(8, 14), "Mrs. Norris", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(0.35, 0.3, 0.25))
+
+func toggle_map() -> void:
+	journal_box.visible = false
+	map_box.visible = not map_box.visible
+	map_draw.queue_redraw()
+
+func _build_journal() -> void:
+	journal_box = _parchment()
+	journal_box.offset_left = -360; journal_box.offset_right = 360; journal_box.offset_top = -260; journal_box.offset_bottom = 260
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 10)
+	journal_box.add_child(vb)
+	var t := Label.new(); t.text = "Nachtrunde – Notizen"; _ink(t, 28)
+	vb.add_child(t)
+	var b := Label.new()
+	b.text = "• Hof: Schnee bis zu den Knöcheln. Spuren prüfen – wer war nach Sperrstunde draußen?\n" + \
+		"• Haupttor verriegelt lassen. Schlüssel am Gürtel. NICHT verlieren.\n" + \
+		"• Rüstungen im Nordkorridor schon wieder verdreht. Peeves.\n" + \
+		"• Fässer an der Westarkade: Stinkbomben-Geruch. Weasleys?\n" + \
+		"• Mrs. Norris kontrolliert die Arkaden. Gutes Mädchen.\n\n" + \
+		"Tasten: E prüfen · M Karte · J Notizen · L Laterne · Q Mrs. Norris"
+	_ink(b, 19)
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.custom_minimum_size = Vector2(660, 0)
+	vb.add_child(b)
+
+func toggle_journal() -> void:
+	map_box.visible = false
+	journal_box.visible = not journal_box.visible
+
 func _process(dt: float) -> void:
+	if say_t > 0.0:
+		say_t -= dt
+		if say_t <= 0.0:
+			create_tween().tween_property(say_l, "modulate:a", 0.0, 0.6)
+	if map_box.visible:
+		map_draw.queue_redraw()
 	if toast_t > 0.0:
 		toast_t -= dt
 		if toast_t <= 0.0:

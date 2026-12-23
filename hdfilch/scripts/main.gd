@@ -140,6 +140,9 @@ func setup_input() -> void:
 	add_key("jump", [KEY_SPACE])
 	add_key("switch", [KEY_Q])
 	add_key("lantern", [KEY_L])
+	add_key("interact", [KEY_E])
+	add_key("map", [KEY_M])
+	add_key("journal", [KEY_J])
 	add_key("pause", [KEY_ESCAPE, KEY_P])
 	add_key("quality", [KEY_F1])
 	add_key("fullscreen", [KEY_F11])
@@ -173,6 +176,18 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("jump"):
 		if active.jump() and active == filch:
 			stamina = maxf(0.0, stamina - (0.02 if not active.climb.is_empty() else 0.01))
+	if e.is_action_pressed("interact") and active == filch:
+		var it := world.interact_near(filch.global_position)
+		if not it.is_empty():
+			hud.say(world.interact_line(it))
+			if it.sound == "clank" and audio_clank:
+				audio_clank.play()
+	if e.is_action_pressed("map"):
+		hud.toggle_map()
+		if audio_paper: audio_paper.play()
+	if e.is_action_pressed("journal"):
+		hud.toggle_journal()
+		if audio_paper: audio_paper.play()
 	if e.is_action_pressed("switch") and cat:
 		switch_actor(cat if active == filch else filch)
 	if e.is_action_pressed("lantern") and filch:
@@ -304,6 +319,8 @@ func _process(dt: float) -> void:
 		tw.tween_property(wind, "volume_db", -28.0 if ins else -16.0, 1.2)
 	_lantern(dt)
 	_breath(dt)
+	var near := world.interact_near(filch.global_position) if active == filch else {}
+	hud.prompt("E – " + near.label if not near.is_empty() else "")
 
 func cat_follow(dt: float) -> void:
 	var tgt := filch.global_position - filch.forward() * 1.1 + Vector3(sin(filch.yaw + 1.6), 0, cos(filch.yaw + 1.6)) * 0.7
@@ -412,6 +429,8 @@ func _breath(dt: float) -> void:
 
 # ---------------- Ton ----------------
 var audio_meow: AudioStreamPlayer
+var audio_clank: AudioStreamPlayer
+var audio_paper: AudioStreamPlayer
 func _audio() -> void:
 	for i in 4:
 		steps.append(load("res://assets/audio/step%d.wav" % i))
@@ -433,6 +452,14 @@ func _audio() -> void:
 	audio_meow.stream = load("res://assets/audio/meow.wav")
 	audio_meow.volume_db = -6.0
 	add_child(audio_meow)
+	audio_clank = AudioStreamPlayer.new()
+	audio_clank.stream = load("res://assets/audio/clank.wav")
+	audio_clank.volume_db = -8.0
+	add_child(audio_clank)
+	audio_paper = AudioStreamPlayer.new()
+	audio_paper.stream = load("res://assets/audio/paper.wav")
+	audio_paper.volume_db = -8.0
+	add_child(audio_paper)
 
 func _footprint(a: Actor) -> void:
 	if a.global_position.z < -21.2 or a.global_position.y > 0.3 or not a.is_on_floor():
@@ -575,6 +602,19 @@ func _preview() -> void:
 			update_camera(1.0 / 30.0)
 			await get_tree().process_frame
 		await _shot("p_game_gang", 1)
+		hud.toggle_map()
+		await _shot("p_map", 3)
+		hud.toggle_journal()
+		await _shot("p_journal", 3)
+		hud.toggle_journal()
+		var it := world.interact_near(Vector3(2.4, 0, -33.2))
+		place_actor(filch, Vector3(2.4, 0.1, -33.2), PI * 0.5)
+		hud.say(world.interact_line(it))
+		hud.prompt("E – " + it.label)
+		for i in 10:
+			update_camera(1.0 / 30.0)
+			await get_tree().process_frame
+		await _shot("p_tuer", 2)
 	get_tree().quit()
 
 # ---------------- Selbsttest der Steuerung (headless) ----------------
@@ -681,6 +721,21 @@ func _selftest() -> void:
 	await _sec(14.0)
 	Input.action_release("move_f")
 	_check("Korridor-Ende erreicht, nicht durchgefallen", filch.global_position.z < -50.0 and filch.global_position.y > -0.5, str(filch.global_position))
+	# Interaktion, Karte, Tagebuch
+	_check("Interaktionspunkte gefunden", world.interact.size() >= 6, str(world.interact.size()))
+	place_actor(filch, Vector3(2.4, 0.1, -33.2), PI)
+	await _sec(0.3)
+	var it := world.interact_near(filch.global_position)
+	_check("Tür in Reichweite", not it.is_empty() and it.key == "KTuer", str(it.get("key", "")))
+	await _tap("interact")
+	_check("E zeigt Text", hud.say_l.text != "", hud.say_l.text)
+	await _tap("map")
+	_check("M öffnet Karte", hud.map_box.visible)
+	await _tap("map")
+	_check("M schließt Karte", not hud.map_box.visible)
+	await _tap("journal")
+	_check("J öffnet Tagebuch", hud.journal_box.visible)
+	await _tap("journal")
 	# Pause
 	await _tap("pause")
 	_check("Pause an", get_tree().paused)
