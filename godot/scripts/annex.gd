@@ -43,13 +43,13 @@ func build(game) -> void:
 	name = "Annex"
 	st = Station.new()
 	st.root = self
-	M.stone = st.tex_mat("brick", Color(0.62, 0.6, 0.58), 0.3)
-	M.stone_dark = st.tex_mat("brick", Color(0.38, 0.37, 0.36), 0.3)
-	M.slab = st.tex_mat("slab", Color(0.6, 0.58, 0.55), 0.3)
-	M.slab_dark = st.tex_mat("slab", Color(0.36, 0.35, 0.33), 0.3)
-	M.wood = st.tex_mat("wood", Color(0.7, 0.55, 0.4), 0.6)
-	M.wood_dark = st.tex_mat("wood", Color(0.42, 0.3, 0.2), 0.6)
-	M.tile = st.tex_mat("terrazzo", Color(0.82, 0.86, 0.84), 0.35)
+	M.stone = st.hd("stone", Color(0.37, 0.33, 0.28), {"grime": 0.0})
+	M.stone_dark = st.hd("block", Color(0.25, 0.23, 0.2), {"grime": 0.0})
+	M.slab = st.hd("flag", Color(0.33, 0.3, 0.26))
+	M.slab_dark = st.hd("flag", Color(0.22, 0.2, 0.18))
+	M.wood = st.hd("wood", Color(0.31, 0.19, 0.11))
+	M.wood_dark = st.hd("wood_dark", Color(0.21, 0.14, 0.09))
+	M.tile = st.hd("tile", Color(0.62, 0.64, 0.6))
 	M.iron = st.col_mat(Color(0.18, 0.18, 0.2), 0.4, 0.8)
 	M.brass = st.col_mat(Color(0.8, 0.62, 0.3), 0.35, 0.85)
 	M.paper = st.col_mat(Color(0.93, 0.88, 0.75), 0.8)
@@ -73,9 +73,7 @@ func solid(x0: float, x1: float, z0: float, z1: float, b: float, t: float, mat: 
 
 func deco(c: Vector3, size: Vector3, mat: Material, parent: Node3D = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
+	mi.mesh = HdMat.box(size)
 	mi.material_override = mat
 	(parent if parent else self).add_child(mi)
 	mi.position = c + (Vector3(0, Y0, 0) if parent == null else Vector3.ZERO)
@@ -1131,9 +1129,7 @@ func _make_ramp(pivot: Vector3, rise: float, tips: Array, period: float, t0: flo
 	# bewegliche Treppe: Textur am Körper festmachen (Welt-Triplanar würde beim Drehen über die Stufen „schwimmen“)
 	if not M.has("stone_ramp"):
 		for key in ["stone", "stone_dark", "wood_dark"]:
-			var lm: BaseMaterial3D = (M[key] as BaseMaterial3D).duplicate()
-			lm.uv1_world_triplanar = false
-			M[key + "_ramp"] = lm
+			M[key + "_ramp"] = HdMat.local(M[key])
 	var n := int(L / 0.55)
 	for k in n:
 		var f := (k + 0.5) / n

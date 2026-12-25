@@ -31,7 +31,8 @@ static var gold_level := 0.1  # Dumbledores Goldbesatz (wächst mit den Kapiteln
 var air := false
 
 func setup(scene_path: String, kind := "student", h := 1.95) -> void:
-	model = load(scene_path).instantiate()
+	var hd := scene_path.ends_with("/filch.glb")
+	model = HD.filch() if hd else load(scene_path).instantiate()
 	add_child(model)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -50,7 +51,7 @@ func setup(scene_path: String, kind := "student", h := 1.95) -> void:
 			if tm.albedo_texture != null:
 				tm.albedo_color = Color(0.5, 0.5, 0.52)
 				torso.material_override = tm
-	rig = Rig.new(model, kind)
+	rig = RigHD.new(model, kind) if hd else Rig.new(model, kind)
 	head_h = h
 	body = StaticBody3D.new()
 	body.collision_layer = 1

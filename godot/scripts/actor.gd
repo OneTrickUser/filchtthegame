@@ -4,8 +4,8 @@ extends CharacterBody3D
 
 var kind := "filch"
 var model: Node3D
-var rig: Rig
-var cat_anim: CatAnim
+var rig: RigHD
+var cat_anim: CatHD
 var radius := 0.32
 var height := 1.7
 var walk_speed := 2.5
@@ -28,9 +28,7 @@ var frozen := false
 var t := 0.0
 var last_safe := Vector3.ZERO
 var mop: Node3D
-var mop_base: Transform3D
-var lantern: Node3D
-var lantern_glass: MeshInstance3D
+var lantern: HdLantern
 var lantern_light: OmniLight3D
 var mopping := false
 var grab_cd := 0.0
@@ -55,93 +53,29 @@ func setup(k: String, scene_path: String) -> void:
 	cs.shape = cap
 	cs.position.y = cap.height / 2.0
 	add_child(cs)
-	model = load(scene_path).instantiate()
-	add_child(model)
-	for mi in model.find_children("*", "MeshInstance3D", true, false):
-		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	if kind == "cat":
-		CatAnim.restyle(model)
-		cat_anim = CatAnim.new(model)
+		model = HD.norris()
+		add_child(model)
+		cat_anim = CatHD.new(model)
 	else:
-		rig = Rig.new(model, kind)
-	mop = model.find_child("mop", true, false)
-	if mop:
-		mop_base = mop.transform
+		model = HD.filch()
+		add_child(model)
+		rig = RigHD.new(model, kind)
+		mop = HD.mop()
+		mop.name = "mop"
 		mop.visible = false
-	_find_lantern()
+		model.add_child(mop)
+		lantern = HdLantern.attach(model.find_child("Skeleton3D", true, false) as Skeleton3D)
+		lantern_light = lantern.light
 	floor_snap_length = 0.35
 	floor_max_angle = deg_to_rad(50)
 	safe_margin = 0.02
 
-# Der Import macht aus den Laternenteilen Knochen + BoneAttachment3D (der Knoten "lantern" wird zum Knochen).
-# Teile = alle Anhänge, deren Knochen am Knochen "lantern" hängt.
-var lantern_parts: Array = []
-func _find_lantern() -> void:
-	var sk: Skeleton3D = model.find_child("Skeleton3D", true, false) as Skeleton3D
-	var li := sk.find_bone("lantern") if sk else -1
-	if li < 0:
-		return
-	for ba: BoneAttachment3D in sk.find_children("*", "BoneAttachment3D", false, false):
-		var bi := sk.find_bone(ba.bone_name)
-		if bi >= 0 and (bi == li or sk.get_bone_parent(bi) == li):
-			lantern_parts.append(ba)
-			if ba.bone_name == "lanternGlass":
-				lantern = ba
-				for c in ba.get_children():
-					if c is MeshInstance3D:
-						lantern_glass = c
-	if lantern_parts.is_empty():
-		return
-	if lantern == null:
-		lantern = lantern_parts[0]
-	if lantern_glass:
-		var mat := lantern_glass.get_active_material(0)
-		if mat is StandardMaterial3D:
-			lantern_glass.material_override = mat.duplicate()
-	lantern_light = OmniLight3D.new()
-	lantern_light.light_color = Color(1.0, 0.7, 0.32)
-	lantern_light.omni_range = 7.0
-	lantern_light.light_energy = 0.0
-	lantern_light.shadow_enabled = false
-	lantern.add_child(lantern_light)
-
-# Wischen: Mopp-Kopf schwingt vor Filch über den Boden, der Stiel zeigt immer in die Hände
-var _skel: Skeleton3D
-func _place_mop() -> void:
-	if _skel == null:
-		_skel = model.find_child("Skeleton3D", true, false) as Skeleton3D
-	var par := mop.get_parent() as Node3D
-	if _skel == null or par == null:
-		return
-	var bl := _skel.find_bone("handL")
-	var br := _skel.find_bone("handR")
-	if bl < 0 or br < 0:
-		return
-	# Handmitte statt Handgelenk (Knochen zeigen entlang ihrer y-Achse)
-	var pl := _skel.get_bone_global_pose(bl)
-	var pr := _skel.get_bone_global_pose(br)
-	var hl := _skel.global_transform * (pl.origin + pl.basis.y.normalized() * 0.07)
-	var hr := _skel.global_transform * (pr.origin + pr.basis.y.normalized() * 0.07)
-	# Der Stiel läuft durch beide Hände (rechts oben, links tiefer); der Kopf sitzt dort, wo die Linie den Boden trifft
-	var top := par.to_local(hr)
-	var low := par.to_local(hl)
-	var up := top - low
-	if up.length() < 0.05:
-		return
-	up = up.normalized()
-	var floor_y := par.to_local(model.to_global(Vector3(0, 0.03, 0))).y
-	var head := low - up * ((low.y - floor_y) / maxf(up.y, 0.3))
-	var fwd := par.to_local(model.to_global(Vector3(0, 0, 1))) - par.to_local(model.to_global(Vector3.ZERO))
-	var x := up.cross(fwd).normalized()
-	var z := x.cross(up).normalized()
-	mop.transform = Transform3D(Basis(x, up, z), head)
-
 func set_lantern_mode(mode: int) -> void:
 	lantern_mode = mode
-	if lantern_glass and lantern_glass.material_override is StandardMaterial3D:
-		var m := lantern_glass.material_override as StandardMaterial3D
-		m.emission_energy_multiplier = 1.6 if mode == 0 else 0.0
-		m.albedo_color = Color(1, 0.64, 0.19, 0.85) if mode == 0 else Color(0.35, 0.3, 0.24, 0.6)
+	if lantern:
+		lantern.visible = mode != 2
+		lantern.set_on(mode == 0)
 
 func forward() -> Vector3:
 	return Vector3(sin(yaw), 0, cos(yaw))
@@ -182,6 +116,8 @@ func _physics_process(dt: float) -> void:
 		_try_step(hv, dt)
 	if not was_floor and is_on_floor():
 		landed.emit(air_peak - global_position.y)
+		if rig: rig.land()
+		elif cat_anim: cat_anim.land()
 		air_peak = global_position.y
 	# Stufen hoch/runter: Körper gleitet sanft nach, statt zu springen
 	var dy := global_position.y - y0
@@ -190,6 +126,8 @@ func _physics_process(dt: float) -> void:
 	step_vis = clampf(move_toward(step_vis, 0.0, dt * (2.6 + absf(step_vis) * 6.0)), -0.7, 0.7)
 	if rig:
 		rig.step_off = step_vis
+	elif cat_anim:
+		model.position.y = step_vis
 	if is_on_floor():
 		last_safe = global_position
 	elif global_position.y < last_safe.y - 30.0:
@@ -225,6 +163,9 @@ func _animate(dt: float) -> void:
 	var air := not is_on_floor() and climb.is_empty()
 	if rig:
 		rig.air = air
+		rig.vy = velocity.y
+		rig.climb_ref = climb
+		rig.limp = speed_mul < 0.9      # Humpeln nach einem Sturz
 		rig.crouch = lerpf(rig.crouch, 1.0 if sneaking else 0.0, minf(1.0, dt * 8.0))
 		rig.carrying = carried != null
 		rig.mopping = mopping
@@ -232,10 +173,9 @@ func _animate(dt: float) -> void:
 		if mop:
 			mop.visible = mopping
 			if mopping:
-				_place_mop()
-		var lv := not mopping and lantern_mode != 2
-		for p: Node3D in lantern_parts:
-			p.visible = lv
+				mop.transform = (rig as RigHD).mop_xf
+		if lantern:
+			lantern.at_hip = mopping or carried != null or rig.tinker or not climb.is_empty() or rig.idle_type == "wand"
 	elif cat_anim:
 		cat_anim.air = air
 		cat_anim.crouch = lerpf(cat_anim.crouch, 1.0 if sneaking else 0.0, minf(1.0, dt * 8.0))

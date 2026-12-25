@@ -556,7 +556,7 @@ func _attach_wand(on: bool) -> void:
 	stick.material_override = st.col_mat(Color(0.25, 0.15, 0.08), 0.6)
 	var bi := -1
 	if sk:
-		for nm in ["hand.R", "handR", "hand_R", "Hand.R"]:
+		for nm in ["wrist.R", "hand.R", "handR", "hand_R", "Hand.R"]:
 			bi = sk.find_bone(nm)
 			if bi >= 0:
 				break
@@ -566,6 +566,11 @@ func _attach_wand(on: bool) -> void:
 		ba.bone_idx = bi
 		ba.add_child(stick)
 		stick.position = Vector3(0, 0.12, 0.03)
+		var fi := sk.find_bone("finger3-1.R")
+		if fi >= 0:        # HD-Filch: Stab entlang der Finger
+			var dv := (sk.get_bone_global_rest(fi).origin - sk.get_bone_global_rest(bi).origin).normalized()
+			stick.basis = Basis(Quaternion(Vector3.UP, dv))
+			stick.position = dv * 0.22 + Vector3(0, -0.02, 0)
 		wand = ba
 	else:
 		g.filch.add_child(stick)

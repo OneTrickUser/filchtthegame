@@ -32,12 +32,12 @@ func build(parent: Node3D) -> void:
 	root.name = "Village"
 	parent.add_child(root)
 	M.brick = tex_mat("brick", Color(0.92, 0.9, 0.88), 0.3)
-	M.stone = tex_mat("slab", Color(0.62, 0.6, 0.58), 0.25)
+	M.stone = hd("stone", Color(0.36, 0.34, 0.31))
 	M.slab = tex_mat("slab", Color(0.66, 0.64, 0.6), 0.3)
 	M.wood = tex_mat("wood", Color(1, 1, 1), 0.6)
-	M.dark_wood = tex_mat("wood", Color(0.45, 0.35, 0.28), 0.6)
+	M.dark_wood = hd("wood_dark", Color(0.2, 0.13, 0.08))
 	M.gravel = tex_mat("gravel", Color(0.8, 0.78, 0.74), 0.8)
-	M.dirt = tex_mat("gravel", Color(0.62, 0.5, 0.38), 0.6)
+	M.dirt = hd("dirt", Color(0.24, 0.18, 0.12))
 	M.red = tex_mat("paint", Color(0.55, 0.06, 0.07), 0.3)
 	M.red.metallic = 0.2
 	M.black = tex_mat("paint", Color(0.07, 0.07, 0.08), 0.3)
@@ -47,14 +47,14 @@ func build(parent: Node3D) -> void:
 	M.steel = col_mat(Color(0.55, 0.56, 0.58), 0.3, 0.9)
 	M.iron = col_mat(Color(0.1, 0.1, 0.11), 0.5, 0.7)
 	M.window = col_mat(Color(0.9, 0.7, 0.4), 0.2, 0.0, Color(1.0, 0.66, 0.32), 0.9)
-	M.leather = tex_mat("paint", Color(0.35, 0.2, 0.12), 0.8)
-	M.tweed = tex_mat("paint", Color(0.3, 0.32, 0.22), 0.8)
+	M.leather = HdMat.paint(Color(0.35, 0.2, 0.12), "brown_leather", 1.6)
+	M.tweed = HdMat.paint(Color(0.3, 0.32, 0.22), "poly_wool_herringbone", 2.0)
 	M.lamp = col_mat(Color(1, 0.9, 0.7), 0.3, 0.0, Color(1.0, 0.8, 0.5), 4.0)
-	M.roof = tex_mat("slab", Color(0.25, 0.22, 0.24), 0.4)
-	M.leaf = col_mat(Color(0.12, 0.2, 0.1), 0.9)
+	M.roof = hd("roof", Color(0.15, 0.135, 0.14))
+	M.leaf = hd("hedge", Color(0.12, 0.2, 0.1))
 	M.pine = col_mat(Color(0.08, 0.15, 0.1), 0.9)
-	M.bark = col_mat(Color(0.25, 0.18, 0.12), 0.9)
-	M.castle = col_mat(Color(0.2, 0.2, 0.26), 0.9)
+	M.bark = hd("bark", Color(0.25, 0.19, 0.13))
+	M.castle = hd("stone", Color(0.2, 0.2, 0.25), {"scale": 0.15})
 	M.castle_win = col_mat(Color(1, 0.8, 0.45), 0.5, 0.0, Color(1.0, 0.75, 0.4), 5.0)
 	var water := StandardMaterial3D.new()
 	water.albedo_color = Color(0.05, 0.08, 0.14)
@@ -494,7 +494,7 @@ func build_stream() -> void:
 	# Ufersteine
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 99
-	var stone_m := tex_mat("slab", Color(0.5, 0.5, 0.52), 0.6)
+	var stone_m := hd("trim", Color(0.27, 0.27, 0.28))
 	M.stone_round = stone_m
 	for i in 40:
 		var x := rng.randf_range(-2, 30)

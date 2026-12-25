@@ -24,10 +24,13 @@ uniform float wet = 0.0;
 uniform float grime = 0.25;        // dunklere, feuchte Zone unten an Wänden
 uniform float ao_strength = 1.0;
 uniform float sparkle = 1.0;
+uniform float base_y = 0.0;         // Bodenhöhe des Raums (für die Schmutzzone)
+uniform bool local_space = false;   // für bewegte Dinge: Muster klebt am Objekt statt an der Welt
 
 varying vec3 wpos;
 varying vec3 wnrm;
 varying float vsnow;
+varying float vup;
 
 float hash3(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float vnoise(vec3 x) {
@@ -40,6 +43,11 @@ void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vsnow = COLOR.r;
+	vup = wnrm.y;
+	if (local_space) {
+		wpos = VERTEX;
+		wnrm = NORMAL;
+	}
 	// Schnee auf dem Boden etwas anheben (Wehen)
 	if (vcol_snow > 0.0) {
 		float s = smoothstep(0.35, 1.0, COLOR.r) * vcol_snow;
@@ -81,13 +89,13 @@ void fragment() {
 	float ao = mix(1.0, arm.r, ao_strength);
 	// Feuchte/Schmutz unten an Wänden
 	float wall = 1.0 - abs(n.y);
-	float low = (1.0 - smoothstep(0.0, 1.2 + big * 0.8, wpos.y)) * wall * grime;
+	float low = (1.0 - smoothstep(0.0, 1.2 + big * 0.8, wpos.y - base_y)) * wall * grime;
 	alb *= 1.0 - low * 0.45;
 	rough = mix(rough, rough * 0.6, low);
 	// Schnee
 	float s = 0.0;
 	if (snow > 0.0) {
-		float up = smoothstep(0.55, 0.85, n.y);
+		float up = smoothstep(0.55, 0.85, vup);
 		s = up * snow * smoothstep(0.25, 0.6, vnoise(wpos * 2.1) * 0.6 + big * 0.6);
 	}
 	if (vcol_snow > 0.0) {
@@ -112,5 +120,5 @@ void fragment() {
 	METALLIC = metal * arm.b + metal * 0.0;
 	AO = ao;
 	AO_LIGHT_AFFECT = 0.35;
-	NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+	NORMAL = normalize(((local_space ? VIEW_MATRIX * MODEL_MATRIX : VIEW_MATRIX) * vec4(nw, 0.0)).xyz);
 }

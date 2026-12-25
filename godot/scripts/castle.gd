@@ -46,6 +46,28 @@ func _shadows(n: Node) -> void:
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
+# Oberflächen des Schloss-Modells → Fotoscan-Materialien [Art, Zielfarbe, Werte]
+const HDM := {
+	"pflaster": ["cobble", Color(0.42, 0.41, 0.38)],
+	"wiese": ["grass", Color(0.24, 0.34, 0.14)],
+	"rasen": ["grass", Color(0.26, 0.38, 0.14)],
+	"laub1": ["hedge", Color(0.2, 0.32, 0.11)], "laub2": ["hedge", Color(0.15, 0.26, 0.08)],
+	"tanne1": ["hedge", Color(0.13, 0.22, 0.1)], "tanne2": ["hedge", Color(0.1, 0.18, 0.08)],
+	"hecke": ["hedge", Color(0.15, 0.27, 0.08), {"scale": 1.4}],
+	"rinde": ["bark", Color(0.28, 0.21, 0.15)],
+	"stein_grau": ["trim", Color(0.38, 0.37, 0.33)],
+	"mauer_grau": ["stone", Color(0.4, 0.4, 0.37)],
+	"mauer_hell": ["block", Color(0.6, 0.52, 0.4)],
+	"kuebel": ["trim", Color(0.5, 0.47, 0.4)],
+	"tuerholz": ["door", Color(0.22, 0.14, 0.09)],
+	"bank": ["wood", Color(0.33, 0.2, 0.11)],
+	"kies": ["gravel", Color(0.55, 0.45, 0.38)],
+	"innenwand": ["block", Color(0.36, 0.27, 0.19)],
+	"aussenwand": ["stone", Color(0.52, 0.42, 0.29)],
+	"dach": ["roof", Color(0.24, 0.23, 0.29)],
+	"innenboden": ["flag", Color(0.3, 0.27, 0.23)],
+}
+
 func _fix_materials(root: Node) -> void:
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var nm := String(mi.name)
@@ -63,6 +85,10 @@ func _fix_materials(root: Node) -> void:
 		for i in mi.mesh.get_surface_count():
 			var m := mi.mesh.surface_get_material(i) as StandardMaterial3D
 			if m == null:
+				continue
+			if m.resource_name.begins_with("HD_") and HDM.has(m.resource_name.substr(3)):
+				var h: Array = HDM[m.resource_name.substr(3)]
+				mi.set_surface_override_material(i, HdMat.surf(h[0], h[1], h[2] if h.size() > 2 else {}))
 				continue
 			m = m.duplicate()
 			if add:

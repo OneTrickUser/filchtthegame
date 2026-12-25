@@ -142,9 +142,15 @@ func apply(g) -> void:
 	# Grafik
 	var q: int = v.quality
 	var vp: Viewport = g.get_viewport()
-	vp.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
-	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if q < 2 else Viewport.SCREEN_SPACE_AA_DISABLED
-	vp.scaling_3d_scale = [0.75, 0.9, 1.0][q]
+	# FSR2 statt MSAA/TAA: glättet auch Haare, Fell und Stoff und bleibt scharf
+	var fplus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	vp.msaa_3d = Viewport.MSAA_DISABLED if fplus else [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if fplus else Viewport.SCREEN_SPACE_AA_FXAA
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if fplus else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.fsr_sharpness = 0.3
+	vp.scaling_3d_scale = [0.67, 0.85, 1.0][q]
+	if g.filch and g.filch.lantern_light:
+		g.filch.lantern_light.shadow_enabled = q >= 1
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
 	RenderingServer.directional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_SOFT_VERY_LOW, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_HIGH][q])
 	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])

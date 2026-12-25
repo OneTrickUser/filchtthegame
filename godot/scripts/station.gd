@@ -13,20 +13,17 @@ var row_cases: Array = []
 var cart_node: Node3D
 const CART_AT := Vector3(9.4, 0, 1.4)
 
-func tex_mat(name: String, tint := Color.WHITE, scale := 0.5, rough := 1.0) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = load("res://textures/%s.png" % name)
-	m.albedo_color = tint
-	m.normal_enabled = true
-	m.normal_texture = load("res://textures/%s_n.png" % name)
-	m.normal_scale = 1.0
-	m.roughness_texture = load("res://textures/%s_r.png" % name)
-	m.roughness = rough
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3.ONE * scale
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return m
+# Fotoscan-Oberfläche; „tint“ färbt relativ zur alten gemalten Textur (so bleibt die Farbstimmung der Level gleich)
+func tex_mat(name: String, tint := Color.WHITE, _scale := 0.5, rough := 1.0, o := {}) -> Material:
+	var t := tint.srgb_to_linear()
+	if name == "paint":
+		return HdMat.paint(Color(tint.r * 0.89, tint.g * 0.89, tint.b * 0.89), "painted_plaster_wall", 0.8, rough * 0.85, 0.6)
+	var old: Vector3 = HdMat.OLD.get(name, HdMat.OLD.slab)
+	return HdMat.surf_lin(name, Vector3(old.x * t.r, old.y * t.g, old.z * t.b), o)
+
+# Fotoscan-Oberfläche mit direkter Zielfarbe
+func hd(kind: String, col: Color, o := {}) -> Material:
+	return HdMat.surf(kind, col, o)
 
 func col_mat(c: Color, rough := 0.7, metal := 0.0, emit := Color.BLACK, emit_e := 0.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
@@ -41,9 +38,7 @@ func col_mat(c: Color, rough := 0.7, metal := 0.0, emit := Color.BLACK, emit_e :
 
 func box(center: Vector3, size: Vector3, mat: Material, collide := true, parent: Node3D = null) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = size
-	mi.mesh = bm
+	mi.mesh = HdMat.box(size)
 	mi.material_override = mat
 	mi.position = center
 	(parent if parent else root).add_child(mi)
@@ -128,8 +123,8 @@ func make_mats() -> void:
 	M.gold = col_mat(Color(0.85, 0.65, 0.25), 0.35, 0.8)
 	M.steel = col_mat(Color(0.55, 0.56, 0.58), 0.3, 0.9)
 	M.window = col_mat(Color(0.9, 0.75, 0.45), 0.2, 0.0, Color(1.0, 0.75, 0.4), 1.4)
-	M.leather = tex_mat("paint", Color(0.35, 0.2, 0.12), 0.8)
-	M.tweed = tex_mat("paint", Color(0.3, 0.32, 0.22), 0.8)
+	M.leather = HdMat.paint(Color(0.35, 0.2, 0.12), "brown_leather", 1.6)
+	M.tweed = HdMat.paint(Color(0.3, 0.32, 0.22), "poly_wool_herringbone", 2.0)
 	M.yellow = col_mat(Color(0.95, 0.78, 0.15), 0.6)
 	M.glass = col_mat(Color(0.85, 0.9, 0.95), 0.2, 0.0, Color(0.85, 0.92, 1.0), 1.1)
 	M.lamp = col_mat(Color(1, 0.9, 0.7), 0.3, 0.0, Color(1.0, 0.8, 0.5), 3.0)

@@ -20,9 +20,9 @@ func build_feast(parent: Node3D) -> void:
 	root.name = "GreatHall"
 	root.position = AT
 	parent.add_child(root)
-	M.floor = tex_mat("slab", Color(0.55, 0.52, 0.5), 0.3)
-	M.wall = tex_mat("brick", Color(0.62, 0.58, 0.52), 0.25)
-	M.wood = tex_mat("wood", Color(0.75, 0.6, 0.45), 0.6)
+	M.floor = hd("flag", Color(0.28, 0.25, 0.22))
+	M.wall = hd("block", Color(0.36, 0.3, 0.23))
+	M.wood = hd("wood", Color(0.31, 0.19, 0.1))
 	M.gold = col_mat(Color(0.85, 0.65, 0.25), 0.35, 0.8)
 	M.plate = col_mat(Color(0.9, 0.75, 0.35), 0.3, 0.9)
 	M.candle = col_mat(Color(1, 0.95, 0.85), 0.5, 0.0, Color(1.0, 0.85, 0.55), 1.2)

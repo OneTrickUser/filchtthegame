@@ -8,3 +8,4 @@ musik/*.ogg
 musik/*.wav
 !textures/*.import
 !audio/*.import
+!assets/**/*.import

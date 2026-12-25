@@ -58,8 +58,6 @@ func run(main, mode: String) -> void:
 		await follow_test()
 	elif mode == "climb":
 		await climb_test()
-	elif mode == "mopsearch":
-		await mop_search()
 	elif mode == "props":
 		await props_test()
 	elif mode == "peek":
@@ -168,6 +166,8 @@ func run(main, mode: String) -> void:
 			await secs(0.35)
 			await shot("tk_%02d" % k2)
 			k2 += 1
+	elif mode == "still":
+		await still()
 	elif mode == "levels":
 		m.show_title()
 		await secs(2.0)
@@ -196,7 +196,7 @@ func run(main, mode: String) -> void:
 	elif mode == "lantern":
 		level_mode("village")
 		var f = m.filch
-		out("Laterne: %d Teile, Glas=%s, Licht=%s" % [f.lantern_parts.size(), f.lantern_glass != null, f.lantern_light != null])
+		out("Laterne: %s, Licht=%s" % [f.lantern != null, f.lantern_light != null])
 		place(f, Vector3(10, 0, -60), PI)
 		cam(PI * 0.15, -0.15, 3.2)
 		for md in 3:
@@ -224,6 +224,75 @@ func run(main, mode: String) -> void:
 		await secs(0.5)
 		await shot("s_back")
 	m.get_tree().quit()
+
+# Standbilder: Level laden, freie Kameras. LEVEL=station|village|ride|castle|dusk|schloss (alles aus Kapitel 3)|fest
+# CAMS="x,y,z,zielx,ziely,zielz[,fov];..."  mit „a“ davor: Höhe relativ zu den Innenräumen (Annex)
+func still() -> void:
+	var t0 := Time.get_ticks_msec()
+	var lv := OS.get_environment("LEVEL")
+	m.state = "title" if lv == "dusk" else "play"
+	m.load_level("castle" if lv in ["castle", "dusk", "schloss", "fest"] else lv)
+	m.state = "play"
+	m.ui.show_hud(false)
+	m.ui.fade_rect.color.a = 0.0
+	if lv == "schloss":
+		var C := Chapter3.new(m)
+		var an := Annex.new()
+		C.annex = an
+		m.lnode(an)
+		an.build(m)
+		an.build_library()
+		an.fill_shelf(12)
+		an.castle_door_meshes()
+		an.make_doors(func(): return true, func(): return true)
+		var tun := Tunnels.new()
+		m.lnode(tun)
+		tun.setup(m, true)
+		m.grounds = Grounds.new()
+		m.lnode(m.grounds)
+		m.grounds.build(m, true)
+		m.freeroam = FreeRoam.new()
+		m.lnode(m.freeroam)
+		m.freeroam.setup(m, an, m.grounds)
+		if OS.get_environment("SKY") != "":
+			m._set_sky(OS.get_environment("SKY"))
+	elif lv == "fest":
+		var hall := GreatHall.new()
+		hall.build_feast(m.level_root)
+		hall.seat(m)
+	out("Level gebaut: %d ms" % (Time.get_ticks_msec() - t0))
+	var vp: Viewport = m.get_viewport()
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
+	vp.scaling_3d_scale = 1.0
+	var env: Environment = m.world_env.environment
+	if OS.get_environment("VOLL") == "":
+		env.ssil_enabled = false
+		env.volumetric_fog_enabled = false
+		RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_LOW, true, 0.5, 2, 50, 300)
+	var c := Camera3D.new()
+	m.add_child(c)
+	c.far = 1500.0
+	await frames(2)
+	m.get_tree().paused = true
+	var i := 0
+	for v in OS.get_environment("CAMS").split(";"):
+		var up := Annex.Y0 if v.begins_with("a") else 0.0
+		var f := v.trim_prefix("a").split_floats(",")
+		var p := Vector3(f[0], f[1] + up, f[2])
+		c.fov = f[6] if f.size() > 6 else 65.0
+		c.global_position = p
+		c.look_at(Vector3(f[3], f[4] + up, f[5]))
+		c.current = true
+		if m.grounds and OS.get_environment("FILCH") == "1":
+			pass
+		if OS.get_environment("FILCH") == "1":
+			m.filch.global_position = Vector3(f[3], f[4] + up - 1.0, f[5])
+		for k in (5 if i == 0 else 2):
+			await frames(1)
+			out("Bild %d.%d: %d ms" % [i, k, Time.get_ticks_msec() - t0])
+		await shot("view_%d" % i)
+		i += 1
+	out("fertig: %d ms" % (Time.get_ticks_msec() - t0))
 
 func castle_mode() -> void:
 	m.load_level("castle")
@@ -570,10 +639,10 @@ func props_test() -> void:
 	await secs(0.3)
 	var f = m.filch
 	out("Mopp: sichtbar=%s pos=%s filch=%s" % [f.mop.visible, f.mop.global_position, f.global_position])
-	var sk: Skeleton3D = f._skel
+	var sk: Skeleton3D = f.model.find_child("Skeleton3D", true, false)
 	if sk:
-		var L: Vector3 = f.model.to_local(sk.global_transform * sk.get_bone_global_pose(sk.find_bone("handL")).origin)
-		var R: Vector3 = f.model.to_local(sk.global_transform * sk.get_bone_global_pose(sk.find_bone("handR")).origin)
+		var L: Vector3 = f.model.to_local(sk.global_transform * sk.get_bone_global_pose(sk.find_bone("wrist.L")).origin)
+		var R: Vector3 = f.model.to_local(sk.global_transform * sk.get_bone_global_pose(sk.find_bone("wrist.R")).origin)
 		var mh: Vector3 = f.model.to_local(f.mop.global_position)
 		var mt: Vector3 = f.model.to_local(f.mop.global_position + f.mop.global_transform.basis.y.normalized())
 		var dl: float = (L - mh).cross((mt - mh).normalized()).length()
@@ -605,63 +674,6 @@ func props_test() -> void:
 func _hand(f, sk: Skeleton3D, n: String) -> Vector3:
 	return f.model.to_local(sk.global_transform * sk.get_bone_global_pose(sk.find_bone(n)).origin)
 
-func mop_search() -> void:
-	level_mode("castle")
-	m.dev_drive = true
-	var f = m.filch
-	place(f, Vector3(-1.0, 0, -18), PI * 0.5)
-	f.mopping = true
-	f.rig.mop_sweep = 0.0
-	await secs(0.5)
-	var sk: Skeleton3D = f._skel
-	# 1) rechte Hand hoch vor die Brust
-	var best := -99.0
-	var br := Vector4()
-	for uy in [-0.5, 0.0, 0.5]:
-		for ux in [-0.8, -1.1, -1.4, -1.7]:
-			for uz in [-0.6, -0.3, 0.0, 0.3]:
-				for fa in [-0.6, -1.0, -1.4, -1.8]:
-					f.rig.mop_r = Vector3(ux, uz, fa)
-					f.rig.mop_ry = uy
-					await m.get_tree().process_frame
-					await m.get_tree().process_frame
-					var R := _hand(f, sk, "handR")
-					var sc := -absf(R.y - 1.32) * 2.0 - absf(R.x) * 2.0 - absf(R.z - 0.32) * 1.5
-					if sc > best:
-						best = sc
-						br = Vector4(ux, uz, fa, uy)
-	f.rig.mop_r = Vector3(br.x, br.y, br.z)
-	f.rig.mop_ry = br.w
-	await frames(2)
-	out("rechte Hand: Pose %s -> %s" % [br, _hand(f, sk, "handR")])
-	# 2) linke Hand tiefer auf die Linie zum Boden vor Filch
-	var bestl := 99.0
-	var bl := Vector4()
-	for uy in [-0.5, 0.0, 0.5]:
-		for ux in [-0.3, -0.6, -0.9, -1.2]:
-			for uz in [-0.2, 0.1, 0.4, 0.7]:
-				for fa in [0.0, -0.3, -0.6, -0.9]:
-					f.rig.mop_l = Vector3(ux, uz, fa)
-					f.rig.mop_ly = uy
-					await m.get_tree().process_frame
-					await m.get_tree().process_frame
-					var R := _hand(f, sk, "handR")
-					var L := _hand(f, sk, "handL")
-					var dir := L - R
-					var d := 99.0
-					if dir.y < -0.15:
-						var k: float = (R.y - 0.03) / -dir.y
-						var fl: Vector3 = R + dir * k
-						d = absf(fl.z - 0.8) + absf(fl.x) * 1.5
-					if d < bestl:
-						bestl = d
-						bl = Vector4(ux, uz, fa, uy)
-	f.rig.mop_l = Vector3(bl.x, bl.y, bl.z)
-	f.rig.mop_ly = bl.w
-	await frames(2)
-	out("linke Hand: Pose %s -> %s, Fehler %.2f" % [bl, _hand(f, sk, "handL"), bestl])
-
-# Blickpunkte für Kamerafahrten suchen: PEEK="x,y,z>x,y,z;..." (Position>Ziel)
 func peek() -> void:
 	castle_mode()
 	m.state = "play"

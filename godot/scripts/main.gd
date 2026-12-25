@@ -56,6 +56,7 @@ var hp_hurt_t := -99.0
 var downed := false
 var conf_carried := 0       # konfiszierte Sachen, die Filch noch bei sich trägt (im Büro automatisch eingelagert)
 var exhausted := false
+var eye_strain := 0.0
 var collected: Array = []
 var save := {}
 var step_acc := 0.0
@@ -132,7 +133,8 @@ func _ready() -> void:
 			dev_mode = a.substr(6)
 		elif a == "--continue":
 			boot_action = "continue"
-	await make_portraits()
+	if dev_mode != "still":
+		await make_portraits()
 	if dev_mode != "":
 		dev_run = DevRun.new()
 		dev_run.run(self, dev_mode)
@@ -915,6 +917,11 @@ func _process(dt: float) -> void:
 		var standing := dir.length() < 0.1 or active != filch
 		stamina = minf(1.0, stamina + dt * (0.2 if standing else 0.08))
 	ui.set_stamina(stamina)
+	# rote Augen: kleiner Hinweis auf Erschöpfung oder wenig Leben
+	var es := maxf(1.0 if exhausted else smoothstep(0.55, 0.08, stamina), smoothstep(60.0, 20.0, hp))
+	eye_strain = move_toward(eye_strain, es, dt * 0.8)
+	if CharMats.eye_mat:
+		CharMats.eye_mat.set_shader_parameter("strain", eye_strain)
 	active.want_run = running
 	filch.sneaking = sneak_on and can_move and active == filch
 	var other := cat if active == filch else filch
@@ -947,7 +954,41 @@ func _process(dt: float) -> void:
 		audio.set_outdoors(not ins and castle != null)
 	_lantern(dt)
 
+# Führungslicht nur für Filch und Mrs. Norris (Ebene 2), damit Stoff und Gesicht auch im Dunkeln lesbar bleiben
+var fill_l: OmniLight3D
+var rim_l: OmniLight3D
+func _figure_light() -> void:
+	if fill_l == null:
+		for k in 2:
+			var l := OmniLight3D.new()
+			l.light_cull_mask = 2
+			l.shadow_caster_mask = 2
+			l.light_volumetric_fog_energy = 0.0
+			l.light_indirect_energy = 0.0
+			l.omni_range = 6.0
+			l.light_size = 0.05
+			l.light_specular = 0.25 if k == 0 else 0.6
+			add_child(l)
+			if k == 0: fill_l = l
+			else: rim_l = l
+	var c := get_viewport().get_camera_3d()
+	if c == null or active == null or not active.is_inside_tree():
+		return
+	var p := active.global_position + Vector3.UP * (1.2 if active == filch else 0.3)
+	var back := c.global_position - p
+	back.y = 0.0
+	back = back.normalized() if back.length() > 0.05 else Vector3.BACK
+	var side := back.cross(Vector3.UP)
+	fill_l.global_position = p + back * 1.2 - side * 2.0 + Vector3.UP * 1.7
+	rim_l.global_position = p - back * 1.6 + side * 1.3 + Vector3.UP * 1.2
+	var dark := inside or dark_level
+	fill_l.light_color = Color(1.0, 0.84, 0.68)
+	fill_l.light_energy = 1.0 if dark else 0.4
+	rim_l.light_color = Color(1.0, 0.78, 0.55) if inside else Color(0.62, 0.75, 1.0)
+	rim_l.light_energy = 1.1 if dark else 0.5
+
 func _lantern(dt: float) -> void:
+	_figure_light()
 	if filch.lantern_light:
 		var want := 0.0
 		if filch.lantern_mode == 0:
@@ -1458,9 +1499,11 @@ func make_portraits() -> void:
 	vp.add_child(cam)
 	cam.current = true
 	for e in list:
-		var m: Node3D = load(e[1]).instantiate()
-		if e[0] == "norris":
-			CatAnim.restyle(m)
+		var m: Node3D
+		match e[0]:
+			"filch": m = HD.filch()
+			"norris": m = HD.norris()
+			_: m = load(e[1]).instantiate()
 		vp.add_child(m)
 		m.rotation.y = -0.25 if e[0] == "george" else 0.25
 		var hp := _head_pos(m)
