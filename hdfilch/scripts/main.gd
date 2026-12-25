@@ -15,6 +15,7 @@ var cat: Actor
 var active: Actor
 var sneak_on := false
 var stamina := 1.0
+var eye_strain := 0.0
 var exhausted := false
 var t := 0.0
 var step_acc := 0.0
@@ -111,11 +112,12 @@ func save_settings() -> void:
 func set_quality(q: int) -> void:
 	quality = clampi(q, 0, 2)
 	world.apply_quality(quality)
-	get_viewport().use_taa = quality >= 1
+	get_viewport().use_taa = false      # Godots TAA verwischt Gesicht, Haare und Stoff
 	get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality == 0 else Viewport.SCREEN_SPACE_AA_DISABLED
-	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if quality == 0 else Viewport.SCALING_3D_MODE_BILINEAR
-	get_viewport().scaling_3d_scale = 0.75 if quality == 0 else 1.0
+	get_viewport().scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+	get_viewport().fsr_sharpness = 0.3
+	get_viewport().scaling_3d_scale = [0.67, 0.85, 1.0][quality]
 	RenderingServer.directional_shadow_atlas_set_size(8192 if quality == 2 else 4096, true)
 	if filch and filch.lantern_light:
 		filch.lantern_light.shadow_enabled = quality >= 1
@@ -151,6 +153,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("fullscreen"):
 		var w := get_window()
 		w.mode = Window.MODE_WINDOWED if w.mode == Window.MODE_FULLSCREEN else Window.MODE_FULLSCREEN
+		return
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_F3:
+		hud.fps_l.visible = not hud.fps_l.visible
 		return
 	if e.is_action_pressed("pause"):
 		toggle_pause()
@@ -243,9 +248,45 @@ func setup_camera() -> void:
 	camera.attributes = attr
 	set_quality(quality)
 
+# Führungslicht nur für die Figuren (Ebene 2): weiches Licht von vorn-seitlich + Kante von hinten, wie am Filmset.
+var fill: OmniLight3D
+var rim: OmniLight3D
+func _figure_light() -> void:
+	if fill == null:
+		for k in 2:
+			var l := OmniLight3D.new()
+			l.light_cull_mask = 2
+			l.light_volumetric_fog_energy = 0.0
+			l.light_indirect_energy = 0.0
+			l.omni_range = 6.0
+			l.omni_attenuation = 1.0
+			l.light_size = 0.05
+			l.light_specular = 0.25 if k == 0 else 0.6
+			l.shadow_caster_mask = 2
+			l.shadow_blur = 1.5
+			add_child(l)
+			if k == 0: fill = l
+			else: rim = l
+	var c := get_viewport().get_camera_3d()
+	if c == null or active == null:
+		return
+	var p := active.global_position + Vector3.UP * (1.2 if active == filch else 0.3)
+	var back := c.global_position - p
+	back.y = 0.0
+	back = back.normalized() if back.length() > 0.05 else Vector3.BACK
+	var side := back.cross(Vector3.UP)
+	fill.global_position = p + back * 1.2 - side * 2.0 + Vector3.UP * 1.7
+	rim.global_position = p - back * 1.6 + side * 1.3 + Vector3.UP * 1.2
+	fill.light_color = Color(1.0, 0.84, 0.68)
+	fill.light_energy = 1.0
+	fill.shadow_enabled = quality >= 1
+	rim.light_color = Color(0.62, 0.75, 1.0) if not inside else Color(1.0, 0.78, 0.55)
+	rim.light_energy = 1.1
+
 func update_camera(dt: float) -> void:
 	if active == null:
 		return
+	_figure_light()
 	var h := 1.55 if active == filch else 0.6
 	if active == filch and filch.sneaking:
 		h = 1.25
@@ -288,6 +329,10 @@ func _process(dt: float) -> void:
 		var standing := dir.length() < 0.1 or active != filch
 		stamina = minf(1.0, stamina + dt * (0.2 if standing else 0.08))
 	hud.set_stamina(stamina)
+	# rote Augen als kleiner Hinweis auf Erschöpfung
+	eye_strain = move_toward(eye_strain, 1.0 if exhausted else smoothstep(0.55, 0.08, stamina), dt * 0.8)
+	if CharMats.eye_mat:
+		CharMats.eye_mat.set_shader_parameter("strain", eye_strain)
 	active.want_run = running
 	filch.sneaking = sneak_on and active == filch
 	if cat:
@@ -360,6 +405,7 @@ func _lantern_setup() -> void:
 	ba.add_child(lan)
 	for mi in lan.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		CharMats.lantern(mi as MeshInstance3D)
 	lantern_ba = ba
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.66, 0.34)
@@ -397,13 +443,12 @@ func _lantern(dt: float) -> void:
 		var acc := (v - hand_vel) / dt
 		hand_prev = hp
 		hand_vel = v
-		if acc.length() > 80.0:
-			acc = Vector3.ZERO
+		acc = acc.limit_length(25.0)      # Ruckler/niedrige Bildrate sollen die Laterne nicht hochschleudern
 		var yb := Basis(Vector3.UP, filch.yaw)
 		var la := yb.inverse() * acc
 		swing_v += (Vector2(la.z, -la.x) * 0.05 - swing * 38.0 - swing_v * 3.2) * dt
 		swing += swing_v * dt
-		swing = swing.limit_length(0.7)
+		swing = swing.limit_length(0.3)
 		filch.lantern.global_basis = yb * Basis(Vector3.RIGHT, swing.x) * Basis(Vector3.BACK, swing.y)
 		filch.lantern.global_position = hp + Vector3(0, -0.06, 0) + yb * Vector3(0, 0, 0.03)
 	var want := 0.0
@@ -438,12 +483,8 @@ func _audio() -> void:
 	step_player.volume_db = -10.0
 	add_child(step_player)
 	wind = AudioStreamPlayer.new()
-	var ws: AudioStreamWAV = load("res://assets/audio/wind.wav")
-	if ws.loop_mode == AudioStreamWAV.LOOP_DISABLED:
-		ws.loop_begin = 0
-		ws.loop_end = maxi(ws.data.size() / 2 - 1, 1)
-		ws.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	wind.stream = ws
+	# Loop kommt aus den Importeinstellungen (Datenlänge taugt nicht: der Import ist komprimiert)
+	wind.stream = load("res://assets/audio/wind.wav")
 	wind.volume_db = -16.0
 	add_child(wind)
 	if not shots:
@@ -547,6 +588,7 @@ func _preview() -> void:
 	var only := OS.get_environment("ONLY")
 	var views := [
 		["p_front", p + f * 3.4 + Vector3.UP * 1.1, p + Vector3.UP * 0.92],
+		["p_nah", p + f * 1.9 + r * 0.75 + Vector3.UP * 1.45, p + Vector3.UP * 1.22],
 		["p_face", p + f * 0.75 + r * 0.25 + Vector3.UP * 1.62, p + Vector3.UP * 1.6],
 		["p_side", p + r * 3.4 + Vector3.UP * 1.1, p + Vector3.UP * 0.92],
 		["p_back", p - f * 2.6 + r * 0.8 + Vector3.UP * 1.5, p + Vector3.UP * 1.1],
@@ -572,6 +614,9 @@ func _preview() -> void:
 			cam.look_at_from_position(q + Vector3(0.4, 1.2, 3.6), q + Vector3(0.4, 0.9, 0), Vector3.UP)
 			await _shot(mode[0], 1)
 		filch.input_dir = Vector3.ZERO
+	if "ruest" in only:
+		cam.look_at_from_position(Vector3(0.9, 1.6, -30.6), Vector3(-2.6, 1.1, -33.0), Vector3.UP)
+		await _shot("p_ruest", 24)
 	if only == "" or "game" in only:
 		# normale Spielkamera hinter Filch
 		place_actor(filch, Vector3(0, 0.1, 6.0), PI)
@@ -654,6 +699,11 @@ func _selftest() -> void:
 	await _sec(1.5)
 	_check("Rennen ~4.3 m/s", absf(filch.speed - 4.3) < 0.4, "%.2f" % filch.speed)
 	_check("Puste sinkt beim Rennen", stamina < st0, "%.3f -> %.3f" % [st0, stamina])
+	var st1 := stamina
+	stamina = 0.05
+	await _sec(1.5)
+	_check("Rote Augen bei Erschöpfung", eye_strain > 0.7, "%.2f" % eye_strain)
+	stamina = st1
 	_check("Fußspuren im Schnee", prints.items.size() > 3, str(prints.items.size()))
 	Input.action_release("run")
 	Input.action_release("move_f")
@@ -703,6 +753,16 @@ func _selftest() -> void:
 	else:
 		_check("Katze vorhanden", false)
 	# Laterne
+	var coat := filch.find_child("Mantelstoff", true, false) as CoatSim
+	var t0 := Time.get_ticks_usec()
+	for i in 60:
+		coat.step(1.0 / 60.0)
+	var ms := (Time.get_ticks_usec() - t0) / 60000.0
+	var worst := 0.0
+	for i in coat.pos.size():
+		worst = maxf(worst, coat.pos[i].distance_to(filch.global_position))
+	_check("Mantelstoff stabil (max. Abstand m)", worst < 1.6, "%.2f" % worst)
+	_check("Mantelstoff Rechenzeit ms/Bild", ms < 4.0, "%.2f" % ms)
 	await _tap("lantern")
 	_check("L: Laterne aus", filch.lantern_mode == 1)
 	await _tap("lantern")
@@ -721,6 +781,7 @@ func _selftest() -> void:
 	await _sec(14.0)
 	Input.action_release("move_f")
 	_check("Korridor-Ende erreicht, nicht durchgefallen", filch.global_position.z < -50.0 and filch.global_position.y > -0.5, str(filch.global_position))
+	_check("Wind läuft nahtlos (Loop = ganze Länge)", (wind.stream as AudioStreamWAV).loop_end >= int(wind.stream.get_length() * (wind.stream as AudioStreamWAV).mix_rate) - 2, str((wind.stream as AudioStreamWAV).loop_end))
 	# Interaktion, Karte, Tagebuch
 	_check("Interaktionspunkte gefunden", world.interact.size() >= 6, str(world.interact.size()))
 	place_actor(filch, Vector3(2.4, 0.1, -33.2), PI)

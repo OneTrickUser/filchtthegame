@@ -673,24 +673,8 @@ box("KGesims_O", (CW - 0.06, WALL_H - 0.02, czc), (0.2, 0.18, CL), "Stein_Trim",
 box("Teppich", (0, 0.006, czc - 0.5), (2.2, 0.012, CL - 2.4), "Teppich", 0.0)
 # Rüstungen (stilisiert: Platten aus Grundkörpern) und Bänke
 def armor(name, p, yaw):
-    parts = []
-    def B(n, c, s, m="Ruestung", bev=0.02):
-        parts.append(box(name + n, (p[0] + c[0], p[1] + c[1], p[2] + c[2]), s, m, bev))
-    def L(n, c, prof, m="Ruestung"):
-        parts.append(lathe(name + n, (p[0] + c[0], p[1] + c[1], p[2] + c[2]), prof, m, 16))
-    B("_Sockel-col", (0, 0.1, 0), (0.7, 0.2, 0.7), "Stein_Trim", 0.03)
-    for sx in (-1, 1):
-        L("_Bein%+d" % sx, (sx * 0.11, 0.2, 0), [(0.06, 0), (0.08, 0.1), (0.065, 0.45), (0.08, 0.5), (0.085, 0.85), (0.1, 0.95)])
-        L("_Arm%+d" % sx, (sx * 0.3, 0.75, 0), [(0.05, 0), (0.06, 0.3), (0.07, 0.36), (0.065, 0.62), (0.09, 0.7), (0.0, 0.72)])
-        L("_Schulter%+d" % sx, (sx * 0.27, 1.38, 0), [(0.0, 0), (0.14, 0.02), (0.13, 0.1), (0.0, 0.14)])
-    L("_Rumpf", (0, 1.0, 0), [(0.17, 0), (0.2, 0.12), (0.22, 0.3), (0.21, 0.42), (0.12, 0.5), (0.0, 0.52)])
-    L("_Helm", (0, 1.5, 0), [(0.0, 0), (0.1, 0.0), (0.12, 0.1), (0.12, 0.2), (0.09, 0.3), (0.0, 0.33)])
-    B("_Visier", (0, 1.62, 0.1), (0.14, 0.03, 0.04), "Eisen", 0.005)
-    cyl(name + "_Lanze", (p[0] + 0.38, p[1] + 0.2, p[2] + 0.05), 0.018, 2.3, "Holz_Balken", 8)
-    lathe(name + "_Spitze", (p[0] + 0.38, p[1] + 2.5, p[2] + 0.05), [(0.04, 0), (0.0, 0.25)], "Ruestung", 8)
-    # alles um die Mitte drehen
-    for o in parts + [bpy.data.objects[name + "_Lanze"], bpy.data.objects[name + "_Spitze"]]:
-        pass
+    # nur Sockel; die Plattenrüstung selbst kommt aus tools/build_armor.py (scripts/armor.gd setzt sie auf die Sockel)
+    box(name + "_Sockel-col", (p[0], p[1] + 0.1, p[2]), (0.8, 0.2, 0.8), "Stein_Trim", 0.03)
 armor("Ruestung0", (-CW + 0.55, 0, WIN_Z[1] - 3.2), 0)
 armor("Ruestung1", (-CW + 0.55, 0, WIN_Z[3] - 3.2), 0)
 for k, z in enumerate([WIN_Z[0] - 3.1, WIN_Z[2] - 3.2]):

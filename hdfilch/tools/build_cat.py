@@ -35,96 +35,82 @@ BI = {n: i for i, n in enumerate(order)}
 HEAD = {n: np.array(J[n][0], float) for n in order}
 PAR = {n: J[n][1] for n in order}
 
-# ---------- Form: Skin-Modifier über einem Kantengerüst ----------
-pts, rad, edges = [], [], []
-def P(p, r):
-    pts.append(p); rad.append(r); return len(pts) - 1
-def chain(lst):
-    for a, b in zip(lst, lst[1:]):
-        edges.append((a, b))
-    return lst
-hip = P((0, 0.24, -0.12), (0.068, 0.072))
-mid = P((0, 0.245, -0.02), (0.072, 0.078))
-ch = P((0, 0.24, 0.07), (0.064, 0.075))
-nk = P((0, 0.28, 0.13), (0.042, 0.046))
-hd = P((0, 0.322, 0.178), (0.07, 0.062))
-mz = P((0, 0.302, 0.232), (0.034, 0.027))
-chain([hip, mid, ch, nk, hd, mz])
-tl = [P((0, 0.255, -0.17), (0.018, 0.018)), P((0, 0.25, -0.24), (0.016, 0.016)), P((0, 0.27, -0.31), (0.015, 0.015)),
-      P((0, 0.31, -0.37), (0.014, 0.014)), P((0, 0.37, -0.41), (0.013, 0.013)), P((0, 0.42, -0.42), (0.008, 0.008))]
-edges.append((hip, tl[0])); chain(tl)
+# ---------- Form: Ellipsoide und Kapseln, per Voxel-Remesh zu einem Körper verschmolzen ----------
+bm_ = bmesh.new()
+from mathutils import Matrix
+def ell(c, r, rx=0.0, u=20, v=12):
+    m = Matrix.Translation(B(c)) @ Matrix.Rotation(-rx, 4, "X") @ Matrix.Diagonal((r[0], r[2], r[1], 1))
+    bmesh.ops.create_uvsphere(bm_, u_segments=u, v_segments=v, radius=1.0, matrix=m)
+def cap(ch, step=.006):
+    for (a, ra), (b, rb) in zip(ch, ch[1:]):
+        a, b = np.array(a, float), np.array(b, float); n = max(2, int(np.linalg.norm(b - a) / step))
+        for t in np.linspace(0, 1, n): ell(a + (b - a) * t, (ra + (rb - ra) * t,) * 3, u=14, v=8)
+ell((0, .236, .070), (.054, .076, .082)); ell((0, .242, 0), (.056, .068, .10)); ell((0, .236, -.07), (.050, .058, .08)); ell((0, .243, -.13), (.052, .062, .062))
+cap([((0, .262, .100), .050), ((0, .300, .145), .043), ((0, .325, .168), .040)])
+ell((0, .337, .180), (.049, .043, .049)); ell((0, .352, .176), (.036, .030, .036))
 for x in (1, -1):
-    s0 = P((0.042 * x, 0.22, 0.095), (0.03, 0.034))
-    s1 = P((0.045 * x, 0.12, 0.095), (0.019, 0.021))
-    s2 = P((0.045 * x, 0.035, 0.105), (0.014, 0.015))
-    s3 = P((0.045 * x, 0.012, 0.125), (0.016, 0.012))
-    edges.append((ch, s0)); chain([s0, s1, s2, s3])
-    h0 = P((0.047 * x, 0.21, -0.125), (0.04, 0.05))
-    h1 = P((0.052 * x, 0.14, -0.075), (0.024, 0.026))
-    h2 = P((0.048 * x, 0.06, -0.15), (0.015, 0.015))
-    h3 = P((0.048 * x, 0.012, -0.12), (0.015, 0.012))
-    edges.append((hip, h0)); chain([h0, h1, h2, h3])
-me = bpy.data.meshes.new("Katze")
-me.from_pydata([tuple(B(p)) for p in pts], edges, [])
-o = bpy.data.objects.new("Katze", me)
-SC.collection.objects.link(o)
-skm = o.modifiers.new("skin", "SKIN")
-for i, sv in enumerate(me.skin_vertices[0].data):
-    sv.radius = rad[i]
-me.skin_vertices[0].data[hip].use_root = True
-sub = o.modifiers.new("sub", "SUBSURF"); sub.levels = 2
-sm = o.modifiers.new("sm", "SMOOTH"); sm.factor = 0.6; sm.iterations = 4
-dg = bpy.context.evaluated_depsgraph_get()
-ev = o.evaluated_get(dg)
-m2 = ev.to_mesh()
-m2.calc_loop_triangles()
-Pv = np.array([Bi(v.co) for v in m2.vertices])
-T = np.array([[t.vertices[0], t.vertices[2], t.vertices[1]] for t in m2.loop_triangles])
-ev.to_mesh_clear()
-
+    ell((.025 * x, .317, .197), (.027, .025, .028)); ell((.0105 * x, .3065, .2275), (.0145, .0125, .0175)); ell((.036 * x, .225, .088), (.028, .058, .042)); ell((.041 * x, .197, -.125), (.029, .064, .056))
+    cap([((.041 * x, .20, .092), .026), ((.043 * x, .125, .089), .0175), ((.043 * x, .045, .099), .0130)]); ell((.043 * x, .0155, .111), (.0170, .0145, .024))
+    cap([((.045 * x, .185, -.118), .036), ((.050 * x, .130, -.076), .0245), ((.048 * x, .068, -.148), .0135), ((.048 * x, .022, -.137), .0122)]); ell((.048 * x, .0145, -.113), (.0165, .0135, .028))
+    for k in range(4):
+        dx = (k - 1.5) * .0080; dz = -.0018 * (k - 1.5) ** 2
+        ell((.043 * x + dx, .0095, .131 + dz), (.0056, .0088, .0100), u=10, v=8); ell((.048 * x + dx, .0090, -.088 + dz), (.0054, .0084, .0100), u=10, v=8)
+ell((0, .324, .216), (.0125, .014, .028), .35); ell((0, .2955, .2195), (.0125, .0095, .0145))
+cap([((0, .262, -.165), .021), ((0, .25, -.24), .0165), ((0, .27, -.31), .0165), ((0, .31, -.37), .0170), ((0, .37, -.41), .0155), ((0, .425, -.420), .010)])
+me = bpy.data.meshes.new("Katze"); bm_.to_mesh(me); bm_.free(); o = bpy.data.objects.new("Katze", me); SC.collection.objects.link(o)
+rm = o.modifiers.new("rm", "REMESH"); rm.mode = "VOXEL"; rm.voxel_size = .0046; rm.use_smooth_shade = True
+sm = o.modifiers.new("sm", "SMOOTH"); sm.factor = .5; sm.iterations = 5
+dg = bpy.context.evaluated_depsgraph_get(); ev = o.evaluated_get(dg); m2 = ev.to_mesh(); m2.calc_loop_triangles()
+Pv = np.array([Bi(v.co) for v in m2.vertices]); T = np.array([tuple(t.vertices) for t in m2.loop_triangles]); ev.to_mesh_clear()
 def vnormals(P_, T_):
-    N = np.zeros_like(P_)
-    fn = np.cross(P_[T_[:, 1]] - P_[T_[:, 0]], P_[T_[:, 2]] - P_[T_[:, 0]])
-    for k in range(3):
-        np.add.at(N, T_[:, k], fn)
+    N = np.zeros_like(P_); fn = np.cross(P_[T_[:, 1]] - P_[T_[:, 0]], P_[T_[:, 2]] - P_[T_[:, 0]])
+    for k in range(3): np.add.at(N, T_[:, k], fn)
     return N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
-N = vnormals(Pv, T)
-if (N * (Pv - Pv.mean(0))).sum() < 0:
-    T = T[:, ::-1]; N = -N
+vol = (np.cross(Pv[T[:, 0]], Pv[T[:, 1]]) * Pv[T[:, 2]]).sum()
+if vol < 0: T = T[:, ::-1]
 print("Katze: %d Punkte, %d Dreiecke" % (len(Pv), len(T)))
-
-# Ohren (Kegel, leicht nach außen), Nase
-def cone(base, tip, r, seg=10):
-    ax = tip - base; ax /= np.linalg.norm(ax)
-    e1 = np.cross(ax, [0, 0, 1.0]); e1 /= np.linalg.norm(e1); e2 = np.cross(ax, e1)
-    ps = [base + (np.cos(a) * e1 * 1.0 + np.sin(a) * e2 * 0.55) * r for a in np.linspace(0, 2 * np.pi, seg, endpoint=False)]
-    ps.append(tip); ps.append(base)
-    tris = []
-    for i in range(seg):
-        tris.append([i, (i + 1) % seg, seg]); tris.append([(i + 1) % seg, i, seg + 1])
-    return np.array(ps), np.array(tris)
-parts = [(Pv, T, "Fell")]
+parts = [(Pv, T, "Fell")]; uvs_ = {}
+# Ohren: gewölbte Blätter, außen Fell, innen Haut
 for x in (1, -1):
-    cp, ct = cone(np.array([0.034 * x, 0.365, 0.168]), np.array([0.048 * x, 0.398, 0.163]), 0.016)
-    parts.append((cp, ct, "Fell"))
-# Augen (leuchtend), Nase
-def sphere(c, r, nu=12, nv=8):
-    ps, tr = [], []
-    for i in range(nv + 1):
-        th = np.pi * i / nv
+    G_ = []; nu, nv = 11, 10
+    bL, bR, tip = np.array([.0145 * x, .374, .186]), np.array([.0440 * x, .352, .170]), np.array([.0405 * x, .4120, .172])
+    fw = np.array([.30 * x, .15, 1.0]); fw /= np.linalg.norm(fw)
+    for i in range(nv):
+        v = i / (nv - 1)
         for j in range(nu):
-            ph = 2 * np.pi * j / nu
-            ps.append(c + r * np.array([np.sin(th) * np.cos(ph), np.cos(th), np.sin(th) * np.sin(ph)]))
+            u = j / (nu - 1); a, b = bL + (tip - bL) * v, bR + (tip - bR) * v
+            ed = np.sin(np.pi * v) * .0035; p = a + (b - a) * u + (np.array([-x, 0, 0]) * (1 - u) + np.array([x, 0, 0]) * u) * ed - fw * (.0125 * np.sin(np.pi * u) * (1 - v) ** .8)
+            G_.append(p)
+    G_ = np.array(G_); q = np.array([t for i in range(nv - 1) for j in range(nu - 1) for a in [i * nu + j] for t in ((a, a + 1, a + nu + 1), (a, a + nu + 1, a + nu))])
+    if (vnormals(G_, q).mean(0) @ fw) < 0: q = q[:, ::-1]
+    parts.append((G_, q, "Ohr")); parts.append((G_ - vnormals(G_, q) * .0022, q[:, ::-1], "Fell"))
+def sphere(c, r, nu=24, nv=16):
+    r = np.broadcast_to(r, (3,)); ps, tr = [], []
+    for i in range(nv + 1):
+        for j in range(nu + 1):
+            th, ph = np.pi * i / nv, 2 * np.pi * j / nu; ps.append(np.array(c) + r * np.array([np.sin(th) * np.cos(ph), np.cos(th), np.sin(th) * np.sin(ph)]))
     for i in range(nv):
         for j in range(nu):
-            a = i * nu + j; b = i * nu + (j + 1) % nu; c2 = (i + 1) * nu + j; d = (i + 1) * nu + (j + 1) % nu
-            tr += [[a, b, c2], [b, d, c2]]
+            a = i * (nu + 1) + j; tr += [[a, a + 1, a + nu + 1], [a + 1, a + nu + 2, a + nu + 1]]
     return np.array(ps), np.array(tr)
 for x in (1, -1):
-    sp, st = sphere(np.array([0.025 * x, 0.336, 0.232]), 0.0085)
-    parts.append((sp, st, "Augen"))
-np_, nt_ = sphere(np.array([0, 0.312, 0.262]), 0.006, 8, 6)
-parts.append((np_, nt_, "Nase"))
+    c = np.array([.0232 * x, .3365, .2165]); sp, st = sphere(c, .0122); ax = np.array([.36 * x, .03, 1.0]); ax /= np.linalg.norm(ax); e1 = np.cross([0, 1, 0], ax); e1 /= np.linalg.norm(e1); e2 = np.cross(ax, e1)
+    d = (sp - c) / .0122; uvs_[len(parts)] = np.stack([d @ e1, d @ e2], 1) * .5 + .5; parts.append((sp, st, "Augen"))
+np_, nt_ = sphere((0, .3145, .2455), (.0058, .0040, .0050), 14, 10); np_[:, 0] *= 1 - .5 * np.clip((.3145 - np_[:, 1]) / .004, 0, 1); parts.append((np_, nt_, "Nase"))
+# Schnurrhaare + Brauenhaare
+rw = np.random.default_rng(4); wp, wt = [], []
+def whisker(p, d, L, w):
+    p = np.array(p, float); d = np.array(d, float); d /= np.linalg.norm(d); sd = np.cross(d, [0, 0, 1.0]); sd /= np.linalg.norm(sd); k0 = len(wp); n = 7
+    for i in range(n):
+        t = i / (n - 1); q = p + d * L * t + np.array([0, -.35, -.25]) * L * t * t
+        for e in (sd, np.cross(d, sd)): wp.extend([q - e * w * (1 - .85 * t), q + e * w * (1 - .85 * t)])
+    for i in range(n - 1):
+        for e in (0, 2): a = k0 + i * 4 + e; wt.extend([[a, a + 1, a + 5], [a, a + 5, a + 4]])
+for x in (1, -1):
+    for r_ in range(3):
+        for c_ in range(4): whisker((x * (.0125 + .0028 * c_), .3105 - .0042 * r_, .2385 - .0035 * c_), (x, .16 - .17 * r_ + rw.normal() * .04, .30 - .16 * c_), .052 + rw.random() * .016, .00036)
+    for c_ in range(3): whisker((x * (.018 + .005 * c_), .3515, .222), (x * (.25 + .3 * c_), 1.0, .5), .026, .0003)
+parts.append((np.array(wp), np.array(wt), "Schnurr"))
 
 # ---------- Gewichte nach Abstand zu Knochenstrecken ----------
 def seg_dist(p, a, b):
@@ -171,14 +157,16 @@ MAT = {
                          "emissiveFactor": [0.55, 0.45, 0.1]}),
     "Nase": G.material({"name": "Nase", "pbrMetallicRoughness": {"baseColorFactor": [0.25, 0.14, 0.14, 1], "metallicFactor": 0, "roughnessFactor": 0.35}}),
 }
+MAT["Ohr"] = G.material({"name": "Ohr", "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [0.30, 0.15, 0.13, 1], "metallicFactor": 0, "roughnessFactor": 0.7}})
+MAT["Schnurr"] = G.material({"name": "Schnurr", "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [0.85, 0.83, 0.78, 1], "metallicFactor": 0, "roughnessFactor": 0.5}})
 prims = []
-for P_, T_, mname in parts:
+for pi_, (P_, T_, mname) in enumerate(parts):
     W = weights(P_)
     if mname != "Fell" or P_ is not Pv:
         W[:] = 0; W[:, BI["head"]] = 1.0
     jo, we = top4(W)
     col = np.concatenate([(P_ - lo) / (hi - lo), np.ones((len(P_), 1))], 1)
-    prims.append({"pos": P_, "nrm": vnormals(P_, T_), "uv": None, "col": col, "idx": T_, "joints": jo, "weights": we, "material": MAT[mname]})
+    prims.append({"pos": P_, "nrm": vnormals(P_, T_), "uv": uvs_.get(pi_, np.zeros((len(P_), 2))), "col": col, "idx": T_, "joints": jo, "weights": we, "material": MAT[mname]})
 
 jn = []
 for n in order:

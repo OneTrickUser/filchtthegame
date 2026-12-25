@@ -4,6 +4,7 @@ class_name CharMats
 extends RefCounted
 
 static var _cache := {}
+static var eye_mat: ShaderMaterial      # Filchs Augen; „strain“ 0..1 färbt sie rot
 
 static func _tex(name: String, kind: String) -> Texture2D:
 	var p := "res://assets/tex/%s/%s_%s_1k.jpg" % [name, name, kind]
@@ -42,6 +43,31 @@ static func _fabric(key: String, tex: String, tint: Color, uv: float, rough := 1
 	_cache[key] = m
 	return m
 
+static func _cloth(key: String, tex: String, tint: Color, worn: Color, uv := 1.0, nstr := 1.0, rough := 0.95, sheen := 0.25, knit := 0.0) -> Material:
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/cloth.gdshader")
+	m.set_shader_parameter("t_diff", _tex(tex, "diff"))
+	m.set_shader_parameter("t_nor", _tex(tex, "nor_gl"))
+	m.set_shader_parameter("t_arm", _tex(tex, "arm"))
+	for kv in [["tint", tint], ["worn", worn], ["uvs", uv], ["nstr", nstr], ["rough", rough], ["sheen", sheen], ["knit", knit]]:
+		m.set_shader_parameter(kv[0], kv[1])
+	_cache[key] = m
+	return m
+
+static func _leather(key: String, tint: Color, worn: Color, gloss: float) -> Material:
+	if _cache.has(key):
+		return _cache[key]
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/leather.gdshader")
+	m.set_shader_parameter("t_nor", _tex("brown_leather", "nor_gl"))
+	m.set_shader_parameter("tint", tint)
+	m.set_shader_parameter("worn", worn)
+	m.set_shader_parameter("gloss", gloss)
+	_cache[key] = m
+	return m
+
 static func fur(shells: int) -> Material:
 	var sh: Shader = load("res://shaders/fur.gdshader")
 	var base := ShaderMaterial.new()
@@ -57,6 +83,11 @@ static func fur(shells: int) -> Material:
 	return base
 
 static func apply(mi: MeshInstance3D) -> void:
+	var sk := mi.get_node_or_null(mi.skeleton) as Skeleton3D
+	if sk and sk.find_bone("rock_0_0") >= 0 and not sk.has_node("Mantelstoff"):
+		var cs := CoatSim.new()
+		cs.name = "Mantelstoff"
+		sk.add_child(cs)
 	var mesh := mi.mesh
 	if mesh == null:
 		return
@@ -67,21 +98,16 @@ static func apply(mi: MeshInstance3D) -> void:
 		var nm := src.resource_name
 		var m: Material = null
 		match nm:
-			"Mantel":
-				m = _fabric("Mantel", "poly_wool_herringbone", Color(0.52, 0.42, 0.32), 1.0, 1.0, 1.5)
-			"Schal":
-				m = _fabric("Schal", "wool_boucle", Color(0.62, 0.22, 0.18), 1.6, 1.0, 1.4)
-			"Hose":
-				m = _fabric("Hose", "velour_velvet", Color(0.26, 0.24, 0.23), 1.2, 1.0, 0.8)
-			"Stiefel", "Leder":
-				var sm := (src as StandardMaterial3D).duplicate() as StandardMaterial3D
-				var n := _tex("brown_leather", "nor_gl")
-				if n:
-					sm.normal_enabled = true
-					sm.normal_texture = n
-				sm.vertex_color_use_as_albedo = true
-				sm.roughness = 0.5 if nm == "Leder" else 0.7
-				m = sm
+			"Mantel": m = _cloth(nm, "poly_wool_herringbone", Color(0.27, 0.215, 0.165), Color(0.42, 0.35, 0.275), 1.0, 1.4)
+			"Kragen": m = _cloth(nm, "velour_velvet", Color(0.13, 0.085, 0.06), Color(0.36, 0.26, 0.18), 1.0, 0.8, 0.8, 0.5)
+			"Flicken": m = _cloth(nm, "wool_boucle", Color(0.155, 0.165, 0.125), Color(0.3, 0.28, 0.22), 1.0, 1.2)
+			"Naht": m = _cloth(nm, "wool_boucle", Color(0.30, 0.24, 0.17), Color(0.36, 0.3, 0.22), 4.0, 0.5)
+			"Schal": m = _cloth(nm, "wool_boucle", Color(0.36, 0.085, 0.07), Color(0.5, 0.25, 0.18), 1.0, 1.0, 0.95, 0.4, 1.0)
+			"Handschuh": m = _cloth(nm, "wool_boucle", Color(0.11, 0.115, 0.12), Color(0.25, 0.24, 0.23), 1.0, 1.0, 0.95, 0.35, 0.6)
+			"Hose": m = _cloth(nm, "velour_velvet", Color(0.075, 0.07, 0.07), Color(0.17, 0.15, 0.13), 1.2, 0.8)
+			"Stiefel": m = _leather(nm, Color(0.085, 0.052, 0.034), Color(0.33, 0.22, 0.14), 0.75)
+			"Leder": m = _leather(nm, Color(0.17, 0.088, 0.045), Color(0.46, 0.29, 0.17), 0.55)
+			"Sohle": m = _leather(nm, Color(0.035, 0.027, 0.022), Color(0.13, 0.1, 0.08), 0.1)
 			"Haut":
 				var sm := (src as StandardMaterial3D).duplicate() as StandardMaterial3D
 				sm.subsurf_scatter_enabled = true
@@ -91,28 +117,44 @@ static func apply(mi: MeshInstance3D) -> void:
 				sm.specular_mode = BaseMaterial3D.SPECULAR_SCHLICK_GGX
 				m = sm
 			"Haare":
-				var sm := (src as StandardMaterial3D).duplicate() as StandardMaterial3D
-				sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-				sm.alpha_scissor_threshold = 0.35
-				sm.alpha_antialiasing_mode = BaseMaterial3D.ALPHA_ANTIALIASING_ALPHA_TO_COVERAGE
-				sm.cull_mode = BaseMaterial3D.CULL_DISABLED
-				sm.albedo_color = Color(0.72, 0.7, 0.68)
-				sm.roughness = 0.72
-				sm.metallic_specular = 0.3
-				sm.backlight_enabled = true
-				sm.backlight = Color(0.25, 0.22, 0.2)
-				m = sm
+				var hm := ShaderMaterial.new()
+				hm.shader = load("res://shaders/hair.gdshader")
+				hm.set_shader_parameter("t_hair", (src as StandardMaterial3D).albedo_texture)
+				m = hm
 			"Auge":
-				var sm := (src as StandardMaterial3D).duplicate() as StandardMaterial3D
-				sm.clearcoat_enabled = true
-				sm.clearcoat = 1.0
-				sm.clearcoat_roughness = 0.05
-				m = sm
+				eye_mat = ShaderMaterial.new()
+				eye_mat.shader = load("res://shaders/eye.gdshader")
+				eye_mat.set_shader_parameter("t_eye", (src as StandardMaterial3D).albedo_texture)
+				m = eye_mat
 			"Fell":
-				m = fur(10)
-			"Eisen", "Knopf":
-				var sm := (src as StandardMaterial3D).duplicate() as StandardMaterial3D
-				sm.vertex_color_use_as_albedo = true
-				m = sm
+				m = fur(14)
+			"Augen":
+				var ce := ShaderMaterial.new()
+				ce.shader = load("res://shaders/cat_eye.gdshader")
+				m = ce
+			"Eisen", "Messing":
+				var am := ShaderMaterial.new()
+				am.shader = load("res://shaders/char_metal.gdshader")
+				am.set_shader_parameter("base", Color(0.46, 0.44, 0.42) if nm == "Eisen" else Color(0.66, 0.46, 0.2))
+				m = am
 		if m:
 			mi.set_surface_override_material(i, m)
+
+static func lantern(mi: MeshInstance3D) -> void:
+	for i in mi.mesh.get_surface_count():
+		var src := mi.mesh.surface_get_material(i)
+		var nm := src.resource_name if src else ""
+		if not _cache.has(nm):
+			var m: Material = src
+			if nm in ["Laterne_Eisen", "Laterne_Messing"]:
+				m = ShaderMaterial.new()
+				m.shader = load("res://shaders/char_metal.gdshader")
+				m.set_shader_parameter("base", Color(0.16, 0.15, 0.145) if nm == "Laterne_Eisen" else Color(0.6, 0.42, 0.18))
+			elif nm == "Laterne_Glas":
+				m = ShaderMaterial.new()
+				m.shader = load("res://shaders/lantern_glass.gdshader")
+			elif nm == "Laterne_Flamme":
+				m = ShaderMaterial.new()
+				m.shader = load("res://shaders/flame.gdshader")
+			_cache[nm] = m
+		mi.set_surface_override_material(i, _cache[nm])

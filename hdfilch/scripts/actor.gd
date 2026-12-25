@@ -77,9 +77,11 @@ func set_lantern_mode(mode: int) -> void:
 	if lantern:
 		lantern.visible = mode != 2
 		for mi in lantern.find_children("*", "MeshInstance3D", true, false):
+			if String(mi.name).begins_with("Flamme"):
+				(mi as MeshInstance3D).visible = mode == 0
 			var m = (mi as MeshInstance3D).get_active_material(0)
-			if m is StandardMaterial3D and (m as StandardMaterial3D).emission_enabled:
-				(m as StandardMaterial3D).emission_energy_multiplier = 1.0 if mode == 0 else 0.0
+			if m is ShaderMaterial:
+				(m as ShaderMaterial).set_shader_parameter("on", 1.0 if mode == 0 else 0.0)
 
 func _physics_process(dt: float) -> void:
 	t += dt

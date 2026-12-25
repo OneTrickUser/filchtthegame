@@ -18,12 +18,28 @@ var prompt_l: Label
 var map_box: Control
 var journal_box: Control
 var map_draw: Control
+var fps_l: Label          # F3: Bilder pro Sekunde, Grafikstufe, Grafikkarte
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 5
 	font = SystemFont.new()
 	(font as SystemFont).font_names = PackedStringArray(["Georgia", "Times New Roman", "DejaVu Serif", "serif"])
+	fps_l = Label.new()
+	fps_l.position = Vector2(16, 12)
+	fps_l.visible = false
+	fps_l.add_theme_color_override("font_color", Color(0.8, 1.0, 0.7))
+	fps_l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	fps_l.add_theme_constant_override("outline_size", 6)
+	add_child(fps_l)
+	var tm := Timer.new()
+	tm.wait_time = 0.5
+	tm.autostart = true
+	tm.timeout.connect(func():
+		if fps_l.visible:
+			fps_l.text = "%d FPS · %s · %s · %dx%d" % [Engine.get_frames_per_second(), ["Niedrig", "Mittel", "Hoch"][main.quality],
+				RenderingServer.get_video_adapter_name(), get_window().size.x, get_window().size.y])
+	add_child(tm)
 	# Puste
 	bar_box = PanelContainer.new()
 	var sb := StyleBoxFlat.new()

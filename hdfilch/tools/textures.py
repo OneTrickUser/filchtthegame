@@ -134,10 +134,10 @@ def skin(Pv, Nv, uv, tris, HEAD, size=2048, hair=None):
     hands = (np.abs(p[:, 0]) > 0.45) | ((p[:, 1] < 1.0) & (np.abs(p[:, 0]) > 0.2))
 
     # Grundfarbe: blass, leicht gelblich-grau
-    base = np.array([0.70, 0.53, 0.44])
+    base = np.array([0.60, 0.44, 0.355])
     col = np.tile(base, (len(p), 1))
     blot = fbm(p * 18.0, 4)
-    col *= (1.0 + 0.06 * blot)[:, None]
+    col *= (1.0 + 0.16 * blot)[:, None]; col *= 1 + 0.10 * fbm(p * 7.0 + 9.0, 3)[:, None] * np.array([0.5, 1.0, 1.2])
     # Rötungen: Nase, Wangen, Ohren, Augenränder, Fingerknöchel
     red = 0.55 * np.exp(-(d_nose / 0.018) ** 2) + 0.35 * np.exp(-(np.minimum(cheekL, cheekR) / 0.022) ** 2) * front
     red += 0.4 * ear + 0.25 * np.exp(-(d_eye / 0.022) ** 2) * front
@@ -156,11 +156,13 @@ def skin(Pv, Nv, uv, tris, HEAD, size=2048, hair=None):
     spots &= fbm(p * 30.0 + 3.0, 2) > 0.1
     col[spots] = col[spots] * np.array([0.82, 0.72, 0.62])
     # Bartstoppeln: graue Pünktchen in der Bartregion
-    beard = front & (p[:, 1] < nose[1] - 0.005) & (p[:, 1] > chin[1] - 0.03) & (lip < 0.3)
-    beard |= on_head & (p[:, 1] < mouth[1]) & (p[:, 2] > HEAD["neck03"][2] - 0.02) & (p[:, 1] > HEAD["neck03"][1] - 0.01)
-    stub = (cells(p, 700.0) < 0.16) & beard
-    col[stub] = col[stub] * 0.7 + np.array([0.55, 0.53, 0.5]) * 0.3
-    col[beard & ~stub] *= np.array([0.94, 0.92, 0.92])
+    ed = 0.006 * fbm(p * 45.0, 3)
+    bw = smooth(0, 1, 1, (nose[1] - 0.002 + ed - p[:, 1]) / 0.012) * smooth(0, 1, 1, (p[:, 2] - eye_c[2] + 0.085 + ed) / 0.03) * on_head
+    side_ = np.abs(p[:, 0]) / 0.035                              # Wangen: Bartgrenze fällt vom Ohr zum Mund ab
+    bw *= smooth(0, 1, 1, (mouth[1] + 0.018 + 0.012 * side_ + ed - p[:, 1]) / 0.012) * (1 - np.clip(lip * 2, 0, 1)) * smooth(0, 1, 1, (p[:, 1] - HEAD["neck03"][1] + 0.02) / 0.02)
+    stub = (cells(p, 620.0) < 0.22) * bw
+    col = col * (1 - bw[:, None] * np.array([0.13, 0.11, 0.08]))
+    col = col * (1 - 0.5 * stub[:, None]) + 0.5 * stub[:, None] * np.array([0.42, 0.41, 0.40])
     # leichter Grauschleier auf der Kopfhaut
     scalp = on_head & (p[:, 1] > eye_c[1] + 0.05)
     col[scalp] *= np.array([0.97, 0.95, 0.95])
@@ -185,7 +187,7 @@ def skin(Pv, Nv, uv, tris, HEAD, size=2048, hair=None):
         ab = b - a; t = np.clip(((p - a) @ ab) / (ab @ ab), 0, 1)
         dist = np.linalg.norm(p - (a + t[:, None] * ab), axis=1)
         hgt -= 1.6 * np.exp(-(dist / 0.0035) ** 2) * front
-    neck = (p[:, 1] < HEAD["neck03"][1] + 0.02) & (p[:, 1] > HEAD["neck01"][1] - 0.04)
+    neck = (p[:, 2] < mouth[2] - 0.05) & (p[:, 1] < HEAD["neck03"][1] + 0.02) & (p[:, 1] > HEAD["neck01"][1] - 0.04)
     hgt += neck * 0.6 * np.sin(p[:, 1] * 2 * np.pi / 0.011 + fbm(p * 40.0, 2))
     hgt += hands * 0.5 * fbm(p * 220.0, 3)
 
@@ -197,7 +199,7 @@ def skin(Pv, Nv, uv, tris, HEAD, size=2048, hair=None):
     C = dilate(C, mask, 10)
     Hh = dilate(Hh[..., None], mask, 10)[..., 0]
     R = dilate(R[..., None], mask, 10)[..., 0]
-    Nn = height_to_normal(Hh, mask, 0.9)
+    Nn = height_to_normal(Hh, mask, 1.5)
     orm = np.stack([np.ones_like(R), R, np.zeros_like(R)], 2)
     return {"albedo": to_img(C), "normal": to_img(Nn * 0.5 + 0.5), "orm": to_img(orm),
             "landmarks": {"nose": nose, "mouth": mouth, "chin": chin, "head_c": head_c}}

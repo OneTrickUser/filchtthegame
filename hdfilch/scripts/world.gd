@@ -142,11 +142,27 @@ func build(q: int) -> void:
 				_moon_fill(n as Node3D)
 			elif nn == "Spawn":
 				spawn = (n as Node3D).global_position
+	_armors(scene)
 	_environment()
 	_moon()
 	_probes()
 	_snowfall()
 	_fog_volumes()
+
+# ---------- Rüstungen ----------
+func _armors(scene: Node3D) -> void:
+	for n in scene.find_children("Ruestung*_Sockel*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		var bb := mi.global_transform * mi.get_aabb()
+		var a := Armor.make()
+		add_child(a)
+		a.position = Vector3(bb.get_center().x, bb.end.y, bb.get_center().z)
+		a.rotation.y = PI / 2.0      # Blick in den Gang
+		interact.append({"pos": bb.get_center() + Vector3.UP, "key": "Ruestung", "label": "Rüstung zurechtrücken", "sound": "clank", "n": 0})
+		# unsichtbare Wand um die Figur, damit man nicht hindurchläuft
+		var sb := StaticBody3D.new(); var cs := CollisionShape3D.new(); var bx := BoxShape3D.new()
+		bx.size = Vector3(0.6, 1.85, 0.6); cs.shape = bx; sb.add_child(cs); a.add_child(sb)
+		cs.position.y = 0.93
 
 # ---------- Interaktion (E) ----------
 func _maybe_interact(mi: MeshInstance3D) -> void:
@@ -158,8 +174,6 @@ func _maybe_interact(mi: MeshInstance3D) -> void:
 		key = "KTuer"; label = "Tür prüfen"
 	elif nm.begins_with("Haupttor_Tuer"):
 		key = "Haupttor"; label = "Tor prüfen"
-	elif (nm == "Ruestung0" or nm == "Ruestung1") or (nm.begins_with("Ruestung") and nm.length() <= 10):
-		key = "Ruestung"; label = "Rüstung zurechtrücken"
 	elif nm.begins_with("Bild") and nm.length() <= 5:
 		key = "Bild"; label = "Gemälde ansehen"; snd = ""
 	elif nm.begins_with("Brunnen") and not nm.contains("Pfosten") and not nm.contains("Dach"):
