@@ -27,6 +27,9 @@ var t := 0.0
 var cat_alert_t := -99.0
 var foot_mat: StandardMaterial3D
 var spawned := 0
+var neben := false         # Nachtschicht: kein Ansehen, keine Beute, eigene Punkte
+var sicht := 1.0           # wie weit die Schüler sehen (Blendlaterne)
+var tempo := 1.0           # wie schnell neue Schüler nachkommen
 
 func setup(game) -> void:
 	g = game
@@ -122,14 +125,16 @@ func _catch(s: Dictionary) -> void:
 		npc.model.visible = true
 		_ghost(npc, false)
 		g.bubble(g.filch, "Ein TARNUMHANG! Konfisziert!", 2.4)
-		g.add_conf(1)
-		g.add_ansehen(5, "Tarnumhang-Schleicher erwischt")
+		if not neben:
+			g.add_conf(1)
+			g.add_ansehen(5, "Tarnumhang-Schleicher erwischt")
 		await g.wait(0.8)
 		if is_instance_valid(npc):
 			g.bubble(npc, CLOAK_KID.pick_random(), 2.2)
 	else:
 		g.bubble(g.filch, CAUGHT_FILCH.pick_random(), 2.2)
-		g.add_ansehen(3, "Schüler nach der Sperrstunde erwischt")
+		if not neben:
+			g.add_ansehen(3, "Schüler nach der Sperrstunde erwischt")
 		await g.wait(0.8)
 		if is_instance_valid(npc):
 			g.bubble(npc, CAUGHT_KID.pick_random(), 2.2)
@@ -151,7 +156,8 @@ func _flee(s: Dictionary) -> void:
 	npc.rig.crouch = 0.0
 	g.bubble(npc, SPOT_KID.pick_random(), 1.8)
 	g.audio.play("alert", -6.0)
-	g.add_ansehen(-1)
+	if not neben:
+		g.add_ansehen(-1)
 	_haken(s)
 
 # Panik: der Schüler schlägt Haken, mal links, mal rechts, manchmal stolpert er – wer dranbleibt, erwischt ihn
@@ -200,7 +206,7 @@ func _sees_filch(npc: Npc) -> bool:
 	var f: Vector3 = g.filch.global_position
 	var p := npc.global_position
 	var d := Vector2(f.x - p.x, f.z - p.z)
-	var rng := 8.0 if g.filch.lantern_mode == 0 else 4.5
+	var rng := (8.0 if g.filch.lantern_mode == 0 else 4.5) * sicht
 	if g.filch.sneaking:
 		rng *= 0.65
 	if d.length() > rng or absf(f.y - p.y) > 2.0:
@@ -236,7 +242,7 @@ func _process(dt: float) -> void:
 	if active:
 		spawn_cd -= dt
 		if spawn_cd <= 0.0 and count_sneaking() < max_active:
-			spawn_cd = randf_range(6.0, 12.0)
+			spawn_cd = randf_range(6.0, 12.0) / tempo
 			_spawn()
 	var cat_on: bool = g.active == g.cat
 	for s in list.duplicate():

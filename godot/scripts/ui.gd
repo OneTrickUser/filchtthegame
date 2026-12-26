@@ -500,6 +500,7 @@ func _build_menus() -> void:
 	tv.add_child(btn_cont)
 	tv.add_child(button("Laden", "loadslot"))
 	tv.add_child(button("Levelauswahl", "levels"))
+	tv.add_child(button("Nachtschicht (Endlosmodus)", "nachtschicht"))
 	tv.add_child(button("Einstellungen", "settings"))
 	tv.add_child(button("Steuerung", "controls"))
 	tv.add_child(button("Beenden", "quit"))

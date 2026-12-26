@@ -43,6 +43,8 @@ const LISTE := [
 	["steh", "Stehaufmännchen", "Zehnmal ohnmächtig geworden. Zehnmal wieder aufgestanden.", false, 10],
 	["reich", "Kopfkissen voller Sickel", "100 Sickel auf einmal besessen."],
 	["monat", "Mitarbeiter des Monats", "Volles Ansehen bei den Lehrern."],
+	["schicht", "Überstunden", "Drei Nachtschichten am Stück durchgehalten."],
+	["serie", "Im Fluss", "Nachtschicht: eine Serie von ×5 geschafft."],
 	["keller", "Mitarbeiter des Monats (Keller)", "Ansehen: null. Das muss man erst mal schaffen.", true],
 	["bad", "Wasserscheu", "Mrs. Norris in den Brunnen fallen lassen. Sie merkt sich das.", true],
 ]

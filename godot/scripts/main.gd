@@ -305,6 +305,8 @@ func _on_menu(a: String) -> void:
 				ui.title_menu.visible = true
 			else:
 				ui.pause_menu.visible = true
+		"nachtschicht":
+			start_game(SCHICHT, 0, true)
 		"levels":
 			ui.title_menu.visible = false
 			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS], ["Kapitel 3 – Weihnachten", Chapter3.STEPS], ["Kapitel 4 – Prüfungen", Chapter4.SCHRITTE], ["Kapitel 5 – Jahr 2: Die Kammer", Chapter5.TEILE]] + ([["Kapitel 6 – Jahr 3: Der Streuner", Chapter6.TEILE6]] if JAHR3 else []) + ([["Kapitel 7 – Jahr 4: Der Feuerkelch", Chapter7.TEILE7]] if JAHR4 else []) + ([["Kapitel 8 – Jahr 5: Die Großinquisitorin", Chapter8.TEILE8]] if JAHR5 else []) + ([["Kapitel 9 – Jahr 6: Das Dunkle Mal", Chapter9.TEILE9]] if JAHR6 else []) + ([["Kapitel 10 – Jahr 7: Fegen", Chapter10.TEILE10]] if JAHR7 else []), _reached)
@@ -508,6 +510,8 @@ func resume() -> void:
 	if dev_mode == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+const SCHICHT := 99       # Nachtschicht (Endlosmodus), kein Kapitel der Geschichte
+
 func start_game(ch: int, step: int, fresh: bool) -> void:
 	erfolge.neu()
 	ui.title_menu.visible = false
@@ -546,6 +550,11 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	audio.start()
 	if dev_mode == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if ch == SCHICHT:
+		load_level("castle")
+		chapter_ref = Nachtschicht.new(self)
+		await chapter_ref.run()
+		return
 	if ch == 0:
 		load_level("station" if step < Prologue.ARRIVAL else "village")
 		await Prologue.new(self).run(step)
