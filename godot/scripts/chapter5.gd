@@ -1012,11 +1012,14 @@ func step_frei(fresh: bool) -> void:       # nach dem letzten Kapitel: das Schlo
 
 func _pause(was: String) -> void:
 	if g.dev_mode != "":
+		if OS.get_environment("KALENDER") != "":      # Test: im freien Spiel bleiben
+			await g.wait_until(func(): return false)
 		return
-	var c: int = await g.choose("Und jetzt?", ["%s beginnen" % was, "Erst noch Sommerferien (freies Spiel)"], "Der Kalender auf dem Schreibtisch wartet. Er hat Zeit.")
+	var frei: String = "Winterferien" if Jahreszeit.winter(g) else "Sommerferien"
+	var c: int = await g.choose("Und jetzt?", ["%s beginnen" % was, "Erst noch %s (freies Spiel)" % frei], "Der Kalender auf dem Schreibtisch wartet. Er hat Zeit.")
 	if c == 0:
 		return
 	var los := { "v": false }
-	g.ui.toast("[b]Sommerferien![/b] Wenn du so weit bist: [b]Kalender[/b] auf dem Schreibtisch im Büro.", 5.0)
+	g.ui.toast("[b]%s![/b] Wenn du so weit bist: [b]Kalender[/b] auf dem Schreibtisch im Büro." % frei, 5.0)
 	g.add_interact({ "pos": Vector3(-1.0, Y0, -62.8), "r": 1.3, "who": "filch", "label": "Kalender umblättern (%s beginnen)" % was, "extra": true, "on_done": func(): los.v = true })
 	await g.wait_until(func(): return los.v)

@@ -40,6 +40,7 @@ func run(start := 0) -> void:
 	g.lnode(tun)
 	tun.setup(g, true)
 	g.castle.geflickte_ruestung(g)
+	Jahreszeit.schmuecken(g, annex)
 	# Ländereien (offene Welt) + Tür im Hof
 	g.grounds = Grounds.new()
 	g.lnode(g.grounds)

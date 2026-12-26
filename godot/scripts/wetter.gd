@@ -31,6 +31,10 @@ func _exit_tree() -> void:
 	if g and g.wetter == self:
 		g.wetter = null
 
+# Fester Zufallswurf 0…99 zu einem Schlüssel. (hash() allein gibt für Tag 2, 3, 4 fast dieselbe Zahl – dann regnet es wochenlang.)
+static func wurf(k: String) -> int:
+	return absi(k.md5_text().left(8).hex_to_int()) % 100
+
 # Wetter des Tages: steht fest, damit Laden nichts ändert. Tag 1 ist immer klar.
 func heute() -> String:
 	var zwang := OS.get_environment("WETTER") if g.dev_mode != "" else ""
@@ -38,7 +42,7 @@ func heute() -> String:
 		return zwang
 	if g.grounds == null or g.grounds.winter or int(g.chapter) < 4 or g.day < 2:
 		return "klar"
-	var h: int = absi(hash("%d-%d" % [int(g.chapter), g.day])) % 100
+	var h: int = wurf("w%d-%d" % [int(g.chapter), g.day])
 	return "regen" if h < 21 else ("nebel" if h < 31 else "klar")
 
 func spawn() -> void:

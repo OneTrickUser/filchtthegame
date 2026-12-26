@@ -76,7 +76,7 @@ func heute() -> String:
 		return zwang
 	if int(g.chapter) < 5 or not g.story_done or g.dark_level or g.day % 3 == 0:
 		return ""
-	var h: int = absi(hash("vf%d-%d" % [int(g.chapter), g.day])) % 100
+	var h: int = Wetter.wurf("vf%d-%d" % [int(g.chapter), g.day])
 	if int(g.ruf.wege.get("vf_kap", 0)) == int(g.chapter) and h >= 45:
 		return ""
 	# reihum, damit sich nichts wiederholt; die Monsterbücher führt Hagrid erst in Jahr 3 ein

@@ -45,6 +45,7 @@ func W(p: Vector3) -> Vector3:
 
 func _build() -> void:
 	hall = GreatHall.new()
+	hall.weihnacht = Jahreszeit.schmuck(g) == "weihnachten"
 	hall.build_feast(g.level_root)
 	hall.seat(g)
 	var L := GreatHall.L

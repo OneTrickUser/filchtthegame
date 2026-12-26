@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -90,6 +90,10 @@ static func material(nm: String) -> Material:
 			"Glas_Auto": m = _s(Color(0.05, 0.07, 0.08, 0.5), 0.04); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.8
 			"Rinde_Weide": m = _p(Color(0.23, 0.185, 0.14), "bark_brown_02", 0.7, 1.0, 1.6)
 			"Alraunenhaut": m = _p(Color(0.36, 0.25, 0.15), "brown_leather", 7.0, 0.9, 1.2); m.rim_enabled = true; m.rim = 0.25
+			"Tannennadel": m = _s(Color(0.045, 0.13, 0.05), 0.62); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.05, 0.12, 0.04)
+			"Tannenholz", "Tannenkern": m = _s(Color(0.03, 0.055, 0.025), 0.9); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Kugel_Rot": m = _s(Color(0.55, 0.02, 0.03), 0.14); m.metallic = 0.55; m.clearcoat_enabled = true
+			"Kugel_Gold": m = _s(Color(0.9, 0.6, 0.18), 0.16); m.metallic = 0.85
 			"Schleifenband": m = _p(Color(0.5, 0.03, 0.05), "velour_velvet", 2.0, 0.5, 0.3); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Haut_Wichtel": m = _p(Color(0.09, 0.2, 0.46), "brown_leather", 7.0, 0.5, 1.3); m.rim_enabled = true; m.rim = 0.7; m.emission_enabled = true; m.emission = Color(0.04, 0.16, 0.55); m.emission_energy_multiplier = 0.55
 			"Fluegel_Wichtel": m = _s(Color(0.55, 0.78, 1.0, 0.34), 0.12); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.metallic_specular = 0.9; m.emission_enabled = true; m.emission = Color(0.12, 0.25, 0.5); m.emission_energy_multiplier = 0.4

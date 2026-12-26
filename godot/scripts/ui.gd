@@ -909,6 +909,7 @@ func _build_settings() -> void:
 	_check(grid, "Bildrate anzeigen", "show_fps")
 	_slider(grid, "Textgröße", "text_size", 0.8, 1.5, 0.05, "%d %%", 100.0)
 	_section(grid, "Koop")
+	_check(grid, "Jahreszeiten nach Kalender (nächster Start)", "kalender")
 	_check(grid, "Gamepad steuert Mrs. Norris (2. Spieler)", "koop")
 	_section(grid, "Tastenbelegung")
 	key_btns.clear()

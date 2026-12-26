@@ -22,8 +22,13 @@ func run(start := 0) -> void:
 		g.ui.set_objective("")
 
 # Schloss, Annex, Ländereien (ohne Schnee), offene Welt
+var winter := false           # freies Spiel im echten Winter: Schnee
+
 func _welt() -> void:
 	castle = g.castle
+	winter = Jahreszeit.winter(g)
+	if winter:
+		castle.winter()
 	w = g.ruf.wege
 	annex = Annex.new()
 	g.lnode(annex)
@@ -42,20 +47,29 @@ func _welt() -> void:
 	g.lnode(tun)
 	tun.setup(g, true)
 	g.castle.geflickte_ruestung(g)
+	Jahreszeit.schmuecken(g, annex)
 	g.grounds = Grounds.new()
 	g.lnode(g.grounds)
-	g.grounds.build(g, false)
+	g.grounds.build(g, winter)
 	annex.add_door(HOF_DOOR, "Hinaus auf die Ländereien", Grounds.ENTRY, 0.0)
 	annex.add_door(Vector3(0.0, Grounds.Y, -40.5), "Ins Schloss (Hof)", HOF_DOOR + Vector3(0, 0, -1.2), PI)
 	annex.sign_text("Zu den Ländereien", HOF_DOOR + Vector3(0, 3.1 - Y0, 0.3), PI, 44)
 	g.freeroam = FreeRoam.new()
 	g.lnode(g.freeroam)
 	g.freeroam.setup(g, annex, g.grounds)
+	if winter:
+		snow = SnowFall.new()
+		snow.g = g
+		snow.an = annex
+		g.lnode(snow)
+		for f in [[g.filch, false], [g.cat, true]]:
+			g.lnode(Schneespur.new(g, f[0], f[1], im_schnee))
+	Jahreszeit.hinweis(g)
 
 func _day() -> void:
 	super._day()
 	g._set_sky("tag")
-	g.audio.birds = true
+	g.audio.birds = not winter
 
 func _night() -> void:
 	super._night()

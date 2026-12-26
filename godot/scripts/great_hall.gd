@@ -14,6 +14,7 @@ const STUDENTS := ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "g_ron", "g_h
 
 var npcs: Array = []
 var dumbledore: Npc
+var weihnacht := false       # Tannen an den Wänden
 var pulte: Array = []        # Kapitel 4: Sitzplätze der Prüflinge bzw. Mitte der Zuschauerbänke (örtlich)
 
 func build_feast(parent: Node3D, art := "fest") -> void:
@@ -28,7 +29,12 @@ func build_feast(parent: Node3D, art := "fest") -> void:
 		"pruefung": _pulte()
 		"gericht": _baenke()
 		"ball": _ballsaal()
-		_: _tische()
+		_:
+			_tische()
+			if weihnacht:
+				var rng := RandomNumberGenerator.new()
+				rng.seed = 12
+				_tannen([Vector3(-8.05, 0, -11.0), Vector3(8.05, 0, -11.0), Vector3(-8.05, 0, -25.0), Vector3(8.05, 0, -25.0), Vector3(-8.05, 0, -36.0), Vector3(8.05, 0, -36.0)], 3.7, 0.98, rng)
 	_podest(art == "fest")
 	_kerzen()
 	var rp := ReflectionProbe.new()          # Gold und Glas spiegeln die Halle statt den Nachthimmel
@@ -148,39 +154,28 @@ func _baenke() -> void:
 				pulte.append(p)
 	HdProps.viele(root, "Hallenbank", bank)
 
-# Weihnachtsball: Tanzfläche frei, Bänke an den Wänden, verschneite Tannen mit Kugeln und Kerzen, Schnee vom Zauberhimmel
-func _ballsaal() -> void:
-	pulte.clear()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 25
-	var bank: Array = []
-	for sx in [-1.0, 1.0]:
-		for z in [-14.0, -16.9, -23.6, -26.5]:
-			bank.append(Transform3D(Basis(Vector3.UP, PI if sx > 0 else 0.0), Vector3(sx * 7.75, 0, z)))
-	HdProps.viele(root, "Hallenbank", bank)
+# Geschmückte Tannen: Kugeln und Kerzen spiralförmig verteilt
+func _tannen(wo: Array, hoch: float, breit_max: float, rng: RandomNumberGenerator) -> void:
 	var tanne := HdPlants.mesh("Tanne_B", { "snow": 0.55 }).get_aabb()
-	var hoch := 5.6
 	var k := hoch / tanne.end.y
-	var breit := minf(1.45, maxf(tanne.size.x, tanne.size.z) * 0.5 * k)
+	var breit := minf(breit_max, maxf(tanne.size.x, tanne.size.z) * 0.5 * k)
 	var kugeln: Array = []
 	var farben: Array = []
 	var fl: Array = []
-	for sx in [-1.0, 1.0]:
-		for z in [-10.2, -20.3, -30.6]:
-			var p := Vector3(sx * 7.1, 0, z)
-			root.add_child(HdPlants.make("Tanne_B", p, rng.randf() * TAU, k, { "snow": 0.55 }))
-			add_collider(p + Vector3(0, 1.0, 0), Vector3(1.6, 2.0, 1.6))
-			for i in 54:
-				var f := (i + 0.5) / 54.0
-				var y := lerpf(0.75, hoch * 0.95, 1.0 - pow(1.0 - f, 1.5))
-				var a := i * 2.39996 + rng.randf() * 0.4
-				var r := breit * (1.0 - y / hoch) * rng.randf_range(0.97, 1.10)
-				var q := p + Vector3(cos(a) * r, y, sin(a) * r)
-				if i % 3 == 0:
-					fl.append(q + Vector3(0, 0.08, 0))
-				else:
-					kugeln.append(Transform3D(Basis().scaled(Vector3.ONE * rng.randf_range(0.8, 1.25)), q))
-					farben.append([Color(0.95, 0.66, 0.22), Color(0.82, 0.86, 0.92), Color(0.55, 0.72, 0.95)][i % 3 if rng.randf() < 0.7 else 0])
+	for p: Vector3 in wo:
+		root.add_child(HdPlants.make("Tanne_B", p, rng.randf() * TAU, k, { "snow": 0.55 }))
+		add_collider(p + Vector3(0, 1.0, 0), Vector3(breit * 1.1, 2.0, breit * 1.1))
+		for i in 54:
+			var f := (i + 0.5) / 54.0
+			var y := lerpf(0.75, hoch * 0.95, 1.0 - pow(1.0 - f, 1.5))
+			var a := i * 2.39996 + rng.randf() * 0.4
+			var r := breit * (1.0 - y / hoch) * rng.randf_range(0.97, 1.10)
+			var q := p + Vector3(cos(a) * r, y, sin(a) * r)
+			if i % 3 == 0:
+				fl.append(q + Vector3(0, 0.08, 0))
+			else:
+				kugeln.append(Transform3D(Basis().scaled(Vector3.ONE * rng.randf_range(0.8, 1.25)), q))
+				farben.append([Color(0.95, 0.66, 0.22), Color(0.82, 0.86, 0.92), Color(0.55, 0.72, 0.95)][i % 3 if rng.randf() < 0.7 else 0])
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
@@ -203,6 +198,22 @@ func _ballsaal() -> void:
 	mi.multimesh = mm
 	root.add_child(mi)
 	HdProps.flammen(root, fl, 0.85, 0.0, [], 0.22)
+
+# Weihnachtsball: Tanzfläche frei, Bänke an den Wänden, verschneite Tannen mit Kugeln und Kerzen, Schnee vom Zauberhimmel
+func _ballsaal() -> void:
+	pulte.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 25
+	var bank: Array = []
+	for sx in [-1.0, 1.0]:
+		for z in [-14.0, -16.9, -23.6, -26.5]:
+			bank.append(Transform3D(Basis(Vector3.UP, PI if sx > 0 else 0.0), Vector3(sx * 7.75, 0, z)))
+	HdProps.viele(root, "Hallenbank", bank)
+	var wo: Array = []
+	for sx in [-1.0, 1.0]:
+		for z in [-10.2, -20.3, -30.6]:
+			wo.append(Vector3(sx * 7.1, 0, z))
+	_tannen(wo, 5.6, 1.45, rng)
 	for sx in [-1.0, 1.0]:       # kühles Winterlicht zwischen den Tannen
 		var ol := OmniLight3D.new()
 		ol.position = Vector3(sx * 4.6, 3.4, -21.0)

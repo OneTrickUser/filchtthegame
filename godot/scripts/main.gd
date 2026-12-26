@@ -69,6 +69,7 @@ var eye_strain := 0.0
 var collected: Array = []
 var save := {}
 var step_acc := 0.0
+var start_step := 0            # Abschnitt, mit dem das laufende Kapitel begonnen wurde
 var cat_stuck := 0.0
 var cat_last_dist := 0.0
 var inside := false
@@ -566,6 +567,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	if ch == SCHICHT:
 		load_level("castle")
 		chapter_ref = Nachtschicht.new(self)
+		start_step = 0
 		await chapter_ref.run()
 		return
 	if ch == 0:
@@ -582,6 +584,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		chapter = 2
 		load_level("castle")
 		chapter_ref = Chapter2.new(self)
+		start_step = step
 		await chapter_ref.run(step)
 		step = 0
 	# Kapitel 3: offene Welt (Ländereien, Nebenjobs) + Weihnachten
@@ -590,6 +593,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter3.new(self)
+		start_step = step
 		await chapter_ref.run(step)
 		step = 0
 	# Kapitel 4: Sommer, Prüfungen, Fluffy, das Urteil
@@ -598,6 +602,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter4.new(self)
+		start_step = step
 		await chapter_ref.run(step)
 		step = 0
 	# Kapitel 5: Jahr 2 – die Kammer
@@ -608,6 +613,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter5.new(self)
+		start_step = step
 		await chapter_ref.run(step)
 		step = 0
 	# Kapitel 6: Jahr 3 – der Streuner
@@ -620,6 +626,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter6.new(self)
+		start_step = step
 		await chapter_ref.run(step)
 		step = 0
 	# Kapitel 7: Jahr 4 – der Feuerkelch
@@ -632,6 +639,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter7.new(self)
+		start_step = step
 		await chapter_ref.run(step)
 		step = 0
 	# Kapitel 8: Jahr 5 – Umbridge
@@ -644,6 +652,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter8.new(self)
+		start_step = step
 		await chapter_ref.run(step)
 		step = 0
 	# Kapitel 9: Jahr 6 – die Nacht des Dunklen Mals
@@ -656,6 +665,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter9.new(self)
+		start_step = step
 		await chapter_ref.run(step)
 		step = 0
 	# Kapitel 10: Jahr 7 – die Schlacht und danach
@@ -667,6 +677,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	ui.set_money(sickel, true)
 	load_level("castle")
 	chapter_ref = Chapter10.new(self)
+	start_step = step
 	await chapter_ref.run(step)
 
 # Sommerferien: Lehrer und Schüler vergessen Gutes wie Schlechtes, das Ansehen rückt ein Stück zur Mitte
