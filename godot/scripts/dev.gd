@@ -290,11 +290,33 @@ func still() -> void:
 		for n in ["Einhorn", "Thestral", "Ratte", "Waldkraut"]:
 			m.add_child(HdProps.make(n, Vector3(-103.0 + k * 2.2, Grounds.Y + 0.07, 62.0), 0.7, { "scale": 1.0 if k < 2 else 3.0 }))
 			k += 1
+	if OS.has_environment("KRAM"):       # Kleinteile in Reihen auf einer Platte (Kamera: „d…“ mit y ab 60)
+		var pl := Station.new()
+		pl.root = Node3D.new()
+		m.lnode(pl.root)
+		pl.root.global_position = Vector3(0, 460, 0)
+		pl.box(Vector3(0, -0.05, 0), Vector3(8, 0.1, 6), HdMat.surf("slab", Color(0.3, 0.29, 0.27)), false)
+		var nk := 0
+		for n in OS.get_environment("KRAM").split(","):
+			pl.prop(n, Vector3(-1.75 + (nk % 8) * 0.5, 0, -0.75 + (nk / 8) * 0.55), 0.35)
+			nk += 1
+		for q in [Vector3(-2, 2.2, 2.0), Vector3(2.4, 1.8, 1.0)]:
+			var ol := OmniLight3D.new()
+			ol.position = q
+			ol.light_energy = 2.2
+			ol.light_color = Color(1.0, 0.85, 0.68)
+			ol.omni_range = 9.0
+			ol.shadow_enabled = true
+			pl.root.add_child(ol)
+	if OS.has_environment("DORF"):
+		m.freeroam.dorf._build()
+	for q in 3:
+		await m.get_tree().process_frame
 	m.get_tree().paused = true
 	var i := 0
 	for v in OS.get_environment("CAMS").split(";"):
-		var up := Annex.Y0 if v.begins_with("a") else (Grounds.Y if v.begins_with("g") else 0.0)
-		var f := v.trim_prefix("a").trim_prefix("g").trim_prefix("c").trim_prefix("e").split_floats(",")
+		var up := Annex.Y0 if v.begins_with("a") else (Grounds.Y if v.begins_with("g") else (400.0 if v.begins_with("d") else 0.0))
+		var f := v.trim_prefix("a").trim_prefix("d").trim_prefix("g").trim_prefix("c").trim_prefix("e").split_floats(",")
 		var p := Vector3(f[0], f[1] + up, f[2])
 		c.fov = f[6] if f.size() > 6 else 65.0
 		c.global_position = p

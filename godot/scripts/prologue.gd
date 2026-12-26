@@ -215,12 +215,7 @@ func step_sneak(fresh: bool) -> void:
 	place_percy(Vector3(6.2, 0, -16.0), PI)
 	var kid: Npc = g.make_npc("bomber", bp, PI)
 	kid.manual = true
-	var bomb := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.07
-	sm.height = 0.14
-	bomb.mesh = sm
-	bomb.material_override = bomb_mat()
+	var bomb := HdProps.make("Stinkbombe", Vector3.ZERO, 0.0, { "scale": 0.45 })
 	kid.add_child(bomb)
 	bomb.position = Vector3(0.18, 1.0, 0.3)
 	var K := { "state": "busy", "t": 0.0, "next": 4.0, "meter": 0.0, "armed": false, "caught": false, "ct": 0.0 }
@@ -776,10 +771,7 @@ func cine_cart() -> void:
 func make_trunk() -> Node3D:
 	var st: Station = g.station
 	var n := Node3D.new()
-	st.box(Vector3(0, 0.3, 0), Vector3(0.9, 0.55, 0.5), st.M.leather, false, n)
-	st.box(Vector3(0, 0.3, 0), Vector3(0.92, 0.06, 0.52), st.M.gold, false, n)
-	for x in [-0.42, 0.42]:
-		st.box(Vector3(x, 0.3, 0), Vector3(0.06, 0.57, 0.52), st.M.black, false, n)
+	st.trunk_prop(Vector3(0, 0.3, 0), Vector3(0.9, 0.55, 0.5), false, n)
 	return n
 
 func make_keys() -> Node3D:

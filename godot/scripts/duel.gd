@@ -84,6 +84,8 @@ func _build_room() -> void:
 	an.add_door(Vector3(37.3, Annex.Y0 + 5.0, 16.0), "Duellierclub (Besenkammer)", W(45.0, 0, 21.0), PI / 2)
 	an.add_door(Vector3(44.7, Annex.Y0 + 5.0, 21.0), "Zum Treppenhaus", Vector3(36.6, Annex.Y0 + 5.0, 16.0), -PI / 2)
 	an.torch(Vector3(49.8, 7.4, 17.0), true, -1.0)
+	an.leisten("duell", an.M.trim, an.M.wood_dark)
+	an.raumlicht("duell", Color(0.46, 0.36, 0.27), 0.9, [[Vector3(47.0, 7.6, 12.0), 1.5, 8.0], [Vector3(47.0, 7.6, 18.5), 1.2, 7.0]])
 	# Aushang neben der Tür im Treppenhaus
 	an.deco(Vector3(37.93, 6.5, 12.5), Vector3(0.03, 0.7, 0.5), an.M.paper, null)
 	an.sign_text("Duellierclub\nfür Squibs\nTraining täglich!", Vector3(37.9, 6.55, 12.5), -PI / 2, 16).modulate = Color(0.2, 0.12, 0.08)
@@ -110,11 +112,11 @@ func _build_room() -> void:
 		b.rotation.z = p[4]
 	# Besen, Eimer, Wischmopp – es bleibt eine Besenkammer
 	for k in 4:
-		var bs = st.cyl(W(44.4, 0.8, 11.0 + k * 0.4), 0.025, 1.6, st.col_mat(Color(0.45, 0.32, 0.18), 0.8), "y", root_real)
-		bs.rotation.z = 0.12
-		st.cyl(W(44.55, 0.15, 11.0 + k * 0.4), 0.05, 0.3, st.col_mat(Color(0.7, 0.58, 0.3), 1.0), "y", root_real, 0.12, 8)
+		var bs := HdProps.make("Besen", W(44.62, 0, 11.0 + k * 0.4), k * 1.3, { "scale": 1.0 + 0.04 * (k % 3) })
+		bs.rotation.z = 0.28
+		root_real.add_child(bs)
 	for k in 2:
-		st.cyl(W(49.5, 0.18, 12.0 + k * 0.7), 0.18, 0.36, st.col_mat(Color(0.45, 0.46, 0.48), 0.4, 0.7), "y", root_real, 0.14, 14)
+		root_real.add_child(HdProps.make("Eimer" if k == 0 else "Eimer_Wasser", W(49.5, 0, 12.0 + k * 0.7), k * 2.0))
 	an.solid(44.0, 44.8, 10.6, 12.8, 5.0, 6.6, null)
 	an.solid(49.2, 50.0, 11.7, 13.0, 5.0, 5.4, null)
 	# Rangliste (handgeschrieben) an der Ostwand
@@ -140,28 +142,30 @@ func _build_room() -> void:
 	lid.position = W(LANE_X[1], 1.25, 9.35)
 	var rope := an.deco(Vector3(0, 0.62, 0), Vector3(0.02, 1.2, 0.02), st.col_mat(Color(0.5, 0.42, 0.3), 1.0), lid)
 	rope.name = "rope"
-	lid_mesh = st.cyl(Vector3.ZERO, 0.5, 0.06, st.col_mat(Color(0.5, 0.52, 0.55), 0.35, 0.8), "z", lid, -1.0, 20)
-	st.cyl(Vector3(0, 0, 0.06), 0.08, 0.08, st.col_mat(Color(0.3, 0.3, 0.32), 0.4, 0.8), "z", lid, -1.0, 10)
+	lid_mesh = HdProps.make("Muelldeckel", Vector3.ZERO)
+	lid_mesh.rotation.x = PI / 2
+	lid.add_child(lid_mesh)
 	var shm := st.col_mat(Color(0.5, 0.75, 1.0, 0.35), 0.1, 0.0, Color(0.4, 0.7, 1.0), 2.0)
 	shm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	lid_shield = st.cyl(Vector3(0, 0, 0.1), 0.75, 0.02, shm, "z", lid, -1.0, 28)
 	lid_shield.visible = false
 	# Fantasie: Duellsaal (liegt über den Wänden, nur sichtbar im Rausch)
-	var velvet := st.col_mat(Color(0.16, 0.1, 0.3), 0.8)
+	var velvet := HdMat.surf("velvet", Color(0.16, 0.09, 0.32), { "scale": 1.2 })
 	an.deco(W(47.0, 1.9, 9.1), Vector3(5.9, 3.8, 0.04), velvet, root_fant)
 	for sx in [44.08, 49.92]:
 		an.deco(W(sx, 1.9, 16.0), Vector3(0.04, 3.8, 13.9), velvet, root_fant)
-	an.deco(W(47.0, 0.012, 15.0), Vector3(1.6, 0.01, 11.0), st.col_mat(Color(0.45, 0.06, 0.08), 0.9), root_fant)
+	an.deco(W(47.0, 0.012, 15.0), Vector3(1.6, 0.01, 11.0), HdMat.surf("velvet", Color(0.42, 0.04, 0.06), { "scale": 1.4 }), root_fant)
 	for i in 4:
 		var bx := 44.15 if i % 2 == 0 else 49.85
 		var col: Color = [Color(0.6, 0.1, 0.08), Color(0.1, 0.38, 0.18), Color(0.12, 0.2, 0.55), Color(0.8, 0.62, 0.1)][i]
-		var bn := an.deco(W(bx, 2.4, 11.5 + (i / 2) * 5.0), Vector3(0.03, 1.8, 0.9), st.col_mat(col, 0.8), root_fant)
+		var bn := an.deco(W(bx, 2.4, 11.5 + (i / 2) * 5.0), Vector3(0.03, 1.8, 0.9), HdMat.surf("velvet", col.darkened(0.25), { "scale": 1.6 }), root_fant)
 		bn.name = "banner"
 	for k in 7:
 		var cp := W(44.8 + (k % 4) * 1.5, 2.6 + (k % 3) * 0.25, 11.0 + k * 1.4)
-		var c = st.cyl(cp, 0.035, 0.22, st.col_mat(Color(0.95, 0.9, 0.8), 0.8), "y", root_fant)
+		var c := HdProps.make("Schwebekerze", cp - Vector3(0, 0.11, 0))
+		root_fant.add_child(c)
 		c.name = "candle"
-		st.cyl(cp + Vector3(0, 0.15, 0), 0.02, 0.06, st.col_mat(Color(1, 0.8, 0.3), 0.5, 0.0, Color(1, 0.7, 0.2), 6.0), "y", root_fant, 0.0, 6)
+		HdProps.flammen(root_fant, [cp + Vector3(0, HdProps.size("Schwebekerze").y - 0.09, 0)], 0.26)
 	var fl := OmniLight3D.new()
 	fl.light_color = Color(0.6, 0.55, 1.0)
 	fl.light_energy = 1.6

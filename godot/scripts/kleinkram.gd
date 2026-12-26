@@ -153,10 +153,8 @@ func _spawn_traps() -> void:
 		node.add_child(wire)
 		for s in [-1, 1]:
 			var peg := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.04, 0.16, 0.04)
-			peg.mesh = bm
-			peg.material_override = mat
+			peg.mesh = HdMat.box(Vector3(0.04, 0.16, 0.04))
+			peg.material_override = HdProps.material("Holz_Hell")
 			peg.position = half * s + Vector3(0, 0.08, 0)
 			node.add_child(peg)
 		fr.nodes.append(node)
@@ -247,18 +245,7 @@ func _spawn_cards() -> void:
 		var node := Node3D.new()
 		g.lnode(node)
 		node.global_position = p
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.16, 0.01, 0.24)
-		mi.mesh = bm
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.85, 0.7, 0.35)
-		mat.emission_enabled = true
-		mat.emission = Color(0.9, 0.7, 0.25)
-		mat.emission_energy_multiplier = 0.5
-		mi.material_override = mat
-		mi.rotation.y = i * 0.7
-		node.add_child(mi)
+		node.add_child(HdProps.make("Sammelkarte", Vector3.ZERO, i * 0.7, { "scale": 1.15 }))
 		fr.nodes.append(node)
 		fr._add({ "pos": p, "r": 1.0, "who": "any", "label": "Sammelkarte aufheben", "on_done": func():
 			g.perks[key] = true
@@ -296,14 +283,7 @@ func _spawn_benny() -> void:
 	benny.look_target = g.filch
 	benny.set_meta("map_name", "Bohnen-Benny")
 	fr.nodes.append(benny)
-	var bag := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.3, 0.18, 0.2)
-	bag.mesh = bm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.8, 0.25, 0.3)
-	bag.material_override = mat
-	bag.position = Vector3(0.45, 0.09, 0.3)
+	var bag := HdProps.make("Bohnentuete", Vector3(0.45, 0.0, 0.3))
 	benny.add_child(bag)
 	var talk := func(): _benny(benny)
 	fr._add({ "pos": BENNY_POS + Vector3(0, 0, 1.0), "r": 1.6, "label": "Mit Bohnen-Benny handeln", "on_done": talk })
@@ -483,16 +463,7 @@ func dream() -> void:
 			return
 		var p: Vector3 = center + Vector3(randf_range(-7, 7), 0, randf_range(-7, 7))
 		p.y = g.ground_at(p.x, p.z, 1.0) + 0.03
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.18, 0.04, 0.14)
-		mi.mesh = bm
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color.from_hsv(randf(), 0.5, 0.95)
-		mat.emission_enabled = true
-		mat.emission = mat.albedo_color
-		mat.emission_energy_multiplier = 0.4
-		mi.material_override = mat
+		var mi := HdProps.make("Papierknaeuel" if randf() < 0.4 else "Bonbonpapier", Vector3.ZERO, randf() * TAU, { "scale": 1.3, "mat": { "Bonbonpapier": HdProps.material(["Ware_Rot", "Ware_Gruen", "Ware_Gelb", "Ware_Violett", "Ware_Blau"].pick_random()) } })
 		g.lnode(mi)
 		mi.global_position = p
 		var e := { "node": mi, "it": null }
@@ -562,15 +533,9 @@ func _spawn_erb() -> void:
 					g.ui.show_card("Gefunden", "Ein rostiger Schlüssel", "eingraviert: „A. F.“ – passt bestimmt zu irgendwas im Büro", 3.0)
 					_spawn_erb() })
 		2:
-			var d := MeshInstance3D.new()
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.5, 0.3, 0.4)
-			d.mesh = bm
-			var mat := StandardMaterial3D.new()
-			mat.albedo_color = Color(0.33, 0.22, 0.12)
-			d.material_override = mat
+			var d := HdProps.make("Schublade", Vector3.ZERO)
 			g.lnode(d)
-			d.global_position = ERB_DRAWER + Vector3(0, Annex.Y0 + 0.15, 0)
+			d.global_position = ERB_DRAWER + Vector3(0, Annex.Y0, 0)
 			fr.nodes.append(d)
 			fr._add({ "pos": ERB_DRAWER + Vector3(0, Annex.Y0, 0.6), "r": 1.2, "hold": 1.2, "anim": "tinker", "label": "Die unterste Schublade aufschließen (die ging nie auf)",
 				"on_done": func():

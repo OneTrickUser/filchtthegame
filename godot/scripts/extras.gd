@@ -178,13 +178,8 @@ func _snow_tick(dt: float) -> void:
 func _throw(from: Npc) -> void:
 	var a: Vector3 = from.global_position + Vector3(0, 1.4, 0)
 	var target: Vector3 = g.filch.global_position + Vector3(0, 1.3, 0) + g.filch.velocity * 0.5
-	var ball := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.1; sm.height = 0.2; sm.radial_segments = 8; sm.rings = 4
-	ball.mesh = sm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.97, 0.98, 1.0)
-	ball.material_override = mat
+	var ball := HdProps.make("Papierknaeuel", Vector3.ZERO, randf() * TAU, { "scale": 1.25 })
+	ball.material_override = HdMat.surf("snow", Color(0.8, 0.83, 0.9), { "local_space": true, "scale": 4.0 })
 	g.level_root.add_child(ball)
 	ball.global_position = a
 	var dur := clampf(a.distance_to(target) / 13.0, 0.3, 1.1)

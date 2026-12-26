@@ -213,7 +213,7 @@ func step_library(fresh: bool) -> void:
 	g.lnode(lamp)
 	lamp.global_position = Vector3(-6.6, B + 1.0, -8.8)
 	var lamp_mesh := _lantern(Vector3(-6.6, B, -8.8))
-	var book := annex.deco(Vector3(-6.2, 10.03, -8.2), Vector3(0.36, 0.06, 0.28), annex.st.col_mat(Color(0.25, 0.08, 0.06), 0.7))
+	var book := annex.pr("Buch_Offen", Vector3(-6.2, 10.0, -8.2))
 	book.rotation.y = 0.6
 	var ghost := npc("s3", Vector3(-6.6, B, -9.2), 0.0, "student")
 	ghost.model.visible = false
@@ -293,34 +293,11 @@ func step_library(fresh: bool) -> void:
 
 # Liegengebliebene Sturmlaterne: Fuß, Messingrahmen, Glas mit Flamme, Dach, Bügel
 func _lantern(p: Vector3) -> Node3D:
-	var st = annex.st
 	var n := Node3D.new()
 	g.lnode(n)
 	n.global_position = p
 	n.rotation.y = 0.4
-	var metal = st.col_mat(Color(0.28, 0.22, 0.12), 0.45, 0.8)
-	var glass = st.col_mat(Color(1.0, 0.85, 0.55, 0.45), 0.05, 0.0, Color(1.0, 0.7, 0.3), 1.2)
-	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	annex.deco(Vector3(0, 0.03, 0), Vector3(0.2, 0.06, 0.2), metal, n)
-	annex.deco(Vector3(0, 0.07, 0), Vector3(0.16, 0.02, 0.16), metal, n)
-	annex.deco(Vector3(0, 0.2, 0), Vector3(0.13, 0.24, 0.13), glass, n)
-	for sx in [-1.0, 1.0]:
-		for sz in [-1.0, 1.0]:
-			annex.deco(Vector3(sx * 0.075, 0.2, sz * 0.075), Vector3(0.02, 0.27, 0.02), metal, n)
-	st.cyl(Vector3(0, 0.16, 0), 0.012, 0.05, st.col_mat(Color(0.9, 0.88, 0.8), 0.9), "y", n)
-	var flame = st.cyl(Vector3(0, 0.2, 0), 0.012, 0.05, st.col_mat(Color(1.0, 0.8, 0.3), 0.5, 0.0, Color(1.0, 0.65, 0.2), 6.0), "y", n, 0.025, 8)
-	flame.scale = Vector3(1, 1, 1)
-	annex.deco(Vector3(0, 0.335, 0), Vector3(0.18, 0.03, 0.18), metal, n)
-	st.cyl(Vector3(0, 0.39, 0), 0.0, 0.09, metal, "y", n, 0.1, 4).rotation.y = PI / 4
-	st.cyl(Vector3(0, 0.45, 0), 0.02, 0.04, metal, "y", n)
-	var ring := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.07; tm.outer_radius = 0.085
-	ring.mesh = tm
-	ring.material_override = metal
-	n.add_child(ring)
-	ring.position = Vector3(0, 0.5, 0)
-	ring.rotation.x = PI / 2
+	n.add_child(HdProps.make("Sturmlaterne", Vector3.ZERO, 0.0, { "scale": 1.15 }))
 	return n
 
 # ---------------------------------------------------------------- 2: Snapes Vorräte
@@ -341,7 +318,7 @@ func step_snape(fresh: bool) -> void:
 	annex.solid(-16.45, -16.05, 11.3, 14.2, 0.0, 2.2, annex.M.wood_dark)
 	var jar_cols := [Color(0.5, 0.7, 0.4), Color(0.7, 0.5, 0.3), Color(0.6, 0.6, 0.8), Color(0.8, 0.75, 0.6)]
 	for k in 12:
-		annex.cyl(Vector3(-16.6, 0.55 + (k / 4) * 0.6, 11.6 + (k % 4) * 0.7), 0.1, 0.24, annex.st.col_mat(jar_cols[k % 4], 0.2))
+		annex.pr("Einmachglas", Vector3(-16.6, 0.44 + (k / 4) * 0.6, 11.6 + (k % 4) * 0.7), k * 1.7, { "mat": { "Glasinhalt": annex.st.col_mat((jar_cols[k % 4] as Color).darkened(0.35), 0.3) } })
 	annex.sign_text("Vorräte – Prof. S. Snape", Vector3(-19.2, 3.1, 12.75), -PI / 2, 24)
 	var sn := npc("g_snape", CELL + Vector3(-0.6, 0, -1.4), PI / 2)
 	sn.set_solid(true)
@@ -637,55 +614,27 @@ func _call_back(k: Dictionary) -> void:
 func _mushroom_spots() -> Array:
 	var gr: Grounds = g.grounds
 	var Yg := Grounds.Y
-	var bark := annex.st.col_mat(Color(0.24, 0.17, 0.11), 0.95)
-	var rock: Material = gr.M.rock
-	var snow := annex.st.col_mat(Color(0.82, 0.84, 0.9), 0.9)
 	# 1) umgestürzter Stamm, Pilz auf der wegabgewandten Seite
-	var trunk := annex.st.cyl(Vector3(-56.0, Yg + 0.45, 43.0), 0.45, 5.4, bark, "x", null, -1.0, 10)
-	trunk.rotation.y = 0.12
-	annex.st.cyl(Vector3(-53.2, Yg + 0.45, 42.66), 0.47, 0.06, annex.st.col_mat(Color(0.55, 0.42, 0.28), 0.9), "x", null, -1.0, 10).rotation.y = 0.12
+	gr.pr("Baumstamm_Liegend", Vector3(-56.0, Yg, 43.0), 0.12)
 	gr.solid(-58.7, -53.3, 42.4, 43.6, 0.0, 0.9, null)
-	annex.st.box(Vector3(-56.0, Yg + 0.92, 43.0), Vector3(5.0, 0.06, 0.6), snow, false)
 	var a := Vector3(-56.6, Yg, 42.15)
 	# 2) Felsnische: drei Brocken, Öffnung zum Wald hin
 	for r in [[-64.5, 61.6, 1.4, 1.6], [-63.0, 59.6, 1.2, 1.3], [-66.2, 59.4, 1.1, 1.5]]:
-		var c := annex.st.cyl(Vector3(r[0], Yg + r[3] * 0.5, r[1]), r[2] * 0.75, r[3], rock, "y", null, r[2], 7)
-		c.rotation.y = r[0]
+		gr.pr("Felsblock_A" if r[2] > 1.15 else "Felsblock_B", Vector3(r[0], Yg - 0.05, r[1]), r[0], { "size": Vector3(r[2] * 1.75, r[3] + 0.05, r[2] * 1.75) })
 		gr.solid(r[0] - r[2] * 0.8, r[0] + r[2] * 0.8, r[1] - r[2] * 0.8, r[1] + r[2] * 0.8, 0.0, r[3], null)
 	var b := Vector3(-64.6, Yg, 59.7)
 	# 3) Felsturm: Blöcke wie eine Treppe, jeder 0,8 m höher, mit Lücken zum Springen
 	var steps := [[-49.0, 56.0, 0.8, 1.8], [-50.6, 58.4, 1.6, 1.5], [-52.9, 59.6, 2.4, 1.5], [-55.2, 61.0, 3.2, 1.4], [-57.4, 63.0, 4.0, 2.0]]
 	for e in steps:
 		var hs: float = e[3] / 2.0
-		gr.solid(e[0] - hs, e[0] + hs, e[1] - hs, e[1] + hs, 0.0, e[2], rock)
-		annex.st.box(Vector3(e[0], Yg + e[2] + 0.03, e[1]), Vector3(e[3] * 0.9, 0.06, e[3] * 0.9), snow, false)
+		gr.solid(e[0] - hs, e[0] + hs, e[1] - hs, e[1] + hs, 0.0, e[2], null)
+		gr.pr("Felsblock_A" if e[2] > 2.0 else "Felsblock_B", Vector3(e[0], Yg - 0.1, e[1]), 0.0, { "size": Vector3(e[3] * 1.06, e[2] + 0.1, e[3] * 1.06) })
 	var c3 := Vector3(-57.6, Yg + 4.06, 63.2)
 	return [a, b, c3]
 
 func _mushroom() -> Node3D:
 	var n := Node3D.new()
-	var glow := annex.st.col_mat(Color(0.5, 0.42, 0.85), 0.4, 0.0, Color(0.5, 0.4, 1.0), 1.1)
-	var stem := annex.st.col_mat(Color(0.85, 0.82, 0.75), 0.8)
-	for k in 3:
-		var o := Vector3(cos(k * 2.1) * 0.16, 0, sin(k * 2.1) * 0.16)
-		var s := 0.8 + k * 0.2
-		var st_m := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.025 * s
-		cm.bottom_radius = 0.035 * s
-		cm.height = 0.18 * s
-		st_m.mesh = cm
-		st_m.material_override = stem
-		st_m.position = o + Vector3(0, 0.09 * s, 0)
-		n.add_child(st_m)
-		var cap := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.08 * s
-		sm.height = 0.08 * s
-		cap.mesh = sm
-		cap.material_override = glow
-		cap.position = o + Vector3(0, 0.18 * s, 0)
-		n.add_child(cap)
+	n.add_child(HdProps.make("Leuchtpilze", Vector3.ZERO))
 	var l := OmniLight3D.new()
 	l.light_color = Color(0.55, 0.45, 1.0)
 	l.light_energy = 0.5

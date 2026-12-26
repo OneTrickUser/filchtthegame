@@ -11,7 +11,6 @@ const IN := Vector3(93.5, 0, 10.0)
 const OUT := Vector3(84.0, 0, 10.0)
 const STUFF := [["Popcorn zusammenfegen", 1], ["Wimpel aufsammeln", 1], ["Butterbierflasche einsammeln", 1],
 	["Verlorenen Zahn aufheben (igitt)", 2], ["Kaputtes Omnioculus aufheben", 2], ["Plakat „Potter for President“ abreißen", 1]]
-const COLS := [Color(0.95, 0.9, 0.6), Color(0.7, 0.1, 0.1), Color(0.55, 0.35, 0.15), Color(0.95, 0.95, 0.9), Color(0.4, 0.4, 0.45), Color(0.9, 0.8, 0.3)]
 
 var g
 var gr: Grounds
@@ -72,13 +71,9 @@ func spawn() -> void:
 				break
 			p = W(rng.randf_range(X0 + 2.0, X1 - 2.0), rng.randf_range(Z0 + 3.0, Z1 - 3.0))
 		var k := rng.randi() % STUFF.size()
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.35, 0.08, 0.25) if k != 1 else Vector3(0.5, 0.02, 0.3)
-		mi.mesh = bm
-		mi.material_override = gr.st.col_mat(COLS[k], 0.8)
+		var mi := HdProps.make(["Muell_Popcorn", "Muell_Wimpel", "Muell_Flasche", "Muell_Zahn", "Muell_Omnioculus", "Muell_Plakat"][k], Vector3.ZERO, 0.0, { "scale": 2.2 if k == 3 else 1.15 })
 		add_child(mi)
-		mi.global_position = p + Vector3(0, 0.05, 0)
+		mi.global_position = p + Vector3(0, 0.03, 0)
 		mi.rotation.y = rng.randf() * TAU
 		fr.nodes.append(mi)
 		left += 1

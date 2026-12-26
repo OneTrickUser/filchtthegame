@@ -121,13 +121,9 @@ func _offer_bags(gr: Dictionary) -> void:
 	var key := "taschen_%d_%d" % [int(gr.center.x), int(gr.center.z)]
 	if g.day_done.has(key):
 		return
-	var bag := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.34, 0.26, 0.14)
-	bag.mesh = bm
-	bag.material_override = g.level_root.get_node("Annex").st.col_mat(Color(0.32, 0.22, 0.14), 0.9) if g.level_root.has_node("Annex") else null
+	var bag := HdProps.make("Schultasche", Vector3.ZERO)
 	g.lnode(bag)
-	bag.global_position = gr.center + Vector3(0.0, 0.13, 0.0)
+	bag.global_position = gr.center
 	bag.rotation.y = randf() * TAU
 	gr["bag"] = bag
 	gr["bag_it"] = g.add_interact({ "pos": gr.center, "r": 1.3, "who": "cat", "label": "In den Schultaschen wühlen", "extra": true, "hold": 1.2,
@@ -292,22 +288,10 @@ func _drop_litter(p: Vector3, no_throw := false) -> void:
 	var n := Node3D.new()
 	g.lnode(n)
 	n.global_position = p + Vector3(randf_range(-0.5, 0.5), 0.03, randf_range(-0.5, 0.5))
-	var mi := MeshInstance3D.new()
-	var mat := StandardMaterial3D.new()
 	if randf() < 0.5:
-		var sm := SphereMesh.new()
-		sm.radius = 0.07; sm.height = 0.12; sm.radial_segments = 7; sm.rings = 4
-		mi.mesh = sm
-		mat.albedo_color = Color(0.86, 0.8, 0.64)
+		n.add_child(HdProps.make("Papierknaeuel", Vector3(0, 0.02, 0), randf() * TAU))
 	else:
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.12, 0.01, 0.07)
-		mi.mesh = bm
-		mat.albedo_color = Color.from_hsv(randf(), 0.7, 0.85)
-	mat.roughness = 0.9
-	mi.material_override = mat
-	mi.rotation.y = randf() * TAU
-	n.add_child(mi)
+		n.add_child(HdProps.make("Bonbonpapier", Vector3(0, -0.025, 0), randf() * TAU, { "mat": { "Bonbonpapier": HdProps.material(["Ware_Rot", "Ware_Gruen", "Ware_Gelb", "Ware_Violett", "Ware_Blau"].pick_random()) } }))
 	var e := { "node": n, "it": null }
 	litter.append(e)
 	e.it = g.add_interact({ "pos": n.global_position, "r": 1.2, "who": "filch", "label": "Müll aufheben", "extra": true,
@@ -324,13 +308,7 @@ func _drop_litter(p: Vector3, no_throw := false) -> void:
 
 func _throw_at_filch(p: Vector3) -> bool:
 	var stink := randf() < 0.35
-	var mi := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.08; sm.height = 0.15
-	mi.mesh = sm
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color("6fa83a") if stink else Color(0.86, 0.8, 0.64)
-	mi.material_override = mat
+	var mi := HdProps.make("Stinkbombe" if stink else "Papierknaeuel", Vector3.ZERO, randf() * TAU, { "scale": 0.5 if stink else 1.15 })
 	g.lnode(mi)
 	var a := p + Vector3.UP * 1.3
 	g.ui.tip("[b]E[/b] – fangen!" + (" (Stinkbombe!)" if stink else ""), 1.0)

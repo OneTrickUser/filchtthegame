@@ -71,15 +71,7 @@ func _crack() -> void:
 		mi.position = Vector3(0.05, (k - 2) * 0.28, sin(k * 1.7) * 0.12)
 		mi.rotation.x = 0.5 * (1 if k % 2 == 0 else -1)
 		n.add_child(mi)
-	var dust := StandardMaterial3D.new()
-	dust.albedo_color = Color(0.75, 0.72, 0.66)
-	var pile := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.05; cm.bottom_radius = 0.3; cm.height = 0.08
-	pile.mesh = cm
-	pile.material_override = dust
-	pile.position = Vector3(0.25, -1.16, 0)
-	n.add_child(pile)
+	n.add_child(HdProps.make("Schutthaufen", Vector3(0.3, -1.2, 0)))
 	fr._add({ "pos": CRACK + Vector3(0.75, 0, 0), "r": 1.4, "hold": 2.2, "anim": "tinker", "sound": "clank", "label": "Riss in der Wand untersuchen",
 		"on_done": func():
 			if is_instance_valid(n):

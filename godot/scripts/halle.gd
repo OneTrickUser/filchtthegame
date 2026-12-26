@@ -175,15 +175,17 @@ func _food_fight() -> void:
 	if hits >= 4:
 		g.ruf.add("schueler", 2.0, "„Hast du Filch gesehen? Voller Pudding!“")
 
+func _brei(c: Color) -> StandardMaterial3D:
+	var m: StandardMaterial3D = HdProps.material("Klecks").duplicate()
+	m.albedo_color = c.darkened(0.2)
+	return m
+
 func _add_splat(lp: Vector3, ci: int) -> void:
-	var mi := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.45; cm.bottom_radius = 0.5; cm.height = 0.02; cm.radial_segments = 10
-	mi.mesh = cm
-	mi.material_override = hall.col_mat(SPLAT_COLS[ci], 0.3)
+	var mi := HdProps.make("Klecks", Vector3.ZERO, randf() * TAU)
+	mi.material_override = _brei(SPLAT_COLS[ci])
 	mi.scale = Vector3(randf_range(0.8, 1.3), 1.0, randf_range(0.7, 1.2))
 	hall.root.add_child(mi)
-	mi.position = lp + Vector3(0, 0.02, 0)
+	mi.position = lp + Vector3(0, 0.005, 0)
 	var s := { "node": mi, "it": null }
 	s.it = g.add_interact({ "pos": W(lp), "r": 1.3, "hold": 1.1, "label": "%s aufwischen" % SPLAT_NAMES[ci], "who": "filch", "extra": true,
 		"on_done": func():
@@ -208,11 +210,8 @@ func _throw(from: Npc) -> void:
 		return
 	var a: Vector3 = from.global_position + Vector3(0, 1.0, 0)
 	var target: Vector3 = g.filch.global_position + Vector3(0, 1.2, 0) + g.filch.velocity * 0.6
-	var ball := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.09; sm.height = 0.18; sm.radial_segments = 8; sm.rings = 4
-	ball.mesh = sm
-	ball.material_override = hall.col_mat(SPLAT_COLS.pick_random(), 0.4)
+	var ball := HdProps.make("Papierknaeuel", Vector3.ZERO, randf() * TAU, { "scale": 1.3 })
+	ball.material_override = _brei(SPLAT_COLS.pick_random())
 	hall.root.add_child(ball)
 	ball.global_position = a
 	var dur := clampf(a.distance_to(target) / 11.0, 0.35, 1.2)

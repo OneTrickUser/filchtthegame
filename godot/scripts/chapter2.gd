@@ -152,51 +152,18 @@ var pumpkins: Array = []
 
 func make_pumpkin() -> Node3D:
 	var n := Node3D.new()
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.92, 0.45, 0.08)
-	mat.roughness = 0.6
-	for i in 6:
-		var seg := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.24
-		sm.height = 0.5
-		seg.mesh = sm
-		seg.material_override = mat
-		var a := TAU * i / 6.0
-		seg.position = Vector3(sin(a) * 0.15, 0.27, cos(a) * 0.15)
-		seg.scale = Vector3(1.0, 1.0, 1.0)
-		n.add_child(seg)
-	var stem := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.03
-	cm.bottom_radius = 0.05
-	cm.height = 0.16
-	stem.mesh = cm
-	var sm2 := StandardMaterial3D.new()
-	sm2.albedo_color = Color(0.3, 0.45, 0.15)
-	stem.material_override = sm2
-	stem.position.y = 0.58
-	n.add_child(stem)
-	# Gesicht (leuchtet abends)
-	var face := StandardMaterial3D.new()
-	face.albedo_color = Color(0.15, 0.08, 0.02)
-	face.emission = Color(1.0, 0.6, 0.15)
+	var face: StandardMaterial3D = HdProps.material("Kuerbisglut").duplicate()      # leuchtet abends
+	face.albedo_color = Color(0.09, 0.04, 0.01)
 	face.emission_enabled = false
 	n.set_meta("face", face)
-	for p in [[Vector3(-0.1, 0.36, 0.36), Vector3(0.09, 0.07, 0.04)], [Vector3(0.1, 0.36, 0.36), Vector3(0.09, 0.07, 0.04)], [Vector3(0, 0.2, 0.37), Vector3(0.22, 0.05, 0.04)]]:
-		var b := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = p[1]
-		b.mesh = bm
-		b.material_override = face
-		b.position = p[0]
-		n.add_child(b)
+	n.add_child(HdProps.make("Kuerbislaterne", Vector3.ZERO, 0.0, { "mat": { "Kuerbisglut": face } }))
 	return n
 
 func light_pumpkin(n: Node3D) -> void:
 	var face: StandardMaterial3D = n.get_meta("face")
 	face.emission_enabled = true
-	face.emission_energy_multiplier = 3.0
+	face.emission_energy_multiplier = 2.6
+	face.albedo_color = Color(0.5, 0.2, 0.02)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.6, 0.2)
 	l.light_energy = 1.2
@@ -662,16 +629,11 @@ func break_kerker_door(animate: bool) -> void:
 		tw.chain().tween_callback(func(): leaf.visible = false)
 	else:
 		leaf.visible = false
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.3, 0.2, 0.13)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
 	for k in 14:
-		var sp := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(rng.randf_range(0.05, 0.14), 0.04, rng.randf_range(0.25, 0.8))
-		sp.mesh = bm
-		sp.material_override = wood
+		var sp := HdProps.make("Splitter_A" if k % 2 else "Splitter_B", Vector3.ZERO)
+		sp.scale = Vector3(rng.randf_range(0.8, 1.6), rng.randf_range(0.8, 1.4), rng.randf_range(0.7, 1.2))
 		g.lnode(sp)
 		var to := Vector3(-21.0 + rng.randf_range(-1.6, 1.6), Y0 + 0.02, -13.4 + rng.randf_range(0.0, 2.6))
 		sp.rotation.y = rng.randf() * TAU
@@ -684,20 +646,13 @@ func break_kerker_door(animate: bool) -> void:
 	# auf der Treppenhaus-Seite: Tür weg, Splitter auf dem Boden
 	(annex.treppen_kerker_door.get_meta("leaf") as Node3D).visible = false
 	for k in 8:
-		var sp2 := MeshInstance3D.new()
-		var bm2 := BoxMesh.new()
-		bm2.size = Vector3(rng.randf_range(0.05, 0.14), 0.04, rng.randf_range(0.3, 0.9))
-		sp2.mesh = bm2
-		sp2.material_override = wood
+		var sp2 := HdProps.make("Splitter_A" if k % 2 else "Splitter_B", Vector3.ZERO)
+		sp2.scale = Vector3(rng.randf_range(0.8, 1.6), 1.0, rng.randf_range(0.7, 1.3))
 		g.lnode(sp2)
 		sp2.global_position = Vector3(11.5 + rng.randf_range(-1.5, 1.5), Y0 - Annex.PIT_D + 0.02, -9.4 + rng.randf_range(0.0, 2.2))
 		sp2.rotation.y = rng.randf() * TAU
 	# ein Brett hängt noch schief an der oberen Angel
-	var hang := MeshInstance3D.new()
-	var hb := BoxMesh.new()
-	hb.size = Vector3(0.34, 1.9, 0.1)
-	hang.mesh = hb
-	hang.material_override = wood
+	var hang := HdProps.make("Tuerrest", Vector3.ZERO)
 	door.add_child(hang)
 	hang.position = Vector3(-0.62, 1.5, 0.12)
 	hang.rotation.z = 0.35

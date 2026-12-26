@@ -387,9 +387,7 @@ func _compartment() -> void:
 	st.cyl(Vector3(0, 2.385, 0), 0.16, 0.03, brass, "y", c, -1.0, 24)
 	st.cyl(Vector3(0, 2.32, 0), 0.09, 0.1, HdProps.material("Lampe"), "y", c, 0.13, 24)
 	# Katzenkorb neben Filch
-	var basket: Material = HdProps.material("Stroh")
-	st.cyl(Vector3(0.0, 0.62, 1.05), 0.29, 0.24, basket, "y", c, 0.33, 24)
-	st.cyl(Vector3(0.0, 0.7, 1.05), 0.27, 0.08, plush, "y", c, -1.0, 24)
+	c.add_child(HdProps.make("Katzenkorb", Vector3(0.0, 0.565, 1.05), 0.0, { "scale": 1.0 }))
 	var cat: Node3D = HD.norris()
 	c.add_child(cat)
 	cat.position = Vector3(0.0, 0.6, 1.02)     # tief im Korb: sieht aus, als läge sie eingerollt darin

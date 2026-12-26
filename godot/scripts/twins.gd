@@ -38,29 +38,7 @@ func setup(game) -> void:
 	for n in [fred, george]:
 		n.manual = true
 	crate = Node3D.new()
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.55, 0.38, 0.22)
-	wood.roughness = 0.85
-	var cb := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = Vector3(0.6, 0.4, 0.45)
-	cb.mesh = bm
-	cb.material_override = wood
-	cb.position.y = 0.2
-	crate.add_child(cb)
-	var bmat := StandardMaterial3D.new()
-	bmat.albedo_color = Color("6fa83a")
-	bmat.emission_enabled = true
-	bmat.emission = Color("1a3a08")
-	for i in 5:
-		var s := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.1
-		sm.height = 0.2
-		s.mesh = sm
-		s.material_override = bmat
-		s.position = Vector3(-0.2 + i * 0.1, 0.43, (i % 2) * 0.1 - 0.05)
-		crate.add_child(s)
+	crate.add_child(HdProps.make("Bombenkiste", Vector3.ZERO))
 	var sb := StaticBody3D.new()
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()

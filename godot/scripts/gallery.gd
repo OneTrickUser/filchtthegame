@@ -33,17 +33,9 @@ func setup(game) -> void:
 	hinge = Node3D.new()
 	add_child(hinge)
 	hinge.position = Vector3(4.5, 0, D.z + D.w / 2.0)
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.3, 0.19, 0.11)
-	wood.roughness = 0.8
-	var iron := StandardMaterial3D.new()
-	iron.albedo_color = Color(0.16, 0.16, 0.18)
-	iron.metallic = 0.7
-	iron.roughness = 0.5
-	var gold := StandardMaterial3D.new()
-	gold.albedo_color = Color(0.83, 0.65, 0.25)
-	gold.metallic = 0.9
-	gold.roughness = 0.35
+	var wood: Material = HdProps.material("Holz_Tuer")
+	var iron: Material = HdProps.material("Eisen")
+	var gold: Material = HdProps.material("Messing")
 	_box(hinge, Vector3(0, (D.h - 0.05) / 2.0, -(D.w - 0.08) / 2.0), Vector3(0.12, D.h - 0.05, D.w - 0.08), wood)
 	for y in [0.5, 1.4, 2.2]:
 		_box(hinge, Vector3(0, y, -(D.w - 0.08) / 2.0), Vector3(0.14, 0.08, D.w - 0.2), iron)
@@ -94,9 +86,7 @@ func setup(game) -> void:
 
 func _box(parent: Node3D, p: Vector3, s: Vector3, m: Material) -> void:
 	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = s
-	mi.mesh = bm
+	mi.mesh = HdMat.box(s)
 	mi.material_override = m
 	mi.position = p
 	parent.add_child(mi)
@@ -169,30 +159,13 @@ func _build_one() -> void:
 	rig.idle_rate = 0.75 + randf() * 0.5
 	chars.append(rig)
 	# Namensschild auf kleinem Pult
-	var post := MeshInstance3D.new()
-	var pb := BoxMesh.new()
-	pb.size = Vector3(0.05, 0.4, 0.05)
-	post.mesh = pb
-	var pm := StandardMaterial3D.new()
-	pm.albedo_color = Color(0.3, 0.19, 0.11)
-	post.material_override = pm
-	post.position = Vector3(j.x - 0.6, j.y + 0.2, j.z)
-	group.add_child(post)
+	group.add_child(HdProps.make("Pultfuss", Vector3(j.x - 0.6, j.y, j.z)))
 	# Schild: Platte + Schrift in einem gemeinsamen, nach hinten gekippten Halter
 	var sign := Node3D.new()
 	sign.position = Vector3(j.x - 0.63, j.y + 0.44, j.z)
 	sign.rotation.z = -0.35   # oben leicht nach hinten (Lesepult), nicht zum Betrachter
 	group.add_child(sign)
-	var plate := MeshInstance3D.new()
-	var qb := BoxMesh.new()
-	qb.size = Vector3(0.02, 0.26, 0.72)
-	plate.mesh = qb
-	var gm := StandardMaterial3D.new()
-	gm.albedo_color = Color(0.85, 0.72, 0.42)
-	gm.metallic = 0.6
-	gm.roughness = 0.4
-	plate.material_override = gm
-	sign.add_child(plate)
+	sign.add_child(HdProps.make("Namensplatte", Vector3.ZERO))
 	var l := Label3D.new()
 	l.text = "%s\nab Jahr %d" % [j.c.name, j.c.year]
 	l.font = load("res://fonts/Caladea-Bold.ttf")
@@ -205,7 +178,7 @@ func _build_one() -> void:
 	l.outline_size = 0
 	l.shaded = false
 	l.double_sided = false
-	l.position = Vector3(-0.016, 0, 0)
+	l.position = Vector3(-0.024, 0, 0)
 	l.rotation = Vector3(0, -PI / 2, 0)
 	sign.add_child(l)
 	castle.add_box_collider({ "minX": j.x - 0.3, "maxX": j.x + 0.3, "minZ": j.z - 0.3, "maxZ": j.z + 0.3, "top": j.y + 1.8, "bottom": j.y })

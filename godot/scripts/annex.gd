@@ -451,12 +451,10 @@ func _door_sign(style: String, n: Node3D, leaf: Node3D, R: float, hr: float, h: 
 				deco(Vector3(0, ey, 0.1), Vector3(0.17, 0.17, 0.03), gold, leaf).rotation.z = a
 		"besen":
 			# Besen lehnt an der Wand, Eimer daneben
-			var stick := st.cyl(Vector3(R + fw + 0.2, 0.75, front + 0.15), 0.025, 1.5, st.col_mat(Color(0.45, 0.32, 0.18), 0.8), "y", n)
-			stick.rotation.z = 0.18
-			var br := st.cyl(Vector3(R + fw + 0.31, 0.12, front + 0.15), 0.07, 0.3, st.col_mat(Color(0.7, 0.58, 0.3), 1.0), "y", n, 0.13, 10)
-			br.rotation.z = 0.18
-			st.cyl(Vector3(-R - fw - 0.25, 0.16, front + 0.2), 0.17, 0.32, st.col_mat(Color(0.45, 0.46, 0.48), 0.4, 0.7), "y", n, 0.13, 14)
-			_door_torus(n, Vector3(-R - fw - 0.25, 0.34, front + 0.2), 0.15, 0.165, iron, Vector3(0, 0, 0.5))
+			var bs := HdProps.make("Besen", Vector3(R + fw + 0.36, 0, front + 0.2), 0.4)
+			bs.rotation.z = 0.12
+			n.add_child(bs)
+			n.add_child(HdProps.make("Eimer", Vector3(-R - fw - 0.25, 0, front + 0.24), 0.5))
 			# gekreuzte Besen im Bogenfeld
 			for sgn in [-1.0, 1.0]:
 				var s2 := deco(Vector3(0, ey, 0.1), Vector3(0.025, 0.36, 0.02), st.col_mat(Color(0.6, 0.45, 0.25), 0.8), leaf)

@@ -210,20 +210,9 @@ func place_trophy() -> void:
 		return
 	trophy = Node3D.new()
 	add_child(trophy)
-	var gold := annex.st.col_mat(Color(0.95, 0.75, 0.25), 0.25, 0.9, Color(0.6, 0.45, 0.1), 0.6)
 	# steht oben auf dem Aktenschrank
-	annex.deco(Vector3(-3.6, 2.16, -62.0), Vector3(0.2, 0.1, 0.2), annex.M.wood_dark, trophy)
-	var b := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.09; sm.height = 0.18
-	b.mesh = sm
-	b.material_override = gold
-	trophy.add_child(b)
-	b.position = Vector3(-3.6, Annex.Y0 + 2.3, -62.0)
+	trophy.add_child(HdProps.make("Flummi_Pokal", Vector3(-3.6, Annex.Y0 + 2.11, -62.0), PI / 2))
 	annex.sign_text("Goldener Flummi", Vector3(-3.28, 2.2, -62.0), PI / 2, 16)
-	for c in trophy.get_children():
-		if c is MeshInstance3D and c != b:
-			c.position.y += Annex.Y0
 
 # ---------------- Büro: Schwarzes Brett + Pritsche ----------------
 func _office_props() -> void:
@@ -284,17 +273,7 @@ func _spawn_lost() -> void:
 		var n := Node3D.new()
 		g.lnode(n)
 		n.global_position = Vector3(p.x, g.ground_at(p.x, p.z, 1.0) + 0.06, p.z)
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.14, 0.08, 0.1)
-		mi.mesh = bm
-		var mat := StandardMaterial3D.new()
-		mat.albedo_color = Color(0.75, 0.6, 0.3)
-		mat.emission_enabled = true
-		mat.emission = Color(0.5, 0.4, 0.15)
-		mat.emission_energy_multiplier = 0.3
-		mi.material_override = mat
-		n.add_child(mi)
+		n.add_child(HdProps.make({ "schueler": "Fund_Schachtel", "lehrer": "Brief" }[l[1]] if not "Tüte" in l[0] else "Bohnentuete", Vector3(0, -0.05, 0), rng.randf() * TAU))
 		nodes.append(n)
 		_add({ "pos": n.global_position, "r": 1.0, "who": "cat", "label": "Schnüffeln … Fundsache!", "on_done": func():
 			g.day_done[key] = 1
@@ -343,23 +322,8 @@ func _spawn_forbidden() -> void:
 		var n := Node3D.new()
 		g.lnode(n)
 		n.global_position = p
-		var mi := MeshInstance3D.new()
-		var mat := StandardMaterial3D.new()
-		if id == "drachenblut":
-			var cm := CylinderMesh.new()
-			cm.top_radius = 0.035; cm.bottom_radius = 0.045; cm.height = 0.16
-			mi.mesh = cm
-			mi.position.y = 0.08
-			mat.albedo_color = Color(0.6, 0.05, 0.05)
-			mat.emission_enabled = true
-			mat.emission = Color(0.5, 0.0, 0.0)
-		else:
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.3, 0.08, 0.22) if id == "verbotenes_buch" else Vector3(0.1, 0.04, 0.28)
-			mi.mesh = bm
-			mi.position.y = 0.04
-			mat.albedo_color = Color(0.22, 0.12, 0.08) if id == "verbotenes_buch" else Color(0.5, 0.2, 0.6)
-		mi.material_override = mat
+		var teil: String = { "drachenblut": "Phiole_Blut", "verbotenes_buch": "Buch", "akte": "Heft" }.get(id, "Socke")
+		var mi := HdProps.make(teil, Vector3(0, -0.04, 0), 0.6)
 		n.add_child(mi)
 		nodes.append(n)
 		_add({ "pos": p, "r": 0.9, "who": "cat", "label": s[2], "on_done": func():
@@ -385,24 +349,7 @@ func _spawn_troll() -> void:
 		var n := Node3D.new()
 		g.lnode(n)
 		n.global_position = p
-		var mi := MeshInstance3D.new()
-		var mat := StandardMaterial3D.new()
-		if id == "trollzahn":
-			var cm := CylinderMesh.new()
-			cm.top_radius = 0.01; cm.bottom_radius = 0.07; cm.height = 0.22
-			mi.mesh = cm
-			mi.rotation.z = 1.3
-			mi.position.y = 0.07
-			mat.albedo_color = Color(0.82, 0.78, 0.6)
-		else:
-			var bm := BoxMesh.new()
-			bm.size = Vector3(0.5, 0.08, 0.12)
-			mi.mesh = bm
-			mi.position.y = 0.04
-			mi.rotation.y = 0.7
-			mat.albedo_color = Color(0.4, 0.3, 0.18)
-		mi.material_override = mat
-		n.add_child(mi)
+		n.add_child(HdProps.make("Trollzahn" if id == "trollzahn" else "Keulenstueck", Vector3.ZERO, 0.7))
 		nodes.append(n)
 		_add({ "pos": p, "r": 1.0, "who": "any", "label": s[2], "on_done": func():
 			g.ruf.wege["fund_" + id] = true

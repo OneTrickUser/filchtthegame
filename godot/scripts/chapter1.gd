@@ -477,44 +477,11 @@ func bomb_mat() -> StandardMaterial3D:
 
 func make_stinkbomb() -> Node3D:
 	var n := Node3D.new()
-	var b := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.17
-	sm.height = 0.34
-	b.mesh = sm
-	b.material_override = bomb_mat()
-	n.add_child(b)
-	var f := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.015
-	cm.bottom_radius = 0.015
-	cm.height = 0.14
-	f.mesh = cm
-	var fm := StandardMaterial3D.new()
-	fm.albedo_color = Color("c8a060")
-	f.material_override = fm
-	f.position.y = 0.2
-	n.add_child(f)
-	var s := MeshInstance3D.new()
-	var ss := SphereMesh.new()
-	ss.radius = 0.03
-	ss.height = 0.06
-	s.mesh = ss
-	var em := StandardMaterial3D.new()
-	em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	em.albedo_color = Color(1.0, 0.75, 0.2)
-	s.material_override = em
-	s.position.y = 0.28
-	n.add_child(s)
+	n.add_child(HdProps.make("Stinkbombe", Vector3.ZERO))
 	return n
 
 func throw_bomb(from: Vector3, to: Vector3, done: Callable) -> void:
-	var b := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.15
-	sm.height = 0.3
-	b.mesh = sm
-	b.material_override = bomb_mat()
+	var b := HdProps.make("Stinkbombe", Vector3.ZERO, 0.0, { "scale": 0.9 })
 	g.lnode(b)
 	var k := 0.0
 	while k < 1.0:
@@ -523,6 +490,7 @@ func throw_bomb(from: Vector3, to: Vector3, done: Callable) -> void:
 			return
 		k = minf(1.0, k + g.get_process_delta_time() / 0.8)
 		b.global_position = from.lerp(to, k) + Vector3.UP * sin(k * PI) * 2.5
+		b.rotation = Vector3(k * 9.0, k * 5.0, 0)
 	b.queue_free()
 	done.call()
 

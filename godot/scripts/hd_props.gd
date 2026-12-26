@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -47,6 +47,12 @@ const MAT := {
 	"Schloss_Dach": ["roof", Color(0.15, 0.17, 0.23), {"scale": 0.3, "normal_strength": 1.4}],
 	"Fels_Gross": ["rock", Color(0.26, 0.25, 0.25), {"scale": 0.12, "normal_strength": 1.6}],
 	"Rinde_Kiefer": ["bark_pine", Color(0.25, 0.19, 0.14), {}],
+	"Laden_Rosa": ["wood_dark", Color(0.42, 0.13, 0.17), {"scale": 1.4, "rough_mul": 0.7}],
+	"Laden_Gruen": ["wood_dark", Color(0.1, 0.24, 0.1), {"scale": 1.4, "rough_mul": 0.7}],
+	"Laden_Braun": ["wood_dark", Color(0.24, 0.12, 0.06), {"scale": 1.4, "rough_mul": 0.7}],
+	"Laden_Blau": ["wood_dark", Color(0.09, 0.16, 0.27), {"scale": 1.4, "rough_mul": 0.7}],
+	"Laden_Violett": ["wood_dark", Color(0.17, 0.1, 0.27), {"scale": 1.4, "rough_mul": 0.7}],
+	"Moos": ["grass", Color(0.12, 0.18, 0.06), {"scale": 2.0}],
 	"Reet": ["thatch", Color(0.36, 0.28, 0.16), {"scale": 0.55, "normal_strength": 1.6}],
 	"Schindel": ["roof_old", Color(0.2, 0.17, 0.15), {"scale": 0.6}],
 	"Stroh": ["thatch", Color(0.55, 0.42, 0.2), {"scale": 1.4}],
@@ -92,7 +98,7 @@ static func material(nm: String) -> Material:
 			"Glas_Fern": m = _e(Color(0.5, 0.35, 0.15), Color(1.0, 0.66, 0.3), 2.6)
 			"Emaille": m = _s(Color(0.86, 0.84, 0.77), 0.28)
 			"Gummi": m = _s(Color(0.03, 0.03, 0.03), 0.85)
-			"Papier": m = _s(Color(0.78, 0.7, 0.54), 0.95)
+			"Papier": m = _s(Color(0.78, 0.7, 0.54), 0.95); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Wachs": m = _s(Color(0.86, 0.79, 0.62), 0.5); m.subsurf_scatter_enabled = true; m.subsurf_scatter_strength = 0.4
 			"Lampe": m = _e(Color(1.0, 0.86, 0.62), Color(1.0, 0.72, 0.4), 3.2)
 			"Glas_Tag": m = _e(Color(0.5, 0.56, 0.6), Color(0.8, 0.9, 1.0), 0.9)
@@ -104,6 +110,29 @@ static func material(nm: String) -> Material:
 			"Glas_Nacht": m = _e(Color(0.015, 0.02, 0.05), Color(0.12, 0.2, 0.5), 0.22)
 			"Edelstein": m = _s(Color(0.7, 0.02, 0.05), 0.3); m.metallic_specular = 0.5; m.emission_enabled = true; m.emission = Color(0.5, 0.01, 0.03); m.emission_energy_multiplier = 0.35
 			"Seil": m = _p(Color(0.42, 0.33, 0.2), "hessian_230", 6.0)
+			"Ware_Rot": m = _s(Color(0.62, 0.06, 0.06), 0.4)
+			"Ware_Gruen": m = _s(Color(0.12, 0.42, 0.14), 0.4)
+			"Ware_Gelb": m = _s(Color(0.85, 0.6, 0.12), 0.4)
+			"Ware_Violett": m = _s(Color(0.36, 0.12, 0.5), 0.4)
+			"Ware_Rosa": m = _s(Color(0.85, 0.38, 0.48), 0.4)
+			"Ware_Orange": m = _s(Color(0.85, 0.32, 0.06), 0.4)
+			"Ware_Blau": m = _s(Color(0.1, 0.22, 0.5), 0.4)
+			"Flasche_Gruen": m = _s(Color(0.04, 0.16, 0.07), 0.08); m.clearcoat_enabled = true
+			"Packpapier": m = _p(Color(0.42, 0.3, 0.18), "painted_plaster_wall", 3.0, 0.95, 0.3)
+			"Blech": m = _p(Color(0.42, 0.43, 0.44), "rusty_metal_02", 2.2, 0.6, 0.5); m.metallic = 0.85
+			"Kuerbisglut": m = _e(Color(0.5, 0.2, 0.02), Color(1.0, 0.5, 0.1), 2.6)
+			"Stinkbombe": m = _p(Color(0.16, 0.34, 0.07), "painted_plaster_wall", 5.0, 0.55, 0.6); m.emission_enabled = true; m.emission = Color(0.06, 0.18, 0.02); m.emission_energy_multiplier = 0.5
+			"Pilzhut": m = _e(Color(0.3, 0.24, 0.62), Color(0.42, 0.34, 1.0), 1.1); m.roughness = 0.35
+			"Pilzstiel": m = _e(Color(0.72, 0.68, 0.62), Color(0.45, 0.4, 0.8), 0.18); m.roughness = 0.7
+			"Bonbonpapier": m = _p(Color(0.75, 0.55, 0.15), "rusty_metal_02", 4.0, 0.35, 0.2); m.metallic = 0.7; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Drachenblut": m = _e(Color(0.35, 0.01, 0.015), Color(0.7, 0.02, 0.02), 0.5); m.roughness = 0.06; m.clearcoat_enabled = true
+			"Socke": m = _p(Color(0.35, 0.11, 0.42), "wool_boucle", 9.0, 1.0, 1.0)
+			"Zahn": m = _p(Color(0.72, 0.65, 0.46), "painted_plaster_wall", 5.0, 0.45, 0.4)
+			"Zahn_Wurzel": m = _p(Color(0.42, 0.24, 0.16), "painted_plaster_wall", 5.0, 0.6, 0.6)
+			"Glasinhalt": m = _s(Color(0.3, 0.4, 0.2), 0.3)
+			"Wimpelstoff": m = _p(Color(0.45, 0.04, 0.05), "poly_wool_herringbone", 5.0, 1.0); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Klecks": m = _s(Color(0.5, 0.25, 0.1), 0.16); m.clearcoat_enabled = true
+			"Sandstaub": m = _p(Color(0.42, 0.4, 0.36), "painted_plaster_wall", 3.0, 1.0, 1.2)
 			"Fell_Einhorn": m = _p(Color(0.82, 0.84, 0.9), "wool_boucle", 7.0, 0.55, 0.25); m.rim_enabled = true; m.rim = 0.7; m.emission_enabled = true; m.emission = Color(0.55, 0.65, 0.95); m.emission_energy_multiplier = 0.22
 			"Maehne_Silber": m = _s(Color(0.88, 0.91, 1.0), 0.32); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.emission_enabled = true; m.emission = Color(0.6, 0.72, 1.0); m.emission_energy_multiplier = 0.45
 			"Maehne_Schwarz": m = _s(Color(0.02, 0.02, 0.024), 0.45); m.cull_mode = BaseMaterial3D.CULL_DISABLED
