@@ -635,6 +635,8 @@ func step_ball(_fresh: bool) -> void:
 	for x in deko:
 		x.queue_free()
 	_halle_weg()
+	if st.gift == 0:
+		g.erfolge.gib("bowle", true)
 	g.add_ansehen(4.0 + st.gut * 0.6 - st.falsch * 0.5, "Ballaufsicht")
 	g.add_sickel(12, "Weihnachtsgeld (diesmal echt)")
 	w["walzer"] = true

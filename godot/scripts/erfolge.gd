@@ -1,0 +1,188 @@
+# Filchs Plaketten (Erfolge): kleine Messingschilder, die sich Argus Filch selbst verleiht. Wer sonst.
+# Hängt an wenigen zentralen Stellen in main.gd: add_ansehen / add_sickel (über den Grund), write_save (Kapitelende),
+# knocked_out, add_conf, add_tunnel. Gespeichert wird im Fortschritt (gilt für alle Spielstände, wie die Levelauswahl).
+class_name Erfolge
+extends RefCounted
+
+# Kennung, Name, Beschreibung, geheim?, [Zähler-Ziel]
+const LISTE := [
+	["kap0", "Alle einsteigen", "Vierhundert Kinder in einen Zug gestopft. Keins vergessen. Leider."],
+	["kap1", "Feierabend", "Den ersten Abend überstanden."],
+	["kap2", "Trollgeruchszeuge", "Halloween überlebt. Der Teppich nicht."],
+	["kap3", "Braumeister wider Willen", "Einen verbotenen Trank gebraut. Nur für die Katze."],
+	["kap4", "Sie bleibt", "Das Schuljahr und den Schulrat überstanden."],
+	["kap5", "Ein ganz ruhiges Jahr", "Jahr 2 überstanden. Es war kein ruhiges Jahr."],
+	["kap6", "Hunde kosten extra", "Jahr 3 überstanden."],
+	["kap7", "Bitte Füße abtreten", "Jahr 4 überstanden. Drei Schulen, ein Mopp."],
+	["kap8", "Erlasslage: feucht", "Jahr 5 überstanden, inklusive Sumpf."],
+	["kap9", "Der weiße Morgen", "Jahr 6 überstanden."],
+	["kap10", "Sieben Jahre", "Die ganze Geschichte zu Ende gefegt."],
+	["ruestung", "Plattenbauer", "Eine Ritterrüstung wieder zusammengesetzt. Fast gerade."],
+	["patrouille", "Kein Auge zu", "Die Nachtpatrouille ohne Überspringen geschafft."],
+	["klo", "Goldene Klobürste", "Das Mädchenklo geputzt. NACH dem Troll."],
+	["ruhe", "PSSSST!", "Neunzig Minuten Prüfungsruhe durchgesetzt."],
+	["spicker", "Nase vorn", "Alle fünf Spicker erwischt."],
+	["fluffy", "Sechs Augen, kein Kratzer", "Beim dreiköpfigen Hund gewischt, ohne gebissen zu werden."],
+	["zettel", "Passkontrolle", "Acht Erlaubniszettel, null Fehler."],
+	["dame", "Kunstkenner", "Die fette Dame gefunden. Im eigenen Büro."],
+	["feuer", "Drachenfeuerwehr", "Sechs Feuer gelöscht. Mit EINEM Eimer."],
+	["bowle", "Nüchtern geblieben", "Keine einzige Flasche in der Bowle."],
+	["knaller", "Ohrensausen", "Achtzehn Feuerwerkskörper erschlagen."],
+	["faehre", "Kapitän Filch", "Drei Fahrten durch den Sumpf. Im dritten Stock."],
+	["mal", "Sechs kleine Nasen", "In der Nacht des Dunklen Mals alle sechs Erstklässler gerettet."],
+	["seife", "Vorsicht, frisch gewischt", "Den Korridor gegen Todesser gehalten. Mit Seife."],
+	["peeves", "Geisterjäger", "Peeves besiegt. Er behauptet, er habe gewinnen lassen."],
+	["held", "Held ohne Statue", "Hogwarts vor dem Einsturz gerettet. Niemand hat’s gemerkt."],
+	["album", "Berühmter Squib", "Alle Sammelkarten gefunden."],
+	["flummi", "Der Goldene Flummi", "Platz eins im Duellierclub für Squibs."],
+	["frei", "Freispruch!", "Alle Anklagepunkte zerlegt.", true],
+	["glocke", "Klingt gut. Von innen.", "Auf Bewährung. Die Katze bimmelt.", true],
+	["mister", "Es lebe Mister Norris", "Verbannt – und zehn Minuten später wieder da.", true],
+	["gaenge", "Ich kenn hier jedes Loch", "Alle Geheimgänge gefunden."],
+	["sammler", "Konfisziert & höchst gefährlich", "50 Sachen konfisziert.", false, 50],
+	["steh", "Stehaufmännchen", "Zehnmal ohnmächtig geworden. Zehnmal wieder aufgestanden.", false, 10],
+	["reich", "Kopfkissen voller Sickel", "100 Sickel auf einmal besessen."],
+	["monat", "Mitarbeiter des Monats", "Volles Ansehen bei den Lehrern."],
+	["keller", "Mitarbeiter des Monats (Keller)", "Ansehen: null. Das muss man erst mal schaffen.", true],
+	["bad", "Wasserscheu", "Mrs. Norris in den Brunnen fallen lassen. Sie merkt sich das.", true],
+]
+# Grund-Text aus add_ansehen / add_sickel → Plakette (nur, wenn in diesem Abschnitt nichts übersprungen wurde)
+const GRUND := {
+	"Rüstung repariert": "ruestung", "Nachtpatrouille": "patrouille", "Mädchenklo nach Troll-Besuch geputzt": "klo", "Prüfungsruhe": "ruhe",
+	"Fünf Spicker erwischt": "spicker", "Drei Köpfe, null Bisse": "fluffy", "Acht Zettel, null Fehler": "zettel", "Dame gefunden": "dame",
+	"Sechs Feuer gelöscht": "feuer", "Achtzehn Knaller erlegt": "knaller", "Fährmann": "faehre", "Sechs Erstklässler gerettet": "mal",
+	"Den Korridor gehalten": "seife", "Der Hausmeister hat Peeves besiegt!": "peeves", "Der Hausmeister hat Hogwarts gerettet": "held",
+	"Komplettes Sammelalbum": "album" }
+
+var g
+var hat := {}                 # Kennung → true
+var zahl := {}                # Kennung → Zähler
+var uebersprungen := false    # im laufenden Abschnitt [N] gedrückt?
+var letztes_kap := -1
+var schlange: Array = []      # Anzeige nacheinander
+var zeigt := false
+
+func _init(game) -> void:
+	g = game
+	var p: Dictionary = g._progress()
+	for k in p.get("plaketten", []):
+		hat[String(k)] = true
+	var z: Dictionary = p.get("plaketten_zahl", {})
+	for k in z:
+		zahl[k] = int(z[k])
+
+func _sichern() -> void:
+	var p: Dictionary = g._progress()
+	p["plaketten"] = hat.keys()
+	p["plaketten_zahl"] = zahl
+	g._store_progress(p)
+
+func eintrag(id: String) -> Array:
+	for e in LISTE:
+		if e[0] == id:
+			return e
+	return []
+
+func gib(id: String, leistung := false) -> void:
+	if hat.has(id) or (leistung and uebersprungen):
+		return
+	var e := eintrag(id)
+	if e.is_empty():
+		return
+	hat[id] = true
+	if g.dev_mode != "":
+		print("DEV: Plakette ", id)
+	_sichern()
+	schlange.append(e)
+	if not zeigt:
+		_zeigen()
+
+func zaehl(id: String, n := 1) -> void:
+	if hat.has(id):
+		return
+	zahl[id] = int(zahl.get(id, 0)) + n
+	if int(zahl[id]) >= int(eintrag(id)[4]):
+		gib(id)
+	else:
+		_sichern()
+
+func grund(why: String) -> void:
+	if why == "Sieben Jahre":
+		gib("kap10")
+	if GRUND.has(why):
+		gib(GRUND[why], true)
+
+# Spielstart / Levelauswahl: der erste Speicherpunkt danach ist kein Kapitelende
+func neu() -> void:
+	letztes_kap = -1
+	uebersprungen = false
+
+func gespeichert(ch: int) -> void:
+	uebersprungen = false
+	if letztes_kap >= 0 and ch == letztes_kap + 1:
+		gib("kap%d" % letztes_kap)
+	letztes_kap = ch
+
+# ---------------- Anzeige ----------------
+static func schild(h: float) -> Control:
+	var p := Panel.new()
+	p.custom_minimum_size = Vector2(h, h)
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.72, 0.53, 0.22)
+	s.border_color = Color(0.42, 0.28, 0.09)
+	s.set_border_width_all(3)
+	s.set_corner_radius_all(int(h / 2.0))
+	s.shadow_color = Color(0, 0, 0, 0.35)
+	s.shadow_size = 4
+	p.add_theme_stylebox_override("panel", s)
+	var t := TextureRect.new()
+	t.texture = load("res://textures/plakette.png")
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	p.add_child(t)
+	return p
+
+func _zeigen() -> void:
+	zeigt = true
+	var ui: GameUI = g.ui
+	while not schlange.is_empty():
+		var e: Array = schlange.pop_front()
+		var box := PanelContainer.new()
+		var st: StyleBoxFlat = ui.dark(0.92)
+		st.border_color = Color(0.72, 0.53, 0.22)
+		box.add_theme_stylebox_override("panel", st)
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 14)
+		box.add_child(h)
+		h.add_child(schild(58.0))
+		var r: RichTextLabel = ui.rich(18, Color(0.95, 0.9, 0.78))
+		r.custom_minimum_size = Vector2(330, 0)
+		r.text = "[color=#d9a640][font_size=15]PLAKETTE  %d/%d[/font_size][/color]\n[font_size=23][b]%s[/b][/font_size]\n[font_size=16]%s[/font_size]" % [hat.size(), LISTE.size(), e[1], e[2]]
+		h.add_child(r)
+		ui.full.add_child(box)
+		ui.place(box, Control.PRESET_BOTTOM_RIGHT, 30, -230, 480, -120)
+		box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		g.audio.play("clank", -10.0, 1.5)
+		g.audio.play("pickup", -6.0, 0.8)
+		var tw: Tween = box.create_tween()
+		tw.tween_property(box, "position:x", -480.0, 0.45).as_relative().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(4.2)
+		tw.tween_property(box, "modulate:a", 0.0, 0.5)
+		await tw.finished
+		box.queue_free()
+	zeigt = false
+
+func seite() -> String:
+	var s := "[font_size=22][b]Filchs Plaketten: %d von %d[/b][/font_size]\n[i]Verliehen von Argus Filch. An Argus Filch. Übersprungene Aufgaben ([b]N[/b]) zählen nicht.[/i]\n\n" % [hat.size(), LISTE.size()]
+	for e in LISTE:
+		var da: bool = hat.has(e[0])
+		var geheim: bool = e.size() > 3 and e[3]
+		var stand := ""
+		if not da and e.size() > 4:
+			stand = "  (%d/%d)" % [int(zahl.get(e[0], 0)), int(e[4])]
+		if da:
+			s += "[img=22x22]res://textures/plakette_klein.png[/img] [b]%s[/b]  [font_size=16][color=#6a4a2a]%s[/color][/font_size]\n" % [e[1], e[2]]
+		else:
+			s += "[img=22x22]res://textures/plakette_leer.png[/img] [color=#9a8a70]%s  [font_size=16]%s%s[/font_size][/color]\n" % ["???" if geheim else e[1], "geheim" if geheim else e[2], stand]
+	return s

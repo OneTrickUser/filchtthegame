@@ -934,17 +934,20 @@ func _verhandlung() -> void:
 			await _szene(leute, [["lucius", "Drei zu null. Ich habe versehentlich selbst dafür gestimmt. Die Katze … bleibt."], ["filch", "Hast du gehört, meine Süße?! WIR BLEIBEN! BEIDE!"],
 				["norris", "Mrrrrrrrr."], ["dumbledore", "Und zehn Punkte für … hm. In welchem Haus sind Sie eigentlich, Argus?"], ["filch", "Im Hausmeisterhaus."], ["dumbledore", "Zehn Punkte für das Hausmeisterhaus!"]])
 			g.audio.play("success")
+			g.erfolge.gib("frei")
 			await ui.show_card("Freispruch!", "Mrs. Norris bleibt", "Lucius Malfoy verlässt die Halle. Über einen frisch gewischten Boden. Man hört es bis in den Kerker.", 4.4)
 			g.add_sickel(25, "Das Hausmeisterhaus gewinnt")
 		"glocke":
 			await _szene(leute, [["umbridge", "Hem, hem. Bewährung. Die Katze trägt ab sofort eine GLOCKE. Damit die Kinder sie kommen hören."], ["filch", "Eine Glocke? Dann kann sie ja nie wieder schl—"],
 				["norris", "Mrrr."], ["erzaehler", "Man legt ihr das Glöckchen um. Mrs. Norris sieht es an. Mrs. Norris frisst es."], ["umbridge", "…"], ["filch", "Klingt gut. Von innen."]])
+			g.erfolge.gib("glocke")
 			await ui.show_card("Bewährung", "Mrs. Norris bleibt. Vorerst.", "Bei jedem Schritt bimmelt es leise. Aus der Magengegend.", 4.2)
 			g.add_sickel(10, "Bimmelgeld")
 		_:
 			await _szene(leute, [["lucius", "Die Katze namens Mrs. Norris verlässt das Schloss. Heute noch."], ["filch", "NEIN! … Moment. Die Katze NAMENS Mrs. Norris?"], ["lucius", "So steht es hier."],
 				["erzaehler", "Zehn Minuten später betritt Argus Filch die Halle. Mit einer völlig anderen Katze. Sie trägt einen kleinen Schnurrbart aus Mopp."],
 				["filch", "Das ist … Mister Norris. Ihr Bruder. Nummer acht."], ["lucius", "Das ist DIESELBE—"], ["dumbledore", "Willkommen in Hogwarts, Mister Norris! Zitronendrops?"], ["norris", "Miau. (tief)"]])
+			g.erfolge.gib("mister")
 			await ui.show_card("Verbannt!", "… und zehn Minuten später wieder da", "Mrs. Norris hat Hogwarts verlassen. Mister Norris hat ihren Korb, ihren Napf und ihre Laune übernommen.", 4.8)
 	await ui.fade(1.0, 0.7)
 	g.cat_pinned = false

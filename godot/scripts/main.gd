@@ -44,6 +44,7 @@ var interactables: Array = []
 var markers: Array = []
 var pickups: Array = []
 var skip_fn := Callable()
+var erfolge: Erfolge
 var control_lock := false
 var settings := Settings.new()
 var no_switch := false
@@ -127,6 +128,7 @@ func _ready() -> void:
 	ui.full.add_child(map_view)
 	ui.full.move_child(map_view, ui.hud.get_index() + 1)
 	ruf = Ruf.new(self)
+	erfolge = Erfolge.new(self)
 	add_child(ruf)
 	koop = Koop.new(self)
 	journal = Journal.new()
@@ -378,6 +380,8 @@ func add_tunnel(id: String) -> void:
 	if id in tunnels_found:
 		return
 	tunnels_found.append(id)   # gehört zum Spielstand: ein neues Spiel muss sie wieder finden
+	if tunnels_found.size() >= Tunnels.DEFS.size():
+		erfolge.gib("gaenge")
 
 # Auswahl mit Maus (Spiel steht still, solange die Liste offen ist)
 func choose(title: String, options: Array, info := "") -> int:
@@ -394,6 +398,7 @@ func choose(title: String, options: Array, info := "") -> int:
 func write_save(ch: int, step: int) -> void:
 	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "arten": arten.duplicate(), "collected": collected, "map": has_map, "perks": perks, "tunnels": tunnels_found,
 		"sickel": sickel, "items": items, "day": day, "ruf": ruf.to_dict() }
+	erfolge.gespeichert(ch)
 	if dev_mode != "":
 		return
 	var pd := _progress()
@@ -503,6 +508,7 @@ func resume() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func start_game(ch: int, step: int, fresh: bool) -> void:
+	erfolge.neu()
 	ui.title_menu.visible = false
 	sneak_on = false
 	if fresh:
@@ -1089,6 +1095,7 @@ func _brunnen(dt: float) -> void:
 		audio.play("splat", -8.0, 2.0)
 		audio.play("meow", -4.0, 1.25)
 		bubble(cat, "FAUCH!", 1.4, 0.9)
+		erfolge.gib("bad")
 		place_actor(cat, _katze_trocken + Vector3.UP * 0.05)
 		cat.velocity = Vector3.UP * 3.0
 	elif cat.is_on_floor():
@@ -1282,6 +1289,7 @@ func skip_task() -> bool:
 	if skip_fn.is_valid():
 		var f := skip_fn
 		skip_fn = Callable()
+		erfolge.uebersprungen = true
 		f.call()
 		ui.toast("Aufgabe übersprungen", 1.2)
 		return true
@@ -1300,6 +1308,7 @@ func skip_task() -> bool:
 		it.on_done.call()
 		n += 1
 	if n > 0:
+		erfolge.uebersprungen = true
 		ui.toast("Aufgabe übersprungen", 1.2)
 	return n > 0
 
@@ -1308,6 +1317,11 @@ func add_ansehen(v: float, why := "") -> void:
 		v *= 1.5                      # Ansehen fällt schneller, als es steigt
 	ansehen = clampf(ansehen + v, 0.0, 100.0)
 	ui.set_ansehen(ansehen)
+	erfolge.grund(why)
+	if ansehen >= 100.0 and why != "Sieben Jahre":
+		erfolge.gib("monat")
+	elif ansehen <= 0.0:
+		erfolge.gib("keller")
 	if why == "silent":
 		return
 	ui.toast("%s%d Ansehen%s" % ["+" if v > 0 else "", int(v), ("\n[font_size=18]" + why + "[/font_size]") if why != "" else ""], 1.8)
@@ -1315,6 +1329,9 @@ func add_ansehen(v: float, why := "") -> void:
 func add_sickel(n: int, why := "") -> void:
 	sickel = maxi(0, sickel + n)
 	ui.set_money(sickel)
+	erfolge.grund(why)
+	if sickel >= 100:
+		erfolge.gib("reich")
 	if n != 0:
 		ui.toast("%s%d Sickel%s" % ["+" if n > 0 else "", n, ("\n[font_size=18]" + why + "[/font_size]") if why != "" else ""], 1.8)
 
@@ -1330,6 +1347,7 @@ func add_conf(n: int, art := "") -> void:
 		arten_dabei[a] = int(arten_dabei.get(a, 0)) + 1
 	conf += n
 	conf_carried += n
+	erfolge.zaehl("sammler", n)
 	ui.set_conf(conf_carried, conf - conf_carried)
 
 # ---------------- Leben ----------------
@@ -1437,6 +1455,7 @@ func _on_filch_landed(drop: float) -> void:
 func knocked_out() -> void:
 	# ohnmächtig: Filch wacht in seinem Büro auf – was er bei sich trug, ist weg
 	downed = true
+	erfolge.zaehl("steh")
 	control_lock = true
 	filch.frozen = true
 	var tw := filch.model.create_tween()

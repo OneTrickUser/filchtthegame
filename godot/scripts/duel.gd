@@ -620,6 +620,7 @@ func _finish() -> void:
 		g.add_sickel(4 * passed, "%d %s in der Rangliste überholt" % [passed, "Platz" if passed == 1 else "Plätze"])
 	if new_best > int(RANKING[-1][1]) and not g.perks.has("flummi"):
 		g.perks["flummi"] = true
+		g.erfolge.gib("flummi")
 		g.audio.play("success")
 		await g.say([
 			["filch", "Platz eins. Vor Agatha Flummfeld. Vor Mrs. Figg. Vor ALLEN."],

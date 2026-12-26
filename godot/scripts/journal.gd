@@ -40,7 +40,7 @@ func build(game) -> void:
 	tabs = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	v.add_child(tabs)
-	for t in [["quest", "Hauptsache"], ["katze", "Ruf & Katze"], ["jobs", "Nebenjobs"], ["misc", "Kram"]]:
+	for t in [["quest", "Hauptsache"], ["katze", "Ruf & Katze"], ["jobs", "Nebenjobs"], ["misc", "Kram"], ["plak", "Plaketten"]]:
 		var b := Button.new()
 		b.text = t[1]
 		b.add_theme_font_override("font", ui.font_b)
@@ -88,6 +88,8 @@ func show_page(pg: String) -> void:
 			s = _jobs_text()
 		"katze":
 			s = _cat_text()
+		"plak":
+			s = g.erfolge.seite()
 		_:
 			s = _misc_text()
 	body.text = s
