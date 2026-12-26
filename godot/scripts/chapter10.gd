@@ -461,12 +461,12 @@ func step_fegen(_fresh: bool) -> void:
 	await ui.fade(1.0, 0.8)
 	g.cine_begin()
 	g.cat_pinned = true
-	g.place_actor(g.filch, Vector3(1.0, 0, 9.0), 0.6)
-	g.place_actor(g.cat, Vector3(1.9, 0, 9.4), 0.6)
-	var ha := npc("g_harry", Vector3(6.5, 0, 14.0), -2.4, "student")
+	g.place_actor(g.filch, Vector3(-0.6, 0, 9.0), 0.25)
+	g.place_actor(g.cat, Vector3(0.5, 0, 8.8), 0.1)
+	var ha := npc("g_harry", Vector3(0.2, 0, 17.5), PI, "student")
 	ha.look_target = null
-	ha.go([Vector3(2.4, 0, 10.8)], 1.3)
-	g.cine_shot(Vector3(-1.6, 1.55, 7.6), Vector3(2.0, 1.25, 10.6), 48.0)
+	ha.go([Vector3(0.0, 0, 11.0)], 1.7)
+	g.cine_shot(Vector3(-3.3, 1.55, 8.4), Vector3(-0.1, 1.2, 10.4), 48.0)
 	ui.fade(0.0, 1.0)
 	await g.cine_wait(3.8)
 	await ui.say([["harry", "Mr. Filch?"], ["filch", "Schuhe."], ["harry", "Was?"], ["filch", "Deine SCHUHE, Potter. Seit sieben Jahren."], ["erzaehler", "Harry Potter sieht nach unten. Dann tritt er sich auf der Matte, die da noch liegt, zwischen all den Steinen, ganz langsam die Füße ab. Beide."],

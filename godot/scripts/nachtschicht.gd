@@ -8,7 +8,7 @@ const STUNDE := 22.0           # Sekunden je Stunde (22 bis 6 Uhr = 8 Stunden)
 const KOMBO_ZEIT := 11.0
 const RAENGE := [["Peeves (gelogen)", 99999, 99], ["Apollyon Pringle, Vorgänger", 40000, 7], ["Argus Filch, Bestform", 20000, 4], ["Ein Mopp ohne Filch", 9000, 2],
 	["Mrs. Norris allein", 4000, 1], ["Rubeus Hagrid (hat Schlamm GEBRACHT)", 900, 1], ["Prof. Lockhart (hat gewunken)", 20, 1]]
-const DRECK_ORTE := [Vector3(-6, 0, -15), Vector3(11, 0, -12), Vector3(-4, 0, 9), Vector3(16, 0, 3), Vector3(5, 0, 8), Vector3(-9, 0, 5), Vector3(3, 0, 16), Vector3(5, 0, -13),
+const DRECK_ORTE := [Vector3(-6, 0, -15), Vector3(11, 0, -12), Vector3(-4, 0, 9), Vector3(16, 0, 3), Vector3(8, 0, 9), Vector3(-9, 0, 5), Vector3(3, 0, 16), Vector3(5, 0, -13),
 	Vector3(1.4, 0, -27), Vector3(-1.6, 0, -33), Vector3(1.0, 0, -39), Vector3(-1.2, 0, -45), Vector3(1.5, 0, -52), Vector3(-15, 0, 12)]
 # Kennung, Name, Erklärung
 const VORTEILE := [["schleim", "Schmierseife extrastark", "Wischen geht deutlich schneller"], ["sohlen", "Filzsohlen", "Leise wie die Katze: Schüler hören dich später"],

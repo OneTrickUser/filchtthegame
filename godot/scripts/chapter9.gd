@@ -159,7 +159,7 @@ func step_ohr(_fresh: bool) -> void:
 	g.control_lock = true
 	await ui.fade(1.0, 0.3)
 	_night()
-	fresh_place(Vector3(3.0, 0, 12.0), PI)
+	fresh_place(Vector3(-2.0, 0, 9.0), PI)
 	g.control_lock = true
 	ui.show_hud(false)
 	await ui.show_card("20. Dezember", "Am Ohr zur Party", "Professor Slughorn feiert. Alle sind eingeladen. Bis auf einen, und der schleicht im Hof herum.", 3.6)
