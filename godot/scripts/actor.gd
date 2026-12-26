@@ -238,6 +238,14 @@ func find_ledge(lmin := -1.0, lmax := -1.0, vault := false) -> bool:
 	q.exclude = [get_rid()]
 	if not space.intersect_ray(q).is_empty():
 		return false
+	# Strahlen aus dem Inneren eines Körpers treffen ihn nicht: Kante im Inneren einer Wand (Kasten in Kasten) ausschließen
+	var innen := PhysicsPointQueryParameters3D.new()
+	innen.exclude = [get_rid()]
+	innen.collision_mask = 1
+	for hh in [0.08, height * 0.5, height * 0.85]:
+		innen.position = top.position + Vector3.UP * hh
+		if not space.intersect_point(innen, 1).is_empty():
+			return false
 	# Im Sprung über niedrige Hindernisse (Koffer): kein Hochzieh-Ruck, nur etwas mehr Schwung
 	if vault and h < 0.6:
 		velocity.y = maxf(velocity.y, sqrt(2.0 * gravity * (h + 0.12)))
