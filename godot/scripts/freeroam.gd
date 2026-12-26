@@ -49,6 +49,10 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	boss = PeevesBoss.new()
 	add_child(boss)
 	boss.setup(g, self)
+	g.post = Dienstpost.new(g)
+	wt = Wetter.new()
+	add_child(wt)
+	wt.setup(g, self)
 	jj = Jahresjob.new()
 	add_child(jj)
 	jj.setup(g, self)
@@ -85,8 +89,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 
 # ---------------- Jobs ----------------
 var jj: Jahresjob
+var wt: Wetter
 func jobs() -> Array:
-	return (jj.liste() if jj else []) + [
+	return (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
 		{ "id": "ruestung", "title": "Rüstungen ölen", "area": "castle", "status": "open", "pay": "2 Sickel je Rüstung (täglich)",
 			"desc": "Quietschende Rüstungen im Korridor ölen. Dann petzen sie nachts nicht mehr, wo du langgehst.", "spawn": _spawn_armor },
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
@@ -135,6 +140,8 @@ func refresh_day() -> void:
 		funde.spawn()
 	if kk:
 		kk.spawn()
+	if wt:
+		wt.spawn()
 	if jj:
 		jj.spawn()
 	if boss:
@@ -347,7 +354,7 @@ func _spawn_forbidden() -> void:
 		var key := "verb_" + id
 		if g.day_done.has(key):
 			continue
-		if id == "akte" and (g.ruf.wege.get("akte", false) or g.ruf.has_thing("akte")):
+		if id == "akte" and (int(g.chapter) >= 5 or g.ruf.wege.get("akte", false) or g.ruf.has_thing("akte")):
 			continue        # die Akte gibt es nur einmal
 		if (id == "verbotenes_buch" and g.day % 2 == 0) or (id == "socke" and g.day % 2 == 1):
 			continue        # Buch und Socke im Wechsel, die Phiole jeden Tag

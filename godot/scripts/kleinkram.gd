@@ -564,7 +564,7 @@ func _brew_score(b: Dictionary) -> float:
 
 func setup_brew() -> void:
 	var an: Annex = fr.annex
-	if an == null or int(g.items.get("trank_schulrat", 0)) < 1:
+	if an == null or int(g.items.get("trank_schulrat", 0)) < 1 or int(g.chapter) >= 5:
 		return
 	if not an.special_brew.is_empty() and not an.special_brew.has("kk"):
 		return                     # Story-Rezept hat Vorrang

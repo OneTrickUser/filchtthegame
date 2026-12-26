@@ -179,6 +179,8 @@ func _dealer(fr: FreeRoam) -> void:
 		if g.ruf.oil < 95.0:
 			opts.append("Kaufen: Lampenöl (O'Connell's) – 3 Sickel"); acts.append(["oil"])
 		for it in SHOP:
+			if int(g.chapter) >= 5 and it[0] in ["ratten", "briefpapier"]:       # die Katze ist längst gerettet
+				continue
 			if r.unterwelt >= float(it[3]):
 				opts.append("Kaufen: %s – %d Sickel" % [it[1], it[2]]); acts.append(["buy", it])
 		if fr.rt and fr.rt.can_blackmail():
@@ -187,7 +189,7 @@ func _dealer(fr: FreeRoam) -> void:
 		var info := "[b]Ruf in der Unterwelt:[/b] %d\n" % int(r.unterwelt)
 		var locked: Array = []
 		for it in SHOP:
-			if r.unterwelt < float(it[3]):
+			if r.unterwelt < float(it[3]) and not (int(g.chapter) >= 5 and it[0] in ["ratten", "briefpapier"]):
 				locked.append("%s (ab %d)" % [it[1], it[3]])
 		if not locked.is_empty():
 			info += "[i]Noch nicht im Angebot: %s[/i]\n" % ", ".join(locked)

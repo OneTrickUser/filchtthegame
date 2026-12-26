@@ -131,6 +131,9 @@ func nudge(axis: String, v: float) -> void:
 			unterwelt = clampf(unterwelt + v, 0.0, 100.0)
 
 func add_rescue(pts: int, why: String) -> void:
+	if int(g.chapter) >= 5:              # gerettet ist sie schon: was sie gut dastehen lässt, zählt jetzt fürs Ansehen
+		g.add_ansehen(clampf(pts * 0.3, -6.0, 6.0), why)
+		return
 	rettung = maxi(0, rettung + pts)
 	rescue_log.append({ "day": g.day, "text": why, "pts": pts })
 	g.ui.toast("%s%d Rettungspunkte\n[font_size=18]%s[/font_size]" % ["+" if pts > 0 else "", pts, why], 2.6)
@@ -437,6 +440,7 @@ func on_new_day() -> void:
 	heal()
 	peeves = maxf(0.0, peeves - 2.0)      # Peeves vergisst schnell
 	await _break_in()
+	await g.post.zustellen()
 	# Wochenbudget (Satire): zweckgebunden für Kerzen, die es nicht gibt – Filch gibt's für was anderes aus
 	if g.day % 7 == 0:
 		g.add_sickel(12, "Wochenbudget von Dumbledore: „Ausschließlich für Kerzen.“ Kerzen sind abgeschafft.")
@@ -526,7 +530,7 @@ func inspection() -> void:
 			"[i]Der Inspektor vergleicht ein altes Foto mit der Katze. „Die war doch grau-getigert?“ – „Das ist das Licht.“[/i]"].pick_random())
 	g.control_lock = true
 	await g.ui.show_card("Unangekündigte Überprüfung", "%s vom Schulrat" % who,
-		"\n".join(lines) + "\n\n[b]Ergebnis: %s%d Rettungspunkte[/b]" % ["+" if pts >= 0 else "", pts], 5.0)
+		"\n".join(lines) + ("\n\n[b]Ergebnis: %s%d Rettungspunkte[/b]" % ["+" if pts >= 0 else "", pts] if int(g.chapter) < 5 else "\n\n[b]Ergebnis: %s[/b]" % ("tadellose Katze" if pts >= 5 else ("vertretbare Katze" if pts >= 0 else "Verwarnung für die Katze. Sie hat sie gefressen."))), 5.0)
 	g.control_lock = false
 	add_rescue(pts, "Überprüfung durch %s" % who)
 
@@ -535,7 +539,7 @@ func hearing_day() -> int:
 	return int(wege.get("hearing_day", HEARING_DAY))
 
 func verdict_done() -> bool:
-	return wege.get("urteil", "") == "bleibt"
+	return wege.get("urteil", "") == "bleibt" or int(g.chapter) >= 5
 
 func hearing() -> void:
 	if verdict_done():

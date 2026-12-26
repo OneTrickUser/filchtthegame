@@ -94,9 +94,21 @@ func _autogramm(i: int) -> void:
 	var p: Vector3 = WAND[i]
 	var n := HdProps.make("Erlass", Vector3.ZERO, PI / 2 if p.x < 0.0 else -PI / 2)
 	_knoten(n, p)
-	_text(n, "GILDEROY LOCKHART", Vector3(0, 0.36, 0.036), 60, Color(0.12, 0.2, 0.5))
-	_text(n, SPRUECHE[i], Vector3(0, 0.05, 0.036), 74, Color(0.10, 0.07, 0.05))
-	_text(n, "G. Lockhart  xoxo", Vector3(0, -0.34, 0.036), 84, Color(0.55, 0.12, 0.5), "res://fonts/Caveat-Bold.woff")
+	_text(n, "Gilderoy Lockhart", Vector3(0, 0.375, 0.036), 50, Color(0.12, 0.2, 0.5))
+	if g.ui.portraits.has("lockhart"):          # sein Lieblingsmotiv
+		var b := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(0.38, 0.38)
+		b.mesh = q
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = g.ui.portraits.lockhart
+		m.roughness = 0.6
+		b.material_override = m
+		b.position = Vector3(0, 0.135, 0.037)
+		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		n.add_child(b)
+	_text(n, SPRUECHE[i], Vector3(0, -0.175, 0.036), 46, Color(0.10, 0.07, 0.05))
+	_text(n, "G. Lockhart  xoxo", Vector3(-0.04, -0.36, 0.036), 62, Color(0.55, 0.12, 0.5), "res://fonts/Caveat-Bold.woff")
 	fr._add({ "pos": Vector3(signf(p.x) * 2.75, 0, p.z), "r": 1.3, "who": "filch", "hold": 1.1, "anim": "tinker", "sound": "paper", "label": "Autogramm abkratzen", "on_done": func():
 		_weg(n)
 		g.bubble(g.filch, ["Es ZWINKERT! Hör auf zu zwinkern!", "Kleister! Auf MEINER Wand!", "Der Mann besitzt mehr Zähne als Bücher.", "Den hebe ich auf. Fürs Klo."].pick_random(), 2.0, 2.2)

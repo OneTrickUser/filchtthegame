@@ -753,6 +753,8 @@ func lnode(n: Node) -> Node:
 # ---------------- Licht & Atmosphäre ----------------
 var sky_mat: ShaderMaterial
 var sky_mode := ""
+var wetter: Wetter
+var post: Dienstpost
 
 func setup_environment() -> void:
 	world_env = WorldEnvironment.new()
@@ -838,6 +840,8 @@ func _set_sky(mode: String) -> void:
 	sun.light_volumetric_fog_energy = 1.4
 	Castle.shaft_tint(Color(0.62, 0.74, 1.0) * 0.5 if mode == "night" else Color(1.0, 0.85, 0.65) * 0.8)
 	sun.look_at_from_position(Vector3.ZERO, -(k.dir as Vector3).normalized(), Vector3.UP)
+	if wetter:
+		wetter.himmel()
 
 # ---------------- Figuren ----------------
 func spawn_actors() -> void:

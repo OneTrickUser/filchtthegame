@@ -179,8 +179,11 @@ func spawn() -> void:
 			"cond": func(): return _spider_away(),
 			"on_done": func():
 				g.day_done["spinnengift"] = 1
-				g.add_item("spinnengift", 1)
 				g.audio.play("pickup", -4.0, 0.7)
+				if int(g.chapter) >= 5:
+					g.add_sickel(8, "Spinnengift. Snape zahlt und fragt nicht, woher")
+					return
+				g.add_item("spinnengift", 1)
 				g.ui.show_card("Mrs. Norris", "Spinnengift", "Ein prall gefüllter Giftbeutel. Zutat für den zweiten Schulrat-Trank – zusammen mit einem Trollzahn und zwei Waldkräutern.", 3.5)
 				if fr.kk:
 					fr.kk.setup_brew() })

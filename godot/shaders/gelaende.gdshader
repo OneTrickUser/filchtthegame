@@ -13,6 +13,7 @@ uniform vec3 erde_tint : source_color = vec3(1.0);
 uniform float fels_scale = 0.05;
 uniform float steil = 0.72;       // Normalen-y, unter der Fels beginnt
 uniform float schnee_y = 9999.0;
+global uniform float nass;
 varying vec3 wp;
 varying vec3 wn;
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -34,7 +35,9 @@ void fragment() {
 	float ks = smoothstep(schnee_y - 12.0, schnee_y + 14.0, wp.y + (b - 0.5) * 50.0) * smoothstep(0.35, 0.65, n.y);
 	a = mix(a, vec3(0.62, 0.65, 0.72), ks);
 	ALBEDO = a;
-	ROUGHNESS = 0.95; SPECULAR = 0.2;
+	float na = nass * (wp.y < -250.0 ? 1.0 : 0.6) * (1.0 - ks);
+	ALBEDO = a * (1.0 - na * 0.34);
+	ROUGHNESS = mix(0.95, 0.55, na * (1.0 - kf * 0.3)); SPECULAR = mix(0.2, 0.42, na);
 	vec3 nt = texture(gras_n, wp.xz * 0.31).xyz * 2.0 - 1.0;
 	vec3 nf = (texture(fels_n, p.zy).xyz * w.x + texture(fels_n, p.xz).xyz * w.y + texture(fels_n, p.xy).xyz * w.z) * 2.0 - 1.0;
 	vec3 d = mix(vec3(nt.x, 0.0, -nt.y) * 0.6, vec3(nf.x, nf.y * 0.5, -nf.y) * 1.3, max(kf, ks * 0.4));

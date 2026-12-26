@@ -31,16 +31,23 @@ func setup(game, f: FreeRoam) -> void:
 	name = "Rettung"
 	w = g.ruf.wege
 	if fr.annex:
-		g.add_interact({ "pos": DESK + Vector3(0, Annex.Y0, 0), "r": 1.0, "label": "Schreibtisch: Rettungspläne", "extra": true, "on_done": _desk })
+		g.add_interact({ "pos": DESK + Vector3(0, Annex.Y0, 0), "r": 1.0, "label": tisch_name(), "extra": true, "on_done": _desk })
+
+# Ab Jahr 2 ist Mrs. Norris gerettet: am Schreibtisch wartet dann die Dienstpost
+func vorbei() -> bool:
+	return int(g.chapter) >= 5
+
+func tisch_name() -> String:
+	return "Schreibtisch: Dienstpost" if vorbei() else "Schreibtisch: Rettungspläne"
 
 func _desk_it() -> void:
-	g.add_interact({ "pos": DESK + Vector3(0, Annex.Y0, 0), "r": 1.0, "label": "Schreibtisch: Rettungspläne", "extra": true, "on_done": _desk })
+	g.add_interact({ "pos": DESK + Vector3(0, Annex.Y0, 0), "r": 1.0, "label": tisch_name(), "extra": true, "on_done": _desk })
 
 # Jeden Tag (Fundsachen-Rhythmus): Interaktionen neu anlegen
 func spawn() -> void:
 	w = g.ruf.wege
 	# Ratten freilassen (tagsüber, wenn Publikum da ist)
-	if g.crowd and not g.dark_level:
+	if g.crowd and not g.dark_level and not vorbei():
 		fr._add({ "pos": RAT_SPOT, "r": 1.6, "label": "Ratten freilassen (Rattenplage beweisen)",
 			"cond": func(): return g.ruf.has_thing("ratten") and rats.is_empty(), "on_done": _release_rats })
 		_spawn_petition()
@@ -68,6 +75,16 @@ func _spawn_petition() -> void:
 # ---------------- Schreibtisch: Briefe, Petition, Kampagne ----------------
 func _desk() -> void:
 	_desk_it()
+	if vorbei():
+		if fr.vs and fr.vs.desk_option():
+			var c0: int = await g.choose("Schreibtisch", ["★ Die Verschwörung: Beweise gegen Lucius Malfoy …", "Dienstpost schreiben", "Fertig"])
+			if c0 == 0:
+				await fr.vs.decide()
+			elif c0 == 1:
+				await g.post.schreiben()
+			return
+		await g.post.schreiben()
+		return
 	var r: Ruf = g.ruf
 	while true:
 		var opts: Array = []
@@ -180,7 +197,7 @@ func _teachers() -> void:
 
 # ---------------- Hagrid ----------------
 func _hagrid() -> void:
-	var st := int(w.get("hagrid", 0))
+	var st := 2 if vorbei() else int(w.get("hagrid", 0))
 	if st == 0:
 		w["hagrid"] = 1
 		await g.say([
@@ -191,7 +208,7 @@ func _hagrid() -> void:
 			["filch", "Aus Snapes Vorratskammer. Natürlich. Warum auch nicht."],
 		])
 		g.ui.toast("Hagrid will eine Phiole Drachenblut (Snapes Vorratskammer – nur Mrs. Norris kommt ran, und es ist illegal).", 3.5)
-	elif g.ruf.has_thing("drachenblut"):
+	elif not vorbei() and g.ruf.has_thing("drachenblut"):
 		g.ruf.take_thing("drachenblut")
 		w["hagrid"] = 2
 		await g.say([
@@ -205,6 +222,17 @@ func _hagrid() -> void:
 			[["hagrid", "Felsenkekse, Argus? Frisch gebacken. Letzte Woche."], ["filch", "Ich hab noch Zähne. Will ich behalten."]],
 			[["hagrid", "Wie geht's Mrs. Norris? Fang lässt grüßen."], ["filch", "Sag Fang, wenn er sie noch einmal ansabbert, wird er zu einem Bettvorleger."]],
 		]
+		var jahr: Array = { 5: [["hagrid", "Hast du Spinnen gesehen, Argus? Die laufen alle weg. In einer Reihe. Is' nich' normal."], ["filch", "Endlich mal jemand, der sich an die Laufrichtung hält."]],
+			6: [["hagrid", "Seidenschnabel is' unschuldig! Er hat nur gebissen, weil Malfoy unhöflich war."], ["filch", "Die Katze macht das genauso. Guter Vogel."]],
+			7: [["hagrid", "Madame Maxime mag meine Kröter, glaub ich. Hat laut geschrien vor Freude."], ["filch", "Du riechst nach Wagenschmiere, Hagrid."], ["hagrid", "Das is' für die HAARE."]],
+			8: [["hagrid", "Die blauen Flecken? Hingefallen. Auf 'nen … Bruder. Baum! Auf 'nen Baum."], ["filch", "Der Baum hat nach dir gefragt. Laut. Der ganze Wald hat gewackelt."]],
+			9: [["hagrid", "Aragog geht's nich' gut. Kommst du zur Beerdigung?"], ["filch", "Von der Riesenspinne? … Ich bring einen Besen mit. Wegen der Weben."]],
+			10: [["hagrid", "Neunzehn Jahre, Argus. Und wir sind beide immer noch da."], ["filch", "Wer sonst soll das hier zusammenhalten. Du? Ich? … Ja. Wahrscheinlich wir."]] }.get(int(g.chapter), [])
+		if not jahr.is_empty():
+			gags.append(jahr)
+			if int(w.get("hagrid_jahr", 0)) != int(g.chapter):          # der Spruch zum Schuljahr kommt zuerst
+				w["hagrid_jahr"] = int(g.chapter)
+				gags = [jahr]
 		await g.say(gags.pick_random())
 	else:
 		await g.say([["hagrid", "Noch kein Drachenblut, Argus? Snapes Vorratskammer, unten im Kerker. Aber ich hab nix gesagt."]])
@@ -212,7 +240,7 @@ func _hagrid() -> void:
 
 # ---------------- Schulrat erpressen (beim Mann am Bootshaus) ----------------
 func can_blackmail() -> bool:
-	return not w.get("erpressung", false) and g.ruf.has_thing("akte") and g.ruf.unterwelt >= 40.0
+	return not vorbei() and not w.get("erpressung", false) and g.ruf.has_thing("akte") and g.ruf.unterwelt >= 40.0
 
 func blackmail() -> void:
 	g.ruf.take_thing("akte")

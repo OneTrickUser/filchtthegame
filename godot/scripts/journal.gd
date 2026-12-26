@@ -101,7 +101,26 @@ func show_page(pg: String) -> void:
 			s = _misc_text()
 	body.text = s
 
+# Hauptsache je Schuljahr (ab Kapitel 5)
+const JAHRE := {
+	5: ["Jahr 2 · Die Kammer des Schreckens", "Jemand schmiert Botschaften an Filchs Wand. Und jemand hat Mrs. Norris etwas angetan. Dieser Jemand wird wischen. Bis er alt ist."],
+	6: ["Jahr 3 · Der Gefangene von Askaban", "Ein Massenmörder ist ausgebrochen, Dementoren frieren den Hof ein und ein großer schwarzer Hund trägt keine Marke. Das Letzte ist am schlimmsten."],
+	7: ["Jahr 4 · Das Trimagische Turnier", "Zwei fremde Schulen, vier Champions, ein paar Drachen. Und keiner, KEINER putzt sich die Schuhe ab."],
+	8: ["Jahr 5 · Umbridge", "Endlich herrscht Ordnung. Es gibt Erlasse, Stempel und die Aussicht auf Peitschen. Warum fühlt es sich dann so falsch an?"],
+	9: ["Jahr 6 · Vertrauen ist gut", "Jeder wird durchsucht, alles wird geprüft. Rainer piept. Draußen verschwinden Leute, und der junge Malfoy schläft nicht mehr."],
+	10: ["Jahr 7 · Schüler nicht im Bett!", "Das Schloss steht noch. Der Hausmeister auch. Der Rest ist Putzen."],
+}
+
 func _quest_text() -> String:
+	if g.chapter_ref is Nachtschicht:
+		return "[font_size=24][b]Nachtschicht[/b][/font_size]\nVon 22 bis 6 Uhr. Schüler erwischen, wischen, Peeves vertreiben. Die Ordnung darf nicht auf null fallen.\n\n[font_size=22][b]Jetzt gerade[/b][/font_size]\n%s" % g.ui.obj_text.text
+	if JAHRE.has(int(g.chapter)):
+		var j := "[font_size=24][b]%s[/b][/font_size]\n%s\n\n" % JAHRE[int(g.chapter)]
+		var ob: String = g.ui.obj_text.text if g.ui.obj_panel.visible else ""
+		j += "[font_size=22][b]Jetzt gerade[/b][/font_size]\n%s\n\n" % (ob if ob != "" else "Nichts Dringendes. Zeit für Nebenjobs – oder ein Nickerchen.")
+		if g.post and g.freeroam:
+			j += g.post.stand() + "\n"
+		return j + "[i]Zwischendurch darfst du frei herumlaufen. Schlafen im Büro (Pritsche) wechselt zwischen Tag und Nacht.[/i]"
 	var s := "[font_size=24][b]Rettet Mrs. Norris![/b][/font_size]\n"
 	s += "Der Schulrat entscheidet am Ende des Schuljahres, ob die Katze gehen muss. Lucius Malfoy will sie weg.\n"
 	s += "Plan: [b]verbotene Tränke[/b] brauen und damit die Herren vom Schulrat … umstimmen.\n\n"
@@ -141,9 +160,12 @@ func _bar(v: float) -> String:
 
 func _cat_text() -> String:
 	var r: Ruf = g.ruf
-	var s := "[font_size=22][b]Rettungspunkte: %d von %d[/b][/font_size]\n[i]%s[/i]\n" % [r.rettung, Ruf.RESCUE_GOAL, r.rescue_rank()]
-	s += ("[b]Urteil: Mrs. Norris bleibt![/b]\n" if r.verdict_done() else "[b]Anhörung des Schulrats:[/b] Tag %d – noch %d Tage%s\n" % [r.hearing_day(), maxi(0, r.hearing_day() - g.day), " (Bewährung)" if r.wege.get("bewaehrung", false) else ""])
-	s += "[font_size=16]Viele Wege führen zur Rettung – man muss nicht alle gehen, aber insgesamt genug. Überall nur „mittel“ reicht nicht.[/font_size]\n\n"
+	var spaet := int(g.chapter) >= 5
+	var s := "[font_size=22][b]Mrs. Norris bleibt[/b][/font_size]\n[i]Amtlich, gestempelt, gerahmt. Der Schulrat schickt trotzdem noch Inspektoren.[/i]\n\n"
+	if not spaet:
+		s = "[font_size=22][b]Rettungspunkte: %d von %d[/b][/font_size]\n[i]%s[/i]\n" % [r.rettung, Ruf.RESCUE_GOAL, r.rescue_rank()]
+		s += ("[b]Urteil: Mrs. Norris bleibt![/b]\n" if r.verdict_done() else "[b]Anhörung des Schulrats:[/b] Tag %d – noch %d Tage%s\n" % [r.hearing_day(), maxi(0, r.hearing_day() - g.day), " (Bewährung)" if r.wege.get("bewaehrung", false) else ""])
+		s += "[font_size=16]Viele Wege führen zur Rettung – man muss nicht alle gehen, aber insgesamt genug. Überall nur „mittel“ reicht nicht.[/font_size]\n\n"
 	s += "[b]Ruf[/b]\n"
 	s += "Lehrer      %s\n" % _bar(g.ansehen)
 	s += "Schüler     %s\n" % _bar(r.schueler)
@@ -159,6 +181,8 @@ func _cat_text() -> String:
 		for i in range(r.berichte.size() - 1, maxi(-1, r.berichte.size() - 13), -1):
 			var b: Dictionary = r.berichte[i]
 			s += "Tag %d: %s%s\n" % [int(b.day), b.text, "  [color=#8a6a4a](geprüft)[/color]" if b.get("checked", false) else ""]
+	if spaet:
+		return s + "\n" + (g.post.stand() + "Verschickt: %d von %d\n" % [g.post.geschrieben(), 24] if g.post else "")
 	s += "\n[b]Wege zur Rettung[/b] [font_size=15](nicht alle nötig – nur genug)[/font_size]\n"
 	var w: Dictionary = r.wege
 	var lines: Array = [

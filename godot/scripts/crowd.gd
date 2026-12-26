@@ -20,6 +20,8 @@ const QUOTE_PAIRS := [["Ron, du kannst doch gar nix! Das ist so n einfacher Satz
 const RUDE := ["Na, Filch, wieder die Katze geknutscht?", "Riecht hier nach nassem Hausmeister.", "Wisch du mal schön, Opa.",
 	"Deine Katze hat mehr Freunde als du.", "Mrs. Norris ist bestimmt deine Freundin, was?", "Schöner Mopp. Nimmst du den auch mit ins Bett?",
 	"Ey Filch, da hinten ist noch ein Fleck. Und da. Und da.", "Fang doch, du alter Sack!", "Hausmeister Griesgram, höhöhö."]
+const REGEN := ["Ich bin nass bis auf die Unterhose.", "Impervius! … Impervius! … Ach, egal.", "Bei dem Wetter Kräuterkunde. Danke, Sprout.", "Schnell rein! Und bloß nicht die Schuhe abtreten.", "Meine Eule weigert sich. Zu Recht.", "Meine Haare. MEINE HAARE."]
+const NEBEL := ["Ron? … Du bist nicht Ron.", "Ich sehe nix. Bist du das, Filch?", "Irgendwas hat mich angefasst. Hoffentlich ein Busch.", "Perfektes Wetter zum Schwänzen."]
 const LITTER_SAY := ["Ups.", "Hoppla, da ist mir was runtergefallen.", "Mach's weg, Filch!", "Für dich, Hausmeister!", "*lässt was fallen* … Was denn?"]
 # Lehrer haben keine Angst vor Filch
 const PASS_TEACHER := ["Guten Abend, Argus.", "Alles ruhig in den Gängen, Argus?", "Die Böden glänzen ja heute, Argus.", "Ah, Mr. Filch. Gründlich wie immer.",
@@ -322,6 +324,8 @@ func _process(dt: float) -> void:
 			if pool == PASS_FILCH and t - quote_t > 90.0 and randf() < 0.1:
 				pool = QUOTE_KID
 				quote_t = t
+			if g.wetter and g.wetter.art != "klar" and not n.teacher and not n.adult and pool != LITTER_SAY and g.wetter.draussen(p) and randf() < 0.5:
+				pool = REGEN if g.wetter.art == "regen" else NEBEL
 			_say(npc, pool.pick_random())
 			if is_cat and g.freeroam != null and (n.teacher or n.adult or randf() < 0.3):
 				g.ruf.complaint("Jemand hat sich über Mrs. Norris beschwert.")

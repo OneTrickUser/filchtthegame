@@ -27,7 +27,20 @@ uniform float sparkle = 1.0;
 uniform float base_y = 0.0;         // Bodenhöhe des Raums (für die Schmutzzone)
 uniform bool local_space = false;   // für bewegte Dinge: Muster klebt am Objekt statt an der Welt
 
+
+// Regenwetter: 0 trocken … 1 klatschnass. Nur draußen (Hof und Ländereien), siehe scripts/wetter.gd
+global uniform float nass;
+float draussen(vec3 p) { return p.y < -250.0 ? 1.0 : (p.y > -3.0 && p.y < 90.0 && p.z > -20.6 ? 1.0 : 0.0); }
+float ringe(vec2 p, float zeit) {            // Tropfenringe in Pfützen: Neigung der Wellen
+	vec2 z = floor(p); vec2 f = fract(p) - 0.5;
+	float h = fract(sin(dot(z, vec2(12.99, 78.23))) * 43758.5);
+	float a = fract(zeit * 1.3 + h * 7.0);
+	float d = length(f - (vec2(fract(h * 17.0), fract(h * 53.0)) - 0.5) * 0.4) - a * 0.42;
+	return sin(d * 60.0) * exp(-d * d * 500.0) * (1.0 - a);
+}
+
 varying vec3 wpos;
+varying vec3 echt;
 varying vec3 wnrm;
 varying float vsnow;
 varying float vup;
@@ -41,6 +54,7 @@ float vnoise(vec3 x) {
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	echt = wpos;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vsnow = COLOR.r;
 	vup = wnrm.y;
@@ -129,6 +143,25 @@ void fragment() {
 		ao = mix(ao, 1.0, s * 0.7);
 	}
 	rough = mix(rough, 0.18, wet);
+	if (nass > 0.001) {
+		float na = nass * draussen(echt) * (1.0 - s);
+		float oben = smoothstep(0.75, 0.97, vup);
+		alb *= 1.0 - na * mix(0.22, 0.42, oben);
+		rough = mix(rough, rough * 0.45, na * mix(0.5, 1.0, oben));
+		// Pfützen: in Senken und Fugen, nur auf flachem Boden
+		float senke = vnoise(vec3(echt.xz * 0.42, 3.3)) * 0.75 + vnoise(vec3(echt.xz * 1.7, 8.1)) * 0.25 + (1.0 - arm.r) * 0.12;
+		float pf = smoothstep(0.60, 0.69, senke) * oben * na;
+		if (pf > 0.001) {
+			float nah = 1.0 - smoothstep(8.0, 26.0, length(VERTEX));
+			vec2 q = echt.xz * 3.2;
+			float w0 = ringe(q, TIME) + ringe(q * 1.31 + 4.7, TIME * 1.1);
+			vec2 gr = (vec2(ringe(q + vec2(0.03, 0.0), TIME) + ringe((q + vec2(0.03, 0.0)) * 1.31 + 4.7, TIME * 1.1), ringe(q + vec2(0.0, 0.03), TIME) + ringe((q + vec2(0.0, 0.03)) * 1.31 + 4.7, TIME * 1.1)) - w0);
+			nw = normalize(mix(nw, vec3(-gr.x * 0.5 * nah, 1.0, -gr.y * 0.5 * nah), pf));
+			alb *= 1.0 - pf * 0.35;
+			rough = mix(rough, 0.05, pf);
+			ao = mix(ao, 1.0, pf);
+		}
+	}
 	ALBEDO = alb;
 	ROUGHNESS = rough;
 	METALLIC = metal * arm.b + metal * 0.0;

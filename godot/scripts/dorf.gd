@@ -356,6 +356,9 @@ func _shop(nm: String) -> void:
 			elif c == 1:
 				await g.say([["rosmerta", _gossip()]])
 		"Eulenpost":
+			if int(g.chapter) >= 5:
+				g.ui.toast("Die Eulen haben von der Dienstpost gehört. Sie haben sich krankgemeldet. Alle hundert.", 2.8)
+				return
 			var wk: int = int(g.day) / 7
 			if int(g.ruf.wege.get("eule_woche", -1)) == wk:
 				g.ui.toast("Diese Woche ist schon eine Eule zum Schulrat geflogen. Sie streikt.", 2.4)
