@@ -46,7 +46,7 @@ func step_schluessel(_fresh: bool) -> void:
 		gitter.append(t)
 	var carrow := npc("g_pettigrew", Vector3(GANG_X, Y0, 20.0), PI)
 	carrow.look_target = null
-	carrow.add_child(HdProps.make("Todesser_Maske", Vector3(0, 1.62, 0.115), 0.0))
+	carrow.maskieren()
 	ui.show_hud(true)
 	ui.fade(0.0, 1.0)
 	await g.say([["filch", "Da sind sie. Die Ketten. Geölt. Poliert. Und in jeder Zelle ein Schüler."], ["filch", "Genau so hab ich’s mir immer vorgestellt."], ["norris", "…"],
@@ -518,5 +518,7 @@ func step_epilog(_fresh: bool) -> void:
 	g.add_ansehen(100.0, "Sieben Jahre")
 	g.story_done = true
 	await ui.show_card("ENDE", "Filch – Sieben Jahre Hogwarts", "[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=22]Er hatte nie einen Zauberstab.\nEr hatte einen Mopp, eine Laterne und eine Katze.\n\nBitte Füße abtreten.[/font_size]" % [int(g.ansehen), g.conf, g.sickel], 12.0)
+	await Abspann.new(g, self).laufen()
+	_day()
 	fresh_place(Vector3(0.4, Y0, -62.0), PI)
 	g.control_lock = false
