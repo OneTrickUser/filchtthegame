@@ -112,7 +112,7 @@ func liste() -> Array:
 	return [{ "id": "vorfall", "title": NAMEN[art], "area": "castle", "status": "open", "pay": { "niffler": "alles, was er im Beutel hat", "kroeten": "1 Sickel je Kröte, 4 extra für alle zehn", "wichtel": "2 Sickel je Wichtel, mehrere auf einmal bringen extra", "buecher": "2 Sickel je Buch, 4 extra von Madam Pince", "flut": "14 Sickel, Ansehen bei den Lehrern" }[art],
 		"desc": { "niffler": "Er rennt weg, sobald er Schritte hört. Also schleichen. Oder einen Sickel als Köder hinlegen. Vor Mrs. Norris erstarrt er. Dreimal packen, er windet sich heraus.",
 			"kroeten": "Einsammeln, bevor sie bei McGonagall im Teewasser sitzen. Mrs. Norris darf auch.",
-			"wichtel": "Wichtel lieben Licht. Laterne an, im Hof still stehen, und sie kommen näher. Käfig zuschlagen, wenn möglichst viele um Filch kreisen. Aber nicht zu lange warten: Sie zwicken. Mrs. Norris fängt sie im Sprung.",
+			"wichtel": "Wichtel lieben Licht. Laterne an, in ihrer Nähe still stehen, und sie kommen. Käfig zuschlagen, wenn möglichst viele um Filch kreisen. Aber nicht zu lange warten: Sie zwicken. Mrs. Norris fängt sie im Sprung.",
 			"buecher": "Sie jagen alles, was Schuhe hat. Von HINTEN an den Buchrücken und streicheln (halten). Mrs. Norris kann sie ablenken: Einfach mit [Q] wechseln und sie herumlocken.",
 			"flut": "Peeves hat im Korridor vier Ventile aufgedreht. Zudrehen, bevor das Wasser im Büro steht. Achtung: Er dreht sie wieder auf." }[art], "spawn": Callable() }]
 
