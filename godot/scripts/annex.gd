@@ -251,7 +251,7 @@ func kerker_durchbruch(animate: bool) -> void:
 	# Treppenhaus-Seite: dieselbe Öffnung von vorn (der Gang ist gerechnet)
 	var hm := ShaderMaterial.new()
 	hm.shader = load("res://shaders/secret_hole.gdshader")
-	for kv in [["size", Vector2(3.5, 4.0)], ["bogen", 0.0], ["zacken", 0.12], ["tiefe", 5.0], ["open_k", 1.0], ["stein", HdMat.tex(HdMat.TEX_STEIN, "diff")]]:
+	for kv in [["size", Vector2(3.5, 4.0)], ["bogen", 0.0], ["zacken", 0.12], ["tiefe", 5.0], ["open_k", 1.0], ["raum", Color(0.56, 0.47, 0.4)], ["stein", HdMat.tex(HdMat.TEX_STEIN, "diff")]]:
 		hm.set_shader_parameter(kv[0], kv[1])
 	var q := QuadMesh.new()
 	q.size = Vector2(3.5, 4.0)
@@ -685,7 +685,7 @@ func schrank_verriegeln(stufe: int, animate := false) -> void:
 		var mt: Material = HdProps.material(teil)
 		if teil == "Messing":
 			mt = mt.duplicate()
-			(mt as StandardMaterial3D).albedo_color = Color(0.95, 0.68, 0.28)
+			(mt as StandardMaterial3D).albedo_color = Color(0.72, 0.49, 0.19)
 			(mt as StandardMaterial3D).metallic = 0.55
 		nur.surface_set_material(nur.get_surface_count() - 1, mt)
 	sl.mesh = nur
@@ -1208,14 +1208,14 @@ func _build_stairs() -> void:
 	solid(x0 - 0.4, PIT.position.x, z0 - 0.4, z1 + 0.4, -0.5, 0.0, M.slab)
 	solid(PIT.end.x, x1 + 0.4, z0 - 0.4, z1 + 0.4, -0.5, 0.0, M.slab)
 	solid(PIT.position.x, PIT.end.x, PIT.end.y, z1 + 0.4, -0.5, 0.0, M.slab)
-	solid(x0 - 0.4, x0, z0, z1, -PIT_D, H, M.stone)
+	solid(x0 - 0.4, x0, z0, z1, -PIT_D - 0.4, H, M.stone)
 	solid(x1, x1 + 0.4, z0, z1, 0.0, H, M.stone)
-	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z0, -PIT_D, H, M.stone)
+	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z0, -PIT_D - 0.4, H, M.stone)
 	solid(x0 - 0.4, x1 + 0.4, z1, z1 + 0.4, 0.0, H, M.stone)
 	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z1 + 0.4, H, H + 0.4, M.stone_dark)
 	# Senke: Boden, Seitenwand, Stufen hinab (von z -3 nach z -7)
 	solid(PIT.position.x, PIT.end.x, PIT.position.y - 0.4, PIT.end.y, -PIT_D - 0.5, -PIT_D, M.slab_dark)
-	solid(PIT.end.x, PIT.end.x + 0.4, PIT.position.y, PIT.end.y, -PIT_D, -0.5, M.stone_dark)
+	solid(PIT.end.x, PIT.end.x + 0.4, PIT.position.y, PIT.end.y, -PIT_D - 0.4, -0.5, M.stone_dark)
 	for k in 8:
 		var top := -PIT_D * (k + 1) / 9.0
 		solid(PIT.position.x, PIT.end.x, -3.5 - 0.5 * k, -3.0 - 0.5 * k, -PIT_D, top, M.stone)
