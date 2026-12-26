@@ -324,12 +324,31 @@ func _karte() -> void:
 	_licht(Vector3(0.0, 2.7, -0.6), Color(1.0, 0.7, 0.4), 2.6, 7.0)
 	var f := _wer("filch", Vector3(-1.3, 0, 0.6), PI / 2)
 	var jungs: Array = []
-	for e in [["g_harry", 1.1, 0.0], ["s3", 1.7, 0.75], ["kid2", 1.9, -0.55], ["kid4", 2.5, 0.2]]:
+	for e in [["g_harry", 1.1, 0.0], ["s0", 1.7, 0.75], ["g_neville", 1.9, -0.55], ["s4", 2.5, 0.2]]:
 		var k := _wer(e[0], Vector3(e[1], 0, e[2]), -PI / 2, "student", 1.0)
 		k.look_target = f
 		jungs.append(k)
-	var blatt := _pr("Heft", Vector3(-0.85, 1.12, 0.5), 0.6)
-	blatt.rotation.x = 0.7
+	# das leere Pergament: leicht gewelltes Blatt in Filchs Hand
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for ix in 8:
+		for iz in 6:
+			for q in [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]:
+				var u := Vector2((ix + q[0]) / 8.0, (iz + q[1]) / 6.0)
+				st.set_uv(u)
+				st.add_vertex(Vector3((u.x - 0.5) * 0.3, 0.018 * sin(u.x * TAU) + 0.03 * absf(u.y - 0.5), (u.y - 0.5) * 0.22))
+	st.generate_normals()
+	st.generate_tangents()
+	var pm := StandardMaterial3D.new()
+	pm.albedo_texture = load("res://textures/parchment.png")
+	pm.roughness = 0.9
+	pm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var blatt := MeshInstance3D.new()
+	blatt.mesh = st.commit()
+	blatt.material_override = pm
+	blatt.position = Vector3(-0.92, 1.12, 0.52)
+	blatt.rotation = Vector3(0.5, 0.6, 0.35)
+	root.add_child(blatt)
 	_auf()
 	await _fahrt(Vector3(0.4, 2.1, 5.4), Vector3(0.3, 1.1, 0), Vector3(0.2, 1.65, 3.6), Vector3(0.2, 1.2, 0), 3.6)
 	await _say([["filch", "Taschen leer! Stinkbomben, Zunderkekse … und was ist DAS?"], ["junge", "Ein leeres Stück Pergament, Sir. Für … Hausaufgaben."],
