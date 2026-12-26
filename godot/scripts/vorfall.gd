@@ -61,6 +61,8 @@ func setup(game, f) -> void:
 
 func _exit_tree() -> void:
 	if g and is_instance_valid(g.filch):
+		if g.filch.carried == nf and nf != null:
+			g.filch.carried = null
 		g.filch.wasser_mul = 1.0
 	if schulter and g and is_instance_valid(g.cat):
 		g.cat_pinned = false
@@ -315,10 +317,10 @@ func _packen() -> void:
 	g.control_lock = true
 	var F: Vector3 = g.filch.global_position
 	nf.rotation = Vector3(PI * 0.5, g.filch.yaw + PI, 0)           # kopfüber, am Bauch gekitzelt
-	nf.global_position = F + Vector3(sin(g.filch.yaw), 0, cos(g.filch.yaw)) * 0.48 + Vector3(0, 1.28, 0)
+	nf.global_position = F + Vector3(sin(g.filch.yaw), 0, cos(g.filch.yaw)) * 0.42 + Vector3(0, 1.22, 0)
 	var stelle := nf.global_position
 	art = "fertig"
-	g.filch.rig.talk = true
+	g.filch.carried = nf                # beide Hände am Tier
 	for i in 6:
 		g.audio.play("clank", -5.0 - 8.0, 1.4 * randf_range(1.2, 1.9))
 		var m := _dazu(HdProps.make("Niffler_Beute", Vector3.ZERO, randf() * TAU, { "scale": randf_range(0.6, 1.1) }), stelle + Vector3(0, -0.2, 0))
@@ -327,7 +329,7 @@ func _packen() -> void:
 		if is_instance_valid(nf):
 			nf.position.y = stelle.y + (0.06 if i % 2 == 0 else -0.03)
 		await get_tree().create_timer(0.42).timeout
-	g.filch.rig.talk = false
+	g.filch.carried = null
 	g.control_lock = false
 	g.add_sickel(14, "Aus dem Niffler geschüttelt. Und der SCHLÜSSELBUND!")
 	g.add_ansehen(2.0, "Professor McGonagalls Brosche war auch dabei")
