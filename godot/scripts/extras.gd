@@ -36,7 +36,7 @@ func spawn() -> void:
 	if g.dark_level and g.day >= 3:
 		_spawn_couples()
 		_spawn_thestral()
-	if not g.dark_level and g.day >= 2 and g.day % 5 == 2 and fr.grounds != null and not g.day_done.has("schnee"):
+	if int(g.chapter) == 3 and not g.dark_level and g.day >= 2 and g.day % 5 == 2 and fr.grounds != null and not g.day_done.has("schnee"):
 		_spawn_snow()
 
 func _npc(file: String, p: Vector3, yaw: float) -> Npc:

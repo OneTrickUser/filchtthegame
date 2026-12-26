@@ -91,7 +91,12 @@ func animate(speed: float, dt: float, t: float) -> void:
 		var ly: float = (hip + 0.11 * k) - sh.y          # Hände auf den Oberschenkeln
 		tl = Vector3(0.12 * k, sh.y + ly, sh.z + (0.25 + 0.03 * ruhe) * k); tr = Vector3(-0.12 * k, sh.y + ly, sh.z + 0.27 * k)
 		wl = 1.0; wr = 1.0
-		if talk or idle_type == "talk":
+		if idle_type == "schreiben" and not talk:      # am Pult: Feder kratzt, Kopf über dem Blatt
+			var denkt := smoothstep(0.72, 0.9, sin(tt * 0.31))
+			tl = Vector3(0.16 * k, 0.80, sh.z + 0.42 * k)
+			tr = Vector3(-0.06 * k + 0.05 * sin(tt * 0.7) + 0.008 * sin(tt * 13.0), 0.80 + 0.012 * absf(sin(tt * 9.0)), sh.z + (0.44 + 0.015 * sin(tt * 11.0)) * k).lerp(_pt(1, 0.04, -0.02, 0.2), denkt)
+			lean += 0.24 * (1.0 - denkt); hp = 0.36 - 0.5 * denkt; hy += 0.12 * sin(tt * 0.7)
+		elif talk or idle_type == "talk":
 			var g := sin(tt * 2.3)
 			tr = _pt(1, 0.02, -0.24 + 0.07 * g, 0.34 + 0.04 * sin(tt * 1.7))
 			body.palm[1] = Vector3(0.1, 0.35, 1.0)

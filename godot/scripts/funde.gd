@@ -26,15 +26,15 @@ const Y0 := Annex.Y0
 const GY := Grounds.Y
 # feste Plätze je Kapitel: [Art, Ort]
 const PLAETZE := {
-	1: [["stinkbombe", Vector3(-12, 0, -16)], ["schal", Vector3(16, 0, 16)], ["karte", Vector3(-17, 1.2, -18)], ["frisbee", Vector3(-18, 1.2, 2)], ["glas", Vector3(18.5, 0, -18)], ["quietsch", Vector3(-8, 0, 17)],
+	1: [["stinkbombe", Vector3(-12, 1.2, -16)], ["schal", Vector3(16, 0, 16)], ["karte", Vector3(-17, 1.2, -18)], ["frisbee", Vector3(-18, 1.2, 2)], ["glas", Vector3(18.5, 0, -18)], ["quietsch", Vector3(-8, 0, 17)],
 		["jojo", Vector3(-2.3, 0, -26)], ["riemen", Vector3(2.4, 0, -34.5)], ["schachtel", Vector3(-2.4, 0, -46)], ["zahnrad", Vector3(2.5, 0, -56)],
 		["spiegel", Vector3(13.0, 0, -38)], ["rakete", Vector3(3.0, Y0, -61.2)]],
-	2: [["karte", Vector3(-2.4, 0, -31)], ["schal", Vector3(2.3, 0, -53)], ["glas", Vector3(-15, 0, -13)], ["rakete", Vector3(14, 0, 14)], ["jojo", Vector3(17, 0, -8)],
+	2: [["karte", Vector3(-2.4, 0, -31)], ["schal", Vector3(2.3, 0, -53)], ["glas", Vector3(-15, 1.2, -13)], ["rakete", Vector3(14, 0, 14)], ["jojo", Vector3(17, 0, -8)],
 		["riemen", Vector3(-21.8, Y0, 14)], ["zahnrad", Vector3(-20.2, Y0, 2)], ["quietsch", Vector3(-21.8, Y0, -9)],
 		["spiegel", Vector3(36.8, Y0 + 5, 0.5)], ["schachtel", Vector3(30, Y0, 18)], ["frisbee", Vector3(19.5, Y0 + 11.6, -4.9)], ["karte", Vector3(9.6, Y0 + 10, 21.0)], ["glas", Vector3(28, Y0 + 15, 22.5)], ["schal", Vector3(12, Y0, -20)]],
 }
 # ab Kapitel 3 jeden Tag andere: Hof, Korridor, Treppenhaus, Kerker, Bibliothek, Klo, Besenkammer, Ländereien
-const TAGES := [Vector3(-12, 0, -16), Vector3(14, 0, 14), Vector3(-17, 1.2, -18), Vector3(17, 0, -8), Vector3(-8, 0, 17), Vector3(-2.4, 0, -26), Vector3(2.3, 0, -34.5), Vector3(-2.4, 0, -46), Vector3(2.4, 0, -56), Vector3(13, 0, -38),
+const TAGES := [Vector3(-12, 1.2, -16), Vector3(14, 0, 14), Vector3(-17, 1.2, -18), Vector3(17, 0, -8), Vector3(-8, 0, 17), Vector3(-2.4, 0, -26), Vector3(2.3, 0, -34.5), Vector3(-2.4, 0, -46), Vector3(2.4, 0, -56), Vector3(13, 0, -38),
 	Vector3(-21.8, Y0, 14), Vector3(-20.2, Y0, 2), Vector3(-21.8, Y0, -9), Vector3(36.8, Y0 + 5, 0.5), Vector3(30, Y0, 18), Vector3(24, Y0 + 6.3, 12.4), Vector3(19.5, Y0 + 11.6, -4.9), Vector3(9.6, Y0 + 10, 21), Vector3(28, Y0 + 15, 22.5), Vector3(36.5, Y0 + 10, 13),
 	Vector3(12, Y0, -20), Vector3(24, Y0, -15), Vector3(6.6, Y0 + 10, -0.8), Vector3(1, Y0 + 10, -8.5), Vector3(-6.7, Y0 + 10, 1.5), Vector3(45, Y0 + 5, 11),
 	Vector3(-6, GY, -30), Vector3(12, GY, -22), Vector3(-18, GY, -14), Vector3(20, GY, 2), Vector3(-26, GY, 6)]

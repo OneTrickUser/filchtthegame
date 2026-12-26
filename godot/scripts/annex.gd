@@ -15,6 +15,7 @@ const ROOMS := {
 	"bibliothek": { "r": Rect2(-8, -12, 15.6, 16), "h": 6.0, "y": 10.0, "title": "Bibliothek" },
 	"duell": { "r": Rect2(44, 9, 6, 14), "h": 3.6, "y": 5.0, "title": "Besenkammer · Duellierclub für Squibs" },
 	"schlafsaal": { "r": Rect2(12, 25, 12, 9), "h": 3.6, "y": 15.0, "title": "Schlafsaal der Erstklässler" },
+	"verboten": { "r": Rect2(25, 25, 11, 17.5), "h": 4.6, "y": 15.0, "title": "Der verbotene Korridor" },
 }
 
 var g
@@ -595,6 +596,8 @@ func make_doors(kerker_open: Callable, kerker_exit_open: Callable) -> void:
 		[Vector3(28.0, Y0 + 15.0, 23.3), "Dritter Stock", "„Betreten verboten – auf Anordnung des Schulleiters.“ Sogar für den Hausmeister. Unerhört."],
 		[Vector3(34.0, Y0 + 15.0, 23.3), "Astronomieturm", "Abgeschlossen. Nachts nur für den Unterricht. Und für Pärchen, die ich gleich erwische."],
 	]
+	if int(g.chapter) >= 4:
+		locked.remove_at(2)    # dritter Stock: die Tür legt Kapitel 4 an
 	if int(g.chapter) >= 3:
 		locked.remove_at(1)    # Pokalzimmer: dort gibt es jetzt den Nebenjob „Pokale polieren“
 		locked.remove_at(0)    # Besenkammer: jetzt der Duellierclub (Tür legt Duel an)

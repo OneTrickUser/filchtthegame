@@ -1,0 +1,189 @@
+# Der verbotene Korridor im 3. Stock: Fluffy schläft auf einer Falltür, eine Harfe hält ihn ruhig.
+# Schlaf-Balken: Lärm (Rennen, Gehen, Schrubben, Springen) weckt ihn, Schleichen kaum. Die Harfe wieder aufziehen
+# beruhigt ihn. Wacht er auf: Köpfe hoch, Gebell – Filch fliegt aus der Tür.
+class_name Verboten
+extends Node3D
+
+const Y := Annex.Y0 + 15.0
+const TUER := Vector3(28.0, Y, 25.9)            # innen vor der Tür
+const AUSSEN := Vector3(28.0, Y, 22.6)
+const HUND := Vector3(30.4, Y, 38.6)
+const HARFE := Vector3(26.6, Y, 34.6)
+const FALLTUER := Vector3(33.6, Y, 34.3)
+const PFUETZEN := [Vector3(29.0, Y, 34.6), Vector3(31.4, Y, 35.0), Vector3(30.2, Y, 32.6), Vector3(33.0, Y, 31.0), Vector3(27.6, Y, 30.6)]
+
+var g
+var an: Annex
+var koerper: Node3D
+var koepfe: Array = []         # { n, kiefer, lider, augen, ruhe:Vector3, wach }
+var harfe: Node3D
+var saiten: MeshInstance3D
+var klappe: Node3D
+var schlaf := 1.0
+var spielt := 0.0              # Sekunden, die die Harfe noch von selbst spielt
+var aktiv := false
+var wach := 0.0
+var geweckt := Callable()
+var t := 0.0
+var _ton := 0.0
+var _schnarch := 1.0
+
+func setup(game, annex: Annex) -> void:
+	g = game
+	an = annex
+	name = "Verboten"
+	an.shell("verboten", an.M.slab_dark if an.M.has("slab_dark") else an.M.slab, an.M.stone, an.M.stone_dark)
+	an.raumlicht("verboten", Color(0.34, 0.33, 0.42), 0.6, [[Vector3(30.5, 18.0, 30.0), 1.2, 9.0]])
+	an.leisten("verboten", an.M.trim, an.M.trim)
+	an.door_mesh(Vector3(28.0, 15.0, 25.06), 0.0, 1.6, 2.6, "verboten")
+	an.torch(Vector3(25.8, 17.4, 25.3), true, 0.0)
+	an.torch(Vector3(35.2, 17.4, 25.3), false, 0.0)
+	for z in [28.6, 33.0, 37.4, 41.0]:
+		an.pr("Saeule", Vector3(25.35, 15.0, z))
+		an.pr("Saeule", Vector3(35.65, 15.0, z))
+		an.solid(25.0, 25.75, z - 0.35, z + 0.35, 15.0, 19.0, null)
+		an.solid(35.25, 36.0, z - 0.35, z + 0.35, 15.0, 19.0, null)
+	an.pr("Bogenfenster", Vector3(30.5, 16.4, 42.44), PI)
+	# Falltür (offen – irgendwelche Kinder)
+	klappe = Node3D.new()
+	add_child(klappe)
+	klappe.position = FALLTUER
+	klappe.add_child(HdProps.make("Falltuer", Vector3.ZERO, 0.0))
+	# Fluffy
+	koerper = HdProps.make("Fluffy_Koerper", HUND, PI)
+	add_child(koerper)
+	for i in 3:
+		var n := Node3D.new()
+		add_child(n)
+		var x := (i - 1) * 0.80
+		var seite := (i - 1) * -1.0
+		n.position = HUND + Vector3(-x, 0.90, -0.62)
+		var ruhe := Vector3(0.42, PI + seite * -0.42, seite * 0.22)
+		n.rotation = ruhe
+		n.add_child(HdProps.make("Fluffy_Kopf", Vector3.ZERO))
+		var kf := Node3D.new()
+		n.add_child(kf)
+		kf.position = Vector3(0, -0.02, 0.72)
+		kf.add_child(HdProps.make("Fluffy_Kiefer", Vector3.ZERO))
+		var au := HdProps.make("Fluffy_Augen", Vector3.ZERO)
+		n.add_child(au)
+		var li := HdProps.make("Fluffy_Lider", Vector3.ZERO)
+		n.add_child(li)
+		koepfe.append({ "n": n, "kiefer": kf, "lider": li, "augen": au, "ruhe": ruhe, "pos": n.position, "ph": i * 2.1 })
+	an.solid(HUND.x - 1.5, HUND.x + 1.5, HUND.z - 1.9, HUND.z + 3.8, 15.0, 17.0, null)
+	an.solid(HUND.x - 1.9, HUND.x + 1.9, HUND.z - 2.6, HUND.z - 1.9, 15.0, 16.0, null)
+	# Harfe
+	harfe = Node3D.new()
+	add_child(harfe)
+	harfe.position = HARFE
+	harfe.rotation.y = 0.7
+	harfe.add_child(HdProps.make("Harfe", Vector3.ZERO))
+	saiten = HdProps.make("Harfe_Saiten", Vector3.ZERO)
+	harfe.add_child(saiten)
+	an.solid(HARFE.x - 0.4, HARFE.x + 0.4, HARFE.z - 0.4, HARFE.z + 0.4, 15.0, 16.8, null)
+	var hl := OmniLight3D.new()
+	hl.position = HARFE + Vector3(0, 1.5, 0)
+	hl.light_color = Color(1.0, 0.85, 0.5)
+	hl.light_energy = 0.9
+	hl.omni_range = 3.4
+	add_child(hl)
+
+func klappe_zu() -> void:
+	for n in klappe.get_children():
+		n.queue_free()
+	klappe.add_child(HdProps.make("Kiste", Vector3(0, 0.02, 0), 0.3))
+	klappe.add_child(HdProps.make("Kiste", Vector3(0.1, 0.62, 0.05), -0.2, { "scale": 0.7 }))
+	an.solid(FALLTUER.x - 0.5, FALLTUER.x + 0.5, FALLTUER.z - 0.5, FALLTUER.z + 0.5, 15.0, 16.1, null)
+
+func start(weck: Callable) -> void:
+	schlaf = 1.0
+	spielt = 14.0
+	wach = 0.0
+	aktiv = true
+	geweckt = weck
+
+func zupfen() -> void:
+	spielt = 16.0
+	schlaf = minf(1.0, schlaf + 0.45)
+	_ton = 0.0
+
+func laerm(v: float) -> void:
+	if aktiv:
+		schlaf -= v
+
+func _process(dt: float) -> void:
+	t += dt
+	if g == null or not is_instance_valid(koerper):
+		return
+	var nah: bool = g.filch.global_position.distance_to(HUND) < 24.0 and g.filch.global_position.y > Y - 2.0
+	if not nah and not aktiv:
+		return
+	if spielt > 0.0:
+		spielt -= dt
+		saiten.scale.x = 1.0 + 0.004 * sin(t * 60.0)
+		_ton -= dt
+		if _ton <= 0.0 and nah:
+			_ton = 0.42
+			var melodie := [0, 4, 7, 12, 9, 7, 4, 2, 0, 5, 9, 12, 11, 7, 5, 2]
+			var k: int = melodie[int(t / 0.42) % melodie.size()]
+			g.audio.play("harfe", -9.0, pow(2.0, (k - 5) / 12.0))
+	if aktiv and wach <= 0.0:
+		var f: Actor = g.filch
+		var tempo := Vector2(f.velocity.x, f.velocity.z).length()
+		var abstand := f.global_position.distance_to(HUND)
+		var nahe := clampf(1.5 - abstand / 12.0, 0.25, 1.4)
+		var l := 0.0
+		if tempo > 3.2:
+			l = 0.30
+		elif tempo > 1.6:
+			l = 0.085
+		elif tempo > 0.3:
+			l = 0.012
+		if not f.is_on_floor():
+			l += 0.12
+		if spielt <= 0.0:
+			l = l * 1.6 + 0.022
+		else:
+			l -= 0.045
+		schlaf = clampf(schlaf - l * nahe * dt if l > 0.0 else schlaf - l * dt, 0.0, 1.0)
+		if schlaf <= 0.0:
+			wach = 0.01
+			_aufwachen()
+	_schnarch -= dt
+	if _schnarch <= 0.0 and wach <= 0.0 and nah:
+		_schnarch = randf_range(3.0, 4.6)
+		g.audio.play("schnarchen", -9.0 - g.filch.global_position.distance_to(HUND) * 0.5, randf_range(0.75, 0.95))
+	# Atmen, Schnarchen, Unruhe
+	var unruhe := 1.0 - schlaf
+	var atem := sin(t * (1.25 + unruhe * 1.6))
+	koerper.scale = Vector3(1.0 + 0.010 * atem, 1.0 + 0.018 * atem, 1.0)
+	if wach > 0.0:
+		wach = minf(1.0, wach + dt * 1.8)
+	for k in koepfe:
+		var n: Node3D = k.n
+		var w: float = smoothstep(0.0, 1.0, wach)
+		var ziel: Vector3 = k.ruhe
+		n.position = k.pos + Vector3(0, 0.012 * sin(t * 1.25 + k.ph) + 0.75 * w, -0.1 * w)
+		var zuck: float = unruhe * 0.09 * sin(t * 3.0 + k.ph) * smoothstep(0.35, 0.9, sin(t * 0.8 + k.ph))
+		if w > 0.0:
+			var d: Vector3 = g.filch.global_position + Vector3.UP * 1.2 - n.global_position
+			var blick := Vector3(-atan2(d.y, Vector2(d.x, d.z).length()) * 0.8, atan2(d.x, d.z), 0.0)
+			blick.y = ziel.y + wrapf(blick.y - ziel.y, -PI, PI)
+			ziel = ziel.lerp(blick, w)
+		n.rotation = ziel + Vector3(zuck, zuck * 0.6, 0.0)
+		var maul: float = 0.04 + 0.03 * maxf(0.0, sin(t * 1.25 + k.ph)) + w * (0.35 + 0.35 * absf(sin(t * 9.0 + k.ph)))
+		(k.kiefer as Node3D).rotation.x = maul
+		(k.lider as Node3D).visible = w < 0.4 and not (unruhe > 0.65 and sin(t * 2.0 + k.ph) > 0.3)
+
+func _aufwachen() -> void:
+	aktiv = false
+	g.cam_shake = 0.9
+	for i in 4:
+		g.audio.play("bellen", 2.0, 0.75 + i * 0.12)
+		await g.wait(0.28)
+	if geweckt.is_valid():
+		geweckt.call()
+
+func beruhigen() -> void:
+	wach = 0.0
+	schlaf = 1.0

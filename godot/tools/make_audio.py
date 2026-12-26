@@ -127,3 +127,21 @@ def rustle(b):
         noise(b, 0.05 + random.random() * 0.05, 2500 + random.random() * 3000, 1.2, 0.12 + random.random() * 0.08, i * 0.045 + random.random() * 0.02)
 make(0.45, rustle, 'paper', 2.5)
 make(0.9, lambda b: [noise(b, 0.06, 4500 + random.random() * 1500, 6, 0.05, i * 0.12 + random.random() * 0.03) for i in range(7)], 'ink', 3.0)
+
+# Kapitel 4: gezupfte Harfensaite (Karplus-Strong), Bellen, Schnarchen
+def saite(f, dur=1.6):
+    n = int(SR / f); b = rng.uniform(-1, 1, n); b = np.convolve(b, np.ones(5) / 5, 'same'); y = np.zeros(int(dur * SR))
+    for i in range(len(y)):
+        y[i] = b[i % n]; b[i % n] = 0.4985 * (b[i % n] + b[(i + 1) % n])
+    return y * np.minimum(1, np.arange(len(y)) / 60) * np.minimum(1, (len(y) - np.arange(len(y))) / 2000)
+save('harfe', saite(392) * 0.9)
+n = int(0.42 * SR); t = np.arange(n) / SR
+f = np.interp(t, [0, 0.04, 0.16, 0.42], [95, 175, 120, 70])
+b = osc('sawtooth', f * (1 + 0.06 * np.sin(2 * np.pi * 41 * t))) * 0.8 + rng.uniform(-1, 1, n) * 0.5
+b = biquad(b, 'bandpass', np.interp(t, [0, 0.06, 0.42], [380, 900, 320]), 1.6) + 0.5 * biquad(b, 'lowpass', 260, 0.8)
+b *= np.interp(t, [0, 0.012, 0.12, 0.3, 0.42], [0, 1, 0.8, 0.15, 0])
+save('bellen', np.tanh(b * 3.2) * 0.9)
+n = int(2.4 * SR); t = np.arange(n) / SR
+h = (0.5 + 0.5 * osc('sawtooth', np.interp(t, [0, 1.1, 2.4], [24, 30, 21]))) ** 2 * rng.uniform(-1, 1, n)
+h = biquad(h, 'bandpass', np.interp(t, [0, 1.0, 1.3, 2.4], [170, 330, 260, 130]), 1.8) * np.interp(t, [0, 0.35, 1.0, 1.25, 1.7, 2.4], [0, 0.8, 1, 0.12, 0.6, 0])
+save('schnarchen', h / np.max(np.abs(h)) * 0.75)

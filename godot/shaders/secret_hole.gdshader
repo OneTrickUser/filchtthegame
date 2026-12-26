@@ -53,8 +53,8 @@ void fragment() {
 	else { uv = q.xy; hell = 0.25; }
 	vec3 c = textureGrad(stein, uv * 0.55, dFdx(uv) * 0.55, dFdy(uv) * 0.55).rgb;
 	// nach hinten dunkel, weit hinten ein Rest Fackelschein von einer Wand
-	float licht = exp(-q.z * 0.95) * 0.6;
-	float glut = exp(-pow(q.z - 3.6, 2.0) * 1.3) * (0.10 + 0.02 * sin(TIME * 9.0) + 0.02 * sin(TIME * 14.3)) * smoothstep(-0.2, 0.9, q.x + hx);
+	float licht = exp(-q.z * 0.95) * 0.26;
+	float glut = exp(-pow(q.z - 3.6, 2.0) * 1.3) * (0.07 + 0.015 * sin(TIME * 9.0) + 0.02 * sin(TIME * 14.3)) * smoothstep(-0.2, 0.9, q.x + hx);
 	float kante = smoothstep(0.0, 0.09, -rand);      // Mauerdicke am Rand
 	ALBEDO = c * hell * (licht * mix(1.35, 1.0, kante) + glut * fackel * 1.8) * open_k;
 }

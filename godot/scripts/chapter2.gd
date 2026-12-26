@@ -557,7 +557,7 @@ func step_alarm(fresh: bool) -> void:
 	for k in kids:
 		if is_instance_valid(k):
 			k.queue_free()
-	g.interactables = g.interactables.filter(func(it): return it.label != "In den Schlafsaal schicken")
+	g.interactables = g.interactables.filter(func(it): return not (it.label is String and it.label == "In den Schlafsaal schicken"))
 	await g.say([
 		["filch", "So. Alle weg. Und jetzt sehe ich nach, was dieses Vieh mit meinen Ketten anstellt."],
 		["norris", "Miau?"],

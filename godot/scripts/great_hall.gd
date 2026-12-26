@@ -14,8 +14,9 @@ const STUDENTS := ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "g_ron", "g_h
 
 var npcs: Array = []
 var dumbledore: Npc
+var pulte: Array = []        # Kapitel 4: Sitzplätze der Prüflinge bzw. Mitte der Zuschauerbänke (örtlich)
 
-func build_feast(parent: Node3D) -> void:
+func build_feast(parent: Node3D, art := "fest") -> void:
 	root = Node3D.new()
 	root.name = "GreatHall"
 	root.position = AT
@@ -23,8 +24,11 @@ func build_feast(parent: Node3D) -> void:
 	M.floor = hd("flag", Color(0.3, 0.265, 0.22), {"rough_mul": 0.62})
 	box(Vector3(0, -0.1, -L / 2), Vector3(W + 1.0, 0.2, L + 3), M.floor, false)
 	_raum()
-	_tische()
-	_podest()
+	match art:
+		"pruefung": _pulte()
+		"gericht": _baenke()
+		_: _tische()
+	_podest(art == "fest")
 	_kerzen()
 	var rp := ReflectionProbe.new()          # Gold und Glas spiegeln die Halle statt den Nachthimmel
 	rp.size = Vector3(W + 1.6, 16.0, L + 2.0)
@@ -116,23 +120,51 @@ func _tische() -> void:
 		HdProps.viele(root, n, sp[n], false)
 	HdProps.flammen(root, fl, 0.26, 0.0, [], 0.07)
 
+# Prüfung: Einzelpulte in Reih und Glied
+func _pulte() -> void:
+	pulte.clear()
+	var tisch: Array = []
+	var hock: Array = []
+	for i in 5:
+		for x in [-5.1, -1.8, 1.8, 5.1]:
+			var z := -8.0 - i * 5.2
+			tisch.append(Transform3D(Basis(Vector3.UP, 0.0), Vector3(x, 0, z - 0.52)))
+			hock.append(Transform3D(Basis(Vector3.UP, x + i), Vector3(x, 0, z)))
+			pulte.append(Vector3(x, 0, z))
+			add_collider(Vector3(x, 0.4, z - 0.4), Vector3(0.92, 0.8, 0.8))
+	HdProps.viele(root, "Pruefungspult", tisch)
+	HdProps.viele(root, "Hocker", hock)
+
+# Verhandlung: zwei Blöcke Zuschauerbänke
+func _baenke() -> void:
+	pulte.clear()
+	var bank: Array = []
+	for i in 6:
+		for x in [-3.4, 3.4]:
+			for dx in [-1.4, 1.4]:
+				var p := Vector3(x + dx, 0, -14.0 - i * 2.6)
+				bank.append(Transform3D(Basis(Vector3.UP, PI / 2), p))
+				pulte.append(p)
+	HdProps.viele(root, "Hallenbank", bank)
+
 # Podest mit Lehrertisch, Eulenpult und den Stundengläsern der Häuser
-func _podest() -> void:
+func _podest(gedeckt := true) -> void:
 	var pd := prop("Podest", Vector3(0, 0, -L + 1.83))
 	pd.scale = Vector3(1.02, 1.0, 1.05)
 	prop("Lehrertisch", Vector3(0, 0.5, -L + 2.6))
 	prop("Tischlaeufer", Vector3(0, 0.5, -L + 2.6))
 	prop("Eulenpult", Vector3(-4.9, 0.5, -L + 4.0))
 	var fl: Array = []
-	for x in [-4.4, -2.25, -0.75, 0.95, 2.6, 4.5]:
+	for x in ([-4.4, -2.25, -0.75, 0.95, 2.6, 4.5] if gedeckt else [-5.2, 5.2]):
 		prop("Armleuchter", Vector3(x, 1.305, -L + 2.45), x)
 		for d in [Vector3(0, 0.565, 0), Vector3(0.15, 0.475, 0), Vector3(-0.15, 0.475, 0), Vector3(0, 0.475, 0.15), Vector3(0, 0.475, -0.15)]:
 			fl.append(Vector3(x, 1.305, -L + 2.45) + Basis(Vector3.UP, x) * d)
 	HdProps.flammen(root, fl, 0.26, 0.0, [], 0.07)
-	for x in [-3.0, -1.5, 0.0, 1.8, 3.4]:
-		prop("Gedeck", Vector3(x, 1.305, -L + 2.3), PI)
+	if gedeckt:
+		for x in [-3.0, -1.5, 0.0, 1.8, 3.4]:
+			prop("Gedeck", Vector3(x, 1.305, -L + 2.3), PI)
 	var q := ["Speise_Obst", "Speise_Pastete", "Speise_Braten", "Speise_Brot", "Speise_Pudding", "Kanne_Gold", "Speise_Kartoffeln"]
-	for i in q.size():
+	for i in (q.size() if gedeckt else 0):
 		prop(q[i], Vector3(-5.2 + i * 1.72, 1.305, -L + 2.86), i * 0.7)
 	for i in 4:
 		var p := Vector3(-8.25 if i < 2 else 8.25, 0, -36.6 - (i % 2) * 1.5)

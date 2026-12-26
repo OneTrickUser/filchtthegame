@@ -151,7 +151,7 @@ func _pr(n: String, p: Vector3, yaw := 0.0, o := {}) -> MeshInstance3D:
 func _wer(datei: String, p: Vector3, yaw: float, kind := "adult", gr := 1.0) -> Npc:
 	var n: Npc = g.make_npc(datei, O + p, yaw, kind)
 	n.reparent(root)
-	n.ground = func(_x, _z, _y): return O.y
+	n.ground = func(_x, _z, _y): return 0.0      # örtlich: die Figur hängt unter der Bühne
 	n.set_solid(false)
 	n.set_map("", false)
 	n.manual = false
@@ -198,7 +198,7 @@ func _brief() -> void:
 	_pr("Kerzenhalter", Vector3(0.3, 0.77, 0.1))
 	HdProps.flammen(root, [Vector3(0.3, 1.02, 0.1)], 0.3)
 	_licht(Vector3(0.3, 1.25, 0.2), Color(1.0, 0.66, 0.34), 1.6, 5.0)
-	_pr("Bogenfenster", Vector3(-2.2, 0.0, -1.6), 0.0)
+	_pr("Bogenfenster", Vector3(-2.2, 0.35, -1.6), 0.0, { "mat": { "Glas_Tag": HdProps.material("Glas_Klar") } })   # man muss die Eule sehen
 	_pr("Ofen", Vector3(2.9, 0, -1.4), -0.5)
 	_pr("Buecherstapel", Vector3(1.1, 0.77, -0.1), 0.4)
 	var bub := _wer("kid3", Vector3(-1.6, 0, 0.0), PI + 0.35, "student", 0.92)
@@ -237,6 +237,8 @@ func _eule(a: Vector3, b: Vector3, sec: float) -> Node3D:
 func _buendel() -> void:
 	_pr("Laterne_Arm", Vector3(-1.9, 2.6, -1.2), 0.0)
 	_licht(Vector3(-1.6, 2.5, -0.8), Color(1.0, 0.7, 0.38), 3.2, 7.0)
+	var vorn := _licht(Vector3(1.8, 1.9, 2.4), Color(0.62, 0.74, 1.0), 1.5, 6.0)     # damit Filchs Gesicht nicht im Schwarz absäuft
+	vorn.shadow_enabled = false
 	_pr("Fass", Vector3(1.6, 0, -1.3))
 	_pr("Eimer", Vector3(0.9, 0, -1.5), 0.6)
 	_pr("Karren", Vector3(3.4, 0, -1.8), 0.7)
@@ -253,10 +255,10 @@ func _buendel() -> void:
 	await _say([["filch", "Nass bist du. Und dürr. Und hässlich. Und keiner will dich."], ["filch", "… Na toll."]])
 	f.rig.crouch = 0.7
 	f.face_point(O + Vector3(0.45, 0, -0.7))
-	await _fahrt(Vector3(2.0, 0.9, 1.6), Vector3(-0.1, 0.6, -0.3), Vector3(1.4, 0.75, 1.1), Vector3(-0.1, 0.55, -0.35), 3.0)
+	await _fahrt(Vector3(2.5, 1.15, 2.6), Vector3(-0.25, 0.85, -0.2), Vector3(2.0, 1.0, 2.2), Vector3(-0.25, 0.8, -0.25), 3.0)
 	await _say([["filch", "Eine Nacht. EINE. Und wehe, du haarst."], ["norris", "Mrrrrr."],
 		["filch", "Du brauchst einen Namen. Was Anständiges. Was mit „Mrs.“, dann sind die Leute höflicher."]])
-	await _fahrt(Vector3(1.4, 0.75, 1.1), Vector3(-0.1, 0.55, -0.35), Vector3(3.8, 2.6, 5.0), Vector3(-0.2, 0.7, 0), 4.0)
+	await _fahrt(Vector3(2.0, 1.0, 2.2), Vector3(-0.25, 0.8, -0.25), Vector3(3.8, 2.6, 5.0), Vector3(-0.2, 0.7, 0), 4.0)
 	await _say([["erzaehler", "Aus einer Nacht wurden ziemlich viele. Und gehaart hat sie auch."]])
 	kz.set_meta("fertig", true)
 

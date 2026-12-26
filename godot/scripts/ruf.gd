@@ -439,6 +439,8 @@ func on_new_day() -> void:
 		g.ui.toast("Peeves (kichernd im Kamin): „Morgen kommt der Mann vom Schulrat! Psst! Hihi!“", 3.5)
 	if g.day >= next_check:
 		await inspection()
+	if int(g.chapter) >= 4:      # in Kapitel 4 kommt das Urteil in der Großen Halle
+		return
 	if not verdict_done() and g.day == hearing_day() - 1:
 		g.ui.toast("Morgen ist die Anhörung des Schulrats. Rettungspunkte: %d von %d." % [rettung, RESCUE_GOAL], 3.0)
 	if not verdict_done() and g.day >= hearing_day():

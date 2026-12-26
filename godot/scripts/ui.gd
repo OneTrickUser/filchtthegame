@@ -23,6 +23,10 @@ const SPEAKERS := {
 	"draco": ["Draco Malfoy", Color(0.8, 0.85, 0.75)],
 	"lucius": ["Lucius Malfoy (Schulrat)", Color(0.85, 0.85, 0.8)],
 	"brief": ["Brief vom Schulrat", Color(0.55, 0.8, 0.55)],
+	"harry": ["Harry Potter", Color(0.85, 0.65, 0.45)],
+	"neville": ["Neville Longbottom", Color(0.75, 0.6, 0.45)],
+	"umbridge": ["Dolores Umbridge (Schulrat)", Color(1.0, 0.65, 0.78)],
+	"slughorn": ["Horace Slughorn (Schulrat)", Color(0.85, 0.75, 0.45)],
 	"rosmerta": ["Madam Rosmerta", Color(0.95, 0.7, 0.5)],
 }
 # Einträge mit "@aktion" zeigen die aktuelle Taste
@@ -353,6 +357,7 @@ func _ready() -> void:
 	cine_hint.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	cine_hint.modulate.a = 0.0
 	full.add_child(cine_hint)
+	full.move_child(dlg, cine_hint.get_index())      # Dialog liegt über den Kinobalken
 	# Blitz + Schwarzblende
 	flash_rect = ColorRect.new()
 	flash_rect.color = Color(1, 0.97, 0.9, 0)

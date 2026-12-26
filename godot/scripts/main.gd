@@ -296,7 +296,7 @@ func _on_menu(a: String) -> void:
 				ui.pause_menu.visible = true
 		"levels":
 			ui.title_menu.visible = false
-			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS], ["Kapitel 3 – Weihnachten", Chapter3.STEPS]], _reached)
+			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS], ["Kapitel 3 – Weihnachten", Chapter3.STEPS], ["Kapitel 4 – Prüfungen", Chapter4.SCHRITTE]], _reached)
 			ui.level_screen.visible = true
 		"levels_back":
 			ui.level_screen.visible = false
@@ -405,7 +405,7 @@ func autosave() -> void:
 # ---------------- Speicher-Slots ----------------
 const SLOT_FMT := "user://slot_%d.json"
 const SLOTS := 3
-const CH_NAMES := ["Prolog", "Kapitel 1", "Kapitel 2", "Kapitel 3"]
+const CH_NAMES := ["Prolog", "Kapitel 1", "Kapitel 2", "Kapitel 3", "Kapitel 4"]
 
 func _slot_data(i: int) -> Dictionary:
 	var p := SLOT_FMT % i
@@ -548,10 +548,18 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		await chapter_ref.run(step)
 		step = 0
 	# Kapitel 3: offene Welt (Ländereien, Nebenjobs) + Weihnachten
-	chapter = 3
+	if ch <= 3:
+		chapter = 3
+		ui.set_money(sickel, true)
+		load_level("castle")
+		chapter_ref = Chapter3.new(self)
+		await chapter_ref.run(step)
+		step = 0
+	# Kapitel 4: Sommer, Prüfungen, Fluffy, das Urteil
+	chapter = 4
 	ui.set_money(sickel, true)
 	load_level("castle")
-	chapter_ref = Chapter3.new(self)
+	chapter_ref = Chapter4.new(self)
 	await chapter_ref.run(step)
 
 # ---------------- Level ----------------
@@ -1621,7 +1629,9 @@ func make_portraits() -> void:
 		["fred", "res://models/fred.glb", 0.09, 0.24], ["george", "res://models/george.glb", 0.09, 0.24], ["peeves", "res://models/peeves.glb", 0.0, 0.32],
 		["schueler", "res://models/bomber.glb", 0.09, 0.22], ["hagrid", "res://models/g_hagrid.glb", 0.1, 0.3], ["quirrell", "res://models/g_quirrell.glb", 0.08, 0.24],
 		["mcgonagall", "res://models/g_mcgonagall.glb", 0.08, 0.24], ["snape", "res://models/g_snape.glb", 0.08, 0.24], ["hermine", "res://models/g_hermine.glb", 0.09, 0.23],
-		["dumbledore", "res://models/g_dumbledore.glb", 0.08, 0.26], ["draco", "res://models/g_draco.glb", 0.09, 0.23]]
+		["dumbledore", "res://models/g_dumbledore.glb", 0.08, 0.26], ["draco", "res://models/g_draco.glb", 0.09, 0.23],
+		["lucius", "res://models/g_lucius_malfoy.glb", 0.08, 0.24], ["umbridge", "res://models/g_umbridge.glb", 0.08, 0.24], ["slughorn", "res://models/g_slughorn.glb", 0.08, 0.26],
+		["neville", "res://models/g_neville.glb", 0.09, 0.23], ["harry", "res://models/g_harry.glb", 0.09, 0.23]]
 	var vp := SubViewport.new()
 	vp.size = Vector2i(256, 256)
 	vp.own_world_3d = true
