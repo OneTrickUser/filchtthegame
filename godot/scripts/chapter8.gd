@@ -291,8 +291,9 @@ func _beschatten() -> bool:
 					for j in 3:
 						(leute[j] as Npc).go([W_[k] + Vector3(-0.6 + j * 0.6, 0, 0.7 * (j % 2))], 2.0)
 			else:
-				if d < 2.4:
-					verdacht += dt * (0.6 if bewegt else 0.12)
+				# vor der Wand laufen sie dreimal hin und her, der Katze also entgegen: dort zählt nur echtes Vor-die-Füße-Laufen
+				if d < (2.4 if k < 7 else 1.3):
+					verdacht += dt * (0.6 if bewegt else 0.05)
 				if kopf.arrived():
 					k += 1
 					if k >= W_.size():
