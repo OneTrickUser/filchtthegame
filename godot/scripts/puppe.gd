@@ -47,8 +47,10 @@ static func besenreiter(n: String) -> Node3D:
 	bs.rotation.x = PI / 2
 	o.add_child(bs)
 	var p := Puppe.new(n)
-	p.model.position = Vector3(0, -0.93, -0.12)
+	p.model.position = Vector3(0, -0.85, -0.12)
 	o.add_child(p.model)
 	o.set_meta("puppe", p)
-	p.pose(Vector3(0.55, 0, 0), Vector3(-0.35, 0, 0), [Vector3(-1.25, 0, -0.16), Vector3(-1.25, 0, 0.16)], [Vector3(-0.95, 0, 0.2), Vector3(-0.8, 0, -0.2)], [-0.25, -0.25], [1.45, 1.6])
+	var sitzen := func(): p.pose(Vector3(0.55, 0, 0), Vector3(-0.35, 0, 0), [Vector3(-1.0, 0, -0.18), Vector3(-1.0, 0, 0.18)], [Vector3(-0.95, 0, 0.2), Vector3(-0.8, 0, -0.2)], [-0.25, -0.25], [1.45, 1.6])
+	o.ready.connect(sitzen)            # Gelenke lassen sich erst im Baum drehen
+	o.ready.connect(sitzen, CONNECT_DEFERRED)
 	return o

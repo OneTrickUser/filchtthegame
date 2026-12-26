@@ -530,7 +530,7 @@ static func _funken(farbe: Color, n := 40) -> GPUParticles3D:
 	pm.color_ramp = gt
 	s.process_material = pm
 	var q := QuadMesh.new()
-	q.size = Vector2(0.035, 0.2)            # kurze Leuchtstriche in Flugrichtung
+	q.size = Vector2(0.026, 0.14)            # kurze Leuchtstriche in Flugrichtung
 	s.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
 	var gx := GradientTexture2D.new()
 	gx.width = 32
@@ -549,7 +549,7 @@ static func _funken(farbe: Color, n := 40) -> GPUParticles3D:
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.albedo_color = Color(3.0, 3.0, 3.0)
+	m.albedo_color = Color(1.7, 1.7, 1.7)
 	q.material = m
 	s.draw_pass_1 = q
 	return s
