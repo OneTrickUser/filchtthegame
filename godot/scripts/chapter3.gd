@@ -327,8 +327,7 @@ func step_snape(fresh: bool) -> void:
 	var mk = g.add_marker(CELL, 2.6)
 	# Mit Snape reden (kaufen)
 	var talk := {}
-	var offer_talk: Callable
-	offer_talk = func():
+	talk.neu = func():      # im Wörterbuch, weil Lambdas Variablen schon beim Erzeugen festhalten
 		talk.it = g.add_interact({ "pos": func(): return sn.global_position, "r": 2.0, "label": "Mit Snape reden", "extra": true,
 			"on_done": func():
 				st.busy = true
@@ -348,22 +347,21 @@ func step_snape(fresh: bool) -> void:
 					await g.say([["snape", "Gucken kostet nichts. Noch nicht."]])
 				st.busy = false
 				if not st.paid and not st.stolen:
-					offer_talk.call() })
-	offer_talk.call()
+					talk.neu.call() })
+	talk.neu.call()
 	# Aus dem Regal nehmen – nur, wenn er nicht hinsieht
 	var steal := {}
-	var offer_steal: Callable
-	offer_steal = func():
+	steal.neu = func():
 		steal.it = g.add_interact({ "pos": CELL + Vector3(0.5, 0, 0), "r": 1.4, "label": "Hornpulver nehmen (heimlich)", "hold": 2.2, "anim": "tinker", "extra": true,
 			"on_progress": func(_p):
 				if _snape_sees(sn) and not st.busy:
 					st.busy = true
 					g.remove_interact(steal.it)
-					_caught(sn, st, offer_steal),
+					_caught(sn, st, steal.neu),
 			"on_done": func():
 				if not st.busy:
 					st.stolen = true })
-	offer_steal.call()
+	steal.neu.call()
 	g.skip_fn = func(): st.paid = true
 	# Snape pendelt zwischen Kammer und Nordende des Gangs
 	while not st.paid and not st.stolen:

@@ -66,7 +66,7 @@ func _frisch(p: Vector3, yaw: float) -> void:      # Einstieg direkt in diesen S
 	g.control_lock = false
 
 func _zu_mcgonagall(text: String, frage := "Zu McGonagall gehen") -> void:
-	var p := Vector3(-1.6, 0, -46.0)
+	var p := Vector3(-1.5, 0, -41.0)
 	var mg := npc("g_mcgonagall", p, 0.0)
 	var da := { "v": false }
 	g.ui.set_objective(text)
@@ -92,6 +92,7 @@ func _mg_weg() -> void:
 # ================================================================ 0: Ruhe bitte!
 var laerm := 0.0
 var quellen: Array = []
+var nachsicht := 1.0            # nach jedem Fehlversuch wird es etwas leichter
 
 func step_ruhe(_fresh: bool) -> void:
 	var ui: GameUI = g.ui
@@ -146,7 +147,7 @@ func _ruhe_runde() -> bool:
 			rest -= dt
 			naechste -= dt
 			if naechste <= 0.0 and quellen.size() < 4:
-				naechste = lerpf(8.0, 4.6, clampf(1.0 - rest / 85.0, 0.0, 1.0))
+				naechste = lerpf(9.0, 5.6, clampf(1.0 - rest / 85.0, 0.0, 1.0))
 				_quelle(nr)
 				nr += 1
 			var summe := 0.0
@@ -154,8 +155,8 @@ func _ruhe_runde() -> bool:
 				summe += float(q.laut)
 				_quelle_tick(q, dt)
 			if g.filch.speed > 3.2 and zone() == "":
-				summe += 1.6
-			laerm = clampf(laerm + (summe if summe > 0.0 else -5.0) * dt, 0.0, 100.0)
+				summe += 1.2
+			laerm = clampf(laerm + (summe * nachsicht if summe > 0.0 else -7.0) * dt, 0.0, 100.0)
 			if laerm >= 100.0:
 				ok.v = -1
 		g.ui.set_objective("[b]RUHE![/b]  Noch %d min\nLärm  [color=#%s]%s[/color]" % [int(ceil(rest)), "c0392b" if laerm > 65.0 else ("c98a1b" if laerm > 35.0 else "3f7d3a"), balken(laerm / 100.0)])
@@ -166,6 +167,7 @@ func _ruhe_runde() -> bool:
 	g.ui.set_objective("")
 	if ok.v == -1:
 		g.audio.play("fail")
+		nachsicht *= 0.75
 		g.add_ansehen(-3.0, "Lärm während der Prüfung")
 		await g.say([
 			["mcgonagall", "ARGUS! Ein Schüler hat vor Schreck seinen Kessel gegessen! Das Ganze von vorn!"],
@@ -175,7 +177,7 @@ func _ruhe_runde() -> bool:
 	g.audio.play("success")
 	return true
 
-const RUHE_ORTE := [Vector3(-2.2, 0, -24.0), Vector3(2.2, 0, -36.0), Vector3(-2.0, 0, -53.0), Vector3(-8.0, 0, 3.0), Vector3(6.0, 0, -11.0), Vector3(-2.0, 0, 12.0), Vector3(2.0, 0, -47.0), Vector3(-6.0, 0, -4.0)]
+const RUHE_ORTE := [Vector3(-2.2, 0, -24.0), Vector3(2.2, 0, -36.0), Vector3(-2.0, 0, -53.0), Vector3(-8.0, 0, 3.0), Vector3(6.0, 0, -11.0), Vector3(-2.0, 0, 12.0), Vector3(2.0, 0, -46.0), Vector3(-6.0, 0, -4.0)]
 const KICHERN := ["Hihihihi!", "Hahaha! Nein! HAHAHA!", "Und dann ist er in den Kessel GEFALLEN!", "Pruuuust!", "Du hast da Tinte an der Nase! HIHI!"]
 const STILL := ["Tschuldigung …", "Wir sind schon still!", "Ups.", "*schluck*", "… (leise) Hihi."]
 
@@ -184,8 +186,10 @@ func _quelle(nr: int) -> void:
 	var frei: Array = RUHE_ORTE.filter(func(o): return quellen.all(func(q): return (q.ort as Vector3).distance_to(o) > 4.0) and g.active.global_position.distance_to(o) > 5.0)
 	if frei.is_empty():
 		return
-	var p: Vector3 = frei.pick_random()
-	var q := { "art": art, "ort": p, "knoten": [], "laut": 3.0, "t": randf() * 2.0, "treffer": 0, "it": null, "mk": null }
+	# nicht zu weit weg: das nächste Geräusch muss zu schaffen sein, ohne quer durchs ganze Schloss zu müssen
+	frei.sort_custom(func(a, b): return g.active.global_position.distance_to(a) < g.active.global_position.distance_to(b))
+	var p: Vector3 = frei.slice(0, 4).pick_random()
+	var q := { "art": art, "ort": p, "knoten": [], "laut": 2.4, "t": randf() * 2.0, "treffer": 0, "it": null, "mk": null }
 	var pos: Variant = p
 	var h := 2.4
 	var o := { "r": 2.0, "who": "any", "extra": true }
@@ -207,7 +211,7 @@ func _quelle(nr: int) -> void:
 					rp = ap
 			q.ort = rp + Vector3(-signf(rp.x), 0, 0) * 0.9
 			pos = q.ort
-			q.laut = 3.6
+			q.laut = 2.8
 			o.merge({ "label": "Klappernde Rüstung ölen", "hold": 1.1, "sound": "clank", "anim": "tinker", "who": "filch" }, true)
 		"heuler":
 			var b := Node3D.new()
@@ -222,7 +226,7 @@ func _quelle(nr: int) -> void:
 			l.omni_range = 3.0
 			b.add_child(l)
 			q.knoten.append(b)
-			q.laut = 2.0
+			q.laut = 1.6
 			o.label = "Heuler zerreißen"
 			h = 2.0
 		"renner":
@@ -232,7 +236,7 @@ func _quelle(nr: int) -> void:
 			n.go([ziel], 3.4)
 			q.knoten.append(n)
 			q.weg = [p, ziel]
-			q.laut = 3.8
+			q.laut = 2.8
 			pos = func(): return n.global_position if is_instance_valid(n) else p
 			o.label = "„NICHT RENNEN!“"
 		"peeves":
@@ -242,7 +246,7 @@ func _quelle(nr: int) -> void:
 			pv.global_position = p + Vector3(0, 0.7, 0)
 			pv.look_at_target = g.filch
 			q.knoten.append(pv)
-			q.laut = 4.6
+			q.laut = 3.4
 			q.treffer = 1
 			pos = func(): return Vector3(pv.global_position.x, 0, pv.global_position.z) if is_instance_valid(pv) else p
 			o.label = "Peeves verscheuchen"
@@ -259,7 +263,7 @@ func _quelle_tick(q: Dictionary, dt: float) -> void:
 	q.t -= dt
 	if q.art == "heuler" and is_instance_valid(q.knoten[0]):
 		var b: Node3D = q.knoten[0]
-		q.laut = minf(7.0, float(q.laut) + dt * 0.45)      # wird immer lauter
+		q.laut = minf(4.8, float(q.laut) + dt * 0.25)      # wird immer lauter
 		b.rotation = Vector3(0.3 * sin(g.t * 31.0), g.t * 1.5, 0.25 * sin(g.t * 37.0))
 	if q.t > 0.0:
 		return
@@ -551,16 +555,15 @@ func step_fluffy(fresh: bool) -> void:
 		wisch.append({ "n": mi, "weg": false, "p": Verboten.PFUETZEN[i] })
 	var st := { "luke": false, "raus": false, "wach": false, "erwischt": 0 }
 	var harfe_it := {}
-	var harfe_neu: Callable
-	harfe_neu = func():
+	harfe_it.neu = func():
 		harfe_it.it = g.add_interact({ "pos": Verboten.HARFE + Vector3(0.2, 0, -0.9), "r": 1.3, "label": "Harfe aufziehen", "hold": 0.8, "anim": "tinker", "extra": true,
 			"on_done": func():
 				kammer.zupfen()
-				harfe_neu.call() })
-	harfe_neu.call()
+				harfe_it.neu.call() })
+	harfe_it.neu.call()
 	for e in wisch:
 		g.add_interact({ "pos": e.p, "r": 1.2, "label": "Hundesabber aufwischen", "hold": 1.8,
-			"on_progress": func(_p): kammer.laerm(g.get_process_delta_time() * 0.07),
+			"on_progress": func(_p): kammer.laerm(g.get_process_delta_time() * 0.10),
 			"on_done": func():
 				e.weg = true
 				e.n.queue_free()
@@ -657,11 +660,11 @@ func step_urteil(fresh: bool) -> void:
 	ui.tip("Je mehr [b]Zeugen[/b], desto besser. Fünf kommen infrage: [b]Hagrid[/b] (Hütte), [b]Fred & George[/b] (Hof), [b]Snape[/b] (Kerker), [b]Neville[/b] (Korridor), [b]Peeves[/b] (Treppenhaus). Keine Pflicht.", 11.0)
 	var st := { "los": false }
 	var raeumen: Array = _zeugen_aufstellen()
-	var p := Vector3(-1.6, 0, -46.0)
+	var p := Vector3(-1.5, 0, -41.0)
 	var mg := npc("g_mcgonagall", p, 0.0)
 	var mk = g.add_marker(p, 2.5)
-	var fragen: Callable
-	fragen = func():
+	var frage := {}
+	frage.neu = func():
 		g.add_interact({ "pos": p, "r": 1.9, "label": "Zur Verhandlung (McGonagall)", "on_done": func():
 			var c := 0
 			if g.dev_mode == "":
@@ -669,8 +672,8 @@ func step_urteil(fresh: bool) -> void:
 			if c == 0:
 				st.los = true
 			else:
-				fragen.call() })
-	fragen.call()
+				frage.neu.call() })
+	frage.neu.call()
 	while not st.los:
 		ui.set_objective("Finde [b]Zeugen[/b] für Mrs. Norris (%d/5), dann zu [b]McGonagall[/b] in den Korridor.\n[font_size=16]%s[/font_size]" % [w.zeugen.size(), _zeugen_text()])
 		await g.wait(0.25)
@@ -725,7 +728,7 @@ func _zeugen_aufstellen() -> Array:
 	rede.call("zwillinge", zp, 2.2, "Fred & George fragen", func():
 		await g.say([["filch", "Ihr zwei. Ihr schuldet mir was. Ungefähr vierhundert Stinkbomben."], ["fred", "Für die Katze aussagen? WIR?"],
 			["george", "Dafür wollen wir die Schublade zurück. „Konfisziert & höchst gefährlich“."], ["fred", "Nur eine Nacht."]])
-		var c: int = await g.choose("Was tut Filch?", ["Einmal reinschauen. EINMAL. (3 Sachen gehen verloren)", "„Ihr hattet sieben Jahre lang jemanden, der euch JAGT. Wer soll das machen, wenn wir weg sind?“", "Vergesst es."], "Fred und George grinsen.")
+		var c: int = await g.choose("Was tut Filch?", ["Einmal reinschauen. EINMAL. (3 Sachen gehen verloren)", "„Wer soll euch denn sonst JAGEN?“", "Vergesst es."], "Fred und George grinsen.")
 		if c == 0:
 			g.conf = maxi(0, g.conf - 3)
 			g.ui.set_conf(g.conf_carried, g.conf)
@@ -791,7 +794,7 @@ func _zeugen_aufstellen() -> Array:
 	rede.call("peeves", pp, 2.4, "Peeves … bitten", func():
 		await g.say([["peeves", "Filchi will was! Filchi will was! Sag BITTE, Filchi!"], ["filch", "…"], ["filch", "…"], ["filch", "(sehr leise) Bitte."],
 			["peeves", "LAUTER! Und mit einem Knicks!"]])
-		var c: int = await g.choose("Peeves hält sich vor Lachen den Bauch.", ["Knicksen.", "„Wenn sie geht, kommt ein HUND. Ein Hund, Peeves. Der jagt auch Geister.“", "Niemals."])
+		var c: int = await g.choose("Peeves hält sich vor Lachen den Bauch.", ["Knicksen.", "„Sonst kommt ein HUND. Der jagt auch Geister.“", "Niemals."])
 		if c == 0:
 			await g.say([["erzaehler", "Argus Filch knickst. Zweiunddreißig Porträts sehen zu. Keines wird es je vergessen."], ["peeves", "HAAAHAHAHA! Für DAS sag ich alles aus!"]])
 			g.ruf.add("schueler", 2.0, "Hat Filch gerade GEKNICKST?")

@@ -1440,9 +1440,12 @@ func current_interact():
 			continue
 		var p := it_pos(it)
 		var d := Vector2(p.x - active.global_position.x, p.z - active.global_position.z).length()
-		if d < it.r and absf(p.y - active.global_position.y) < 2.0 and d < bd:
-			bd = d
-			best = it
+		if d < it.r and absf(p.y - active.global_position.y) < 2.0:
+			if not it.extra:       # Aufgaben gehen vor Nebensachen (Karten, Müll, Ermahnen)
+				d -= 0.9
+			if d < bd:
+				bd = d
+				best = it
 	return best
 
 func update_interact(dt: float) -> void:

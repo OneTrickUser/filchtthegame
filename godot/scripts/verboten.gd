@@ -33,17 +33,29 @@ func setup(game, annex: Annex) -> void:
 	an = annex
 	name = "Verboten"
 	an.shell("verboten", an.M.slab_dark if an.M.has("slab_dark") else an.M.slab, an.M.stone, an.M.stone_dark)
-	an.raumlicht("verboten", Color(0.34, 0.33, 0.42), 0.6, [[Vector3(30.5, 18.0, 30.0), 1.2, 9.0]])
+	an.raumlicht("verboten", Color(0.40, 0.38, 0.46), 0.95, [[Vector3(30.5, 18.4, 30.0), 1.3, 9.0], [Vector3(30.4, 17.6, 34.6), 1.5, 7.0]])
 	an.leisten("verboten", an.M.trim, an.M.trim)
 	an.door_mesh(Vector3(28.0, 15.0, 25.06), 0.0, 1.6, 2.6, "verboten")
 	an.torch(Vector3(25.8, 17.4, 25.3), true, 0.0)
 	an.torch(Vector3(35.2, 17.4, 25.3), false, 0.0)
+	an.torch(Vector3(25.25, 17.5, 35.2), false, 1.0)
+	an.torch(Vector3(35.75, 17.5, 36.4), false, -1.0)
+	var mond := SpotLight3D.new()                   # Mondlicht durch das Fenster auf Fluffys Rücken
+	add_child(mond)
+	mond.position = Vector3(31.4, Y + 4.4, 42.2)
+	mond.look_at_from_position(mond.position, HUND + Vector3(-0.6, 0.3, -3.4))
+	mond.light_color = Color(0.55, 0.68, 1.0)
+	mond.light_energy = 9.0
+	mond.spot_range = 14.0
+	mond.spot_angle = 40.0
+	mond.light_specular = 0.6
+	mond.shadow_enabled = true
 	for z in [28.6, 33.0, 37.4, 41.0]:
-		an.pr("Saeule", Vector3(25.35, 15.0, z))
-		an.pr("Saeule", Vector3(35.65, 15.0, z))
-		an.solid(25.0, 25.75, z - 0.35, z + 0.35, 15.0, 19.0, null)
-		an.solid(35.25, 36.0, z - 0.35, z + 0.35, 15.0, 19.0, null)
-	an.pr("Bogenfenster", Vector3(30.5, 16.4, 42.44), PI)
+		for x in [25.42, 35.58]:
+			an.pr("Kerkerpfeiler", Vector3(x, 15.0, z), 0.0, { "size": Vector3(0.78, 4.35, 0.78) })
+		an.solid(25.0, 25.8, z - 0.38, z + 0.38, 15.0, 19.0, null)
+		an.solid(35.2, 36.0, z - 0.38, z + 0.38, 15.0, 19.0, null)
+	an.pr("Bogenfenster", Vector3(30.5, 16.4, 42.44), PI, { "scale": 0.8, "mat": { "Glas_Tag": HdProps.material("Glas_Nacht"), "Ziegel_Hell": HdProps.material("Stein"), "Gusseisen": HdProps.material("Eisen") } })
 	# Falltür (offen – irgendwelche Kinder)
 	klappe = Node3D.new()
 	add_child(klappe)
@@ -97,13 +109,13 @@ func klappe_zu() -> void:
 
 func start(weck: Callable) -> void:
 	schlaf = 1.0
-	spielt = 14.0
+	spielt = 11.0
 	wach = 0.0
 	aktiv = true
 	geweckt = weck
 
 func zupfen() -> void:
-	spielt = 16.0
+	spielt = 11.0
 	schlaf = minf(1.0, schlaf + 0.45)
 	_ton = 0.0
 
@@ -138,13 +150,13 @@ func _process(dt: float) -> void:
 		elif tempo > 1.6:
 			l = 0.085
 		elif tempo > 0.3:
-			l = 0.012
+			l = 0.024
 		if not f.is_on_floor():
 			l += 0.12
 		if spielt <= 0.0:
-			l = l * 1.6 + 0.022
+			l = l * 1.6 + 0.032
 		else:
-			l -= 0.045
+			l -= 0.016
 		schlaf = clampf(schlaf - l * nahe * dt if l > 0.0 else schlaf - l * dt, 0.0, 1.0)
 		if schlaf <= 0.0:
 			wach = 0.01
@@ -163,11 +175,12 @@ func _process(dt: float) -> void:
 		var n: Node3D = k.n
 		var w: float = smoothstep(0.0, 1.0, wach)
 		var ziel: Vector3 = k.ruhe
-		n.position = k.pos + Vector3(0, 0.012 * sin(t * 1.25 + k.ph) + 0.75 * w, -0.1 * w)
+		n.position = k.pos + Vector3(0, 0.012 * sin(t * 1.25 + k.ph) + (0.62 + 0.22 * sin(k.ph * 1.3) + 0.06 * sin(t * 7.0 + k.ph)) * w, -0.15 * w)
 		var zuck: float = unruhe * 0.09 * sin(t * 3.0 + k.ph) * smoothstep(0.35, 0.9, sin(t * 0.8 + k.ph))
 		if w > 0.0:
-			var d: Vector3 = g.filch.global_position + Vector3.UP * 1.2 - n.global_position
-			var blick := Vector3(-atan2(d.y, Vector2(d.x, d.z).length()) * 0.8, atan2(d.x, d.z), 0.0)
+			var opfer: Node3D = g.cat if k.ph > 4.0 and g.cat.global_position.distance_to(HUND) < 16.0 else g.filch
+			var d: Vector3 = opfer.global_position + Vector3.UP * 1.0 - n.global_position
+			var blick := Vector3(-atan2(d.y, Vector2(d.x, d.z).length()) * 0.8, atan2(d.x, d.z) + 0.18 * sin(t * 2.3 + k.ph), 0.28 * sin(t * 1.7 + k.ph * 2.0))
 			blick.y = ziel.y + wrapf(blick.y - ziel.y, -PI, PI)
 			ziel = ziel.lerp(blick, w)
 		n.rotation = ziel + Vector3(zuck, zuck * 0.6, 0.0)

@@ -145,8 +145,8 @@ static func material(nm: String) -> Material:
 			"Wimpelstoff": m = _p(Color(0.45, 0.04, 0.05), "poly_wool_herringbone", 5.0, 1.0); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Klecks": m = _s(Color(0.5, 0.25, 0.1), 0.16); m.clearcoat_enabled = true
 			"Sandstaub": m = _p(Color(0.42, 0.4, 0.36), "painted_plaster_wall", 3.0, 1.0, 1.2)
-			"Fell_Hund": m = _p(Color(0.105, 0.075, 0.055), "wool_boucle", 5.0, 0.9, 0.9); m.rim_enabled = true; m.rim = 0.35
-			"Fell_Hund_Z": m = _p(Color(0.17, 0.115, 0.075), "wool_boucle", 9.0, 0.7, 0.5); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.rim_enabled = true; m.rim = 0.5
+			"Fell_Hund": m = _p(Color(0.2, 0.14, 0.1), "wool_boucle", 5.0, 0.9, 0.9); m.rim_enabled = true; m.rim = 0.35
+			"Fell_Hund_Z": m = _p(Color(0.33, 0.225, 0.15), "wool_boucle", 9.0, 0.7, 0.5); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.rim_enabled = true; m.rim = 0.5
 			"Nase_Hund": m = _p(Color(0.02, 0.018, 0.018), "brown_leather", 9.0, 0.35, 1.2); m.clearcoat_enabled = true; m.clearcoat = 0.7; m.clearcoat_roughness = 0.2
 			"Rachen": m = _s(Color(0.05, 0.012, 0.012), 0.4)
 			"Zunge": m = _p(Color(0.5, 0.14, 0.13), "painted_plaster_wall", 7.0, 0.3, 0.6); m.clearcoat_enabled = true; m.clearcoat = 0.6
@@ -154,7 +154,7 @@ static func material(nm: String) -> Material:
 			"Gold_Alt": m = _p(Color(0.75, 0.5, 0.18), "painted_plaster_wall", 6.0, 0.35, 0.3); m.metallic = 0.92
 			"Holz_Harfe": m = _p(Color(0.24, 0.1, 0.045), "painted_plaster_wall", 6.0, 0.25, 0.1); m.clearcoat_enabled = true; m.clearcoat = 0.7; m.clearcoat_roughness = 0.12
 			"Saite": m = _e(Color(0.95, 0.85, 0.6), Color(1.0, 0.8, 0.45), 0.7); m.metallic = 0.6; m.roughness = 0.25
-			"Sabber": m = _s(Color(0.62, 0.68, 0.6, 0.55), 0.03); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.clearcoat_enabled = true; m.metallic_specular = 0.8
+			"Sabber": m = _s(Color(0.34, 0.38, 0.33, 0.34), 0.03); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.clearcoat_enabled = true; m.metallic_specular = 0.8
 			"Kroete_Haut": m = _p(Color(0.23, 0.2, 0.09), "brown_leather", 14.0, 0.4, 0.8); m.clearcoat_enabled = true; m.clearcoat = 0.4
 			"Fell_Einhorn": m = _p(Color(0.82, 0.84, 0.9), "wool_boucle", 7.0, 0.55, 0.25); m.rim_enabled = true; m.rim = 0.7; m.emission_enabled = true; m.emission = Color(0.55, 0.65, 0.95); m.emission_energy_multiplier = 0.22
 			"Maehne_Silber": m = _s(Color(0.88, 0.91, 1.0), 0.32); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.emission_enabled = true; m.emission = Color(0.6, 0.72, 1.0); m.emission_energy_multiplier = 0.45
