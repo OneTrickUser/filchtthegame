@@ -10,6 +10,21 @@ func _ready():
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	var spd := float(OS.get_environment("SPD"))
 	for ps in OS.get_environment("LEUTE").split(","):
+		if ps in ["troll", "peeves"]:
+			var pu := Puppe.new(ps); add_child(pu.model); var hh: float = pu.model.get_meta("info").h
+			if ps == "troll": pu.pose(Vector3(.1,0,0), Vector3.ZERO, [Vector3(.2,0,0), Vector3(-.25,0,0)], [Vector3(-.3,0,0), Vector3(.3,0,0)], [-.3,-.35], [.35,.4])
+			else: pu.pose(Vector3(.1,0,.1), Vector3(0,0,.15), [Vector3(-.5,0,1.1), Vector3(-.6,0,-.9)], [Vector3(-.6,0,.12), Vector3(-.4,0,-.12)], [-1.1,-.7], [1.0,.7])
+			for v in OS.get_environment("ANS").split(","):
+				cam.fov = 22
+				match v:
+					"ganz": cam.look_at_from_position(Vector3(.9*hh/1.7, hh*.55, 2.9*hh), Vector3(0,hh*.48,0))
+					"kopf", "oben": cam.fov = 16; cam.look_at_from_position(Vector3(.25*hh, hh*.92, 1.5*hh), Vector3(0,hh*.84,0))
+					"seite": cam.look_at_from_position(Vector3(2.9*hh, hh*.6, .3), Vector3(0,hh*.48,0))
+					"hinten": cam.look_at_from_position(Vector3(-1.2, hh*.66, -2.9*hh), Vector3(0,hh*.48,0))
+				for i in 2: await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(OS.get_environment("OUTD")+"/"+ps+"_"+v+".png")
+			pu.model.queue_free(); await get_tree().process_frame; continue
 		var m := Leute.make(ps); add_child(m); var r := RigLeute.new(m, "npc")
 		var inf: Dictionary = m.get_meta("info"); var h: float = inf.h
 		r.idle_type = OS.get_environment("IDLE")

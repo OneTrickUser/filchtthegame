@@ -6,6 +6,7 @@ static var _m := {}
 static var _info := {}
 static var _anim := {}
 
+static var immer_fern := OS.get_environment("LEUTE_FERN") != ""      # sparsame Modelle überall (niedrige Qualität, Tests)
 const FERN := 16.0        # ab hier wird seltener bewegt
 
 static func key(scene_path: String) -> String:
@@ -34,7 +35,7 @@ static func make(n: String, fern := false) -> Node3D:
 	var inf := info(n)
 	w.set_meta("info", inf)
 	var file := "res://assets/leute/%s_fern.glb" % n
-	if not fern or not ResourceLoader.exists(file):
+	if not (fern or immer_fern) or not ResourceLoader.exists(file):
 		file = "res://assets/leute/%s.glb" % n
 	var inst: Node3D = load(file).instantiate()
 	w.add_child(inst)
@@ -91,10 +92,12 @@ static func mat(n: String, nm: String, inf: Dictionary) -> Material:
 		return _m[k]
 	var m: Material
 	match nm:
+		"Haut" when n == "troll":
+			m = _sh("trollhaut", {"t_diff": CharMats._tex("rock_face_03", "diff"), "t_nor": CharMats._tex("rock_face_03", "nor_gl"), "t_haut": _t("haut_farbe.jpg"), "ton": _c(inf.haut)})
 		"Haut":
 			m = _sh("haut", {"t_farbe": _t("haut_farbe.jpg"), "t_jung": _t("haut_normal_jung.png"), "t_alt": _t("haut_normal_alt.png"), "t_m1": _t("haut_maske1.png"), "t_m2": _t("haut_maske2.png"), "t_m3": _t("haut_maske3.png"),
 				"ton": _c(inf.haut), "stoppel_farbe": _c(f.Haare[1]), "alt": inf.get("alt", 0.0), "lippe": inf.get("lippe", 0.0), "sommer": inf.get("sommer", 0.0), "stoppel": inf.get("stoppel", 0.0),
-				"rot": inf.get("rot", 0.25), "schatten": inf.get("schatten", 0.1), "blitz": 1.0 if inf.get("narbe", 0) == 1 else 0.0, "schnitt": [0.0, 0.0, 0.6, 1.0][int(inf.get("narbe", 0))]})
+				"rot": inf.get("rot", 0.12), "schatten": inf.get("schatten", 0.1), "blitz": 1.0 if inf.get("narbe", 0) == 1 else 0.0, "schnitt": [0.0, 0.0, 0.6, 1.0][int(inf.get("narbe", 0))]})
 		"Auge":
 			m = _sh("eye", {"t_eye": _t("auge.png"), "iris_col": _c(inf.get("iris", "#6a5a4a")), "weiss": 1.0})
 		"Haare", "Bart", "Braue", "Haarkappe":
@@ -104,7 +107,7 @@ static func mat(n: String, nm: String, inf: Dictionary) -> Material:
 			if nm == "Haarkappe":
 				m = _sh("haarkappe", {"tint": c})
 			else:
-				m = _sh("hair", {"t_hair": _t("haar.png"), "tint": (c * 1.25 + Color(0.02, 0.017, 0.015)) * {"Braue": 0.8, "Bart": 1.5}.get(nm, 1.0), "gloss": 0.3})
+				m = _sh("hair", {"t_hair": _t("haar.png"), "tint": (c * 1.25 + Color(0.02, 0.017, 0.015)) * {"Braue": 0.8, "Bart": 1.5}.get(nm, 1.0), "gloss": 0.35, "glanz_ton": 1.0})
 		"Krawatte":
 			m = _sh("krawatte", {"c1": _c(f.Krawatte[1]), "c2": _c(f.Krawatte[2])})
 		"Sohle":
@@ -139,7 +142,18 @@ static func mat(n: String, nm: String, inf: Dictionary) -> Material:
 		_:
 			var d: Array = f.get(nm, ["wolle", "#2a2a2e"])
 			var c2 := _c(d[1])
-			if d[0] == "leder":
+			if d[0] == "raute":
+				m = _sh("raute", {"t_nor": CharMats._tex("poly_wool_herringbone", "nor_gl"), "c1": c2, "c2": _c(d[2])})
+			elif d[0] == "holz":
+				var hm := StandardMaterial3D.new()
+				hm.albedo_texture = CharMats._tex("bark_brown_02", "diff")
+				hm.albedo_color = c2 * 1.8
+				hm.normal_enabled = true
+				hm.normal_texture = CharMats._tex("bark_brown_02", "nor_gl")
+				hm.normal_scale = 1.4
+				hm.roughness = 0.9
+				m = hm
+			elif d[0] == "leder":
 				m = _leder(c2, c2.lerp(Color(0.45, 0.33, 0.24), 0.45), 0.55)
 			else:
 				var s: Array = STOFF[d[0]]

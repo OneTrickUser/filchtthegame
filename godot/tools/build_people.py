@@ -151,7 +151,9 @@ class Person:
         R = p[:, None] + sd[:, None] * (r[:, None] * np.cos(g))[..., None] + up[:, None] * (b[:, None] * np.sin(g))[..., None]; W = np.asarray(W); return s.loft(R, W if W.ndim > 1 else np.repeat(W[None], n, 0), mat, uvd, caps=(0, 0) if closed else (1, 1), wear=wear)
     # ---------- Körper ----------
     def koerper(s):
-        vis = (s.head_ & (s.P[:, 1] > s.neck - .06 * s.k) & (np.abs(s.P[:, 0]) < .085 * s.k)) | s.hand; vi, uv, T = split(BODY); keep = vis[vi][T].any(1); T = T[keep]; u = np.unique(T); r = np.full(len(vi), -1); r[u] = np.arange(len(u)); s.add(s.P[vi[u]], r[T], uv[u], s.W[vi[u]], "Haut", 0, s.N[vi[u]])
+        if s.o.get("nackt"):      # Troll: grobe, knubbelige Haut
+            d = textures.fbm(s.P * 5.5, 3) * .030 + np.maximum(0, .22 - textures.cells(s.P, 7.)) * .16; q = np.abs(s.P[:, 1] - s.ey) < .10 * s.hk; d[q & s.head_] *= .25; d[s.hand] *= .4; s.P = s.P + s.N * d[:, None]; s.N = vnorm(s.P, BT)
+        vis = USED if s.o.get("nackt") else (s.head_ & (s.P[:, 1] > s.neck - .06 * s.k) & (np.abs(s.P[:, 0]) < .085 * s.k)) | s.hand; vi, uv, T = split(BODY); keep = vis[vi][T].any(1); T = T[keep]; u = np.unique(T); r = np.full(len(vi), -1); r[u] = np.arange(len(u)); s.add(s.P[vi[u]], r[T], uv[u], s.W[vi[u]], "Haut", 0, s.N[vi[u]])
         Pe, PT, PF, _, _ = mh.fit_proxy(mh.MH + "/eyes/high-poly/high-poly.mhclo", s.Vraw); Pe = s.m(Pe); key, vl, tl = {}, [], []
         for vs, ts in tri([(v, t) for _, v, t in PF]):
             t = []
@@ -289,12 +291,17 @@ class Person:
                 pt = s.P[USED & ~s.arm & ~s.hand & (np.sign(s.P[:, 0]) == np.sign(an[0])) & (np.abs(s.P[:, 1] - max(y, s.ank + .01)) < .03 * s.k) & (s.P[:, 2] < an[2] + .07 * s.k)][:, [0, 2]]; c2 = (pt.max(0) + pt.min(0)) / 2; r = ((pt - c2) @ np.stack([np.sin(g), np.cos(g)])).max(0); r = (np.roll(r, 1) + np.roll(r, -1) + 2 * r) / 4 + .008 * s.k + (.003 * np.sin(y * 150 + np.sin(g * 2)) if schaft else 0); rg.append(np.stack([c2[0] + np.sin(g) * r, np.full(22, y), c2[1] + np.cos(g) * r], 1))
             rg.append(rg[-1] * .97 + rg[-1].mean(0) * .03 - Y * .01); s.loft(rg, np.repeat(s.bone(**{"lowerleg02_" + q: .6, "foot_" + q: .4})[None], len(rg), 0) if not schaft else np.array([s.bone(**{"lowerleg02_" + q: min(1, .4 + i * .06), "foot_" + q: 1 - min(1, .4 + i * .06)}) for i in range(len(rg))]), mat, wear=.1)
 
+def tangenten(P, N, uv, T):
+    a, b, c = P[T[:, 0]], P[T[:, 1]], P[T[:, 2]]; u, v, w = uv[T[:, 0]], uv[T[:, 1]], uv[T[:, 2]]; e1, e2, d1, d2 = b - a, c - a, v - u, w - u; det = d1[:, 0] * d2[:, 1] - d2[:, 0] * d1[:, 1]; det = np.where(np.abs(det) < 1e-14, 1e-14, det)[:, None]
+    ta = (e1 * d2[:, 1:] - e2 * d1[:, 1:]) / det; bi = (e2 * d1[:, :1] - e1 * d2[:, :1]) / det; TA, BI = np.zeros_like(P), np.zeros_like(P); ar = np.linalg.norm(np.cross(e1, e2), axis=1, keepdims=True); ta = ta / np.maximum(np.linalg.norm(ta, axis=1, keepdims=True), 1e-12) * ar; bi = bi / np.maximum(np.linalg.norm(bi, axis=1, keepdims=True), 1e-12) * ar
+    for k in range(3): np.add.at(TA, T[:, k], ta); np.add.at(BI, T[:, k], bi)
+    TA -= N * (TA * N).sum(1, keepdims=True); l = np.linalg.norm(TA, axis=1); bad = l < 1e-12; TA[bad] = np.cross(N[bad], [.3, .9, .2]); TA /= np.maximum(np.linalg.norm(TA, axis=1, keepdims=True), 1e-12); return np.c_[TA, np.where((np.cross(N, TA) * BI).sum(1) > 0, -1., 1.)]
 class Klein(gltf.GLB):      # kompakte Vertexdaten
     def mesh(s, name, prims):
         out = []
         for p in prims:
             w = np.floor(p["weights"] * 255 + .5).astype(int); w[:, 0] += 255 - w.sum(1); A = lambda a, k, **q: s.accessor(a, k, 34962, **q); c = np.clip(p["col"] * 255 + .5, 0, 255).astype(np.uint8)
-            at = {"POSITION": A(p["pos"].astype(np.float32), "VEC3", minmax=True), "NORMAL": A(np.round(np.clip(np.c_[p["nrm"], np.zeros(len(p["nrm"]))], -1, 1) * 32767).astype(np.int16)[:, :3].copy(), "VEC3", normalized=True), "TEXCOORD_0": A(p["uv"].astype(np.float32), "VEC2"), "COLOR_0": A(c, "VEC4", normalized=True), "JOINTS_0": A(p["joints"].astype(np.uint8), "VEC4"), "WEIGHTS_0": A(w.astype(np.uint8), "VEC4", normalized=True)}
+            at = {"POSITION": A(p["pos"].astype(np.float32), "VEC3", minmax=True), "NORMAL": A(p["nrm"].astype(np.float32), "VEC3"), "TEXCOORD_0": A(p["uv"].astype(np.float32), "VEC2"), "TANGENT": A(np.round(np.clip(tangenten(p["pos"], p["nrm"], p["uv"], np.asarray(p["idx"])), -1, 1) * 32767).astype(np.int16), "VEC4", normalized=True), "COLOR_0": A(c, "VEC4", normalized=True), "JOINTS_0": A(p["joints"].astype(np.uint8), "VEC4"), "WEIGHTS_0": A(w.astype(np.uint8), "VEC4", normalized=True)}
             out.append({"attributes": at, "indices": s.accessor(p["idx"].astype(np.uint16 if len(p["pos"]) < 65535 else np.uint32).ravel(), "SCALAR", 34963), "material": p["material"]})
         s.j["meshes"].append({"name": name, "primitives": out}); return len(s.j["meshes"]) - 1
 D1 = "/home/user/makehumancommunity/bandai/dataset/Bandai-Namco-Research-Motiondataset-1/data/dataset-1_"
@@ -323,6 +330,8 @@ def make(name):
     vcut = lambda c, n: n[2] > -.1 and c[2] > s.HEAD["neck01"][2] - .015 * k and c[1] > vy + abs(c[0]) * vs
     rock, unten = o.get("rock"), o.get("unten", "Pullover")
     H1 = None
+    if o.get("nackt"):
+        s.ub = (s.P, BT); w = s.waist + .02 * k; s.bahn("Kleid", w, s.knee + .06 * k, .012 * k, .05 * k, 0, 9, .02 * k, True, None, 72, 12, .02, .6); c, r = s.ring(w, USED & ~s.arm & ~s.hand & ~s.head_); g = np.linspace(0, 2 * np.pi, 72, endpoint=False); P_ = np.stack([c[0] + np.sin(g) * (r + .02 * k), np.full(72, w), c[1] + np.cos(g) * (r + .02 * k)], 1); s.tube(P_, .010 * k, s.near(np.vstack([P_, P_[:2]])), "Schuh", 8, True, b=.028 * k, up=[[0, 1., 0]]); people_hair.extras(s, o); fertig(s, o); return
     if o.get("hemd", 1): H1 = s.oberteil("Hemd", .004 * k, s.neck - .19 * k, .02, cut=lambda c, n: (n[2] < -.3 and c[1] < s.neck - .02 * k) or abs(c[0]) > (.078 if c[1] < s.neck - .02 * k else .09) * k, neck=.03, eins=True)
     s.ub = s.oberteil(unten, .010 * k, bot if o.get("robe", 1) or not o.get("jacke") else bot, .985, .004 * k, vcut if o.get("hemd", 1) else None, None, 5 if o.get("robe", 1) else 14, .004 * k, neck=.026, eins=bool(o.get("robe", 1)), vlinie=(vy, vs) if o.get("hemd", 1) else None)
     U0 = s.ub
@@ -337,8 +346,7 @@ def make(name):
     elif not o.get("kapuze_zu"):      # Strickbund am Hals
         c, r = s.ring(s.neck + .012 * k, USED & ~s.arm & (np.abs(s.P[:, 0]) < .075 * k), band=.02); g = np.linspace(0, 2 * np.pi, 40, endpoint=False); r = np.interp(g, np.linspace(0, 2 * np.pi, 73), np.append(r, r[0])) + .007 * k; s.tube(np.stack([c[0] + np.sin(g) * r, s.neck + .022 * k - .018 * k * np.cos(g), c[1] + np.cos(g) * r], 1), .008 * k, s.bone(spine01=.7, neck01=.3), unten, 8, True, b=.014 * k, up=[[0, 1., 0]], wear=0)
     people_hair.extras(s, o); fertig(s, o)
-    if name in FERN: s.PR = [q for q in s.PR if q["m"] not in ("Knopf", "Glas", "Stab")]; fertig(s, o, True)
-FERN = ("g_hermine", "g_ron", "g_neville", "g_draco", "g_ginny", "g_harry", "g_luna", "g_cho", "g_cedric", "percy", "fred", "george", "bomber") + tuple("s%d" % i for i in range(8))
+    if name != "peeves": s.PR = [q for q in s.PR if q["m"] not in ("Knopf", "Glas", "Stab")]; fertig(s, o, True)
 def ausduennen(p, ratio, haar=False):
     if haar:      # jede dritte Haarkarte, dafür breiter
         P, T = p["P"], p["T"]; comp = np.arange(len(P)); st = np.array([0]); a = T.min(1); ends = np.flatnonzero(np.bincount(np.concatenate([T[:, 0], T[:, 1], T[:, 2]]), minlength=len(P)) == 1); start = np.unique(np.sort(ends)[::2]); start = start[::1]; lab = np.searchsorted(start, comp, "right") - 1; keep = lab % 3 == 0; Q = P.copy(); i = np.arange(0, len(P) - 1, 2); m = (P[i] + P[i + 1]) / 2; d = (P[i + 1] - P[i]) / 2 * 1.9; Q[i], Q[i + 1] = m - d, m + d; tk = keep[T].all(1); T = T[tk]

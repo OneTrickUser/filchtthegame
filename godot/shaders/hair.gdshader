@@ -4,6 +4,7 @@ render_mode cull_disabled, depth_prepass_alpha, diffuse_lambert_wrap;
 uniform sampler2D t_hair : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
 uniform vec3 tint : source_color = vec3(1.0);
 uniform float gloss = 0.35;
+uniform float glanz_ton = 0.0;      // 1 = Glanz in Haarfarbe (dunkle Haare werden nicht grau)
 varying vec3 nv; varying vec3 tv;
 void vertex() { nv = (MODELVIEW_MATRIX * vec4(NORMAL, 0.0)).xyz; tv = (MODELVIEW_MATRIX * vec4(BINORMAL, 0.0)).xyz; }
 void fragment() {
@@ -17,5 +18,6 @@ void light() {
 	float nl = clamp((dot(NORMAL, LIGHT) + 0.35) / 1.35, 0.0, 1.0);
 	DIFFUSE_LIGHT += nl * ATTENUATION * LIGHT_COLOR / PI;
 	float th = dot(T, H); float s1 = pow(sqrt(max(0.0, 1.0 - th * th)), 70.0), th2 = dot(normalize(T + NORMAL * 0.18), H), s2 = pow(sqrt(max(0.0, 1.0 - th2 * th2)), 22.0);
-	SPECULAR_LIGHT += (s1 * 0.10 + s2 * 0.07) * gloss * nl * ATTENUATION * LIGHT_COLOR;
+	vec3 gc = mix(vec3(1.0), tint / max(0.05, max(tint.r, max(tint.g, tint.b))) * (0.35 + 0.65 * max(tint.r, max(tint.g, tint.b))), glanz_ton);
+	SPECULAR_LIGHT += (s1 * 0.10 + s2 * 0.07 * (1.0 - glanz_ton * 0.8)) * gc * gloss * nl * ATTENUATION * LIGHT_COLOR;
 }

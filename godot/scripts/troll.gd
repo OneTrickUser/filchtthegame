@@ -31,6 +31,7 @@ var cone_mesh: ImmediateMesh
 var cone_mat: StandardMaterial3D
 var ko := false          # bewusstlos (am Ende)
 var manual := false      # Skript steuert die Bewegung
+var hd: Puppe            # HD-Körper; die alten Gelenke bleiben als unsichtbare Steuerung
 var swinging := false    # Keulenschlag läuft (Arm wird nicht vom Watscheln überschrieben)
 
 func setup(game) -> void:
@@ -79,6 +80,11 @@ func setup(game) -> void:
 	arm_r.add_child(club)
 	club.position = Vector3(0, -2.0, 0.55)
 	club.rotation.x = 1.25
+	if ResourceLoader.exists("res://assets/leute/troll.glb"):
+		for mi in find_children("*", "MeshInstance3D", true, false):
+			(mi as MeshInstance3D).visible = false
+		hd = Puppe.new("troll")
+		add_child(hd.model)
 	# Körper zum Anrempeln (Filch läuft nicht durch den Troll hindurch)
 	var sb := StaticBody3D.new()
 	sb.collision_layer = 1
@@ -148,6 +154,17 @@ func _limb(p: Node3D, at: Vector3, length: float, r: float, mat: Material) -> No
 	fist.name = "Faust"
 	return j
 
+func _hd_pose() -> void:
+	if hd == null:
+		return
+	var l := leg_l.rotation.x
+	var r := leg_r.rotation.x
+	hd.model.position.y = body.position.y
+	var al := arm_l.rotation.x
+	var ar := arm_r.rotation.x
+	hd.pose(body.rotation + Vector3(0.10, 0, 0), head.rotation, [Vector3(al, 0, 0), Vector3(ar, 0, 0)], [Vector3(l, 0, 0), Vector3(r, 0, 0)],
+		[-0.30 + minf(0.0, al) * 0.15, -0.35 + minf(0.0, ar) * 0.10], [0.12 + maxf(0.0, -l) * 0.7 + maxf(0.0, l) * 0.9, 0.12 + maxf(0.0, -r) * 0.7 + maxf(0.0, r) * 0.9])
+
 func face(y: float) -> void:
 	yaw = y
 	rotation.y = y
@@ -191,6 +208,7 @@ func _process(dt: float) -> void:
 	t += dt
 	if ko:
 		head.rotation.z = sin(t * 0.7) * 0.05   # schnarcht
+		_hd_pose()
 		return
 	moving = maxf(0.0, moving - dt * 4.0)
 	if not manual and not route.is_empty():
@@ -216,6 +234,7 @@ func _process(dt: float) -> void:
 	look = sin(t * 0.9) * 0.6 * sniff
 	head.rotation.y = look
 	head.rotation.x = -0.25 * sniff + sin(t * 6.0) * 0.05 * sniff
+	_hd_pose()
 	if watching:
 		_watch(dt)
 
