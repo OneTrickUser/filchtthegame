@@ -461,6 +461,7 @@ func step_fegen(_fresh: bool) -> void:
 	await ui.fade(1.0, 0.8)
 	g.cine_begin()
 	g.cat_pinned = true
+	(haufen[5] as Node3D).visible = false      # hier stehen gleich Filch und Harry
 	g.place_actor(g.filch, Vector3(-0.6, 0, 9.0), 0.25)
 	g.place_actor(g.cat, Vector3(0.5, 0, 8.8), 0.1)
 	var ha := npc("g_harry", Vector3(0.2, 0, 17.5), PI, "student")
