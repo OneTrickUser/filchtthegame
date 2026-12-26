@@ -93,6 +93,14 @@ func setup(scene_path: String, kind := "student", h := 1.95, fern := false) -> v
 func am_kopf(o: Node3D, versatz := Vector3.ZERO) -> void:
 	_am_knochen(o, "head", ["eye.L", "eye.R"], versatz)
 
+# Hausmeister anderer Schulen: eigener Mopp, wischt solange v gilt (auch im Gehen)
+var mopp: Node3D
+func wischt(v: bool) -> void:
+	if v and mopp == null:
+		mopp = HD.mop()
+		model.add_child(mopp)
+	rig.mopping = v
+
 # Todessermaske mit Kapuze: Haare und Bart darunter werden unsichtbar, sonst stechen sie durch den Stoff
 func maskieren() -> void:
 	am_kopf(HdProps.make("Todesser_Maske", Vector3.ZERO, 0.0, { "scale": 1.06 }), Vector3(0, -0.03, 0.03))
@@ -256,6 +264,10 @@ func _process(dt: float) -> void:
 		_stab(rig.idle_type == "wand")
 	if auto_anim:
 		rig.animate(speed, dt, t)
+		if mopp:
+			mopp.visible = rig.mopping
+			if rig is RigLeute:
+				mopp.transform = (rig as RigLeute).mop_xf
 	if bubble.visible and t > bubble_until:
 		bubble.visible = false
 

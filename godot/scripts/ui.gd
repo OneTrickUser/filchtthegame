@@ -30,6 +30,8 @@ const SPEAKERS := {
 	"lupin": ["Remus Lupin", Color(0.8, 0.7, 0.5)],
 	"moody": ["Alastor Moody", Color(0.85, 0.65, 0.4)],
 	"fleur": ["Fleur Delacour", Color(0.6, 0.8, 1.0)],
+	"balai": ["Monsieur Balai (Beauxbatons)", Color(0.6, 0.78, 1.0)],
+	"schrubb": ["Igor Schrubb (Durmstrang)", Color(0.8, 0.45, 0.35)],
 	"krum": ["Viktor Krum", Color(0.85, 0.4, 0.35)],
 	"dame": ["Die fette Dame", Color(0.95, 0.6, 0.75)],
 	"dobby": ["Dobby", Color(0.7, 0.8, 0.6)],

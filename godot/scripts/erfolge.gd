@@ -46,6 +46,7 @@ const LISTE := [
 	["post", "Mit freundlichen Grüßen", "Zwölf Dienstbriefe verschickt. Zwölf Antworten überlebt."],
 	["maeuse", "Mit Liebe gefangen", "Fünfzehn Mäuse von Mrs. Norris geschenkt bekommen.", false, 15],
 	["krummbein", "Auf leisen Sohlen", "Krummbein dreimal im Wettrennen geschlagen. Er nickt jetzt."],
+	["eimer", "Der Goldene Eimer", "Das Trimagische Hausmeister-Turnier gewonnen. Gold rostet nicht."],
 	["funke", "Ein Funke", "Alle zehn Kwikzauber-Lektionen durchgehalten. Mrs. Norris hat es gesehen."],
 	["wunsch", "Dreimal dran vorbei", "Den Raum der Wünsche gefunden. Die Wand ist trotzdem gut verputzt."],
 	["brief", "Post für Mr. A. Filch", "Ein Brief ist angekommen. Vierzig Jahre zu spät, aber angekommen."],

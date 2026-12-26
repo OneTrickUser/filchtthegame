@@ -368,14 +368,14 @@ func _berg(c: Vector3, f: Vector2, hoch: float, rng: RandomNumberGenerator, xf: 
 				var raum := Vector2(f.x * (1.0 - lage * 0.2), f.y * (1.0 - lage * 0.22))
 				var px := ((a + 0.5) / nx - 0.5) * raum.x + rng.randf_range(-0.1, 0.1)
 				var pz := ((b + 0.5) / nz - 0.5) * raum.y + rng.randf_range(-0.1, 0.1)
-				_legen(n, bs, Vector2(px, pz), c, f, hoch, h, xf, 0.0)
+				_legen(n, bs, Vector2(px, pz), c, f, hoch, h, xf, 0.0 if lage == 0 else 0.5)
 	for i in 34:
 		var n: String = OBEN[rng.randi() % OBEN.size()] if i < 14 else LEICHT[rng.randi() % LEICHT.size()]
 		var kipp := 0.12 if n in ["Globus", "Grammophon", "Ohrensessel", "Teleskop"] else 0.4
-		for v in 9:
+		for v in 16:
 			var q := Vector2(rng.randf_range(-0.5, 0.5) * f.x * 1.12, rng.randf_range(-0.5, 0.5) * f.y * 1.12)
 			var bs := Basis.from_euler(Vector3(rng.randf_range(-kipp, kipp), rng.randf() * TAU, rng.randf_range(-kipp, kipp)))
-			if _legen(n, bs, q, c, f, hoch, h, xf, 0.55):
+			if _legen(n, bs, q, c, f, hoch, h, xf, 0.74):
 				break
 
 # legt ein Ding an (x, z) ab; halt = Anteil der Grundfläche, der wirklich aufliegen muss
@@ -813,8 +813,14 @@ func _toepfe() -> void:
 		st.position = Vector3(0, c[3] - 0.09, 14.0)
 		inhalt.add_child(st)
 		_block(-c[2] * 0.8, c[2] * 0.8, 14.0 - c[2] * 0.8, 14.0 + c[2] * 0.8, c[3])
-	_ding("Toilette", Vector3(0, 0.36, 14.35), PI)
-	_leuchter([[Vector3(-1.2, 0.36, 14.3), 0.0, 3.0], [Vector3(1.2, 0.36, 14.3), 0.0, 3.0]])
+	_ding("Toilette", Vector3(0, 0.36, 14.55), PI, { "scale": 1.5 })
+	_leuchter([[Vector3(-1.35, 0.36, 14.3), 0.0, 3.0], [Vector3(1.35, 0.36, 14.3), 0.0, 3.0]])
+	# roter Teppich bis vor den Thron
+	var tp := MeshInstance3D.new()
+	tp.mesh = HdMat.box(Vector3(1.7, 0.014, 10.4), 0.004)
+	tp.material_override = HdMat.surf("velvet", Color(0.42, 0.03, 0.05))
+	tp.position = Vector3(0, 0.007, 6.2)
+	inhalt.add_child(tp)
 	var sp := SpotLight3D.new()
 	sp.light_color = Color(1.0, 0.9, 0.7)
 	sp.light_energy = 14.0

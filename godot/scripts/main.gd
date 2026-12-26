@@ -69,6 +69,7 @@ var eye_strain := 0.0
 var collected: Array = []
 var save := {}
 var step_acc := 0.0
+var turnier_an := false      # Hausmeister-Turnier läuft: keine anderen Interaktionen
 var dauerwischen := false      # Wischparadies im Raum der Wünsche: der Mopp wischt beim Laufen
 var start_step := 0            # Abschnitt, mit dem das laufende Kapitel begonnen wurde
 var cat_stuck := 0.0
@@ -1606,7 +1607,7 @@ func it_pos(it: Dictionary) -> Vector3:
 	return it.pos.call() if it.pos is Callable else it.pos
 
 func current_interact():
-	if ui.dialog_active or control_lock or state != "play" or map_view.is_open:
+	if ui.dialog_active or control_lock or turnier_an or state != "play" or map_view.is_open:
 		return null
 	var best = null
 	var bd := 1e9
@@ -1817,7 +1818,7 @@ func make_portraits() -> void:
 		["dumbledore", "res://models/g_dumbledore.glb", 0.08, 0.26], ["draco", "res://models/g_draco.glb", 0.09, 0.23],
 		["lucius", "res://models/g_lucius_malfoy.glb", 0.08, 0.24], ["umbridge", "res://models/g_umbridge.glb", 0.08, 0.24], ["slughorn", "res://models/g_slughorn.glb", 0.08, 0.26],
 		["neville", "res://models/g_neville.glb", 0.09, 0.23], ["harry", "res://models/g_harry.glb", 0.09, 0.23],
-		["ron", "res://models/g_ron.glb", 0.09, 0.23], ["lockhart", "res://models/g_lockhart.glb", 0.08, 0.24], ["dobby", "res://models/g_dobby.glb", 0.08, 0.24], ["lupin", "res://models/g_lupin.glb", 0.08, 0.24], ["moody", "res://models/g_moody.glb", 0.08, 0.24], ["fleur", "res://models/g_fleur.glb", 0.08, 0.24], ["krum", "res://models/g_krum.glb", 0.08, 0.24], ["tonks", "res://models/g_tonks.glb", 0.08, 0.24]]
+		["ron", "res://models/g_ron.glb", 0.09, 0.23], ["lockhart", "res://models/g_lockhart.glb", 0.08, 0.24], ["dobby", "res://models/g_dobby.glb", 0.08, 0.24], ["lupin", "res://models/g_lupin.glb", 0.08, 0.24], ["moody", "res://models/g_moody.glb", 0.08, 0.24], ["balai", "res://models/g_balai.glb", 0.08, 0.24], ["schrubb", "res://models/g_schrubb.glb", 0.08, 0.24], ["fleur", "res://models/g_fleur.glb", 0.08, 0.24], ["krum", "res://models/g_krum.glb", 0.08, 0.24], ["tonks", "res://models/g_tonks.glb", 0.08, 0.24]]
 	var vp := SubViewport.new()
 	vp.size = Vector2i(256, 256)
 	vp.own_world_3d = true

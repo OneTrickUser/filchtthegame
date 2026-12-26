@@ -12,6 +12,7 @@ var _acc := 0.0
 var _w := [0.0, 0.0]
 var _lean := 0.0
 var _start := randf()
+var mop_xf := Transform3D()
 
 func _init(m: Node3D, kd: String) -> void:
 	super(m, kd)
@@ -78,7 +79,20 @@ func animate(speed: float, dt: float, t: float) -> void:
 	var hp := 0.0
 	body.palm = [Vector3.ZERO, Vector3.ZERO]
 	var still := speed < 0.05
-	if tinker:
+	if mopping:                       # Mopp vor dem Körper hin und her (gleiche Haltung wie Filch, in Körpermaßen)
+		var w := sin(t * 3.4)
+		var kopf := Vector3(w * 0.34, 0.0, 0.66 + absf(cos(t * 3.4)) * 0.05) * k
+		var top := Vector3(-w * 0.05, 1.36, 0.24) * k
+		var up := (top - kopf).normalized()
+		var bx := up.cross(Vector3(0, 0, 1)).normalized()
+		mop_xf = Transform3D(Basis(bx, up, bx.cross(up)).scaled(Vector3.ONE * k), kopf)
+		var fr := Vector3(0.38, -0.12, 0.90).normalized()
+		var fl := Vector3(-0.30, -0.30, 0.90).normalized()
+		tr = kopf + (up * 1.32 - fr * 0.085 + Vector3(-0.030, 0, 0)) * k
+		tl = kopf + (up * 1.05 - fl * 0.085 + Vector3(0.030, 0, 0)) * k
+		body.palm = [fl, fr]
+		wl = 1.0; wr = 1.0; lean += 0.12; tw = w * 0.10; hp = 0.16
+	elif tinker:
 		tl = _pt(0, -0.06 + cos(t * 4.0) * 0.03, -0.40 + sin(t * 5.0) * 0.05, 0.40)
 		tr = _pt(1, -0.06, -0.40 + cos(t * 5.0) * 0.06, 0.40 + sin(t * 4.0) * 0.03)
 		wl = 1.0; wr = 1.0; lean += 0.3; hp = 0.2
@@ -147,6 +161,8 @@ func animate(speed: float, dt: float, t: float) -> void:
 	_w[1] = lerpf(_w[1], wr, q)
 	_lean = lerpf(_lean, lean, q)
 	body.hand_w = [_w[0], _w[1]]
+	var gr := lerpf(body.griff[0], 1.0 if mopping else 0.0, q)
+	body.griff = [gr, gr]
 	body.lean = _lean
 	body.twist = lerpf(body.twist, tw, q)
 	body.head_yaw = lerpf(body.head_yaw, hy, q)
