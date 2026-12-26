@@ -198,28 +198,23 @@ func _matsch() -> void:
 			g.add_sickel(3, "Der Korridor ist wieder sauber")
 			g.add_ansehen(2.0, "Kein Krümel Matsch, trotz Regen") })
 
-# Fußspur aus Schlamm: Klecks und ein paar Schuhabdrücke
+# Fußspur aus Schlamm (tools/matsch_tex.py): liegt flach auf Stein und Läufer
 func _spur(r: RandomNumberGenerator) -> Node3D:
+	var v := r.randi() % 3
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://textures/matsch_%d.png" % v)
+	m.normal_enabled = true
+	m.normal_texture = load("res://textures/matsch_%d_n.png" % v)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.roughness = 0.42
+	m.metallic_specular = 0.4
+	var q := MeshInstance3D.new()
+	var pl := PlaneMesh.new()
+	pl.size = Vector2(1.3, 2.4)
+	q.mesh = pl
+	q.material_override = m
+	q.position.y = 0.036
+	q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var n := Node3D.new()
-	var m := Prints.material(Prints.shoe(), Color(0.13, 0.085, 0.05, 0.92))
-	for k in 5:
-		var q := MeshInstance3D.new()
-		var pl := PlaneMesh.new()
-		pl.size = Vector2(0.13, 0.30)
-		q.mesh = pl
-		q.material_override = m
-		q.position = Vector3((-0.12 if k % 2 == 0 else 0.12) + r.randf_range(-0.03, 0.03), 0.034, -0.75 + k * 0.38)
-		q.rotation.y = r.randf_range(-0.15, 0.15)
-		q.scale.x = -1.0 if k % 2 == 0 else 1.0
-		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.add_child(q)
-	for k in 3:
-		var kl := HdProps.make("Klecks", Vector3(r.randf_range(-0.4, 0.4), 0.03, r.randf_range(-0.6, 0.6)), r.randf() * TAU, { "scale": r.randf_range(0.5, 1.0) })
-		for mi: MeshInstance3D in ([kl] if kl is MeshInstance3D else []) + kl.find_children("*", "MeshInstance3D", true, false):
-			var b := StandardMaterial3D.new()
-			b.albedo_color = Color(0.11, 0.07, 0.04)
-			b.roughness = 0.22
-			mi.material_override = b
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		n.add_child(kl)
+	n.add_child(q)
 	return n

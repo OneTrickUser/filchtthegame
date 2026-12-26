@@ -25,7 +25,10 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   verscheuchen. Schnell hintereinander gibt eine Serie (bis ×5), nach jeder Nacht wählst du eine von drei Verbesserungen, am Ende
   steht deine Punktzahl in der Bestenliste. Der Spielstand der Geschichte bleibt unberührt
 - **Strafkartei:** 40 Karteikarten über erwischte Schüler, sortiert in vier Schubladen (Notizbuch, Reiter „Strafkartei“)
-- **Plaketten:** 45 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
+- **Wetter:** an manchen Tagen Regen (auch Gewitter) oder Nebel. Bei Regen tragen die Schüler Matsch in den Korridor
+- **Vorfälle** im freien Spiel nach jedem Schuljahr (ab Jahr 2): ein Niffler mit Filchs Schlüsselbund, eine Krötenplage, eine Überschwemmung
+- **Dienstpost** ab Jahr 2 (Schreibtisch im Büro): täglich ein Beschwerdebrief, drei Tonlagen, Antwort am nächsten Morgen
+- **Plaketten:** 46 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
 - **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–10 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),

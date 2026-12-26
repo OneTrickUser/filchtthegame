@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -55,6 +55,7 @@ const MAT := {
 	"Moos": ["grass", Color(0.12, 0.18, 0.06), {"scale": 2.0}],
 	"Reet": ["thatch", Color(0.36, 0.28, 0.16), {"scale": 0.55, "normal_strength": 1.6}],
 	"Schindel": ["roof_old", Color(0.2, 0.17, 0.15), {"scale": 0.6}],
+	"Sackleinen": ["sack", Color(0.44, 0.35, 0.22), {"scale": 1.8}],
 	"Stroh": ["thatch", Color(0.55, 0.42, 0.2), {"scale": 1.4}],
 }
 static var _mesh := {}

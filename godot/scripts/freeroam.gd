@@ -53,6 +53,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	wt = Wetter.new()
 	add_child(wt)
 	wt.setup(g, self)
+	vf = Vorfall.new()
+	add_child(vf)
+	vf.setup(g, self)
 	jj = Jahresjob.new()
 	add_child(jj)
 	jj.setup(g, self)
@@ -90,8 +93,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 # ---------------- Jobs ----------------
 var jj: Jahresjob
 var wt: Wetter
+var vf: Vorfall
 func jobs() -> Array:
-	return (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
+	return (vf.liste() if vf else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
 		{ "id": "ruestung", "title": "Rüstungen ölen", "area": "castle", "status": "open", "pay": "2 Sickel je Rüstung (täglich)",
 			"desc": "Quietschende Rüstungen im Korridor ölen. Dann petzen sie nachts nicht mehr, wo du langgehst.", "spawn": _spawn_armor },
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
@@ -142,6 +146,8 @@ func refresh_day() -> void:
 		kk.spawn()
 	if wt:
 		wt.spawn()
+	if vf:
+		vf.spawn()
 	if jj:
 		jj.spawn()
 	if boss:

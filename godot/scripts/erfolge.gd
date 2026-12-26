@@ -44,6 +44,7 @@ const LISTE := [
 	["reich", "Kopfkissen voller Sickel", "100 Sickel auf einmal besessen."],
 	["monat", "Mitarbeiter des Monats", "Volles Ansehen bei den Lehrern."],
 	["post", "Mit freundlichen Grüßen", "Zwölf Dienstbriefe verschickt. Zwölf Antworten überlebt."],
+	["vorfall", "Katastrophenschutz", "Niffler, Kröten und Hochwasser: alles an einem Arbeitsplatz überstanden."],
 	["kartei", "Lückenlose Beweislage", "Alle Karten der Strafkartei ausgefüllt. Eine Schublade klemmt."],
 	["schicht", "Überstunden", "Drei Nachtschichten am Stück durchgehalten."],
 	["schiri", "Der Unparteiische", "In einem Quidditch-Spiel acht Fouls gepfiffen. Mindestens drei waren echt."],
