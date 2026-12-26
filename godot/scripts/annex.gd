@@ -57,6 +57,9 @@ func build(game) -> void:
 	M.water = st.col_mat(Color(0.3, 0.45, 0.55), 0.05, 0.2)
 	M.water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	M.water.albedo_color.a = 0.55
+	M.trim = st.hd("trim", Color(0.42, 0.38, 0.32))
+	M.tritt = st.hd("flag", Color(0.4, 0.36, 0.3))
+	M.trim_dark = st.hd("trim", Color(0.28, 0.26, 0.23))
 	_build_office()
 	_build_kerker()
 	_build_stairs()
@@ -100,6 +103,115 @@ func shell(room: String, floor_m: Material, wall_m: Material, ceil_m: Material) 
 
 func torch(p: Vector3, shadow := false, side := 0.0) -> void:
 	castle.add_torch(p + Vector3(0, Y0, 0), shadow, side)
+
+# Requisite aus der HD-Bibliothek (y relativ zum Raumboden)
+func pr(n: String, p: Vector3, yaw := 0.0, o := {}, parent: Node3D = null) -> MeshInstance3D:
+	var mi := HdProps.make(n, p + (Vector3(0, Y0, 0) if parent == null else Vector3.ZERO), yaw, o)
+	(parent if parent else self).add_child(mi)
+	return mi
+
+# viele gleiche Teile; Transformationen relativ zum Raumboden
+func viele(n: String, xf: Array, schatten := true, farben: Array = []) -> MultiMeshInstance3D:
+	var mi := HdProps.viele(self, n, xf, schatten, farben)
+	mi.position.y = Y0
+	return mi
+
+# Orientteppich (Laufrichtung entlang lokal z), leicht gewellt genug über dem Boden
+func teppich(p: Vector3, l: float, b: float, yaw := 0.0, feld := Color(0.32, 0.05, 0.05), bord := Color(0.07, 0.08, 0.16)) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = HdMat.box(Vector3(b, 0.018, l), 0.006)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/teppich.gdshader")
+	m.set_shader_parameter("fibre_n", HdMat.tex("wool_boucle", "nor_gl"))
+	m.set_shader_parameter("size", Vector2(b, l))
+	m.set_shader_parameter("field", feld)
+	m.set_shader_parameter("border", bord)
+	mi.material_override = m
+	add_child(mi)
+	mi.position = p + Vector3(0, Y0, 0)
+	mi.rotation.y = yaw
+	return mi
+
+# Raumlicht: Spiegelungssonde mit warmem Grundlicht (statt blauem Nachthimmel) und weiche Fülllichter ohne Schatten
+func raumlicht(room: String, col: Color, amb: float, fuell: Array = []) -> void:
+	var R: Rect2 = ROOMS[room].r
+	var h: float = ROOMS[room].h
+	var b: float = ROOMS[room].get("y", 0.0)
+	var c := R.get_center()
+	var rp := ReflectionProbe.new()
+	rp.size = Vector3(R.size.x + 0.8, h + 0.8, R.size.y + 0.8)
+	rp.position = Vector3(c.x, Y0 + b + h / 2.0, c.y)
+	rp.origin_offset = Vector3(0, minf(0.0, 1.9 - h / 2.0), 0)
+	rp.interior = true
+	rp.box_projection = R.size.x < 16.0
+	rp.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+	rp.ambient_color = col
+	rp.ambient_color_energy = amb
+	rp.update_mode = ReflectionProbe.UPDATE_ONCE
+	rp.max_distance = 60.0
+	rp.intensity = 0.8
+	add_child(rp)
+	for f in fuell:
+		var ol := OmniLight3D.new()
+		ol.position = (f[0] as Vector3) + Vector3(0, Y0, 0)
+		ol.light_color = f[3] if f.size() > 3 else Color(1.0, 0.74, 0.46)
+		ol.light_energy = f[1]
+		ol.omni_range = f[2]
+		ol.light_specular = 0.15
+		ol.light_volumetric_fog_energy = 0.0
+		add_child(ol)
+
+# Kerze mit Halter und Flamme
+func kerze(p: Vector3) -> void:
+	pr("Kerzenhalter", p, p.x * 7.0)
+	HdProps.flammen(self, [p + Vector3(0, 0.215 + Y0, 0)], 0.3)
+
+# Sockelleiste und Kranzgesims rundum, dazu Deckenbalken quer zur kurzen Seite
+func leisten(room: String, m: Material, balken: Material = null, sockel := 0.32) -> void:
+	var R: Rect2 = ROOMS[room].r
+	var h: float = ROOMS[room].h
+	var b: float = ROOMS[room].get("y", 0.0)
+	var c := R.get_center()
+	for s in [-1.0, 1.0]:
+		for q in [[sockel / 2.0, sockel, 0.05], [h - 0.11, 0.22, 0.12], [h - 0.27, 0.10, 0.06]]:
+			deco(Vector3(c.x + s * (R.size.x / 2.0 - q[2] / 2.0), b + q[0], c.y), Vector3(q[2], q[1], R.size.y), m)
+			deco(Vector3(c.x, b + q[0], c.y + s * (R.size.y / 2.0 - q[2] / 2.0)), Vector3(R.size.x, q[1], q[2]), m)
+	if balken:
+		var quer_x := R.size.x <= R.size.y
+		var lang := R.size.y if quer_x else R.size.x
+		var n := maxi(2, roundi(lang / 2.0))
+		for k in n:
+			var t := -lang / 2.0 + lang * (k + 0.5) / n
+			if quer_x:
+				deco(Vector3(c.x, b + h - 0.14, c.y + t), Vector3(R.size.x, 0.28, 0.24), balken)
+			else:
+				deco(Vector3(c.x + t, b + h - 0.14, c.y), Vector3(0.24, 0.28, R.size.y), balken)
+
+# Bücher in ein Regalfach-Raster stellen: Mitte unten, Länge, Blickrichtung (yaw: Buchrücken nach +z gedreht)
+func buecher(mitte: Vector3, laenge: float, yaw: float, faecher: int, rng: RandomNumberGenerator, pitch := 0.59, tiefe := 0.2) -> void:
+	var xf: Array = []
+	var col: Array = []
+	var bas := Basis(Vector3.UP, yaw)
+	for f in faecher:
+		var x := -laenge / 2.0 + 0.07
+		while x < laenge / 2.0 - 0.10:
+			if rng.randf() < 0.035:
+				x += rng.randf_range(0.08, 0.3)      # Lücke
+				continue
+			var reihe := rng.randi_range(1, 7)        # gleiche Bände nebeneinander
+			var w := rng.randf_range(0.035, 0.075)
+			var hh := rng.randf_range(0.27, 0.44)
+			var c := Color.from_hsv(rng.randf_range(0.98, 1.1) if rng.randf() < 0.55 else rng.randf(), rng.randf_range(0.35, 0.75), rng.randf_range(0.07, 0.3)).srgb_to_linear() * 2.2
+			for q in (reihe if rng.randf() < 0.3 else 1):
+				if x > laenge / 2.0 - 0.10 or absf(fposmod(x + laenge / 2.0 + 0.04, laenge / maxf(1.0, roundf(laenge / 2.0))) - 0.04) < 0.04:
+					x += 0.05
+					break
+				var kipp := Basis(Vector3.BACK, rng.randf_range(-0.14, 0.14)) if rng.randf() < 0.05 else Basis()
+				xf.append(Transform3D(bas * kipp * Basis().scaled(Vector3(w, hh, tiefe)), mitte + bas * Vector3(x + w / 2.0, 0.122 + f * pitch, rng.randf_range(-0.015, 0.015))))
+				col.append(c)
+				x += w + 0.003
+	if not xf.is_empty():
+		viele("Buch", xf, false, col)
 
 # Tür mit Steinrahmen. depth: wie weit der Rahmen aus der Wand ragt (verdeckt Vertäfelungen dahinter).
 # Alle Türen haben die schwere Grundform (Quaderlaibung, Rundbogen mit Schlussstein, eisenbeschlagene Bohlen mit
@@ -460,37 +572,35 @@ func remove_doors() -> void:
 
 # ---------------- Büro ----------------
 func _build_office() -> void:
-	shell("buero", M.slab, M.stone, M.stone_dark)
-	# Schreibtisch mit Brief, Stuhl, Kerzenhalter
-	solid(-1.8, 0.4, -64.4, -63.4, 0.0, 0.78, M.wood_dark)
-	deco(Vector3(-0.7, 0.8, -63.9), Vector3(2.3, 0.05, 1.1), M.wood)
-	deco(Vector3(-0.7, 0.45, -62.7), Vector3(0.5, 0.06, 0.5), M.wood)
-	deco(Vector3(-0.7, 0.75, -62.48), Vector3(0.5, 0.6, 0.06), M.wood)
+	shell("buero", M.slab, M.stone, M.wood_dark)
+	leisten("buero", M.trim, M.wood_dark)
+	raumlicht("buero", Color(0.42, 0.33, 0.25), 0.55, [[Vector3(0.2, 1.5, -63.7), 0.9, 5.0], [Vector3(-1.0, 2.4, -61.0), 0.7, 6.0]])
+	# Schreibtisch mit Brief, Stuhl, Kerze, Tintenfass
+	solid(-1.8, 0.4, -64.4, -63.4, 0.0, 0.78, null)
+	pr("Schreibtisch", Vector3(-0.7, 0, -63.9))
+	pr("Stuhl_Einfach", Vector3(-0.7, 0, -62.85), PI)
 	letter = Node3D.new()
 	add_child(letter)
-	letter.position = Vector3(-0.4, Y0 + 0.83, -63.8)
-	deco(Vector3.ZERO, Vector3(0.32, 0.01, 0.42), M.paper, letter)
-	deco(Vector3(0, 0.008, 0.12), Vector3(0.08, 0.012, 0.08), st.col_mat(Color(0.15, 0.35, 0.18), 0.5), letter)   # grünes Siegel
-	deco(Vector3(-1.5, 0.85, -63.7), Vector3(0.25, 0.04, 0.35), st.col_mat(Color(0.55, 0.2, 0.45), 0.6))         # Kwikzauber-Heft
-	cyl(Vector3(0.1, 0.92, -64.1), 0.04, 0.22, M.paper)
+	letter.position = Vector3(-0.4, Y0 + 0.822, -63.8)
+	pr("Brief", Vector3.ZERO, 0.12, {}, letter)
+	pr("Heft", Vector3(-1.5, 0.823, -63.7), 0.2)         # Kwikzauber-Heft
+	pr("Buecherstapel", Vector3(-1.55, 0.823, -64.2), 0.5)
+	pr("Tintenfass", Vector3(0.0, 0.823, -63.62), 0.4)
+	kerze(Vector3(0.18, 0.823, -64.15))
 	# Aktenschränke (links), Regal mit konfiszierten Sachen (rechts)
-	solid(-4.0, -3.3, -66.6, -61.0, 0.0, 2.1, M.wood_dark)
+	solid(-4.0, -3.3, -66.6, -61.0, 0.0, 2.1, null)
 	for i in 6:
-		for j in 3:
-			deco(Vector3(-3.28, 0.45 + j * 0.62, -66.1 + i * 0.92), Vector3(0.04, 0.05, 0.22), M.brass)
+		pr("Aktenschrank", Vector3(-3.65, 0, -66.13 + i * 0.933), PI / 2)
 	sign_text("Konfisziert · Hochgefährlich", Vector3(-3.25, 2.35, -63.8), PI / 2, 26)
 	solid(3.4, 4.0, -66.6, -60.4, 0.0, 2.6, null)
-	for j in 4:
-		deco(Vector3(3.7, 0.35 + j * 0.6, -63.5), Vector3(0.6, 0.05, 6.2), M.wood)
-	deco(Vector3(3.97, 1.3, -63.5), Vector3(0.06, 2.6, 6.2), M.wood_dark)
+	for i in 3:
+		pr("Regal", Vector3(3.7, 0, -65.55 + i * 2.05), -PI / 2, { "size": Vector3(2.12, 2.6, 0.6) })
 	# Ketten an der Decke (frisch geölt, für alle Fälle)
-	for p in [Vector3(1.6, 0, -65.5), Vector3(2.4, 0, -65.0), Vector3(-2.2, 0, -60.2)]:
-		for k in 5:
-			var ring := cyl(p + Vector3(0, 3.0 - k * 0.18, 0), 0.05, 0.14, M.iron, null, -1.0, 6)
-			ring.rotation.x = PI / 2 if k % 2 == 0 else 0.0
-	# Katzenkorb
-	cyl(Vector3(1.4, 0.12, -61.0), 0.42, 0.24, M.wood, null, 0.36)
-	cyl(Vector3(1.4, 0.2, -61.0), 0.34, 0.1, st.col_mat(Color(0.55, 0.15, 0.12), 0.9))
+	for p in [Vector3(1.6, 3.0, -65.5), Vector3(2.4, 3.0, -65.0), Vector3(-2.2, 3.0, -60.2)]:
+		pr("Deckenkette", p, p.x)
+	pr("Katzenkorb", Vector3(1.4, 0, -61.0), PI)
+	pr("Eimer_Wasser", Vector3(3.0, 0, -59.7))
+	pr("Eimer", Vector3(3.0, 0, -59.7))
 	torch(Vector3(0.0, 2.1, -66.75), true)
 	_build_workshop()
 	door_mesh(Vector3(0, 0, -59.06), PI, 1.3, 2.3, "korridor")
@@ -508,27 +618,27 @@ func build_library() -> void:
 	sign_text("Ruhe!", Vector3(7.5, B + 2.9, -2.6), -PI / 2, 26)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
-	var books: Array = []   # [Mitte, Größe, Farbe]
+	var mitte: Vector2 = (ROOMS.bibliothek.r as Rect2).get_center()
 	var shelf := func(x0: float, x1: float, z0: float, z1: float, h: float) -> void:
-		solid(x0, x1, z0, z1, B, B + h, M.wood_dark)
+		solid(x0, x1, z0, z1, B, B + h, null)
 		var along_x := (x1 - x0) > (z1 - z0)
 		var L := (x1 - x0) if along_x else (z1 - z0)
-		for lvl in 4:
-			var y := B + 0.35 + lvl * 0.6
-			var k := 0.0
-			while k < L - 0.2:
-				var w := rng.randf_range(0.05, 0.11)
-				var bh := rng.randf_range(0.3, 0.45)
-				var col := Color.from_hsv(rng.randf_range(0.0, 0.12) if rng.randf() < 0.6 else rng.randf(), rng.randf_range(0.35, 0.7), rng.randf_range(0.2, 0.55))
-				for sd in [-1.0, 1.0]:
-					var c: Vector3
-					if along_x:
-						c = Vector3(x0 + 0.1 + k, y + bh / 2.0, (z0 + z1) / 2.0 + sd * ((z1 - z0) / 2.0 + 0.01))
-						books.append([c, Vector3(w, bh, 0.06), col])
-					else:
-						c = Vector3((x0 + x1) / 2.0 + sd * ((x1 - x0) / 2.0 + 0.01), y + bh / 2.0, z0 + 0.1 + k)
-						books.append([c, Vector3(0.06, bh, w), col])
-				k += w + 0.01
+		var c := Vector3((x0 + x1) / 2.0, B, (z0 + z1) / 2.0)
+		var wand := h > 3.0
+		var n := maxi(1, roundi(L / 2.0))
+		var yaw := 0.0 if along_x else PI / 2
+		if wand:      # Wandregal: Vorderseite zum Raum
+			yaw = (0.0 if c.z < mitte.y else PI) if along_x else (PI / 2 if c.x < mitte.x else -PI / 2)
+		for k in n:
+			var o := Basis(Vector3.UP, yaw) * Vector3(-L / 2.0 + L * (k + 0.5) / n, 0, 0)
+			pr("Buecherregal_Wand" if wand else "Buecherregal", c + o, yaw, { "size": Vector3(L / n + 0.06, h, 0.49 if wand else 0.61) })
+		if wand:
+			buecher(c + Basis(Vector3.UP, yaw) * Vector3(0, 0, 0.09), L, yaw, 5, rng, 0.608)
+		else:
+			for sd in [0.0, PI]:
+				buecher(c + Basis(Vector3.UP, yaw + sd) * Vector3(0, 0, 0.16), L, yaw + sd, 4, rng, 0.608)
+	leisten("bibliothek", M.trim, M.wood_dark)
+	raumlicht("bibliothek", Color(0.4, 0.32, 0.25), 0.5, [[Vector3(1.0, B + 4.2, -4.0), 1.1, 11.0]])
 	# offene Abteilung: Reihen parallel zum Gang
 	for z in [-0.8, 1.8]:
 		shelf.call(-2.0, 4.0, z - 0.3, z + 0.3, 2.6)
@@ -542,39 +652,37 @@ func build_library() -> void:
 	shelf.call(-5.8, -5.2, -1.8, 3.0, 2.6)
 	for z0z1 in [[-12.0, -5.0], [-3.0, 4.0]]:
 		solid(-3.1, -2.95, z0z1[0], z0z1[1], B, B + 2.8, null)
-		var zz: float = z0z1[0] + 0.15
+		var zz: float = z0z1[0] + 0.12
+		var st_xf: Array = []
 		while zz < z0z1[1]:
-			cyl(Vector3(-3.02, B + 1.4, zz), 0.02, 2.8, M.iron, null, -1.0, 5)
-			zz += 0.25
-		deco(Vector3(-3.02, B + 2.8, (z0z1[0] + z0z1[1]) / 2.0), Vector3(0.08, 0.08, z0z1[1] - z0z1[0]), M.iron)
+			st_xf.append(Transform3D(Basis().scaled(Vector3(1, 2.8 / 2.6, 1)), Vector3(-3.02, B, zz)))
+			zz += 0.2
+		viele("Gitterstab", st_xf)
+		for y in [0.2, 1.4, 2.6, 2.8]:
+			pr("Gitterband", Vector3(-3.02, B + y, (z0z1[0] + z0z1[1]) / 2.0), PI / 2, { "size": Vector3(z0z1[1] - z0z1[0], 0.07, 0.05) })
 	# Absperrkordel am Durchgang
 	for zp in [-4.95, -3.05]:
-		cyl(Vector3(-3.0, B + 0.5, zp), 0.05, 1.0, M.brass)
-	var rope := cyl(Vector3(-3.0, B + 0.9, -4.0), 0.025, 1.9, st.col_mat(Color(0.55, 0.08, 0.1), 0.9))
-	rope.rotation.x = PI / 2
+		pr("Kordelstaender", Vector3(-3.0, B, zp))
+	pr("Absperrkordel", Vector3(-3.0, B, -4.0))
 	solid(-3.08, -2.92, -5.0, -3.0, B, B + 0.8, null)     # Kordel: man muss drüberspringen
 	sign_text("Verbotene Abteilung", Vector3(-2.9, B + 3.3, -4.0), PI / 2, 30)
 	# Lesetische vorn
 	for z in [-0.5, 2.0, -7.5, -10.0]:
-		solid(4.9, 6.9, z - 0.5, z + 0.5, B, B + 0.78, M.wood)
-		cyl(Vector3(5.9, B + 0.9, z), 0.04, 0.22, M.paper)
-	# Bücher als MultiMesh (sonst hunderte Einzelteile)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = BoxMesh.new()
-	mm.instance_count = books.size()
-	for i in books.size():
-		var b: Array = books[i]
-		mm.set_instance_transform(i, Transform3D(Basis().scaled(b[1]), (b[0] as Vector3) + Vector3(0, Y0, 0)))
-		mm.set_instance_color(i, b[2])
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	var bm := StandardMaterial3D.new()
-	bm.vertex_color_use_as_albedo = true
-	bm.roughness = 0.8
-	mmi.material_override = bm
-	add_child(mmi)
+		solid(4.9, 6.9, z - 0.5, z + 0.5, B, B + 0.78, null)
+		pr("Lesetisch", Vector3(5.9, B, z))
+		for q in [[5.45, -1.0], [6.35, 1.0]]:
+			pr("Stuhl_Polster", Vector3(q[0], B, z + q[1] * 0.62), PI if q[1] > 0.0 else 0.0)
+		pr("Leselampe", Vector3(5.9, B + 0.785, z))
+		var ll := OmniLight3D.new()
+		ll.position = Vector3(5.9, Y0 + B + 1.05, z)
+		ll.light_color = Color(1.0, 0.8, 0.5)
+		ll.light_energy = 0.7
+		ll.omni_range = 2.6
+		add_child(ll)
+		pr("Buch_Offen", Vector3(5.4 + 0.1 * sin(z), B + 0.785, z - 0.2), 0.2 * sin(z * 3.0))
+		pr("Buecherstapel", Vector3(6.55, B + 0.785, z + 0.15 * sin(z)), z)
+	pr("Globus", Vector3(4.4, B, -5.35))
+	pr("Bibliotheksleiter", Vector3(1.2, B, 3.45), PI)
 	torch(Vector3(7.2, B + 2.4, 1.0), false, -1.0)
 	torch(Vector3(7.2, B + 2.4, -9.0), false, -1.0)
 	torch(Vector3(-2.6, B + 2.4, -11.6), false, 0.0)
@@ -591,92 +699,66 @@ func _build_head_office() -> void:
 	add_child(gz)
 	gz.position = Vector3(37.35, Y0 + 5.0, -9.35)
 	gz.rotation.y = -PI / 2
-	deco(Vector3(0, 0.35, 0), Vector3(0.7, 0.7, 0.7), M.stone_dark, gz)
-	deco(Vector3(0, 1.0, 0), Vector3(0.45, 0.65, 0.5), M.stone, gz)
-	deco(Vector3(0, 1.45, 0.18), Vector3(0.32, 0.3, 0.38), M.stone, gz)
-	for sd in [-1.0, 1.0]:
-		var wing := deco(Vector3(sd * 0.32, 1.25, -0.08), Vector3(0.08, 0.6, 0.45), M.stone_dark, gz)
-		wing.rotation.z = sd * 0.35
-		var ear := deco(Vector3(sd * 0.1, 1.66, 0.12), Vector3(0.06, 0.16, 0.06), M.stone_dark, gz)
-		ear.rotation.z = sd * 0.3
+	pr("Wasserspeier", Vector3.ZERO, 0.0, { "scale": 0.95 }, gz)
 	var R: Rect2 = ROOMS.schulleiter.r
-	var wall := st.tex_mat("brick", Color(0.7, 0.6, 0.55), 0.3)
-	var rug := st.col_mat(Color(0.3, 0.07, 0.1), 0.95)
-	var red := st.col_mat(Color(0.8, 0.2, 0.1), 0.6)
-	var gold := st.col_mat(Color(0.92, 0.72, 0.3), 0.3, 0.85)
-	var silver := st.col_mat(Color(0.8, 0.82, 0.86), 0.25, 0.9)
-	var glow := st.col_mat(Color(0.75, 0.8, 0.9), 0.1, 0.0, Color(0.7, 0.8, 1.0), 1.4)
-	shell("schulleiter", M.slab, wall, M.wood_dark)
+	shell("schulleiter", M.wood, M.stone, M.wood_dark)
+	leisten("schulleiter", M.trim, M.wood_dark)
+	raumlicht("schulleiter", Color(0.45, 0.36, 0.27), 0.9, [[Vector3(48.5, 2.6, -5.5), 1.6, 8.0]])
 	door_mesh(Vector3(R.position.x + 0.06, 0, -5.5), PI / 2, 1.3, 2.3, "treppen")
 	# Teppich, erhöhtes Podest hinten mit Schreibtisch
-	deco(Vector3(48.5, 0.01, -5.5), Vector3(5.0, 0.02, 4.2), rug)
+	teppich(Vector3(48.0, 0.012, -5.5), 4.6, 3.4, PI / 2)
 	solid(50.6, R.end.x, R.position.y, R.end.y, 0.0, 0.3, M.wood)
-	solid(51.4, 52.4, -7.2, -3.8, 0.3, 1.1, M.wood_dark)
-	deco(Vector3(51.9, 1.13, -5.5), Vector3(1.25, 0.06, 3.7), M.wood)
-	# goldener Lehnstuhl
-	deco(Vector3(53.25, 0.55, -5.5), Vector3(0.6, 0.5, 0.75), gold)
-	deco(Vector3(53.62, 1.45, -5.5), Vector3(0.12, 1.8, 0.85), gold)
-	deco(Vector3(53.62, 2.42, -5.5), Vector3(0.14, 0.2, 0.5), red)
-	# Sachen auf dem Tisch: Kerze, Bücherstapel, Zitronendrops-Schale, ein silbernes Gerät
-	cyl(Vector3(51.9, 1.28, -6.8), 0.05, 0.26, M.paper)
-	for i in 3:
-		deco(Vector3(51.8, 1.2 + i * 0.07, -4.3), Vector3(0.32 - i * 0.03, 0.07, 0.42), st.col_mat(Color.from_hsv(fmod(i * 0.37, 1.0), 0.5, 0.5), 0.7))
-	cyl(Vector3(51.6, 1.19, -5.0), 0.14, 0.06, silver, null, 0.09)
-	for i in 4:
-		var drop := st.cyl(Vector3(51.6 + 0.05 * cos(i * 1.6), Y0 + 1.24, -5.0 + 0.05 * sin(i * 1.6)), 0.03, 0.03, st.col_mat(Color(1.0, 0.9, 0.2), 0.3), "y", self, -1.0, 6)
-		drop.rotation.x = 0.3 * i
-	cyl(Vector3(51.9, 1.2, -6.1), 0.08, 0.1, silver)
-	var orb := st.cyl(Vector3(51.9, Y0 + 1.38, -6.1), 0.1, 0.2, silver, "y", self, 0.02, 8)
-	hm_orb = orb
+	_stufe(50.55, 50.9, R.position.y, R.end.y, 0.3)
+	solid(51.4, 52.4, -7.2, -3.8, 0.3, 1.1, null)
+	pr("Schulleitertisch", Vector3(51.9, 0.3, -5.5), -PI / 2)
+	pr("Thron", Vector3(53.16, 0.3, -5.5), -PI / 2)
+	# Sachen auf dem Tisch: Kerzen, Bücher, Zitronendrops, surrende Silbergeräte
+	var ty := 1.13
+	kerze(Vector3(51.9, ty, -7.0))
+	kerze(Vector3(52.1, ty, -3.95))
+	pr("Buecherstapel", Vector3(51.85, ty, -4.35), 0.6)
+	pr("Bonbonschale", Vector3(51.6, ty, -5.0))
+	pr("Tintenfass", Vector3(52.15, ty, -5.0), 2.0)
+	pr("Buch_Offen", Vector3(52.1, ty, -5.55), PI / 2)
+	pr("Geraet_Fuss", Vector3(51.8, ty, -6.3))
+	hm_orb = pr("Geraet_Ringe", Vector3(51.8, ty + 0.22, -6.3))
+	pr("Geraet_Spirale", Vector3(52.15, ty, -6.65))
+	pr("Teleskop", Vector3(54.0, 0.3, -9.9), 0.8)
+	pr("Globus", Vector3(50.0, 0, -9.7))
+	for q in [[Vector3(54.3, 0.3, -2.2), "Geraet_Pfeife"], [Vector3(54.3, 0.3, -3.2), "Geraet_Spirale"]]:
+		pr("Nachttisch", q[0], -PI / 2)
+		pr(q[1], (q[0] as Vector3) + Vector3(0, 0.62, 0), 0.5)
 	# Bücherregale an den Wänden
+	var brng := RandomNumberGenerator.new()
+	brng.seed = 77
 	for side in [R.position.y + 0.25, R.end.y - 0.25]:
-		var inw := 1.0 if side < -5.5 else -1.0
+		var yw := 0.0 if side < -5.5 else PI
 		solid(46.0, 50.0, side - 0.25, side + 0.25, 0.0, 3.2, null)
-		deco(Vector3(48.0, 1.6, side - inw * 0.21), Vector3(4.0, 3.2, 0.08), M.wood_dark)
-		for x in [45.96, 50.04]:
-			deco(Vector3(x, 1.6, side), Vector3(0.08, 3.2, 0.5), M.wood_dark)
-		for j in 6:
-			deco(Vector3(48.0, 0.1 + j * 0.62, side), Vector3(4.0, 0.05, 0.5), M.wood_dark)
-		for j in 5:
-			for b in 18:
-				var bx := 46.15 + b * 0.21
-				var bh := 0.36 + fmod(b * 0.37 + j, 0.2)
-				deco(Vector3(bx, 0.125 + j * 0.62 + bh / 2.0, side + inw * 0.02), Vector3(0.17, bh, 0.34),
-					st.col_mat(Color.from_hsv(fmod(b * 0.13 + j * 0.31, 1.0), 0.5, 0.55), 0.8))
+		for x in [47.0, 49.0]:
+			pr("Regal_Hoch", Vector3(x, 0, side), yw, { "size": Vector3(2.05, 3.2, 0.5) })
+		buecher(Vector3(48.0, 0, side) + Basis(Vector3.UP, yw) * Vector3(0, 0, 0.09), 4.0, yw, 5, brng, 0.608)
 	# Porträts früherer Schulleiter (schlafen alle)
 	for i in 4:
-		var pz := R.position.y + 1.5 + i * 2.7
-		deco(Vector3(R.end.x - 0.05, 3.6, pz), Vector3(0.06, 1.1, 0.85), gold)
-		deco(Vector3(R.end.x - 0.09, 3.6, pz), Vector3(0.04, 0.95, 0.7), st.col_mat(Color.from_hsv(0.08 + i * 0.15, 0.4, 0.3), 0.9))
+		pr("Portraet_%d" % [0, 4, 3, 5][i], Vector3(R.end.x, 3.75, R.position.y + 1.5 + i * 2.7), -PI / 2)
 	# Fawkes auf seiner Stange
-	cyl(Vector3(46.2, 0.75, -9.4), 0.04, 1.5, gold)
-	var bar := cyl(Vector3(46.2, 1.5, -9.4), 0.03, 0.6, gold)
-	bar.rotation.x = PI / 2
+	pr("Vogelstange", Vector3(46.2, 0, -9.0))
 	var fw := Node3D.new()
 	add_child(fw)
-	fw.position = Vector3(46.2, Y0 + 1.72, -9.4)
+	fw.position = Vector3(46.2, Y0 + 1.68, -9.0)
 	fw.rotation.y = PI / 2
-	var bird := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.13
-	sm.height = 0.34
-	bird.mesh = sm
-	bird.material_override = red
-	fw.add_child(bird)
-	deco(Vector3(0, 0.2, 0.08), Vector3(0.12, 0.12, 0.14), red, fw)
-	deco(Vector3(0, 0.19, 0.17), Vector3(0.04, 0.04, 0.07), gold, fw)
-	var tail := deco(Vector3(0, -0.22, -0.16), Vector3(0.08, 0.04, 0.42), st.col_mat(Color(1.0, 0.6, 0.1), 0.5, 0.0, Color(1.0, 0.45, 0.1), 0.6), fw)
-	tail.rotation.x = 0.8
+	pr("Fawkes", Vector3.ZERO, 0.0, {}, fw)
 	hm_bird = fw
 	# Denkarium: Steinschale mit silbrigem Schimmer
-	cyl(Vector3(47.0, 0.45, -1.4), 0.18, 0.9, M.stone)
-	cyl(Vector3(47.0, 0.98, -1.4), 0.45, 0.18, M.stone, null, 0.3)
-	cyl(Vector3(47.0, 1.06, -1.4), 0.38, 0.02, glow)
+	pr("Denkarium", Vector3(46.6, 0, -1.7))
+	var dl := OmniLight3D.new()
+	dl.position = Vector3(46.6, Y0 + 1.35, -1.7)
+	dl.light_color = Color(0.6, 0.75, 1.0)
+	dl.light_energy = 0.8
+	dl.omni_range = 2.6
+	add_child(dl)
 	# Sprechender Hut auf einem Regalbrett
-	deco(Vector3(R.end.x - 0.3, 2.3, -1.4), Vector3(0.5, 0.05, 0.8), M.wood)
-	cyl(Vector3(R.end.x - 0.3, 2.36, -1.4), 0.26, 0.06, st.col_mat(Color(0.35, 0.27, 0.18), 0.9))
-	var hat := cyl(Vector3(R.end.x - 0.3, 2.62, -1.4), 0.02, 0.48, st.col_mat(Color(0.35, 0.27, 0.18), 0.9), null, 0.16, 8)
-	hat.rotation.z = 0.25
+	deco(Vector3(R.end.x - 0.3, 2.3, -1.4), Vector3(0.56, 0.05, 0.8), M.wood_dark)
+	pr("Sprechender_Hut", Vector3(R.end.x - 0.32, 2.325, -1.4), -PI / 2)
 	# Licht
 	torch(Vector3(R.position.x + 0.25, 2.4, -2.0), true, 1.0)
 	torch(Vector3(R.position.x + 0.25, 2.4, -9.0), false, 1.0)
@@ -687,10 +769,10 @@ func _build_head_office() -> void:
 	ol.omni_range = 9.0
 	add_child(ol)
 	# Dumbledore sitzt hinter dem Schreibtisch
-	var dd: Npc = g.make_npc("g_dumbledore", Vector3(53.1, Y0 + 0.3, -5.5), -PI / 2, "adult")
+	var dd: Npc = g.make_npc("g_dumbledore", Vector3(53.12, Y0 + 0.3, -5.5), -PI / 2, "adult")
 	dd.manual = true
 	dd.rig.sit = 1.0
-	dd.rig.seat_h = 0.5
+	dd.rig.seat_h = 0.46
 	dd.rig.idle_type = "look"
 	dd.look_target = g.filch
 	dd.set_solid(false)
@@ -729,14 +811,9 @@ const RECIPES := {
 
 func _build_workshop() -> void:
 	# Kessel auf drei Füßen mit grünem Gebräu, darunter Glut
-	var brew := st.col_mat(Color(0.35, 0.75, 0.3), 0.1, 0.0, Color(0.3, 0.8, 0.25), 0.7)
-	for k in 3:
-		var a := k * TAU / 3.0
-		var leg := cyl(Vector3(2.0 + 0.32 * cos(a), 0.2, -65.9 + 0.32 * sin(a)), 0.03, 0.42, M.iron)
-		leg.rotation = Vector3(0.2 * sin(a), 0, -0.2 * cos(a))
-	cyl(Vector3(2.0, 0.62, -65.9), 0.42, 0.5, M.iron, null, 0.3, 14)
-	cyl(Vector3(2.0, 0.85, -65.9), 0.36, 0.03, brew, null, -1.0, 14)
-	cyl(Vector3(2.0, 0.1, -65.9), 0.2, 0.08, st.col_mat(Color(0.9, 0.35, 0.1), 0.6, 0.0, Color(1.0, 0.35, 0.05), 2.0))
+	pr("Kessel", Vector3(2.0, 0, -65.9))
+	pr("Kessel_Gebraeu", Vector3(2.0, 0, -65.9))
+	pr("Feuerstelle", Vector3(2.0, 0, -65.9))
 	var gl := OmniLight3D.new()
 	gl.position = Vector3(2.0, Y0 + 1.0, -65.9)
 	gl.light_color = Color(0.5, 1.0, 0.45)
@@ -746,12 +823,7 @@ func _build_workshop() -> void:
 	solid(1.55, 2.45, -66.35, -65.45, 0.0, 0.85, null)
 	# Werkbank mit Schraubstock und Werkzeug
 	solid(-3.3, -1.8, -60.95, -60.15, 0.0, 0.85, null)
-	deco(Vector3(-2.55, 0.83, -60.55), Vector3(1.5, 0.06, 0.8), M.wood)
-	for x in [-3.2, -1.9]:
-		deco(Vector3(x, 0.4, -60.55), Vector3(0.08, 0.8, 0.7), M.wood_dark)
-	deco(Vector3(-3.0, 0.95, -60.4), Vector3(0.16, 0.18, 0.2), M.iron)
-	deco(Vector3(-2.4, 0.875, -60.6), Vector3(0.35, 0.03, 0.05), M.iron)
-	deco(Vector3(-2.15, 0.88, -60.45), Vector3(0.05, 0.04, 0.3), M.wood_dark)
+	pr("Werkbank", Vector3(-2.55, 0, -60.55))
 	_offer_station("brauen", Vector3(2.0, Y0, -65.0), "Am Kessel brauen")
 	_offer_station("basteln", Vector3(-2.55, Y0, -59.8), "An der Werkbank basteln")
 
@@ -833,29 +905,24 @@ func fill_shelf(n: int) -> void:
 	for it in shelf_items:
 		it.queue_free()
 	shelf_items.clear()
-	var cols := [Color("6fa83a"), Color(0.7, 0.2, 0.15), Color(0.85, 0.75, 0.2), Color(0.3, 0.35, 0.8), Color(0.9, 0.5, 0.75)]
+	const FUND := ["Fund_Stinkbomben", "Fund_Frisbee", "Fund_Schachtel", "Fund_JoJo", "Fund_Raketen", "Fund_Quietscheding"]
 	for i in mini(n, 40):
 		var j := i % 4
 		var k := i / 4
-		var p := Vector3(3.65, 0.48 + j * 0.6, -66.2 + k * 0.55 + (j % 2) * 0.2)
-		var m: MeshInstance3D
-		if i % 3 == 0:
-			m = MeshInstance3D.new()
-			var sm := SphereMesh.new()
-			sm.radius = 0.09
-			sm.height = 0.18
-			m.mesh = sm
-			add_child(m)
-			m.position = p + Vector3(0, Y0, 0)
-			m.material_override = st.col_mat(cols[i % cols.size()], 0.5)
-		else:
-			m = deco(p, Vector3(0.22, 0.16 + (i % 2) * 0.08, 0.26), st.col_mat(cols[i % cols.size()], 0.6))
-		shelf_items.append(m)
+		shelf_items.append(pr(FUND[(i * 5 + k) % FUND.size()], Vector3(3.62, 0.125 + j * 0.61, -66.25 + k * 0.58 + (j % 2) * 0.14), -PI / 2 + sin(i * 2.7) * 0.3))
 
 # ---------------- Kerker ----------------
 const CELL_Z := [-12.0, -6.5, -1.0, 4.5, 10.0, 15.5, 21.0]
 func _build_kerker() -> void:
 	shell("kerker", M.slab_dark, M.stone_dark, M.stone_dark)
+	raumlicht("kerker", Color(0.3, 0.26, 0.22), 0.45)
+	pr("Tonnengewoelbe", Vector3(-21.0, 0, 5.0), 0.0, { "size": Vector3(4.44, 2.2, 37.98), "mat": { "Stein_Dunkel": M.stone_dark } })
+	var staebe: Array = []
+	for z in CELL_Z + [-13.75, 23.75]:
+		pr("Gurtbogen", Vector3(-21.0, 0, z))
+	for z in CELL_Z:
+		for px in [-23.24, -18.76]:
+			pr("Kerkerpfeiler", Vector3(px, 0, z))
 	# Zellen links (x -26..-23) und rechts (x -19..-16), Gitter zum Gang mit offener Tür
 	for i in CELL_Z.size():
 		var z: float = CELL_Z[i]
@@ -873,24 +940,29 @@ func _build_kerker() -> void:
 			var z := za + 0.15
 			while z < zb:
 				if z < gap0 or z > gap1:
-					cyl(Vector3(gx, 1.3, z), 0.025, 2.6, M.iron, null, -1.0, 5)
-				z += 0.28
-			deco(Vector3(gx, 2.6, (za + zb) / 2.0), Vector3(0.1, 0.08, zb - za), M.iron)
-			# aufgeschwungene Gittertür (Rahmen + Stäbe), Angel an gap1, in den Gang geschwenkt
+					staebe.append(Transform3D(Basis(), Vector3(gx, 0, z)))
+				z += 0.2
+			for q in [[za, gap0], [gap1, zb]]:
+				for y in [0.25, 1.3, 2.35]:
+					pr("Gitterband", Vector3(gx, y, (q[0] + q[1]) / 2.0), PI / 2, { "size": Vector3(q[1] - q[0], 0.07, 0.05) })
+			# aufgeschwungene Gittertür (Rahmen + Stäbe), Angel an gap1, ans Gitter geschwenkt (der Gang bleibt frei)
 			var dr := Node3D.new()
 			add_child(dr)
 			dr.position = Vector3(gx, Y0, gap1)
-			dr.rotation.y = (PI / 2 - 1.1) if gx < -21 else (PI / 2 + 1.1)
-			_bar_door(dr, 1.4, 2.5)
+			dr.rotation.y = -(PI / 2 - 0.3) if gx < -21 else -(PI / 2 + 0.3)
+			pr("Gittertuer", Vector3.ZERO, 0.0, {}, dr)
+	viele("Gitterstab", staebe)
 	# Stroh, Pfützen, Ketten in den Zellen
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 11
-	var straw_m := st.col_mat(Color(0.62, 0.52, 0.28), 0.95)
-	var straw_d := st.col_mat(Color(0.45, 0.37, 0.2), 0.95)
 	for i in CELL_Z.size() - 1:
 		var zc: float = (CELL_Z[i] + CELL_Z[i + 1]) / 2.0
 		for cx in [-24.6, -17.4]:
-			_straw(Vector3(cx + rng.randf_range(-0.3, 0.3), 0.0, zc + rng.randf_range(-1.0, 1.0)), rng, straw_m, straw_d)
+			var sp := Vector3(cx + rng.randf_range(-0.3, 0.3), 0.0, zc + rng.randf_range(-1.0, 1.0))
+			pr("Strohhaufen", sp, rng.randf() * TAU, { "scale": rng.randf_range(0.85, 1.25) })
+			pr("Stroh_Flach", sp + Vector3(rng.randf_range(-0.7, 0.7), 0, rng.randf_range(-0.8, 0.8)), rng.randf() * TAU)
+			if rng.randf() < 0.4:
+				pr("Eimer", Vector3(cx - signf(cx + 21.0) * -0.9, 0, zc + 1.7), rng.randf() * TAU)
 			# Wandkette mit Fußfessel
 			var wx: float = -25.95 if cx < -21 else -16.05
 			_chain(Vector3(wx, 1.9, zc + rng.randf_range(-0.8, 0.8)), 1.0 if cx < -21 else -1.0, 6, M.iron)
@@ -907,80 +979,27 @@ func _build_kerker() -> void:
 		add_child(pu)
 		pu.position = p + Vector3(0, Y0, 0)
 		pu.rotation.y = p.z * 0.7
-	for z in [-9.0, 1.5, 12.5, 20.0]:
-		torch(Vector3(-22.85, 2.6, z), z < 0.0, 1.0)
-		torch(Vector3(-19.15, 2.6, z + 2.5), false, -1.0)
+	for k in 4:      # Fackeln an den Pfeilern (nicht vor den Gittern)
+		torch(Vector3(-22.72, 2.1, CELL_Z[mini(k * 2, 6)]), k == 0, 1.0)
+		if k < 3:
+			torch(Vector3(-19.28, 2.1, CELL_Z[k * 2 + 1]), false, -1.0)
 	# Treppe nach oben (Eingang) und große Tür am Südende (zum Treppenhaus)
 	door_mesh(Vector3(-21.0, 0, 23.94), PI, 1.4, 2.3, "kerker")
 	kerker_exit_door = door_mesh(Vector3(-21.0, 0, -13.94), 0.0, 1.8, 2.6, "kerker")
 	sign_text("Zum Treppenhaus", Vector3(-21.0, 4.1, -13.85), 0.0, 30)
 	# Filchs Kettenkammer (Zelle links, hinterste am Südende): Wandbrett mit blank polierten Ketten und Fesseln
 	sign_text("Kettenkammer – Privat!", Vector3(-22.9, 3.0, -9.25), PI / 2, 26)
-	deco(Vector3(-25.9, 2.9, -9.25), Vector3(0.12, 0.25, 4.2), M.wood_dark)
+	deco(Vector3(-25.93, 2.72, -9.25), Vector3(0.14, 0.34, 4.2), HdProps.material("Holz_Dunkel"))
 	for k in 7:
-		_chain(Vector3(-25.78, 2.85, -10.9 + k * 0.55), 1.0, 5 + (k % 3) * 2, M.brass)
+		pr("Wandkette_Poliert" if k % 2 else "Wandkette_Kurz", Vector3(-25.86, 2.72, -10.9 + k * 0.55), PI / 2)
 	# Truhe mit Daumenschrauben, Eimer mit Öl
-	deco(Vector3(-25.3, 0.3, -7.4), Vector3(0.8, 0.6, 1.0), M.wood_dark)
-	deco(Vector3(-25.3, 0.62, -7.4), Vector3(0.84, 0.06, 1.04), M.iron)
-	cyl(Vector3(-24.4, 0.22, -10.9), 0.2, 0.44, M.iron, null, 0.17)
+	pr("Truhe", Vector3(-25.45, 0, -7.4), PI / 2, { "size": Vector3(1.04, 0.65, 0.8) })
+	pr("Eimer", Vector3(-24.4, 0, -10.9), 0.4)
+	pr("Eimer_Wasser", Vector3(-24.4, 0, -10.9), 0.4, { "mat": { "Wasserflaeche": st.col_mat(Color(0.16, 0.1, 0.02), 0.06) } })
 
-# Gittertür: Drehpunkt an der Angel (lokal x = 0), Tür erstreckt sich nach +x
-func _bar_door(n: Node3D, w: float, h: float) -> void:
-	for yy in [0.08, h * 0.5, h - 0.06]:
-		deco(Vector3(w / 2.0, yy, 0), Vector3(w, 0.07, 0.05), M.iron, n)
-	for xx in [0.03, w - 0.03]:
-		deco(Vector3(xx, h / 2.0, 0), Vector3(0.06, h, 0.06), M.iron, n)
-	var k := 1
-	while k * 0.2 < w - 0.1:
-		var b := st.cyl(Vector3(k * 0.2, h / 2.0, 0), 0.02, h, M.iron, "y", n, -1.0, 5)
-		b.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		k += 1
-	deco(Vector3(w - 0.12, h * 0.5, 0.06), Vector3(0.12, 0.18, 0.06), M.iron, n)   # Schloss
-
-# Kette aus abwechselnd gedrehten Gliedern an einem Wandring, unten eine offene Schelle
-func _chain(top: Vector3, dir: float, links: int, mat: Material) -> void:
-	var n := Node3D.new()
-	add_child(n)
-	n.position = top + Vector3(0, Y0, 0)
-	var plate := deco(Vector3(0, 0.05, 0), Vector3(0.05, 0.16, 0.12), M.iron, n)
-	plate.position.x = -0.02 * dir
-	for k in links:
-		var l := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.022; tm.outer_radius = 0.04
-		tm.rings = 8; tm.ring_segments = 6
-		l.mesh = tm
-		l.material_override = mat
-		n.add_child(l)
-		l.position = Vector3(0.04 * dir, -0.07 * k, 0)
-		l.scale = Vector3(1, 1.6, 1)
-		l.rotation = Vector3(PI / 2, 0, 0) if k % 2 == 0 else Vector3(PI / 2, PI / 2, 0)
-	var cuff := MeshInstance3D.new()
-	var cm := TorusMesh.new()
-	cm.inner_radius = 0.06; cm.outer_radius = 0.085
-	cuff.mesh = cm
-	cuff.material_override = mat
-	n.add_child(cuff)
-	cuff.position = Vector3(0.06 * dir, -0.07 * links - 0.08, 0)
-	cuff.rotation = Vector3(PI / 2, 0, 0.3)
-
-# Strohhaufen: flacher Hügel + verstreute Halme
-func _straw(c: Vector3, rng: RandomNumberGenerator, m: Material, d: Material) -> void:
-	for k in 3:
-		var hump := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 1.0; sm.height = 2.0; sm.radial_segments = 10; sm.rings = 5
-		hump.mesh = sm
-		hump.material_override = m if k != 1 else d
-		add_child(hump)
-		hump.position = c + Vector3(rng.randf_range(-0.35, 0.35), Y0 - 0.02, rng.randf_range(-0.45, 0.45))
-		hump.scale = Vector3(rng.randf_range(0.45, 0.7), rng.randf_range(0.1, 0.18), rng.randf_range(0.5, 0.8))
-		hump.rotation.y = rng.randf() * TAU
-	for k in 26:
-		var a := rng.randf() * TAU
-		var r := rng.randf_range(0.3, 1.1)
-		var h := deco(c + Vector3(cos(a) * r, 0.012, sin(a) * r), Vector3(rng.randf_range(0.18, 0.32), 0.012, 0.014), m if k % 3 else d)
-		h.rotation.y = rng.randf() * TAU
+# Wandkette mit Schelle (dir: Richtung von der Wand weg entlang x)
+func _chain(top: Vector3, dir: float, links: int, _mat: Material) -> void:
+	pr("Wandkette" if links > 5 else "Wandkette_Kurz", top, dir * PI / 2)
 
 # ---------------- Treppenhaus ----------------
 # Zentrale des Schlosses: unten der Korridor-Ausgang und eine Treppe hinab zum Kerker, eine feste Treppe zum
@@ -1008,27 +1027,61 @@ func _build_stairs() -> void:
 	for k in 8:
 		var top := -PIT_D * (k + 1) / 9.0
 		solid(PIT.position.x, PIT.end.x, -3.5 - 0.5 * k, -3.0 - 0.5 * k, -PIT_D, top, M.stone)
+		_stufe(PIT.position.x, PIT.end.x, -3.53 - 0.5 * k, -3.0 - 0.5 * k, top)
 	_rail_x(PIT.end.x - 0.05, PIT.position.y, PIT.end.y, 0.0)
 	treppen_kerker_door = door_mesh(Vector3(11.5, -PIT_D, -9.94), 0.0, 1.8, 2.6, "kerker")
 	sign_text("Kerker", Vector3(11.5, -PIT_D + 4.1, -9.85), 0.0, 30)
 	# feste Treppe an der Südwand: vom Boden (x 19) hinauf zum Ostabsatz (x 33, y 5)
 	for k in 14:
-		solid(19.0 + k, 20.0 + k, -10.0, -7.5, 0.0, 5.0 * (k + 1) / 14.0, M.stone)
+		solid(19.0 + k, 20.0 + k, -10.0, -7.5, 0.0, 5.0 * (k + 1) / 14.0, M.slab)
+		_stufe(18.96 + k, 20.0 + k, -10.0, -7.44, 5.0 * (k + 1) / 14.0)
 	# Galerien, Balkon und Inseln
-	solid(33.0, 38.0, -10.0, 24.0, 4.6, 5.0, M.stone)            # Ostabsatz (y 5)
-	solid(33.0, 38.0, 11.5, 19.5, 9.6, 10.0, M.stone)            # Ostbalkon (y 10) über dem Ostabsatz
+	solid(33.0, 38.0, -10.0, 24.0, 4.6, 5.0, M.slab)            # Ostabsatz (y 5)
+	solid(33.0, 38.0, 11.5, 19.5, 9.6, 10.0, M.slab)            # Ostbalkon (y 10) über dem Ostabsatz
 	for k in 14:                                                  # feste Treppe an der Ostwand: Ostabsatz → Ostbalkon
-		solid(35.5, 38.0, -2.5 + k, -1.5 + k, 5.0, 5.0 + 5.0 * (k + 1) / 14.0, M.stone)
-	solid(8.0, 13.5, -10.0, 24.0, 9.6, 10.0, M.stone)            # Westgalerie, 1. Stock (y 10)
-	solid(8.0, 38.0, 19.5, 24.0, 14.6, 15.0, M.stone)            # Nordgalerie, 3. Stock (y 15)
+		solid(35.5, 38.0, -2.5 + k, -1.5 + k, 5.0, 5.0 + 5.0 * (k + 1) / 14.0, M.slab)
+		_stufe(35.44, 38.0, -2.54 + k, -1.5 + k, 5.0 + 5.0 * (k + 1) / 14.0)
+	solid(8.0, 13.5, -10.0, 24.0, 9.6, 10.0, M.slab)            # Westgalerie, 1. Stock (y 10)
+	solid(8.0, 38.0, 19.5, 24.0, 14.6, 15.0, M.slab)            # Nordgalerie, 3. Stock (y 15)
 	for iz in [4.0, 13.0]:                                        # zwei schwebende Inseln (y 7.5) auf Säulen
-		solid(22.0, 26.0, iz - 2.0, iz + 2.0, 7.1, 7.5, M.stone)
+		solid(22.0, 26.0, iz - 2.0, iz + 2.0, 7.1, 7.5, M.slab)
 		solid(23.4, 24.6, iz - 0.6, iz + 0.6, 0.0, 7.1, null)
-		cyl(Vector3(24.0, 3.55, iz), 0.75, 7.1, M.stone, null, 0.95, 16)
-	for z in [-6.0, 2.0, 18.0]:
-		deco(Vector3(33.3, 4.2, z), Vector3(0.6, 0.8, 0.5), M.stone_dark)    # Konsolen unter den Galerien
-	for z in [-6.0, 2.0, 18.0]:
-		deco(Vector3(13.2, 9.2, z), Vector3(0.6, 0.8, 0.5), M.stone_dark)
+		pr("Tragsaeule", Vector3(24.0, 0, iz), 0.0, { "size": Vector3(2.5, 7.1, 2.5) })
+		_kante(22.0, 26.0, iz - 2.0, iz + 2.0, 7.5)
+	_kante(33.0, 38.0, -10.0, 24.0, 5.0)
+	_kante(33.0, 38.0, 11.5, 19.5, 10.0)
+	_kante(8.0, 13.5, -10.0, 24.0, 10.0)
+	_kante(8.0, 38.0, 19.5, 24.0, 15.0)
+	# Balken und Wandkonsolen tragen die Galerien
+	for z in [-8.7, -4.4, 0.0, 4.4, 8.8, 13.2, 17.6, 22.0]:
+		deco(Vector3(35.5, 4.45, z), Vector3(4.9, 0.3, 0.34), M.wood_dark)
+		pr("Konsole", Vector3(38.0, 3.5, z), -PI / 2, { "scale": 1.0 })
+		deco(Vector3(10.75, 9.45, z), Vector3(5.4, 0.3, 0.34), M.wood_dark)
+		pr("Konsole", Vector3(8.0, 8.5, z), PI / 2)
+	for z in [13.2, 17.6]:
+		deco(Vector3(35.5, 9.45, z), Vector3(4.9, 0.3, 0.34), M.wood_dark)
+		pr("Konsole", Vector3(38.0, 8.5, z), -PI / 2)
+	for x in [10.0, 14.6, 19.2, 23.8, 28.4, 33.0, 36.8]:
+		deco(Vector3(x, 14.45, 21.75), Vector3(0.34, 0.3, 4.4), M.wood_dark)
+		pr("Konsole", Vector3(x, 13.5, 24.0), PI)
+	raumlicht("treppen", Color(0.44, 0.35, 0.26), 1.15, [[Vector3(18.0, 3.4, 16.0), 3.0, 17.0], [Vector3(29.0, 3.4, 4.0), 2.6, 16.0], [Vector3(18.0, 9.0, -4.0), 3.0, 17.0], [Vector3(29.5, 9.5, 14.0), 2.8, 16.0],
+		[Vector3(18.0, 16.0, 4.0), 3.6, 20.0], [Vector3(30.0, 16.5, 8.0), 3.2, 19.0]])
+	# zwei schwere Kronleuchter hoch über dem Schacht
+	for p in [Vector3(18.0, H - 0.4, -1.5), Vector3(29.5, H - 0.4, -1.5)]:
+		pr("Kronleuchter", p, 0.0, { "scale": 3.2 })
+		var kf: Array = []
+		for k in 6:
+			var a := TAU * k / 6.0
+			kf.append(p + Vector3(cos(a) * 0.4 * 3.2, Y0 - 0.43 * 3.2, sin(a) * 0.4 * 3.2))
+		HdProps.flammen(self, kf, 0.75, 0.0, [], 0.16)
+	# Deckenbalken und Wandgesimse
+	for k in 7:
+		deco(Vector3(12.0 + k * 3.7, H - 0.25, 7.0), Vector3(0.45, 0.5, 34.0), M.wood_dark)
+	for y in [H - 0.35]:
+		for sx in [x0 + 0.1, x1 - 0.1]:
+			deco(Vector3(sx, y, 7.0), Vector3(0.2, 0.7, 34.0), M.trim)
+		for sz in [z0 + 0.1, z1 - 0.1]:
+			deco(Vector3(23.0, y, sz), Vector3(30.0, 0.7, 0.2), M.trim)
 	# Geländer (mit Kollision) an den offenen Kanten, Lücken für die Treppen
 	_rail_x(33.0, -7.5, 7.0, 5.0); _rail_x(33.0, 10.0, 11.5, 5.0); _rail_x(33.0, 19.5, 24.0, 5.0)
 	_rail_x(33.0, 11.5, 12.0, 10.0); _rail_x(33.0, 14.5, 19.5, 10.0); _rail_z(11.5, 33.0, 35.5, 10.0)
@@ -1055,18 +1108,33 @@ func _build_stairs() -> void:
 	sign_text("3. Stock – Betreten verboten!", Vector3(28.0, 18.6, 23.85), PI, 28)
 	door_mesh(Vector3(34.0, 15.0, 23.94), PI, 1.3, 2.3, "astro")
 	sign_text("Astronomieturm", Vector3(34.0, 17.6, 23.85), PI, 28)
-	# Porträts, Fackeln
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 3
-	for i in 14:
-		var z := -8.0 + i * 2.4
-		var wx := 8.05 if i % 2 == 0 else 37.95
-		var y := 2.8 + rng.randf_range(0.0, 13.0)
-		if absf(z - 6.0) < 1.6 or absf(z + 4.0) < 1.6 or absf(z - 15.0) < 1.6 or absf(z - 16.0) < 1.6 or (wx > 30.0 and z > -3.0 and z < 12.0):
-			continue
-		var sgn := 1.0 if wx < 20.0 else -1.0
-		deco(Vector3(wx, y, z), Vector3(0.06, 1.3, 1.0), M.brass)
-		deco(Vector3(wx + 0.04 * sgn, y, z), Vector3(0.04, 1.1, 0.8), st.col_mat(Color.from_hsv(rng.randf(), 0.4, 0.4), 0.7))
+	# Porträts dicht an dicht – aber nie über Fackeln, Türen oder Galerieböden
+	var bilder: Array = []
+	for z in [-0.9, 1.4, 3.7, 6.0, 8.2, 12.3, 17.8, 20.0, 22.3]:
+		bilder.append([Vector3(8.0, 2.6 + 0.25 * sin(z * 3.0), z), PI / 2])
+	for k in 13:
+		bilder.append([Vector3(8.0, 5.7 + 0.35 * sin(k * 2.3), -8.6 + k * 2.55), PI / 2])
+	for z in [-8.4, -6.4, -1.4, 3.4, 8.6, 11.2, 16.4]:
+		bilder.append([Vector3(8.0, 12.5 + 0.2 * sin(z), z), PI / 2])
+	for z in [-3.2, -0.8, 1.5, 3.9, 6.2, 8.5, 10.9, 13.3, 15.6, 18.0, 20.3, 22.6]:
+		bilder.append([Vector3(38.0, 2.35 + 0.2 * sin(z * 2.0), z), -PI / 2])
+	for z in [-4.0, 13.2, 18.6, 20.6, 22.6]:
+		bilder.append([Vector3(38.0, 7.1, z), -PI / 2])
+	for z in [12.7, 18.7]:
+		bilder.append([Vector3(38.0, 12.2, z), -PI / 2])
+	for x in [10.2, 12.6, 15.0, 17.5, 20.0, 22.4, 25.0, 27.4, 30.0]:
+		bilder.append([Vector3(x, 2.7 + 0.25 * sin(x), 24.0), PI])
+		bilder.append([Vector3(x + 0.9, 5.5 + 0.3 * sin(x * 2.0), 24.0), PI])
+	for x in [17.0, 19.6, 22.4, 25.2, 28.0, 30.8]:
+		bilder.append([Vector3(x, 8.6 + 0.3 * sin(x * 1.7), -10.0), 0.0])
+		bilder.append([Vector3(x - 0.8, 11.6 + 0.3 * sin(x), -10.0), 0.0])
+	var je: Array = [[], [], [], [], [], [], [], []]
+	for i in bilder.size():
+		var gr := 0.8 + 0.35 * absf(sin(i * 4.1))
+		(je[(i * 3 + i / 8) % 8] as Array).append(Transform3D(Basis(Vector3.UP, bilder[i][1]).scaled(Vector3.ONE * gr), bilder[i][0]))
+	for i in 8:
+		viele("Portraet_%d" % i, je[i])
+	_rail_flush()
 	for p in [Vector3(8.25, 2.5, 10.0), Vector3(37.75, 2.5, -6.0), Vector3(37.75, 7.5, -6.0), Vector3(8.25, 12.5, 1.0), Vector3(8.25, 12.5, 14.0),
 			Vector3(20.0, 17.5, 23.75), Vector3(30.0, 17.5, 23.75), Vector3(14.0, 1.5, -9.75), Vector3(25.0, 4.0, -9.75)]:
 		torch(p, false, 1.0 if p.x > 30.0 else (-1.0 if p.x < 9.0 else 0.0))
@@ -1077,25 +1145,56 @@ func _build_stairs() -> void:
 	_make_ramp(Vector3(13.2, 10.0, 8.5), -2.5, [Vector2(22.3, 4.0), Vector2(22.3, 13.0)], 9.0, 3.0, 2.8)
 	_make_ramp(Vector3(23.25, 15.0, 19.8), -5.0, [Vector2(13.1, 13.2), Vector2(33.4, 13.2)], 11.0, 6.0, 4.0)
 
+# Trittstufe mit vorstehender Kante, Steinkante um eine Galerie
+func _stufe(x0: float, x1: float, z0: float, z1: float, top: float) -> void:
+	deco(Vector3((x0 + x1) / 2.0, top - 0.025, (z0 + z1) / 2.0), Vector3(x1 - x0, 0.062, z1 - z0), M.tritt)
+
+func _kante(x0: float, x1: float, z0: float, z1: float, y: float) -> void:
+	var c := Vector2((x0 + x1) / 2.0, (z0 + z1) / 2.0)
+	for q in [[y - 0.09, 0.19, 0.08], [y - 0.31, 0.2, 0.04]]:
+		for sx in [x0 - q[2] / 2.0, x1 + q[2] / 2.0]:
+			if sx > 8.2 and sx < 37.8:
+				deco(Vector3(sx, q[0], c.y), Vector3(q[2], q[1], z1 - z0 + q[2] * 2.0), M.trim)
+		for sz in [z0 - q[2] / 2.0, z1 + q[2] / 2.0]:
+			if sz > -9.8 and sz < 23.8:
+				deco(Vector3(c.x, q[0], sz), Vector3(x1 - x0, q[1], q[2]), M.trim)
+
+# Geländer: gedrechselte Stäbe, Pfosten mit Messingknauf, Handlauf (gesammelt, am Ende je eine MultiMesh)
+var _bal: Array = []
+var _pfo: Array = []
+var _lauf: Array = []
+func _rail(a: Vector3, b: Vector3) -> void:
+	var d := b - a
+	var l := d.length()
+	var bas := Basis(Vector3.UP, -atan2(d.z, d.x))
+	_lauf.append(Transform3D(bas * Basis.from_scale(Vector3(l, 1.0, 1.0)), (a + b) / 2.0 + Vector3(0, 0.965, 0)))
+	_lauf.append(Transform3D(bas * Basis.from_scale(Vector3(l, 0.8, 0.8)), (a + b) / 2.0 + Vector3(0, 0.03, 0)))
+	var np := maxi(1, roundi(l / 3.4))
+	for k in np + 1:
+		_pfo.append(Transform3D(bas, a + d * clampf(float(k) / np, 0.06 / maxf(l, 0.2), 1.0 - 0.06 / maxf(l, 0.2))))
+	var n := int(l / 0.23)
+	for k in range(1, n):
+		var t := float(k) / n
+		if absf(t * np - roundf(t * np)) * l / np > 0.14:
+			_bal.append(Transform3D(bas, a + d * t + Vector3(0, 0.03, 0)))
+
+func _rail_flush() -> void:
+	viele("Baluster", _bal)
+	viele("Gelaenderpfosten", _pfo)
+	viele("Handlauf", _lauf)
+	_bal = []; _pfo = []; _lauf = []
+
 func _rail_x(x: float, za: float, zb: float, y: float) -> void:
 	if zb - za < 0.05:
 		return
 	castle.add_box_collider({ "minX": x - 0.06, "maxX": x + 0.06, "minZ": za, "maxZ": zb, "top": Y0 + y + 1.1, "bottom": Y0 + y }, true, 5)
-	deco(Vector3(x, y + 1.0, (za + zb) / 2.0), Vector3(0.1, 0.08, zb - za), M.wood_dark)
-	var z := za + 0.05
-	while z < zb:
-		deco(Vector3(x, y + 0.5, z), Vector3(0.06, 1.0, 0.06), M.wood_dark)
-		z += 1.2
+	_rail(Vector3(x, y, za), Vector3(x, y, zb))
 
 func _rail_z(z: float, xa: float, xb: float, y: float) -> void:
 	if xb - xa < 0.05:
 		return
 	castle.add_box_collider({ "minX": xa, "maxX": xb, "minZ": z - 0.06, "maxZ": z + 0.06, "top": Y0 + y + 1.1, "bottom": Y0 + y }, true, 5)
-	deco(Vector3((xa + xb) / 2.0, y + 1.0, z), Vector3(xb - xa, 0.08, 0.1), M.wood_dark)
-	var x := xa + 0.05
-	while x < xb:
-		deco(Vector3(x, y + 0.5, z), Vector3(0.06, 1.0, 0.06), M.wood_dark)
-		x += 1.2
+	_rail(Vector3(xa, y, z), Vector3(xb, y, z))
 
 # Bewegliche Treppe: Drehpunkt an einem Absatz; sie verläuft in lokaler -x-Richtung und steigt/fällt um `rise`.
 # Jede Stellung (tips: Zielpunkte xz) liegt an einem Absatz an; nur während des Schwenkens sperrt eine Kette das Ende.
@@ -1127,17 +1226,28 @@ func _make_ramp(pivot: Vector3, rise: float, tips: Array, period: float, t0: flo
 	body.add_child(cs)
 	# bewegliche Treppe: Textur am Körper festmachen (Welt-Triplanar würde beim Drehen über die Stufen „schwimmen“)
 	if not M.has("stone_ramp"):
-		for key in ["stone", "stone_dark", "wood_dark"]:
+		for key in ["stone", "stone_dark", "wood_dark", "trim", "tritt", "slab"]:
 			M[key + "_ramp"] = HdMat.local(M[key])
 	var n := int(L / 0.55)
 	for k in n:
 		var f := (k + 0.5) / n
-		deco(Vector3(-L * f, rise * f - 0.12, 0), Vector3(L / n + 0.03, 0.26 + ar / n, 1.6), M.stone_ramp, body)
+		deco(Vector3(-L * f, rise * f - 0.12, 0), Vector3(L / n + 0.03, 0.26 + ar / n, 1.6), M.slab_ramp, body)
+		deco(Vector3(-L * f, rise * f + ar / n / 2.0 - 0.018, 0), Vector3(L / n + 0.05, 0.05, 1.66), M.tritt_ramp, body)
 	deco(Vector3(-L / 2.0, rise / 2.0 - 0.45, 0), Vector3(len3, 0.25, 1.4), M.stone_dark_ramp, body).rotation.z = -ang
 	for sd in [-0.85, 0.85]:
 		# Geländer an beiden Enden 0.7 m kürzer: schräger Einstieg bleibt nicht am Pfosten hängen
-		var rail := deco(Vector3(-L / 2.0, rise / 2.0 + 0.85, sd), Vector3(len3 - 1.4, 0.08, 0.06), M.wood_dark_ramp, body)
+		var kk := (L - 1.4) / L
+		var rail := pr("Handlauf", Vector3(-L / 2.0, rise / 2.0 + 0.95, sd), 0.0, {}, body)
+		rail.scale.x = len3 * kk
 		rail.rotation.z = -ang
+		var bal: Array = []
+		var m := int(L * kk / 0.24)
+		for k3 in range(1, m):
+			var f2 := (0.7 + L * kk * k3 / m) / L
+			bal.append(Transform3D(Basis(), Vector3(-L * f2, rise * f2 + 0.02, sd)))
+		HdProps.viele(body, "Baluster", bal)
+		for f3 in [0.7 / L, 1.0 - 0.7 / L]:
+			pr("Gelaenderpfosten", Vector3(-L * f3, rise * f3, sd), 0.0, {}, body)
 		var rc := CollisionShape3D.new()
 		var rs := BoxShape3D.new()
 		rs.size = Vector3(len3 - 1.4, 1.2, 0.08)
@@ -1145,10 +1255,6 @@ func _make_ramp(pivot: Vector3, rise: float, tips: Array, period: float, t0: flo
 		rc.position = Vector3(-L / 2.0, rise / 2.0 + 0.5, sd)
 		rc.rotation.z = -ang
 		body.add_child(rc)
-		var k2 := 0.7 / L
-		while k2 <= 1.0 - 0.7 / L + 0.001:
-			deco(Vector3(-L * k2, rise * k2 + 0.4, sd), Vector3(0.05, 0.8, 0.05), M.wood_dark_ramp, body)
-			k2 += (1.0 - 1.4 / L) / (10.0 if L > 10.0 else 5.0)
 	# Sperrkette am Ende (nur während des Schwenkens)
 	var gate := CollisionShape3D.new()
 	var gs := BoxShape3D.new()
@@ -1223,11 +1329,18 @@ func _build_stock1() -> void:
 	solid(15.8, 16.2, -25.0, -19.0, 0.0, 4.2, M.stone)
 	solid(15.8, 16.2, -17.0, -12.0, 0.0, 4.2, M.stone)
 	deco(Vector3(16.0, 3.55, -18.0), Vector3(0.4, 1.3, 2.0), M.stone)
+	leisten("stock1", M.trim, M.wood_dark)
+	raumlicht("stock1", Color(0.36, 0.37, 0.36), 0.55, [[Vector3(22.0, 3.2, -18.5), 0.9, 9.0, Color(0.85, 0.92, 1.0)]])
+	for sx in [15.77, 16.23]:      # Steinrahmen um die Türöffnung, Sockel an der Trennwand
+		for z in [-19.09, -16.91]:
+			deco(Vector3(sx, 1.45, z), Vector3(0.1, 2.9, 0.2), M.trim)
+		deco(Vector3(sx, 3.0, -18.0), Vector3(0.12, 0.24, 2.5), M.trim)
+	for q in [[-22.05, 5.8], [-14.4, 4.8]]:
+		deco(Vector3(15.77, 0.16, q[0]), Vector3(0.08, 0.32, q[1]), M.trim)
 	# Türblatt (Angel bei z -17); geschlossen wäre rotation.y = PI/2, normal steht es offen
 	bath_door = Node3D.new()
 	add_child(bath_door)
-	deco(Vector3(0, 1.45, -1.0), Vector3(0.08, 2.8, 1.9), M.wood_dark, bath_door)
-	deco(Vector3(0.06, 1.4, -1.7), Vector3(0.06, 0.08, 0.08), M.brass, bath_door)
+	pr("Tuerblatt_Klo", Vector3.ZERO, 0.0, {}, bath_door)
 	set_bath_door(false)
 	sign_text("Mädchen", Vector3(15.75, 3.4, -18.0), -PI / 2, 30)
 	# Fliesenboden in der Toilette
@@ -1237,20 +1350,24 @@ func _build_stock1() -> void:
 		var n := Node3D.new()
 		add_child(n)
 		n.position = Vector3(x, Y0, -12.35)
-		deco(Vector3(0, 0.85, 0), Vector3(0.9, 0.25, 0.55), M.porcelain, n)
-		deco(Vector3(0, 0.4, 0.1), Vector3(0.2, 0.8, 0.2), M.porcelain, n)
-		deco(Vector3(0, 1.1, 0.2), Vector3(0.05, 0.25, 0.05), M.brass, n)
+		pr("Waschbecken", Vector3.ZERO, PI, {}, n)
 		sinks.append(n)
 		# Spiegel hängt fest an der Wand (fällt nicht mit um)
-		deco(Vector3(x, 1.75, -12.03), Vector3(0.78, 0.88, 0.03), M.wood_dark)
-		deco(Vector3(x, 1.75, -12.05), Vector3(0.7, 0.8, 0.03), st.col_mat(Color(0.62, 0.66, 0.68), 0.08, 0.7))
+		pr("Spiegel", Vector3(x, 1.3, -12.05), PI)
+	# Wandfliesen halbhoch mit Abschlussleiste
+	for q in [[Vector3(23.1, 0, -12.02), Vector3(13.8, 0, 0.04)], [Vector3(23.1, 0, -24.98), Vector3(13.8, 0, 0.04)], [Vector3(29.98, 0, -18.5), Vector3(0.04, 0, 12.96)],
+			[Vector3(16.22, 0, -22.1), Vector3(0.04, 0, 5.8)], [Vector3(16.22, 0, -14.4), Vector3(0.04, 0, 4.8)]]:
+		deco((q[0] as Vector3) + Vector3(0, 0.58, 0), (q[1] as Vector3) + Vector3(0, 1.16, 0), M.tile)
+		deco((q[0] as Vector3) + Vector3(0, 1.19, 0), (q[1] as Vector3) + Vector3(0.03, 0.06, 0.03), M.trim)
 	# Kabinen an der Südwand
 	for i in 4:
 		var x := 20.0 + i * 1.8
-		solid(x - 0.85, x - 0.8, -25.0, -23.4, 0.0, 2.1, M.wood)
-		deco(Vector3(x, 1.05, -23.4), Vector3(1.4, 2.0, 0.05), M.wood)
-		cyl(Vector3(x, 0.25, -24.5), 0.22, 0.5, M.porcelain)
-	solid(26.95, 27.0, -25.0, -23.4, 0.0, 2.1, M.wood)
+		solid(x - 0.85, x - 0.8, -25.0, -23.4, 0.0, 2.1, null)
+		pr("Kabinenwand", Vector3(x - 0.825, 0, -24.2))
+		pr("Kabinentuer", Vector3(x + 0.075, 0, -23.42), 0.0, { "size": Vector3(1.72, 1.88, 0.1) }).position.y += 0.15
+		pr("Toilette", Vector3(x + 0.075, 0, -24.6))
+	solid(26.375, 26.425, -25.0, -23.4, 0.0, 2.1, null)
+	pr("Kabinenwand", Vector3(26.4, 0, -24.2))
 	torch(Vector3(8.25, 2.4, -16.0), false, -1.0)
 	torch(Vector3(29.75, 2.6, -15.0), false, 1.0)
 	torch(Vector3(29.75, 2.6, -21.5), false, 1.0)
@@ -1371,7 +1488,8 @@ func _process(dt: float) -> void:
 	_update_zone()
 	if zone == "schulleiter" and hm_orb:
 		hm_orb.rotation.y += dt * 1.3
-		hm_bird.position.y = Y0 + 1.72 + 0.015 * sin(g.t * 2.0)
+		hm_orb.rotation.x = sin(g.t * 0.8) * 0.9
+		hm_bird.position.y = Y0 + 1.68 + 0.015 * sin(g.t * 2.0)
 		hm_bird.rotation.y = PI / 2 + 0.3 * sin(g.t * 0.37)
 	# bewegliche Treppen schwenken regelmäßig zwischen ihren Absätzen hin und her (auch mit Filch darauf)
 	if ramps_frozen:

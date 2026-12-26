@@ -82,33 +82,22 @@ func on_wake() -> void:
 func _build(id: String) -> void:
 	if annex == null:
 		return
-	var st = annex.st
 	match id:
 		"teppich":
-			annex.deco(Vector3(0.2, 0.012, -63.3), Vector3(3.0, 0.02, 2.2), st.col_mat(Color(0.55, 0.12, 0.12), 0.95))
-			annex.deco(Vector3(0.2, 0.014, -63.3), Vector3(2.6, 0.02, 1.8), st.col_mat(Color(0.75, 0.55, 0.22), 0.95))
-			annex.deco(Vector3(0.2, 0.016, -63.3), Vector3(2.3, 0.02, 1.5), st.col_mat(Color(0.5, 0.1, 0.12), 0.95))
+			annex.teppich(Vector3(0.9, 0.012, -62.6), 3.6, 2.4, PI / 2)
 		"gemaelde":
 			# Rückwand, rechts neben der Fackel
-			annex.deco(Vector3(2.4, 1.9, -66.94), Vector3(1.3, 1.0, 0.06), annex.M.wood_dark)
-			annex.deco(Vector3(2.4, 1.9, -66.9), Vector3(1.14, 0.84, 0.02), st.col_mat(Color(0.85, 0.5, 0.25), 0.9))
-			annex.deco(Vector3(2.4, 1.8, -66.88), Vector3(0.5, 0.4, 0.02), st.col_mat(Color(0.35, 0.3, 0.27), 0.9))
-			annex.deco(Vector3(2.4, 2.07, -66.88), Vector3(0.26, 0.22, 0.02), st.col_mat(Color(0.35, 0.3, 0.27), 0.9))
-			annex.deco(Vector3(2.34, 2.1, -66.87), Vector3(0.04, 0.04, 0.02), st.col_mat(Color(0.95, 0.85, 0.2), 0.5))
-			annex.deco(Vector3(2.46, 2.1, -66.87), Vector3(0.04, 0.04, 0.02), st.col_mat(Color(0.95, 0.85, 0.2), 0.5))
+			annex.pr("Bild_Norris", Vector3(2.4, 1.95, -67.0))
 		"sessel":
-			var c: Color = Color(0.3, 0.42, 0.3)
-			annex.solid(-2.7, -1.7, -60.5, -59.6, 0.0, 0.45, st.col_mat(c, 0.9))
-			annex.deco(Vector3(-2.2, 0.95, -59.65), Vector3(1.0, 1.0, 0.18), st.col_mat(c, 0.9))
-			annex.deco(Vector3(-2.68, 0.65, -60.05), Vector3(0.14, 0.4, 0.9), st.col_mat(c, 0.9))
-			annex.deco(Vector3(-1.72, 0.65, -60.05), Vector3(0.14, 0.4, 0.9), st.col_mat(c, 0.9))
-			annex.deco(Vector3(-2.2, 0.5, -60.1), Vector3(0.6, 0.1, 0.5), st.col_mat(Color(0.75, 0.35, 0.5), 0.95))
+			annex.solid(-2.7, -1.7, -60.5, -59.6, 0.0, 0.45, null)
+			annex.pr("Ohrensessel", Vector3(-2.2, 0, -60.0), PI)
 		"leuchter":
-			annex.deco(Vector3(0.0, 2.95, -63.0), Vector3(0.04, 0.5, 0.04), annex.M.iron)
-			annex.deco(Vector3(0.0, 2.68, -63.0), Vector3(0.9, 0.05, 0.9), annex.M.iron)
+			annex.pr("Kronleuchter", Vector3(0.0, 3.1, -63.0), 0.3)
+			var fl: Array = []
 			for k in 6:
-				var a := TAU * k / 6.0
-				annex.deco(Vector3(cos(a) * 0.4, 2.78, -63.0 + sin(a) * 0.4), Vector3(0.05, 0.16, 0.05), annex.M.paper)
+				var a := TAU * k / 6.0 - 0.3
+				fl.append(Vector3(cos(a) * 0.4, Annex.Y0 + 3.1 - 0.43, -63.0 + sin(a) * 0.4))
+			HdProps.flammen(annex, fl, 0.26)
 			var l := OmniLight3D.new()
 			l.light_color = Color(1.0, 0.82, 0.55)
 			l.light_energy = 1.1

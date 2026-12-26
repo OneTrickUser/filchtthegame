@@ -211,16 +211,16 @@ func place_trophy() -> void:
 	trophy = Node3D.new()
 	add_child(trophy)
 	var gold := annex.st.col_mat(Color(0.95, 0.75, 0.25), 0.25, 0.9, Color(0.6, 0.45, 0.1), 0.6)
-	annex.deco(Vector3(-3.82, 1.55, -63.6), Vector3(0.3, 0.05, 0.6), annex.M.wood_dark, trophy)
-	annex.deco(Vector3(-3.78, 1.62, -63.6), Vector3(0.16, 0.1, 0.16), annex.M.wood_dark, trophy)
+	# steht oben auf dem Aktenschrank
+	annex.deco(Vector3(-3.6, 2.16, -62.0), Vector3(0.2, 0.1, 0.2), annex.M.wood_dark, trophy)
 	var b := MeshInstance3D.new()
 	var sm := SphereMesh.new()
 	sm.radius = 0.09; sm.height = 0.18
 	b.mesh = sm
 	b.material_override = gold
 	trophy.add_child(b)
-	b.position = Vector3(-3.78, Annex.Y0 + 1.76, -63.6)
-	annex.sign_text("Goldener Flummi", Vector3(-3.8, 2.0, -63.6), PI / 2, 16)
+	b.position = Vector3(-3.6, Annex.Y0 + 2.3, -62.0)
+	annex.sign_text("Goldener Flummi", Vector3(-3.28, 2.2, -62.0), PI / 2, 16)
 	for c in trophy.get_children():
 		if c is MeshInstance3D and c != b:
 			c.position.y += Annex.Y0
@@ -231,26 +231,25 @@ func _office_props() -> void:
 		return
 	var Y := Annex.Y0
 	# Schwarzes Brett neben der Tür
-	annex.deco(Vector3(2.3, 1.6, -59.12), Vector3(1.3, 0.9, 0.05), annex.st.col_mat(Color(0.45, 0.32, 0.2), 0.9))
+	annex.pr("Pinnwand", Vector3(2.3, 1.6, -59.0), PI)
 	for k in 5:
-		annex.deco(Vector3(1.9 + (k % 3) * 0.32, 1.78 - (k / 3) * 0.36, -59.16), Vector3(0.24, 0.3, 0.01), annex.M.paper)
+		annex.pr("Zettel_%d" % (k % 3), Vector3(1.92 + (k % 3) * 0.36, 1.95 - (k / 3) * 0.37, -59.045), PI).rotation.z = 0.09 * sin(k * 5.0)
 	annex.sign_text("Nebenjobs", Vector3(2.3, 2.2, -59.15), PI, 22)
 	# Brett mit den Katzenberichten (Rückwand, links neben der Fackel)
-	annex.deco(Vector3(-2.2, 1.6, -66.95), Vector3(1.1, 0.9, 0.05), annex.st.col_mat(Color(0.4, 0.28, 0.18), 0.9))
+	annex.pr("Pinnwand", Vector3(-2.2, 1.6, -67.0))
 	for k in 4:
-		annex.deco(Vector3(-2.45 + (k % 2) * 0.5, 1.78 - (k / 2) * 0.36, -66.91), Vector3(0.24, 0.3, 0.01), annex.M.paper)
+		annex.pr("Zettel_%d" % ((k + 1) % 3), Vector3(-2.5 + (k % 2) * 0.58, 1.95 - (k / 2) * 0.37, -66.955)).rotation.z = 0.1 * sin(k * 4.0 + 1.0)
 	annex.sign_text("Katzenberichte", Vector3(-2.2, 2.2, -66.9), 0.0, 20)
 	g.add_interact({ "pos": Vector3(-2.4, Y, -65.9), "r": 1.1, "label": "Katzenberichte ansehen", "extra": true, "who": "any", "on_done": _cat_board })
 	g.add_interact({ "pos": Vector3(2.3, Y, -59.9), "r": 1.2, "label": "Schwarzes Brett lesen", "extra": true, "on_done": _board })
 	# Aktenschrank „Konfisziert & höchst gefährlich“ (gibt's schon an der Westwand) + Fundkiste davor
-	annex.solid(-3.95, -3.35, -60.9, -60.3, 0.0, 0.45, annex.st.col_mat(Color(0.55, 0.42, 0.25), 0.9))
-	annex.deco(Vector3(-3.65, 0.46, -60.6), Vector3(0.62, 0.03, 0.62), annex.M.wood_dark)
+	annex.solid(-3.95, -3.35, -60.9, -60.3, 0.0, 0.45, null)
+	annex.pr("Kiste", Vector3(-3.65, 0, -60.6), 0.0, { "size": Vector3(0.6, 0.48, 0.6) })
 	annex.sign_text("Fundkiste", Vector3(-3.3, 0.62, -60.6), PI / 2, 14)
 	g.add_interact({ "pos": Vector3(-2.6, Y, -63.2), "r": 1.2, "label": "Aktenschrank & Fundkiste", "extra": true, "who": "any", "on_done": _drawer })
 	# Pritsche
-	annex.solid(2.55, 3.35, -64.4, -62.2, 0.0, 0.42, annex.M.wood_dark)
-	annex.deco(Vector3(2.95, 0.46, -63.3), Vector3(0.78, 0.08, 2.1), annex.st.col_mat(Color(0.35, 0.3, 0.42), 0.95))
-	annex.deco(Vector3(2.95, 0.53, -64.05), Vector3(0.6, 0.08, 0.4), annex.M.paper)
+	annex.solid(2.55, 3.35, -64.4, -62.2, 0.0, 0.42, null)
+	annex.pr("Pritsche", Vector3(2.95, 0, -63.3))
 	g.add_interact({ "pos": Vector3(2.2, Y, -63.3), "r": 1.1, "label": func(): return "Schlafen (bis zum Abend)" if not g.dark_level else "Schlafen (bis zum Morgen)",
 		"extra": true, "on_done": _sleep })
 

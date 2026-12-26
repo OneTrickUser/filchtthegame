@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -33,6 +33,15 @@ const MAT := {
 	"Dach_Fern": ["roof", Color(0.13, 0.14, 0.19), {"scale": 0.14}],
 	"Stoff_Rot": ["velvet", Color(0.34, 0.05, 0.06), {"scale": 1.6}],
 	"Stoff_Sack": ["sack", Color(0.45, 0.36, 0.23), {}],
+	"Stein_Wand": ["block", Color(0.33, 0.3, 0.26), {"scale": 0.85}],
+	"Stein_Trim": ["trim", Color(0.42, 0.39, 0.34), {"scale": 0.8}],
+	"Holz_Tisch": ["wood_dark", Color(0.27, 0.155, 0.085), {"scale": 1.3, "rough_mul": 0.62}],
+	"Stein_Dunkel": ["block", Color(0.25, 0.23, 0.2), {"scale": 0.9}],
+	"Stein_Saeule": ["stone", Color(0.36, 0.33, 0.28), {"scale": 0.8}],
+	"Stein_Grau": ["rock", Color(0.3, 0.3, 0.29), {"scale": 5.0, "normal_strength": 0.5}],
+	"Holz_Tuer": ["beam", Color(0.27, 0.17, 0.1), {"scale": 1.2}],
+	"Stoff_Haus": ["velvet", Color(0.36, 0.045, 0.05), {"scale": 1.6}],
+	"Stoff_Violett": ["velvet", Color(0.16, 0.05, 0.2), {"scale": 1.6}],
 	"Stroh": ["thatch", Color(0.55, 0.42, 0.2), {"scale": 1.4}],
 }
 static var _mesh := {}
@@ -81,6 +90,83 @@ static func material(nm: String) -> Material:
 			"Lampe": m = _e(Color(1.0, 0.86, 0.62), Color(1.0, 0.72, 0.4), 3.2)
 			"Glas_Tag": m = _e(Color(0.5, 0.56, 0.6), Color(0.8, 0.9, 1.0), 0.9)
 			"Glut": m = _e(Color(0.5, 0.1, 0.02), Color(1.0, 0.3, 0.06), 3.0)
+			"Gold_Geschirr": m = _p(Color(0.92, 0.66, 0.28), "rusty_metal_02", 3.0, 0.5, 0.06); m.metallic = 0.85; m.emission_enabled = true; m.emission = Color(0.5, 0.28, 0.08); m.emission_energy_multiplier = 0.06
+			"Glas_Klar":
+				m = _s(Color(0.7, 0.8, 0.85, 0.07), 0.05); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.5; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Glas_Bernstein": m = _e(Color(0.4, 0.2, 0.03), Color(1.0, 0.55, 0.1), 0.6); m.roughness = 0.1
+			"Glas_Nacht": m = _e(Color(0.015, 0.02, 0.05), Color(0.12, 0.2, 0.5), 0.22)
+			"Edelstein": m = _s(Color(0.7, 0.02, 0.05), 0.3); m.metallic_specular = 0.5; m.emission_enabled = true; m.emission = Color(0.5, 0.01, 0.03); m.emission_energy_multiplier = 0.35
+			"Seil": m = _p(Color(0.42, 0.33, 0.2), "hessian_230", 6.0)
+			"Russ": m = _p(Color(0.025, 0.022, 0.02), "rock_face_03", 1.0)
+			"Stoff_Sessel": m = _p(Color(0.1, 0.17, 0.1), "velour_velvet", 1.2, 0.95, 0.7); m.rim_enabled = true; m.rim = 0.35
+			"Kissen_Rosa": m = _p(Color(0.55, 0.22, 0.34), "velour_velvet", 2.0, 0.95, 0.7)
+			"Kork": m = _p(Color(0.42, 0.27, 0.15), "hessian_230", 5.0, 1.0, 0.8)
+			"Decke_Flicken": m = _p(Color(0.24, 0.2, 0.3), "wool_boucle", 2.5, 1.0, 1.0)
+			"Leder_Violett": m = _p(Color(0.24, 0.07, 0.2), "brown_leather", 3.0, 0.75)
+			"Leder_Gruen": m = _p(Color(0.07, 0.17, 0.1), "brown_leather", 3.0, 0.75)
+			"Bucheinband":
+				m = _p(Color(1, 1, 1), "brown_leather", 1.0, 0.72, 0.7); m.vertex_color_use_as_albedo = true
+			"Buchgold": m = _p(Color(0.62, 0.45, 0.2), "rusty_metal_02", 1.0, 0.5, 0.2); m.metallic = 0.7; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Tinte": m = _s(Color(0.05, 0.035, 0.03), 0.8)
+			"Siegel_Gruen": m = _s(Color(0.03, 0.2, 0.07), 0.28); m.clearcoat_enabled = true
+			"Glas_Flasche": m = _s(Color(0.03, 0.06, 0.07), 0.05); m.metallic_specular = 0.9
+			"Feder": m = _s(Color(0.75, 0.7, 0.6), 0.85); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Gusseisen_Schwarz": m = _p(Color(0.045, 0.043, 0.042), "rusty_metal_02", 2.2, 0.6, 0.55); m.metallic = 0.35
+			"Blech": m = _p(Color(0.34, 0.35, 0.36), "rusty_metal_02", 2.6, 0.55, 0.35); m.metallic = 0.75
+			"Gebraeu": m = _e(Color(0.12, 0.35, 0.08), Color(0.22, 0.75, 0.15), 0.7); m.roughness = 0.08
+			"Stinkbombe": m = _s(Color(0.26, 0.38, 0.09), 0.5)
+			"Spielzeug_Rot": m = _p(Color(0.55, 0.05, 0.04), "painted_plaster_wall", 3.0, 0.4, 0.3)
+			"Spielzeug_Gelb": m = _p(Color(0.75, 0.52, 0.06), "painted_plaster_wall", 3.0, 0.45, 0.3)
+			"Spielzeug_Blau": m = _p(Color(0.06, 0.14, 0.45), "painted_plaster_wall", 3.0, 0.4, 0.3)
+			"Spielzeug_Gruen": m = _p(Color(0.08, 0.36, 0.12), "painted_plaster_wall", 3.0, 0.45, 0.3)
+			"Spielzeug_Rosa": m = _s(Color(0.8, 0.3, 0.45), 0.35)
+			"Halm": m = _s(Color(0.62, 0.48, 0.22), 0.9); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Halm_Dunkel": m = _s(Color(0.38, 0.28, 0.12), 0.95); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Wasserflaeche": m = _s(Color(0.05, 0.065, 0.06), 0.03); m.metallic_specular = 0.8
+			"Lampenschirm": m = _e(Color(0.05, 0.22, 0.12), Color(0.08, 0.5, 0.2), 0.7); m.roughness = 0.12; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Globus": m = _p(Color(0.42, 0.34, 0.2), "rock_face_03", 0.7, 0.45, 0.35)
+			"Kristall": m = _e(Color(0.6, 0.7, 0.85), Color(0.5, 0.65, 1.0), 0.8); m.roughness = 0.05
+			"Zitronendrop": m = _s(Color(0.95, 0.75, 0.08), 0.18); m.clearcoat_enabled = true
+			"Rune": m = _e(Color(0.3, 0.34, 0.4), Color(0.5, 0.65, 1.0), 0.5)
+			"Gedanken": m = _e(Color(0.6, 0.65, 0.75), Color(0.6, 0.72, 1.0), 1.3); m.roughness = 0.05
+			"Filz_Alt": m = _p(Color(0.2, 0.135, 0.08), "hessian_230", 5.0, 1.0, 1.2)
+			"Feder_Rot": m = _p(Color(0.62, 0.06, 0.02), "wool_boucle", 5.0, 0.7, 0.8); m.rim_enabled = true; m.rim = 0.5
+			"Feder_Gold": m = _e(Color(0.85, 0.45, 0.08), Color(1.0, 0.4, 0.05), 0.35); m.rim_enabled = true; m.rim = 0.5
+			"Porzellan": m = _s(Color(0.8, 0.79, 0.75), 0.12); m.clearcoat_enabled = true; m.clearcoat = 0.6; m.clearcoat_roughness = 0.05
+			"Spiegelglas": m = _s(Color(0.55, 0.58, 0.6), 0.06); m.metallic = 0.95
+			"Laken": m = _p(Color(0.72, 0.68, 0.6), "poly_wool_herringbone", 6.0, 1.0, 0.4)
+			"Portraet0", "Portraet1", "Portraet2", "Portraet3", "Portraet4", "Portraet5", "Portraet6", "Portraet7", "Bild_Katze":
+				var bt := "res://assets/bilder/portraet_%s.jpg" % (nm.substr(8) if nm != "Bild_Katze" else "norris")
+				m = _s(Color(1, 1, 1), 0.38)
+				if ResourceLoader.exists(bt):
+					m.albedo_texture = load(bt)
+				m.uv1_scale = Vector3(1.0 / 0.8, 1.0 / 1.1, 1) if nm != "Bild_Katze" else Vector3(1.0 / 1.14, 1.0 / 0.84, 1)
+				m.uv1_offset = Vector3(0.5, 1.0 - m.uv1_scale.y, 0)   # Bildunterkante sitzt bei v = 1
+				m.normal_enabled = true
+				m.normal_texture = HdMat.tex("hessian_230", "nor_gl")
+				m.normal_scale = 0.25
+			"Braten": m = _p(Color(0.5, 0.235, 0.075), "painted_plaster_wall", 6.0, 0.42, 0.6); m.clearcoat_enabled = true; m.clearcoat = 0.5; m.clearcoat_roughness = 0.3
+			"Kruste": m = _p(Color(0.62, 0.37, 0.15), "rock_face_03", 5.0, 0.75, 0.6)
+			"Kartoffel": m = _p(Color(0.72, 0.5, 0.2), "painted_plaster_wall", 8.0, 0.6, 0.7)
+			"Moehre": m = _s(Color(0.8, 0.3, 0.05), 0.45)
+			"Gruen": m = _s(Color(0.17, 0.36, 0.06), 0.45)
+			"Knochen": m = _s(Color(0.85, 0.79, 0.66), 0.6)
+			"Soße": m = _s(Color(0.12, 0.05, 0.02), 0.2)
+			"Apfel_Rot": m = _s(Color(0.55, 0.035, 0.03), 0.22)
+			"Apfel_Gruen": m = _s(Color(0.36, 0.5, 0.08), 0.25)
+			"Orange": m = _p(Color(0.88, 0.38, 0.04), "painted_plaster_wall", 12.0, 0.5, 0.5)
+			"Traube": m = _s(Color(0.16, 0.03, 0.13), 0.25)
+			"Korb": m = _p(Color(0.45, 0.3, 0.14), "hessian_230", 5.0, 0.9, 1.6)
+			"Pudding": m = _s(Color(0.2, 0.08, 0.035), 0.16); m.clearcoat_enabled = true
+			"Sahne": m = _s(Color(0.93, 0.89, 0.8), 0.5)
+			"Wachs_Kerze": m = _e(Color(0.86, 0.79, 0.62), Color(1.0, 0.55, 0.22), 0.16); m.roughness = 0.45
+			"Hallenglas_stern", "Hallenglas_mond", "Hallenglas_kelch", "Hallenglas_baum", "Hallenglas_schluessel":
+				var hg := ShaderMaterial.new()
+				hg.shader = load("res://shaders/stained.gdshader")
+				hg.set_shader_parameter("tex", load("res://assets/bilder/glas_%s.jpg" % nm.substr(11)))
+				hg.set_shader_parameter("size", Vector2(1.1, 5.4))
+				hg.set_shader_parameter("energy", 0.8)
+				m = hg
 			"Fenster_Zug", "Fenster_Tuer":
 				var t: Texture2D = load("res://assets/bilder/%s.jpg" % ("zugfenster" if nm == "Fenster_Zug" else "zugtuer"))
 				var w := StandardMaterial3D.new()
@@ -149,4 +235,45 @@ static func make(name: String, pos: Vector3, yaw := 0.0, o := {}) -> MeshInstanc
 			var nm := (_mesh[name] as Mesh).surface_get_material(i).resource_name
 			if o.mat.has(nm):
 				mi.set_surface_override_material(i, o.mat[nm])
+	return mi
+
+# Viele gleiche Teile in einem Rutsch (MultiMesh)
+static func viele(parent: Node3D, name: String, xf: Array, schatten := true, farben: Array = []) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = not farben.is_empty()
+	mm.mesh = mesh(name)
+	mm.instance_count = xf.size()
+	for i in xf.size():
+		mm.set_instance_transform(i, xf[i])
+		if i < farben.size():
+			mm.set_instance_color(i, farben[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	if not schatten:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
+	return mi
+
+# Kerzenflammen (Punkte = Dochtspitzen); bob: Phasen für schwebende Kerzen
+static func flammen(parent: Node3D, punkte: Array, groesse := 0.3, bob := 0.0, phasen: Array = [], hof := 0.10) -> MultiMeshInstance3D:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/kerzenflamme.gdshader")
+	m.set_shader_parameter("bob", bob)
+	m.set_shader_parameter("hof", hof)
+	q.material = m
+	mm.mesh = q
+	mm.instance_count = punkte.size()
+	for i in punkte.size():
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * groesse), punkte[i]))
+		mm.set_instance_custom_data(i, Color(phasen[i] if i < phasen.size() else 0.0, 0, 0, 0))
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	parent.add_child(mi)
 	return mi

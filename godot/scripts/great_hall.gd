@@ -20,91 +20,158 @@ func build_feast(parent: Node3D) -> void:
 	root.name = "GreatHall"
 	root.position = AT
 	parent.add_child(root)
-	M.floor = hd("flag", Color(0.28, 0.25, 0.22))
-	M.wall = hd("block", Color(0.36, 0.3, 0.23))
-	M.wood = hd("wood", Color(0.31, 0.19, 0.1))
-	M.gold = col_mat(Color(0.85, 0.65, 0.25), 0.35, 0.8)
-	M.plate = col_mat(Color(0.9, 0.75, 0.35), 0.3, 0.9)
-	M.candle = col_mat(Color(1, 0.95, 0.85), 0.5, 0.0, Color(1.0, 0.85, 0.55), 1.2)
-	M.flame = col_mat(Color(1, 0.8, 0.4), 0.5, 0.0, Color(1.0, 0.7, 0.3), 6.0)
-	M.win = col_mat(Color(0.2, 0.25, 0.45), 0.2, 0.0, Color(0.25, 0.32, 0.6), 0.9)
-	M.food = col_mat(Color(0.6, 0.35, 0.15), 0.7)
-	M.food2 = col_mat(Color(0.75, 0.55, 0.2), 0.7)
-	# Boden, Wände (ohne Decke), Fenster an den Längsseiten
-	box(Vector3(0, -0.1, -L / 2), Vector3(W, 0.2, L + 2), M.floor, false)
-	box(Vector3(-W / 2 - 0.4, H / 2, -L / 2), Vector3(0.8, H, L + 2), M.wall, false)
-	box(Vector3(W / 2 + 0.4, H / 2, -L / 2), Vector3(0.8, H, L + 2), M.wall, false)
-	box(Vector3(0, H / 2, 1.2), Vector3(W + 1.6, H, 0.8), M.wall, false)
-	box(Vector3(0, H / 2, -L - 1.2), Vector3(W + 1.6, H, 0.8), M.wall, false)
-	for i in 6:
-		var z := -4.0 - i * 7.0
-		for sx in [-1.0, 1.0]:
-			var wn := box(Vector3(sx * (W / 2 - 0.02), 7.5, z), Vector3(0.06, 5.0, 1.6), M.win, false)
-			wn.rotation.y = 0.0
-			box(Vector3(sx * (W / 2 - 0.05), 10.2, z), Vector3(0.1, 0.4, 1.9), M.wall, false)
-	# Hausbanner über den Tischen an der Stirnwand hinter dem Eingang
-	for i in 4:
-		box(Vector3(TABLE_X[i], 8.0, 0.75), Vector3(1.6, 4.0, 0.06), col_mat(HOUSE_COL[i], 0.7), false)
-		box(Vector3(TABLE_X[i], 10.05, 0.74), Vector3(1.7, 0.12, 0.08), M.gold, false)
-	# Haustische mit Bänken, Tellern und Essen
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	for tx in TABLE_X:
-		box(Vector3(tx, 0.72, -17.0), Vector3(1.1, 0.06, 30.0), M.wood, false)
-		box(Vector3(tx, 0.35, -17.0), Vector3(0.7, 0.7, 29.4), M.wood, false)
-		for sx in [-0.95, 0.95]:
-			box(Vector3(tx + sx, 0.22, -17.0), Vector3(0.42, 0.44, 30.0), M.wood, false)
-		var z := -3.4
-		while z > -31.0:
-			for sx in [-0.32, 0.32]:
-				cyl(Vector3(tx + sx, 0.76, z), 0.14, 0.02, M.plate, "y", null, -1.0, 12)
-			if rng.randf() < 0.45:
-				cyl(Vector3(tx, 0.82, z + 0.5), 0.16, 0.1, M.food if rng.randf() < 0.5 else M.food2, "y", null, 0.2, 10)
-			z -= 1.3
-	# Lehrertisch auf dem Podest
-	box(Vector3(0, 0.25, -L + 2.5), Vector3(W - 1.0, 0.5, 5.0), M.wood, false)
-	box(Vector3(0, 1.22, -L + 2.2), Vector3(12.0, 0.06, 1.2), M.wood, false)
-	box(Vector3(0, 0.85, -L + 2.2), Vector3(11.6, 0.7, 0.9), M.wood, false)
-	box(Vector3(0, 2.6, -L + 0.6), Vector3(1.4, 2.2, 0.3), M.gold, false)
-	# schwebende Kerzen (eine MultiMesh für alle) + ein paar warme Lichter
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.045
-	cm.bottom_radius = 0.045
-	cm.height = 0.32
-	cm.radial_segments = 6
-	cm.material = M.candle
-	mm.mesh = cm
-	mm.instance_count = 140
-	var fm := MultiMesh.new()
-	fm.transform_format = MultiMesh.TRANSFORM_3D
-	var sm := SphereMesh.new()
-	sm.radius = 0.04
-	sm.height = 0.1
-	sm.radial_segments = 6
-	sm.rings = 3
-	sm.material = M.flame
-	fm.mesh = sm
-	fm.instance_count = 140
-	for i in 140:
-		var p := Vector3(rng.randf_range(-W / 2 + 1.0, W / 2 - 1.0), rng.randf_range(4.0, 7.5), rng.randf_range(-L + 1.0, -1.0))
-		mm.set_instance_transform(i, Transform3D(Basis(), p))
-		fm.set_instance_transform(i, Transform3D(Basis(), p + Vector3(0, 0.2, 0)))
-	for m in [mm, fm]:
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = m
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		root.add_child(mi)
+	M.floor = hd("flag", Color(0.3, 0.265, 0.22), {"rough_mul": 0.62})
+	box(Vector3(0, -0.1, -L / 2), Vector3(W + 1.0, 0.2, L + 3), M.floor, false)
+	_raum()
+	_tische()
+	_podest()
+	_kerzen()
+	var rp := ReflectionProbe.new()          # Gold und Glas spiegeln die Halle statt den Nachthimmel
+	rp.size = Vector3(W + 1.6, 16.0, L + 2.0)
+	rp.position = Vector3(0, 7.9, -L / 2)
+	rp.origin_offset = Vector3(0, -4.5, 6.0)
+	rp.interior = true
+	rp.ambient_mode = ReflectionProbe.AMBIENT_COLOR
+	rp.ambient_color = Color(0.32, 0.25, 0.2)
+	rp.ambient_color_energy = 0.55
+	rp.update_mode = ReflectionProbe.UPDATE_ONCE
+	root.add_child(rp)
 	for i in 6:
 		var ol := OmniLight3D.new()
-		ol.position = Vector3(-4.0 if i % 2 == 0 else 4.0, 6.0, -4.0 - i * 7.0)
-		ol.light_color = Color(1.0, 0.78, 0.5)
-		ol.light_energy = 3.6
-		ol.omni_range = 15.0
+		ol.position = Vector3(-3.4 if i % 2 == 0 else 3.4, 6.2, -4.0 - i * 7.0)
+		ol.light_color = Color(1.0, 0.72, 0.42)
+		ol.light_energy = 4.4
+		ol.omni_range = 16.0
+		ol.light_specular = 0.25
+		ol.omni_attenuation = 0.9
+		ol.shadow_enabled = i == 1 or i == 5
+		ol.shadow_blur = 2.0
 		root.add_child(ol)
 
-# Schüler auf die Bänke setzen (tiefer gestellt, Beine stecken in der Bank), Lehrer an den Lehrertisch
+# Wände mit Maßwerkfenstern, Stirnwände, Hammerbalken-Binder unter dem verzauberten Himmel, Banner
+func _raum() -> void:
+	for i in 6:
+		var z := -4.0 - i * 7.0
+		prop("Halle_Joch_A" if i % 2 == 0 else "Halle_Joch_B", Vector3(-W / 2, 0, z), PI / 2)
+		prop("Halle_Joch_B" if i % 2 == 0 else "Halle_Joch_A", Vector3(W / 2, 0, z), -PI / 2)
+	prop("Halle_Pfeiler", Vector3(-W / 2, 0, -42.5), PI / 2)
+	prop("Halle_Pfeiler", Vector3(W / 2, 0, -0.5), -PI / 2)
+	for sx in [-1.0, 1.0]:
+		for r in [[0.15, 1.3], [-43.65, 2.3]]:
+			prop("Halle_Rest", Vector3(sx * W / 2, 0, r[0]), -sx * PI / 2).scale.x = r[1]
+	prop("Halle_Stirn_Tuer", Vector3(0, 0, 0.8), PI)
+	prop("Halle_Stirn_Fenster", Vector3(0, 0, -L - 0.8))
+	var bx: Array = []
+	for i in 7:
+		bx.append(Transform3D(Basis(), Vector3(0, 9.02, -0.5 - i * 7.0)))
+	HdProps.viele(root, "Halle_Binder", bx)
+	# Hausbanner: über dem Eingang und an den Hammerbalken, das Schulwappen neben dem großen Fenster
+	var hb := ["g", "h", "r", "s"]
+	for i in 4:
+		prop("Hallenbanner_" + hb[i], Vector3([-6.7, -3.5, 3.5, 6.7][i], 12.0, 0.6), PI)
+	for q in [[-14.5, 0], [-28.5, 1]]:
+		for k in 2:
+			prop("Hallenbanner_" + hb[(q[1] * 2 + k)], Vector3(-7.4 if k == 0 else 7.4, 11.2, q[0] + 0.32))
+	for sx in [-1.0, 1.0]:
+		prop("Hallenbanner_w", Vector3(sx * 6.9, 11.6, -L - 0.5))
+
+# Vier Haustische mit Bänken, Gedecken, Speisen und Armleuchtern
+func _tische() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var tisch: Array = []
+	var bank: Array = []
+	var gedeck: Array = []
+	var leucht: Array = []
+	var fl: Array = []
+	const SPEISEN := ["Speise_Braten", "Speise_Kartoffeln", "Speise_Erbsen", "Speise_Pastete", "Speise_Obst", "Speise_Brot", "Speise_Pudding", "Kanne_Gold"]
+	var sp := {}
+	for n in SPEISEN:
+		sp[n] = []
+	for tx: float in TABLE_X:
+		for i in 10:
+			var z := -3.5 - i * 3.0
+			tisch.append(Transform3D(Basis(Vector3.UP, PI if i % 2 else 0.0), Vector3(tx, 0, z)))
+			for sx in [-0.95, 0.95]:
+				bank.append(Transform3D(Basis(Vector3.UP, PI if (i + int(sx > 0)) % 2 else 0.0), Vector3(tx + sx, 0, z)))
+			for k in 4:
+				for side in [-1.0, 1.0]:
+					var gz := z - 1.12 + k * 0.75
+					gedeck.append(Transform3D(Basis(Vector3.UP, side * PI / 2 + rng.randf_range(-0.05, 0.05)), Vector3(tx + side * 0.37, 0.767, gz + rng.randf_range(-0.03, 0.03))))
+			leucht.append(Transform3D(Basis(Vector3.UP, rng.randf() * 1.5), Vector3(tx, 0.767, z)))
+			for d in [Vector3(0, 0.36 + 0.205, 0), Vector3(0.15, 0.475, 0), Vector3(-0.15, 0.475, 0), Vector3(0, 0.475, 0.15), Vector3(0, 0.475, -0.15)]:
+				fl.append((leucht[-1] as Transform3D) * d)
+			var letzte := ""
+			for dz in [-1.05, -0.5, 0.5, 1.05]:
+				var n: String = SPEISEN[rng.randi() % SPEISEN.size()]
+				if n == letzte:
+					n = SPEISEN[(SPEISEN.find(n) + 1) % SPEISEN.size()]
+				letzte = n
+				sp[n].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU if n != "Speise_Braten" else PI / 2 + rng.randf_range(-0.2, 0.2)), Vector3(tx + rng.randf_range(-0.03, 0.03), 0.767, z + dz)))
+	HdProps.viele(root, "Haustisch", tisch)
+	HdProps.viele(root, "Hallenbank", bank)
+	HdProps.viele(root, "Gedeck", gedeck, false)
+	HdProps.viele(root, "Armleuchter", leucht)
+	for n in SPEISEN:
+		HdProps.viele(root, n, sp[n], false)
+	HdProps.flammen(root, fl, 0.26, 0.0, [], 0.07)
+
+# Podest mit Lehrertisch, Eulenpult und den Stundengläsern der Häuser
+func _podest() -> void:
+	var pd := prop("Podest", Vector3(0, 0, -L + 1.83))
+	pd.scale = Vector3(1.02, 1.0, 1.05)
+	prop("Lehrertisch", Vector3(0, 0.5, -L + 2.6))
+	prop("Tischlaeufer", Vector3(0, 0.5, -L + 2.6))
+	prop("Eulenpult", Vector3(-4.9, 0.5, -L + 4.0))
+	var fl: Array = []
+	for x in [-4.4, -2.25, -0.75, 0.95, 2.6, 4.5]:
+		prop("Armleuchter", Vector3(x, 1.305, -L + 2.45), x)
+		for d in [Vector3(0, 0.565, 0), Vector3(0.15, 0.475, 0), Vector3(-0.15, 0.475, 0), Vector3(0, 0.475, 0.15), Vector3(0, 0.475, -0.15)]:
+			fl.append(Vector3(x, 1.305, -L + 2.45) + Basis(Vector3.UP, x) * d)
+	HdProps.flammen(root, fl, 0.26, 0.0, [], 0.07)
+	for x in [-3.0, -1.5, 0.0, 1.8, 3.4]:
+		prop("Gedeck", Vector3(x, 1.305, -L + 2.3), PI)
+	var q := ["Speise_Obst", "Speise_Pastete", "Speise_Braten", "Speise_Brot", "Speise_Pudding", "Kanne_Gold", "Speise_Kartoffeln"]
+	for i in q.size():
+		prop(q[i], Vector3(-5.2 + i * 1.72, 1.305, -L + 2.86), i * 0.7)
+	for i in 4:
+		var p := Vector3(-8.25 if i < 2 else 8.25, 0, -36.6 - (i % 2) * 1.5)
+		prop("Stundenglas", p, PI / 2)
+		var e: StandardMaterial3D = HdProps.material("Edelstein").duplicate()
+		e.albedo_color = [Color(0.65, 0.02, 0.03), Color(0.85, 0.55, 0.06), Color(0.04, 0.12, 0.6), Color(0.02, 0.4, 0.12)][i]
+		e.emission = e.albedo_color * 0.7
+		prop("Edelsteine", p, i * 1.1, { "mat": { "Edelstein": e } })
+
+# Schwebende Kerzen: wippen sacht unter dem Himmel
+func _kerzen() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_custom_data = true
+	mm.mesh = HdProps.mesh("Schwebekerze").duplicate()
+	var km := ShaderMaterial.new()
+	km.shader = load("res://shaders/schwebekerze.gdshader")
+	mm.mesh.surface_set_material(0, km)
+	mm.instance_count = 240
+	var pt: Array = []
+	var ph: Array = []
+	for i in 240:
+		var p := Vector3(rng.randf_range(-W / 2 + 1.0, W / 2 - 1.0), rng.randf_range(4.2, 8.2), rng.randf_range(-L + 1.0, -1.0))
+		if absf(p.x) > 6.0 and (absf(p.z + 14.2) < 0.8 or absf(p.z + 28.2) < 0.8):
+			p.z += 1.8
+		var f := rng.randf() * TAU
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, f), p))
+		mm.set_instance_custom_data(i, Color(f, 0, 0, 0))
+		pt.append(p + Vector3(0, 0.345, 0))
+		ph.append(f)
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(mi)
+	HdProps.flammen(root, pt, 0.5, 0.05, ph, 0.12)
+
+# Schüler auf die Bänke setzen , Lehrer an den Lehrertisch
 func seat(g) -> void:
 	var k := 0
 	for tx in TABLE_X:
@@ -125,12 +192,11 @@ func seat(g) -> void:
 	for s in staff:
 		var dd: bool = s[0] == "g_dumbledore"
 		var x: float = s[1]
-		var cz := -L + 1.98
-		box(Vector3(x, 0.72, cz - 0.02), Vector3(0.62 if dd else 0.55, 0.44, 0.56), M.gold if dd else M.wood, false)
-		box(Vector3(x, 1.5 if dd else 1.3, cz - 0.3), Vector3(0.7 if dd else 0.55, 1.6 if dd else 1.2, 0.08), M.gold if dd else M.wood, false)
+		var cz := -L + 1.72
+		prop("Thron" if dd else "Lehrerstuhl", Vector3(x, 0.5, cz - 0.04), 0.0, { "scale": 1.35 if s[0] == "g_hagrid" else 1.0 })
 		var n := _npc(s[0], Vector3(x, 0.5, cz), 0.0, "adult")
 		n.rig.sit = 1.0
-		n.rig.seat_h = 0.44
+		n.rig.seat_h = 0.60 if s[0] == "g_hagrid" else 0.45
 		n.rig.idle_type = "talk" if dd else "look"
 		if dd:
 			dumbledore = n

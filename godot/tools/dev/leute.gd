@@ -10,6 +10,12 @@ func _ready():
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	var spd := float(OS.get_environment("SPD"))
 	for ps in OS.get_environment("LEUTE").split(","):
+		if ps == "katze":
+			var km = HD.norris(); add_child(km); km.rotation.y = 0.5
+			cam.fov = 20; cam.look_at_from_position(Vector3(.15,.42,1.5), Vector3(0.02,.27,0))
+			for i in 4: await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(OS.get_environment("OUTD")+"/katze_oben.png"); km.queue_free(); continue
 		if ps in ["troll", "peeves"]:
 			var pu := Puppe.new(ps); add_child(pu.model); var hh: float = pu.model.get_meta("info").h
 			if ps == "troll": pu.pose(Vector3(.1,0,0), Vector3.ZERO, [Vector3(.2,0,0), Vector3(-.25,0,0)], [Vector3(-.3,0,0), Vector3(.3,0,0)], [-.3,-.35], [.35,.4])
