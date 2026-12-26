@@ -141,6 +141,9 @@ func apply(g) -> void:
 	g.ui.fps_lbl.visible = v.show_fps
 	# Grafik
 	var q: int = v.quality
+	# Niedrig: sparsame Figuren und halb so viel Gras (gilt ab dem nächsten Laden eines Kapitels)
+	Leute.immer_fern = q == 0 or OS.get_environment("LEUTE_FERN") != ""
+	HdPlants.duenn = q == 0
 	var vp: Viewport = g.get_viewport()
 	# FSR2 statt MSAA/TAA: glättet auch Haare, Fell und Stoff und bleibt scharf
 	var fplus := RenderingServer.get_current_rendering_method() == "forward_plus"

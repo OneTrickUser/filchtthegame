@@ -60,7 +60,13 @@ static func make(name: String, pos: Vector3, yaw := 0.0, scale := 1.0, o := {}) 
 	return mi
 
 # viele gleiche Pflanzen als ein Objekt
+static var duenn := false            # niedrige Qualität: nur jeder zweite Grasbüschel
 static func many(name: String, xf: Array, o := {}, shadow := true) -> MultiMeshInstance3D:
+	if duenn and name == "Gras":
+		var halb := []
+		for i in range(0, xf.size(), 2):
+			halb.append(xf[i])
+		xf = halb
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = mesh(name, o)

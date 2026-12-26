@@ -58,6 +58,8 @@ func _build() -> void:
 	for tx in GreatHall.TABLE_X:
 		hall.add_collider(Vector3(tx, 0.4, -17.0), Vector3(2.3, 0.8, 30.0))
 	hall.add_collider(Vector3(0, 0.6, -L + 2.5), Vector3(Wd - 1.0, 1.2, 5.0))
+	for sx in [-1.0, 1.0]:                # Stundengläser der Häuser
+		hall.add_collider(Vector3(sx * 8.25, 1.2, -37.35), Vector3(1.0, 2.4, 2.6))
 
 func _free() -> void:
 	for s in splats:
