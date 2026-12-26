@@ -636,7 +636,7 @@ func story() -> void:
 	var t0 := Time.get_ticks_msec()
 	var last := ""
 	var n := 0
-	while not (m.story_done and m.chapter == (6 if m.JAHR3 or m.chapter == 6 else 5)) and Time.get_ticks_msec() - t0 < 2400000:
+	while not (m.story_done and m.chapter == (10 if m.JAHR7 or m.chapter == 10 else 9 if m.JAHR6 or m.chapter == 9 else 8 if m.JAHR5 or m.chapter == 8 else 7 if m.JAHR4 or m.chapter == 7 else (6 if m.JAHR3 or m.chapter == 6 else 5))) and Time.get_ticks_msec() - t0 < 2400000:
 		await m.get_tree().create_timer(0.5).timeout
 		var o: String = m.ui.obj_text.text if m.ui.obj_panel.visible else ""
 		if o != last:

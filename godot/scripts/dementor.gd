@@ -7,7 +7,7 @@ var bahn: Array = []           # Runde (Weltpunkte)
 var i := 0
 var t := 0.0
 var lichter: Callable          # -> Array[Vector3] der brennenden Laternen
-var reichweite := 9.0
+var reichweite := 7.5
 var tempo := 1.5
 var jagt := false
 var arme: Array = []

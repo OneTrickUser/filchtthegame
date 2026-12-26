@@ -489,7 +489,7 @@ func step_kalt(_fresh: bool) -> void:
 				nah = minf(nah, d.abstand())
 			var licht := an.any(func(p): return (p as Vector3).distance_to(f) < 6.0)
 			var k := clampf(1.0 - (nah - 1.2) / 9.0, 0.0, 1.0)
-			var rate := 0.02 + 0.26 * k * k
+			var rate := 0.015 + 0.17 * k * k
 			var katze: bool = g.cat.global_position.distance_to(f) < 2.6
 			if licht:
 				rate = -0.22
@@ -566,7 +566,7 @@ func _erfroren(ds: Array) -> void:
 		if p.z > -29.0:
 			break
 	for d: Dementor in ds:
-		d.satt = 5.0
+		d.satt = 9.0
 	g.place_actor(g.filch, p, 0.0)
 	g.place_actor(g.cat, p + Vector3(0.8, 0, -0.6), 0.0)
 	g.set_camera_behind(g.filch)

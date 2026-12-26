@@ -8,6 +8,10 @@ const PROGRESS_PATH := "user://filch_progress.json"
 # dann schaltet man sie erst durchs Spielen frei.
 const UNLOCK_ALL := true
 const JAHR3 := false      # Kapitel 6 ist noch in Arbeit (kommt mit v3)
+const JAHR4 := false
+const JAHR5 := false
+const JAHR6 := false
+const JAHR7 := false
 static var boot_action := ""
 
 var ui: GameUI
@@ -298,7 +302,7 @@ func _on_menu(a: String) -> void:
 				ui.pause_menu.visible = true
 		"levels":
 			ui.title_menu.visible = false
-			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS], ["Kapitel 3 – Weihnachten", Chapter3.STEPS], ["Kapitel 4 – Prüfungen", Chapter4.SCHRITTE], ["Kapitel 5 – Jahr 2: Die Kammer", Chapter5.TEILE]] + ([["Kapitel 6 – Jahr 3: Der Streuner", Chapter6.TEILE6]] if JAHR3 else []), _reached)
+			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS], ["Kapitel 3 – Weihnachten", Chapter3.STEPS], ["Kapitel 4 – Prüfungen", Chapter4.SCHRITTE], ["Kapitel 5 – Jahr 2: Die Kammer", Chapter5.TEILE]] + ([["Kapitel 6 – Jahr 3: Der Streuner", Chapter6.TEILE6]] if JAHR3 else []) + ([["Kapitel 7 – Jahr 4: Der Feuerkelch", Chapter7.TEILE7]] if JAHR4 else []) + ([["Kapitel 8 – Jahr 5: Die Großinquisitorin", Chapter8.TEILE8]] if JAHR5 else []) + ([["Kapitel 9 – Jahr 6: Das Dunkle Mal", Chapter9.TEILE9]] if JAHR6 else []) + ([["Kapitel 10 – Jahr 7: Fegen", Chapter10.TEILE10]] if JAHR7 else []), _reached)
 			ui.level_screen.visible = true
 		"levels_back":
 			ui.level_screen.visible = false
@@ -407,7 +411,7 @@ func autosave() -> void:
 # ---------------- Speicher-Slots ----------------
 const SLOT_FMT := "user://slot_%d.json"
 const SLOTS := 3
-const CH_NAMES := ["Prolog", "Kapitel 1", "Kapitel 2", "Kapitel 3", "Kapitel 4", "Kapitel 5", "Kapitel 6"]
+const CH_NAMES := ["Prolog", "Kapitel 1", "Kapitel 2", "Kapitel 3", "Kapitel 4", "Kapitel 5", "Kapitel 6", "Kapitel 7", "Kapitel 8", "Kapitel 9", "Kapitel 10"]
 
 func _slot_data(i: int) -> Dictionary:
 	var p := SLOT_FMT % i
@@ -577,11 +581,55 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	# Kapitel 6: Jahr 3 – der Streuner
 	if not JAHR3 and ch < 6:
 		return
-	chapter = 6
+	if ch <= 6:
+		chapter = 6
+		story_done = false
+		ui.set_money(sickel, true)
+		load_level("castle")
+		chapter_ref = Chapter6.new(self)
+		await chapter_ref.run(step)
+		step = 0
+	# Kapitel 7: Jahr 4 – der Feuerkelch
+	if not JAHR4 and ch < 7:
+		return
+	if ch <= 7:
+		chapter = 7
+		story_done = false
+		ui.set_money(sickel, true)
+		load_level("castle")
+		chapter_ref = Chapter7.new(self)
+		await chapter_ref.run(step)
+		step = 0
+	# Kapitel 8: Jahr 5 – Umbridge
+	if not JAHR5 and ch < 8:
+		return
+	if ch <= 8:
+		chapter = 8
+		story_done = false
+		ui.set_money(sickel, true)
+		load_level("castle")
+		chapter_ref = Chapter8.new(self)
+		await chapter_ref.run(step)
+		step = 0
+	# Kapitel 9: Jahr 6 – die Nacht des Dunklen Mals
+	if not JAHR6 and ch < 9:
+		return
+	if ch <= 9:
+		chapter = 9
+		story_done = false
+		ui.set_money(sickel, true)
+		load_level("castle")
+		chapter_ref = Chapter9.new(self)
+		await chapter_ref.run(step)
+		step = 0
+	# Kapitel 10: Jahr 7 – die Schlacht und danach
+	if not JAHR7 and ch < 10:
+		return
+	chapter = 10
 	story_done = false
 	ui.set_money(sickel, true)
 	load_level("castle")
-	chapter_ref = Chapter6.new(self)
+	chapter_ref = Chapter10.new(self)
 	await chapter_ref.run(step)
 
 # ---------------- Level ----------------
@@ -1657,7 +1705,7 @@ func make_portraits() -> void:
 		["dumbledore", "res://models/g_dumbledore.glb", 0.08, 0.26], ["draco", "res://models/g_draco.glb", 0.09, 0.23],
 		["lucius", "res://models/g_lucius_malfoy.glb", 0.08, 0.24], ["umbridge", "res://models/g_umbridge.glb", 0.08, 0.24], ["slughorn", "res://models/g_slughorn.glb", 0.08, 0.26],
 		["neville", "res://models/g_neville.glb", 0.09, 0.23], ["harry", "res://models/g_harry.glb", 0.09, 0.23],
-		["ron", "res://models/g_ron.glb", 0.09, 0.23], ["lockhart", "res://models/g_lockhart.glb", 0.08, 0.24], ["dobby", "res://models/g_dobby.glb", 0.08, 0.24], ["lupin", "res://models/g_lupin.glb", 0.08, 0.24]]
+		["ron", "res://models/g_ron.glb", 0.09, 0.23], ["lockhart", "res://models/g_lockhart.glb", 0.08, 0.24], ["dobby", "res://models/g_dobby.glb", 0.08, 0.24], ["lupin", "res://models/g_lupin.glb", 0.08, 0.24], ["moody", "res://models/g_moody.glb", 0.08, 0.24], ["fleur", "res://models/g_fleur.glb", 0.08, 0.24], ["krum", "res://models/g_krum.glb", 0.08, 0.24], ["tonks", "res://models/g_tonks.glb", 0.08, 0.24]]
 	var vp := SubViewport.new()
 	vp.size = Vector2i(256, 256)
 	vp.own_world_3d = true

@@ -114,7 +114,7 @@ for j in range(15):
     y = 1.1 + 2.5 * j / 14; a, b = kontur(y); n = 48; r = []
     for i in range(n): w = 2 * pi * i / n; ex = lambda q: math.copysign(abs(q) ** .42, q); r.append((ex(C(w)) * b, y, ex(S(w)) * a))
     L.append(r)
-netz([[(0, 1.1, 0)] * 48] + L + [[(p[0] * f, 3.6 + h, p[2] * f) for p in L[-1]] for f, h in ((1.08, .02), (1.08, .12), (.92, .30), (.6, .48), (.25, .55), (.001, .56))], "Lack_Hellblau", winkel=40)
+netz([r[::-1] for r in [[(0, 1.1, 0)] * 48] + L + [[(p[0] * f, 3.6 + h, p[2] * f) for p in L[-1]] for f, h in ((1.08, .02), (1.08, .12), (.92, .30), (.6, .48), (.25, .55), (.001, .56))]], "Lack_Hellblau", winkel=40)
 for y, f in ((1.12, 1.03), (2.05, 1.012), (3.62, 1.09)):
     a, b = kontur(min(y, 3.6)); tube("le", [(math.copysign(abs(C(w)) ** .42, C(w)) * b * f, y, math.copysign(abs(S(w)) ** .42, S(w)) * a * f) for w in [2 * pi * i / 64 for i in range(64)]], .035, "Gold_Glanz", 8, True)
 for s in (-1, 1):

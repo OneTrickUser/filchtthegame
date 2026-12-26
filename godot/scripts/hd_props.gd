@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -187,6 +187,25 @@ static func material(nm: String) -> Material:
 			"Bart_Weiss": m = _s(Color(0.72, 0.71, 0.68), 0.7); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Messing_Innen": m = _p(Color(0.72, 0.5, 0.2), "rusty_metal_02", 2.5, 0.4, 0.15); m.metallic = 1.0; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Eimer_Wasser_Flaeche": m = _s(Color(0.05, 0.065, 0.06), 0.03); m.metallic_specular = 0.8
+			"Pergament_Amt": m = _p(Color(0.78, 0.70, 0.55), "painted_plaster_wall", 2.0, 0.85, 0.2)
+			"Siegel_Rosa": m = _s(Color(0.72, 0.16, 0.36), 0.35); m.clearcoat_enabled = true
+			"Bohle": m = _p(Color(0.21, 0.155, 0.105), "bark_brown_02", 1.4, 0.88, 1.2)
+			"Fahne_Rosa": m = _p(Color(0.75, 0.30, 0.45), "hessian_230", 2.0, 0.95, 0.6); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Seerosenblatt": m = _p(Color(0.07, 0.17, 0.05), "painted_plaster_wall", 3.0, 0.35, 0.4); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Bluete_Weiss", "Bluete_Rosa": m = _s(Color(0.85, 0.82, 0.78) if nm == "Bluete_Weiss" else Color(0.85, 0.45, 0.6), 0.6); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Schilf": m = _s(Color(0.16, 0.20, 0.07), 0.75); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Kolben": m = _p(Color(0.17, 0.085, 0.04), "wool_boucle", 9.0, 0.95, 0.6)
+			"Moos": m = _p(Color(0.10, 0.14, 0.035), "wool_boucle", 5.0, 1.0, 1.2)
+			"Porzellan_Rosa": m = _s(Color(0.86, 0.60, 0.68), 0.15); m.clearcoat_enabled = true
+			"Katzenbild": m = _s(Color(1, 1, 1), 0.3); m.albedo_texture = load("res://assets/bilder/portraet_norris.jpg") if ResourceLoader.exists("res://assets/bilder/portraet_norris.jpg") else null
+			"Raketenpapier": m = _p(Color(0.55, 0.05, 0.10), "painted_plaster_wall", 4.0, 0.6, 0.3)
+			"Schachtel_Lila": m = _s(Color(0.32, 0.08, 0.42), 0.4)
+			"Plueschrosa": m = _p(Color(0.72, 0.24, 0.40), "velour_velvet", 2.0, 0.95, 0.7); m.rim_enabled = true; m.rim = 0.4
+			"Grabmarmor": m = _p(Color(0.93, 0.92, 0.89), "marble_01", 0.7, 0.28, 0.3)
+			"Maske_Silber": m = _s(Color(0.62, 0.63, 0.66), 0.34); m.metallic = 0.9
+			"Maske_Schwarz": m = _s(Color(0.01, 0.01, 0.012), 0.9)
+			"Kapuze": m = _p(Color(0.022, 0.022, 0.026), "poly_wool_herringbone", 3.0, 0.95, 0.8); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Rainer_Glas": m = _e(Color(0.9, 0.25, 0.1), Color(1.0, 0.25, 0.08), 1.6)
 			"Dementor_Stoff": m = _p(Color(0.018, 0.019, 0.023), "hessian_230", 3.0, 0.95, 1.2); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.rim_enabled = true; m.rim = 0.45
 			"Dementor_Haut": m = _p(Color(0.24, 0.26, 0.24), "painted_plaster_wall", 9.0, 0.35, 1.2); m.clearcoat_enabled = true; m.clearcoat = 0.5
 			"Leere": m = StandardMaterial3D.new(); m.albedo_color = Color.BLACK; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.cull_mode = BaseMaterial3D.CULL_DISABLED

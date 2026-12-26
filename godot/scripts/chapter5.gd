@@ -989,7 +989,24 @@ func step_frei(fresh: bool) -> void:       # nach dem letzten Kapitel: das Schlo
 	if fresh:
 		await _frisch(Vector3(0.4, Y0, -62.0), PI)
 		g.ui.show_hud(true)
-	if g.JAHR3 and not (self is Chapter6):
+	if self is Chapter10:
+		return
+	if self is Chapter9:
+		if g.JAHR7:
+			await _pause("Jahr 7")
+		return
+	if self is Chapter8:
+		if g.JAHR6:
+			await _pause("Jahr 6")
+		return
+	if self is Chapter7:
+		if g.JAHR5:
+			await _pause("Jahr 5")
+		return
+	if self is Chapter6:
+		if g.JAHR4:
+			await _pause("Jahr 4")
+	elif g.JAHR3:
 		await _pause("Jahr 3")
 
 func _pause(was: String) -> void:
