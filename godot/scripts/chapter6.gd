@@ -146,6 +146,9 @@ func _bild_tex(b: MeshInstance3D, tex: String) -> void:
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = load("res://assets/bilder/%s.jpg" % tex)
 	m.roughness = 0.55
+	m.uv1_scale = Vector3(1.0 / 0.8, 1.0 / 1.1, 1.0)      # Bildfläche 0,8 × 1,1 m, UV in Metern um die Mitte
+	m.uv1_offset = Vector3(0.5, 0.1 / 1.1, 0.0)
+	m.texture_repeat = false
 	for k in b.mesh.get_surface_count():
 		if b.mesh.surface_get_material(k) == HdProps.material("Portraet0"):
 			b.set_surface_override_material(k, m)
