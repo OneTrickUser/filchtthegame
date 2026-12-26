@@ -127,6 +127,8 @@ func gespeichert(ch: int) -> void:
 static func schild(h: float) -> Control:
 	var p := Panel.new()
 	p.custom_minimum_size = Vector2(h, h)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	var s := StyleBoxFlat.new()
 	s.bg_color = Color(0.72, 0.53, 0.22)
 	s.border_color = Color(0.42, 0.28, 0.09)
@@ -166,7 +168,7 @@ func _zeigen() -> void:
 		g.audio.play("clank", -10.0, 1.5)
 		g.audio.play("pickup", -6.0, 0.8)
 		var tw: Tween = box.create_tween()
-		tw.tween_property(box, "position:x", -480.0, 0.45).as_relative().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(box, "position:x", -500.0, 0.45).as_relative().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_interval(4.2)
 		tw.tween_property(box, "modulate:a", 0.0, 0.5)
 		await tw.finished
@@ -184,5 +186,5 @@ func seite() -> String:
 		if da:
 			s += "[img=22x22]res://textures/plakette_klein.png[/img] [b]%s[/b]  [font_size=16][color=#6a4a2a]%s[/color][/font_size]\n" % [e[1], e[2]]
 		else:
-			s += "[img=22x22]res://textures/plakette_leer.png[/img] [color=#9a8a70]%s  [font_size=16]%s%s[/font_size][/color]\n" % ["???" if geheim else e[1], "geheim" if geheim else e[2], stand]
+			s += "[img=22x22]res://textures/plakette_leer.png[/img] [color=#7a6a52]%s  [font_size=16]%s%s[/font_size][/color]\n" % ["???" if geheim else e[1], "geheim" if geheim else e[2], stand]
 	return s
