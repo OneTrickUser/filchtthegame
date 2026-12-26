@@ -495,7 +495,7 @@ func step_epilog(_fresh: bool) -> void:
 	g.cat_pinned = true
 	g.place_actor(g.cat, Vector3(1.4, 0, -26.0), 0.0)
 	n.go([Vector3(0.2, 0, -23.6)], 2.0)
-	g.cine_shot(Vector3(2.9, 1.7, -28.6), Vector3(0.2, 1.1, -22.0), 50.0)
+	g.cine_shot(Vector3(2.7, 1.7, -29.2), Vector3(1.0, 1.15, -22.0), 50.0)
 	ui.fade(0.0, 1.0)
 	await g.cine_wait(4.6)
 	await ui.say([["erzaehler", "Ein Erstklässler. Neu. Eine Tasche voller Dinge aus einem Laden in der Winkelgasse 93."], ["filch", "Name."], ["erzaehler", "„J-James. James Sirius Potter.“"], ["filch", "…"], ["norris", "Mrau!"], ["filch", "Ich weiß, meine Süße."], ["filch", "ENDLICH."]])
