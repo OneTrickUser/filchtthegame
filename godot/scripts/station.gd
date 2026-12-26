@@ -97,6 +97,50 @@ func sign_board(pos: Vector3, w: float, h: float, text: String, rot_y: float, bg
 	var fwd := Vector3(sin(rot_y), 0, cos(rot_y))
 	label(text, pos + fwd * 0.05, fs, Color(0.97, 0.95, 0.88), rot_y)
 
+# Requisite aus der HD-Bibliothek
+func prop(name: String, pos: Vector3, yaw := 0.0, o := {}, parent: Node3D = null) -> MeshInstance3D:
+	var mi := HdProps.make(name, pos, yaw, o)
+	(parent if parent else root).add_child(mi)
+	return mi
+
+# Kiste mit Kollision (Maße wie vorher der Klotz); große Stapel werden aus mehreren Kisten gebaut
+func crate(center: Vector3, size: Vector3) -> void:
+	add_collider(center, size)
+	var n := Vector3i(maxi(1, roundi(size.x / 1.0)), maxi(1, roundi(size.y / 0.95)), maxi(1, roundi(size.z / 1.0)))
+	var c := size / Vector3(n)
+	for i in n.x:
+		for j in n.y:
+			for k in n.z:
+				if i > 0 and i < n.x - 1 and k > 0 and k < n.z - 1 and j < n.y - 1:
+					continue
+				var p := center - size / 2.0 + Vector3(c.x * (i + 0.5), c.y * j, c.z * (k + 0.5))
+				var h := sin(p.x * 12.9 + p.y * 7.7 + p.z * 4.1)
+				var m := prop("Kiste", p, 0.0, { "size": c * Vector3(0.985, 0.995, 0.985) })
+				m.rotation.y = (PI if h > 0.0 else 0.0) + h * 0.012
+
+func trunk_prop(center: Vector3, size: Vector3, b := false, parent: Node3D = null) -> Node3D:
+	# lange Seite des Koffers = lange Seite des Maßes
+	var h := Node3D.new()
+	h.position = center
+	(parent if parent else root).add_child(h)
+	var turn := size.z > size.x
+	var s := Vector3(size.z, size.y, size.x) if turn else size
+	prop("Truhe_B" if b else "Truhe", Vector3(0, -size.y / 2.0, 0), PI / 2 if turn else 0.0, { "size": s }, h)
+	return h
+
+func poster(name: String, pos: Vector3, yaw: float, sc := 1.0) -> void:
+	var f := prop("Plakatrahmen", pos, yaw, { "scale": sc })
+	var q := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.82, 1.2)
+	q.mesh = qm
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://assets/bilder/%s.jpg" % name)
+	m.roughness = 0.55
+	q.material_override = m
+	q.position = Vector3(0, 0.6, 0.012)
+	f.add_child(q)
+
 func build(parent: Node3D) -> void:
 	root = Node3D.new()
 	root.name = "Station"
@@ -113,6 +157,8 @@ func make_mats() -> void:
 	M.slab = tex_mat("slab", Color(0.72, 0.71, 0.69), 0.3)
 	M.terrazzo = tex_mat("terrazzo", Color(0.78, 0.76, 0.72), 0.25)
 	M.wood = tex_mat("wood", Color(1, 1, 1), 0.6)
+	M.wood_roof = hd("wood_dark", Color(0.36, 0.23, 0.14))
+	M.stone = hd("trim", Color(0.5, 0.46, 0.4))
 	M.gravel = tex_mat("gravel", Color(0.9, 0.88, 0.85), 0.8)
 	M.red = tex_mat("paint", Color(0.55, 0.06, 0.07), 0.3)
 	M.red.metallic = 0.2
@@ -147,27 +193,43 @@ func build_platform() -> void:
 	box(Vector3(11.3, 3.75, -30), Vector3(0.6, 7.5, 80), M.brick)
 	for i in 11:
 		box(Vector3(10.85, 3.0, 8 - i * 7.5), Vector3(0.5, 6.0, 0.9), M.brick_dark, false)
+		box(Vector3(10.82, 0.35, 8 - i * 7.5), Vector3(0.6, 0.7, 1.05), M.stone, false)
+		box(Vector3(10.82, 6.05, 8 - i * 7.5), Vector3(0.62, 0.22, 1.1), M.stone, false)
+	box(Vector3(10.96, 0.3, -30), Vector3(0.14, 0.6, 80), M.stone, false)
+	box(Vector3(10.93, 7.4, -30), Vector3(0.3, 0.3, 80), M.stone, false)
+	for i in 10:
+		var pz := 4.25 - i * 7.5
+		if i % 2 == 1:
+			prop("Bogenfenster", Vector3(10.99, 1.5, pz), -PI / 2, { "scale": 0.92 })
+		else:
+			for k in 2:
+				poster(["plakat_zug", "plakat_bier", "plakat_eule", "plakat_besen"][(i + k * 2 + i / 2) % 4], Vector3(10.98, 1.45, pz - 0.75 + k * 1.5), -PI / 2, 1.15)
 	# gegenüberliegende Wand hinter dem Gleis
 	box(Vector3(-9.8, 3.0, -30), Vector3(0.6, 9.0, 80), M.brick_dark)
+	for i in 13:
+		box(Vector3(-9.45, 3.2, 6 - i * 6.0), Vector3(0.35, 8.6, 0.9), M.brick, false)
+	box(Vector3(-9.4, 7.35, -30), Vector3(0.5, 0.35, 80), M.stone, false)
 	# Stirnwand am Ende
 	box(Vector3(1.0, 3.5, -70.3), Vector3(22, 9, 0.6), M.brick_dark)
 	# Bahnsteigdach: Säulen, Träger, Holzdecke, Glasband
 	for i in 7:
 		var z := 6.0 - i * 8.0
-		cyl(Vector3(2.4, 2.9, z), 0.12, 5.8, M.green_iron)
-		cyl(Vector3(2.4, 0.15, z), 0.22, 0.3, M.green_iron)
 		add_collider(Vector3(2.4, 2.9, z), Vector3(0.3, 5.8, 0.3))
-		box(Vector3(6.8, 5.75, z), Vector3(8.8, 0.25, 0.2), M.green_iron, false)
+		prop("Saeule", Vector3(2.4, 0, z))
+		prop("Binder", Vector3(2.35, 5.52, z), 0.0, { "size": Vector3(8.7, 0.45, 0.15) })
 		# Laterne an der Säule
-		var lamp := cyl(Vector3(2.4, 4.6, z + 0.25), 0.12, 0.3, M.lamp, "y", null, 0.08, 8)
+		prop("Laterne_Arm", Vector3(2.4, 4.45, z), 0.0, { "scale": 1.25 })
 		var ol := OmniLight3D.new()
-		ol.position = Vector3(2.4, 4.4, z + 0.6)
+		ol.position = Vector3(2.4, 4.2, z + 0.75)
 		ol.light_color = Color(1.0, 0.78, 0.5)
 		ol.light_energy = 1.6
 		ol.omni_range = 9.0
 		root.add_child(ol)
-	box(Vector3(6.8, 6.0, -18), Vector3(9.0, 0.15, 52), M.wood, false)
-	box(Vector3(6.8, 5.9, -18), Vector3(2.0, 0.04, 50), M.glass, false)
+	box(Vector3(4.05, 6.05, -18), Vector3(3.5, 0.12, 52), M.wood_roof, false)
+	box(Vector3(9.55, 6.05, -18), Vector3(3.5, 0.12, 52), M.wood_roof, false)
+	for i in 52:
+		prop("Oberlicht", Vector3(6.8, 6.05, 7.5 - i))
+		prop("Blende", Vector3(2.28, 6.16, 7.5 - i))
 	# Schilder
 	sign_board(Vector3(2.4, 3.4, 2.0), 1.6, 0.6, "Gleis 9¾", PI / 2)
 	sign_board(Vector3(2.4, 3.4, -26.0), 1.6, 0.6, "Gleis 9¾", PI / 2)
@@ -177,14 +239,7 @@ func build_platform() -> void:
 		bench(Vector3(9.9, 0, z), -PI / 2)
 
 func bench(p: Vector3, rot_y: float) -> void:
-	var g := Node3D.new()
-	g.position = p
-	g.rotation.y = rot_y
-	root.add_child(g)
-	box(Vector3(0, 0.45, 0), Vector3(1.8, 0.08, 0.45), M.wood, false, g)
-	box(Vector3(0, 0.75, -0.2), Vector3(1.8, 0.5, 0.06), M.wood, false, g)
-	for x in [-0.8, 0.8]:
-		box(Vector3(x, 0.22, 0), Vector3(0.06, 0.45, 0.4), M.black, false, g)
+	prop("Bank_Gleis", p, rot_y)
 	add_collider(p + Vector3(0, 0.4, 0), Vector3(0.5, 0.8, 1.8) if absf(rot_y) > 0.1 else Vector3(1.8, 0.8, 0.5))
 
 # ---------------- Muggel-Halle + Absperrung ----------------
@@ -197,6 +252,7 @@ func build_hall() -> void:
 	# (für einen Squib ist die Wand eine Wand – durch kommt Filch nur mit Percy)
 	var magic := box(Vector3(4.5, 1.6, 10.75), Vector3(3.0, 3.2, 1.5), M.brick, false)
 	magic.name = "Barrier"
+	box(Vector3(0, -1.25, 0.8), Vector3(3.0, 0.7, 0.14), M.stone, false, magic)
 	barrier_body = add_collider(Vector3(4.5, 1.6, 10.75), Vector3(3.0, 3.2, 1.5))
 	# Boden im Durchgang (vorher fehlte er hier – man fiel ins Nichts)
 	box(Vector3(4.5, -0.1, 10.75), Vector3(3.4, 0.2, 1.8), M.terrazzo)
@@ -210,15 +266,31 @@ func build_hall() -> void:
 	box(Vector3(-9.8, 4.5, 22), Vector3(0.6, 9, 21), M.brick)
 	box(Vector3(11.5, 4.5, 22), Vector3(0.6, 9, 21), M.brick)
 	box(Vector3(1.0, 4.5, 32.6), Vector3(21.5, 9, 0.6), M.brick)
-	box(Vector3(1.0, 9.1, 22), Vector3(21.5, 0.2, 21), M.wood, false)
-	# Oberlichter
-	for i in 3:
-		box(Vector3(1.0, 8.98, 15 + i * 6.5), Vector3(14, 0.06, 2.5), M.glass, false)
+	prop("Hallendach", Vector3(0.85, 9.0, 22))
+	# Sockel, Gesims, Pfeiler, Fenster
+	for x in [-9.45, 11.15]:
+		var sg := 1.0 if x < 0.0 else -1.0
+		box(Vector3(x, 0.35, 22), Vector3(0.16, 0.7, 21), M.stone, false)
+		box(Vector3(x, 8.7, 22), Vector3(0.4, 0.3, 21), M.stone, false)
+		for i in 5:
+			box(Vector3(x + sg * 0.05, 3.7, 11.85 + i * 5.1), Vector3(0.4, 7.4, 0.8), M.brick_dark, false)
+			box(Vector3(x + sg * 0.05, 0.4, 11.85 + i * 5.1), Vector3(0.52, 0.8, 0.95), M.stone, false)
+		for z in [14.4, 29.7]:
+			prop("Bogenfenster", Vector3(x - sg * 0.05, 3.2, z), PI / 2 * sg)
+	box(Vector3(0.85, 0.35, 32.25), Vector3(20.6, 0.7, 0.16), M.stone, false)
+	box(Vector3(0.85, 8.7, 32.2), Vector3(20.6, 0.3, 0.4), M.stone, false)
+	for x in [-5.6, 7.6]:
+		prop("Bogenfenster", Vector3(x, 3.0, 32.3), PI, { "scale": 1.1 })
+	box(Vector3(-3.25, 0.35, 11.55), Vector3(12.4, 0.7, 0.14), M.stone, false)
+	box(Vector3(8.65, 0.35, 11.55), Vector3(5.1, 0.7, 0.14), M.stone, false)
+	box(Vector3(0.85, 7.35, 11.6), Vector3(20.6, 0.3, 0.3), M.stone, false)
+	poster("plakat_zug", Vector3(-4.0, 1.5, 11.52), 0.0, 1.3)
+	poster("plakat_eule", Vector3(-6.0, 1.5, 11.52), 0.0, 1.3)
+	poster("plakat_besen", Vector3(10.0, 1.5, 11.52), 0.0, 1.2)
 	# Hallenlampen
 	for x in [-4.0, 6.0]:
 		for z in [16.0, 26.0]:
-			cyl(Vector3(x, 7.2, z), 0.05, 1.8, M.black, "y", null, -1.0, 6)
-			cyl(Vector3(x, 6.2, z), 0.45, 0.3, M.lamp, "y", null, 0.15, 16)
+			prop("Haengelampe", Vector3(x, 9.0, z))
 			var ol := OmniLight3D.new()
 			ol.position = Vector3(x, 5.8, z)
 			ol.light_color = Color(1.0, 0.82, 0.55)
@@ -226,12 +298,7 @@ func build_hall() -> void:
 			ol.omni_range = 12.0
 			ol.shadow_enabled = false
 			root.add_child(ol)
-	# Uhr
-	var clock := cyl(Vector3(1.0, 6.8, 32.25), 0.9, 0.12, col_mat(Color(0.95, 0.93, 0.85), 0.4), "z")
-	cyl(Vector3(1.0, 6.8, 32.18), 1.0, 0.1, M.gold, "z")
-	box(Vector3(1.0, 7.05, 32.15), Vector3(0.05, 0.55, 0.02), M.black, false)
-	var hand := box(Vector3(1.2, 6.8, 32.13), Vector3(0.45, 0.05, 0.02), M.black, false)
-	hand.rotation.z = 0.3
+	prop("Uhr", Vector3(1.0, 6.6, 32.3), PI)
 	sign_board(Vector3(-9.45, 4.0, 22), 4.0, 0.9, "King's Cross · Gleise 9 – 11", PI / 2)
 	sign_board(Vector3(11.15, 4.0, 22), 4.0, 0.9, "Fahrkarten  →", -PI / 2)
 	# Bänke + Gepäckwagen
@@ -245,13 +312,9 @@ func trolley(p: Vector3, rot_y: float) -> void:
 	g.position = p
 	g.rotation.y = rot_y
 	root.add_child(g)
-	box(Vector3(0, 0.35, 0), Vector3(0.7, 0.06, 1.1), M.steel, false, g)
-	box(Vector3(0, 0.9, -0.55), Vector3(0.7, 1.1, 0.04), M.steel, false, g)
-	for x in [-0.3, 0.3]:
-		for z in [-0.45, 0.45]:
-			cyl(Vector3(x, 0.12, z), 0.12, 0.05, M.black, "x", g)
-	box(Vector3(0, 0.6, 0.05), Vector3(0.62, 0.45, 0.9), M.leather, false, g)
-	box(Vector3(0, 0.98, 0.1), Vector3(0.5, 0.3, 0.7), M.tweed, false, g)
+	prop("Trolley", Vector3.ZERO, 0.0, {}, g)
+	trunk_prop(Vector3(0, 0.56, 0.0), Vector3(0.6, 0.48, 0.95), false, g)
+	prop("Koffer_B", Vector3(0.03, 0.8, 0.1), PI / 2 + 0.1, {}, g)
 	add_collider(p + Vector3(0, 0.6, 0), Vector3(0.9, 1.2, 1.2), rot_y)
 
 # ---------------- Zug ----------------
@@ -269,82 +332,44 @@ func build_train() -> void:
 func carriage(tx: float, z0: float, z1: float, passenger: bool) -> void:
 	var L := z0 - z1
 	var zc := (z0 + z1) / 2.0
-	var g := Node3D.new()
-	g.position = Vector3(tx, 0, zc)
-	root.add_child(g)
-	box(Vector3(0, 1.55, 0), Vector3(2.9, 2.9, L), M.red, false, g)
-	box(Vector3(0, 0.12, 0), Vector3(2.7, 0.18, L - 0.3), M.black, false, g)
-	# Dach: gewölbt
-	var roof := cyl(Vector3(0, 3.0, 0), 1.55, L, M.black, "z", g, -1.0, 32)
-	roof.scale = Vector3(1, 1, 0.35)
-	roof.rotation = Vector3(PI / 2, 0, 0)
-	roof.scale = Vector3(1.0, 1.0, 0.33)
-	# Zierlinien
-	for y in [0.45, 2.75]:
-		box(Vector3(1.46, y, 0), Vector3(0.02, 0.05, L - 0.2), M.gold, false, g)
-	# Fenster (Bahnsteigseite x+) und Türen
+	var nm := "Wagen" if passenger else "Wagen_Kurz"
+	var w := prop(nm, Vector3(tx, 0, zc))
+	w.scale.z = L / (17.0 if passenger else 12.5)
 	if passenger:
-		var n := int(L / 2.2)
-		for i in n:
-			var z := -L / 2 + 1.1 + i * (L - 2.2) / maxf(1, n - 1)
-			box(Vector3(1.457, 1.95, z), Vector3(0.02, 0.97, 1.42), M.black, false, g)
-			box(Vector3(1.466, 1.95, z), Vector3(0.02, 0.85, 1.3), M.window, false, g)
+		label("HOGWARTS-EXPRESS", Vector3(tx + 1.47, 2.68, zc), 40, Color(0.9, 0.72, 0.35), PI / 2)
 	else:
-		label("GEPÄCK", Vector3(tx + 1.47, 2.3, zc + 3.0), 110, Color(0.95, 0.8, 0.4), PI / 2)
-	for dz in ([-L / 2 + 0.9, L / 2 - 0.9] if passenger else [-8.0 - zc]):
-		box(Vector3(1.47, 1.45, dz), Vector3(0.03, 2.2, 0.9), M.red, false, g)
-		box(Vector3(1.5, 1.4, dz + 0.3), Vector3(0.04, 0.05, 0.12), M.gold, false, g)
-	# Drehgestelle mit Rädern
-	for bz in [-L / 2 + 2.0, L / 2 - 2.0]:
-		box(Vector3(0, -0.35, bz), Vector3(2.2, 0.35, 2.4), M.black, false, g)
-		for wz in [-0.8, 0.8]:
-			for wx in [-0.72, 0.72]:
-				cyl(Vector3(wx, -0.55, bz + wz), 0.45, 0.12, M.black, "x", g)
-	# Puffer
-	for zz in [-L / 2 - 0.15, L / 2 + 0.15]:
-		for xx in [-0.9, 0.9]:
-			cyl(Vector3(xx, 0.35, zz), 0.15, 0.3, M.steel, "z", g)
+		label("GEPÄCK", Vector3(tx + 1.47, 2.1, zc + 3.0), 110, Color(0.9, 0.72, 0.35), PI / 2)
 
 func locomotive(tx: float, z0: float) -> void:
-	var g := Node3D.new()
-	g.position = Vector3(tx, 0, z0)
-	root.add_child(g)
-	# Tender
-	box(Vector3(0, 1.4, -2.5), Vector3(2.8, 2.6, 4.6), M.red, false, g)
-	box(Vector3(0, 2.75, -2.5), Vector3(2.6, 0.3, 4.2), col_mat(Color(0.05, 0.05, 0.05), 0.9), false, g)
-	# Führerhaus
-	box(Vector3(0, 2.1, -6.3), Vector3(2.9, 3.0, 2.8), M.red, false, g)
-	box(Vector3(0, 3.65, -6.3), Vector3(3.1, 0.15, 3.0), M.black, false, g)
-	box(Vector3(1.46, 2.6, -6.3), Vector3(0.03, 0.8, 0.9), M.window, false, g)
-	# Kessel
-	cyl(Vector3(0, 2.0, -11.3), 1.05, 7.2, M.red, "z", g, -1.0, 32)
-	for bz in [-8.5, -11.0, -13.5]:
-		cyl(Vector3(0, 2.0, bz), 1.08, 0.08, M.gold, "z", g, -1.0, 32)
-	cyl(Vector3(0, 2.0, -15.4), 1.1, 1.1, M.black, "z", g, -1.0, 32)
-	cyl(Vector3(0, 2.0, -16.0), 0.85, 0.08, M.black, "z", g, -1.0, 32)
-	# Schornstein, Dom, Pfeife
-	cyl(Vector3(0, 3.55, -15.2), 0.32, 1.1, M.black, "y", g, 0.26, 16)
-	cyl(Vector3(0, 3.25, -12.2), 0.42, 0.6, M.gold, "y", g, 0.5, 16)
-	cyl(Vector3(0, 3.2, -9.0), 0.3, 0.4, M.red, "y", g, 0.36, 16)
-	# Räder mit Stangen
-	for wz in [-9.0, -11.2, -13.4]:
-		for wx in [-1.0, 1.0]:
-			cyl(Vector3(wx, 0.0, wz), 0.95, 0.14, M.red, "x", g, -1.0, 32)
-			cyl(Vector3(wx * 1.06, 0.0, wz), 0.6, 0.06, M.black, "x", g, -1.0, 24)
-	for wx in [-1.12, 1.12]:
-		box(Vector3(wx, 0.0, -11.2), Vector3(0.06, 0.12, 4.6), M.steel, false, g)
-	# Pufferbohle + Laternen
-	box(Vector3(0, 0.6, -16.2), Vector3(2.9, 0.5, 0.3), M.red, false, g)
-	for xx in [-0.9, 0.9]:
-		cyl(Vector3(xx, 0.6, -16.5), 0.15, 0.4, M.steel, "z", g)
-		cyl(Vector3(xx, 1.4, -16.25), 0.12, 0.18, M.lamp, "z", g)
-	box(Vector3(0, 0.1, -12.0), Vector3(2.0, 0.6, 9.0), M.black, false, g)
-	var plate := label("HOGWARTS-EXPRESS", Vector3(tx + 1.49, 2.0, z0 - 6.3), 52, Color(0.95, 0.8, 0.4), PI / 2)
-	plate.position.y = 1.2
+	prop("Lok", Vector3(tx, 0, z0))
+	label("HOGWARTS CASTLE", Vector3(tx + 1.47, 1.45, z0 - 6.3), 30, Color(0.92, 0.75, 0.38), PI / 2)
+	label("5972", Vector3(tx, 2.62, z0 - 16.135), 26, Color(0.92, 0.75, 0.38), PI)
+	label("Hogwarts-Express", Vector3(tx, 3.13, z0 - 16.16), 36, Color(0.95, 0.85, 0.55), PI)
 	# Dampf aus dem Schornstein und zischend an den Zylindern
 	steam_emitters.append(make_steam(Vector3(tx, 4.2, z0 - 15.2), 0.9, 4.0, 60))
 	steam_emitters.append(make_steam(Vector3(tx + 1.4, 0.2, z0 - 14.0), 1.6, 1.2, 40))
 	steam_emitters.append(make_steam(Vector3(tx + 1.4, 0.0, z0 - 3.0), 1.2, 0.8, 24))
+
+# weiche, unregelmäßige Dampfwolke
+static var _puff: Texture2D
+static func puff_tex() -> Texture2D:
+	if _puff:
+		return _puff
+	var n := FastNoiseLite.new()
+	n.seed = 7
+	n.frequency = 0.022
+	n.fractal_octaves = 5
+	var img := Image.create(128, 128, true, Image.FORMAT_RGBA8)
+	for y in 128:
+		for x in 128:
+			var d := Vector2(x - 63.5, y - 63.5).length() / 63.5
+			var v := n.get_noise_2d(x, y) * 0.5 + 0.5
+			var a := smoothstep(1.0, 0.1, d + (v - 0.5) * 0.9) * smoothstep(1.0, 0.75, d)
+			var l := 0.72 + 0.28 * clampf(v * 1.3 + (63.5 - y) / 200.0, 0.0, 1.0)
+			img.set_pixel(x, y, Color(l, l, l, a * 0.8))
+	img.generate_mipmaps()
+	_puff = ImageTexture.create_from_image(img)
+	return _puff
 
 func make_steam(pos: Vector3, spread: float, rise: float, amount: int) -> GPUParticles3D:
 	var p := GPUParticles3D.new()
@@ -371,8 +396,8 @@ func make_steam(pos: Vector3, spread: float, rise: float, amount: int) -> GPUPar
 	pm.scale_min = spread * 0.8
 	pm.scale_max = spread * 1.3
 	var gr := Gradient.new()
-	gr.set_color(0, Color(1, 1, 1, 0.55))
-	gr.set_color(1, Color(1, 1, 1, 0.0))
+	gr.offsets = PackedFloat32Array([0.0, 0.12, 1.0])
+	gr.colors = PackedColorArray([Color(1, 1, 1, 0.0), Color(1, 1, 1, 0.5), Color(1, 1, 1, 0.0)])
 	var gt := GradientTexture1D.new()
 	gt.gradient = gr
 	pm.color_ramp = gt
@@ -387,17 +412,9 @@ func make_steam(pos: Vector3, spread: float, rise: float, amount: int) -> GPUPar
 	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	m.vertex_color_use_as_albedo = true
 	m.albedo_color = Color(0.92, 0.93, 0.95)
-	var rg := Gradient.new()
-	rg.set_color(0, Color(1, 1, 1, 1))
-	rg.set_color(1, Color(1, 1, 1, 0))
-	var rt := GradientTexture2D.new()
-	rt.gradient = rg
-	rt.fill = GradientTexture2D.FILL_RADIAL
-	rt.fill_from = Vector2(0.5, 0.5)
-	rt.fill_to = Vector2(0.5, 0.0)
-	rt.width = 64
-	rt.height = 64
-	m.albedo_texture = rt
+	m.albedo_texture = puff_tex()
+	m.proximity_fade_enabled = true
+	m.proximity_fade_distance = 0.6
 	q.material = m
 	p.draw_pass_1 = q
 	root.add_child(p)
@@ -411,8 +428,7 @@ func build_obstacles() -> void:
 	while x < 11.0:
 		var w := 0.8 + fmod(i * 0.37, 0.5)
 		var h := 0.45 + fmod(i * 0.23, 0.15)
-		var m: Material = M.leather if i % 2 == 0 else M.tweed
-		var c := box(Vector3(x + w / 2, h / 2, 3.0), Vector3(w - 0.05, h, 0.55), m, false)
+		var c := trunk_prop(Vector3(x + w / 2, h / 2, 3.0), Vector3(w - 0.05, h, 0.55), i % 2 == 1)
 		c.rotation.y = sin(i * 2.3) * 0.12   # nicht ganz ordentlich – sie sind ja umgefallen
 		row_cases.append([c, c.transform, h])
 		x += w
@@ -422,48 +438,40 @@ func build_obstacles() -> void:
 	cart_node = Node3D.new()
 	cart_node.position = CART_AT + Vector3(-0.5, 0, 0)
 	root.add_child(cart_node)
-	box(Vector3(0.5, 0.38, 0), Vector3(1.0, 0.08, 1.8), M.wood, false, cart_node)
-	box(Vector3(0.5, 0.75, -0.88), Vector3(1.0, 0.7, 0.05), M.wood, false, cart_node)
-	box(Vector3(0.5, 1.2, -0.88), Vector3(1.0, 0.05, 0.05), M.black, false, cart_node)
-	for wz in [-0.65, 0.65]:
-		for wx in [0.15, 0.85]:
-			cyl(Vector3(wx, 0.17, wz), 0.16, 0.06, M.black, "x", cart_node)
+	prop("Karren", Vector3(0.5, 0, 0), 0.0, {}, cart_node)
 	cart_node.rotation.z = 1.35
 	add_collider(CART_AT + Vector3(-0.6, 0.5, 0), Vector3(2.2, 1.0, 1.9))
 	spots.row = Vector3(4.0, 0, 4.4)
 	# Kistenstapel (nur Deko)
-	box(Vector3(7.5, 0.45, -5.0), Vector3(1.6, 0.9, 1.4), M.wood)
-	box(Vector3(7.5, 1.3, -5.0), Vector3(1.4, 0.8, 1.2), M.wood)
+	crate(Vector3(7.5, 0.45, -5.0), Vector3(1.6, 0.9, 1.4))
+	crate(Vector3(7.5, 1.3, -5.0), Vector3(1.4, 0.8, 1.2))
 	# Gepäckberg hinten am Bahnsteig (Kletter-Tutorial): oben liegt Filchs Truhe, die Karre ist umgekippt
 	var pile := Vector3(8.6, 0, -25.5)
-	box(pile + Vector3(-0.55, 0.35, 0.0), Vector3(1.05, 0.7, 1.75), M.leather, false)
-	box(pile + Vector3(0.55, 0.35, 0.05), Vector3(1.05, 0.7, 1.7), M.tweed, false)
-	box(pile + Vector3(-0.3, 1.05, -0.05), Vector3(1.5, 0.7, 1.6), M.tweed, false)
-	box(pile + Vector3(0.75, 1.05, 0.0), Vector3(0.6, 0.7, 1.6), M.leather, false)
-	for sx in [-0.55, 0.55]:
-		box(pile + Vector3(sx, 0.35, 0.89), Vector3(0.3, 0.05, 0.02), M.gold, false)
+	trunk_prop(pile + Vector3(-0.55, 0.35, 0.0), Vector3(1.05, 0.7, 1.75))
+	trunk_prop(pile + Vector3(0.55, 0.35, 0.05), Vector3(1.05, 0.7, 1.7), true)
+	trunk_prop(pile + Vector3(-0.3, 1.05, -0.05), Vector3(1.5, 0.7, 1.6), true)
+	trunk_prop(pile + Vector3(0.75, 1.05, 0.0), Vector3(0.6, 0.7, 1.6))
 	add_collider(pile + Vector3(0, 0.7, 0), Vector3(2.2, 1.4, 1.8))
 	spots.trunk = pile + Vector3(0.1, 1.4, -0.2)
 	spots.pile_front = pile + Vector3(0, 0, 1.6)
 	# umgekippte Gepäckkarre daneben
 	var cart := Vector3(6.6, 0, -25.2)
-	var ct := box(cart + Vector3(0, 0.5, 0), Vector3(0.08, 1.0, 1.6), M.wood, false)
-	ct.rotation.z = 0.35
-	for cz in [-0.6, 0.6]:
-		cyl(cart + Vector3(0.4, 0.15, cz), 0.15, 0.06, M.black, "x")
+	var ct := prop("Karren", cart + Vector3(0.42, 0.42, 0))
+	ct.rotation.z = 1.22
 	add_collider(cart + Vector3(0, 0.4, 0), Vector3(0.5, 0.8, 1.6))
 	# Nische aus Kisten: nur die Katze passt durch die Lücke
-	box(Vector3(8.2, 1.3, -14.5), Vector3(1.6, 2.6, 0.6), M.wood)
-	box(Vector3(10.2, 1.3, -14.5), Vector3(1.4, 2.6, 0.6), M.wood)
-	box(Vector3(7.7, 1.3, -17.5), Vector3(0.6, 2.6, 5.4), M.wood)
-	box(Vector3(9.5, 1.3, -20.3), Vector3(3.6, 2.6, 0.6), M.wood)
+	crate(Vector3(8.2, 1.3, -14.5), Vector3(1.6, 2.6, 0.6))
+	crate(Vector3(10.2, 1.3, -14.5), Vector3(1.4, 2.6, 0.6))
+	crate(Vector3(7.7, 1.3, -17.5), Vector3(0.6, 2.6, 5.4))
+	crate(Vector3(9.5, 1.3, -20.3), Vector3(3.6, 2.6, 0.6))
 	spots.nook_gap = Vector3(9.25, 0, -13.9)
 	# Anschleichen: Kofferstapel als Deckung vor dem Schüler mit der Stinkbombe
 	for c in [[Vector3(3.4, 0, -32.5), Vector3(1.5, 1.25, 0.8)], [Vector3(6.9, 0, -35.5), Vector3(1.7, 1.35, 0.9)], [Vector3(3.9, 0, -38.6), Vector3(1.3, 1.2, 0.8)], [Vector3(8.6, 0, -39.5), Vector3(1.2, 1.1, 0.8)]]:
 		var p: Vector3 = c[0]
 		var sz: Vector3 = c[1]
-		box(p + Vector3(0, sz.y * 0.3, 0), Vector3(sz.x, sz.y * 0.6, sz.z), M.leather)
-		box(p + Vector3(0.05, sz.y * 0.8, 0.02), Vector3(sz.x * 0.8, sz.y * 0.4, sz.z * 0.85), M.tweed)
+		add_collider(p + Vector3(0, sz.y * 0.5, 0), sz)
+		trunk_prop(p + Vector3(0, sz.y * 0.3, 0), Vector3(sz.x, sz.y * 0.6, sz.z))
+		trunk_prop(p + Vector3(0.05, sz.y * 0.8, 0.02), Vector3(sz.x * 0.8, sz.y * 0.4, sz.z * 0.85), true)
 	spots.sneak_start = Vector3(5.0, 0, -28.5)
 	spots.bomber = Vector3(5.2, 0, -43.0)
 	spots.keys = Vector3(9.6, 0.05, -18.0)

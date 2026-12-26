@@ -56,12 +56,16 @@ func build(parent: Node3D) -> void:
 	M.bark = hd("bark", Color(0.25, 0.19, 0.13))
 	M.castle = hd("stone", Color(0.2, 0.2, 0.25), {"scale": 0.15})
 	M.castle_win = col_mat(Color(1, 0.8, 0.45), 0.5, 0.0, Color(1.0, 0.75, 0.4), 5.0)
-	var water := StandardMaterial3D.new()
-	water.albedo_color = Color(0.05, 0.08, 0.14)
-	water.metallic = 0.6
-	water.roughness = 0.06
+	var water := ShaderMaterial.new()
+	water.shader = load("res://shaders/wasser.gdshader")
+	water.set_shader_parameter("tief", Color(0.012, 0.03, 0.045))
+	water.set_shader_parameter("flach", Color(0.03, 0.06, 0.075))
+	water.set_shader_parameter("wellen", 2.2)
+	water.set_shader_parameter("alpha", 1.0)
 	M.water = water
+	M.wood_roof = hd("wood_dark", Color(0.36, 0.23, 0.14))
 	M.grass = _grass_mat()
+	M.stone_trim = hd("trim", Color(0.37, 0.35, 0.32))
 	build_ground()
 	build_station()
 	build_train()
@@ -77,23 +81,8 @@ func build(parent: Node3D) -> void:
 	spots.gate = GATE + Vector3(0, 0, 1.8)
 	spots.coach_end = Vector3(20, 0, -110)
 
-func _grass_mat() -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	var nt := NoiseTexture2D.new()
-	var n := FastNoiseLite.new()
-	n.frequency = 0.02
-	nt.noise = n
-	nt.seamless = true
-	var gr := Gradient.new()
-	gr.set_color(0, Color(0.16, 0.22, 0.11))
-	gr.set_color(1, Color(0.3, 0.36, 0.17))
-	nt.color_ramp = gr
-	m.albedo_texture = nt
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3.ONE * 0.08
-	m.roughness = 0.95
-	return m
+func _grass_mat() -> Material:
+	return HdMat.surf("grass", Color(0.21, 0.26, 0.12), {"scale": 0.22})
 
 # ---------------- Boden ----------------
 func build_ground() -> void:
@@ -117,15 +106,17 @@ func build_ground() -> void:
 # ---------------- Bahnhof ----------------
 func build_station() -> void:
 	# Bahnhofshäuschen
-	box(Vector3(9.0, 1.8, -9.0), Vector3(6.0, 3.6, 10.0), M.dark_wood)
+	prop("Bahnhof_Hogsmeade", Vector3(9.0, 0, -9.0))
+	add_collider(Vector3(9.0, 1.8, -9.0), Vector3(6.0, 3.6, 10.0))
 	houses.append(Rect2(6.0, -14.0, 6.0, 10.0))
-	var roof := cyl(Vector3(9.0, 4.3, -9.0), 3.9, 10.6, M.roof, "z", null, -1.0, 3)
-	roof.rotation = Vector3(PI / 2, 0, PI / 2)
-	roof.scale = Vector3(0.45, 1.0, 1.0)
-	for z in [-6.0, -9.0, -12.0]:
-		box(Vector3(5.98, 1.9, z), Vector3(0.05, 1.0, 1.0), M.window, false)
-	box(Vector3(5.98, 1.1, -9.0), Vector3(0.06, 2.2, 1.1), M.wood, false)
-	sign_board(Vector3(5.9, 3.25, -9.0), 3.0, 0.55, "HOGSMEADE", -PI / 2, Color(0.12, 0.08, 0.05), 80)
+	for z in [-5.6, -12.4]:
+		var ol := OmniLight3D.new()
+		ol.position = Vector3(5.2, 2.0, z)
+		ol.light_color = Color(1.0, 0.7, 0.4)
+		ol.light_energy = 0.8
+		ol.omni_range = 5.0
+		root.add_child(ol)
+	sign_board(Vector3(4.66, 3.62, -9.0), 3.0, 0.5, "HOGSMEADE", -PI / 2, Color(0.12, 0.08, 0.05), 80)
 	# Bahnsteiglampen
 	for z in [4.0, -8.0, -20.0, -32.0, -44.0]:
 		lamp_post(Vector2(3.8, z), z == -20.0 or z == -44.0)
@@ -143,28 +134,18 @@ func coach(p: Vector3, rot_y: float) -> Node3D:
 	g.position = p
 	g.rotation.y = rot_y
 	root.add_child(g)
-	box(Vector3(0, 1.3, 0), Vector3(1.5, 1.4, 2.2), M.black, false, g)
-	box(Vector3(0, 2.05, 0), Vector3(1.7, 0.1, 2.4), M.black, false, g)
-	for s in [-1.0, 1.0]:
-		box(Vector3(s * 0.76, 1.45, 0.2), Vector3(0.03, 0.55, 0.8), M.window, false, g)
-	for z in [-0.8, 0.8]:
-		for x in [-0.8, 0.8]:
-			cyl(Vector3(x, 0.5, z), 0.5, 0.06, M.dark_wood, "x", g, -1.0, 16)
-	box(Vector3(0, 0.6, -1.6), Vector3(0.08, 0.08, 1.4), M.dark_wood, false, g)
-	cyl(Vector3(0.7, 2.2, 1.05), 0.08, 0.2, M.lamp, "y", g, -1.0, 8)
+	prop("Kutsche", Vector3.ZERO, 0.0, {}, g)
 	return g
 
 func lamp_post(p: Vector2, light := true) -> void:
-	cyl(Vector3(p.x, 1.5, p.y), 0.07, 3.0, M.iron, "y", null, 0.09, 8)
-	cyl(Vector3(p.x, 3.15, p.y), 0.16, 0.35, M.lamp, "y", null, 0.1, 6)
-	cyl(Vector3(p.x, 3.38, p.y), 0.02, 0.12, M.iron, "y", null, 0.2, 6)
+	prop("Laternenpfahl", Vector3(p.x, 0, p.y), sin(p.x * 3.0 + p.y) * 1.5)
 	lamps.append(p)
 	if light:
 		var ol := OmniLight3D.new()
 		ol.position = Vector3(p.x, 3.0, p.y)
 		ol.light_color = Color(1.0, 0.75, 0.45)
-		ol.light_energy = 1.8
-		ol.omni_range = 10.0
+		ol.light_energy = 2.8
+		ol.omni_range = 11.0
 		root.add_child(ol)
 
 # ---------------- Zäune ----------------
@@ -176,13 +157,14 @@ func fence(a: Vector2, b: Vector2, posts := true) -> void:
 	var yaw := atan2(d.x, d.y)
 	var mid := (a + b) / 2.0
 	if posts:
-		var n := maxi(1, int(L / 2.4))
+		var n := maxi(1, roundi(L / 2.4))
 		for i in n + 1:
 			var p := a.lerp(b, float(i) / n)
-			box(Vector3(p.x, 0.55, p.y), Vector3(0.14, 1.1, 0.14), M.dark_wood, false)
-		for y in [0.45, 0.9]:
-			var r := box(Vector3(mid.x, y, mid.y), Vector3(0.06, 0.09, L), M.dark_wood, false)
-			r.rotation.y = yaw
+			prop("Zaunpfosten", Vector3(p.x, 0, p.y), p.x * 7.0 + p.y)
+			if i < n:
+				var q := a.lerp(b, (i + 0.5) / n)
+				var f := prop("Zaunfeld", Vector3(q.x, 0, q.y), yaw + (PI if i % 2 else 0.0))
+				f.scale.z = L / n / 2.4
 	add_collider(Vector3(mid.x, 0.8, mid.y), Vector3(0.3, 1.6, L + 0.3), yaw)
 
 func build_yard_fences() -> void:
@@ -257,12 +239,12 @@ func _ribbon(sp: Array, w: float, y: float) -> void:
 		prev = cur
 	var mc := MeshInstance3D.new()
 	mc.mesh = core.commit()
-	var cm: StandardMaterial3D = M.dirt.duplicate()
+	var cm := HdMat.std("dirt", Color(0.27, 0.21, 0.145))
 	cm.cull_mode = BaseMaterial3D.CULL_DISABLED
 	mc.material_override = cm
 	mc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mc)
-	var em: StandardMaterial3D = M.dirt.duplicate()
+	var em := HdMat.std("dirt", Color(0.27, 0.21, 0.145))
 	em.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	em.vertex_color_use_as_albedo = true
 	em.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -299,17 +281,9 @@ func build_gate() -> void:
 	var g := GATE
 	for s in [-1.0, 1.0]:
 		var px: float = g.x + s * 3.0
-		box(Vector3(px, 2.25, g.z), Vector3(1.2, 4.5, 1.2), M.stone)
-		box(Vector3(px, 4.6, g.z), Vector3(1.4, 0.2, 1.4), M.stone, false)
-		var orb := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.4
-		sm.height = 0.8
-		orb.mesh = sm
-		orb.material_override = M.stone
-		orb.position = Vector3(px, 5.1, g.z)
-		root.add_child(orb)
-		cyl(Vector3(px, 3.4, g.z + 0.7), 0.15, 0.4, M.lamp, "y", null, 0.1, 6)
+		prop("Torpfeiler", Vector3(px, 0, g.z))
+		add_collider(Vector3(px, 2.25, g.z), Vector3(1.2, 4.5, 1.2))
+		prop("Laterne_Arm", Vector3(px, 3.3, g.z + 0.5), 0.0, { "scale": 1.3 })
 	var ol := OmniLight3D.new()
 	ol.position = g + Vector3(0, 3.6, 1.6)
 	ol.light_color = Color(1.0, 0.75, 0.45)
@@ -322,6 +296,12 @@ func build_gate() -> void:
 	# Mauer links und rechts
 	box(Vector3((g.x - 3.6 - 45.0) / 2.0, 1.5, g.z), Vector3(g.x - 3.6 + 45.0, 3.0, 0.8), M.stone)
 	box(Vector3((g.x + 3.6 + 70.0) / 2.0, 1.5, g.z), Vector3(70.0 - g.x - 3.6, 3.0, 0.8), M.stone)
+	for r in [[g.x - 3.7, -45.0], [70.0, g.x + 3.7]]:
+		var L: float = r[0] - r[1]
+		box(Vector3((r[0] + r[1]) / 2.0, 3.08, g.z), Vector3(L, 0.18, 1.05), M.stone_trim, false)
+		box(Vector3((r[0] + r[1]) / 2.0, 0.25, g.z), Vector3(L, 0.5, 1.0), M.stone_trim, false)
+		for i in int(L / 6.0):
+			box(Vector3(r[1] + 3.0 + i * 6.0, 1.6, g.z), Vector3(0.7, 3.2, 1.1), M.stone_trim, false)
 	# Flügel (drehen an den Pfeilern)
 	gate_l = Node3D.new()
 	gate_l.position = Vector3(g.x - 2.4, 0, g.z)
@@ -332,10 +312,7 @@ func build_gate() -> void:
 	for pair in [[gate_l, 1.0], [gate_r, -1.0]]:
 		var leaf: Node3D = pair[0]
 		var dir: float = pair[1]
-		for i in 9:
-			box(Vector3(dir * (0.15 + i * 0.27), 1.7, 0), Vector3(0.05, 3.4, 0.05), M.iron, false, leaf)
-		for y in [0.3, 1.6, 3.2]:
-			box(Vector3(dir * 1.2, y, 0), Vector3(2.4, 0.08, 0.06), M.iron, false, leaf)
+		prop("Torfluegel", Vector3.ZERO, 0.0 if dir > 0.0 else PI, {}, leaf)
 	gate_col = add_collider(Vector3(g.x, 1.7, g.z), Vector3(4.8, 3.4, 0.4))
 
 func open_gate() -> void:
@@ -357,38 +334,61 @@ func _near_path(p: Vector2, d: float) -> bool:
 
 func tree(p: Vector2, s: float, pine: bool) -> void:
 	trees.append(p)
-	if pine:
-		cyl(Vector3(p.x, 0.8 * s, p.y), 0.15 * s, 1.6 * s, M.bark, "y", null, -1.0, 6)
-		for k in 3:
-			cyl(Vector3(p.x, (2.0 + k * 1.3) * s, p.y), 0.05, 2.2 * s, M.pine, "y", null, (1.6 - k * 0.4) * s, 7)
-	else:
-		cyl(Vector3(p.x, 1.4 * s, p.y), 0.2 * s, 2.8 * s, M.bark, "y", null, 0.28 * s, 6)
-		for k in 3:
-			var c := MeshInstance3D.new()
-			var sm := SphereMesh.new()
-			sm.radius = 1.4 * s
-			sm.height = 2.4 * s
-			sm.radial_segments = 10
-			sm.rings = 6
-			c.mesh = sm
-			c.material_override = M.leaf
-			c.position = Vector3(p.x + sin(k * 2.1) * 0.7 * s, (3.2 + k * 0.5) * s, p.y + cos(k * 2.1) * 0.7 * s)
-			root.add_child(c)
+	var h := absf(sin(p.x * 12.9898 + p.y * 78.233))
+	var kind := (["Tanne_A", "Tanne_B", "Tanne_B"] if pine else ["Baum_A", "Baum_B", "Baum_A"])[int(h * 2.99)] as String
+	var f := s * (0.62 if kind == "Tanne_A" else (0.8 if pine else 1.05))
+	if not _plant.has(kind):
+		_plant[kind] = []
+	(_plant[kind] as Array).append(Transform3D(Basis(Vector3.UP, h * TAU).scaled(Vector3.ONE * f), Vector3(p.x, -0.05, p.y)))
 	add_collider(Vector3(p.x, 1.5, p.y), Vector3(0.5 * s, 3.0, 0.5 * s))
 
+# gesammelte Pflanzen als wenige große Objekte anlegen
+var _plant := {}
+func _plant_all(shadow := true) -> void:
+	for k in _plant:
+		# in Gruppen teilen, damit die Kamera ganze Gruppen auslassen kann
+		var cells := {}
+		for x: Transform3D in _plant[k]:
+			var c := Vector2i(floori(x.origin.x / 40.0), floori(x.origin.z / 40.0))
+			if not cells.has(c):
+				cells[c] = []
+			(cells[c] as Array).append(x)
+		for c in cells:
+			var n := HdPlants.many(k, cells[c], {"bright": 0.5, "tint": Color(1.0, 0.92, 0.72)} if k == "Gras" else {}, shadow and k != "Gras")
+			if k == "Gras":
+				n.visibility_range_end = 45.0
+				n.visibility_range_end_margin = 8.0
+				n.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+			root.add_child(n)
+	_plant = {}
+
+# Grasbüschel in einem Rechteck verstreuen; frei(p) entscheidet, wo nichts wächst
+func scatter_grass(r: Rect2, n: int, frei: Callable, smin := 0.4, smax := 0.95, kind := "Gras") -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(r.position.x * 31 + r.position.y * 17 + n)
+	if not _plant.has(kind):
+		_plant[kind] = []
+	for i in n:
+		var p := Vector2(rng.randf_range(r.position.x, r.end.x), rng.randf_range(r.position.y, r.end.y))
+		if frei.call(p):
+			(_plant[kind] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(smin, smax)), Vector3(p.x, 0.0, p.y)))
+
+func rock(p: Vector3, s: float, k := -1) -> MeshInstance3D:
+	var h := absf(sin(p.x * 91.7 + p.z * 47.3))
+	return prop("Fels_%s" % "ABCD"[k if k >= 0 else int(h * 3.99)], p, h * TAU, { "scale": s })
+
 func house(c: Vector2, w: float, d: float, h: float, rot := 0.0) -> void:
-	var g := Node3D.new()
-	g.position = Vector3(c.x, 0, c.y)
-	g.rotation.y = rot
-	root.add_child(g)
-	box(Vector3(0, h / 2, 0), Vector3(w, h, d), M.stone if int(c.x) % 2 == 0 else M.dark_wood, false, g)
-	var roof := cyl(Vector3(0, h + w * 0.3, 0), w * 0.62, d + 0.6, M.roof, "z", g, -1.0, 3)
-	roof.rotation = Vector3(PI / 2, 0, PI / 2)
-	roof.scale = Vector3(0.6, 1.0, 1.0)
-	box(Vector3(w * 0.25, h + w * 0.5, d * 0.2), Vector3(0.5, 1.4, 0.5), M.brick, false, g)
-	for i in 3:
-		box(Vector3(-w / 2 - 0.02, h * 0.55, -d / 3 + i * d / 3), Vector3(0.05, 0.8, 0.6), M.window, false, g)
+	var nm := "Haus_%s" % "ABC"[houses.size() % 3]
+	var m := prop(nm, Vector3(c.x, 0, c.y), rot)
+	var nat: Vector3 = { "Haus_A": Vector3(5, 4, 7), "Haus_B": Vector3(6, 5, 8), "Haus_C": Vector3(5, 3.6, 6) }[nm]
+	m.scale = Vector3(w, h, d) / nat
 	houses.append(Rect2(c.x - w / 2, c.y - d / 2, w, d))
+	var ol := OmniLight3D.new()
+	ol.position = Vector3(c.x - w / 2 - 1.2, 1.8, c.y)
+	ol.light_color = Color(1.0, 0.68, 0.38)
+	ol.light_energy = 1.0
+	ol.omni_range = 6.0
+	root.add_child(ol)
 
 func build_beyond_gate() -> void:
 	# Wiese hinter dem Tor bis zum Schlosshügel
@@ -416,7 +416,7 @@ func build_beyond_gate() -> void:
 			if p.distance_to(q) < PATH_W / 2.0 + 2.5:
 				near = true
 				break
-		if near or absf(p.y - GATE.z) < 3.0:
+		if near or absf(p.y - GATE.z) < 5.0:
 			continue
 		tree(p, rng.randf_range(0.8, 1.4), rng.randf() < 0.7)
 		n += 1
@@ -436,7 +436,7 @@ func build_scenery() -> void:
 			continue
 		if p.x < 4.0 and p.y < -64.0 and p.y > -126.0 and p.x < 0.0:
 			continue   # See
-		if _near_path(p, PATH_W / 2.0 + 2.0):
+		if _near_path(p, PATH_W / 2.0 + 3.4) or p.distance_to(Vector2(GATE.x, GATE.z)) < 8.0:
 			continue
 		if STREAM.grow(1.5).has_point(p) or p.distance_to(LOG_C) < 6.0:
 			continue
@@ -467,28 +467,56 @@ func build_scenery() -> void:
 	hill.material_override = M.grass
 	hill.position = Vector3(25, -6, -220)
 	root.add_child(hill)
-	var cb := Vector3(25, 13, -215)
-	box(cb + Vector3(0, 6, 0), Vector3(36, 12, 16), M.castle, false)
-	box(cb + Vector3(-10, 11, 8), Vector3(10, 10, 8), M.castle, false)
-	for tw in [[Vector3(-18, 0, -6), 3.0, 26.0], [Vector3(18, 0, -6), 3.2, 22.0], [Vector3(-6, 0, 9), 2.4, 30.0], [Vector3(10, 0, 8), 2.6, 18.0],
-		[Vector3(2, 0, -9), 3.6, 34.0], [Vector3(24, 0, 6), 2.0, 16.0]]:
-		var p: Vector3 = cb + tw[0]
-		var r: float = tw[1]
-		var h: float = tw[2]
-		cyl(p + Vector3(0, h / 2, 0), r, h, M.castle, "y", null, -1.0, 12)
-		cyl(p + Vector3(0, h + r * 1.1, 0), 0.05, r * 2.2, M.roof, "y", null, r * 1.15, 12)
-		for k in 3:
-			box(p + Vector3(sin(k * 1.7) * r * 0.7, h * (0.45 + k * 0.15), r * 0.95), Vector3(0.5, 0.9, 0.2), M.castle_win, false)
-	for i in 14:
-		box(cb + Vector3(-15 + i * 2.2, 3 + (i % 3) * 3.0, 8.05), Vector3(0.6, 1.0, 0.1), M.castle_win, false)
+	prop("Schloss_Fern", Vector3(25, 13, -215), 0.12, { "scale": 0.85 })
+	var glow := OmniLight3D.new()
+	glow.position = Vector3(25, 20, -192)
+	glow.light_color = Color(1.0, 0.7, 0.4)
+	glow.light_energy = 3.0
+	glow.omni_range = 34.0
+	root.add_child(glow)
+	# Wald auf den Hügeln
+	for hl in [[Vector3(55, -6, -60), 30.0, 12.0], [Vector3(-60, -10, -40), 34.0, 13.6], [Vector3(60, -8, -140), 40.0, 16.0], [Vector3(-40, -12, -170), 45.0, 18.0], [Vector3(25, -6, -220), 60.0, 20.0]]:
+		for i in 46:
+			var a := rng.randf() * TAU
+			var r := sqrt(rng.randf()) * 0.95
+			var p: Vector3 = hl[0] + Vector3(cos(a) * r * hl[1], sqrt(1.0 - r * r) * hl[2] - 0.4, sin(a) * r * hl[1])
+			if p.y < 0.0 or (hl[1] == 60.0 and (r < 0.62 or p.z > -190.0 and absf(p.x - 26.0) < 9.0)) or (hl[1] == 30.0 and p.x < 40.0):
+				continue
+			_add_plant(["Tanne_A", "Tanne_B", "Tanne_C"][i % 3], p, rng.randf() * TAU, rng.randf_range(0.6, 0.95))
+	# Gras: Hof, Wegränder, Dorfwiese; Schilf und Steine am Seeufer
+	var free := func(p: Vector2) -> bool:
+		if p.x < 5.3 and p.y > -54.2 or _near_path(p, PATH_W / 2.0 + 0.1) or absf(p.x - 9.0) < 2.3 and p.y < -22.0 and p.y > -52.0:
+			return false
+		if STREAM.grow(0.1).has_point(p) or absf(p.y - GATE.z) < 0.8 or p.x < -1.8 and p.y < -64.0:
+			return false
+		for h in houses:
+			if (h as Rect2).grow(0.5).has_point(p):
+				return false
+		return true
+	scatter_grass(Rect2(5, -56, 24, 68), 12000, free, 0.25, 0.7)
+	scatter_grass(Rect2(0, -112, 34, 56), 14000, free, 0.25, 0.7)
+	scatter_grass(Rect2(6, -150, 40, 38), 4000, free, 0.25, 0.7)
+	for i in 120:
+		var z := rng.randf_range(-124, -65)
+		if STREAM.grow(0.5).has_point(Vector2(0, z)):
+			continue
+		if i % 3 == 0:
+			rock(Vector3(-2.0 + rng.randf_range(-0.7, 0.4), -0.1, z), rng.randf_range(0.4, 1.3))
+		else:
+			_add_plant("Gras", Vector3(-2.2 + rng.randf_range(-0.9, 0.5), 0, z), rng.randf() * TAU, rng.randf_range(1.2, 2.2))
+	_plant_all()
+
+func _add_plant(kind: String, p: Vector3, yaw: float, s: float) -> void:
+	if not _plant.has(kind):
+		_plant[kind] = []
+	(_plant[kind] as Array).append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * s), p))
 
 # ---------------- Karte ----------------
 # ---------------- Bach mit Trittsteinen ----------------
 func build_stream() -> void:
-	var wm := StandardMaterial3D.new()
-	wm.albedo_color = Color(0.1, 0.16, 0.24)
-	wm.metallic = 0.5
-	wm.roughness = 0.1
+	var wm: ShaderMaterial = M.water.duplicate()
+	wm.set_shader_parameter("flow", Vector2(-1.4, 0.15))
+	wm.set_shader_parameter("wellen", 1.3)
 	var w := box(Vector3(STREAM.get_center().x, 0.075, STREAM.get_center().y), Vector3(STREAM.size.x, 0.02, STREAM.size.y), wm, false)
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	# Ufersteine
@@ -496,16 +524,16 @@ func build_stream() -> void:
 	rng.seed = 99
 	var stone_m := hd("trim", Color(0.27, 0.27, 0.28))
 	M.stone_round = stone_m
-	for i in 40:
-		var x := rng.randf_range(-2, 30)
+	for i in 110:
+		var x := rng.randf_range(-2, 34)
 		var z: float = STREAM.position.y + (0.0 if i % 2 == 0 else STREAM.size.y) + rng.randf_range(-0.3, 0.3)
 		if absf(x - 13.0) < 2.4:
 			continue
 		var r := rng.randf_range(0.15, 0.35)
-		cyl(Vector3(x, r * 0.3, z), r, r * 0.8, stone_m, "y", null, r * 1.2, 7)
+		rock(Vector3(x, -0.06, z), r * 2.6)
 	# Trittsteine
 	for s in STONES:
-		cyl(Vector3(s.x, STONE_TOP / 2.0, s.y), 0.44, STONE_TOP, stone_m, "y", null, 0.52, 9)
+		prop("Trittstein", Vector3(s.x, 0, s.y), s.y * 5.0, { "mat": { "Fels": stone_m } })
 		add_collider(Vector3(s.x, STONE_TOP / 2.0, s.y), Vector3(0.8, STONE_TOP, 0.8))
 	sign_board(Vector3(15.6, 1.2, -86.2), 1.3, 0.4, "Vorsicht, nass!", PI, Color(0.2, 0.13, 0.07), 40)
 
@@ -525,27 +553,7 @@ func build_dead_tree() -> void:
 	log_pivot = Node3D.new()
 	log_pivot.position = Vector3(base.x, 0, base.y)
 	root.add_child(log_pivot)
-	var bark := col_mat(Color(0.58, 0.52, 0.45), 0.9)
-	cyl(Vector3(0, 4.0, 0), 0.28, 8.0, bark, "y", log_pivot, 0.42, 10)
-	for br in [[5.2, 0.8, 0.9], [6.4, -1.0, 0.7], [3.8, 2.2, 0.8], [7.2, 0.3, 0.5]]:
-		var b := cyl(Vector3(0, br[0], 0), 0.06, 1.8 * br[2], bark, "y", log_pivot, 0.1, 6)
-		b.rotation = Vector3(0.0, br[1], 0.8)
-		b.position += Vector3(cos(br[1]) * 0.6, 0.4, -sin(br[1]) * 0.6)
-	# Baumkrone (fällt mit um und landet neben dem Weg)
-	var crown_m := col_mat(Color(0.33, 0.36, 0.2), 1.0)
-	for k in 5:
-		var c := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 1.15 + 0.25 * fmod(k * 0.7, 1.0)
-		sm.height = sm.radius * 1.7
-		sm.radial_segments = 10
-		sm.rings = 6
-		c.mesh = sm
-		c.material_override = crown_m
-		c.position = Vector3(sin(k * 1.9) * 0.9, 7.4 + (k % 3) * 0.55, cos(k * 1.9) * 0.9)
-		log_pivot.add_child(c)
-	# Wurzelteller
-	cyl(Vector3(0, 0.15, 0), 0.75, 0.3, bark, "y", log_pivot, 0.5, 8)
+	prop("Baum_Tot", Vector3.ZERO, 0.6, {}, log_pivot)
 	add_collider(Vector3(base.x, 2.0, base.y), Vector3(0.8, 4.0, 0.8))
 
 func fall_tree() -> void:

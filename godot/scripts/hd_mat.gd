@@ -135,6 +135,23 @@ static func surf_lin(kind: String, target: Vector3, o := {}) -> ShaderMaterial:
 	_cache[key] = m
 	return m
 
+# Fotoscan als normales Material (für Dinge mit Transparenz, z. B. weiche Wegränder)
+static func std(kind: String, col: Color) -> StandardMaterial3D:
+	var k: Array = KIND[kind]
+	var l := col.srgb_to_linear()
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex(k[0], "diff")
+	m.albedo_color = _gain(k[0], Vector3(l.r, l.g, l.b), k[2])
+	m.normal_enabled = true
+	m.normal_texture = tex(k[0], "nor_gl")
+	m.roughness_texture = tex(k[0], "arm")
+	m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE * float(k[1])
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
 # Kopie für bewegte Dinge: das Muster klebt am Objekt statt an der Welt
 static func local(m: Material) -> Material:
 	var c := m.duplicate() as Material

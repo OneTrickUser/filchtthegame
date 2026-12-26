@@ -686,7 +686,7 @@ const SKIES := {
 	# mondhelle Nacht: kaltes Blau draußen, warme Fackeln drinnen
 	"night": { "gi": 2.4, "top": Color(0.035, 0.055, 0.14), "mid": Color(0.09, 0.13, 0.25), "horizon": Color(0.24, 0.24, 0.36), "ground": Color(0.05, 0.05, 0.08), "energy": 1.0,
 		"dir": Vector3(-0.74, 0.5, 0.36), "disc": Color(0.55, 0.65, 0.95), "halo": 1.0, "moon": 1.0, "stars": 1.0, "cloud": 0.35, "lit": Color(0.42, 0.47, 0.62), "dark": Color(0.13, 0.15, 0.24),
-		"light": Color(0.62, 0.73, 1.0), "le": 1.15, "amb": 1.8, "exp": 1.35, "fog": Color(0.13, 0.16, 0.25), "fd": 0.004, "fs": 0.1, "vd": 0.011, "va": Color(0.7, 0.76, 0.9), "sat": 0.98 },
+		"light": Color(0.62, 0.73, 1.0), "le": 1.5, "amb": 2.0, "exp": 1.5, "fog": Color(0.13, 0.16, 0.25), "fd": 0.004, "fs": 0.1, "vd": 0.011, "va": Color(0.7, 0.76, 0.9), "sat": 0.98 },
 	# goldene Stunde
 	"dusk": { "gi": 1.25, "top": Color(0.16, 0.3, 0.58), "mid": Color(0.5, 0.52, 0.68), "horizon": Color(1.0, 0.7, 0.47), "ground": Color(0.3, 0.24, 0.22), "energy": 1.0,
 		"dir": Vector3(-0.62, 0.42, 0.52), "disc": Color(1.0, 0.72, 0.42), "halo": 1.3, "moon": 0.0, "stars": 0.0, "cloud": 0.45, "lit": Color(1.0, 0.86, 0.72), "dark": Color(0.45, 0.4, 0.52),
@@ -694,7 +694,7 @@ const SKIES := {
 	# Bahnhof, tagsüber leicht bewölkt
 	"station": { "gi": 1.0, "top": Color(0.22, 0.4, 0.68), "mid": Color(0.5, 0.63, 0.8), "horizon": Color(0.86, 0.87, 0.88), "ground": Color(0.35, 0.34, 0.33), "energy": 1.0,
 		"dir": Vector3(0.7, 0.62, 0.36), "disc": Color(1.0, 0.92, 0.78), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.62, "lit": Color(1.0, 0.98, 0.95), "dark": Color(0.55, 0.58, 0.65),
-		"light": Color(1.0, 0.92, 0.8), "le": 2.3, "amb": 0.95, "exp": 1.0, "fog": Color(0.72, 0.74, 0.78), "fd": 0.003, "fs": 0.1, "vd": 0.012, "va": Color(0.92, 0.92, 0.94), "sat": 1.06 },
+		"light": Color(1.0, 0.92, 0.8), "le": 2.5, "amb": 1.35, "exp": 1.12, "fog": Color(0.72, 0.74, 0.78), "fd": 0.003, "fs": 0.1, "vd": 0.012, "va": Color(0.92, 0.92, 0.94), "sat": 1.06 },
 }
 
 func _set_sky(mode: String) -> void:

@@ -322,3 +322,43 @@ def join(objs, name):
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     o.name = name; o.data.name = name
     return o
+
+def rot(o, x=0.0, y=0.0, z=0.0):
+    # Drehung um Godot-Achsen
+    o.rotation_euler = (Matrix.Rotation(y, 3, "Z") @ Matrix.Rotation(-z, 3, "Y") @ Matrix.Rotation(x, 3, "X")).to_euler()
+    return o
+
+def tube(name, pts, r, mat, seg=10, closed=False):
+    # runder Stab entlang Punkten (Godot-Koordinaten); r Zahl oder Liste
+    P = [Vector(p) for p in pts]; n = len(P); bm = bmesh.new(); rings = []; up = None
+    for i in range(n):
+        a = P[(i + 1) % n] if (closed or i < n - 1) else P[i]; b = P[i - 1] if (closed or i > 0) else P[i]
+        t = (a - b).normalized()
+        if up is None:
+            up = Vector((0, 1, 0)) if abs(t.y) < 0.9 else Vector((1, 0, 0))
+        s = t.cross(up).normalized(); up = s.cross(t).normalized()
+        rr = r[i] if isinstance(r, (list, tuple)) else r
+        rings.append([bm.verts.new(V(*(P[i] + s * math.cos(2 * math.pi * k / seg) * rr + up * math.sin(2 * math.pi * k / seg) * rr))) for k in range(seg)])
+    m = n if closed else n - 1
+    for i in range(m):
+        A, B = rings[i], rings[(i + 1) % n]
+        for k in range(seg):
+            bm.faces.new((A[k], A[(k + 1) % seg], B[(k + 1) % seg], B[k]))
+    if not closed:
+        bm.faces.new(rings[0]); bm.faces.new(rings[-1][::-1])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    o = obj(name, bm, mat); smooth_by_angle(o, 50); return o
+
+def cylx(name, c, r, h, mat, axis="z", seg=24, bev=0.0, r2=None):
+    o = cyl(name, (0, -h / 2, 0), r, h, mat, seg, r2, bev); bpy.context.view_layer.update()
+    # Mesh in den Ursprung holen, dann drehen
+    o.data.transform(Matrix.Translation(o.location)); o.location = (0, 0, 0)
+    if axis == "z": rot(o, x=math.pi / 2)
+    elif axis == "x": rot(o, z=-math.pi / 2)
+    o.location = V(*c); return o
+
+PROP_SEEN = set()
+def prop(name):
+    # alles, was seit dem letzten Aufruf gebaut wurde, wird EIN Objekt (mehrere Materialien)
+    l = [o for o in SC.collection.objects if o.type == "MESH" and o.name not in PROP_SEEN]
+    o = join(l, name); PROP_SEEN.add(o.name); return o
