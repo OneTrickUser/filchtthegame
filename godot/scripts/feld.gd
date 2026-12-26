@@ -68,6 +68,7 @@ func spawn() -> void:
 	fr._add({ "pos": W(IN.x - 1.2, IN.z), "r": 2.0, "label": "Zurück zum Schloss", "who": "any", "on_done": func(): _go(false) })
 	left = 0
 	earned = 0
+	_schiri_punkt()
 	if not match_day() or g.day_done.has("tribuene"):
 		return
 	var rng := RandomNumberGenerator.new()
@@ -105,6 +106,50 @@ func spawn() -> void:
 			elif left % 4 == 0:
 				g.ui.toast("Noch %d Sachen unter den Tribünen." % left, 1.4) })
 	g.ui.tip("Heute ist [b]Quidditch[/b]! Unter den Tribünen (Feldtor im Osten) liegt jede Menge Müll – 8 Sickel.", 4.0)
+
+# Aushang am Tor: Madam Hooch sucht Vertretung (einmal je Spieltag)
+func _schiri_punkt() -> void:
+	if not match_day() or g.day_done.has("schiri") or int(g.chapter) < 4:
+		return
+	var o := W(IN.x + 1.6, IN.z - 3.6)
+	# Pfosten mit Brett und angenageltem Zettel
+	var tafel := Node3D.new()
+	add_child(tafel)
+	tafel.global_position = o
+	tafel.rotation.y = -0.5
+	for e in [[Vector3(-0.42, 0.85, 0), Vector3(0.09, 1.7, 0.09)], [Vector3(0.42, 0.85, 0), Vector3(0.09, 1.7, 0.09)], [Vector3(0, 1.36, 0.06), Vector3(1.02, 0.62, 0.035)]]:
+		var b := MeshInstance3D.new()
+		b.mesh = HdMat.box(e[1], 0.012)
+		b.material_override = HdMat.surf("wood_dark", Color(0.30, 0.20, 0.13))
+		b.position = e[0]
+		tafel.add_child(b)
+	var zettel := Label3D.new()
+	zettel.text = "HALS KAPUTT.\nWer pfeift heute?\n– Hooch"
+	zettel.font = load("res://fonts/Caveat-Bold.woff") if ResourceLoader.exists("res://fonts/Caveat-Bold.woff") else load("res://fonts/Caladea-Bold.ttf")
+	zettel.font_size = 64
+	zettel.pixel_size = 0.0019
+	zettel.modulate = Color(0.16, 0.10, 0.06)
+	zettel.outline_size = 0
+	zettel.position = Vector3(0, 1.37, 0.084)
+	tafel.add_child(zettel)
+	var papier := MeshInstance3D.new()
+	var pm := QuadMesh.new()
+	pm.size = Vector2(0.74, 0.48)
+	papier.mesh = pm
+	var mm := StandardMaterial3D.new()
+	mm.albedo_texture = load("res://textures/parchment.png")
+	mm.roughness = 0.95
+	papier.material_override = mm
+	papier.position = Vector3(0, 1.37, 0.080)
+	tafel.add_child(papier)
+	fr.nodes.append(tafel)
+	fr._add({ "pos": o + Vector3(0, 0, 0.6), "r": 1.7, "who": "filch", "extra": true, "label": "„Hals kaputt. Wer pfeift? – Hooch“: Schiedsrichter sein", "on_done": func():
+		if spiel == null or g.hp < 25.0:
+			g.ui.toast("So nicht. Erst mal ausruhen." if spiel != null else "Es spielt gerade keiner.", 1.8)
+			_schiri_punkt()
+			return
+		g.day_done["schiri"] = 1
+		await Schiedsrichter.new(g, spiel).laufen() })
 
 func _go(enter: bool) -> void:
 	var to := W(IN.x, IN.z) if enter else W(OUT.x, OUT.z)
