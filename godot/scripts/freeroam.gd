@@ -381,6 +381,7 @@ func _spawn_forbidden() -> void:
 		var teil: String = { "drachenblut": "Phiole_Blut", "verbotenes_buch": "Buch", "akte": "Heft" }.get(id, "Socke")
 		var mi := HdProps.make(teil, Vector3(0, -0.04, 0), 0.6)
 		if teil == "Buch":      # Regalbuch ist ein Einheitsmaß (1 m) – hier als echtes Buch, das knurrend zuckt
+			mi.free()
 			mi = HdProps.make(teil, Vector3(0.15, 0.0, 0), 0.0, { "size": Vector3(0.065, 0.3, 0.22) })
 			mi.rotation = Vector3(0, 0, PI / 2)
 			var tw := n.create_tween().set_loops()
