@@ -174,7 +174,7 @@ func _ballsaal() -> void:
 				var f := (i + 0.5) / 54.0
 				var y := lerpf(0.75, hoch * 0.95, 1.0 - pow(1.0 - f, 1.5))
 				var a := i * 2.39996 + rng.randf() * 0.4
-				var r := breit * (1.0 - y / hoch) * rng.randf_range(0.80, 0.94)
+				var r := breit * (1.0 - y / hoch) * rng.randf_range(0.97, 1.10)
 				var q := p + Vector3(cos(a) * r, y, sin(a) * r)
 				if i % 3 == 0:
 					fl.append(q + Vector3(0, 0.08, 0))
@@ -185,8 +185,8 @@ func _ballsaal() -> void:
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
 	var sp := SphereMesh.new()
-	sp.radius = 0.055
-	sp.height = 0.11
+	sp.radius = 0.075
+	sp.height = 0.15
 	sp.radial_segments = 20
 	sp.rings = 10
 	var km := StandardMaterial3D.new()
@@ -202,7 +202,7 @@ func _ballsaal() -> void:
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	root.add_child(mi)
-	HdProps.flammen(root, fl, 0.2, 0.0, [], 0.10)
+	HdProps.flammen(root, fl, 0.42, 0.0, [], 0.16)
 	for sx in [-1.0, 1.0]:       # kühles Winterlicht zwischen den Tannen
 		var ol := OmniLight3D.new()
 		ol.position = Vector3(sx * 4.6, 3.4, -21.0)
@@ -211,7 +211,7 @@ func _ballsaal() -> void:
 		ol.omni_range = 13.0
 		root.add_child(ol)
 	var s := GPUParticles3D.new()
-	s.amount = 420
+	s.amount = 700
 	s.lifetime = 9.0
 	s.preprocess = 9.0
 	s.visibility_aabb = AABB(Vector3(-10, -10, -22), Vector3(20, 14, 44))
@@ -236,7 +236,7 @@ func _ballsaal() -> void:
 	pm.color_ramp = gt
 	s.process_material = pm
 	var q2 := QuadMesh.new()
-	q2.size = Vector2.ONE * 0.035
+	q2.size = Vector2.ONE * 0.065
 	var sm := StandardMaterial3D.new()
 	sm.albedo_texture = Station.puff_tex()
 	sm.vertex_color_use_as_albedo = true

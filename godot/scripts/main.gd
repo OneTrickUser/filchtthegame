@@ -1452,6 +1452,8 @@ func _conf_neu() -> void:
 
 func _on_filch_landed(drop: float) -> void:
 	# Fallschaden erst ab gut 4 m, und mild: vom 3. Stock (15 m) knapp die Hälfte
+	if ui.fade_rect.color.a > 0.6:
+		return             # schwarzes Bild: Filch wird gerade versetzt oder das Level lädt noch
 	if drop > 4.2:
 		hurt((drop - 4.2) * (2.0 if perks.has("tee") else 4.0) * (0.75 if perks.has("zaeh") else 1.0), "Autsch! Filchs Knie knacken bedenklich.")
 	if freeroam != null and drop > (5.4 if perks.has("tee") else 4.4) and not downed:
