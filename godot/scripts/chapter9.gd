@@ -421,16 +421,16 @@ func step_mal(_fresh: bool) -> void:
 		var stab := OmniLight3D.new()
 		stab.light_color = Color(1.0, 0.95, 0.8)
 		stab.light_energy = 0.0
-		stab.omni_range = 3.2
+		stab.omni_range = 4.2
 		h.add_child(stab)
 		var spitze := MeshInstance3D.new()
 		var ku := SphereMesh.new()
-		ku.radius = 0.035
-		ku.height = 0.07
+		ku.radius = 0.055
+		ku.height = 0.11
 		spitze.mesh = ku
 		var km := StandardMaterial3D.new()
 		km.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		km.albedo_color = Color(2.6, 2.4, 1.9)
+		km.albedo_color = Color(6.0, 5.4, 4.2)
 		spitze.material_override = km
 		spitze.visible = false
 		h.add_child(spitze)
@@ -447,7 +447,7 @@ func step_mal(_fresh: bool) -> void:
 			stab.position = spitze.position
 		heben.call(0.0)
 		menge.append({ "n": h, "heben": heben, "l": stab, "s": spitze })
-	g.cine_shot(Vector3(0.3, 1.75, -21.9), Vector3(2.4, 4.9, 0.0), 62.0)
+	g.cine_shot(Vector3(0.3, 1.75, -21.9), Vector3(2.8, 7.0, 0.0), 64.0)
 	ui.fade(0.0, 1.0)
 	await g.cine_wait(2.2)
 	await ui.say([["erzaehler", "Am Fuß des Turms steht eine Menge. Niemand sagt etwas. Dann hebt einer den Zauberstab. Dann alle."]])
@@ -458,7 +458,7 @@ func step_mal(_fresh: bool) -> void:
 		tw.tween_interval(0.0 if i == 3 else 0.7 + 0.13 * ((i * 5) % 14))
 		tw.tween_method(e.heben, 0.0, 1.0, 0.8).set_trans(Tween.TRANS_SINE)
 		tw.tween_callback(func(): e.s.visible = true)
-		tw.tween_property(e.l, "light_energy", 1.1, 0.5)
+		tw.tween_property(e.l, "light_energy", 1.9, 0.5)
 	gl.create_tween().tween_property(gl, "light_energy", 0.0, 3.0)
 	mal.create_tween().tween_method(func(k: float): sm.set_shader_parameter("staerke", k), 1.0, 0.0, 2.5)
 	await g.cine_wait(4.6)
