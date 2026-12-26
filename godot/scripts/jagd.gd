@@ -154,6 +154,9 @@ func _process(dt: float) -> void:
 		e.ph += dt
 		var dc := Vector2(C.global_position.x - n.global_position.x, C.global_position.z - n.global_position.z).length()
 		var hc := absf(C.global_position.y - n.global_position.y)
+		if dc < 7.0 and hc < 1.0 and g.active == C and not g.ruf.wege.get("maus_tipp", false):
+			g.ruf.wege["maus_tipp"] = true
+			g.ui.tip("Eine Maus! [b]Schleichen (C)[/b], nah ran und mit [b]Leertaste[/b] draufspringen. Die Beute dann Filch bringen.", 8.0)
 		# erwischt: im Sprung großzügig, im Rennen knapp
 		if g.active == C and not is_instance_valid(maul) and hc < 1.2 and dc < (0.62 if not C.is_on_floor() else 0.30):
 			_erwischt(e)
