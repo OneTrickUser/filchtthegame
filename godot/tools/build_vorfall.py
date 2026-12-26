@@ -104,8 +104,9 @@ prop("Wichtelkaefig_Klappe")
 # ---------------- Das Monsterbuch der Monster: 0,30 × 0,38 × 0,11. Buchrücken hinten (−z), Maul vorn. Unterteil und Deckel getrennt, Drehpunkt Deckel = Rückenkante oben
 def deckel(y, dicht):
     o = B(0, y, 0, .30, .022, .38, "Fell_Hund", .010); m = o.modifiers.new("s", "SUBSURF"); m.levels = m.render_levels = 3; m.subdivision_type = "SIMPLE"; bake(o)
+    bpy.context.view_layer.update(); o.data.transform(o.matrix_world); o.matrix_world = Matrix.Identity(4)
     zotteln(o, dicht, lambda g: .050 if abs(g.x) < .13 else .036, lambda g: (g.x * 3.0, -.5 if y > .05 else -.1, g.z * 2.0), lambda g: False, .013, "Fell_Hund_Z")
-deckel(.014, 700)
+deckel(.014, 900)
 B(0, .052, .006, .276, .054, .350, "Papier", .006)
 for k in range(9): B(0, .030 + k * .0055, .006, .2775, .0010, .3515, "Pergament_Amt", 0)
 tube("zu", [(0, .082, -.02), (0, .088, .10), (.004, .086, .18), (.010, .066, .235), (.012, .040, .262)], [.030, .036, .034, .026, .012], "Zunge", 14)
@@ -115,7 +116,7 @@ for i in range(7): o = lathe("za", (0, 0, 0), [(.0090, 0), (.0070, .018), (.0005
 o = B(0, .055, -.186, .30, .100, .020, "Leder_Dunkel", .008); [tube("bu", [(-.150, y, -.197), (0, y, -.203), (.150, y, -.197)], .006, "Leder_Braun", 8) for y in (.026, .055, .084)]
 for s in (-1, 1): [tube("be", [(s * .150, .014, -.10 + i * .10), (s * .185, .034, -.09 + i * .10), (s * .205, .002, -.08 + i * .10)], [.010, .007, .003], "Horn_Dunkel", 7) for i in range(3)]
 prop("Monsterbuch_Unten")
-deckel(.012, 900)
+deckel(.012, 2600)
 for s in (-1, 1):
     for i in range(8): o = lathe("za", (0, 0, 0), [(.0085, 0), (.0065, .014), (.0005, R(.026, .038))], "Zahn", 7); rot(o, x=pi); o.location = V(s * .134, .002, -.082 + i * .037)
 for i in range(6): o = lathe("za", (0, 0, 0), [(.0090, 0), (.0070, .016), (.0005, R(.028, .042))], "Zahn", 7); rot(o, x=pi); o.location = V(-.090 + i * .036, .002, .180)

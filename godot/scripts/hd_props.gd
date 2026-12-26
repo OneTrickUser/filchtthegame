@@ -90,7 +90,7 @@ static func material(nm: String) -> Material:
 			"Glas_Auto": m = _s(Color(0.05, 0.07, 0.08, 0.5), 0.04); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.8
 			"Rinde_Weide": m = _p(Color(0.23, 0.185, 0.14), "bark_brown_02", 0.7, 1.0, 1.6)
 			"Alraunenhaut": m = _p(Color(0.36, 0.25, 0.15), "brown_leather", 7.0, 0.9, 1.2); m.rim_enabled = true; m.rim = 0.25
-			"Haut_Wichtel": m = _p(Color(0.045, 0.16, 0.62), "brown_leather", 9.0, 0.42, 0.6); m.rim_enabled = true; m.rim = 0.7; m.emission_enabled = true; m.emission = Color(0.03, 0.12, 0.5); m.emission_energy_multiplier = 0.35
+			"Haut_Wichtel": m = _p(Color(0.09, 0.2, 0.46), "brown_leather", 7.0, 0.5, 1.3); m.rim_enabled = true; m.rim = 0.7; m.emission_enabled = true; m.emission = Color(0.03, 0.1, 0.35); m.emission_energy_multiplier = 0.15
 			"Fluegel_Wichtel": m = _s(Color(0.55, 0.78, 1.0, 0.34), 0.12); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.metallic_specular = 0.9; m.emission_enabled = true; m.emission = Color(0.12, 0.25, 0.5); m.emission_energy_multiplier = 0.4
 			"Blatt_Alraune": m = _s(Color(0.12, 0.27, 0.06), 0.55); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.2, 0.32, 0.06)
 			"Plueschrosa": m = _s(Color(0.88, 0.34, 0.5), 0.95); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.rim_enabled = true; m.rim = 0.6

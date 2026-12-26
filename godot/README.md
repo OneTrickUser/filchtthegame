@@ -26,7 +26,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   steht deine Punktzahl in der Bestenliste. Der Spielstand der Geschichte bleibt unberührt
 - **Strafkartei:** 40 Karteikarten über erwischte Schüler, sortiert in vier Schubladen (Notizbuch, Reiter „Strafkartei“)
 - **Wetter:** an manchen Tagen Regen (auch Gewitter) oder Nebel. Bei Regen tragen die Schüler Matsch in den Korridor
-- **Vorfälle** im freien Spiel nach jedem Schuljahr (ab Jahr 2): ein Niffler mit Filchs Schlüsselbund, eine Krötenplage, eine Überschwemmung
+- **Vorfälle** im freien Spiel nach jedem Schuljahr (ab Jahr 2): ein Niffler mit Filchs Schlüsselbund, eine Krötenplage, eine Überschwemmung, Cornwall-Wichtel (mit Laterne anlocken, Käfig zuschlagen) und bissige Monsterbücher (von hinten streicheln)
 - **Dienstpost** ab Jahr 2 (Schreibtisch im Büro): täglich ein Beschwerdebrief, drei Tonlagen, Antwort am nächsten Morgen
 - **Plaketten:** 46 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
 - **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–10 direkt startbar. Normalerweise schaltet man sie durchs
