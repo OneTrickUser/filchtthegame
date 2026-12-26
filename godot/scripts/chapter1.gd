@@ -26,7 +26,7 @@ func run(start := 0) -> void:
 	g.lnode(tun)
 	tun.setup(g, true)
 	# Ritterrüstung im Korridor (wird gleich auseinanderfallen)
-	armor = castle.make_armor()
+	armor = castle.make_armor(true)
 	g.lnode(armor)
 	armor.global_position = castle.spots.brokenArmor + Vector3(0, 0.15, 0)
 	armor.rotation.y = PI / 2
@@ -290,11 +290,13 @@ func step_armor(fresh: bool) -> void:
 	])
 
 # Lage der heruntergefallenen Teile (relativ zum Sockel; die Wand ist auf der -x-Seite)
-const FALLEN := { "helm": [Vector3(1.35, 0.22, 0.75), Vector3(0.3, 0.8, 1.5)], "chest": [Vector3(0.85, 0.3, -0.35), Vector3(PI / 2, 0.5, 0)],
-	"shield": [Vector3(0.55, 0.05, 0.55), Vector3(PI / 2, 0, 0.4)] }
+# Höhe kommt aus der Form selbst: jedes Teil liegt genau auf dem Boden
+const FALLEN := { "helm": [Vector2(1.35, 0.75), Vector3(0.3, 0.8, 1.5)], "shield": [Vector2(0.62, 0.7), Vector3(-PI / 2, 0, 0.4)],
+	"chest": [Vector2(1.0, -0.5), Vector3(-PI / 2, 0.5, 0)], "sword": [Vector2(1.15, 0.15), Vector3(PI / 2, 1.1, 0)],
+	"arm_l": [Vector2(0.75, -0.95), Vector3(PI / 2, 0.3, 0)], "arm_r": [Vector2(1.75, -0.15), Vector3(PI / 2, 2.4, 0)] }
 var fallen := []
 
-# Helm, Brustpanzer und Schild fallen herunter (animiert) oder liegen gleich am Boden (Kapitelstart)
+# Helm, Brustpanzer, Arme, Schwert und Schild fallen herunter (animiert) oder liegen gleich am Boden (Kapitelstart)
 func collapse_armor(animate: bool) -> void:
 	if not fallen.is_empty():
 		return
@@ -308,14 +310,20 @@ func collapse_armor(animate: bool) -> void:
 		g.lnode(c)
 		c.visible = true
 		fallen.append(c)
-		var to: Vector3 = base + FALLEN[n][0]
-		to.y = base.y + FALLEN[n][0].y
+		var ty := 1e9
+		var ba := Basis.from_euler(FALLEN[n][1])
+		var me: Mesh = (part as MeshInstance3D).mesh
+		for si in me.get_surface_count():
+			var vs: PackedVector3Array = me.surface_get_arrays(si)[Mesh.ARRAY_VERTEX]
+			for k in range(0, vs.size(), 5):
+				ty = minf(ty, (ba * vs[k]).y)
+		var to := Vector3(base.x + FALLEN[n][0].x, castle.spots.brokenArmor.y - ty - 0.004, base.z + FALLEN[n][0].y)
 		if animate:
 			c.global_transform = part.global_transform
 			var t := c.create_tween().set_parallel(true)
 			t.tween_property(c, "global_position", to, 0.42).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			t.tween_property(c, "rotation", FALLEN[n][1], 0.42)
-			await g.wait(0.18)
+			await g.wait(0.1)
 			g.audio.play("clank", -2.0, randf_range(0.85, 1.15))
 		else:
 			c.global_position = to

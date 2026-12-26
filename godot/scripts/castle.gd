@@ -43,8 +43,9 @@ func build() -> void:
 		add_box_collider({ "minX": a.p[0] - 0.5, "maxX": a.p[0] + 0.5, "minZ": a.p[2] - 0.5, "maxZ": a.p[2] + 0.5, "top": 2.2, "bottom": 0.0 })
 
 # Plattenrüstung; Teile „helm“, „chest“, „shield“ sind einzeln (fallen in Kapitel 1 herunter)
-func make_armor() -> Node3D:
-	return Armor.make("res://assets/env/ruestung_teile.glb")
+# lose = auch Arme und Schwert einzeln (nur für die Rüstung, die auseinanderfällt)
+func make_armor(lose := false) -> Node3D:
+	return Armor.make("res://assets/env/ruestung_%s.glb" % ("lose" if lose else "teile"))
 
 func _shadows(n: Node) -> void:
 	for mi in n.find_children("*", "MeshInstance3D", true, false):

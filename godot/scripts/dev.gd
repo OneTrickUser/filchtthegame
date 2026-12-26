@@ -77,14 +77,14 @@ func run(main, mode: String) -> void:
 		castle_mode()
 		var c := Chapter1.new(m)
 		c.castle = m.castle
-		c.armor = m.castle.make_armor()
+		c.armor = m.castle.make_armor(true)
 		m.lnode(c.armor)
-		c.armor.global_position = m.castle.spots.brokenArmor
+		c.armor.global_position = m.castle.spots.brokenArmor + Vector3(0, 0.15, 0)
 		c.armor.rotation.y = PI / 2
 		place(m.filch, m.castle.spots.brokenArmor + Vector3(3.2, 0, 1.5), -PI / 2)
 		m.filch.visible = false
 		m.dev_drive = true
-		cam(-PI / 2 - 0.9, -0.25, 4.5)
+		cam(PI / 2 + 0.25, -0.3, 1.6)
 		await secs(1.0)
 		await shot("arm_0")
 		c.collapse_armor(true)
@@ -92,6 +92,14 @@ func run(main, mode: String) -> void:
 		await shot("arm_1")
 		await secs(1.5)
 		await shot("arm_2")
+		m.filch.visible = true
+		place(m.filch, m.castle.spots.brokenArmor + Vector3(2.6, 0, 1.0), -PI / 2)
+		m.filch.mopping = true
+		cam(PI / 2 + 0.9, -0.3, 2.6)
+		for q in 1:
+			await secs(0.45)
+			await shot("mopp_%d" % q)
+		OS.kill(OS.get_process_id())
 	elif mode == "duel":
 		await duel_test()
 	elif mode == "hitbox":

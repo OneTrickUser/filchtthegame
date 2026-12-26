@@ -330,6 +330,11 @@ for sx in (-1, 1): ball(v3(sx * .168, 1.013, GZ), .0165, brass=1, seg=14)
 tube([v3(0, y, GZ) for y in np.linspace(.99, 1.215, 30)], [.0165 + .0014 * (i % 2) for i in range(30)], mat="Leder", seg=14, wear=0)
 ball(v3(0, 1.238, GZ), .030, flat=((0, 0, 1), .62), seg=20, wear=.5); ball(v3(0, 1.238, GZ + .017), .013, brass=1, flat=((0, 0, 1), .4), seg=14); ball(v3(0, 1.238, GZ - .017), .013, brass=1, flat=((0, 0, 1), .4), seg=14)
 
+if TEILE:                      # Holzständer im Inneren: bleibt stehen, wenn die Rüstung auseinanderfällt
+    MARK["Staender"] = len(PARTS)
+    tube([v3(0, y, 0) for y in np.linspace(.62, 1.47, 8)], .021, mat="Leder", seg=12, wear=0); ball(v3(0, 1.475, 0), .034, mat="Leder", seg=14, wear=0)
+    tube([v3(x, 1.385 - abs(x) * .12, 0) for x in np.linspace(-.13, .13, 8)], .017, mat="Leder", seg=10, wear=0)
+    tube([v3(x, .97, 0) for x in np.linspace(-.12, .12, 6)], .015, mat="Leder", seg=10, wear=0)
 MARK["ende"] = len(PARTS)
 if TEILE:
     # Wappenschild, lehnt vorn am linken Bein
@@ -355,6 +360,12 @@ def sektion(i):
     last = "Rest"
     for k, v in sorted(MARK.items(), key=lambda q: q[1]):
         if v <= i: last = k
+    if last.startswith("Zweih"): return "sword"
+    c = PARTS[i][0].mean(0)
+    if last.startswith("Unterkleid") and c[1] > 1.05: return "chest"      # Kettenhemd fällt mit dem Panzer
+    if last.startswith("Hände"):       # erst die rechte, dann die linke Hand
+        h0 = MARK["Hände am Griff"]; return "arm_l" if i < h0 + (MARK["Zweihänder"] - h0) // 2 else "arm_r"
+    if last.startswith("rechte") and c[1] > 1.0: return "arm_l" if c[0] > 0 else "arm_r"
     return "helm" if last.startswith("Helm") else "chest" if last in CHEST else "shield" if last == "Schild" else "Rest"
 CHEST = [h for h in MARK if "Brust" in h or "Rücken" in h or "Kragen" in h or "Bauch" in h or "Harnisch" in h]
 # ================= Ausgabe =================
@@ -366,7 +377,7 @@ bvh = BVHTree.FromPolygons([Vector(p) for p in AP], [tuple(t) for t in AT.tolist
 rng = np.random.default_rng(3); DIR = rng.normal(size=(20, 3)); DIR /= np.linalg.norm(DIR, axis=1)[:, None]
 g = gltf.GLB(); prims = []; MATI = {}; SPLIT = {}
 CTR = lambda p: v3(0, np.clip(p[1], .3, 1.7), 0)
-SECS = ("Rest", "helm", "chest", "shield") if TEILE else ("alles",)
+SECS = ("Rest", "helm", "chest", "shield", "arm_l", "arm_r", "sword") if TEILE else ("alles",)
 for sec, mat in [(a_, b_) for a_ in SECS for b_ in ("Platte", "Kette", "Leder", "Dunkel")]:
     ps = [q for i, q in enumerate(PARTS) if q[5] == mat and (not TEILE or sektion(i) == sec)]
     if not ps: continue
@@ -399,7 +410,7 @@ for sec, mat in [(a_, b_) for a_ in SECS for b_ in ("Platte", "Kette", "Leder", 
     MATI[mat] = mi; prims = SPLIT.setdefault(sec, []); prims.append({"pos": np.vstack(Ps), "nrm": np.vstack(Ns), "uv": np.vstack(Us), "idx": np.vstack(Is), "col": np.vstack(Cs), "material": mi})
     print(sec, mat, len(np.vstack(Ps)), "Punkte", len(np.vstack(Is)), "Dreiecke")
 if TEILE:
-    PIV = {"Rest": v3(0, 0, 0), "helm": v3(0, 1.66, 0), "chest": v3(0, 1.27, 0), "shield": v3(0, .33, 0)}
+    PIV = {"Rest": v3(0, 0, 0), "helm": v3(0, 1.66, 0), "chest": v3(0, 1.27, 0), "shield": v3(0, .33, 0), "arm_l": v3(.2, 1.2, .1), "arm_r": v3(-.2, 1.2, .1), "sword": v3(0, .62, .262)}
     from gltf import *
     kids = []
     for sec, pr in SPLIT.items():
@@ -407,7 +418,7 @@ if TEILE:
         nd = {"name": sec, "mesh": g.mesh(sec, pr), "translation": [float(c) for c in PIV[sec]]}
         if sec == "shield": nd["translation"] = [0.30, 0.31, 0.33]; nd["rotation"] = [-math.sin(.16), 0, 0, math.cos(.16)]
         g.node(nd, root=True)
-    g.save(os.path.join(HERE, "..", "assets", "env", "ruestung_teile.glb"))
+    g.save(os.path.join(HERE, "..", "assets", "env", "ruestung_lose.glb"))
 else:
     g.node({"name": "Ruestung", "mesh": g.mesh("Ruestung", SPLIT["alles"])}, root=True)
     g.save(os.path.join(HERE, "..", "assets", "env", "ruestung.glb"))

@@ -23,7 +23,7 @@ func run(start := 0) -> void:
 	c1 = Chapter1.new(g)
 	# Die Rüstung aus Kapitel 1 liegt immer noch so da, wie sie zusammengekracht ist
 	c1.castle = castle
-	c1.armor = castle.make_armor()
+	c1.armor = castle.make_armor(true)
 	g.lnode(c1.armor)
 	c1.armor.global_position = castle.spots.brokenArmor + Vector3(0, 0.15, 0)
 	c1.armor.rotation.y = PI / 2
