@@ -632,7 +632,11 @@ var spielt := Callable()      # setzt main.gd: läuft gerade wirklich das Spiel?
 var _ruckel := 0.0
 var _ruckel_stufe := 99
 func _ruckel_wache(dt: float) -> void:
-	if settings == null or not spielt.is_valid() or not spielt.call() or dialog_active or tip_panel.visible:
+	if settings == null or not spielt.is_valid() or not spielt.call():
+		return
+	if settings.v.auto_aufl and DisplayServer.window_is_focused() and settings.auto.bild(dt):
+		settings.aufloesung(get_viewport())
+	if dialog_active or tip_panel.visible or (settings.v.auto_aufl and not settings.auto.aus and settings.auto.faktor > AutoAufl.UNTEN + 0.001):
 		return
 	var q := int(settings.v.quality)
 	if q == 0 or q >= _ruckel_stufe or not DisplayServer.window_is_focused():
@@ -646,7 +650,7 @@ func _ruckel_wache(dt: float) -> void:
 func _process(dt: float) -> void:
 	now += dt
 	if fps_lbl.visible:
-		fps_lbl.text = "%d FPS  ·  %s  ·  %s" % [Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name(), Settings.QUALITY_NAMES[int(settings.v.quality)] if settings else ""]
+		fps_lbl.text = "%d FPS  ·  %s  ·  %s  ·  3D %d %%" % [Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name(), Settings.QUALITY_NAMES[int(settings.v.quality)] if settings else "", roundi(get_viewport().scaling_3d_scale * 100)]
 	_ruckel_wache(dt)
 	if tip_panel.visible and now > tip_until:
 		tip_panel.visible = false
@@ -918,6 +922,7 @@ func _build_settings() -> void:
 	ob.selected = int(settings.v.quality)
 	ob.item_selected.connect(func(i): _set_opt("quality", i))
 	_row(grid, "Qualität", ob, "Schatten, Kantenglättung, Sichtweite")
+	_check(grid, "3D-Auflösung automatisch anpassen (gegen Ruckeln)", "auto_aufl")
 	_section(grid, "Lautstärke")
 	_slider(grid, "Gesamt", "vol_master", 0.0, 1.0, 0.05, "%d %%", 100.0)
 	_slider(grid, "Musik", "vol_music", 0.0, 1.0, 0.05, "%d %%", 100.0)

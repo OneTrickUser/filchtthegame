@@ -8,6 +8,8 @@ Kapitel 3 „Weihnachten“ mit offener Welt, Kapitel 4 „Prüfungen“ (Ende v
 (Windows SmartScreen warnt evtl. „Unbekannter Herausgeber“ → *Weitere Informationen* → *Trotzdem ausführen*.)
 
 - **Der erste Start ruckelt**: Die Grafikkarte übersetzt dann die Shader. Nach ein paar Minuten bzw. beim zweiten Start ist es weg.
+- **Ruckelt es dauerhaft**, senkt das Spiel die 3D-Auflösung in kleinen Schritten von selbst (Einstellungen → Grafik, abschaltbar).
+  Reicht das nicht: eine Stufe niedriger bei „Qualität“
 - **Läuft es zäh?** Einstellungen → Grafikqualität **Mittel** oder **Niedrig** (weniger Schatten, kein indirektes Licht). FPS-Anzeige gibt es dort auch.
 - **Schwarzes Bild oder Fenster geht zu:** `Start-einfache-Grafik.bat` starten (OpenGL statt Vulkan, sieht deutlich schlichter aus).
   Hilft das nicht: `Fehlerprotokoll.bat` starten und die `fehlerprotokoll.txt` schicken.

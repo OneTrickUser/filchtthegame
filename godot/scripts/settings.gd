@@ -21,8 +21,11 @@ var v := {
 	"vol_master": 1.0, "vol_music": 0.8, "vol_sfx": 1.0, "vol_voice": 1.0,
 	"mouse_sens": 1.0, "invert_y": false, "fov": 62.0,
 	"fullscreen": false, "vsync": true, "show_fps": false,
-	"text_size": 1.0, "keys": {}, "speech": true, "koop": false, "kalender": true,
+	"text_size": 1.0, "keys": {}, "speech": true, "koop": false, "kalender": true, "auto_aufl": true,
 }
+
+var auto := AutoAufl.new()
+var _auto_q := -1
 
 func load_file() -> void:
 	# Wer mit „einfacher Grafik“ startet (OpenGL), bekommt als Vorgabe die niedrige Stufe
@@ -170,7 +173,10 @@ func apply(g) -> void:
 	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED if fplus else Viewport.SCREEN_SPACE_AA_FXAA
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2 if fplus else Viewport.SCALING_3D_MODE_BILINEAR
 	vp.fsr_sharpness = 0.3
-	vp.scaling_3d_scale = [0.67, 0.85, 1.0][q]
+	if _auto_q != q or not v.auto_aufl:
+		_auto_q = q
+		auto.neu()
+	aufloesung(vp)
 	if g.filch and g.filch.lantern_light:
 		g.filch.lantern_light.shadow_enabled = q >= 1
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096][q], true)
@@ -193,3 +199,6 @@ func apply(g) -> void:
 	env.glow_enabled = q >= 1
 	if g.camera:
 		g.camera.far = [300.0, 800.0, 1500.0][q]
+
+func aufloesung(vp: Viewport) -> void:
+	vp.scaling_3d_scale = maxf(0.5, [0.67, 0.85, 1.0][int(v.quality)] * auto.faktor)
