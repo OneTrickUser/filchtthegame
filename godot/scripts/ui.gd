@@ -482,9 +482,10 @@ func _build_menus() -> void:
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_menu.add_child(shade)
 	var tv := VBoxContainer.new()
-	place(tv, Control.PRESET_CENTER_LEFT, 120, -320, 760, 320)
-	tv.add_theme_constant_override("separation", 14)
-	var t1 := lbl(120, Color(0.98, 0.9, 0.7), font_b)
+	place(tv, Control.PRESET_CENTER_LEFT, 120, -405, 760, 405)
+	tv.alignment = BoxContainer.ALIGNMENT_CENTER
+	tv.add_theme_constant_override("separation", 8)
+	var t1 := lbl(108, Color(0.98, 0.9, 0.7), font_b)
 	t1.text = "Filch"
 	outline(t1, 14)
 	tv.add_child(t1)
@@ -493,7 +494,7 @@ func _build_menus() -> void:
 	outline(t2, 10)
 	tv.add_child(t2)
 	var sp := Control.new()
-	sp.custom_minimum_size = Vector2(0, 30)
+	sp.custom_minimum_size = Vector2(0, 12)
 	tv.add_child(sp)
 	tv.add_child(button("Neues Spiel", "new"))
 	btn_cont = button("Fortsetzen", "continue")
