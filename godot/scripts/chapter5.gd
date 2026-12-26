@@ -158,8 +158,8 @@ func step_auto(_fresh: bool) -> void:
 	auto.rotation = Vector3(0.0, -2.0, 0.0)
 	g.audio.play("clank", 2.0, 0.55)
 	W_._staub(unten)
-	var harry := npc("g_harry", unten + Vector3(-1.6, 0, 0.6), -PI / 2, "student")
-	var ron := npc("g_ron", unten + Vector3(-1.7, 0, -0.6), -PI / 2, "student")
+	var harry := npc("g_harry", unten + Vector3(-0.75, 0, 1.55), -PI / 3, "student")      # neben dem Auto, nicht davor
+	var ron := npc("g_ron", unten + Vector3(-1.85, 0, 1.25), -PI / 2, "student")
 	g.cine_shot(unten + Vector3(-5.4, 1.7, 1.8), unten + Vector3(-1.0, 1.0, 0.0), 44.0)
 	await g.cine_wait(0.8)
 	await ui.say([["ron", "Mein Zauberstab! Guck dir meinen ZAUBERSTAB an!"], ["harry", "Vielleicht hat uns keiner gesehen."], ["filch", "ICH. HAB. ALLES. GESEHEN."]])

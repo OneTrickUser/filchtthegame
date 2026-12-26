@@ -540,7 +540,12 @@ func _details() -> void:
 		if _near_path(p, 4.0) or p.distance_to(Vector2(HUT.x, HUT.z)) < 9.0 or (p.x > 14 and p.y > 66) or (p.x > 28 and p.x < 54 and p.y < -15) or p.distance_to(Vector2(Weide.ORT.x, Weide.ORT.z)) < 11.5:
 			continue
 		var r := rng.randf_range(0.5, 1.6)
-		pr("Fels_" + "ABCD"[placed % 4], v(p.x, -0.1 * r, p.y), rng.randf() * TAU, { "scale": r * 1.9 })
+		var dreh := rng.randf() * TAU
+		# Landeplatz und Fluchtweg des blauen Autos neben der Weide freihalten (Kapitel 5)
+		if Geometry2D.get_closest_point_to_segment(p, Vector2(37.0, 42.0), Vector2(9.0, 29.0)).distance_to(p) < 5.0:
+			placed += 1
+			continue
+		pr("Fels_" + "ABCD"[placed % 4], v(p.x, -0.1 * r, p.y), dreh, { "scale": r * 1.9 })
 		if r > 0.8:
 			castle.add_box_collider({ "minX": p.x - r * 0.7, "maxX": p.x + r * 0.7, "minZ": p.y - r * 0.7, "maxZ": p.y + r * 0.7, "top": Y + r * 0.9, "bottom": Y }, true, 5)
 		placed += 1
