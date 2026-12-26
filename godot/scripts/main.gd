@@ -1513,9 +1513,12 @@ func make_portraits() -> void:
 		var dist: float = e[3] / tan(deg_to_rad(cam.fov / 2.0))
 		cam.global_position = Vector3(hp.x, hp.y + 0.03, hp.z + dist)
 		cam.look_at(hp)
-		await RenderingServer.frame_post_draw
-		await RenderingServer.frame_post_draw
-		ui.portraits[e[0]] = ImageTexture.create_from_image(vp.get_texture().get_image())
+		if DisplayServer.get_name() == "headless":       # Logiktests ohne Bild
+			ui.portraits[e[0]] = ImageTexture.create_from_image(Image.create(8, 8, false, Image.FORMAT_RGBA8))
+		else:
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			ui.portraits[e[0]] = ImageTexture.create_from_image(vp.get_texture().get_image())
 		m.queue_free()
 		await get_tree().process_frame
 	vp.queue_free()

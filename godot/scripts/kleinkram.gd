@@ -316,7 +316,7 @@ func _benny(benny: Npc) -> void:
 		if opts.is_empty():
 			opts.append("Ich hab keine Bohnen. Tschüss."); acts.append("close")
 		var c: int = await g.choose("Bohnen-Benny", opts, "[b]Deine Allerlei-Bohnen:[/b] %d\n[i]Bohnen gibt's beim Müllsammeln, beim Konfiszieren und in Schultaschen.[/i]" % b)
-		if c < 0 or acts[c] == "close":
+		if c < 0 or c >= acts.size() or acts[c] == "close":
 			return
 		match acts[c]:
 			"frosch":

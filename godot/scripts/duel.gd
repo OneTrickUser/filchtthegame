@@ -88,7 +88,7 @@ func _build_room() -> void:
 	an.raumlicht("duell", Color(0.46, 0.36, 0.27), 0.9, [[Vector3(47.0, 7.6, 12.0), 1.5, 8.0], [Vector3(47.0, 7.6, 18.5), 1.2, 7.0]])
 	# Aushang neben der Tür im Treppenhaus
 	an.deco(Vector3(37.93, 6.5, 12.5), Vector3(0.03, 0.7, 0.5), an.M.paper, null)
-	an.sign_text("Duellierclub\nfür Squibs\nTraining täglich!", Vector3(37.9, 6.55, 12.5), -PI / 2, 16).modulate = Color(0.2, 0.12, 0.08)
+	an.sign_text("Duellierclub\nfür Squibs\nTraining täglich!", Vector3(37.9, 6.55, 12.5), -PI / 2, 16, false).modulate = Color(0.2, 0.12, 0.08)
 	root_real = Node3D.new()
 	add_child(root_real)
 	root_fant = Node3D.new()

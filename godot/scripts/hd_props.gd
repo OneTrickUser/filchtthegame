@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -91,6 +91,7 @@ static func material(nm: String) -> Material:
 			"Gusseisen": m = _p(Color(0.03, 0.095, 0.062), "rusty_metal_02", 1.4, 0.6, 0.5); m.clearcoat_enabled = true; m.clearcoat = 0.35; m.clearcoat_roughness = 0.35
 			"Gold", "Messing": m = _p(Color(0.72, 0.5, 0.2), "rusty_metal_02", 2.5, 0.42, 0.18); m.metallic = 1.0
 			"Stahl": m = _p(Color(0.4, 0.4, 0.42), "rusty_metal_02", 2.0, 0.5, 0.25); m.metallic = 0.9
+			"Bronze": m = _p(Color(0.3, 0.19, 0.09), "rusty_metal_02", 2.0, 0.6, 0.35); m.metallic = 0.75
 			"Kupfer": m = _p(Color(0.75, 0.36, 0.2), "rusty_metal_02", 2.0, 0.38, 0.2); m.metallic = 1.0
 			"Silber": m = _p(Color(0.72, 0.72, 0.74), "rusty_metal_02", 2.5, 0.35, 0.15); m.metallic = 1.0
 			"Holz_Lack": m = _p(Color(0.045, 0.028, 0.022), "medieval_wood", 1.2, 0.5, 0.4); m.clearcoat_enabled = true; m.clearcoat = 0.5
@@ -110,6 +111,15 @@ static func material(nm: String) -> Material:
 			"Glas_Nacht": m = _e(Color(0.015, 0.02, 0.05), Color(0.12, 0.2, 0.5), 0.22)
 			"Edelstein": m = _s(Color(0.7, 0.02, 0.05), 0.3); m.metallic_specular = 0.5; m.emission_enabled = true; m.emission = Color(0.5, 0.01, 0.03); m.emission_energy_multiplier = 0.35
 			"Seil": m = _p(Color(0.42, 0.33, 0.2), "hessian_230", 6.0)
+			"Tuerholz": m = material("Holz_Tuer")
+			"Tuerstein": m = material("Stein_Dunkel")
+			"Knochen": m = _p(Color(0.6, 0.54, 0.4), "painted_plaster_wall", 5.0, 0.6, 0.6)
+			"Schleim": m = _s(Color(0.1, 0.24, 0.05), 0.12); m.emission_enabled = true; m.emission = Color(0.08, 0.24, 0.03); m.emission_energy_multiplier = 0.3; m.clearcoat_enabled = true
+			"Tropfen": m = _s(Color(0.16, 0.36, 0.55), 0.05); m.clearcoat_enabled = true; m.emission_enabled = true; m.emission = Color(0.05, 0.14, 0.25); m.emission_energy_multiplier = 0.5
+			"Wappen_r": m = _p(Color(0.42, 0.03, 0.035), "painted_plaster_wall", 4.0, 0.4, 0.3)
+			"Wappen_s": m = _p(Color(0.04, 0.24, 0.1), "painted_plaster_wall", 4.0, 0.4, 0.3)
+			"Wappen_h": m = _p(Color(0.66, 0.45, 0.06), "painted_plaster_wall", 4.0, 0.4, 0.3)
+			"Wappen_w": m = _p(Color(0.05, 0.11, 0.36), "painted_plaster_wall", 4.0, 0.4, 0.3)
 			"Ware_Rot": m = _s(Color(0.62, 0.06, 0.06), 0.4)
 			"Ware_Gruen": m = _s(Color(0.12, 0.42, 0.14), 0.4)
 			"Ware_Gelb": m = _s(Color(0.85, 0.6, 0.12), 0.4)

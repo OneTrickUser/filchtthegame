@@ -10,6 +10,9 @@ func out(s: String) -> void:
 	print("DEV: ", s)
 
 func shot(name: String) -> void:
+	if DisplayServer.get_name() == "headless":      # reiner Logiktest ohne Bild
+		out("shot " + name)
+		return
 	await RenderingServer.frame_post_draw
 	m.get_viewport().get_texture().get_image().save_png(dir + "/" + name + ".png")
 	out("shot " + name)
@@ -129,20 +132,70 @@ func run(main, mode: String) -> void:
 		# VIEWS="x,y,z,camyaw,pitch,dist;..."  DEV_START=ch,step
 		var stv := OS.get_environment("DEV_START").split(",")
 		m.start_game(int(stv[0]), int(stv[1]), true)
+		# Beim Warten kein 3D zeichnen (Software-Grafik ist langsam), nur für die Bilder
+		var vp3: Viewport = m.get_viewport()
+		vp3.disable_3d = true
 		await secs(float(OS.get_environment("VIEW_WAIT")) if OS.has_environment("VIEW_WAIT") else 6.0)
 		m.dev_drive = true
 		var vi := 0
 		for v in OS.get_environment("VIEWS").split(";"):
 			var f := v.split(",")
-			place(m.filch, Vector3(float(f[0]), float(f[1]), float(f[2])), float(f[3]))
+			var wer = m.cat if f.size() > 6 and f[6] == "k" else m.filch
+			if m.active != wer:
+				m.switch_actor(wer)
+			place(wer, Vector3(float(f[0]), float(f[1]), float(f[2])), float(f[3]))
+			if f.size() > 6 and f[6] == "l":
+				m.filch.set_lantern_mode(1)
 			cam(float(f[3]) + PI, float(f[4]), float(f[5]))
 			await secs(1.2)
+			cam(float(f[3]) + PI, float(f[4]), float(f[5]))
+			vp3.disable_3d = false
+			for q in 3:
+				await m.get_tree().process_frame
 			await shot("view_%d" % vi)
+			if vi == 0 or OS.has_environment("ZAHLEN"):
+				out("Zeichenaufrufe %d · Dreiecke %.2f Mio · Objekte %d" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
+			vp3.disable_3d = true
 			vi += 1
+		out("fertig")
+	elif mode == "zaehlen":          # größte Dreiecksfresser je Level (geht headless nicht: dort sind Netze leer)
+		var stz := OS.get_environment("DEV_START").split(",")
+		m.get_viewport().disable_3d = true
+		m.start_game(int(stz[0]), int(stz[1]), true)
+		await secs(6.0)
+		var sum := {}
+		for n in m.get_tree().root.find_children("*", "GeometryInstance3D", true, false):
+			var me: Mesh = null
+			var c := 1
+			if n is MeshInstance3D:
+				me = n.mesh
+			elif n is MultiMeshInstance3D and n.multimesh:
+				me = n.multimesh.mesh
+				c = n.multimesh.instance_count
+			if me == null or not n.is_visible_in_tree():
+				continue
+			var t := 0
+			for i in me.get_surface_count():
+				var l: int = me.surface_get_array_index_len(i) if me is ArrayMesh else 0
+				t += (l if l > 0 else (me.surface_get_array_len(i) if me is ArrayMesh else 300)) / 3
+			var key := "%s|%s" % [me.resource_path.get_file(), me.resource_name if me.resource_name != "" else str(n.name)]
+			var e: Array = sum.get(key, [0, 0, 0])
+			sum[key] = [e[0] + t * c, e[1] + c, e[2] + 1]
+		var ks := sum.keys()
+		ks.sort_custom(func(a, b): return sum[a][0] > sum[b][0])
+		var ges := 0
+		for k in ks:
+			ges += sum[k][0]
+		out("Gesamt %.2f Mio Dreiecke, %d Netze" % [ges / 1e6, ks.size()])
+		for k in ks.slice(0, 26):
+			out("%8d k · %5d Stück · %4d Objekte · %s" % [sum[k][0] / 1000, sum[k][1], sum[k][2], k])
 	elif mode == "ride":
 		m.start_game(0, Prologue.ARRIVAL, true)
 		for k in 24:
-			await secs(3.0)
+			m.get_viewport().disable_3d = true
+			await secs(2.7)
+			m.get_viewport().disable_3d = false
+			await secs(0.3)
 			await shot("ride_%02d" % k)
 	elif mode == "trollcatch":
 		m.start_game(2, 4, true)
