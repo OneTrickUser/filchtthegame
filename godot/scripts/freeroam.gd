@@ -170,6 +170,7 @@ func refresh_day() -> void:
 		dorf.spawn()
 	if ex:
 		ex.spawn()
+	Festtag.spawn(g, self)
 
 func _add(o: Dictionary) -> Dictionary:
 	o["extra"] = true

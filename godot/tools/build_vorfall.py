@@ -125,4 +125,17 @@ for x, z, r in ((-.066, .118, .021), (.066, .118, .021), (-.026, .150, .015), (.
     ei(x, .030, z, r, "Auge_Gelb", (1, 1, 1), 3); ei(x, .030 + r * .45, z + r * .72, r * .42, "Auge_Schwarz", (.5, 1.2, .8), 2)
     tube("li", [(x + C(a) * r * 1.02, .030 + S(a) * r * .55 + r * .25, z - S(a) * r * .5) for a in [pi * k / 8 for k in range(9)]], r * .24, "Leder_Dunkel", 8)
 prop("Monsterbuch_Oben")
+
+# ---------------- Päckchen mit Schleife (0,34 × 0,20 × 0,26), leicht verbeult, Anhänger
+o = B(0, .10, 0, .34, .20, .26, "Packpapier", .012); m = o.modifiers.new("s", "SUBSURF"); m.subdivision_type = "SIMPLE"; m.levels = m.render_levels = 3; bake(o)
+for v in o.data.vertices: v.co += v.normal * noise.noise(v.co * 11.0) * .004
+smooth_by_angle(o, 50)
+B(0, .10, 0, .036, .206, .266, "Schleifenband", .002); B(0, .10, 0, .346, .206, .036, "Schleifenband", .002)
+def schlaufe(a, L, H):
+    P = [(C(a) * L * S(pi * t) ** .8 * (1 if t < .5 else 1), .204 + H * (S(pi * t) * (1.25 if t < .5 else .35)), S(a) * L * S(pi * t) ** .8) for t in [i / 14 for i in range(15)]]; return straehne(P, .034, .034, "Schleifenband", (-S(a), 0, C(a)))
+for a in (.35, .35 + pi, 1.9, 1.9 + pi): schlaufe(a, .105, .075)
+for a in (1.1, 4.4): straehne([(0, .206, 0), (C(a) * .06, .222, S(a) * .06), (C(a) * .12, .209, S(a) * .12), (C(a) * .165, .212, S(a) * .165)], .032, .030, "Schleifenband", (-S(a), 0, C(a)))
+cylx("kn", (0, .216, 0), .018, .024, "Schleifenband", "y", 14, .008)
+o = B(.115, .206, .085, .075, .002, .045, "Papier", .001); rot(o, y=.5); [(lambda q: rot(q, y=.5))(B(.112, .2075, .078 + i * .010, .045, .0008, .002, "Kohle", 0)) for i in range(2)]
+prop("Paeckchen")
 export(OUT)
