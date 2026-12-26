@@ -9,6 +9,7 @@ uniform float bogen = 1.0;               // 1 = oben rund
 uniform float zacken = 0.05;             // ausgebrochener Rand
 uniform float tiefe = 5.0;
 uniform sampler2D stein : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform vec3 raum : source_color = vec3(1.0);   // Licht, das aus dem Raum in den Gang fällt
 uniform vec3 fackel : source_color = vec3(1.0, 0.55, 0.22);
 
 varying vec3 ort;
@@ -56,5 +57,5 @@ void fragment() {
 	float licht = exp(-q.z * 0.95) * 0.26;
 	float glut = exp(-pow(q.z - 3.6, 2.0) * 1.3) * (0.07 + 0.015 * sin(TIME * 9.0) + 0.02 * sin(TIME * 14.3)) * smoothstep(-0.2, 0.9, q.x + hx);
 	float kante = smoothstep(0.0, 0.09, -rand);      // Mauerdicke am Rand
-	ALBEDO = c * hell * (licht * mix(1.35, 1.0, kante) + glut * fackel * 1.8) * open_k;
+	ALBEDO = c * hell * (licht * raum * mix(1.35, 1.0, kante) + glut * fackel * 1.8) * open_k;
 }

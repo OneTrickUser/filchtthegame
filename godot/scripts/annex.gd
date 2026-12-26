@@ -673,7 +673,25 @@ func schrank_verriegeln(stufe: int, animate := false) -> void:
 	schrank_schloss.rotation.y = PI / 2
 	var gold: Material = HdProps.material("Gold")
 	var ri := pr("Riegel_Schrank", Vector3.ZERO, 0.0, { "mat": { "Eisen": gold } } if stufe >= 2 else {}, schrank_schloss)
-	var sl := pr("Kettenschloss", Vector3(0, 0.40, 0.055), 0.0, { "scale": 1.0 }, schrank_schloss)
+	# nur das Schloss selbst (die Kette gehört an die Türen), groß genug, dass man es im Halbdunkel erkennt
+	var sl := MeshInstance3D.new()
+	var voll := HdProps.mesh("Kettenschloss")
+	var nur := ArrayMesh.new()
+	for i in voll.get_surface_count():
+		var teil: String = (HdProps._mesh["Kettenschloss"] as Mesh).surface_get_material(i).resource_name
+		if teil == "Eisen":
+			continue
+		nur.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, voll.surface_get_arrays(i))
+		var mt: Material = HdProps.material(teil)
+		if teil == "Messing":
+			mt = mt.duplicate()
+			(mt as StandardMaterial3D).albedo_color = Color(0.95, 0.68, 0.28)
+			(mt as StandardMaterial3D).metallic = 0.55
+		nur.surface_set_material(nur.get_surface_count() - 1, mt)
+	sl.mesh = nur
+	sl.scale = Vector3.ONE * 1.7
+	sl.position = Vector3(0, 0.575, 0.05)
+	schrank_schloss.add_child(sl)
 	var licht: OmniLight3D
 	if stufe >= 2:
 		licht = OmniLight3D.new()
@@ -1294,7 +1312,7 @@ func _build_stairs() -> void:
 	rng.seed = 1693
 	bilder_treppen.clear()
 	var zu := { "w": [Rect2(13.9, 0, 2.2, 3.5), Rect2(9.4, 1.6, 1.2, 2.4), Rect2(4.6, 10, 2.8, 3.4), Rect2(-5.4, 10, 2.8, 3.7), Rect2(0.4, 11.6, 1.2, 2.4), Rect2(13.4, 11.6, 1.2, 2.4)],
-		"o": [Rect2(-6.6, 1.6, 1.2, 2.4), Rect2(-6.6, 6.6, 1.2, 2.4), Rect2(15.2, 5, 1.6, 2.9), Rect2(15.4, 10, 2.2, 3.4)],
+		"o": [Rect2(-6.6, 1.6, 1.2, 2.4), Rect2(-6.6, 6.6, 1.2, 2.4), Rect2(15.2, 5, 1.6, 2.9), Rect2(15.4, 10, 2.2, 3.4), Rect2(20.6, 14.8, 3.0, 3.4)],
 		"n": [Rect2(26.6, 15, 2.8, 4.4), Rect2(32.8, 15, 2.4, 3.4), Rect2(19.4, 16.6, 1.2, 2.4), Rect2(29.4, 16.6, 1.2, 2.4)],
 		"s": [Rect2(8.0, -3, 7.6, 5.2), Rect2(24.4, 3.1, 1.2, 2.4)] }
 	for z in [-8.7, -4.4, 0.0, 4.4, 8.8, 13.2, 17.6, 22.0]:

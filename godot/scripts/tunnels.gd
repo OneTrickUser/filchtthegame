@@ -79,6 +79,8 @@ func _build(d: Dictionary) -> void:
 			hole = _hole(n, Vector3(0, 0.008, 0), Vector2(0.9, 0.9), dark, true)
 			mover.position = Vector3(0, 0.02, -0.45)
 			mover.add_child(HdProps.make("Falltuer", Vector3.ZERO))
+	# so hell wie der Raum davor (draußen Tageslicht, drinnen nur Fackeln)
+	dark.set_shader_parameter("raum", { "hof": Color(1, 1, 1), "korridor": Color(0.72, 0.6, 0.52), "buero": Color(0.68, 0.56, 0.46), "kerker": Color(0.56, 0.47, 0.4), "treppen": Color(0.54, 0.45, 0.38) }[d.id])
 	hole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hole.visible = false
 	# Glitzern, wenn Mrs. Norris in der Nähe ist
