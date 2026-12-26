@@ -19,6 +19,7 @@ func run(start := 0) -> void:
 	var steps := [step_gaeste, step_kelch, step_drache, step_ball, step_labyrinth, step_frei]
 	for i in range(start, steps.size()):
 		g.write_save(7, i)
+		g.ko_ort = null
 		await steps[i].call(i == start)
 		g.ui.set_objective("")
 
@@ -93,7 +94,7 @@ func step_gaeste(_fresh: bool) -> void:
 	ui.tip("Steht ein Gast auf der [b]Matte[/b]: sofort [b]%s[/b] – „FÜSSE ABTRETEN!“ Wer durchrutscht, hinterlässt [b]Schlamm[/b], und den darfst du wischen." % taste("interact"), 9.0)
 	var st := { "gut": 0, "durch": 0, "da": null, "wisch": 0 }
 	var schlamm: Array = []
-	var it: Dictionary = g.add_interact({ "pos": MATTE, "r": 4.6, "who": "filch", "label": "„FÜSSE ABTRETEN!“", "sound": "whoosh", "cond": func(): return st.da != null, "on_done": func():
+	var it: Dictionary = g.add_interact({ "pos": MATTE, "r": 4.6, "who": "filch", "immer": true, "label": "„FÜSSE ABTRETEN!“", "sound": "whoosh", "cond": func(): return st.da != null, "on_done": func():
 		var n: Npc = st.da
 		if n == null or not is_instance_valid(n):
 			return
@@ -399,7 +400,7 @@ func step_drache(_fresh: bool) -> void:
 		feuer[i] = { "p": f, "l": l, "mk": mk, "it": it }
 	for i in [0, 1, 4]:
 		zuend.call(i)
-	var zi: Dictionary = g.add_interact({ "pos": ZUBER, "r": 1.9, "who": "filch", "hold": 0.7, "label": "Eimer füllen", "sound": "splat", "cond": func(): return not st.voll, "on_done": func():
+	var zi: Dictionary = g.add_interact({ "pos": ZUBER, "r": 1.9, "who": "filch", "hold": 0.7, "immer": true, "label": "Eimer füllen", "sound": "splat", "cond": func(): return not st.voll, "on_done": func():
 		st.voll = true
 		_eimer_voll(eimer, true) })
 	dr.gespien.connect(func(_von, _r):
@@ -408,25 +409,26 @@ func step_drache(_fresh: bool) -> void:
 				zuend.call(i))
 	dr.wach = true
 	g.control_lock = false
-	g.skip_fn = func(): st.aus = 8
+	g.skip_fn = func(): st.aus = 6
+	g.ko_ort = Vector3(94.5, Y, 36.0)
 	var getroffen := -9.0
 	var nach := 6.0
-	while st.aus < 8:
+	while st.aus < 6:
 		var dt: float = g.get_process_delta_time()
 		if g.state == "play" and not g.control_lock:
-			dr.wut = 1.0 + st.aus * 0.08
+			dr.wut = 0.9 + st.aus * 0.05
 			nach -= dt
-			if nach <= 0.0 and feuer.size() < 3 and st.aus + feuer.size() < 9:      # Funkenflug
+			if nach <= 0.0 and feuer.size() < 3 and st.aus + feuer.size() < 7:      # Funkenflug
 				nach = 6.0
 				zuend.call(range(BRAND.size()).filter(func(i): return not feuer.has(i)).pick_random())
 			if dr.phase == "speit" and dr.pt > 0.2 and dr.im_strahl(g.filch.global_position) and g.t - getroffen > 1.6:
 				getroffen = g.t
-				g.hurt(15.0, "HEISS! HEISS! HEISS!")
+				g.hurt(11.0, "HEISS! HEISS! HEISS!")
 				if st.voll:
 					st.voll = false
 					_eimer_voll(eimer, false)
 					g.bubble(g.filch, "Das Wasser ist VERDAMPFT!", 1.8, 2.1)
-		ui.set_objective("[b]%s[/b]\nGelöscht: [b]%d/8[/b]%s" % ["Zum Feuer!" if st.voll else "Eimer am Zuber füllen", st.aus, "   [color=#c0392b][b]Er holt Luft![/b][/color]" if dr.phase == "holt" else ""])
+		ui.set_objective("[b]%s[/b]\nGelöscht: [b]%d/6[/b]%s" % ["Zum Feuer!" if st.voll else "Eimer am Zuber füllen", st.aus, "   [color=#c0392b][b]Er holt Luft![/b][/color]" if dr.phase == "holt" else ""])
 		await g.get_tree().process_frame
 	g.skip_fn = Callable()
 	ui.set_objective("")
@@ -435,7 +437,7 @@ func step_drache(_fresh: bool) -> void:
 	for i in feuer.keys():
 		losch.call(i)
 	g.audio.play("success")
-	await g.say([["erzaehler", "Zehntausend Zuschauer jubeln. Harry Potter hat ein goldenes Ei gestohlen. Auf einem Besen."], ["filch", "Und wer hat ACHT FEUER gelöscht?! Hm?! Mit EINEM EIMER?!"],
+	await g.say([["erzaehler", "Zehntausend Zuschauer jubeln. Harry Potter hat ein goldenes Ei gestohlen. Auf einem Besen."], ["filch", "Und wer hat SECHS FEUER gelöscht?! Hm?! Mit EINEM EIMER?!"],
 		["erzaehler", "Das Protokoll vermerkt: „Hausmeister war anwesend.“"], ["filch", "… Und was ist DAS da hinter dem Drachen?"], ["norris", "Mrau."], ["filch", "Ich brauche einen größeren Eimer."]])
 	g.control_lock = true
 	await ui.fade(1.0, 0.7)
@@ -446,7 +448,7 @@ func step_drache(_fresh: bool) -> void:
 	for b in koll.find_children("*", "StaticBody3D", true, false):      # Drachen-Kasten wieder weg
 		if (b as Node3D).global_position.distance_to(NEST + Vector3(1.25, 1.5, 1.35)) < 0.4:
 			b.queue_free()
-	g.add_ansehen(6.0, "Acht Feuer gelöscht")
+	g.add_ansehen(6.0, "Sechs Feuer gelöscht")
 	g.add_sickel(15, "Feuerwehr (Aushilfe)")
 
 func _eimer_an() -> Node3D:

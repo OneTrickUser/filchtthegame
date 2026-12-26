@@ -19,6 +19,7 @@ func run(start := 0) -> void:
 	var steps := [step_erlasse, step_wand, step_sumpf, step_feuerwerk, step_ab, step_frei]
 	for i in range(start, steps.size()):
 		g.write_save(8, i)
+		g.ko_ort = null
 		await steps[i].call(i == start)
 		g.ui.set_objective("")
 
@@ -287,7 +288,7 @@ func _beschatten() -> bool:
 						(leute[j] as Npc).go([W_[k] + Vector3(-0.6 + j * 0.6, 0, 0.7 * (j % 2))], 2.0)
 			else:
 				if d < 2.4:
-					verdacht += dt * 0.55
+					verdacht += dt * (0.6 if bewegt else 0.12)
 				if kopf.arrived():
 					k += 1
 					if k >= W_.size():
@@ -417,11 +418,12 @@ func _ueberfahrt(sumpf: Node3D, floss: Node3D, fahrt: int, rng: RandomNumberGene
 	gast.look_target = null
 	g.bubble(gast, ["Beeilen Sie sich! Mein Vater hat ein BOOT!", "Hier wohnen bestimmt Schlickschlupfe.", "Haben Sie eine Fährlizenz, Mr. Filch?"][fahrt], 3.2, 1.95)
 	var hind: Array = []
-	for i in 7 + fahrt * 2:
-		var q := Vector3(rng.randf_range(-2.4, 2.4), 0.13, lerpf(-29.5, -49.5, (i + 0.5) / (7 + fahrt * 2)))
-		var n := HdProps.make("Moosklumpen", q, rng.randf() * TAU, { "scale": 1.5 })
+	var anz := 4 + fahrt / 2
+	for i in anz:             # abwechselnd links und rechts: immer eine Lücke, aber man muss lenken
+		var q := Vector3((1.0 if (i + fahrt) % 2 == 0 else -1.0) * rng.randf_range(0.8, 1.9), 0.13, lerpf(-29.5, -49.5, (i + 0.5) / anz))
+		var n := HdProps.make("Moosklumpen", q, rng.randf() * TAU, { "scale": 1.25 })
 		sumpf.add_child(n)
-		hind.append({ "n": n, "x": q.x, "ph": rng.randf() * TAU, "a": 0.25 + 0.55 * fahrt, "cd": 0.0 })
+		hind.append({ "n": n, "x": q.x, "ph": rng.randf() * TAU, "a": 0.1 + 0.10 * fahrt, "cd": 0.0 })
 	var nass := 0
 	var t := 0.0
 	while not ab.v and (z1 - p.z) * ri > 0.0:
@@ -431,12 +433,16 @@ func _ueberfahrt(sumpf: Node3D, floss: Node3D, fahrt: int, rng: RandomNumberGene
 			var ein := Input.get_vector("move_l", "move_r", "move_b", "move_f")
 			if g.dev_mode != "" and OS.get_environment("SELBST") == "":
 				ein = Vector2(0, 1)
-				for h in hind:
+				var folge := hind.duplicate()
+				if not hin:
+					folge.reverse()
+				for h in folge:
 					var dz: float = (h.n.global_position.z - p.z) * ri
-					if dz > 0.0 and dz < 4.5 and absf(h.n.global_position.x - p.x) < 1.9:
-						ein.x = -signf(h.n.global_position.x - p.x) * ri * -1.0 if absf(p.x) < 2.0 else signf(p.x) * ri
+					if dz > -1.45 and dz < 5.0:
+						if absf(h.n.global_position.x - p.x) < 1.35 and absf(p.x) < 2.2:
+							ein.x = signf(h.n.global_position.x - p.x) * ri
 						break
-			v += (Vector3(-ein.x * ri, 0, ein.y * ri) * 2.6 - v * 1.15) * dt
+			v += (Vector3(-ein.x * ri, 0, ein.y * ri) * Vector3(5.6, 0, 2.3) - v * 1.2) * dt
 			v.x += sin(t * 0.7 + fahrt) * 0.35 * dt * (1 + fahrt)       # Strömung
 			p += v * dt
 			if absf(p.x) > 2.45:
@@ -447,7 +453,7 @@ func _ueberfahrt(sumpf: Node3D, floss: Node3D, fahrt: int, rng: RandomNumberGene
 				h.cd -= dt
 				n.global_position.x = clampf(h.x + sin(t * 0.8 + h.ph) * h.a, -2.7, 2.7)
 				var d := n.global_position - p
-				if h.cd <= 0.0 and absf(d.x) < 1.35 and absf(d.z) < 1.75:
+				if h.cd <= 0.0 and absf(d.x) < 1.1 and absf(d.z) < 1.35:
 					h.cd = 1.6
 					nass += 1
 					v = Vector3(-signf(d.x) * 0.9, 0, -ri * 0.9)
@@ -478,6 +484,8 @@ func _ueberfahrt(sumpf: Node3D, floss: Node3D, fahrt: int, rng: RandomNumberGene
 	var lohn := maxi(0, 4 - nass)
 	g.ui.toast("Fährgeld: [b]%d Sickel[/b]%s" % [lohn, "" if nass == 0 else " (Abzug für nasse Socken)"], 2.0)
 	g.audio.play("pickup")
+	if g.dev_mode != "":
+		print("Fahrt %d: %.0f s, %d× nass" % [fahrt + 1, t, nass])
 	gast.queue_free()
 	return lohn
 
@@ -552,10 +560,17 @@ func step_feuerwerk(_fresh: bool) -> void:
 	await g.say([["filch", "Feuerwerk. FEUERWERK! IM HOF! OHNE GENEHMIGUNG!"], ["umbridge", "Nicht sprengen, Filch! Nicht SPRENGEN! Dann werden es MEHR!"], ["filch", "… Sagen Sie das doch FRÜHER."]])
 	g.control_lock = false
 	ui.tip("Hau die Knaller mit dem [b]Mopp[/b] aus der Luft ([b]%s[/b], nah dran). Manche teilen sich. Mrs. Norris darf auch." % taste("interact"), 8.0)
-	const ZIEL := 12
-	var st := { "n": 0 }
+	const ZIEL := 18
+	var st := { "n": 0, "pause": 0.0 }
 	g.skip_fn = func(): st.n = ZIEL
+	g.ko_ort = Vector3(0.0, 0, -15.0)
 	var schlag := func():
+		if g.t < st.pause:
+			return
+		st.pause = g.t + 0.4
+		if g.filch.rig and g.active == g.filch:
+			g.filch.rig.mopping = true
+			g.get_tree().create_timer(0.3).timeout.connect(func(): if g.filch.rig: g.filch.rig.mopping = false)
 		var best = null
 		var bd := 2.5
 		for e in liste:
@@ -583,7 +598,7 @@ func step_feuerwerk(_fresh: bool) -> void:
 			neu.call(p + Vector3(0.8, 0.2, 0))
 			neu.call(p + Vector3(-0.8, 0.2, 0))
 			g.bubble(g.filch, ["ZWEI?! Das war doch EINER!", "Die VERMEHREN sich!", "Hört AUF damit!"].pick_random(), 1.8, 2.1)
-	var it: Dictionary = g.add_interact({ "pos": func(): return g.active.global_position if liste.any(func(e): return e.an and Vector2(e.n.global_position.x - g.active.global_position.x, e.n.global_position.z - g.active.global_position.z).length() < 2.5) else Vector3(0, -900, 0), "r": 3.0, "who": "any", "label": "ZACK!", "extra": true, "on_done": schlag })
+	var it: Dictionary = g.add_interact({ "pos": func(): return g.active.global_position if liste.any(func(e): return e.an and Vector2(e.n.global_position.x - g.active.global_position.x, e.n.global_position.z - g.active.global_position.z).length() < 2.5) else Vector3(0, -900, 0), "r": 3.0, "who": "any", "label": "ZACK!", "extra": true, "immer": true, "on_done": schlag })
 	var brenn := -9.0
 	while st.n < ZIEL:
 		var dt: float = g.get_process_delta_time()
@@ -665,7 +680,7 @@ func step_feuerwerk(_fresh: bool) -> void:
 	for e in liste:
 		if is_instance_valid(e.n):
 			e.n.queue_free()
-	g.add_ansehen(4.0, "Zwölf Knaller erlegt")
+	g.add_ansehen(4.0, "Achtzehn Knaller erlegt")
 	g.add_sickel(12, "Gefahrenzulage")
 
 # ================================================================ 4: Alles wieder ab

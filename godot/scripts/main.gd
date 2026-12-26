@@ -12,6 +12,7 @@ const JAHR4 := false
 const JAHR5 := false
 const JAHR6 := false
 const JAHR7 := false
+var ko_ort = null          # Vector3: hier rappelt sich Filch in einer Aufgabe wieder auf (statt im Bett)
 static var boot_action := ""
 
 var ui: GameUI
@@ -240,7 +241,8 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("interact"):
 		var it = current_interact()
 		if it and it.hold <= 0.0:
-			remove_interact(it)
+			if not it.immer:
+				remove_interact(it)
 			it.on_done.call()
 
 func toggle_map() -> void:
@@ -642,6 +644,7 @@ func load_level(which: String) -> void:
 	pickups.clear()
 	interactables.clear()
 	skip_fn = Callable()
+	ko_ort = null
 	if level_root:
 		level_root.queue_free()
 	station = null
@@ -1452,7 +1455,10 @@ func knocked_out() -> void:
 	ui.set_conf(conf_carried, conf)
 	var an = level_root.get_node_or_null("Annex") if level_root else null
 	var bed_msg := ""
-	if freeroam != null:
+	if ko_ort is Vector3:             # mitten in einer Aufgabe: aufrappeln, wo es losging
+		place_actor(filch, ko_ort, filch.yaw)
+		bed_msg = "Filch rappelt sich wieder auf."
+	elif freeroam != null:
 		# offene Welt: Filch wacht auf seinem Klappbett auf – Tag/Nacht ist vorbei, ein paar Sickel fehlen
 		var lost_s := mini(10, int(ceil(sickel * 0.2)))
 		sickel -= lost_s
@@ -1487,7 +1493,7 @@ func knocked_out() -> void:
 # ---------------- Interaktionen ----------------
 # o: pos (Vector3|Callable), label (String|Callable), on_done, who ("filch"|"cat"|"any"), r, cond, hold, on_progress, extra, sound
 func add_interact(o: Dictionary) -> Dictionary:
-	var it := { "r": 1.6, "who": "filch", "hold": 0.0, "progress": 0.0, "cond": Callable(), "on_progress": Callable(), "extra": false, "sound": "", "anim": "" }
+	var it := { "r": 1.6, "who": "filch", "hold": 0.0, "progress": 0.0, "cond": Callable(), "on_progress": Callable(), "extra": false, "sound": "", "anim": "", "immer": false }
 	it.merge(o, true)
 	interactables.append(it)
 	return it
@@ -1540,7 +1546,10 @@ func update_interact(dt: float) -> void:
 				it.on_progress.call(it.progress / it.hold)
 			if it.progress >= it.hold:
 				filch.mopping = false
-				remove_interact(it)
+				if it.immer:
+					it.progress = 0.0
+				else:
+					remove_interact(it)
 				it.on_done.call()
 				ui.set_prompt("")
 				return

@@ -11,6 +11,7 @@ func run(start := 0) -> void:
 	var steps := [step_detektor, step_ohr, step_mal, step_morgen, step_frei]
 	for i in range(start, steps.size()):
 		g.write_save(9, i)
+		g.ko_ort = null
 		await steps[i].call(i == start)
 		g.ui.set_objective("")
 
@@ -172,7 +173,7 @@ func step_ohr(_fresh: bool) -> void:
 	g.skip_fn = func(): st.da = true
 	var flucht := [Vector3(16, 0, -9), Vector3(-6, 0, -12), Vector3(-7, 0, 13), Vector3(10, 0, 16.5), Vector3(16.5, 0, 0)]
 	var fi := 0
-	var it: Dictionary = g.add_interact({ "pos": func(): return dr.global_position, "r": 1.7, "who": "filch", "label": "Am Ohr packen", "sound": "alert", "cond": func(): return not st.fest, "on_done": func():
+	var it: Dictionary = g.add_interact({ "pos": func(): return dr.global_position, "r": 1.7, "who": "filch", "immer": true, "label": "Am Ohr packen", "sound": "alert", "cond": func(): return not st.fest, "on_done": func():
 		st.fest = true
 		st.ziehen = 0.0
 		dr.path = []
@@ -221,7 +222,7 @@ func step_ohr(_fresh: bool) -> void:
 							if (flucht[i] as Vector3).distance_to(f) > (flucht[best] as Vector3).distance_to(f):
 								best = i
 						fi = best
-						dr.go([flucht[fi]], 3.6)
+						dr.go([flucht[fi]], 3.0)
 				if f.distance_to(ZIEL) < 1.8:
 					st.da = true
 			else:
@@ -234,7 +235,7 @@ func step_ohr(_fresh: bool) -> void:
 						if (flucht[i] as Vector3).distance_to(f) > (flucht[best] as Vector3).distance_to(f) and i != fi:
 							best = i
 					fi = best
-					dr.go([flucht[fi]], 3.3)
+					dr.go([flucht[fi]], 2.8)
 			ui.set_objective(("Zieh Malfoy zum [b]Korridor-Ende[/b] (%d m)%s" % [int(f.distance_to(ZIEL)), "\n[color=#c0392b][b]ER ZAPPELT! %s HÄMMERN![/b][/color] %s" % [taste("interact"), Chapter4.balken(st.ziehen)] if naechst <= 0.0 else ""]) if st.fest else "Fang den [b]Eindringling[/b] im Hof (%d m)" % int(f.distance_to(dr.global_position)))
 		await g.get_tree().process_frame
 	g.skip_fn = Callable()
@@ -278,7 +279,7 @@ func step_ohr(_fresh: bool) -> void:
 	g.add_sickel(9, "Finderlohn (ein Pastetchen)")
 
 # ================================================================ 2: Die Nacht des Dunklen Mals
-const ERSTIS := [Vector3(16.2, 0, 14.0), Vector3(-8.6, 0, 16.8), Vector3(12.0, 0, 3.0), Vector3(-14.5, 0, -14.5), Vector3(4.6, 0, -17.6), Vector3(17.6, 0, -15.6)]
+const ERSTIS := [Vector3(16.2, 0, 14.0), Vector3(-8.6, 0, 16.8), Vector3(12.0, 0, 3.0), Vector3(-8.6, 0, -9.0), Vector3(4.6, 0, -17.6), Vector3(17.6, 0, -15.6)]
 const RUNDE := [[Vector3(-3, 0, 16), Vector3(16, 0, 16), Vector3(16, 0, 8.6), Vector3(-3, 0, 9)], [Vector3(16, 0, -5), Vector3(16, 0, -13.6), Vector3(-2, 0, -9), Vector3(-2, 0, -4)], [Vector3(-6, 0, -16), Vector3(-6, 0, 14), Vector3(-1, 0, 14), Vector3(-1, 0, -16)]]
 const SICHER := Vector3(0, 0, -50.0)
 
@@ -329,6 +330,7 @@ func step_mal(_fresh: bool) -> void:
 	g.control_lock = false
 	ui.tip("Hol die [b]Erstklässler[/b] aus dem Hof und führ sie zum [b]Büro am Korridor-Ende[/b]. Höchstens drei auf einmal. [b]Schleichen[/b], Laterne aus, nicht in den Blick der [b]Todesser[/b].", 10.0)
 	var st := { "da": 0, "ab": false }
+	g.ko_ort = Vector3(0.5, 0, -25.0)
 	g.skip_fn = func(): st.ab = true
 	var its: Array = []
 	for k in kinder:
@@ -362,7 +364,7 @@ func step_mal(_fresh: bool) -> void:
 					n.global_position.y = castle_y(n.global_position)
 					n.face(atan2(d.x, d.z))
 					n.speed = minf(4.0, d.length() * 3.0)
-				if n.global_position.distance_to(SICHER) < 3.0:
+				if n.global_position.distance_to(SICHER) < 6.0:
 					k.st = "da"
 					st.da += 1
 					g.audio.play("success", -6.0, 1.0 + st.da * 0.05)
@@ -423,7 +425,7 @@ func step_mal(_fresh: bool) -> void:
 	await g.cine_wait(3.6)
 	await ui.say([["filch", "Ich hab keinen."], ["norris", "Mrr."], ["erzaehler", "Er hebt die Laterne."]])
 	g.control_lock = true
-	g.filch.lantern_mode = 1
+	g.filch.set_lantern_mode(0)
 	await g.cine_wait(2.0)
 	await ui.fade(1.0, 2.0)
 	for x in lichter + [gl, mal]:
@@ -441,15 +443,15 @@ func _todesser(b: Dictionary, dt: float, f: Vector3, _m: int, flueche: Array) ->
 	var n: Npc = b.n
 	var p := n.global_position
 	var d := Vector2(f.x - p.x, f.z - p.z)
-	var weite := 9.5 if g.filch.lantern_mode == 0 else 13.0
+	var weite := 12.0 if g.filch.lantern_mode != 0 else 16.0
 	if g.filch.sneaking:
 		weite *= 0.6
-	var sieht := d.length() < weite and absf(wrapf(atan2(d.x, d.y) - n.yaw, -PI, PI)) < 0.75 and (g.castle as Castle).sight_clear(p + Vector3.UP * 1.5, f + Vector3.UP * (0.8 if g.filch.sneaking else 1.3))
+	var sieht := d.length() < weite and absf(wrapf(atan2(d.x, d.y) - n.yaw, -PI, PI)) < 0.95 and (g.castle as Castle).sight_clear(p + Vector3.UP * 1.5, f + Vector3.UP * (0.8 if g.filch.sneaking else 1.3))
 	if f.z < -21.0:                                  # im Korridor hält McGonagall die Tür
 		sieht = false
 	b.zorn = clampf(b.zorn + dt * (0.9 if sieht else -0.35), 0.0, 1.6)
 	b.zauber -= dt
-	if b.zorn > 0.9:
+	if b.zorn > 0.65:
 		n.path = []
 		n.face_point(f)
 		if sieht and b.zauber <= 0.0:
@@ -468,6 +470,8 @@ func _todesser(b: Dictionary, dt: float, f: Vector3, _m: int, flueche: Array) ->
 			g.audio.play("whoosh", 0.0, 1.5)
 			var v := (f + Vector3(0, 1.1, 0) - k.global_position).normalized() * 11.0
 			flueche.append({ "n": k, "v": v, "t": 0.0 })
+			if g.dev_mode != "":
+				print("  Fluch von ", n.scene_file.get_file(), " auf %.1f m" % d.length())
 			g.bubble(n, ["Der HAUSMEISTER?!", "Lauf, Squib!", "Crucio!", "Hahaha!"].pick_random(), 1.4, 2.1)
 		return
 	if n.arrived():

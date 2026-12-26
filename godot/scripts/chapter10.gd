@@ -12,6 +12,7 @@ func run(start := 0) -> void:
 	var steps := [step_schluessel, step_bett, step_schlacht, step_fegen, step_epilog, step_frei]
 	for i in range(start, steps.size()):
 		g.write_save(10, i)
+		g.ko_ort = null
 		await steps[i].call(i == start)
 		g.ui.set_objective("")
 
@@ -74,6 +75,7 @@ func step_schluessel(_fresh: bool) -> void:
 	g.skip_fn = func(): st.ab = true
 	var hin := 1
 	var warte := 2.0
+	g.ko_ort = Vector3(GANG_X, Y0, -11.8)
 	var verdacht := 0.0
 	var ZP := [Vector3(GANG_X, Y0, 20.5), Vector3(GANG_X, Y0, -8.5)]
 	while st.frei < 4 and not st.ab:
@@ -216,7 +218,7 @@ func step_bett(_fresh: bool) -> void:
 	var st := { "n": 0 }
 	g.skip_fn = func(): st.n = 3
 	var orte := [Vector3(8.0, 2.6, 6.0), Vector3(-6.0, 2.8, 12.0), Vector3(14.0, 2.5, -10.0), Vector3(2.0, 2.4, -14.0)]
-	var it: Dictionary = g.add_interact({ "pos": func(): return Vector3(pv.global_position.x, 0, pv.global_position.z), "r": 2.4, "who": "filch", "label": "Peeves beleidigen", "cond": func(): return pv.global_position.distance_to(orte[st.n]) < 1.2, "on_done": func():
+	var it: Dictionary = g.add_interact({ "pos": func(): return Vector3(pv.global_position.x, 0, pv.global_position.z), "r": 2.4, "who": "filch", "immer": true, "label": "Peeves beleidigen", "cond": func(): return pv.global_position.distance_to(orte[st.n]) < 1.2, "on_done": func():
 		g.bubble(g.filch, spr[st.n][0], 2.2, 2.1)
 		var k: int = st.n
 		st.n += 1
@@ -238,7 +240,7 @@ func step_bett(_fresh: bool) -> void:
 	g.add_ansehen(4.0, "Peeves geholt (freiwillig!)")
 
 # ================================================================ 2: Die Schlacht – Schmierseife
-const SEIFE_MAX := 6
+const SEIFE_MAX := 4
 
 func step_schlacht(_fresh: bool) -> void:
 	var ui: GameUI = g.ui
@@ -261,7 +263,8 @@ func step_schlacht(_fresh: bool) -> void:
 	g.control_lock = false
 	ui.tip("Wisch [b]Seifenpfützen[/b] ([b]%s[/b], höchstens %d). Wer hineinläuft, liegt. Wer durchkommt, kriegt den [b]Mopp[/b]: nah heran und zuschlagen. Drei dürfen durch, dann ist Schluss." % [taste("interact"), SEIFE_MAX], 10.0)
 	var st := { "weg": 0, "durch": 0, "ab": false }
-	const ZIEL := 14
+	const ZIEL := 16
+	g.ko_ort = Vector3(0.0, 0, -52.0)
 	var pf: Array = []
 	var feinde: Array = []
 	g.skip_fn = func(): st.ab = true
@@ -271,10 +274,10 @@ func step_schlacht(_fresh: bool) -> void:
 	pm.metallic_specular = 1.0
 	var nah := func():
 		for e in feinde:
-			if e.st == "lauf" and e.n.global_position.distance_to(g.filch.global_position) < 2.1:
+			if e.st == "lauf" and is_instance_valid(e.n) and e.n.global_position.distance_to(g.filch.global_position) < 2.1:
 				return e
 		return null
-	var it: Dictionary = g.add_interact({ "pos": func(): return g.filch.global_position, "r": 3.0, "who": "filch", "hold": 0.0, "extra": true, "label": func(): return "ZACK! Mit dem Mopp!" if nah.call() != null else "Seife wischen (%d übrig)" % (SEIFE_MAX - pf.size()),
+	var it: Dictionary = g.add_interact({ "pos": func(): return g.filch.global_position, "r": 3.0, "who": "filch", "immer": true, "extra": true, "label": func(): return "ZACK! Mit dem Mopp!" if nah.call() != null else "Seife wischen (%d übrig)" % (SEIFE_MAX - pf.size()),
 		"cond": func(): return nah.call() != null or (pf.size() < SEIFE_MAX and g.filch.global_position.z < -22.5), "on_done": func():
 		var e = nah.call()
 		if e != null:
@@ -317,6 +320,9 @@ func step_schlacht(_fresh: bool) -> void:
 				n.go([Vector3(randf_range(-2.0, 2.0), 0, -34.0), Vector3(randf_range(-1.5, 1.5), 0, -46.0), Vector3(0, 0, -56.0)], 2.1 + minf(1.4, kommen * 0.08))
 				feinde.append({ "n": n, "st": "lauf", "t": 0.0, "spd": 2.1 + minf(1.4, kommen * 0.08) })
 			for i in range(feinde.size() - 1, -1, -1):
+				if not is_instance_valid(feinde[i].n):
+					feinde.remove_at(i)
+					continue
 				var e: Dictionary = feinde[i]
 				var n: Npc = e.n
 				if e.st == "lauf":
@@ -338,8 +344,6 @@ func step_schlacht(_fresh: bool) -> void:
 						feinde.remove_at(i)
 						g.audio.play("alert")
 						ui.toast("[b]Einer ist durch![/b] (%d/3)" % st.durch, 1.8)
-				elif e.st == "tot" and not is_instance_valid(n):
-					feinde.remove_at(i)
 			for i in range(pf.size() - 1, -1, -1):
 				if pf[i].k <= 0:
 					pf[i].n.queue_free()
@@ -366,7 +370,7 @@ func step_schlacht(_fresh: bool) -> void:
 	g.remove_interact(it)
 	ui.set_objective("")
 	await g.wait(1.0)
-	await g.say([["erzaehler", "Vierzehn Todesser liegen in einem Korridor, der nach Zitrone riecht."], ["filch", "Und WEHE, es steht einer auf, bevor’s TROCKEN ist."], ["erzaehler", "Dann ist es plötzlich still. Draußen wird es hell."]])
+	await g.say([["erzaehler", "Sechzehn Todesser liegen in einem Korridor, der nach Zitrone riecht."], ["filch", "Und WEHE, es steht einer auf, bevor’s TROCKEN ist."], ["erzaehler", "Dann ist es plötzlich still. Draußen wird es hell."]])
 	g.control_lock = true
 	await ui.fade(1.0, 1.6)
 	for e in feinde:
@@ -418,7 +422,7 @@ func step_fegen(_fresh: bool) -> void:
 			h.add_child(s)
 		haufen.append(h)
 	var leute: Array = []
-	for e in [["g_neville", Vector3(5.2, 0, -3.2), 2.6], ["g_luna", Vector3(6.4, 0, -3.4), -2.8], ["g_ginny", Vector3(12.0, 0, 15.6), 0.4], ["g_mcgonagall", Vector3(-6.5, 0, -8.0), 1.2], ["g_hagrid", Vector3(15.0, 0, 9.4), -1.2], ["g_draco", Vector3(-12.0, 0, 12.0), 1.7], ["g_lucius_malfoy", Vector3(-12.8, 0, 13.0), 1.5]]:
+	for e in [["g_neville", Vector3(5.2, 0, -3.2), 2.6], ["g_luna", Vector3(6.4, 0, -3.4), -2.8], ["g_ginny", Vector3(12.0, 0, 15.6), 0.4], ["g_mcgonagall", Vector3(-6.5, 0, -8.0), 1.2], ["g_hagrid", Vector3(15.0, 0, 9.4), -1.2], ["g_draco", Vector3(-7.6, 0, 10.6), 1.7], ["g_lucius_malfoy", Vector3(-8.4, 0, 11.6), 1.5]]:
 		var n := npc(e[0], e[1], e[2], "adult" if e[0] in ["g_mcgonagall", "g_hagrid", "g_lucius_malfoy"] else "student")
 		n.look_target = null
 		leute.append(n)
