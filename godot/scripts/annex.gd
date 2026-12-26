@@ -1800,12 +1800,13 @@ func zone_title(z: String) -> String:
 	return "Schloss" if z == "" else String(ROOMS[z].title)
 
 func _update_zone() -> void:
-	var z := zone_of(g.filch.global_position)
+	var wer: Vector3 = g.cat.global_position if g.solo else g.filch.global_position
+	var z := zone_of(wer)
 	if z == zone:
 		return
 	zone = z
 	g.map_view.set_info(castle.map_info() if z == "" else map_info(z))
-	g.audio.set_outdoors(z == "gelaende" or (z == "" and g.filch.global_position.z > -21.5))
+	g.audio.set_outdoors(z == "gelaende" or (z == "" and wer.z > -21.5))
 
 func map_info(room: String) -> Dictionary:
 	if room == "gelaende":

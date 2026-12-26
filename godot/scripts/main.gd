@@ -49,6 +49,7 @@ var control_lock := false
 var settings := Settings.new()
 var no_switch := false
 var cat_pinned := false
+var solo := false             # Katzennacht: nur Mrs. Norris ist unterwegs, Filch liegt im Bett
 var sneak_on := false
 var t := 0.0
 var last_say := -9.0
@@ -251,7 +252,10 @@ func _unhandled_input(e: InputEvent) -> void:
 		switch_actor(cat if active == filch else filch)
 	if e.is_action_pressed("skip"):
 		skip_task()
-	if e.is_action_pressed("lantern"):
+	if e.is_action_pressed("lantern") and solo:
+		if chapter_ref is Katzennacht:
+			chapter_ref.witterung()
+	elif e.is_action_pressed("lantern"):
 		filch.set_lantern_mode((filch.lantern_mode + 1) % 3)
 		ui.toast(["Laterne an", "Laterne aus", "Laterne weggesteckt"][filch.lantern_mode], 1.0)
 	if e.is_action_pressed("interact"):
@@ -320,6 +324,8 @@ func _on_menu(a: String) -> void:
 				ui.pause_menu.visible = true
 		"nachtschicht":
 			start_game(SCHICHT, 0, true)
+		"katzennacht":
+			start_game(KATZE, 0, true)
 		"levels":
 			ui.title_menu.visible = false
 			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS], ["Kapitel 3 – Weihnachten", Chapter3.STEPS], ["Kapitel 4 – Prüfungen", Chapter4.SCHRITTE], ["Kapitel 5 – Jahr 2: Die Kammer", Chapter5.TEILE]] + ([["Kapitel 6 – Jahr 3: Der Streuner", Chapter6.TEILE6]] if JAHR3 else []) + ([["Kapitel 7 – Jahr 4: Der Feuerkelch", Chapter7.TEILE7]] if JAHR4 else []) + ([["Kapitel 8 – Jahr 5: Die Großinquisitorin", Chapter8.TEILE8]] if JAHR5 else []) + ([["Kapitel 9 – Jahr 6: Das Dunkle Mal", Chapter9.TEILE9]] if JAHR6 else []) + ([["Kapitel 10 – Jahr 7: Fegen", Chapter10.TEILE10]] if JAHR7 else []), _reached)
@@ -527,6 +533,7 @@ func resume() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 const SCHICHT := 99       # Nachtschicht (Endlosmodus), kein Kapitel der Geschichte
+const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 
 func start_game(ch: int, step: int, fresh: bool) -> void:
 	erfolge.neu()
@@ -567,9 +574,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	audio.start()
 	if dev_mode == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if ch == SCHICHT:
+	if ch == SCHICHT or ch == KATZE:
 		load_level("castle")
-		chapter_ref = Nachtschicht.new(self)
+		chapter_ref = Nachtschicht.new(self) if ch == SCHICHT else Katzennacht.new(self)
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -1127,7 +1134,7 @@ func _process(dt: float) -> void:
 	update_markers()
 	update_pickups(dt)
 	# drinnen / draußen
-	var ins := castle != null and (filch.global_position.z < -21.5 or active.global_position.z < -21.5 or filch.global_position.y < -10.0)
+	var ins := castle != null and ((filch.global_position.z < -21.5 and not solo) or active.global_position.z < -21.5 or active.global_position.y < -10.0 or (filch.global_position.y < -10.0 and not solo))
 	if ins != inside:
 		inside = ins
 		audio.set_outdoors(not ins and castle != null)
@@ -1353,6 +1360,9 @@ func say(lines: Array) -> void:
 
 func skip_task() -> bool:
 	if state != "play" or ui.dialog_active or control_lock:
+		return false
+	if chapter == KATZE:
+		ui.toast("Eine Katze überspringt nichts. Sie springt.", 2.0)
 		return false
 	if chapter == SCHICHT:
 		ui.toast("Überspringen? Das ist eine SCHICHT. Da wird nichts übersprungen.", 2.0)

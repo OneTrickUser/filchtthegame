@@ -5,6 +5,7 @@ extends CanvasLayer
 const SPEAKERS := {
 	"filch": ["Argus Filch", Color(0.85, 0.7, 0.45)],
 	"norris": ["Mrs. Norris", Color(0.75, 0.75, 0.8)],
+	"katze": ["Mrs. Norris (denkt)", Color(0.86, 0.82, 0.95)],
 	"krummbein": ["Krummbein", Color(0.95, 0.6, 0.3)],
 	"percy": ["Percy Weasley", Color(0.95, 0.55, 0.3)],
 	"peeves": ["Peeves", Color(1.0, 0.55, 0.15)],
@@ -511,6 +512,7 @@ func _build_menus() -> void:
 	tv.add_child(button("Laden", "loadslot"))
 	tv.add_child(button("Levelauswahl", "levels"))
 	tv.add_child(button("Nachtschicht (Endlosmodus)", "nachtschicht"))
+	tv.add_child(button("Katzennacht (Bonusgeschichte)", "katzennacht"))
 	tv.add_child(button("Einstellungen", "settings"))
 	tv.add_child(button("Steuerung", "controls"))
 	tv.add_child(button("Beenden", "quit"))
@@ -842,7 +844,7 @@ func say(lines: Array) -> void:
 			await get_tree().process_frame
 			shown += get_process_delta_time() * 38.0
 			dlg_text.visible_characters = int(shown)
-			if audio and not spoken and who != "norris" and int(shown) / 2 != last and int(shown) < n and text[int(shown)] != " ":
+			if audio and not spoken and who != "norris" and who != "katze" and int(shown) / 2 != last and int(shown) < n and text[int(shown)] != " ":
 				last = int(shown) / 2
 				audio.voice(who)
 			if _advance:

@@ -59,6 +59,7 @@ const LISTE := [
 	["schicht", "Überstunden", "Drei Nachtschichten am Stück durchgehalten."],
 	["schiri", "Der Unparteiische", "In einem Quidditch-Spiel acht Fouls gepfiffen. Mindestens drei waren echt."],
 	["foto", "Bitte lächeln", "Im Fotomodus ein Bild gemacht. Niemand hat gelächelt."],
+	["katze", "Wer hier wirklich arbeitet", "Katzennacht: Mrs. Norris hat das Schloss allein durch die Nacht gebracht."],
 	["serie", "Im Fluss", "Nachtschicht: eine Serie von ×5 geschafft."],
 	["keller", "Mitarbeiter des Monats (Keller)", "Ansehen: null. Das muss man erst mal schaffen.", true],
 	["bad", "Wasserscheu", "Mrs. Norris in den Brunnen fallen lassen. Sie merkt sich das.", true],
