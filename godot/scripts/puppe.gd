@@ -36,6 +36,6 @@ func pose(rumpf: Vector3, kopf: Vector3, arme: Array, beine: Array, ellbogen: Ar
 	for s in 2:
 		var e: String = [".L", ".R"][s]
 		dreh("upperarm01" + e, Quaternion.from_euler(arme[s]) * (haengen[s] as Quaternion))
-		dreh("lowerarm01" + e, Quaternion.from_euler(Vector3(ellbogen[s], 0, 0)))
+		dreh("lowerarm01" + e, Quaternion.from_euler(ellbogen[s] if ellbogen[s] is Vector3 else Vector3(ellbogen[s], 0, 0)))
 		dreh("upperleg01" + e, Quaternion.from_euler(beine[s]))
 		dreh("lowerleg01" + e, Quaternion.from_euler(Vector3(knie[s], 0, 0)))

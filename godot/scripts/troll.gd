@@ -205,7 +205,7 @@ func _ko_pose() -> void:
 	hd.model.position.y = 0.0
 	hd.model.scale = Vector3(1.0, 1.0, 1.0 + atem)      # Bauch hebt und senkt sich
 	hd.pose(Vector3(-0.04, 0, 0.03), Vector3(-0.12, 0.35 + sin(t * 0.7) * 0.05, 0.1), [Vector3(-0.12, 0, 1.05), Vector3(-0.1, 0, -0.8)], [Vector3(0.02, 0, 0.26), Vector3(0.0, 0, -0.2)],
-		[-0.25, -0.5], [0.05, 0.1])
+		[Vector3(0, 0.62, 0), Vector3(0, -0.76, 0)], [0.05, 0.1])      # Unterarme liegen schlaff am Boden
 
 func _move_to(tgt: Vector3, dt: float) -> bool:
 	var d := Vector3(tgt.x - global_position.x, 0, tgt.z - global_position.z)
