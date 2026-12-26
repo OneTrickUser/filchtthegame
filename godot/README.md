@@ -194,6 +194,10 @@ WASD laufen · Maus Kamera (ins Bild klicken) · Mausrad Zoom · Shift rennen ·
 Leertaste springen / an Kanten hochziehen · E benutzen (halten = wischen) · Q Filch ↔ Mrs. Norris ·
 M Karte · J Notizbuch · L Laterne · T Tarnumhang · G Spuckrohr · R Augen/Ohren zuhalten (ab Kapitel 5) · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
 Alle Tasten lassen sich unter Einstellungen → Tastenbelegung ändern.
+**Controller:** einfach anstecken und einen Knopf drücken, die Tastenhinweise im Spiel stellen sich um. Linker Stick laufen ·
+rechter Stick Kamera · A springen/wählen · X benutzen (halten) · B schleichen, in Menüs zurück · Y Katze · RT rennen · LT Augen/Ohren
+zuhalten · LB Laterne · RB Spuckrohr · Ansicht Karte · Menü Pause · Steuerkreuz: ↑ Kamera-Abstand, ↓ Notizbuch, ← Tarnumhang, → Aufgabe überspringen.
+
 **Koop (Soft-Koop):** Einstellungen → Koop → „Gamepad steuert Mrs. Norris“. Dann spielt Spieler 1 Filch mit Tastatur/Maus
 und Spieler 2 die Katze mit dem Gamepad: linker Stick laufen · A springen · X halten = Katzen-Aktion · RB rennen ·
 LB schleichen · Y miauen. Die Kamera bleibt bei Filch; läuft die Katze zu weit weg, kommt sie zurück.
