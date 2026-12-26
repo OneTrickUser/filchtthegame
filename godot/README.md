@@ -1,18 +1,18 @@
 # Filch – Sieben Jahre Hogwarts (Godot-Version)
 
-Die Godot-4.4-Fassung des Browser-Spiels: **Prolog am Gleis 9¾ + Kapitel 1 „Der erste Abend“ + Kapitel 2 „Halloween“** im Schloss,
-mit denselben Figuren (aus dem Browser-Spiel exportiert), neuem Licht und echter Physik.
+**Neu: das ganze Spiel in der HD-Grafik der Demo** – Prolog am Gleis 9¾, Kapitel 1 „Der erste Abend“, Kapitel 2 „Halloween“ und
+Kapitel 3 „Weihnachten“ mit offener Welt. Steuerung, Story und Spielwerte sind gleich geblieben.
 
 ## Spielen
-**Variante A – fertige Windows-Datei:** `Filch-Godot-Test-Windows.zip` entpacken, `Filch-Godot-Test.exe` doppelklicken.
+`Filch-Godot-Test-Windows.zip` ganz entpacken, `Filch-Godot-Test.exe` doppelklicken.
 (Windows SmartScreen warnt evtl. „Unbekannter Herausgeber“ → *Weitere Informationen* → *Trotzdem ausführen*.)
 
-**Startprobleme (schwarzes Bild, Fenster geht zu):**
-1. `Start-einfache-Grafik.bat` doppelklicken (OpenGL statt Vulkan).
-2. Geht das auch nicht: `Fehlerprotokoll.bat` starten und die entstandene `fehlerprotokoll.txt` schicken.
+- **Der erste Start ruckelt**: Die Grafikkarte übersetzt dann die Shader. Nach ein paar Minuten bzw. beim zweiten Start ist es weg.
+- **Läuft es zäh?** Einstellungen → Grafikqualität **Mittel** oder **Niedrig** (weniger Schatten, kein indirektes Licht). FPS-Anzeige gibt es dort auch.
+- **Schwarzes Bild oder Fenster geht zu:** `Start-einfache-Grafik.bat` starten (OpenGL statt Vulkan, sieht deutlich schlichter aus).
+  Hilft das nicht: `Fehlerprotokoll.bat` starten und die `fehlerprotokoll.txt` schicken.
 
-**Variante B – mit Godot selbst:** Godot 4.4.1 (Standard, nicht .NET) von godotengine.org herunterladen – keine Installation nötig.
-Godot starten → *Importieren* → diesen Ordner `godot/` wählen → *Importieren & Bearbeiten* → **F5**.
+Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordner `godot/` → **F5**.
 
 ## Inhalt
 - Hauptmenü (Neues Spiel / Fortsetzen / **Levelauswahl** / Einstellungen), Pause-Menü (Einstellungen, Steuerung, letzter Checkpoint, Hauptmenü), Spielstand

@@ -144,7 +144,7 @@ func _request() -> void:
 # Ein Modell pro Bild laden (früher im Hintergrund-Thread – konnte beim Zurück ins Hauptmenü hängen)
 func _build_one() -> void:
 	var j: Dictionary = jobs.pop_front()
-	if not ResourceLoader.exists("res://models/%s.glb" % j.c.file):
+	if not Leute.has("res://models/%s.glb" % j.c.file):
 		return
 	var fg := Leute.figur("res://models/%s.glb" % j.c.file, "adult" if j.c.adult else "student")
 	var m: Node3D = fg[0]

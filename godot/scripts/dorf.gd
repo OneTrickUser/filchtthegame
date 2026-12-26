@@ -109,7 +109,12 @@ func _build() -> void:
 			var sl := st.label(s[0], Vector3(sx, 3.2, z - side * 2.0 + (0.034 if face == 0.0 else -0.034)), 40, Color(0.95, 0.82, 0.5), face, 6)
 			sl.pixel_size = 0.0038
 			sl.width = 290
-			sl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			sl.autowrap_mode = TextServer.AUTOWRAP_WORD
+			var lang := 0.0                # längstes Wort muss aufs Schild passen
+			for wort in String(s[0]).split(" "):
+				lang = maxf(lang, sl.font.get_string_size(wort, HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x)
+			if lang > 280.0:
+				sl.font_size = int(40.0 * 280.0 / lang)
 		var lb := st.label(s[0], Vector3(x - side * 2.42, 2.45, z), 56, Color(0.95, 0.84, 0.55), -side * PI / 2, 8)
 		lb.pixel_size = 0.0058
 		_licht(Vector3(x - side * 3.3, 1.9, z), Color(1.0, 0.7, 0.4), 1.7, 6.5)
