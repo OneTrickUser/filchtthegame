@@ -27,6 +27,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Strafkartei:** 40 Karteikarten über erwischte Schüler, sortiert in vier Schubladen (Notizbuch, Reiter „Strafkartei“)
 - **Wetter:** an manchen Tagen Regen (auch Gewitter) oder Nebel. Bei Regen tragen die Schüler Matsch in den Korridor
 - **Jahreszeugnis:** Am Ende jedes Schuljahrs wird auch der Hausmeister benotet (O, E, A, M, S, T) – nach dem, was du wirklich getan hast: gewischt, konfisziert, ermahnt, Zeit mit der Katze, ohnmächtig geworden. Gute Noten bringen Zeugnisgeld; alle Zeugnisse stehen im Notizbuch.
+- **Kwikzauber, heimlich** (ab Jahr 2): die restlichen sieben Lektionen des Fernkurses, eine am Tag, am Schreibtisch im Büro. Keine klappt. Fast keine
 - **Krummbein** (Jahr 3 bis 6): Hermines Kater liegt im Korridor herum. Mrs. Norris kann ihn zum Wettrennen durch Korridor und Hof herausfordern; wer dreimal gewinnt, hat einen Freund
 - **Raum der Wünsche** (freies Spiel ab Jahr 5): im Korridor dreimal an der „Wand, an der nichts ist“ vorbeigehen und an etwas denken – Halle der verlorenen Dinge (täglich drei Sachen suchen, ganz hinten wartet ein alter Brief), Wischparadies auf Zeit, oder etwas sehr Dringendes
 - **Jahreszeiten nach Kalender:** Lädt man im freien Spiel (ab Jahr 2) zwischen Dezember und Februar, liegt Schnee; zur Weihnachtszeit hängen Girlanden, Kranz und ein Baum im Hof, um Halloween leuchten Kürbisse. Abschaltbar in den Einstellungen
@@ -34,7 +35,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Feiertage:** An echten Feiertagen (Weihnachten, 1. April, Halloween …) liegt im freien Spiel ein Päckchen im Büro.
 - **Vorfälle** im freien Spiel nach jedem Schuljahr (ab Jahr 2): ein Niffler mit Filchs Schlüsselbund, eine Krötenplage, eine Überschwemmung, Cornwall-Wichtel (mit Laterne anlocken, Käfig zuschlagen) und bissige Monsterbücher (von hinten streicheln)
 - **Dienstpost** ab Jahr 2 (Schreibtisch im Büro): täglich ein Beschwerdebrief, drei Tonlagen, Antwort am nächsten Morgen
-- **Plaketten:** 53 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
+- **Plaketten:** 54 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
 - **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–10 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),

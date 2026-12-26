@@ -62,6 +62,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	kb = Krummbein.new()
 	add_child(kb)
 	kb.setup(g, self)
+	kw = Kwikkurs.new()
+	add_child(kw)
+	kw.setup(g, self)
 	if annex:
 		wr = Wunschraum.new()
 		add_child(wr)
@@ -108,8 +111,9 @@ var vf: Vorfall
 var jagd: Jagd
 var wr: Wunschraum
 var kb: Krummbein
+var kw: Kwikkurs
 func jobs() -> Array:
-	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (kb.liste() if kb else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
+	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (kb.liste() if kb else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
 		{ "id": "ruestung", "title": "Rüstungen ölen", "area": "castle", "status": "open", "pay": "2 Sickel je Rüstung (täglich)",
 			"desc": "Quietschende Rüstungen im Korridor ölen. Dann petzen sie nachts nicht mehr, wo du langgehst.", "spawn": _spawn_armor },
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
@@ -166,6 +170,8 @@ func refresh_day() -> void:
 		vf.spawn()
 	if jagd:
 		jagd.spawn()
+	if kw:
+		kw.spawn()
 	if kb:
 		kb.spawn()
 	if wr:
