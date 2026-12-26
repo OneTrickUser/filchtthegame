@@ -1471,26 +1471,35 @@ func make_portraits() -> void:
 		["mcgonagall", "res://models/g_mcgonagall.glb", 0.08, 0.24], ["snape", "res://models/g_snape.glb", 0.08, 0.24], ["hermine", "res://models/g_hermine.glb", 0.09, 0.23],
 		["dumbledore", "res://models/g_dumbledore.glb", 0.08, 0.26], ["draco", "res://models/g_draco.glb", 0.09, 0.23]]
 	var vp := SubViewport.new()
-	vp.size = Vector2i(192, 192)
+	vp.size = Vector2i(256, 256)
 	vp.own_world_3d = true
 	vp.msaa_3d = Viewport.MSAA_4X
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(vp)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("4a3622")
+	env.background_color = Color.BLACK
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.75, 0.68, 0.6)
-	env.ambient_light_energy = 0.6
+	env.ambient_light_color = Color(0.7, 0.66, 0.66)
+	env.ambient_light_energy = 0.4
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	var we := WorldEnvironment.new()
 	we.environment = env
 	vp.add_child(we)
 	var key := DirectionalLight3D.new()
 	key.light_color = Color(1.0, 0.91, 0.82)
-	key.light_energy = 1.6
+	key.light_energy = 1.25
 	vp.add_child(key)
-	key.look_at_from_position(Vector3(-1.5, 2, 3), Vector3.ZERO)
+	key.look_at_from_position(Vector3(-2.2, 1.6, 2.4), Vector3.ZERO)
+	# Leinwand: warm in der Mitte, zum Rand dunkler, mit etwas Pinselstruktur
+	var lw := Image.create(256, 256, false, Image.FORMAT_RGBA8)
+	var ns := FastNoiseLite.new()
+	ns.frequency = 0.03
+	for y in 256:
+		for x in 256:
+			var r := Vector2(x - 128, y - 112).length() / 170.0
+			var c := Color(0.36, 0.26, 0.16).lerp(Color(0.085, 0.055, 0.035), smoothstep(0.1, 1.0, r))
+			lw.set_pixel(x, y, c * (1.0 + 0.16 * ns.get_noise_2d(x * 1.0, y * 3.0)) + Color(0, 0, 0, 1))
 	var rim := DirectionalLight3D.new()
 	rim.light_color = Color(0.78, 0.85, 1.0)
 	rim.light_energy = 0.9
@@ -1500,6 +1509,16 @@ func make_portraits() -> void:
 	cam.fov = 24.0
 	vp.add_child(cam)
 	cam.current = true
+	var wand := MeshInstance3D.new()          # hängt hinter der Figur an der Kamera
+	var qm := QuadMesh.new()
+	qm.size = Vector2.ONE * 5.0 * 2.0 * tan(deg_to_rad(12.0)) * 1.02
+	wand.mesh = qm
+	var wm := StandardMaterial3D.new()
+	wm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	wm.albedo_texture = ImageTexture.create_from_image(lw)
+	wand.material_override = wm
+	wand.position.z = -5.0
+	cam.add_child(wand)
 	for e in list:
 		var m: Node3D
 		match e[0]:
@@ -1508,10 +1527,13 @@ func make_portraits() -> void:
 			_: m = Leute.make(Leute.key(e[1])) if Leute.has(e[1]) else load(e[1]).instantiate()
 		vp.add_child(m)
 		m.rotation.y = -0.25 if e[0] == "george" else 0.25
+		for q in 3:                       # erst die Haltung einnehmen lassen, dann den Kopf suchen
+			await get_tree().process_frame
 		var hp := _head_pos(m)
 		if m.has_meta("skel"):
 			hp.y += 0.0 if e[0] != "hagrid" else 0.06
-			e[3] = 0.18 if e[0] != "hagrid" else 0.28
+			e[3] = 0.2 if e[0] != "hagrid" else 0.3
+			hp.y -= {"mcgonagall": 0.0, "dumbledore": 0.02, "quirrell": 0.02, "peeves": 0.03, "norris": 0.07, "filch": 0.085, "hagrid": 0.02}.get(e[0], 0.055)
 		else:
 			hp.y += e[2]
 		var dist: float = e[3] / tan(deg_to_rad(cam.fov / 2.0))

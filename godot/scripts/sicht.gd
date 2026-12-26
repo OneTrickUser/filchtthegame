@@ -54,7 +54,9 @@ func _process(_dt: float) -> void:
 
 func _ebene(n: VisualInstance3D) -> void:
 	var bb := n.global_transform * n.get_aabb() if n is GeometryInstance3D else AABB(n.global_position, Vector3.ZERO)
-	var e := 1 << (EBENE_0 + bereich(bb.get_center().y))
+	# sehr hohe Netze (Gelände mit Bergen) nach dem Fußpunkt einordnen, sonst zählt die Mitte
+	var y := bb.get_center().y if bb.size.y < 40.0 else bb.position.y + 5.0
+	var e := 1 << (EBENE_0 + bereich(y))
 	if n.layers != e:
 		n.layers = e
 

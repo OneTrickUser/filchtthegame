@@ -55,6 +55,13 @@ void vertex() {
 	}
 }
 
+// Schneewehen: weiche Buckel plus vom Wind gezogene Rippen
+float wehe(vec2 p) {
+	vec2 r = vec2(p.x * 0.8 + p.y * 0.6, p.y * 0.8 - p.x * 0.6);
+	float w = vnoise(vec3(p * 0.33, 1.7)) * 1.0 + vnoise(vec3(p * 0.95, 5.1)) * 0.34;
+	return w + vnoise(vec3(r.x * 0.9, r.y * 4.2 + w * 3.0, 9.3)) * 0.1 + vnoise(vec3(p * 5.5, 2.2)) * 0.03;
+}
+
 vec3 tri_normal(sampler2D t, vec3 n, vec3 w, vec2 uvx, vec2 uvy, vec2 uvz, float strength) {
 	vec3 tx = texture(t, uvx).xyz * 2.0 - 1.0;
 	vec3 ty = texture(t, uvy).xyz * 2.0 - 1.0;
@@ -108,6 +115,13 @@ void fragment() {
 		vec3 sa = texture(snow_albedo, su).rgb * vec3(0.95, 0.97, 1.02);
 		vec3 sn = texture(snow_normal, su).xyz * 2.0 - 1.0;
 		vec3 snw = normalize(vec3(sn.x, 1.0, -sn.y) * vec3(0.6, 1.0, 0.6));
+		if (vcol_snow > 0.0) {
+			float nah = 1.0 - smoothstep(35.0, 90.0, length(VERTEX));
+			float w0 = wehe(wpos.xz);
+			vec2 gr = vec2(wehe(wpos.xz + vec2(0.12, 0.0)) - w0, wehe(wpos.xz + vec2(0.0, 0.12)) - w0) / 0.12;
+			snw = normalize(snw + vec3(-gr.x, 0.0, -gr.y) * 0.62 * nah);
+			sa *= mix(vec3(0.7, 0.79, 0.95), vec3(1.06, 1.05, 1.03), smoothstep(0.35, 1.0, w0));
+		}
 		alb = mix(alb, sa, s);
 		nw = normalize(mix(nw, snw, s));
 		float spk = step(0.985, hash3(floor(wpos * 140.0))) * sparkle;

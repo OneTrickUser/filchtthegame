@@ -184,6 +184,40 @@ func run(main, mode: String) -> void:
 			vi += 1
 		out("fertig")
 		OS.kill(OS.get_process_id())     # sofort weg: die Software-Grafik übersetzt sonst minutenlang Shader weiter
+	elif mode == "portraets":
+		var ks := []
+		for k in m.ui.portraits:
+			ks.append(k)
+		var bl := Image.create(256 * 5, 256 * 3, false, Image.FORMAT_RGBA8)
+		for i in ks.size():
+			var im: Image = m.ui.portraits[ks[i]].get_image()
+			im.convert(Image.FORMAT_RGBA8)
+			bl.blit_rect(im, Rect2i(0, 0, 256, 256), Vector2i(i % 5 * 256, i / 5 * 256))
+		bl.save_png(dir + "/portraets.png")
+		out("fertig " + ",".join(ks))
+		OS.kill(OS.get_process_id())
+	elif mode == "ebenen":           # sehr hohe Netze und ihre Zuordnung
+		m.start_game(3, 2, true)
+		await secs(8.0)
+		for n in m.level_root.find_children("*", "GeometryInstance3D", true, false):
+			var bb: AABB = n.global_transform * n.get_aabb()
+			if bb.size.y > 25.0 or bb.position.y < -13.5 - 27.0 and bb.end.y > -13.5:
+				out("%s y %.0f … %.0f Ebene %d" % [m.level_root.get_path_to(n), bb.position.y, bb.end.y, n.layers])
+	elif mode == "kamera":           # KAM="x,y,z;…": woran stößt der Kameraarm (Radius 5 m rundum)?
+		var stc := OS.get_environment("DEV_START").split(",")
+		m.start_game(int(stc[0]), int(stc[1]), true)
+		await secs(6.0)
+		for v in OS.get_environment("KAM").split(";"):
+			var f := v.split(",")
+			var c := Vector3(float(f[0]), float(f[1]), float(f[2]))
+			place(m.filch, c, 0.0)
+			await secs(1.0)
+			c = m.filch.global_position + Vector3.UP * 1.55
+			for i in 12:
+				var r := Vector3(sin(i * TAU / 12.0), 0.15, cos(i * TAU / 12.0)) * 5.0
+				var q := PhysicsRayQueryParameters3D.create(c, c + r, m.spring.collision_mask)
+				var h: Dictionary = m.get_world_3d().direct_space_state.intersect_ray(q)
+				out("%s %3d°: %s" % [v, i * 30, "frei" if h.is_empty() else "%.1f m %s" % [c.distance_to(h.position), str(h.collider.get_path()).right(70)]])
 	elif mode == "leck":             # wächst der Speicher beim Spielen?
 		var stk := OS.get_environment("DEV_START").split(",")
 		m.get_viewport().disable_3d = OS.get_environment("MIT3D") == ""

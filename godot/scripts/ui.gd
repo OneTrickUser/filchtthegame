@@ -233,10 +233,10 @@ func _ready() -> void:
 	# Hinweis (oben Mitte)
 	tip_panel = PanelContainer.new()
 	tip_panel.add_theme_stylebox_override("panel", dark())
-	place(tip_panel, Control.PRESET_CENTER_TOP, -320, 128, 320, 128)
-	tip_panel.custom_minimum_size = Vector2(640, 0)
+	place(tip_panel, Control.PRESET_CENTER_TOP, -310, 128, 310, 128)
+	tip_panel.custom_minimum_size = Vector2(620, 0)
 	tip_text = rich(19, Color(0.96, 0.92, 0.82))
-	tip_text.custom_minimum_size = Vector2(680, 0)
+	tip_text.custom_minimum_size = Vector2(570, 0)
 	tip_panel.add_child(tip_text)
 	tip_panel.visible = false
 	hud.add_child(tip_panel)
