@@ -1,10 +1,10 @@
 # Filch – Sieben Jahre Hogwarts (Godot-Version)
 
 **Neu: das ganze Spiel in der HD-Grafik der Demo** – Prolog am Gleis 9¾, Kapitel 1 „Der erste Abend“, Kapitel 2 „Halloween“,
-Kapitel 3 „Weihnachten“ mit offener Welt, Kapitel 4 „Prüfungen“ (Ende von Jahr 1) und Kapitel 5 „Ein ganz ruhiges Jahr“ (Jahr 2). Steuerung, Story und Spielwerte sind gleich geblieben.
+Kapitel 3 „Weihnachten“ mit offener Welt, Kapitel 4 „Prüfungen“ (Ende von Jahr 1) und jetzt **alle sieben Schuljahre**: Kapitel 5 bis 10 (Jahr 2 bis 7) samt Ende. Steuerung, Story und Spielwerte sind gleich geblieben.
 
 ## Spielen
-`Filch-v2-Windows.zip` ganz entpacken, `Filch-Godot-Test.exe` doppelklicken.
+`Filch-v3-Windows.zip` ganz entpacken, `Filch-Godot-Test.exe` doppelklicken.
 (Windows SmartScreen warnt evtl. „Unbekannter Herausgeber“ → *Weitere Informationen* → *Trotzdem ausführen*.)
 
 - **Der erste Start ruckelt**: Die Grafikkarte übersetzt dann die Shader. Nach ein paar Minuten bzw. beim zweiten Start ist es weg.
@@ -19,7 +19,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Einstellungen:** Grafikqualität (Niedrig/Mittel/Hoch), Lautstärke getrennt (Gesamt, Musik, Effekte, Stimmen),
   Mausempfindlichkeit, Y-Achse umkehren, Sichtfeld, Vollbild, VSync, FPS-Anzeige, **Textgröße**, **Tastenbelegung**
   (jede Taste neu belegbar, „Standard wiederherstellen“) – werden gespeichert
-- **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–5 direkt startbar. Normalerweise schaltet man sie durchs
+- **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–10 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),
   **Zugfahrt** als kurze Zwischensequenz (zwei Sätze im Abteil, dann aus dem Fenster hinaus; am Ende fährt der Zug
@@ -49,6 +49,16 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   gleich kracht es; Mrs. Norris kann den Knoten drücken), Filchs heimlicher **Kwikzauber**-Fernkurs (Richtungen im Takt), die Schrift an der
   Wand (als Mrs. Norris dem Flüstern folgen), Nachtwachen **ohne Mrs. Norris** – wenn es zischt, **R halten = Augen zu** – und sechs
   schreiende **Alraunen** umtopfen (R = Ohren zu). Die Weide steht auch im freien Spiel auf den Ländereien und haut zu
+- **Kapitel 6 (Jahr 3):** am Hogsmeade-Tag Erlaubniszettel kontrollieren (fünf Fälschungen), die **fette Dame** in den Gemälden suchen,
+  dem schwarzen **Streuner** nachstellen, Laternen gegen die **Dementoren** anzünden (es wird kalt) und eine Vollmondnacht überstehen
+- **Kapitel 7 (Jahr 4):** Turniergäste zum **Füßeabtreten** zwingen, die **Alterslinie** am Kelch bewachen, bei den **Drachen** Feuerwehr spielen
+  (Eimer am Zuber füllen), die Bowle beim **Weihnachtsball** verteidigen und Leute aus dem **Labyrinth** holen
+- **Kapitel 8 (Jahr 5):** Professor Umbridges **Bildungserlasse** aufhängen (hohe Leiter!), eine Wand bewachen, an der nichts ist,
+  Schüler über den **Sumpf** im Korridor staken, 18 Feuerwerkskörper der Zwillinge erschlagen – und alles wieder abhängen
+- **Kapitel 9 (Jahr 6):** Kontrolle mit dem **Geheimnisdetektor**, Malfoy am Ohr zur Party bringen, in der **Nacht des Dunklen Mals**
+  sechs Erstklässler an drei Todessern vorbei in Sicherheit bringen, und ein stiller Morgen danach
+- **Kapitel 10 (Jahr 7, Finale):** Zellen heimlich aufschließen, „Schüler nicht im Bett!“, die **Seifenschlacht** im Korridor
+  (Seifenlauge auskippen, ausgerutschte Todesser wegfegen), aufräumen – und neunzehn Jahre später
 - **Kapitel 3 „Weihnachten“ – ab hier offene Welt:** Die Hauptquest läuft weiter (Rezept für einen Besänftigungstrank
   aus der **Verbotenen Abteilung** der Bibliothek – nachts, mit einem unsichtbaren Besucher; **Hornpulver** aus Snapes
   Vorratskammer im Kerker – für Sickel kaufen oder heimlich nehmen, wenn er wegschaut; **Strafarbeit**: vier Schüler über
@@ -176,7 +186,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 ## Steuerung
 WASD laufen · Maus Kamera (ins Bild klicken) · Mausrad Zoom · Shift rennen · Strg schleichen an/aus ·
 Leertaste springen / an Kanten hochziehen · E benutzen (halten = wischen) · Q Filch ↔ Mrs. Norris ·
-M Karte · J Notizbuch · L Laterne · T Tarnumhang · G Spuckrohr · R Augen/Ohren zuhalten (Kapitel 5) · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
+M Karte · J Notizbuch · L Laterne · T Tarnumhang · G Spuckrohr · R Augen/Ohren zuhalten (ab Kapitel 5) · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
 Alle Tasten lassen sich unter Einstellungen → Tastenbelegung ändern.
 **Koop (Soft-Koop):** Einstellungen → Koop → „Gamepad steuert Mrs. Norris“. Dann spielt Spieler 1 Filch mit Tastatur/Maus
 und Spieler 2 die Katze mit dem Gamepad: linker Stick laufen · A springen · X halten = Katzen-Aktion · RB rennen ·

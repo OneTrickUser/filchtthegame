@@ -613,7 +613,20 @@ func _mushroom_spots() -> Array:
 	var gr: Grounds = g.grounds
 	var Yg := Grounds.Y
 	# 1) umgestürzter Stamm, Pilz auf der wegabgewandten Seite
-	gr.pr("Baumstamm_Liegend", Vector3(-56.0, Yg, 43.0), 0.12)
+	var stamm: Node3D = gr.pr("Baumstamm_Liegend", Vector3(-56.0, Yg, 43.0), 0.12)
+	for k in [-1.0, 1.0]:          # Schnittflächen mit Jahresringen
+		var ho := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2.ONE * (0.885 if k < 0.0 else 0.805)
+		var hm := StandardMaterial3D.new()
+		hm.albedo_texture = load("res://textures/hirnholz.png")
+		hm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		hm.roughness = 0.9
+		qm.material = hm
+		ho.mesh = qm
+		ho.position = Vector3(k * 2.722, 0.45, 0)
+		ho.rotation.y = k * PI / 2
+		stamm.add_child(ho)
 	gr.solid(-58.7, -53.3, 42.4, 43.6, 0.0, 0.9, null)
 	var a := Vector3(-56.6, Yg, 42.15)
 	# 2) Felsnische: drei Brocken, Öffnung zum Wald hin

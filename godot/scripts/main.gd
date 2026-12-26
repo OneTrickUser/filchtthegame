@@ -7,11 +7,11 @@ const PROGRESS_PATH := "user://filch_progress.json"
 # Zum Testen: alle Speicherpunkte in der Levelauswahl freigeschaltet. Auf false setzen,
 # dann schaltet man sie erst durchs Spielen frei.
 const UNLOCK_ALL := true
-const JAHR3 := false      # Kapitel 6 ist noch in Arbeit (kommt mit v3)
-const JAHR4 := false
-const JAHR5 := false
-const JAHR6 := false
-const JAHR7 := false
+const JAHR3 := true      # Kapitel 6 ist noch in Arbeit (kommt mit v3)
+const JAHR4 := true
+const JAHR5 := true
+const JAHR6 := true
+const JAHR7 := true
 var ko_ort = null          # Vector3: hier rappelt sich Filch in einer Aufgabe wieder auf (statt im Bett)
 static var boot_action := ""
 
