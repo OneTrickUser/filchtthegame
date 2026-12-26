@@ -79,18 +79,23 @@ func heute() -> String:
 	var h: int = absi(hash("vf%d-%d" % [int(g.chapter), g.day])) % 100
 	if int(g.ruf.wege.get("vf_kap", 0)) == int(g.chapter) and h >= 45:
 		return ""
-	var a: String = ARTEN[(int(g.ruf.wege.get("vf_n", 0)) + int(g.chapter)) % ARTEN.size()]
-	return "wichtel" if a == "buecher" and int(g.chapter) < 6 else a          # Hagrid führt das Buch erst in Jahr 3 ein
+	# reihum, damit sich nichts wiederholt; die Monsterbücher führt Hagrid erst in Jahr 3 ein
+	var alle: Array = ARTEN.filter(func(x): return x != "buecher" or int(g.chapter) >= 6)
+	return alle[(int(g.ruf.wege.get("vf_ges", 0)) + int(g.chapter)) % alle.size()]
 
 func spawn() -> void:
 	_schluss()
 	if g.day_done.has("vorfall"):
 		return
-	var a := heute()
+	var a: String = g.day_done.get("vf_art", "") if g.day_done.get("vf_art", "") != "" else heute()
 	if a == "" or g.crowd == null:
 		return
 	art = a
 	g.ruf.wege["vf_kap"] = int(g.chapter)
+	if not g.day_done.has("vf_da"):
+		g.day_done["vf_da"] = 1
+		g.day_done["vf_art"] = a
+		g.ruf.wege["vf_ges"] = int(g.ruf.wege.get("vf_ges", 0)) + 1
 	zeit = 0.0
 	match art:
 		"niffler":
