@@ -551,13 +551,7 @@ func _attach_wand(on: bool) -> void:
 	if not on:
 		return
 	var sk: Skeleton3D = g.filch.model.find_child("Skeleton3D", true, false) as Skeleton3D if g.filch.model else null
-	var stick := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.006
-	cm.bottom_radius = 0.012
-	cm.height = 0.34
-	stick.mesh = cm
-	stick.material_override = st.col_mat(Color(0.25, 0.15, 0.08), 0.6)
+	var stick := HdProps.make("Zauberstab", Vector3.ZERO)
 	var bi := -1
 	if sk:
 		for nm in ["wrist.R", "hand.R", "handR", "hand_R", "Hand.R"]:

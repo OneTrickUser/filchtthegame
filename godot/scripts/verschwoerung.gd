@@ -60,17 +60,7 @@ func _crack() -> void:
 	g.lnode(n)
 	fr.nodes.append(n)
 	n.global_position = CRACK + Vector3(0, 1.2, 0)
-	var dark := StandardMaterial3D.new()
-	dark.albedo_color = Color(0.12, 0.1, 0.09)
-	for k in 5:
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.05, 0.4 + k * 0.1, 0.07)
-		mi.mesh = bm
-		mi.material_override = dark
-		mi.position = Vector3(0.05, (k - 2) * 0.28, sin(k * 1.7) * 0.12)
-		mi.rotation.x = 0.5 * (1 if k % 2 == 0 else -1)
-		n.add_child(mi)
+	n.add_child(HdProps.make("Mauerriss", Vector3(0.02, 0, 0)))
 	n.add_child(HdProps.make("Schutthaufen", Vector3(0.3, -1.2, 0)))
 	fr._add({ "pos": CRACK + Vector3(0.75, 0, 0), "r": 1.4, "hold": 2.2, "anim": "tinker", "sound": "clank", "label": "Riss in der Wand untersuchen",
 		"on_done": func():

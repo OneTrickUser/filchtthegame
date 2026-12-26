@@ -620,20 +620,7 @@ func step_arrival(_fresh: bool) -> void:
 # ---------------------------------------------------- Gegenstände
 func make_parchment() -> Node3D:
 	var n := Node3D.new()
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.86, 0.76, 0.56)
-	m.emission_enabled = true
-	m.emission = Color(0.3, 0.24, 0.12)
-	m.roughness = 0.9
-	for i in 2:
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.32, 0.012, 0.22)
-		mi.mesh = bm
-		mi.material_override = m
-		mi.position.y = 0.01 + i * 0.013
-		mi.rotation.y = i * 0.25
-		n.add_child(mi)
+	n.add_child(HdProps.make("Pergamente", Vector3.ZERO))
 	return n
 
 func bomb_mat() -> StandardMaterial3D:
@@ -775,16 +762,8 @@ func make_trunk() -> Node3D:
 	return n
 
 func make_keys() -> Node3D:
-	var st: Station = g.station
 	var n := Node3D.new()
-	var ring := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.035
-	tm.outer_radius = 0.05
-	ring.mesh = tm
-	ring.material_override = st.M.gold
-	ring.rotation.x = PI / 2
-	n.add_child(ring)
-	for i in 3:
-		st.box(Vector3(0.04 + i * 0.02, -0.06, 0), Vector3(0.015, 0.1, 0.005), st.M.gold, false, n).rotation.z = 0.3 - i * 0.3
+	var bund := HdProps.make("Schluesselbund", Vector3(0, 0.03, -0.12))
+	bund.rotation.x = -PI / 2          # liegt flach am Boden
+	n.add_child(bund)
 	return n

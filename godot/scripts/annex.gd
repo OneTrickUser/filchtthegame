@@ -1153,15 +1153,14 @@ func _make_ramp(pivot: Vector3, rise: float, tips: Array, period: float, t0: flo
 	var gv := Node3D.new()
 	body.add_child(gv)
 	gv.position = Vector3(-L + 0.25, rise, 0)
-	for k in 9:
-		var l := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = 0.025; tm.outer_radius = 0.045; tm.rings = 8; tm.ring_segments = 6
-		l.mesh = tm
-		l.material_override = M.iron
-		gv.add_child(l)
-		l.position = Vector3(0, 0.85 - 0.12 * sin(PI * k / 8.0), -0.8 + k * 0.2)
-		l.rotation = Vector3(0, 0, PI / 2) if k % 2 == 0 else Vector3(PI / 2, 0, PI / 2)
+	# zwei durchhängende Ketten aus echten Gliedern
+	var kx := []
+	for reihe in 2:
+		for k in 15:
+			var u := (k - 7) / 7.0
+			var bas := Basis(Vector3.UP, PI / 2) * Basis(Vector3.BACK, u * -0.22) * Basis(Vector3.RIGHT, PI / 2 if k % 2 else 0.0)
+			kx.append(Transform3D(bas, Vector3(0, 0.9 - reihe * 0.42 - 0.13 * (1.0 - u * u), u * 0.8)))
+	HdProps.viele(gv, "Kettenglied", kx)
 	var r := { "body": body, "yaws": yaws, "i": 0, "t": t0, "period": period, "turning": false, "gate": gate, "gate_vis": gv,
 		"L": L, "rise": rise, "swing": swing }
 	ramps.append(r)

@@ -242,7 +242,7 @@ func step_pumpkins(fresh: bool) -> void:
 				return
 			g.lnode(p)
 			p.global_position = PUMPKIN_SPOTS[i]
-			p.rotation.y = randf() * 0.6 - 0.3 + PI
+			p.rotation.y = randf() * 0.5 - 0.25 - signf(PUMPKIN_SPOTS[i].x) * 0.25
 			slots[i] = p
 			st.placed += 1
 			upd.call()
@@ -353,7 +353,7 @@ func step_patrol(fresh: bool) -> void:
 			var p := make_pumpkin()
 			g.lnode(p)
 			p.global_position = PUMPKIN_SPOTS[i]
-			p.rotation.y = PI
+			p.rotation.y = -signf(PUMPKIN_SPOTS[i].x) * 0.25
 			pumpkins.append(p)
 	for p in pumpkins:
 		if is_instance_valid(p):

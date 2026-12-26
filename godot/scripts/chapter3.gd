@@ -316,10 +316,7 @@ func step_snape(fresh: bool) -> void:
 	])
 	ui.tip("Snape will [b]%d Sickel[/b]. Zu wenig? Nebenjobs – oder warten, bis er dir den Rücken zudreht …" % SNAPE_PRICE, 9.0)
 	# Vorratskammer: Regal mit Gläsern in der Zelle
-	annex.solid(-16.45, -16.05, 11.3, 14.2, 0.0, 2.2, annex.M.wood_dark)
-	var jar_cols := [Color(0.5, 0.7, 0.4), Color(0.7, 0.5, 0.3), Color(0.6, 0.6, 0.8), Color(0.8, 0.75, 0.6)]
-	for k in 12:
-		annex.pr("Einmachglas", Vector3(-16.6, 0.44 + (k / 4) * 0.6, 11.6 + (k % 4) * 0.7), k * 1.7, { "mat": { "Glasinhalt": annex.st.col_mat((jar_cols[k % 4] as Color).darkened(0.35), 0.3) } })
+	_vorratsregal()
 	annex.sign_text("Vorräte – Prof. S. Snape", Vector3(-19.2, 3.1, 12.75), -PI / 2, 24)
 	var sn := npc("g_snape", CELL + Vector3(-0.6, 0, -1.4), PI / 2)
 	sn.set_solid(true)
@@ -696,6 +693,40 @@ func step_brew(fresh: bool) -> void:
 	g.story_done = true
 	await ui.show_card("Ende von Kapitel 3", "Jahr 1 geht weiter …",
 		"Tränke für den Schulrat: 1 von 3\n\n[b]Ansehen:[/b] %d / 100   ·   [b]Sickel:[/b] %d\n\n[font_size=20]Esc → Pause / Hauptmenü[/font_size]" % [int(g.ansehen), g.sickel], 6.0, true)
+
+# Snapes Regal: Rückwand, Seiten, vier Böden, dicht gefüllt mit Gläsern, Phiolen, Büchern
+func _vorratsregal() -> void:
+	annex.solid(-16.62, -16.05, 11.3, 14.2, 0.0, 2.2, null)
+	var h: Material = annex.M.wood_dark
+	annex.deco(Vector3(-16.08, 1.1, 12.75), Vector3(0.05, 2.2, 2.9), h)
+	for z in [11.33, 12.75, 14.17]:
+		annex.deco(Vector3(-16.34, 1.1, z), Vector3(0.52, 2.2, 0.06), h)
+	annex.deco(Vector3(-16.35, 2.23, 12.75), Vector3(0.6, 0.07, 3.02), h)
+	var cols := [Color(0.3, 0.48, 0.2), Color(0.5, 0.3, 0.14), Color(0.32, 0.34, 0.52), Color(0.55, 0.5, 0.36), Color(0.45, 0.1, 0.08), Color(0.12, 0.3, 0.3)]
+	var glas := []
+	for c in cols:
+		glas.append(annex.st.col_mat(c, 0.3))
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	for b in 4:
+		var y: float = [0.1, 0.62, 1.14, 1.66][b]
+		annex.deco(Vector3(-16.34, y - 0.02, 12.75), Vector3(0.5, 0.04, 2.84), h)
+		for fach in 2:
+			var z := 11.5 + fach * 1.42
+			while z < 12.62 + fach * 1.42:
+				var w := rng.randf()
+				if b == 0 and w < 0.4:
+					annex.pr("Kessel", Vector3(-16.36, y, z + 0.1), rng.randf() * TAU, { "size": Vector3(0.36, 0.3, 0.36) })
+					z += 0.44
+				elif w < 0.12:
+					annex.pr("Buecherstapel", Vector3(-16.34, y, z + 0.06), PI / 2 + rng.randf_range(-0.2, 0.2))
+					z += 0.42
+				else:
+					var s := rng.randf_range(0.8, 1.15)
+					annex.pr("Einmachglas", Vector3(-16.44 + rng.randf_range(-0.03, 0.03), y, z), PI + rng.randf_range(-0.4, 0.4), { "scale": s, "mat": { "Glasinhalt": glas[rng.randi() % 6] } })
+					if rng.randf() < 0.6:
+						annex.pr("Einmachglas", Vector3(-16.22, y, z + 0.05), PI, { "scale": s * 0.95, "mat": { "Glasinhalt": glas[rng.randi() % 6] } })
+					z += 0.2 * s + 0.03
 
 # Schnee, der der Kamera folgt (nur draußen: Hof + Ländereien)
 class SnowFall extends GPUParticles3D:

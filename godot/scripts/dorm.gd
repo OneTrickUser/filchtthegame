@@ -31,7 +31,8 @@ func _build() -> void:
 	an.raumlicht("schlafsaal", Color(0.42, 0.32, 0.25), 0.55)
 	an.leisten("schlafsaal", an.M.trim, an.M.wood_dark)
 	an.teppich(Vector3(18.0, Y + 0.012, 29.4), 4.4, 3.0)
-	an.pr("Ofen", Vector3(18.0, Y, 29.4))
+	an.deco(Vector3(18.0, Y + 0.03, 29.4), Vector3(1.2, 0.06, 1.2), HdProps.material("Stein_Hell"))     # Steinplatte unter dem Ofen (Funkenschutz)
+	an.pr("Ofen", Vector3(18.0, Y + 0.06, 29.4))
 	an.solid(17.72, 18.28, 29.12, 29.68, Y, Y + 0.9, null)
 	# Tür im Treppenhaus (Nordwand der Galerie) mit Katzenklappe
 	an.door_mesh(Vector3(16.0, Y, 23.94), PI, 1.3, 2.3, "treppen")
@@ -65,15 +66,8 @@ func _build() -> void:
 		an.solid(tp.x - 0.4, tp.x + 0.4, tp.z - 0.25, tp.z + 0.25, Y, Y + 0.45, null)
 		an.pr("Truhe" if i % 2 == 0 else "Truhe_B", tp + Vector3(0, Y, 0), 0.0, { "size": Vector3(0.8, 0.46, 0.5) })
 		# Schläfer (nur nachts sichtbar): Beule unter der Decke
-		var lump := MeshInstance3D.new()
-		var ls := SphereMesh.new()
-		ls.radius = 0.5
-		ls.height = 1.0
-		lump.mesh = ls
-		lump.material_override = HdProps.material("Stoff_Haus")
+		var lump := HdProps.make("Schlaefer", b + Vector3(0, Annex.Y0 + Y + 0.56, 0), 0.0 if along_x else -PI / 2)
 		an.add_child(lump)
-		lump.position = b + Vector3(0, Annex.Y0 + Y + 0.6, 0) + (Vector3(0.12, 0, 0) if along_x else Vector3(0, 0, 0.12))
-		lump.scale = Vector3(1.35, 0.34, 0.5) if along_x else Vector3(0.5, 0.34, 1.35)
 		lumps.append(lump)
 	# Gryffindor-Banner, Kamin
 	an.pr("Hallenbanner_g", Vector3(19.4, Y + 3.2, 25.12), 0.0, { "scale": 0.55 })
