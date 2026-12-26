@@ -230,6 +230,9 @@ func _niffler_tick(dt: float) -> void:
 		if df < 1.0 and not leise and F.speed > 3.6:          # reinrennen verscheucht ihn trotzdem
 			nf_frisst = 0.0
 			_flucht()
+	elif is_instance_valid(nf_koeder) and nf_weg.is_empty():      # abgelenkt worden: der Köder glitzert immer noch
+		_lauf_zu(nf_koeder.global_position)
+		nf_weg.append(nf_koeder.global_position)
 	elif not nf_weg.is_empty():
 		ziel_v = 2.4 if is_instance_valid(nf_koeder) else 5.4
 	else:
