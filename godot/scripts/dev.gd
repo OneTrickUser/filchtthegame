@@ -74,7 +74,7 @@ func run(main, mode: String) -> void:
 		castle_mode()
 		var c := Chapter1.new(m)
 		c.castle = m.castle
-		c.armor = m.castle.armor_scene.instantiate()
+		c.armor = m.castle.make_armor()
 		m.lnode(c.armor)
 		c.armor.global_position = m.castle.spots.brokenArmor
 		c.armor.rotation.y = PI / 2
@@ -267,12 +267,22 @@ func still() -> void:
 	var env: Environment = m.world_env.environment
 	if OS.get_environment("VOLL") == "":
 		env.ssil_enabled = false
+		env.ssr_enabled = false
+		env.sdfgi_enabled = false
 		env.volumetric_fog_enabled = false
 		RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_LOW, true, 0.5, 2, 50, 300)
+	if OS.get_environment("SPL") != "":
+		m.sun.directional_shadow_split_1 = float(OS.get_environment("SPL"))
+	if OS.get_environment("PAN") != "":
+		m.sun.directional_shadow_pancake_size = float(OS.get_environment("PAN"))
+	if OS.get_environment("NOSUN") != "":
+		m.sun.visible = false
 	var c := Camera3D.new()
 	m.add_child(c)
 	c.far = 1500.0
-	await frames(2)
+	for i in 5:
+		await m.get_tree().physics_frame
+	out("Fackeln ohne Wand: %s" % [Castle.torch_check])
 	m.get_tree().paused = true
 	var i := 0
 	for v in OS.get_environment("CAMS").split(";"):
@@ -287,7 +297,7 @@ func still() -> void:
 			pass
 		if OS.get_environment("FILCH") == "1":
 			m.filch.global_position = Vector3(f[3], f[4] + up - 1.0, f[5])
-		for k in (5 if i == 0 else 2):
+		for k in int(OS.get_environment("FR")) if OS.get_environment("FR") != "" else (5 if i == 0 else 2):
 			await frames(1)
 			out("Bild %d.%d: %d ms" % [i, k, Time.get_ticks_msec() - t0])
 		await shot("view_%d" % i)

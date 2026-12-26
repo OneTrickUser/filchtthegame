@@ -160,7 +160,14 @@ func apply(g) -> void:
 	var env: Environment = g.world_env.environment
 	env.ssao_enabled = q >= 1
 	env.ssil_enabled = q >= 2
-	env.volumetric_fog_enabled = q >= 2
+	env.sdfgi_enabled = q >= 1 and fplus      # Licht prallt von Wänden ab, Innenräume bekommen kein Himmelslicht
+	env.sdfgi_use_occlusion = true
+	env.sdfgi_cascades = 4 if q >= 2 else 3
+	env.sdfgi_min_cell_size = 0.2
+	env.sdfgi_bounce_feedback = 0.4
+	env.ssr_enabled = q >= 2
+	env.ssr_max_steps = 48
+	env.volumetric_fog_enabled = q >= 1
 	env.glow_enabled = q >= 1
 	if g.camera:
 		g.camera.far = [300.0, 800.0, 1500.0][q]

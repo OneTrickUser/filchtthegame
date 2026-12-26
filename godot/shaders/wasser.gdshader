@@ -1,0 +1,37 @@
+// Wasser: strahl=1 fallender Strahl (UV.y = Weg), sonst ruhige Fläche mit Wellen; ring = Mittelpunkt der Einschlagringe (Welt xz), w<0 = keine
+shader_type spatial;
+render_mode blend_mix, depth_draw_always, cull_back, diffuse_burley, specular_schlick_ggx;
+uniform bool strahl = false;
+uniform vec3 tief : source_color = vec3(0.02, 0.06, 0.07);
+uniform vec3 flach : source_color = vec3(0.1, 0.2, 0.2);
+uniform vec2 ring = vec2(9999.0);
+uniform float wellen = 1.0;
+uniform float alpha = 0.86;
+varying vec3 wp;
+float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+float hgt(vec2 p) {
+	float s = (vn(p * 3.0 + TIME * 0.35) + vn(p * 5.3 - TIME * 0.5) * 0.6 + vn(p * 11.0 + vec2(TIME, -TIME) * 0.8) * 0.25) * 0.02 * wellen;
+	float r = distance(p, ring);
+	return s + (r < 3.0 ? sin(r * 26.0 - TIME * 9.0) * 0.006 * exp(-r * 1.6) : 0.0);
+}
+void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	float fr = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	if (strahl) {
+		float n = vn(vec2(UV.x * 14.0, UV.y * 5.0 - TIME * 7.0)) * 0.6 + vn(vec2(UV.x * 30.0, UV.y * 13.0 - TIME * 12.0)) * 0.4;
+		ALBEDO = mix(vec3(0.35, 0.45, 0.48), vec3(0.85, 0.9, 0.92), smoothstep(0.45, 0.8, n));
+		ALPHA = mix(0.18, 0.75, smoothstep(0.35, 0.8, n)) + fr * 0.3;
+		ROUGHNESS = 0.08; SPECULAR = 0.7;
+	} else {
+		float e = 0.02; float h = hgt(wp.xz);
+		vec3 nw = normalize(vec3(h - hgt(wp.xz + vec2(e, 0.0)), e, h - hgt(wp.xz + vec2(0.0, e))));
+		NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
+		fr = 0.04 + 0.96 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
+		float r = distance(wp.xz, ring);
+		float foam = smoothstep(0.32, 0.08, r + (vn(wp.xz * 22.0 + TIME * 2.0) - 0.5) * 0.25);
+		ALBEDO = mix(mix(flach, tief, 0.6), vec3(0.8), foam * 0.8);
+		ROUGHNESS = mix(0.04, 0.5, foam); SPECULAR = 0.6;
+		ALPHA = clamp(alpha + fr * 0.3 + foam, 0.0, 1.0);
+	}
+}

@@ -637,91 +637,89 @@ func lnode(n: Node) -> Node:
 	return n
 
 # ---------------- Licht & Atmosphäre ----------------
+var sky_mat: ShaderMaterial
+var sky_mode := ""
+
 func setup_environment() -> void:
 	world_env = WorldEnvironment.new()
 	var env := Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = Sky.new()
+	env.sky.radiance_size = Sky.RADIANCE_SIZE_128
+	sky_mat = ShaderMaterial.new()
+	sky_mat.shader = load("res://shaders/himmel.gdshader")
+	env.sky.sky_material = sky_mat
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	env.tonemap_exposure = 1.05
+	env.tonemap_mode = Environment.TONE_MAPPER_AGX
 	env.ssao_enabled = true
 	env.ssao_radius = 1.2
-	env.ssao_intensity = 2.0
+	env.ssao_intensity = 2.2
 	env.ssil_enabled = true
 	env.glow_enabled = true
-	env.glow_intensity = 0.6
-	env.glow_bloom = 0.05
+	env.glow_intensity = 0.7
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 1.1
+	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.fog_enabled = true
 	env.volumetric_fog_enabled = true
-	env.volumetric_fog_anisotropy = 0.5
+	env.volumetric_fog_anisotropy = 0.55
+	env.volumetric_fog_length = 70.0
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.08
-	env.adjustment_contrast = 1.05
+	env.adjustment_saturation = 1.06
+	env.adjustment_contrast = 1.06
 	world_env.environment = env
 	add_child(world_env)
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 70.0
+	sun.directional_shadow_split_1 = 0.06
+	sun.directional_shadow_split_2 = 0.18
+	sun.directional_shadow_split_3 = 0.45
+	sun.light_angular_distance = 0.6
 	sun.shadow_blur = 1.5
+	sun.directional_shadow_pancake_size = 120.0   # sonst scheint die Sonne nah an der Kamera durch Wände
 	add_child(sun)
+
+# Tageszeiten: Himmel, Sonne/Mond, Umgebungslicht, Nebel
+const SKIES := {
+	# mondhelle Nacht: kaltes Blau draußen, warme Fackeln drinnen
+	"night": { "gi": 2.4, "top": Color(0.035, 0.055, 0.14), "mid": Color(0.09, 0.13, 0.25), "horizon": Color(0.24, 0.24, 0.36), "ground": Color(0.05, 0.05, 0.08), "energy": 1.0,
+		"dir": Vector3(-0.74, 0.5, 0.36), "disc": Color(0.55, 0.65, 0.95), "halo": 1.0, "moon": 1.0, "stars": 1.0, "cloud": 0.35, "lit": Color(0.42, 0.47, 0.62), "dark": Color(0.13, 0.15, 0.24),
+		"light": Color(0.62, 0.73, 1.0), "le": 1.15, "amb": 1.8, "exp": 1.35, "fog": Color(0.13, 0.16, 0.25), "fd": 0.004, "fs": 0.1, "vd": 0.011, "va": Color(0.7, 0.76, 0.9), "sat": 0.98 },
+	# goldene Stunde
+	"dusk": { "gi": 1.25, "top": Color(0.16, 0.3, 0.58), "mid": Color(0.5, 0.52, 0.68), "horizon": Color(1.0, 0.7, 0.47), "ground": Color(0.3, 0.24, 0.22), "energy": 1.0,
+		"dir": Vector3(-0.62, 0.42, 0.52), "disc": Color(1.0, 0.72, 0.42), "halo": 1.3, "moon": 0.0, "stars": 0.0, "cloud": 0.45, "lit": Color(1.0, 0.86, 0.72), "dark": Color(0.45, 0.4, 0.52),
+		"light": Color(1.0, 0.8, 0.6), "le": 2.5, "amb": 0.8, "exp": 1.05, "fog": Color(0.72, 0.58, 0.52), "fd": 0.0014, "fs": 0.08, "vd": 0.006, "va": Color(0.95, 0.88, 0.84), "sat": 1.08 },
+	# Bahnhof, tagsüber leicht bewölkt
+	"station": { "gi": 1.0, "top": Color(0.22, 0.4, 0.68), "mid": Color(0.5, 0.63, 0.8), "horizon": Color(0.86, 0.87, 0.88), "ground": Color(0.35, 0.34, 0.33), "energy": 1.0,
+		"dir": Vector3(0.7, 0.62, 0.36), "disc": Color(1.0, 0.92, 0.78), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.62, "lit": Color(1.0, 0.98, 0.95), "dark": Color(0.55, 0.58, 0.65),
+		"light": Color(1.0, 0.92, 0.8), "le": 2.3, "amb": 0.95, "exp": 1.0, "fog": Color(0.72, 0.74, 0.78), "fd": 0.003, "fs": 0.1, "vd": 0.012, "va": Color(0.92, 0.92, 0.94), "sat": 1.06 },
+}
 
 func _set_sky(mode: String) -> void:
 	var env := world_env.environment
-	var sm := ProceduralSkyMaterial.new()
-	env.tonemap_exposure = 1.05
-	if mode == "night":
-		# später Abend in Hogsmeade: Nachglühen am Horizont, sonst dunkelblau
-		sm.sky_top_color = Color("0c1430")
-		sm.sky_horizon_color = Color("a8607a")
-		sm.sky_curve = 0.08
-		sm.ground_horizon_color = Color("3a2a36")
-		sm.ground_bottom_color = Color("0c0a10")
-		sm.sun_angle_max = 8.0
-		env.ambient_light_energy = 0.5
-		env.tonemap_exposure = 1.2
-		env.fog_light_color = Color("3a3450")
-		env.fog_density = 0.01
-		env.fog_sky_affect = 0.35
-		env.volumetric_fog_density = 0.02
-		env.volumetric_fog_albedo = Color(0.6, 0.6, 0.75)
-		sun.light_color = Color("ff9f70")
-		sun.light_energy = 0.55
-		sun.look_at_from_position(Vector3(-80, 14, -40), Vector3.ZERO)
-	elif mode == "dusk":
-		# Abendhimmel wie im Browser: tiefblau oben, rosa am Horizont
-		sm.sky_top_color = Color("3557a0")
-		sm.sky_horizon_color = Color("efc1d2")
-		sm.sky_curve = 0.12
-		sm.ground_horizon_color = Color("c8a8b8")
-		sm.ground_bottom_color = Color("4a4050")
-		sm.sun_angle_max = 25.0
-		env.ambient_light_energy = 0.65
-		env.fog_light_color = Color("d8bfd0")
-		env.fog_density = 0.004
-		env.fog_sky_affect = 0.15
-		env.volumetric_fog_density = 0.008
-		env.volumetric_fog_albedo = Color(0.95, 0.88, 0.92)
-		sun.light_color = Color("ffd9a8")
-		sun.light_energy = 1.2
-		sun.look_at_from_position(Vector3(-30, 45, 25), Vector3.ZERO)
-	else:   # Bahnhof (tagsüber)
-		sm.sky_top_color = Color(0.42, 0.52, 0.66)
-		sm.sky_horizon_color = Color(0.78, 0.8, 0.82)
-		sm.ground_horizon_color = Color(0.6, 0.6, 0.6)
-		sm.ground_bottom_color = Color(0.3, 0.3, 0.3)
-		sm.sun_angle_max = 20.0
-		env.ambient_light_energy = 0.9
-		env.fog_light_color = Color(0.72, 0.74, 0.78)
-		env.fog_density = 0.006
-		env.fog_sky_affect = 0.3
-		env.volumetric_fog_density = 0.012
-		env.volumetric_fog_albedo = Color(0.9, 0.9, 0.92)
-		sun.light_color = Color(1.0, 0.93, 0.82)
-		sun.light_energy = 1.45
-		sun.rotation_degrees = Vector3(-38, -62, 0)
-	env.sky.sky_material = sm
+	var k: Dictionary = SKIES.get(mode, SKIES.station)
+	sky_mode = mode
+	for n in ["top", "mid", "horizon", "ground", "energy", "gi", "halo", "moon", "stars", "cloud"]:
+		sky_mat.set_shader_parameter(n, k[n])
+	sky_mat.set_shader_parameter("disc_dir", k.dir)
+	sky_mat.set_shader_parameter("disc_col", k.disc)
+	sky_mat.set_shader_parameter("cloud_lit", k.lit)
+	sky_mat.set_shader_parameter("cloud_dark", k.dark)
+	env.ambient_light_energy = k.amb
+	env.tonemap_exposure = k.exp
+	env.fog_light_color = k.fog
+	env.fog_density = k.fd
+	env.fog_sky_affect = k.fs
+	env.volumetric_fog_density = k.vd
+	env.volumetric_fog_albedo = k.va
+	env.adjustment_saturation = k.sat
+	sun.light_color = k.light
+	sun.light_energy = k.le
+	sun.light_volumetric_fog_energy = 1.4
+	Castle.shaft_tint(Color(0.62, 0.74, 1.0) * 0.5 if mode == "night" else Color(1.0, 0.85, 0.65) * 0.8)
+	sun.look_at_from_position(Vector3.ZERO, -(k.dir as Vector3).normalized(), Vector3.UP)
 
 # ---------------- Figuren ----------------
 func spawn_actors() -> void:

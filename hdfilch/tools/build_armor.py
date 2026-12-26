@@ -12,6 +12,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 v3 = lambda *a: np.array(a, float)
 unit = lambda a: a / max(np.linalg.norm(a), 1e-9)
 PARTS = []      # (pos, uv, tris, wear, brass, material)
+MARK = {}       # Abschnitt -> (von, bis) in PARTS
+TEILE = '--teile' in sys.argv   # zerlegbare Fassung (Helm, Brustpanzer, Schild einzeln) fürs Hauptspiel
 
 def add(P, UV, T, wear, brass, mat):
     n = len(P)
@@ -130,6 +132,7 @@ def body(y0, y1, prof, a0, a1, z=0.0, **k):
     return plate((0, y0, z), (0, y1, z), F, pr, a0, a1, **k)
 
 # ---------------- Unterkleid: Kettengeflecht ----------------
+MARK['Unterkleid: Kettengeflecht'] = len(PARTS)
 def mail(path, r, seg=22):
     tube(path, r, mat="Kette", seg=seg, wear=0.0)
 body(0.60, 1.0, [(0.60, .21, .165, .16), (0.75, .195, .15, .15), (0.9, .172, .13, .135), (1.0, .14, .105, .11)], -180, 180, nu=64, nv=20, bead=0.003, mat="Kette",
@@ -137,6 +140,7 @@ body(0.60, 1.0, [(0.60, .21, .165, .16), (0.75, .195, .15, .15), (0.9, .172, .13
 body(1.0, 1.5, [(1.0, .135, .10, .10), (1.3, .17, .13, .12), (1.44, .13, .09, .09), (1.5, .07, .065, .07)], -180, 180, nu=48, nv=16, bead=0, mat="Kette")
 
 # ---------------- Brust / Rücken ----------------
+MARK['Brust / Rücken'] = len(PARTS)
 fan = lambda t, s: 0.0042 * max(0, math.cos(t * 11)) ** 3 * math.exp(-((s - 0.12) / 0.26) ** 2) * (abs(t) < 1.25) * (abs(t) > 0.18)
 body(1.015, 1.465, [(1.015, .148, .118, .1), (1.07, .158, .137, .1), (1.18, .183, .172, .1), (1.29, .193, .176, .1), (1.38, .178, .150, .1), (1.44, .142, .112, .1), (1.465, .118, .098, .1)],
      -86, 86, keel=lambda s: 0.016 * (1 - 0.6 * s), kw=0.10, nu=72, nv=34, flute=fan, bead=0.0045, brass_edge=True,
@@ -161,12 +165,14 @@ body(1.018, 1.046, [(1.018, .160, .131, .126), (1.046, .157, .128, .123)], -180,
 tube([v3(x, y, .139) for x, y in ((-.02, 1.014), (.02, 1.014), (.02, 1.05), (-.02, 1.05))], 0.0035, brass=1, closed=True)
 
 # ---------------- Kragen (Halsberge) ----------------
+MARK['Kragen (Halsberge)'] = len(PARTS)
 for i in range(3):
     y0 = 1.448 + i * 0.026
     body(y0, y0 + .036, [(y0, .121 - i * .017, .116 - i * .014, .108 - i * .012), (y0 + .036, .100 - i * .015, .092 - i * .011, .094 - i * .012)], -180, 180, nu=56, nv=6, bead=0.003, keel=0.006, kw=.12,
          brass_edge=(i == 0))
 
 # ---------------- Helm (Armet mit Spitzvisier) ----------------
+MARK['Helm (Armet mit Spitzvisier)'] = len(PARTS)
 SK = [(1.50, .082, .088, .100), (1.55, .094, .100, .114), (1.62, .101, .110, .124), (1.70, .102, .113, .126), (1.76, .092, .103, .114), (1.805, .068, .078, .086), (1.832, .032, .038, .042), (1.838, .004, .005, .005)]
 body(1.50, 1.838, SK, 62, 298, nu=60, nv=40, bead=0.003)
 body(1.74, 1.838, [(y, a, b, c) for y, a, b, c in ((1.74, .097, .108, .119), (1.76, .092, .103, .114), (1.805, .068, .078, .086), (1.832, .032, .038, .042), (1.838, .004, .005, .005))], -64, 64, nu=32, nv=16, bead=0)
@@ -207,6 +213,7 @@ for sx in (-1, 1):          # Drehpunkte
     ball(c, .0165, brass=1, flat=((1, 0, 0), .32), seg=16); ball(c + v3(sx * .005, 0, 0), .007, flat=((1, 0, 0), .6))
 
 # ---------------- rechte Körperhälfte, dann gespiegelt ----------------
+MARK['rechte Körperhälfte, dann gespiegelt'] = len(PARTS)
 K = len(PARTS)
 SH, EL, WR = v3(.205, 1.405, -.005), v3(.292, 1.165, .01), v3(.105, 1.075, .235)
 mail([SH + v3(-.03, -.01, 0), SH + v3(0, -.03, 0), (SH + EL) / 2, EL, (EL + WR) / 2, WR], [.040, .046, .047, .044, .036, .030])
@@ -280,6 +287,7 @@ tube(catmull(sole + [sole[0]], 40)[:-1], .007, mat="Leder", closed=True, wear=0)
 mirror_since(K)
 
 # ---------------- Hände am Griff ----------------
+MARK['Hände am Griff'] = len(PARTS)
 GX, GZ = 0.0, .262
 def hand(sx, yc):
     wr = WR * v3(sx, 1, 1); pal = v3(sx * .040, yc, GZ - .012)
@@ -303,6 +311,7 @@ def hand(sx, yc):
 hand(1, 1.150); hand(-1, 1.050)
 
 # ---------------- Zweihänder ----------------
+MARK['Zweihänder'] = len(PARTS)
 def blade(y0, y1):
     P, UV, T, W = [], [], [], []
     ys = list(np.linspace(y0, y1, 24)); n = len(ys)
@@ -321,6 +330,33 @@ for sx in (-1, 1): ball(v3(sx * .168, 1.013, GZ), .0165, brass=1, seg=14)
 tube([v3(0, y, GZ) for y in np.linspace(.99, 1.215, 30)], [.0165 + .0014 * (i % 2) for i in range(30)], mat="Leder", seg=14, wear=0)
 ball(v3(0, 1.238, GZ), .030, flat=((0, 0, 1), .62), seg=20, wear=.5); ball(v3(0, 1.238, GZ + .017), .013, brass=1, flat=((0, 0, 1), .4), seg=14); ball(v3(0, 1.238, GZ - .017), .013, brass=1, flat=((0, 0, 1), .4), seg=14)
 
+MARK["ende"] = len(PARTS)
+if TEILE:
+    # Wappenschild, lehnt vorn am linken Bein
+    P, UV, T, W, BR = [], [], [], [], []; nu_, nv_ = 20, 26
+    def rim(t):      # halbe Breite über die Höhe (t 0 = Spitze, 1 = oben)
+        return .235 * (1 - (1 - min(1, t / .72)) ** 2.3)
+    for i in range(nv_ + 1):
+        t = i / nv_
+        for j in range(nu_ + 1):
+            u = j / nu_ * 2 - 1; w_ = max(rim(t), .004); x = u * w_; y = t * .62 + .02 * (1 - abs(u)) * (t > .98); z = .055 * (1 - (x / .24) ** 2) - .012
+            cross = abs(x) < .024 or abs(y - .40) < .024
+            P.append(v3(x, y, z + (.004 if cross else 0))); UV.append((x, y)); W.append(.15 + .8 * (abs(u) > .97 or t > .98 or t < .02)); BR.append(1.0 if cross else 0.0)
+    for i in range(nv_):
+        for j in range(nu_):
+            a_ = i * (nu_ + 1) + j; T += [(a_, a_ + 1, a_ + nu_ + 2), (a_, a_ + nu_ + 2, a_ + nu_ + 1)]
+    add(P, UV, T, W, BR, "Platte")
+    ring = [P[i * (nu_ + 1)] for i in range(nv_ + 1)] + [P[nv_ * (nu_ + 1) + j] for j in range(1, nu_ + 1)] + [P[i * (nu_ + 1) + nu_] for i in range(nv_ - 1, 0, -1)]
+    tube(ring, .007, closed=True, brass=1); ball(v3(0, .40, .062), .03, brass=1, flat=((0, 0, 1), .6), seg=18)
+    for sx in (-1, 1):
+        for y in (.2, .54): ball(v3(sx * rim(y / .62) * .82, y, .055 * (1 - (rim(y / .62) * .82 / .24) ** 2) - .008), .008, brass=1, flat=((0, 0, 1), .6))
+    MARK["Schild"] = MARK["ende"]; MARK["ende"] = len(PARTS)
+def sektion(i):
+    last = "Rest"
+    for k, v in sorted(MARK.items(), key=lambda q: q[1]):
+        if v <= i: last = k
+    return "helm" if last.startswith("Helm") else "chest" if last in CHEST else "shield" if last == "Schild" else "Rest"
+CHEST = [h for h in MARK if "Brust" in h or "Rücken" in h or "Kragen" in h or "Bauch" in h or "Harnisch" in h]
 # ================= Ausgabe =================
 allP, allT, off = [], [], 0
 for P, UV, T, w, b, m in PARTS:
@@ -328,10 +364,13 @@ for P, UV, T, w, b, m in PARTS:
 AP, AT = np.vstack(allP), np.vstack(allT)
 bvh = BVHTree.FromPolygons([Vector(p) for p in AP], [tuple(t) for t in AT.tolist()], epsilon=0.0)
 rng = np.random.default_rng(3); DIR = rng.normal(size=(20, 3)); DIR /= np.linalg.norm(DIR, axis=1)[:, None]
-g = gltf.GLB(); prims = []
+g = gltf.GLB(); prims = []; MATI = {}; SPLIT = {}
 CTR = lambda p: v3(0, np.clip(p[1], .3, 1.7), 0)
-for mat in ("Platte", "Kette", "Leder", "Dunkel"):
-    ps = [q for q in PARTS if q[5] == mat]; Ps, Ns, Us, Cs, Is, o = [], [], [], [], [], 0
+SECS = ("Rest", "helm", "chest", "shield") if TEILE else ("alles",)
+for sec, mat in [(a_, b_) for a_ in SECS for b_ in ("Platte", "Kette", "Leder", "Dunkel")]:
+    ps = [q for i, q in enumerate(PARTS) if q[5] == mat and (not TEILE or sektion(i) == sec)]
+    if not ps: continue
+    Ps, Ns, Us, Cs, Is, o = [], [], [], [], [], 0
     for P, UV, T, w, b, _ in ps:
         fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); N = np.zeros_like(P)
         for k in range(3): np.add.at(N, T[:, k], fn)
@@ -356,8 +395,19 @@ for mat in ("Platte", "Kette", "Leder", "Dunkel"):
             ao[i] = 1 - h / len(DIR)
         Ps.append(P); Ns.append(N); Us.append(UV); Is.append(T + o); o += len(P)
         Cs.append(np.stack([w, ao, b, np.ones(len(P))], 1))
-    mi = g.material({"name": mat, "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [.6, .6, .62, 1], "metallicFactor": 1.0, "roughnessFactor": .35}})
-    prims.append({"pos": np.vstack(Ps), "nrm": np.vstack(Ns), "uv": np.vstack(Us), "idx": np.vstack(Is), "col": np.vstack(Cs), "material": mi})
-    print(mat, len(np.vstack(Ps)), "Punkte", len(np.vstack(Is)), "Dreiecke")
-g.node({"name": "Ruestung", "mesh": g.mesh("Ruestung", prims)}, root=True)
-g.save(os.path.join(HERE, "..", "assets", "env", "ruestung.glb"))
+    mi = MATI[mat] if mat in MATI else g.material({"name": mat, "doubleSided": True, "pbrMetallicRoughness": {"baseColorFactor": [.6, .6, .62, 1], "metallicFactor": 1.0, "roughnessFactor": .35}})
+    MATI[mat] = mi; prims = SPLIT.setdefault(sec, []); prims.append({"pos": np.vstack(Ps), "nrm": np.vstack(Ns), "uv": np.vstack(Us), "idx": np.vstack(Is), "col": np.vstack(Cs), "material": mi})
+    print(sec, mat, len(np.vstack(Ps)), "Punkte", len(np.vstack(Is)), "Dreiecke")
+if TEILE:
+    PIV = {"Rest": v3(0, 0, 0), "helm": v3(0, 1.66, 0), "chest": v3(0, 1.27, 0), "shield": v3(0, .33, 0)}
+    from gltf import *
+    kids = []
+    for sec, pr in SPLIT.items():
+        for q in pr: q["pos"] = q["pos"] - PIV[sec]
+        nd = {"name": sec, "mesh": g.mesh(sec, pr), "translation": [float(c) for c in PIV[sec]]}
+        if sec == "shield": nd["translation"] = [0.30, 0.31, 0.33]; nd["rotation"] = [-math.sin(.16), 0, 0, math.cos(.16)]
+        g.node(nd, root=True)
+    g.save(os.path.join(HERE, "..", "assets", "env", "ruestung_teile.glb"))
+else:
+    g.node({"name": "Ruestung", "mesh": g.mesh("Ruestung", SPLIT["alles"])}, root=True)
+    g.save(os.path.join(HERE, "..", "assets", "env", "ruestung.glb"))

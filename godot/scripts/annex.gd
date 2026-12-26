@@ -100,7 +100,6 @@ func shell(room: String, floor_m: Material, wall_m: Material, ceil_m: Material) 
 
 func torch(p: Vector3, shadow := false, side := 0.0) -> void:
 	castle.add_torch(p + Vector3(0, Y0, 0), shadow, side)
-	deco(p + Vector3(0, -0.35, 0), Vector3(0.12, 0.4, 0.12), M.iron)
 
 # Tür mit Steinrahmen. depth: wie weit der Rahmen aus der Wand ragt (verdeckt Vertäfelungen dahinter).
 # Alle Türen haben die schwere Grundform (Quaderlaibung, Rundbogen mit Schlussstein, eisenbeschlagene Bohlen mit

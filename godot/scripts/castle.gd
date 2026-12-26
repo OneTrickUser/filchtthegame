@@ -14,7 +14,6 @@ var _cells := {}               # Vector2i -> Array (Kollider, die die Zelle ber�
 var _cells_dirty := true
 var bodies := {}               # Kollider-Dictionary -> StaticBody3D
 var torches: Array = []
-var armor_scene: PackedScene = load("res://world/armor.glb")
 var flame_mat: ShaderMaterial
 var glow_mat: ShaderMaterial
 var t := 0.0
@@ -29,82 +28,260 @@ func build() -> void:
 	var w: Node3D = load("res://world/castle.glb").instantiate()
 	add_child(w)
 	_fix_materials(w)
+	_load_hd()
 	for c in data.colliders:
 		add_box_collider(c)
 	# Sicherheitsboden weit unten (falls doch jemand durchrutscht)
 	add_box_collider({ "minX": -60.0, "maxX": 60.0, "minZ": -90.0, "maxZ": 60.0, "top": -0.02, "bottom": -1.0 }, false)
 	_make_torches()
 	for a in data.armor:
-		var arm: Node3D = armor_scene.instantiate()
+		var arm: Node3D = make_armor()
 		add_child(arm)
-		arm.position = Vector3(a.p[0], a.p[1], a.p[2])
+		arm.position = Vector3(a.p[0], a.p[1] + 0.15, a.p[2])
 		arm.rotation.y = a.r
 		_shadows(arm)
 		add_box_collider({ "minX": a.p[0] - 0.5, "maxX": a.p[0] + 0.5, "minZ": a.p[2] - 0.5, "maxZ": a.p[2] + 0.5, "top": 2.2, "bottom": 0.0 })
+
+# Plattenrüstung; Teile „helm“, „chest“, „shield“ sind einzeln (fallen in Kapitel 1 herunter)
+func make_armor() -> Node3D:
+	return Armor.make("res://assets/env/ruestung_teile.glb")
 
 func _shadows(n: Node) -> void:
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
-# Oberflächen des Schloss-Modells → Fotoscan-Materialien [Art, Zielfarbe, Werte]
+# HD-Schloss (tools/build_castle.py): Materialname → Fotoscan-Material [Art, Zielfarbe, Werte]
 const HDM := {
-	"pflaster": ["cobble", Color(0.42, 0.41, 0.38)],
-	"wiese": ["grass", Color(0.24, 0.34, 0.14)],
-	"rasen": ["grass", Color(0.26, 0.38, 0.14)],
-	"laub1": ["hedge", Color(0.2, 0.32, 0.11)], "laub2": ["hedge", Color(0.15, 0.26, 0.08)],
-	"tanne1": ["hedge", Color(0.13, 0.22, 0.1)], "tanne2": ["hedge", Color(0.1, 0.18, 0.08)],
-	"hecke": ["hedge", Color(0.15, 0.27, 0.08), {"scale": 1.4}],
-	"rinde": ["bark", Color(0.28, 0.21, 0.15)],
-	"stein_grau": ["trim", Color(0.38, 0.37, 0.33)],
-	"mauer_grau": ["stone", Color(0.4, 0.4, 0.37)],
-	"mauer_hell": ["block", Color(0.6, 0.52, 0.4)],
-	"kuebel": ["trim", Color(0.5, 0.47, 0.4)],
-	"tuerholz": ["door", Color(0.22, 0.14, 0.09)],
-	"bank": ["wood", Color(0.33, 0.2, 0.11)],
-	"kies": ["gravel", Color(0.55, 0.45, 0.38)],
-	"innenwand": ["block", Color(0.36, 0.27, 0.19)],
-	"aussenwand": ["stone", Color(0.52, 0.42, 0.29)],
-	"dach": ["roof", Color(0.24, 0.23, 0.29)],
-	"innenboden": ["flag", Color(0.3, 0.27, 0.23)],
+	"Aussenwand": ["stone", Color(0.47, 0.41, 0.33), {"grime": 0.3, "blend_sharp": 8.0}],
+	"Sockel": ["block", Color(0.37, 0.36, 0.33), {"grime": 0.35}],
+	"Trim": ["trim", Color(0.5, 0.46, 0.38), {"scale": 0.5, "normal_strength": 0.55, "grime": 0.15}],
+	"Dach": ["roof", Color(0.25, 0.24, 0.31)],
+	"Pflaster": ["cobble", Color(0.42, 0.4, 0.36)],
+	"Platten": ["slab", Color(0.42, 0.4, 0.36)],
+	"Holz_Tuer": ["wood_dark", Color(0.24, 0.15, 0.09), {"rough_mul": 0.85}],
+	"Eisen": ["iron", Color(0.16, 0.155, 0.16), {"rough_mul": 0.9}],
+	"Ziegel": ["brick", Color(0.36, 0.2, 0.15)],
+	"Skulptur": ["trim", Color(0.47, 0.46, 0.42), {"scale": 0.9, "normal_strength": 0.35}],
+	"Rasen": ["grass", Color(0.15, 0.2, 0.08)],
+	"Kies": ["gravel", Color(0.5, 0.42, 0.34)],
+	"Holz_Bank": ["wood", Color(0.36, 0.22, 0.12)],
+	"Terrakotta": ["plaster", Color(0.5, 0.26, 0.17), {"scale": 1.4}],
+	"Innenwand": ["stone", Color(0.41, 0.33, 0.25), {"grime": 0.0, "scale": 0.4}],
+	"Trim_Innen": ["trim", Color(0.4, 0.35, 0.29), {"scale": 0.55, "normal_strength": 0.5}],
+	"Platten_Innen": ["flag", Color(0.32, 0.29, 0.25)],
+	"Holz_Balken": ["beam", Color(0.22, 0.145, 0.095)],
+	"Holz_Decke": ["wood_dark", Color(0.2, 0.13, 0.085)],
+	"Holz_Taefel": ["panel", Color(0.25, 0.135, 0.08), {"grime": 0.0}],
+	"Docht": ["sack", Color(0.09, 0.07, 0.05), {"scale": 5.0}],
 }
+static var _hdm := {}
+static var _shafts := []      # Lichtschacht-Materialien, je Tageszeit getönt
+static var _tint := Color.WHITE
+static func shaft_tint(c: Color) -> void:
+	_tint = c
+	for e in _shafts:
+		if is_instance_valid(e[0]):
+			(e[0] as StandardMaterial3D).albedo_color = Color(e[1].r * c.r, e[1].g * c.g, e[1].b * c.b, e[1].a)
 
-func _fix_materials(root: Node) -> void:
-	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+static func hd_material(nm: String) -> Material:
+	if _hdm.has(nm):
+		return _hdm[nm]
+	var m: Material
+	if HDM.has(nm):
+		var h: Array = HDM[nm]
+		m = HdMat.surf(h[0], h[1], h[2] if h.size() > 2 else {})
+	elif nm == "Glas_Warm" or nm == "Glas_Dunkel":
+		var g := ShaderMaterial.new()
+		g.shader = load("res://shaders/glass.gdshader")
+		g.set_shader_parameter("warm", 1.0 if nm == "Glas_Warm" else 0.0)
+		g.set_shader_parameter("glow_energy", 1.6)
+		g.set_shader_parameter("alpha_glass", 1.0 if nm == "Glas_Warm" else 0.94)
+		g.set_shader_parameter("cell", 0.2)
+		m = g
+	elif nm.begins_with("Glas_"):       # Buntglas
+		var s := ShaderMaterial.new()
+		s.shader = load("res://shaders/stained.gdshader")
+		var mot := nm.substr(5)
+		s.set_shader_parameter("tex", load("res://assets/bilder/glas_%s.jpg" % ("stern" if mot == "Rosette" else mot)))
+		s.set_shader_parameter("rosette", mot == "Rosette")
+		m = s
+	elif nm.begins_with("Banner_") or nm == "Laeufer":
+		var c := StandardMaterial3D.new()
+		c.albedo_texture = load("res://assets/bilder/%s.jpg" % ("laeufer" if nm == "Laeufer" else nm.to_lower()))
+		c.normal_enabled = true
+		c.normal_texture = HdMat.tex("wool_boucle", "nor_gl")
+		c.uv1_scale = Vector3.ONE
+		c.normal_scale = 0.6
+		c.roughness = 0.95
+		c.rim_enabled = true
+		c.rim = 0.25
+		c.rim_tint = 0.6
+		c.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+		m = c
+	elif nm.begins_with("Bild"):
+		var p := ShaderMaterial.new()
+		p.shader = load("res://shaders/painting.gdshader")
+		p.set_shader_parameter("kind", int(nm.substr(4)) % 3)
+		p.set_shader_parameter("size", Vector2(1.2, 1.5))
+		m = p
+	elif nm == "Gold" or nm == "Rahmen":
+		m = HdMat.paint(Color(0.72, 0.52, 0.22), "rusty_metal_02", 2.0, 0.55, 0.35)
+		(m as StandardMaterial3D).metallic = 1.0
+	elif nm == "Wasser":
+		var w := ShaderMaterial.new()
+		w.shader = load("res://shaders/wasser.gdshader")
+		w.set_shader_parameter("ring", Vector2(18.35, 5.0))
+		m = w
+	else:
+		var x := StandardMaterial3D.new()
+		x.albedo_color = Color(0.2, 0.14, 0.08)
+		m = x
+	_hdm[nm] = m
+	return m
+
+func _load_hd() -> void:
+	var w: Node3D = load("res://world/castle_hd.glb").instantiate()
+	w.name = "HD"
+	add_child(w)
+	for mi: MeshInstance3D in w.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			mi.set_surface_override_material(i, hd_material(mi.mesh.surface_get_material(i).resource_name))
 		var nm := String(mi.name)
-		var add := nm.begins_with("ADD_")
-		var cloud := nm.begins_with("CLOUD_")
-		var special := add or cloud or nm.begins_with("WATER_")
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if special else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-		# Kamera-Kollision (Ebene 3): Wände, Decken, Bögen – nicht für Spielfiguren
-		if not special and not _is_transparent(mi) and mi.get_aabb().size.length() > 0.8:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if nm.contains("Glas_") or nm.contains("Wasser") or nm.contains("Laeufer") or nm.contains("Rasen") else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+		# Kamera-Kollision (Ebene 3): Wände, Decken, Türme – nicht für Spielfiguren
+		if nm.begins_with("k_") and not nm.contains("Glas_"):
 			mi.create_trimesh_collision()
 			for c in mi.get_children():
 				if c is StaticBody3D:
 					c.collision_layer = 4
 					c.collision_mask = 0
-		for i in mi.mesh.get_surface_count():
-			var m := mi.mesh.surface_get_material(i) as StandardMaterial3D
-			if m == null:
-				continue
-			if m.resource_name.begins_with("HD_") and HDM.has(m.resource_name.substr(3)):
-				var h: Array = HDM[m.resource_name.substr(3)]
-				mi.set_surface_override_material(i, HdMat.surf(h[0], h[1], h[2] if h.size() > 2 else {}))
-				continue
-			m = m.duplicate()
+	add_child(water_jet(Vector3(19.44, 3.27, 5.0), Vector3(18.35, 0.6, 5.0)))
+	sign_label("Figuren-Galerie", Vector3(3.84, 3.14, -42.5), -PI / 2)
+	_plants()
+
+# Wasserstrahl im Bogen (von a nach b)
+static func water_jet(a: Vector3, b: Vector3, r0 := 0.035, r1 := 0.075) -> MeshInstance3D:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n := 18
+	var m := 10
+	for i in n + 1:
+		var u := float(i) / n
+		var p := Vector3(lerpf(a.x, b.x, u), lerpf(a.y, b.y, u * u), lerpf(a.z, b.z, u))
+		var u2 := u + 0.01
+		var tan := (Vector3(lerpf(a.x, b.x, u2), lerpf(a.y, b.y, u2 * u2), lerpf(a.z, b.z, u2)) - p).normalized()
+		var sx := tan.cross(Vector3(0, 0, 1)).normalized()
+		var sy := tan.cross(sx)
+		for j in m + 1:
+			var w := TAU * j / m
+			var nr := sx * cos(w) + sy * sin(w)
+			st.set_normal(nr)
+			st.set_uv(Vector2(float(j) / m, u * 2.6))
+			st.add_vertex(p + nr * lerpf(r0, r1, u))
+	for i in n:
+		for j in m:
+			var k := i * (m + 1) + j
+			for q in [k, k + 1, k + m + 1, k + 1, k + m + 2, k + m + 1]:
+				st.add_index(q)
+	var mi := MeshInstance3D.new()
+	mi.mesh = st.commit()
+	var mt := ShaderMaterial.new()
+	mt.shader = load("res://shaders/wasser.gdshader")
+	mt.set_shader_parameter("strahl", true)
+	mi.material_override = mt
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+func sign_label(text: String, pos: Vector3, yaw: float) -> void:
+	var l := Label3D.new()
+	l.text = text
+	l.font = load("res://fonts/Caladea-Bold.ttf")
+	l.font_size = 64
+	l.pixel_size = 0.0028
+	l.modulate = Color(0.86, 0.68, 0.32)
+	l.outline_size = 0
+	l.position = pos
+	l.rotation.y = yaw
+	l.double_sided = false
+	l.shaded = true
+	add_child(l)
+
+func _plants() -> void:
+	add_child(HdPlants.make("Baum_A", Vector3(10.0, 0.04, 4.0), 0.4, 1.08))
+	add_child(HdPlants.make("Baum_B", Vector3(4.4, 0.04, 11.2), 2.0))
+	for p in [Vector3(-6, 0.44, 18), Vector3(6, 0.44, 18), Vector3(18, 0.44, -12), Vector3(18, 0.44, 12), Vector3(-6, 0.44, -18), Vector3(6, 0.44, -18)]:
+		add_child(HdPlants.make("Busch_A", p, p.x, 0.84))
+	# Hecken genau auf den Kollisionsboxen
+	var xf := []
+	for c in data.colliders:
+		if c.top == 0.55 and c.minX >= 1.9 and c.maxX <= 14.1:
+			var lx: bool = c.maxX - c.minX > c.maxZ - c.minZ
+			var L: float = (c.maxX - c.minX) if lx else (c.maxZ - c.minZ)
+			var n := int(round(L))
+			for k in n:
+				var u: float = (k + 0.5) / n - 0.5
+				var ctr := Vector3((c.minX + c.maxX) / 2.0 + (u * L if lx else 0.0), 0.05, (c.minZ + c.maxZ) / 2.0 + (0.0 if lx else u * L))
+				xf.append(Transform3D(Basis(Vector3.UP, (0.0 if lx else PI / 2) + (PI if k % 2 else 0.0)) * Basis.from_scale(Vector3(L / n * 1.02, 1, 1)), ctr))
+	add_child(HdPlants.many("Hecke", xf))
+	# Gras auf den vier Beeten
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	xf = []
+	while xf.size() < 2600:
+		var x := rng.randf_range(2.8, 13.2)
+		var z := rng.randf_range(-1.2, 13.2)
+		if absf(x - 8.0) < 1.2 or absf(z - 6.0) < 1.2:
+			continue
+		xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.28, 0.55)), Vector3(x, 0.05, z)))
+	add_child(HdPlants.many("Gras", xf, {"bright": 0.62}, false))
+	# Efeu an den Mauern
+	for e in [["Efeu_A", Vector3(-12.0, 8.9, -22.96), 0.0, 0.85], ["Efeu_A", Vector3(18.6, 0, 19.95), PI, 1.1], ["Efeu_A", Vector3(-18.4, 0, 19.95), PI, 1.15], ["Efeu_B", Vector3(-14.5, 0, 19.95), PI, 0.8],
+			["Efeu_A", Vector3(-19.95, 0, 5.6), PI / 2, 1.1], ["Efeu_B", Vector3(-19.95, 0, 17.6), PI / 2, 1.2], ["Efeu_A", Vector3(19.95, 0, -10.4), -PI / 2, 1.0], ["Efeu_A", Vector3(19.95, 0, 10.2), -PI / 2, 1.0], ["Efeu_B", Vector3(15.6, 0, -19.95), 0.0, 1.2], ["Efeu_A", Vector3(9.4, 0, -19.95), 0.0, 1.0]]:
+		add_child(HdPlants.make(e[0], e[1], e[2], e[3]))
+	# Wald rund ums Schloss (nur Silhouette)
+	var fir := [[], []]
+	for i in 70:
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(44.0, 95.0)
+		var p := Vector3(cos(a) * r, -0.3, sin(a) * r)
+		if absf(p.x) < 30.0 and p.z < 0.0 and p.z > -76.0 or absf(p.x) < 9.0 and p.z > 30.0 and p.z < 56.0:
+			continue
+		(fir[i % 2] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.3)), p))
+	add_child(HdPlants.many("Tanne_A", fir[0]))
+	add_child(HdPlants.many("Tanne_C", fir[1]))
+
+# Aus dem alten Modell bleiben nur Berge, Wiese, Wolken, Lichtschächte und der Wasserstrahl
+func _keep_old(mi: MeshInstance3D) -> bool:
+	var nm := String(mi.name)
+	if nm.begins_with("ADD_"):
+		return true
+	return mi.mesh.surface_get_material(0).resource_name in ["HD_berg", "HD_wiese"]
+
+func _fix_materials(root: Node) -> void:
+	_shafts.clear()
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if not _keep_old(mi):
+			mi.queue_free()
+			continue
+		var nm := String(mi.name)
+		var add := nm.begins_with("ADD_")
+		var special := add
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if special:
+			var m := (mi.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
 			if add:
 				m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 				m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 				m.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
 				m.cull_mode = BaseMaterial3D.CULL_DISABLED
 				m.disable_fog = true
-			elif cloud:
-				m.disable_fog = true
-				m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			elif m.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED and m.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
-				if m.normal_enabled:
-					m.normal_scale = 0.8
-				m.roughness = maxf(m.roughness, 0.6)
-			mi.set_surface_override_material(i, m)
+				_shafts.append([m, m.albedo_color])
+				shaft_tint(_tint)
+			mi.set_surface_override_material(0, m)
+		elif mi.mesh.surface_get_material(0).resource_name == "HD_wiese":
+			mi.set_surface_override_material(0, HdMat.surf("grass", Color(0.24, 0.32, 0.14)))
+		else:
+			mi.set_surface_override_material(0, HdMat.surf("rock", Color(0.2, 0.23, 0.29), {"scale": 0.02, "snow": 0.7}))
 
 func _is_transparent(mi: MeshInstance3D) -> bool:
 	for i in mi.mesh.get_surface_count():
@@ -152,6 +329,9 @@ func _make_torches() -> void:
 	for p in data.torches:
 		add_torch(Vector3(p[0], p[1], p[2]), i % 2 == 0)
 		i += 1
+	# Hof: warme Lichtinseln neben Tor und Türen
+	for p in [Vector3(-5.85, 3.3, -19.55), Vector3(5.85, 3.3, -19.55), Vector3(19.55, 3.3, 0.6), Vector3(-19.55, 3.3, 9.6), Vector3(-19.55, 4.4, -4.6), Vector3(-6.0, 3.3, 19.55), Vector3(6.0, 3.3, 19.55)]:
+		add_torch(p, false, 0.0)
 
 # Fackel mit Flamme, Glühen, Funken und flackerndem Licht (side: Richtung zur Wand, 0 = aus der Lage geraten)
 func add_torch(pos: Vector3, shadow := false, side := 0.0) -> void:
@@ -216,6 +396,45 @@ func add_torch(pos: Vector3, shadow := false, side := 0.0) -> void:
 	sp.position = pos + Vector3(0, 0.2, 0)
 	add_child(sp)
 	torches.append({ "fl": fl, "light": l, "ph": randf() * 10.0 })
+	_torch_holder(pos, side)
+
+# Fackelhalter: sucht sich nach dem Aufbau selbst die nächste Wand
+static var torch_check: Array = []     # Fackeln ohne Wand (Sinn-Check im Testmodus)
+func _torch_holder(pos: Vector3, side: float) -> void:
+	var h: Node3D = load("res://assets/env/fackel.glb").instantiate()
+	add_child(h)
+	h.position = pos
+	h.rotation.y = PI / 2 * signf(side)
+	for mi: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var nm := mi.mesh.surface_get_material(i).resource_name
+			mi.set_surface_override_material(i, HdMat.surf("iron", Color(0.13, 0.125, 0.13), {"rough_mul": 0.9, "scale": 2.0}) if nm == "Eisen" else hd_material(nm))
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var set_len := func(d: float):
+		for mi: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false):
+			if String(mi.name).begins_with("Arm"):
+				mi.scale.z = d
+			elif String(mi.name).begins_with("Platte"):
+				mi.position.z = d
+	set_len.call(0.4)
+	for i in 3:
+		await get_tree().physics_frame
+	if not is_instance_valid(h) or not h.is_inside_tree():
+		return
+	var best := 1.3
+	var sp := get_world_3d().direct_space_state
+	for k in 4:
+		var d := Vector3(sin(k * PI / 2), 0, cos(k * PI / 2))
+		var r := sp.intersect_ray(PhysicsRayQueryParameters3D.create(h.global_position + Vector3(0, -0.5, 0), h.global_position + Vector3(0, -0.5, 0) + d * 1.3, 5))
+		if not r.is_empty():
+			var dist: float = h.global_position.distance_to(r.position + Vector3(0, 0.5, 0))
+			if dist < best - 0.02:
+				best = dist
+				h.rotation.y = k * PI / 2
+	if best < 1.29:
+		set_len.call(maxf(best, 0.05))
+	else:
+		torch_check.append(pos)
 
 func _process(dt: float) -> void:
 	t += dt

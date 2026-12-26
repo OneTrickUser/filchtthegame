@@ -23,9 +23,9 @@ func run(start := 0) -> void:
 	c1 = Chapter1.new(g)
 	# Die Rüstung aus Kapitel 1 liegt immer noch so da, wie sie zusammengekracht ist
 	c1.castle = castle
-	c1.armor = castle.armor_scene.instantiate()
+	c1.armor = castle.make_armor()
 	g.lnode(c1.armor)
-	c1.armor.global_position = castle.spots.brokenArmor
+	c1.armor.global_position = castle.spots.brokenArmor + Vector3(0, 0.15, 0)
 	c1.armor.rotation.y = PI / 2
 	castle._shadows(c1.armor)
 	castle.add_box_collider({ "minX": -3.8, "maxX": -2.8, "minZ": -42.5, "maxZ": -41.5, "top": 2.2, "bottom": 0.0 })

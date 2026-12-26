@@ -26,9 +26,9 @@ func run(start := 0) -> void:
 	g.lnode(tun)
 	tun.setup(g, true)
 	# Ritterrüstung im Korridor (wird gleich auseinanderfallen)
-	armor = castle.armor_scene.instantiate()
+	armor = castle.make_armor()
 	g.lnode(armor)
-	armor.global_position = castle.spots.brokenArmor
+	armor.global_position = castle.spots.brokenArmor + Vector3(0, 0.15, 0)
 	armor.rotation.y = PI / 2
 	castle._shadows(armor)
 	castle.add_box_collider({ "minX": -3.8, "maxX": -2.8, "minZ": -42.5, "maxZ": -41.5, "top": 2.2, "bottom": 0.0 })
