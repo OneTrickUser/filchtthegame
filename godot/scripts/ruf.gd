@@ -42,6 +42,12 @@ const CHECK_LINES := {
 	"g_mcgonagall": ["Argus. Taschen leeren. Sofort.", "Das gehört nicht Ihnen. Her damit."],
 	"g_dumbledore": ["Argus, mein Lieber … ist das meine Socke?", "Interessant, was Sie so mit sich herumtragen, Argus."],
 	"g_snape": ["Filch. Was. Ist. Das.", "Das kommt mir bekannt vor. Sehr bekannt."],
+	"g_lockhart": ["Ist das für MICH? Nein? Wie seltsam.", "So etwas habe ich in Band vier besiegt. Her damit!"],
+	"g_lupin": ["Mr. Filch … ich habe nichts gesehen. Aber ich behalte es.", "Oh. Das kenne ich aus meiner Schulzeit. Leider."],
+	"g_moody": ["Ich seh durch deine TASCHE, Filch!", "IMMER WACHSAM! Und jetzt ausleeren!"],
+	"g_trelawney": ["Ich habe diese Tasche GESEHEN. In einem Traum. Sie war voll.", "Mein inneres Auge sagt: Verbotenes. Links."],
+	"g_slughorn": ["Oho! Argus! Ist das etwa … kandierte Ananas? Nein?", "Na, na, na. Das nehme ich mal an mich. Für die Sammlung."],
+	"g_hagrid": ["Äh. Argus? Das darfste nich' haben. Glaub ich."],
 }
 
 var g

@@ -82,9 +82,9 @@ func _day() -> void:
 	if g.crowd == null:
 		g.crowd = Crowd.new()
 		g.level_root.add_child(g.crowd)
-		var defs := Crowd.castle_defs()
+		var defs := Crowd.castle_defs(int(g.chapter))
 		# ein Lehrer auf Runde (kontrolliert Filchs Taschen, wenn er Verbotenes dabeihat)
-		defs.append({ "type": "walker", "file": "g_quirrell", "adult": true, "speed": 1.1,
+		defs.append({ "type": "walker", "file": Zeit.runde(int(g.chapter)), "adult": true, "speed": 1.1,
 			"route": [Vector3(-2, 0, 16), Vector3(-6, 0, -3), Vector3(0, 0, -28), Vector3(6, 0, -11)] })
 		g.crowd.setup(g, defs)
 
@@ -113,6 +113,8 @@ func _night() -> void:
 func npc(file: String, p: Vector3, yaw: float, kind := "adult") -> Npc:
 	var n: Npc = g.make_npc(file, p, yaw, kind)
 	n.look_target = g.filch
+	if g.crowd:                      # dieselbe Person darf nicht gleichzeitig als Passant herumlaufen
+		g.crowd.doppelt(n)
 	return n
 
 func zone() -> String:

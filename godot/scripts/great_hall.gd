@@ -311,7 +311,7 @@ func seat(g) -> void:
 		for side in [-1.0, 1.0]:
 			var z := -3.6 - fmod(k * 0.37, 0.6)
 			while z > -31.0:
-				var file: String = STUDENTS[k % STUDENTS.size()]
+				var file: String = STUDENTS[k % (8 if g and int(g.chapter) == 10 else STUDENTS.size())]
 				var hd_s := Leute.has(file)
 				var n := _npc(file, Vector3(tx + side * 0.95, 0.0 if hd_s else -0.36, z), atan2(-side, 0.0), "student", true)
 				if hd_s:                    # HD-Figuren sitzen richtig auf der Bank
@@ -321,9 +321,14 @@ func seat(g) -> void:
 				k += 1
 				z -= 1.55 + fmod(k * 0.53, 0.6)
 	# Lehrer sitzen auf Stühlen, Dumbledore in der Mitte auf seinem goldenen Lehnstuhl
-	var staff := [["g_mcgonagall", -3.0], ["g_snape", -1.5], ["g_dumbledore", 0.0], ["g_hagrid", 1.8], ["g_quirrell", 3.4]]
+	var kap := int(g.chapter) if g else 1
+	var chef := Zeit.leiter(kap)
+	var staff := [["g_mcgonagall", -3.0], ["g_snape", -1.5], [chef, 0.0], ["g_hagrid", 1.8], [Zeit.tisch(kap), 3.4]]
+	if kap == 10:
+		staff[0][0] = "g_trelawney"
+		staff[1][0] = "g_neville"             # Professor Longbottom, Kräuterkunde
 	for s in staff:
-		var dd: bool = s[0] == "g_dumbledore"
+		var dd: bool = s[0] == chef
 		var x: float = s[1]
 		var cz := -L + 1.72
 		prop("Thron" if dd else "Lehrerstuhl", Vector3(x, 0.5, cz - 0.04), 0.0, { "scale": 1.35 if s[0] == "g_hagrid" else 1.0 })

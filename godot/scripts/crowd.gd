@@ -39,7 +39,28 @@ var litter: Array = []
 var quote_t := -60.0      # letzter Zitat-Spruch (selten halten)
 var talk_until := 0.0     # solange ein festes Gespräch / ein Spruch läuft: keine weiteren Sprüche
 
-static func castle_defs() -> Array:
+# Solange eine Figur mit eigenem Auftritt da ist, bleibt ihr Doppelgänger in der Menge unsichtbar
+func doppelt(n: Npc) -> void:
+	for e in npcs:
+		if is_instance_valid(e.npc) and e.npc.scene_file == n.scene_file and e.npc != n:
+			var p: Npc = e.npc
+			p.visible = false
+			n.tree_exited.connect(func():
+				if is_instance_valid(p):
+					p.visible = true)
+
+static func castle_defs(kap := 0) -> Array:
+	var liste := _castle_defs()
+	if kap == 10:                    # neunzehn Jahre später: neue Schulleiterin
+		var gr: Dictionary = liste[3]
+		gr.files = ["g_hagrid", "g_mcgonagall"]
+		gr.erase("einmal")
+		gr.erase("spaeter")
+		gr.r = 0.9
+		gr.lines = [[1, "Hagrid, wessen Drache schläft da auf dem Gewächshaus?"], [0, "Is’ nur’n ganz KLEINER, Frau Direktor."]]
+	return liste
+
+static func _castle_defs() -> Array:
 	return [
 		{ "type": "group", "at": Vector3(-5, 0, 13), "n": 3, "r": 0.8 },
 		{ "type": "group", "at": Vector3(11.5, 0, -16), "n": 2, "r": 0.6, "rot": 1.2 },
@@ -168,6 +189,8 @@ func _plan(n: Dictionary, k: int) -> void:
 	paths[key] = p
 
 func _say(npc: Node3D, text: String, sec := 2.4) -> void:
+	if npc is Node3D and not (npc as Node3D).visible:        # gerade durch seinen eigenen Auftritt ersetzt
+		return
 	g.bubble(npc, text, sec, 2.25)
 
 func _offer(target: Dictionary) -> void:

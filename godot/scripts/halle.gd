@@ -84,7 +84,7 @@ func _news() -> Array:
 		if left > 0:
 			lines.append(["dumbledore", "In %d Tagen tagt der Schulrat. Es geht um eine gewisse Katze. Ich bitte um … wohlwollende Gedanken." % left])
 		if r.rettung >= Ruf.RESCUE_GOAL:
-			lines.append(["mcgonagall", "(leise) Albus, der Stapel Briefe für die Katze ist inzwischen höher als Hagrid."])
+			lines.append(["mcgonagall", "(leise) Hören Sie, der Stapel Briefe für die Katze ist inzwischen höher als Hagrid."])
 	if g.ruf.wege.get("boss_active", false):
 		lines.append(["dumbledore", "Peeves hat ein Katzenhalsband gestohlen. Wer es findet, gebe es bitte Mr. Filch. Bevor er … weint."])
 	elif int(g.items.get("trank_schulrat", 0)) >= 2:
@@ -94,6 +94,11 @@ func _news() -> Array:
 	else:
 		lines.append(["dumbledore", "Ach, und: Mr. Filch hat diese Woche %d Sachen konfisziert. Applaus!" % maxi(3, g.stored_conf())])
 	lines.append(["dumbledore", "Und nun: Haut rein!"])
+	if int(g.chapter) == 10:             # neunzehn Jahre später
+		for z in lines:
+			if z[0] == "dumbledore":
+				z[0] = "mcgonagall"
+		lines = lines.filter(func(z): return z[0] != "snape")
 	return lines
 
 func evening() -> void:
@@ -136,9 +141,10 @@ func L() -> float:
 	return GreatHall.L
 
 func _food_fight() -> void:
+	var zw := Zeit.ist("fred", int(g.chapter))
 	await g.say([
-		["fred", "Hey George … der Pudding da. Der sieht aus, als wollte er fliegen."],
-		["george", "Wer sind wir, ihm das zu verbieten?"],
+		["fred" if zw else "schueler", ("Hey George …" if zw else "Du …") + " der Pudding da. Der sieht aus, als wollte er fliegen."],
+		["george" if zw else "schueler", "Wer sind wir, ihm das zu verbieten?"],
 		["filch", "NEIN. Wagt es nicht. WAGT ES NICHT—"],
 	])
 	g.audio.play("whoosh", -2.0, 0.8)
@@ -166,7 +172,7 @@ func _food_fight() -> void:
 	g.control_lock = true
 	if cleaned >= SPLATS:
 		g.audio.play("success")
-		await g.say([["mcgonagall", "Bemerkenswert, Argus. Die Halle glänzt. Weasleys – Nachsitzen. Bei Mr. Filch."], ["filch", "Mit Vergnügen, Professor. MIT VERGNÜGEN."]])
+		await g.say([["mcgonagall", "Bemerkenswert, Argus. Die Halle glänzt. %s – Nachsitzen. Bei Mr. Filch." % ("Weasleys" if Zeit.ist("fred", int(g.chapter)) else "Und Sie da hinten")], ["filch", "Mit Vergnügen, Professor. MIT VERGNÜGEN."]])
 		g.add_sickel(SPLATS, "Halle geputzt")
 		g.add_ansehen(4.0, "Die Große Halle blitzt wieder")
 		g.ruf.add_rescue(3, "Essensschlacht aufgewischt – McGonagall ist beeindruckt")

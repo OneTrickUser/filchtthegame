@@ -29,7 +29,12 @@ func setup(game) -> void:
 	rng.randomize()
 	for i in 8:
 		var team := i / 4
-		var n := Puppe.besenreiter((ROT if team == 0 else GRUEN)[i % 4], true)
+		var name_: String = (ROT if team == 0 else GRUEN)[i % 4]
+		if int(g.chapter) == 10:                 # neunzehn Jahre später spielt niemand mehr davon
+			name_ = "s%d" % i
+		elif not Zeit.ist(name_, int(g.chapter)):
+			name_ = "g_ron" if name_ == "fred" else "s2"
+		var n := Puppe.besenreiter(name_, true)
 		add_child(n)
 		# Umhang in Mannschaftsfarbe
 		var tuch := MeshInstance3D.new()
@@ -120,7 +125,8 @@ func _process(dt: float) -> void:
 	if sag <= 0.0:
 		sag = rng.randf_range(15.0, 24.0)
 		if g.state == "play" and not g.ui.dialog_active and not g.control_lock and g.filch.global_position.distance_to(M) < 85.0:
-			g.ui.toast("[i]Stadionsprecher: %s[/i]" % SPRUCH.pick_random(), 3.4)
+			var sp: Array = SPRUCH.filter(func(x): return int(g.chapter) != 10 or not (x.contains("Malfoy") or x.contains("Potter")))
+			g.ui.toast("[i]Stadionsprecher: %s[/i]" % sp.pick_random(), 3.4)
 
 func _ball(dt: float) -> void:
 	if hat >= 0:
