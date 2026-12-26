@@ -184,8 +184,9 @@ func _matsch() -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = hash("matsch%d-%d" % [int(g.chapter), g.day])
 	matsch = 0
-	for i in 7:
-		var p := Vector3(r.randf_range(-1.9, 1.9), 0.0, -24.5 - i * 4.6 + r.randf_range(-1.0, 1.0))
+	var viele := 4 if g.perks.has("sc_matte") else 7
+	for i in viele:
+		var p := Vector3(r.randf_range(-1.9, 1.9), 0.0, -24.5 - i * (4.6 if viele == 7 else 8.0) + r.randf_range(-1.0, 1.0))
 		var n := _spur(r)
 		g.lnode(n)
 		n.global_position = p
@@ -195,13 +196,13 @@ func _matsch() -> void:
 			if is_instance_valid(n):
 				n.queue_free()
 			matsch += 1
-			if matsch < 7:
-				g.add_sickel(1, "Matsch gewischt (%d/7)" % matsch)
+			if matsch < viele:
+				g.add_sickel(1, "Matsch gewischt (%d/%d)" % [matsch, viele])
 				if matsch in [2, 5]:
 					g.bubble(g.filch, ["Größe 38. Weasley. Oder ein Troll.", "Es gibt eine MATTE! Da steht MATTE drauf!", "Ich nagel denen die Schuhe fest.", "Wer hat hier GETANZT?"].pick_random(), 2.2, 2.2)
 				return
 			fr._mark("matsch")
-			g.add_sickel(3, "Der Korridor ist wieder sauber")
+			g.add_sickel(3 if viele == 7 else 6, "Der Korridor ist wieder sauber")
 			g.add_ansehen(2.0, "Kein Krümel Matsch, trotz Regen") })
 
 # Fußspur aus Schlamm (tools/matsch_tex.py): liegt flach auf Stein und Läufer

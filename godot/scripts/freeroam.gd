@@ -65,6 +65,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	kw = Kwikkurs.new()
 	add_child(kw)
 	kw.setup(g, self)
+	sc = Schmuck.new()
+	g.lnode(sc)
+	sc.setup(g, self)
 	ht = HmTurnier.new()
 	add_child(ht)
 	ht.setup(g, self)
@@ -115,9 +118,10 @@ var jagd: Jagd
 var wr: Wunschraum
 var kb: Krummbein
 var ht: HmTurnier
+var sc: Schmuck
 var kw: Kwikkurs
 func jobs() -> Array:
-	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (kb.liste() if kb else []) + (ht.liste() if ht else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
+	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (kb.liste() if kb else []) + (ht.liste() if ht else []) + (sc.liste() if sc else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
 		{ "id": "ruestung", "title": "Rüstungen ölen", "area": "castle", "status": "open", "pay": "2 Sickel je Rüstung (täglich)",
 			"desc": "Quietschende Rüstungen im Korridor ölen. Dann petzen sie nachts nicht mehr, wo du langgehst.", "spawn": _spawn_armor },
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
@@ -180,6 +184,8 @@ func refresh_day() -> void:
 		kb.spawn()
 	if ht:
 		ht.spawn()
+	if sc:
+		sc.spawn()
 	if wr:
 		wr.spawn()
 	if jj:
@@ -464,6 +470,8 @@ func _drawer() -> void:
 			opts.append("Alles aus der Tasche einlagern (%d Sorten)" % n); acts.append("store")
 		if buero and not buero.fancy():
 			opts.append("Büro verschönern … (%d von %d Stück)" % [buero.owned(), Buero.STUFF.size()]); acts.append("buero")
+		if sc and not sc.fertig():
+			opts.append("Schloss verschönern … (%d von %d)" % [Schmuck.DINGE.filter(func(d): return sc.hat(d.id)).size(), Schmuck.DINGE.size()]); acts.append("schmuck")
 		if kk and kk.erb_stage() == 0 and g.day >= 2:
 			opts.append("Was ist das ganz hinten? Ein alter Brief …"); acts.append("erb")
 		if int(g.items.get("waldkraut", 0)) >= 3:
@@ -496,6 +504,8 @@ func _drawer() -> void:
 				await kk.read_letter()
 			"buero":
 				await buero.menu()
+			"schmuck":
+				await sc.menu()
 			"store":
 				var k := r.store_all()
 				g.audio.play("clank", -10.0, 1.2)

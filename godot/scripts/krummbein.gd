@@ -76,10 +76,15 @@ static func bauen() -> Node3D:
 		mi.layers = 1
 		for i in mi.mesh.get_surface_count():
 			var mat := mi.get_active_material(i)
+			var q := mi.mesh.surface_get_material(i)
+			if q is StandardMaterial3D and q.resource_name == "Ohr":
+				var ohr := q.duplicate() as StandardMaterial3D
+				ohr.albedo_color = Color(0.62, 0.36, 0.22)
+				mi.set_surface_override_material(i, ohr)
 			while mat is ShaderMaterial and mat.shader.resource_path.ends_with("fur.gdshader"):
-				mat.set_shader_parameter("col_a", Color(0.72, 0.33, 0.10))
-				mat.set_shader_parameter("col_b", Color(0.52, 0.19, 0.045))
-				mat.set_shader_parameter("col_light", Color(0.88, 0.60, 0.33))
+				mat.set_shader_parameter("col_a", Color(0.56, 0.35, 0.18))
+				mat.set_shader_parameter("col_b", Color(0.36, 0.19, 0.085))
+				mat.set_shader_parameter("col_light", Color(0.74, 0.60, 0.42))
 				mat.set_shader_parameter("streifen", 0.35)
 				mat.set_shader_parameter("fur_len", 0.030)
 				mat = mat.next_pass
