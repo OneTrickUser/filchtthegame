@@ -19,7 +19,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Einstellungen:** Grafikqualität (Niedrig/Mittel/Hoch), Lautstärke getrennt (Gesamt, Musik, Effekte, Stimmen),
   Mausempfindlichkeit, Y-Achse umkehren, Sichtfeld, Vollbild, VSync, FPS-Anzeige, **Textgröße**, **Tastenbelegung**
   (jede Taste neu belegbar, „Standard wiederherstellen“) – werden gespeichert
-- **Fotomodus** (Pausenmenü): freie Kamera, Zoom, Filter; die Bilder landen im Ordner „Bilder/Filch“
+- **Fotomodus** (Pausenmenü): freie Kamera, Zoom, Filter und Posen; die Bilder landen im Ordner „Bilder/Filch“
 - **Nachtschicht** (Endlosmodus im Hauptmenü): von 22 bis 6 Uhr Schüler erwischen, wischen, Stinkbomben entschärfen, Peeves
   verscheuchen. Schnell hintereinander gibt eine Serie (bis ×5), nach jeder Nacht wählst du eine von drei Verbesserungen, am Ende
   steht deine Punktzahl in der Bestenliste. Der Spielstand der Geschichte bleibt unberührt

@@ -6,6 +6,10 @@ extends CanvasLayer
 const WEIT := 14.0         # so weit darf die Kamera von Filch weg
 const FILTER := ["Ohne Filter", "Tagesprophet (schwarz-weiß)", "Altes Foto", "Mondlicht", "Kräftig"]
 
+const POSEN := ["Wie gerade eben", "Wischen", "Schimpfen", "Schleichen", "Werkeln", "Sitzen"]
+
+var pose := 0
+var pose_an := false
 var g
 var cam: Camera3D
 var alt: Camera3D
@@ -81,7 +85,7 @@ func _bauen() -> void:
 	_text()
 
 func _text(extra := "") -> void:
-	info.text = (extra + "\n" if extra != "" else "") + "[Maus] Blick · [W A S D] fliegen · [R/F] hoch/runter · [Mausrad] Zoom · [Q/E] kippen · [Tab] %s\n[Enter/Linksklick] Foto · [H] Leiste ausblenden · [Esc] zurück" % FILTER[filter]
+	info.text = (extra + "\n" if extra != "" else "") + "[Maus] Blick · [W A S D] fliegen · [R/F] hoch/runter · [Mausrad] Zoom · [Q/E] kippen · [Tab] %s · [P] Pose: %s\n[Enter/Linksklick] Foto · [H] Leiste ausblenden · [Esc] zurück" % [FILTER[filter], POSEN[pose]]
 
 func _input(e: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
@@ -106,6 +110,8 @@ func _input(e: InputEvent) -> void:
 				foto()
 			KEY_H:
 				leiste.visible = not leiste.visible
+			KEY_P:
+				setze_pose((pose + 1) % POSEN.size())
 			KEY_TAB:
 				setze_filter((filter + 1) % FILTER.size())
 
@@ -120,8 +126,8 @@ func setze_filter(i: int) -> void:
 			env.adjustment_contrast = 1.28
 		2:
 			env.adjustment_saturation = 0.0
-			env.adjustment_contrast = 0.98
-			env.adjustment_color_correction = _verlauf(Color(0.10, 0.055, 0.03), Color(0.62, 0.44, 0.27), Color(1.0, 0.93, 0.76))
+			env.adjustment_contrast = 1.18
+			env.adjustment_color_correction = _verlauf(Color(0.10, 0.055, 0.03), Color(0.66, 0.49, 0.32), Color(1.0, 0.93, 0.76))
 		3:
 			env.adjustment_saturation = 0.25
 			env.adjustment_color_correction = _verlauf(Color(0.0, 0.01, 0.05), Color(0.30, 0.43, 0.60), Color(0.88, 0.97, 1.0))
@@ -129,6 +135,37 @@ func setze_filter(i: int) -> void:
 			env.adjustment_saturation = 1.4
 			env.adjustment_contrast = 1.16
 	_text()
+
+# Filch posiert, während der Rest der Welt stillsteht
+func setze_pose(i: int) -> void:
+	var f: Actor = g.filch
+	if g.active != f:            # Mrs. Norris posiert nicht auf Befehl
+		_text("Mrs. Norris ist eine Katze. Sie macht, was SIE will.")
+		return
+	pose = i
+	pose_an = true
+	f.process_mode = Node.PROCESS_MODE_ALWAYS
+	f.set_physics_process(false)
+	f.mopping = i == 1
+	f.rig.talk = i == 2
+	f.sneaking = i == 3
+	f.rig.tinker = i == 4
+	f.rig.sit = 1.0 if i == 5 else 0.0
+	f.rig.seat_h = 0.30 if i == 5 else -1.0
+	_text()
+
+func _pose_ende() -> void:
+	var f: Actor = g.filch
+	if not pose_an:
+		return
+	f.mopping = false
+	f.rig.talk = false
+	f.rig.tinker = false
+	f.sneaking = false
+	f.rig.sit = 0.0
+	f.rig.seat_h = -1.0
+	f.process_mode = Node.PROCESS_MODE_PAUSABLE
+	f.set_physics_process(true)
 
 func _verlauf(a: Color, b: Color, c: Color) -> GradientTexture1D:
 	var gr := Gradient.new()
@@ -142,6 +179,11 @@ func _verlauf(a: Color, b: Color, c: Color) -> GradientTexture1D:
 func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
 	zeit += dt
+	if pose_an:
+		var f: Actor = g.filch
+		f.t += dt
+		f.speed = 0.0
+		f._animate(dt)
 	if speichert:
 		return
 	var v := Vector3.ZERO
@@ -200,6 +242,7 @@ func foto() -> void:
 	gut = gut or ok
 
 func ende() -> void:
+	_pose_ende()
 	for k in env_alt:
 		env.set(k, env_alt[k])
 	if is_instance_valid(alt):
