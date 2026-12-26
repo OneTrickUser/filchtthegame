@@ -2,16 +2,26 @@
 class_name Zeit
 extends RefCounted
 
+# Freies Spiel nach dem Schuljahr (main.story_done): die Verteidigungslehrer halten nie länger als ein Jahr, und nach Jahr 6 leitet McGonagall
+static var ferien := false
+
 # Lehrer auf Runde im Schloss (kontrolliert Filchs Taschen): der jeweilige Lehrer für Verteidigung gegen die dunklen Künste
 static func runde(k: int) -> String:
+	if ferien and k >= 4 and k <= 7:
+		return "g_snape"
 	return { 5: "g_lockhart", 6: "g_lupin", 7: "g_moody", 8: "g_trelawney", 9: "g_slughorn", 10: "g_slughorn", 99: "g_slughorn" }.get(k, "g_quirrell")
 
 # Platz des Verteidigungslehrers am Lehrertisch
 static func tisch(k: int) -> String:
+	if ferien and k >= 4 and k <= 8:
+		return "g_trelawney"
 	return "g_umbridge" if k == 8 else runde(k)
 
 static func leiter(k: int) -> String:
-	return "g_mcgonagall" if k == 10 else "g_dumbledore"
+	return "g_mcgonagall" if k == 10 or trauer(k) else "g_dumbledore"
+
+static func trauer(k: int) -> bool:          # der Sommer nach Jahr 6
+	return k == 9 and ferien
 
 static func ist(n: String, k: int) -> bool:        # Schüler, die inzwischen weg sind
 	match n:
@@ -64,6 +74,14 @@ const LEHRER := {
 		[[0, "Argus is’ immer noch da, hm?"], [1, "Er geht erst, wenn der Boden sauber ist. Also nie."]],
 	],
 }
+
+# Der Sommer nach Jahr 6: [0] Hagrid, [1] McGonagall
+const TRAUER := [
+	[[0, "Er hätt’ gewollt, dass wir was essen."], [1, "Er hätte gewollt, dass wir PUDDING essen, Hagrid."]],
+	[[1, "Der Boden in der Eingangshalle glänzt wie nie."], [0, "Argus wischt seit drei Tagen. Lassen Sie ihn."]],
+	[[0, "Fang hat heut’ Nacht geheult."], [1, "Das war Argus."], [0, "… Fang auch."]],
+	[[1, "Ich finde überall Zitronendrops. In JEDER Schublade."], [0, "Ich ess sie nich’. Ich heb sie auf."]],
+]
 
 # Ansagen beim Abendessen, je Schuljahr
 const HALLE := {

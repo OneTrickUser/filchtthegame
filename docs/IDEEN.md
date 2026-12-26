@@ -143,7 +143,7 @@ mit der Katze zu lösen. Und egal welchen Weg man geht: „überall mittelmäßi
 
 **Freiwillige gute Taten**
 - [x] ✅ Schüler verliert etwas, die Katze findet es, der Schüler freut sich → Schüler-Ansehen; im Wechsel auch für Lehrer ●●
-- [ ] Trotzdem muss insgesamt niedriges Ansehen möglich bleiben (Abwägung offen – nach dem Testen nachjustieren)
+- [x] Trotzdem muss insgesamt niedriges Ansehen möglich bleiben: ab 60 steigt es langsamer, und jedes neue Schuljahr rückt es ein Stück zur Mitte
 - [x] **Urteil am Schuljahresende** (Rettungspunkte ≥ 100?) in einem späteren Kapitel ●●
 - [x] Katze in **Schlafsälen**, **Troll-Fund**, Peeves-Chaos ab Draht 70 ●
 

@@ -327,6 +327,9 @@ func seat(g) -> void:
 	if kap == 10:
 		staff[0][0] = "g_trelawney"
 		staff[1][0] = "g_neville"             # Professor Longbottom, Kräuterkunde
+	elif Zeit.trauer(kap):
+		staff[0][0] = "g_trelawney"
+		staff.remove_at(1)
 	for s in staff:
 		var dd: bool = s[0] == chef
 		var x: float = s[1]

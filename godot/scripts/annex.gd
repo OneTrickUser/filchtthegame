@@ -934,7 +934,22 @@ func _build_head_office() -> void:
 	ol.omni_range = 9.0
 	add_child(ol)
 	# Dumbledore sitzt hinter dem Schreibtisch
-	var dd: Npc = g.make_npc(Zeit.leiter(int(g.chapter)), Vector3(53.12, Y0 + 0.3, -5.5), -PI / 2, "adult")
+	_chef_setzen()
+	_chef_punkt()
+	_denkarium_punkt()
+
+# Wer auf dem Schulleiterstuhl sitzt (im Sommer nach Jahr 6 wechselt das mitten im Spiel)
+var _chef := ""
+func _chef_setzen() -> void:
+	var wer := Zeit.leiter(int(g.chapter))
+	if is_instance_valid(hm_bird):          # der Phönix ging mit ihm
+		hm_bird.visible = wer == "g_dumbledore"
+	if wer == _chef and is_instance_valid(headmaster):
+		return
+	_chef = wer
+	if is_instance_valid(headmaster):
+		headmaster.queue_free()
+	var dd: Npc = g.make_npc(wer, Vector3(53.12, Y0 + 0.3, -5.5), -PI / 2, "adult")
 	dd.manual = true
 	dd.rig.sit = 1.0
 	dd.rig.seat_h = 0.46
@@ -942,9 +957,10 @@ func _build_head_office() -> void:
 	dd.look_target = g.filch
 	dd.set_solid(false)
 	headmaster = dd
-	g.add_interact({ "pos": Vector3(51.0, Y0 + 0.3, -5.5), "r": 1.6, "label": "Mit %s reden" % ("Dumbledore" if Zeit.leiter(int(g.chapter)) == "g_dumbledore" else "McGonagall"), "extra": true,
+
+func _chef_punkt() -> void:
+	g.add_interact({ "pos": Vector3(51.0, Y0 + 0.3, -5.5), "r": 1.6, "label": func(): return "Mit %s reden" % ("Dumbledore" if Zeit.leiter(int(g.chapter)) == "g_dumbledore" else "McGonagall"), "extra": true,
 		"on_done": _talk_headmaster, "cond": func(): return int(g.chapter) >= 2 })
-	_denkarium_punkt()
 
 func _denkarium_punkt() -> void:
 	g.add_interact({ "pos": Vector3(47.3, Y0, -2.3), "r": 1.5, "label": func(): return "In das Denkarium schauen" if Denkarium.gesehen(g) < Denkarium.TITEL.size() else "Denkarium", "extra": true, "who": "filch",
@@ -972,10 +988,16 @@ func _talk_headmaster() -> void:
 			[["mcgonagall", "Mrs. Norris hat auf meinem Sessel geschlafen."], ["filch", "Sie hat Geschmack, Frau Direktor."], ["mcgonagall", "Ich weiß. Ich habe daneben geschlafen. Auf dem anderen. Kein Wort."]],
 			[["mcgonagall", "Der Hut sagt, er habe Sie damals beinahe nach Hufflepuff gesteckt."], ["filch", "Der Hut soll die Klappe halten."]],
 		]
+	if Zeit.trauer(int(g.chapter)):
+		talks = [
+			[["mcgonagall", "Er hat Ihnen die Zitronendrops vermacht, Argus. Alle. Es sind elf Kisten."], ["filch", "… Ich mag die gar nicht."], ["mcgonagall", "Ich weiß. Er auch."]],
+			[["filch", "Ich beantrage erneut die Erlaubnis, Schüler an den Knöcheln von der Decke zu hängen."], ["mcgonagall", "Abgelehnt, Argus."], ["filch", "Gut. Ich wollte nur, dass das jemand sagt."]],
+			[["filch", "Der Vogel ist weg."], ["mcgonagall", "Ja."], ["filch", "Der hat mir drei Besen angezündet. Drei."], ["mcgonagall", "Vermissen Sie ihn?"], ["filch", "… Einer war noch gut."]],
+			[["mcgonagall", "Sie müssen dieses Büro nicht jeden Tag wischen."], ["filch", "Doch."]],
+		]
 	await g.say(talks[hm_talks % talks.size()])
 	hm_talks += 1
-	g.add_interact({ "pos": Vector3(51.0, Y0 + 0.3, -5.5), "r": 1.6, "label": "Mit %s reden" % ("Dumbledore" if Zeit.leiter(int(g.chapter)) == "g_dumbledore" else "McGonagall"), "extra": true,
-		"on_done": _talk_headmaster, "cond": func(): return int(g.chapter) >= 2 })
+	_chef_punkt()
 
 # ---------------- Werkstatt im Büro: Kessel (brauen) und Werkbank (basteln) ----------------
 # Bezahlt wird mit eingelagerten konfiszierten Sachen; was man herstellt, hilft dauerhaft.

@@ -60,6 +60,12 @@ static func castle_defs(kap := 0) -> Array:
 		gr.r = 0.9
 		gr.lines = Zeit.LEHRER[10][0]
 		gr.spaeter = Zeit.LEHRER[10]
+	elif Zeit.trauer(kap):
+		liste[3].files = ["g_hagrid", "g_mcgonagall"]
+		liste[3].einmal = "trauer"
+		liste[3].r = 0.9
+		liste[3].lines = Zeit.TRAUER[0]
+		liste[3].spaeter = Zeit.TRAUER
 	elif Zeit.LEHRER.has(kap):       # jedes Schuljahr eigene Gespräche
 		liste[3].einmal = "jahr%d" % kap
 		liste[3].lines = Zeit.LEHRER[kap][0]

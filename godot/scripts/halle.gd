@@ -96,6 +96,9 @@ func _news() -> Array:
 	else:
 		lines.append(["dumbledore", "Ach, und: Mr. Filch hat diese Woche %d Sachen konfisziert. Applaus!" % maxi(3, g.stored_conf())])
 	lines.append(["dumbledore", "Und nun: Haut rein!"])
+	if Zeit.trauer(int(g.chapter)):
+		return [["mcgonagall", "Professor Dumbledore hat an dieser Stelle immer etwas Unsinniges gesagt. Ich habe es geübt."],
+			["mcgonagall", "Schwachkopf. Schwabbelspeck. Krimskrams. Quiek."], ["filch", "… Das Letzte hat gestimmt."], ["mcgonagall", "Danke, Argus. Guten Appetit."]]
 	if int(g.chapter) == 10:             # neunzehn Jahre später
 		for z in lines:
 			if z[0] == "dumbledore":

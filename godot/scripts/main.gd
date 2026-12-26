@@ -77,7 +77,10 @@ var pause_time := 0
 var dev_mode := ""
 var dev_drive := false
 var dev_cat_follow := false
-var story_done := false
+var story_done := false:
+	set(v):
+		story_done = v
+		Zeit.ferien = v
 # offene Welt (ab Kapitel 3)
 var sickel := 0             # Geld aus Nebenjobs
 var items := {}             # Trankzutaten und Questsachen: id -> Anzahl
@@ -600,6 +603,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	# Kapitel 5: Jahr 2 – die Kammer
 	if ch <= 5:
 		chapter = 5
+		_neues_jahr(ch < 5)
 		story_done = false
 		ui.set_money(sickel, true)
 		load_level("castle")
@@ -611,6 +615,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		return
 	if ch <= 6:
 		chapter = 6
+		_neues_jahr(ch < 6)
 		story_done = false
 		ui.set_money(sickel, true)
 		load_level("castle")
@@ -622,6 +627,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		return
 	if ch <= 7:
 		chapter = 7
+		_neues_jahr(ch < 7)
 		story_done = false
 		ui.set_money(sickel, true)
 		load_level("castle")
@@ -633,6 +639,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		return
 	if ch <= 8:
 		chapter = 8
+		_neues_jahr(ch < 8)
 		story_done = false
 		ui.set_money(sickel, true)
 		load_level("castle")
@@ -644,6 +651,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		return
 	if ch <= 9:
 		chapter = 9
+		_neues_jahr(ch < 9)
 		story_done = false
 		ui.set_money(sickel, true)
 		load_level("castle")
@@ -654,11 +662,21 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	if not JAHR7 and ch < 10:
 		return
 	chapter = 10
+	_neues_jahr(ch < 10)
 	story_done = false
 	ui.set_money(sickel, true)
 	load_level("castle")
 	chapter_ref = Chapter10.new(self)
 	await chapter_ref.run(step)
+
+# Sommerferien: Lehrer und Schüler vergessen Gutes wie Schlechtes, das Ansehen rückt ein Stück zur Mitte
+func _neues_jahr(neu: bool) -> void:
+	if neu:
+		ansehen = lerpf(ansehen, 45.0, 0.4)
+		ui.set_ansehen(ansehen)
+		if ruf:
+			ruf.schueler = lerpf(ruf.schueler, 40.0, 0.4)
+			ui.set_schueler(ruf.schueler)
 
 # ---------------- Level ----------------
 func load_level(which: String) -> void:
@@ -1349,6 +1367,8 @@ func skip_task() -> bool:
 func add_ansehen(v: float, why := "") -> void:
 	if v < 0.0 and chapter >= 3:
 		v *= 1.5                      # Ansehen fällt schneller, als es steigt
+	elif v > 0.0 and ansehen > 60.0 and why != "Sieben Jahre":
+		v *= lerpf(1.0, 0.35, clampf((ansehen - 60.0) / 40.0, 0.0, 1.0))      # ganz oben wird die Luft dünn
 	ansehen = clampf(ansehen + v, 0.0, 100.0)
 	ui.set_ansehen(ansehen)
 	erfolge.grund(why)
@@ -1358,7 +1378,7 @@ func add_ansehen(v: float, why := "") -> void:
 		erfolge.gib("keller")
 	if why == "silent":
 		return
-	ui.toast("%s%d Ansehen%s" % ["+" if v > 0 else "", int(v), ("\n[font_size=18]" + why + "[/font_size]") if why != "" else ""], 1.8)
+	ui.toast("%s%d Ansehen%s" % ["+" if v > 0 else "", maxi(1, roundi(v)) if v > 0.0 else mini(-1, roundi(v)), ("\n[font_size=18]" + why + "[/font_size]") if why != "" else ""], 1.8)
 
 func add_sickel(n: int, why := "") -> void:
 	sickel = maxi(0, sickel + n)

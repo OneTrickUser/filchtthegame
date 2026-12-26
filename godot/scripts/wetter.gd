@@ -152,6 +152,7 @@ func _process(dt: float) -> void:
 		return
 	var vorn := -cam.global_basis.z
 	regen.global_position = c + Vector3(vorn.x, 0, vorn.z) * 7.0 + Vector3(0, 8.0, 0)
+	regen.amount_ratio = [0.3, 0.6, 1.0][clampi(int(g.settings.v.quality), 0, 2)]
 	regen.visible = ist or (c.y > -3.0 and c.y < 60.0 and c.z > -48.0)     # auch durchs Tor zu sehen
 	var ziel := -10.0 if ist else (-21.0 if c.y > -3.0 and c.y < 60.0 else (-26.0 if c.y > 100.0 else -34.0))
 	ton.volume_db = lerpf(ton.volume_db, ziel, 1.0 - exp(-3.0 * dt))

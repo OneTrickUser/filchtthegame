@@ -144,6 +144,8 @@ func refresh_day() -> void:
 		funde.spawn()
 	if kk:
 		kk.spawn()
+	if annex:
+		annex._chef_setzen()
 	if wt:
 		wt.spawn()
 	if vf:
