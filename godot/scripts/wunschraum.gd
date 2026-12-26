@@ -145,7 +145,7 @@ func _wunsch() -> void:
 		"wisch": _paradies()
 		"topf": _toepfe()
 	its.append(g.add_interact({ "pos": WAND + Vector3(0.9, 0, 0), "r": 1.7, "who": "filch", "label": "Hineingehen", "immer": true, "on_done": _hinein }))
-	its.append(g.add_interact({ "pos": REIN + Vector3(0, 0, -1.1), "r": 1.6, "who": "filch", "label": "Zurück in den Korridor", "immer": true, "extra": true, "on_done": _hinaus }))
+	its.append(g.add_interact({ "pos": REIN + Vector3(0, 0, -1.1), "r": 1.6, "who": "filch", "label": "Zurück in den Korridor", "immer": true, "extra": true, "cond": func(): return not w_an, "on_done": _hinaus }))
 
 func _tuer_auf() -> void:
 	tuer = Node3D.new()
@@ -266,6 +266,15 @@ func _block(x0: float, x1: float, z0: float, z1: float, h: float) -> void:      
 	var c := { "minX": MITTE.x + x0, "maxX": MITTE.x + x1, "minZ": MITTE.z - L / 2 + z0, "maxZ": MITTE.z - L / 2 + z1, "top": Y0 + h, "bottom": Y0 }
 	g.castle.add_box_collider(c, true, 5)
 	koll.append(c)
+
+func _leuchter(orte: Array) -> void:                   # [Ort, Drehung, Größe]
+	var fl: Array = []
+	for o in orte:
+		_ding("Armleuchter", o[0], o[1], { "scale": o[2] })
+		var b := Transform3D(Basis(Vector3.UP, o[1]).scaled(Vector3.ONE * o[2]), o[0])
+		for d in [Vector3(0, 0.565, 0), Vector3(0.15, 0.475, 0), Vector3(-0.15, 0.475, 0), Vector3(0, 0.475, 0.15), Vector3(0, 0.475, -0.15)]:
+			fl.append(b * d)
+	HdProps.flammen(inhalt, fl, 0.62, 0.0, [], 0.25)
 
 func _kerzen(orte: Array) -> void:
 	var fl: Array = []
@@ -644,9 +653,11 @@ func _paradies() -> void:
 	inhalt.add_child(w_schicht)
 	for q in [Vector3(-8.2, 0, 1.4), Vector3(8.2, 0, 1.4)]:
 		_ding("Eimer_Wasser", q, 0.5, { "scale": 1.2 })
+	var leu: Array = []
 	for z in [7.0, 14.0, 21.0]:
 		for sx in [-1.0, 1.0]:
-			_ding("Armleuchter", Vector3(sx * 8.3, 0, z), z, { "scale": 3.4 })
+			leu.append([Vector3(sx * 8.3, 0, z), z, 3.4])
+	_leuchter(leu)
 
 func _wisch_start() -> void:
 	g.erfolge.gib("wunsch")
@@ -803,8 +814,7 @@ func _toepfe() -> void:
 		inhalt.add_child(st)
 		_block(-c[2] * 0.8, c[2] * 0.8, 14.0 - c[2] * 0.8, 14.0 + c[2] * 0.8, c[3])
 	_ding("Toilette", Vector3(0, 0.36, 14.35), PI)
-	_ding("Armleuchter", Vector3(-1.2, 0.36, 14.3), 0.0, { "scale": 3.0 })
-	_ding("Armleuchter", Vector3(1.2, 0.36, 14.3), 0.0, { "scale": 3.0 })
+	_leuchter([[Vector3(-1.2, 0.36, 14.3), 0.0, 3.0], [Vector3(1.2, 0.36, 14.3), 0.0, 3.0]])
 	var sp := SpotLight3D.new()
 	sp.light_color = Color(1.0, 0.9, 0.7)
 	sp.light_energy = 14.0
