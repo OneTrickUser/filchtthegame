@@ -133,6 +133,7 @@ func _ready() -> void:
 	ui.full.add_child(map_view)
 	ui.full.move_child(map_view, ui.hud.get_index() + 1)
 	ruf = Ruf.new(self)
+	ui.gebruell = func(x): Bilanz.gebruellt(self, x)
 	erfolge = Erfolge.new(self)
 	kartei = Kartei.new(self)
 	ui.spielt = func(): return dev_mode == "" and state == "play" and not in_cine and not get_tree().paused
@@ -949,6 +950,8 @@ func _map_name(n: Npc, file: String) -> void:
 func bubble(over: Node3D, text: String, sec := 2.6, h := 2.3) -> void:
 	if not is_instance_valid(over):
 		return
+	if over == filch:
+		Bilanz.gebruellt(self, text)
 	var b := Label3D.new()
 	b.text = text
 	b.font = load("res://fonts/Caladea-Bold.ttf")
@@ -1057,6 +1060,7 @@ func _process(dt: float) -> void:
 		return
 	t += dt
 	_vitals(dt)
+	Bilanz.tick(self, dt)
 	if map_view.is_open and not map_view.scripted and (ui.dialog_active or control_lock):
 		map_view.close()
 	var can_move := not control_lock and not ui.dialog_active and not map_view.is_open and not journal.is_open
@@ -1398,6 +1402,8 @@ func add_ansehen(v: float, why := "") -> void:
 
 func add_sickel(n: int, why := "") -> void:
 	sickel = maxi(0, sickel + n)
+	if n > 0:
+		Bilanz.plus(self, "sickel", n)
 	ui.set_money(sickel)
 	erfolge.grund(why)
 	if sickel >= 100:

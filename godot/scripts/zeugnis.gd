@@ -22,6 +22,7 @@ static func plus(g, k: String, n := 1.0) -> void:
 	var z: Dictionary = g.ruf.wege.get("zg", {})
 	z[k] = float(z.get(k, 0.0)) + n
 	g.ruf.wege["zg"] = z
+	Bilanz.plus(g, k, n)
 
 static func leeren(g) -> void:
 	if g.ruf:

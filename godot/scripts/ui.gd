@@ -810,6 +810,7 @@ func show_card(small: String, big: String, sub: String, sec := 3.5, keep := fals
 func hide_card() -> void:
 	card.modulate.a = 0.0
 
+var gebruell := Callable()            # zählt Filchs GROSSBUCHSTABEN (Bilanz)
 func say(lines: Array) -> void:
 	dialog_active = true
 	dlg.visible = true
@@ -822,6 +823,8 @@ func say(lines: Array) -> void:
 		dlg_pt_box.visible = portraits.has(who)
 		dlg_pt.texture = portraits.get(who)
 		var text: String = ln[1]
+		if who == "filch" and gebruell.is_valid():
+			gebruell.call(text)
 		dlg_text.text = ("[i]" + text + "[/i]") if who == "erzaehler" else text
 		dlg_text.visible_characters = 0
 		if who == "norris" and audio:

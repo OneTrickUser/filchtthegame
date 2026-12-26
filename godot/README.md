@@ -29,6 +29,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Jahreszeugnis:** Am Ende jedes Schuljahrs wird auch der Hausmeister benotet (O, E, A, M, S, T) – nach dem, was du wirklich getan hast: gewischt, konfisziert, ermahnt, Zeit mit der Katze, ohnmächtig geworden. Gute Noten bringen Zeugnisgeld; alle Zeugnisse stehen im Notizbuch.
 - **Kwikzauber, heimlich** (ab Jahr 2): die restlichen sieben Lektionen des Fernkurses, eine am Tag, am Schreibtisch im Büro. Keine klappt. Fast keine
 - **Krummbein** (Jahr 3 bis 6): Hermines Kater liegt im Korridor herum. Mrs. Norris kann ihn zum Wettrennen durch Korridor und Hof herausfordern; wer dreimal gewinnt, hat einen Freund
+- **Bilanz** im Notizbuch: gelaufene Meter, gewischte Flecken, verdiente Sickel und wie viele Wörter Filch GEBRÜLLT hat
 - **Raum der Wünsche** (freies Spiel ab Jahr 5): im Korridor dreimal an der „Wand, an der nichts ist“ vorbeigehen und an etwas denken – Halle der verlorenen Dinge (täglich drei Sachen suchen, ganz hinten wartet ein alter Brief), Wischparadies auf Zeit, oder etwas sehr Dringendes
 - **Jahreszeiten nach Kalender:** Lädt man im freien Spiel (ab Jahr 2) zwischen Dezember und Februar, liegt Schnee; zur Weihnachtszeit hängen Girlanden, Kranz und ein Baum im Hof, um Halloween leuchten Kürbisse. Abschaltbar in den Einstellungen
 - **Mäusejagd:** Im freien Spiel (ab Jahr 1) huschen täglich drei Mäuse durch den Korridor. Mit Mrs. Norris anschleichen, draufspringen und Filch schenken. Nach 3, 8 und 15 Mäusen wird sie dauerhaft besser.
