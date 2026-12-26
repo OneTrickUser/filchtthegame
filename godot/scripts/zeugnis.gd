@@ -74,7 +74,8 @@ static func zeigen(g, jahr: int) -> void:
 	var P := PanelContainer.new()
 	P.add_theme_stylebox_override("panel", ui.parchment(0.99))
 	L.add_child(P)
-	ui.place(P, Control.PRESET_CENTER, -500, -424, 500, 424)
+	ui.place(P, Control.PRESET_CENTER, -500, -330, 500, 330)
+	P.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var V := VBoxContainer.new()
 	V.add_theme_constant_override("separation", 5)
 	P.add_child(V)
@@ -82,6 +83,7 @@ static func zeigen(g, jahr: int) -> void:
 	var rot := Color(0.5, 0.1, 0.06)
 	var schrift: Font = load("res://fonts/IMFellEnglish.woff")
 	var hand: Font = load("res://fonts/HomemadeApple.woff")
+	var note_f: Font = load("res://fonts/Caveat-Bold.woff")
 	var zeile := func(t: String, gr: int, f: Font, c: Color) -> Label:
 		var l := Label.new()
 		l.text = t
@@ -111,7 +113,7 @@ static func zeigen(g, jahr: int) -> void:
 		if jahr == 7:
 			text = text.replace("Snape", "Sprout").replace("SNAPE", "SPROUT")
 		var kurz: String = text.left(1) if magie and jahr != 6 else ("–" if magie else NOTEN[n[i]])
-		var b: Label = zeile.call(kurz, 40, hand, rot if kurz != "O" else Color(0.1, 0.32, 0.14))
+		var b: Label = zeile.call(kurz, 46, note_f, rot if kurz != "O" else Color(0.1, 0.32, 0.14))
 		b.custom_minimum_size = Vector2(66, 50)
 		b.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		var c: Label = zeile.call(text.substr(2).strip_edges() if magie and jahr not in [5, 6] else text, 20, ui.font_i, tinte)

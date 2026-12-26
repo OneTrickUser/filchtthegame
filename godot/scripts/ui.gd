@@ -5,6 +5,7 @@ extends CanvasLayer
 const SPEAKERS := {
 	"filch": ["Argus Filch", Color(0.85, 0.7, 0.45)],
 	"norris": ["Mrs. Norris", Color(0.75, 0.75, 0.8)],
+	"krummbein": ["Krummbein", Color(0.95, 0.6, 0.3)],
 	"percy": ["Percy Weasley", Color(0.95, 0.55, 0.3)],
 	"peeves": ["Peeves", Color(1.0, 0.55, 0.15)],
 	"fred": ["Fred Weasley", Color(0.95, 0.5, 0.25)],

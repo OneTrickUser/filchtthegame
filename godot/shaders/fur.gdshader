@@ -7,6 +7,7 @@ uniform float fur_len = 0.017;
 uniform vec3 col_a : source_color = vec3(0.47, 0.41, 0.35);
 uniform vec3 col_b : source_color = vec3(0.19, 0.16, 0.14);
 uniform vec3 col_light : source_color = vec3(0.66, 0.6, 0.53);
+uniform float streifen = 1.0;
 uniform vec3 extent = vec3(0.24, 0.51, 0.8);
 uniform vec3 lo = vec3(-0.12, -0.01, -0.5);
 varying vec3 rest;
@@ -57,7 +58,7 @@ void fragment() {
 	belly = max(belly, smoothstep(0.018, 0.010, length((m - vec3(0.008, 0.302, 0.234)) * vec3(0.8, 1.0, 0.7))));   // Schnauze/Kinn hell
 	belly = max(belly, smoothstep(0.045, 0.02, length(p - vec3(0.0, 0.265, 0.165))) * 0.8);                      // Kehle
 	float ringe = smoothstep(0.0165, 0.0125, length(m - EYE)); float liner = smoothstep(0.0128, 0.0108, length(m - EYE));
-	vec3 c = mix(col_a, col_b, clamp(stripe + back, 0.0, 1.0));
+	vec3 c = mix(col_a, col_b, clamp(stripe * streifen + back, 0.0, 1.0));
 	c = mix(c, col_light, clamp(belly * 0.8 + ringe * 0.6, 0.0, 1.0));
 	c = mix(c, vec3(0.02, 0.015, 0.012), liner);
 	c = mix(c, vec3(0.05, 0.035, 0.03), smoothstep(0.0022, 0.0008, abs(p.x)) * step(0.236, p.z) * step(p.y, 0.311) * 0.8);     // Mundfalte

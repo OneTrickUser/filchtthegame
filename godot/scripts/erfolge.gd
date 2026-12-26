@@ -45,6 +45,7 @@ const LISTE := [
 	["monat", "Mitarbeiter des Monats", "Volles Ansehen bei den Lehrern."],
 	["post", "Mit freundlichen Grüßen", "Zwölf Dienstbriefe verschickt. Zwölf Antworten überlebt."],
 	["maeuse", "Mit Liebe gefangen", "Fünfzehn Mäuse von Mrs. Norris geschenkt bekommen.", false, 15],
+	["krummbein", "Auf leisen Sohlen", "Krummbein dreimal im Wettrennen geschlagen. Er nickt jetzt."],
 	["wunsch", "Dreimal dran vorbei", "Den Raum der Wünsche gefunden. Die Wand ist trotzdem gut verputzt."],
 	["brief", "Post für Mr. A. Filch", "Ein Brief ist angekommen. Vierzig Jahre zu spät, aber angekommen."],
 	["diadem", "Kitsch", "Ein uraltes, böses Artefakt abgestaubt und wieder hingestellt.", true],

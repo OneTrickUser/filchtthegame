@@ -236,13 +236,13 @@ func _huelle() -> void:
 	for i in 5:
 		bx.append(Transform3D(Basis(), Vector3(0, 9.02, i * 7.0)))
 	HdProps.viele(huelle, "Halle_Binder", bx)
-	an.raumlicht("wuensche", Color(0.36, 0.34, 0.42), 0.8)
+	an.raumlicht("wuensche", Color(0.44, 0.41, 0.48), 1.15)
 	for i in 6:                         # warme Laterneninseln abwechselnd links und rechts, dazu kaltes Fensterlicht
 		var ol := OmniLight3D.new()
 		ol.position = Vector3(-4.4 if i % 2 else 4.4, 4.6, 3.0 + i * 4.4)
 		ol.light_color = Color(1.0, 0.7, 0.4)
-		ol.light_energy = 2.6
-		ol.omni_range = 10.5
+		ol.light_energy = 3.4
+		ol.omni_range = 12.0
 		ol.light_specular = 0.3
 		ol.shadow_enabled = i in [1, 4]
 		ol.shadow_blur = 1.6
@@ -275,10 +275,6 @@ func _kerzen(orte: Array) -> void:
 	HdProps.flammen(inhalt, fl, 0.3)
 
 # ================================================================ Alles Verlorene
-const GROSS := ["Aktenschrank", "Regal_Hoch", "Buecherregal", "Truhe", "Truhe_B", "Kiste", "Fass", "Ohrensessel", "Schreibtisch", "Werkbank", "Spiegel", "Nachttisch", "Lesetisch", "Kiste", "Truhe", "Fass"]
-const MITTEL := ["Koffer", "Koffer_B", "Stuhl_Einfach", "Stuhl_Polster", "Hocker", "Kessel", "Kiste", "Truhe_B", "Fass", "Globus", "Grammophon", "Buecherstapel", "Katzenkorb", "Wichtelkaefig", "Eimer", "Bombenkiste", "Trolley", "Statue_Sockel"]
-const KLEIN := ["Buecherstapel", "Buch", "Koffer_B", "Schultasche", "Kessel", "Teetasse", "Sturmlaterne", "Einmachglas", "Besen", "Muelldeckel", "Fund_Spiegel", "Nachttopf", "Teleskop", "Pergamente", "Fund_Schal", "Muell_Omnioculus", "Hocker", "Feder_Weiss"]
-
 func _verloren() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 71
@@ -287,7 +283,7 @@ func _verloren() -> void:
 	# acht Berge, links und rechts vom Mittelgang; außen kommt man an der Wand entlang
 	for z in [5.6, 10.7, 15.8, 20.9]:
 		for x in [-5.0, 5.0]:
-			zellen.append([Vector3(x + rng.randf_range(-0.35, 0.35), 0, z), Vector2(3.9, 2.9), rng.randf_range(2.6, 4.6)])
+			zellen.append([Vector3(x + rng.randf_range(-0.35, 0.35), 0, z), Vector2(3.9, 2.9), rng.randf_range(2.9, 4.4)])
 	for q in zellen:
 		_berg(q[0], q[1], q[2], rng, xf)
 		_block(q[0].x - q[1].x / 2, q[0].x + q[1].x / 2, q[0].z - q[1].y / 2, q[0].z + q[1].y / 2, q[2] + 0.8)
@@ -308,7 +304,14 @@ func _verloren() -> void:
 		for c in inhalt.get_children():
 			if c.name.begins_with("Bueste"):
 				c.visible = false
-	_kerzen([Vector3(7.95, 0.77, 25.1)])
+	_kerzen([Vector3(7.95, 0.77, 25.1), Vector3(6.95, 0.77, 24.45)])
+	for lp in [Vector3(7.0, 1.45, 24.1), Vector3(-6.7, 1.9, 23.2)]:      # Büste und Schrank bekommen eigenes Licht
+		var ol := OmniLight3D.new()
+		ol.light_color = Color(1.0, 0.76, 0.46)
+		ol.light_energy = 1.7
+		ol.omni_range = 4.5
+		ol.position = lp
+		inhalt.add_child(ol)
 	# Pult mit dem Brief vor dem großen Fenster
 	_ding("Pruefungspult", Vector3(0, 0, BRIEF.z - 30.0 + 0.55), PI)
 	_block(-0.5, 0.5, BRIEF.z - 30.0 + 0.15, BRIEF.z - 30.0 + 0.95, 0.8)
@@ -329,58 +332,73 @@ func _verloren() -> void:
 func _merken(p: Vector3, was: String, tun: Callable) -> void:
 	its.append(g.add_interact({ "pos": inhalt.global_position + p, "r": 1.5, "who": "filch", "label": was, "immer": true, "extra": true, "rang": 0.5, "on_done": tun }))
 
-# Ein Berg Gerümpel: große Sachen unten, kleine oben. Ein grobes Höhenraster sorgt dafür, dass alles aufeinander liegt.
+# Ein Berg Gerümpel: dichter Kern aus Möbeln, Truhen und Koffern in Lagen, obendrauf Kleinkram.
+# Ein Höhenraster merkt sich, wie hoch jede Stelle schon ist; Kleinkram bleibt nur liegen, wo genug darunter ist.
+const KERN := ["Truhe", "Truhe_B", "Kiste", "Aktenschrank", "Schreibtisch", "Nachttisch", "Fass", "Kiste", "Truhe", "Bombenkiste", "Regal_Hoch"]
+const LAGE2 := ["Koffer", "Kiste", "Truhe", "Koffer_B", "Truhe_B", "Nachttisch", "Koffer", "Bombenkiste", "Fass", "Ohrensessel"]
+const OBEN := ["Stuhl_Einfach", "Stuhl_Polster", "Ohrensessel", "Koffer", "Koffer_B", "Globus", "Grammophon", "Kessel", "Katzenkorb", "Wichtelkaefig", "Hocker", "Eimer", "Buecherstapel", "Statue_Sockel"]
+const LEICHT := ["Buecherstapel", "Buch", "Koffer_B", "Schultasche", "Kessel", "Teetasse", "Sturmlaterne", "Besen", "Nachttopf", "Teleskop", "Fund_Schal", "Muell_Omnioculus", "Hocker", "Buecherstapel", "Schultasche", "Buch"]
+const RN := 17
+
 func _berg(c: Vector3, f: Vector2, hoch: float, rng: RandomNumberGenerator, xf: Dictionary) -> void:
-	const N := 9
 	var h := PackedFloat32Array()
-	h.resize(N * N)
-	var plan: Array = []
-	for i in 9:
-		plan.append([GROSS[rng.randi() % GROSS.size()], 0.9, 0.10])
-	for i in 15:
-		plan.append([MITTEL[rng.randi() % MITTEL.size()], 0.8, 0.45])
-	for i in 13:
-		plan.append([KLEIN[rng.randi() % KLEIN.size()], 0.9, 0.7])
-	for e in plan:
-		var ms := HdProps.mesh(e[0])
-		if ms == null:
+	h.resize(RN * RN)
+	# zwei bis drei Lagen auf festen Plätzen, dicht an dicht und nur leicht verdreht
+	for lage in 3:
+		var nx := 4 - lage
+		var nz := 3 if lage == 0 else 2
+		for a in nx:
+			for b in nz:
+				var wahl: Array = KERN if lage == 0 else LAGE2
+				var n: String = wahl[rng.randi() % wahl.size()]
+				var ms := HdProps.mesh(n)
+				var ab: AABB = ms.get_aabb()
+				var bs := Basis(Vector3.UP, (rng.randi() % 4) * PI / 2 + rng.randf_range(-0.16, 0.16))
+				if ab.size.y > 1.25:                 # Schränke liegen, Regale lehnen nicht
+					bs = bs * Basis(Vector3.RIGHT, PI / 2)
+				var raum := Vector2(f.x * (1.0 - lage * 0.2), f.y * (1.0 - lage * 0.22))
+				var px := ((a + 0.5) / nx - 0.5) * raum.x + rng.randf_range(-0.1, 0.1)
+				var pz := ((b + 0.5) / nz - 0.5) * raum.y + rng.randf_range(-0.1, 0.1)
+				_legen(n, bs, Vector2(px, pz), c, f, hoch, h, xf, 0.0)
+	for i in 34:
+		var n: String = OBEN[rng.randi() % OBEN.size()] if i < 14 else LEICHT[rng.randi() % LEICHT.size()]
+		var kipp := 0.12 if n in ["Globus", "Grammophon", "Ohrensessel", "Teleskop"] else 0.4
+		for v in 9:
+			var q := Vector2(rng.randf_range(-0.5, 0.5) * f.x * 1.12, rng.randf_range(-0.5, 0.5) * f.y * 1.12)
+			var bs := Basis.from_euler(Vector3(rng.randf_range(-kipp, kipp), rng.randf() * TAU, rng.randf_range(-kipp, kipp)))
+			if _legen(n, bs, q, c, f, hoch, h, xf, 0.55):
+				break
+
+# legt ein Ding an (x, z) ab; halt = Anteil der Grundfläche, der wirklich aufliegen muss
+func _legen(n: String, bs: Basis, q: Vector2, c: Vector3, f: Vector2, hoch: float, h: PackedFloat32Array, xf: Dictionary, halt: float) -> bool:
+	var w: AABB = Transform3D(bs, Vector3.ZERO) * HdProps.mesh(n).get_aabb()
+	var rx := maxf(w.size.x * 0.40, 0.13)
+	var rz := maxf(w.size.z * 0.40, 0.10)
+	var felder: Array = []
+	var m := 0.0
+	for a in RN:
+		var x := (float(a) / (RN - 1) - 0.5) * f.x
+		if absf(x - q.x) > rx:
 			continue
-		var ab: AABB = ms.get_aabb()
-		if ab.size.y > 2.2 and rng.randf() < 0.5:
-			continue
-		var kipp: float = e[2]
-		var bs := Basis.from_euler(Vector3(rng.randf_range(-kipp, kipp), rng.randf() * TAU, rng.randf_range(-kipp, kipp)))
-		if ab.size.y > 1.5 and h[N * N / 2] > 0.2:      # hohe Möbel weiter oben hinlegen
-			bs = bs * Basis(Vector3.RIGHT, PI / 2)
-		var w: AABB = Transform3D(bs, Vector3.ZERO) * ab
-		var rx := w.size.x * 0.40
-		var rz := w.size.z * 0.40
-		var best := Vector3.ZERO
-		var bh := 1e9
-		for v in 7:                                      # günstigste von einigen Stellen, zur Mitte hin bevorzugt
-			var px := rng.randf_range(-1, 1) * maxf(0.05, f.x / 2 - rx)
-			var pz := rng.randf_range(-1, 1) * maxf(0.05, f.y / 2 - rz)
-			var m := 0.0
-			for a in N:
-				for b in N:
-					var q := Vector2((float(a) / (N - 1) - 0.5) * f.x, (float(b) / (N - 1) - 0.5) * f.y)
-					if absf(q.x - px) <= rx and absf(q.y - pz) <= rz:
-						m = maxf(m, h[a * N + b])
-			var gut := m + 0.55 * Vector2(px / f.x, pz / f.y).length() * m
-			if gut < bh:
-				bh = gut
-				best = Vector3(px, m, pz)
-		if best.y > hoch:
-			continue
-		var lage := Vector3(best.x, best.y - w.position.y - (0.05 if best.y > 0.05 else 0.0), best.z) - Vector3(w.position.x + w.size.x / 2, 0, w.position.z + w.size.z / 2)
-		if not xf.has(e[0]):
-			xf[e[0]] = []
-		(xf[e[0]] as Array).append(Transform3D(bs, c + lage))
-		for a in N:
-			for b in N:
-				var q := Vector2((float(a) / (N - 1) - 0.5) * f.x, (float(b) / (N - 1) - 0.5) * f.y)
-				if absf(q.x - best.x) <= rx and absf(q.y - best.z) <= rz:
-					h[a * N + b] = best.y + w.size.y * 0.90
+		for b in RN:
+			if absf((float(b) / (RN - 1) - 0.5) * f.y - q.y) <= rz:
+				felder.append(a * RN + b)
+				m = maxf(m, h[a * RN + b])
+	if felder.is_empty() or m + w.size.y * 0.5 > hoch:
+		return false
+	if halt > 0.0:
+		var auf := 0
+		for k in felder:
+			if h[k] > m - 0.16:
+				auf += 1
+		if float(auf) / felder.size() < halt:
+			return false
+	for k in felder:
+		h[k] = m + w.size.y * 0.93
+	if not xf.has(n):
+		xf[n] = []
+	(xf[n] as Array).append(Transform3D(bs, c + Vector3(q.x - w.position.x - w.size.x / 2, m - w.position.y - (0.04 if m > 0.05 else 0.0), q.y - w.position.z - w.size.z / 2)))
+	return true
 
 func _versteck(k: int, o: Vector3, r: RandomNumberGenerator) -> void:
 	var s: Array = SACHEN[k]
@@ -487,8 +505,7 @@ func _brief_szene(u: Node3D) -> void:
 	await g.say([["erzaehler", "Ein Umschlag. Gelbes Pergament, smaragdgrüne Tinte, das Siegel nie gebrochen."],
 		["filch", "„Mr. A. Filch. Das Küchenfenster zur Straße …“"], ["filch", "…"], ["filch", "Das ist MEIN Küchenfenster."]])
 	g.audio.play("paper")
-	await g.ui.show_card("Vierzig Jahre zu spät", "Sehr geehrter Mr. Filch!",
-		"Wir müssen Ihnen leider mitteilen, dass Ihr Name nicht auf unserer Liste steht.\nIch schreibe Ihnen trotzdem.\n\nNicht jeder, der nach Hogwarts gehört, kann zaubern.\nSollten Sie eines Tages Arbeit suchen: Unser Schloss ist sehr groß und sehr schmutzig.\n\nHochachtungsvoll, [b]A. Dumbledore[/b], stellvertretender Schulleiter\n\n[font_size=20]PS: Katzen sind erlaubt.[/font_size]", 11.0)
+	await _brief_blatt()
 	g.cine_shot(BRIEF + Vector3(-0.9, 1.75, 1.3), BRIEF + Vector3(0, 1.55, -0.45), 34.0)
 	await g.cine_wait(0.8)
 	await g.say([["filch", "Die Eule. Die BLÖDE Eule. Sie hat ihn einfach … fallen lassen."], ["filch", "Ich hab einen Keks rausgestellt. Bis OKTOBER."],
@@ -502,6 +519,76 @@ func _brief_szene(u: Node3D) -> void:
 	rahmen()
 	g.erfolge.gib("brief")
 	g.ui.toast("Der Brief hängt jetzt eingerahmt im Büro.", 3.4)
+
+# Der Brief als Pergament, die Tinte erscheint Absatz für Absatz
+func _brief_blatt() -> void:
+	var ui = g.ui
+	var ebene := CanvasLayer.new()
+	ebene.name = "BriefBlatt"
+	ebene.layer = 60
+	g.add_child(ebene)
+	var grund := ColorRect.new()
+	grund.color = Color(0.02, 0.015, 0.01, 0.6)
+	grund.set_anchors_preset(Control.PRESET_FULL_RECT)
+	ebene.add_child(grund)
+	var pc := PanelContainer.new()
+	pc.add_theme_stylebox_override("panel", ui.parchment(0.99))
+	ebene.add_child(pc)
+	ui.place(pc, Control.PRESET_CENTER, -390, -300, 390, 300)
+	pc.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 15)
+	pc.add_child(v)
+	var gruen := Color(0.03, 0.27, 0.12)
+	var absatz: Array = []
+	for e in [["Hogwarts-Schule für Hexerei und Zauberei", 26, "IMFellEnglish", 1], ["Sehr geehrter Mr. Filch!", 34, "IMFellEnglish-Italic", 0],
+			["Wir müssen Ihnen leider mitteilen, dass Ihr Name nicht auf unserer Liste steht.\nIch schreibe Ihnen trotzdem.", 25, "IMFellEnglish", 0],
+			["Nicht jeder, der nach Hogwarts gehört, kann zaubern.", 28, "IMFellEnglish-Italic", 0],
+			["Sollten Sie eines Tages Arbeit suchen: Unser Schloss ist sehr groß und sehr schmutzig.", 25, "IMFellEnglish", 0],
+			["Hochachtungsvoll", 25, "IMFellEnglish", 2], ["Albus Dumbledore", 30, "HomemadeApple", 2], ["PS: Katzen sind erlaubt.", 24, "IMFellEnglish-Italic", 0]]:
+		var l := Label.new()
+		l.text = e[0]
+		l.add_theme_font_override("font", load("res://fonts/%s.woff" % e[2]))
+		l.add_theme_font_size_override("font_size", e[1])
+		l.add_theme_color_override("font_color", gruen)
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(700, 0)
+		l.horizontal_alignment = [HORIZONTAL_ALIGNMENT_LEFT, HORIZONTAL_ALIGNMENT_CENTER, HORIZONTAL_ALIGNMENT_RIGHT][e[3]]
+		l.modulate.a = 0.0
+		v.add_child(l)
+		absatz.append(l)
+	var weiter := Label.new()
+	weiter.text = "[%s]  weiter" % g.settings.name_von("interact")
+	weiter.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	weiter.add_theme_font_size_override("font_size", 17)
+	weiter.add_theme_color_override("font_color", Color(0.35, 0.25, 0.15))
+	weiter.modulate.a = 0.0
+	v.add_child(weiter)
+	pc.modulate.a = 0.0
+	var tw := ebene.create_tween()
+	tw.tween_property(pc, "modulate:a", 1.0, 0.7)
+	for l in absatz:
+		tw.tween_property(l, "modulate:a", 1.0, 0.8)
+		tw.tween_interval(clampf(l.text.length() * 0.022, 0.25, 1.9))
+	tw.tween_property(weiter, "modulate:a", 1.0, 0.4)
+	await g.get_tree().create_timer(0.35).timeout
+	# der erste Druck zeigt alles, der zweite schließt
+	while tw.is_running() and not Zeugnis._taste():
+		await g.get_tree().process_frame
+	if tw.is_running():
+		tw.custom_step(60.0)
+	var warte := 0.35
+	var auto := 1.5 if g.dev_mode != "" else INF
+	while warte > 0.0 or (not Zeugnis._taste() and auto > 0.0):
+		await g.get_tree().process_frame
+		warte -= g.get_process_delta_time()
+		auto -= g.get_process_delta_time()
+	g.audio.play("paper")
+	var zu := ebene.create_tween()
+	zu.tween_property(pc, "modulate:a", 0.0, 0.4)
+	zu.parallel().tween_property(grund, "modulate:a", 0.0, 0.4)
+	await zu.finished
+	ebene.queue_free()
 
 # gerahmter Brief über dem Schreibtisch
 func rahmen() -> void:
