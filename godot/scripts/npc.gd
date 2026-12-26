@@ -89,6 +89,50 @@ func setup(scene_path: String, kind := "student", h := 1.95, fern := false) -> v
 	bubble.visible = false
 	add_child(bubble)
 
+# Anbauteil fest am Kopf (Bart, Maske): versatz ab der Mitte zwischen den Augen, x links, y hoch, z nach vorn (Gesichtsseite)
+func am_kopf(o: Node3D, versatz := Vector3.ZERO) -> void:
+	_am_knochen(o, "head", ["eye.L", "eye.R"], versatz)
+
+# Todessermaske mit Kapuze: Haare und Bart darunter werden unsichtbar, sonst stechen sie durch den Stoff
+func maskieren() -> void:
+	am_kopf(HdProps.make("Todesser_Maske", Vector3.ZERO, 0.0, { "scale": 1.06 }), Vector3(0, -0.03, 0.03))
+	var weg := StandardMaterial3D.new()
+	weg.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	weg.albedo_color = Color(0, 0, 0, 0)
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for i in mi.mesh.get_surface_count():
+			var m := mi.mesh.surface_get_material(i)
+			if m != null and m.resource_name in ["Haare", "Bart"]:
+				mi.set_surface_override_material(i, weg)
+
+func in_hand(o: Node3D, versatz := Vector3.ZERO) -> void:
+	_am_knochen(o, "finger3-2.R", ["finger3-2.R"], versatz)
+
+func _am_knochen(o: Node3D, knochen: String, mitte: Array, versatz: Vector3) -> void:
+	var sks := model.find_children("*", "Skeleton3D", true, false)
+	var sk: Skeleton3D = sks[0] if not sks.is_empty() else null
+	if sk == null or sk.find_bone(knochen) < 0:
+		o.position = Vector3(0, head_h * 0.92, 0.1) + versatz
+		model.add_child(o)
+		return
+	var zu := Transform3D.IDENTITY          # Skelett -> Figur (Ruhehaltung, Blick nach +z)
+	var k: Node = sk
+	while k != self and k is Node3D:
+		if k != model:
+			zu = (k as Node3D).transform * zu
+		else:
+			zu = Transform3D(Basis.IDENTITY.scaled(model.scale), Vector3.ZERO) * zu
+		k = k.get_parent()
+	var c := Vector3.ZERO
+	for b in mitte:
+		c += zu * sk.get_bone_global_rest(sk.find_bone(b)).origin / mitte.size()
+	var ba := BoneAttachment3D.new()
+	ba.bone_name = knochen
+	sk.add_child(ba)
+	var soll := Transform3D(o.transform.basis, c + versatz)
+	ba.add_child(o)
+	o.transform = (zu * sk.get_bone_global_rest(sk.find_bone(knochen))).affine_inverse() * soll
+
 func set_map(n: String, important := true) -> void:
 	map_name = n
 	map_important = important

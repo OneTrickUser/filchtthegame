@@ -322,7 +322,7 @@ func step_mal(_fresh: bool) -> void:
 		var n := npc(["g_bellatrix", "g_lucius_malfoy", "g_snape"][i], RUNDE[i][0], 0.0)
 		n.look_target = null
 		if i > 0:
-			n.add_child(HdProps.make("Todesser_Maske", Vector3(0, 1.72, 0.115), 0.0))
+			n.maskieren()
 		boese.append({ "n": n, "k": 0, "warte": 0.0, "zorn": 0.0, "ziel": Vector3.ZERO, "zauber": 0.0 })
 	ui.show_hud(true)
 	ui.fade(0.0, 1.0)

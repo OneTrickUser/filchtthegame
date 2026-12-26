@@ -27,6 +27,7 @@ func build_feast(parent: Node3D, art := "fest") -> void:
 	match art:
 		"pruefung": _pulte()
 		"gericht": _baenke()
+		"ball": _ballsaal()
 		_: _tische()
 	_podest(art == "fest")
 	_kerzen()
@@ -146,6 +147,106 @@ func _baenke() -> void:
 				bank.append(Transform3D(Basis(Vector3.UP, PI / 2), p))
 				pulte.append(p)
 	HdProps.viele(root, "Hallenbank", bank)
+
+# Weihnachtsball: Tanzfläche frei, Bänke an den Wänden, verschneite Tannen mit Kugeln und Kerzen, Schnee vom Zauberhimmel
+func _ballsaal() -> void:
+	pulte.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 25
+	var bank: Array = []
+	for sx in [-1.0, 1.0]:
+		for z in [-14.0, -16.9, -23.6, -26.5]:
+			bank.append(Transform3D(Basis(Vector3.UP, PI if sx > 0 else 0.0), Vector3(sx * 7.75, 0, z)))
+	HdProps.viele(root, "Hallenbank", bank)
+	var tanne := HdPlants.mesh("Tanne_B", { "snow": 0.55 }).get_aabb()
+	var hoch := 5.6
+	var k := hoch / tanne.end.y
+	var breit := minf(1.45, maxf(tanne.size.x, tanne.size.z) * 0.5 * k)
+	var kugeln: Array = []
+	var farben: Array = []
+	var fl: Array = []
+	for sx in [-1.0, 1.0]:
+		for z in [-10.2, -20.3, -30.6]:
+			var p := Vector3(sx * 7.1, 0, z)
+			root.add_child(HdPlants.make("Tanne_B", p, rng.randf() * TAU, k, { "snow": 0.55 }))
+			add_collider(p + Vector3(0, 1.0, 0), Vector3(1.6, 2.0, 1.6))
+			for i in 54:
+				var f := (i + 0.5) / 54.0
+				var y := lerpf(0.75, hoch * 0.95, 1.0 - pow(1.0 - f, 1.5))
+				var a := i * 2.39996 + rng.randf() * 0.4
+				var r := breit * (1.0 - y / hoch) * rng.randf_range(0.80, 0.94)
+				var q := p + Vector3(cos(a) * r, y, sin(a) * r)
+				if i % 3 == 0:
+					fl.append(q + Vector3(0, 0.08, 0))
+				else:
+					kugeln.append(Transform3D(Basis().scaled(Vector3.ONE * rng.randf_range(0.8, 1.25)), q))
+					farben.append([Color(0.95, 0.66, 0.22), Color(0.82, 0.86, 0.92), Color(0.55, 0.72, 0.95)][i % 3 if rng.randf() < 0.7 else 0])
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = true
+	var sp := SphereMesh.new()
+	sp.radius = 0.055
+	sp.height = 0.11
+	sp.radial_segments = 20
+	sp.rings = 10
+	var km := StandardMaterial3D.new()
+	km.vertex_color_use_as_albedo = true
+	km.metallic = 1.0
+	km.roughness = 0.16
+	sp.material = km
+	mm.mesh = sp
+	mm.instance_count = kugeln.size()
+	for i in kugeln.size():
+		mm.set_instance_transform(i, kugeln[i])
+		mm.set_instance_color(i, farben[i])
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	root.add_child(mi)
+	HdProps.flammen(root, fl, 0.2, 0.0, [], 0.10)
+	for sx in [-1.0, 1.0]:       # kühles Winterlicht zwischen den Tannen
+		var ol := OmniLight3D.new()
+		ol.position = Vector3(sx * 4.6, 3.4, -21.0)
+		ol.light_color = Color(0.62, 0.78, 1.0)
+		ol.light_energy = 2.6
+		ol.omni_range = 13.0
+		root.add_child(ol)
+	var s := GPUParticles3D.new()
+	s.amount = 420
+	s.lifetime = 9.0
+	s.preprocess = 9.0
+	s.visibility_aabb = AABB(Vector3(-10, -10, -22), Vector3(20, 14, 44))
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(W * 0.45, 0.2, L * 0.44)
+	pm.direction = Vector3.DOWN
+	pm.spread = 12.0
+	pm.initial_velocity_min = 0.5
+	pm.initial_velocity_max = 0.75
+	pm.gravity = Vector3.ZERO
+	pm.turbulence_enabled = true
+	pm.turbulence_noise_strength = 0.25
+	pm.turbulence_noise_scale = 3.0
+	pm.scale_min = 0.6
+	pm.scale_max = 1.5
+	var gr := Gradient.new()       # schmilzt kurz über den Köpfen
+	gr.offsets = PackedFloat32Array([0.0, 0.1, 0.8, 1.0])
+	gr.colors = PackedColorArray([Color(1, 1, 1, 0), Color(1, 1, 1, 0.85), Color(1, 1, 1, 0.8), Color(1, 1, 1, 0)])
+	var gt := GradientTexture1D.new()
+	gt.gradient = gr
+	pm.color_ramp = gt
+	s.process_material = pm
+	var q2 := QuadMesh.new()
+	q2.size = Vector2.ONE * 0.035
+	var sm := StandardMaterial3D.new()
+	sm.albedo_texture = Station.puff_tex()
+	sm.vertex_color_use_as_albedo = true
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	sm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	q2.material = sm
+	s.draw_pass_1 = q2
+	s.position = Vector3(0, 8.2, -L / 2)
+	root.add_child(s)
 
 # Podest mit Lehrertisch, Eulenpult und den Stundengläsern der Häuser
 func _podest(gedeckt := true) -> void:

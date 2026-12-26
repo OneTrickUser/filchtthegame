@@ -69,6 +69,28 @@ func setup(game, p: Vector3, y: float) -> void:
 	rotation.y = y
 	blick = y
 
+static var _rausch: NoiseTexture2D
+static func _rauschen() -> NoiseTexture2D:
+	if _rausch == null:
+		_rausch = NoiseTexture2D.new()
+		_rausch.width = 256
+		_rausch.height = 256
+		_rausch.seamless = true
+		_rausch.generate_mipmaps = true
+		var nz := FastNoiseLite.new()
+		nz.noise_type = FastNoiseLite.TYPE_PERLIN
+		nz.frequency = 0.022
+		nz.fractal_octaves = 4
+		_rausch.noise = nz
+	return _rausch
+
+static func feuerfarbe(s: GPUParticles3D, tief: Color, mitte: Color, hell: Color, staerke := 1.0) -> void:
+	var m: ShaderMaterial = (s.draw_pass_1 as QuadMesh).material
+	m.set_shader_parameter("tief", Vector3(tief.r, tief.g, tief.b))
+	m.set_shader_parameter("mitte", Vector3(mitte.r, mitte.g, mitte.b))
+	m.set_shader_parameter("hell", Vector3(hell.r, hell.g, hell.b))
+	m.set_shader_parameter("staerke", staerke)
+
 static func _feuer(n: int, leben: float, strahl: bool) -> GPUParticles3D:
 	var s := GPUParticles3D.new()
 	s.amount = n
@@ -95,22 +117,12 @@ static func _feuer(n: int, leben: float, strahl: bool) -> GPUParticles3D:
 	var kt := CurveTexture.new()
 	kt.curve = kurve
 	pm.scale_curve = kt
-	var gr := Gradient.new()
-	gr.offsets = PackedFloat32Array([0.0, 0.2, 0.55, 1.0])
-	gr.colors = PackedColorArray([Color(1.0, 0.92, 0.6, 0.9), Color(1.0, 0.6, 0.16, 0.85), Color(0.85, 0.2, 0.03, 0.55), Color(0.10, 0.08, 0.08, 0.0)])
-	var gt := GradientTexture1D.new()
-	gt.gradient = gr
-	pm.color_ramp = gt
 	s.process_material = pm
 	var q := QuadMesh.new()
-	q.size = Vector2.ONE * (1.9 if strahl else 1.0)
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = Station.puff_tex()
-	m.vertex_color_use_as_albedo = true
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	q.size = Vector2.ONE * (1.9 if strahl else 1.15)
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/feuer.gdshader")
+	m.set_shader_parameter("rausch", _rauschen())
 	q.material = m
 	s.draw_pass_1 = q
 	return s

@@ -185,7 +185,7 @@ func step_kelch(_fresh: bool) -> void:
 	g.lnode(kelch)
 	var feuer := Drache._feuer(46, 0.9, false)
 	var pg: ParticleProcessMaterial = feuer.process_material
-	(pg.color_ramp as GradientTexture1D).gradient.colors = PackedColorArray([Color(0.8, 0.95, 1.0, 0.9), Color(0.3, 0.6, 1.0, 0.8), Color(0.1, 0.25, 0.9, 0.5), Color(0.05, 0.05, 0.2, 0.0)])
+	Drache.feuerfarbe(feuer, Color(0.008, 0.03, 0.42), Color(0.03, 0.22, 1.0), Color(0.45, 0.78, 1.0))
 	pg.emission_sphere_radius = 0.16
 	g.lnode(feuer)
 	feuer.global_position = kelch.global_position + Vector3(0, 0.98, 0)
@@ -270,8 +270,8 @@ func step_kelch(_fresh: bool) -> void:
 					g.audio.play("whoosh", 2.0, 0.8)
 					g.audio.play("splat", -2.0, 0.7)
 					n.path = []
-					var bart := HdProps.make("Falscher_Bart", Vector3(0, 1.50 * n.head_h / 1.95, 0.10), 0.0)
-					n.add_child(bart)
+					var bart := HdProps.make("Falscher_Bart", Vector3.ZERO, 0.0, { "scale": 0.8 })
+					n.am_kopf(bart, Vector3(0, -0.075, 0.0))
 					var hin := n.global_position + d.normalized() * 4.2
 					var tw := n.create_tween()
 					tw.tween_method(func(k: float): n.global_position = n.global_position.lerp(hin, 0.18) if k < 1.0 else hin, 0.0, 1.0, 0.7)
@@ -473,7 +473,7 @@ func step_ball(_fresh: bool) -> void:
 	g.control_lock = true
 	await ui.fade(1.0, 0.3)
 	_night()
-	_halle("gericht")
+	_halle("ball")
 	var deko: Array = []
 	var gm := HdProps.make("Grammophon", H(Vector3(-6.2, 0.86, -35.5)), 0.7, { "scale": 1.5 })
 	g.lnode(gm)
@@ -544,7 +544,7 @@ func step_ball(_fresh: bool) -> void:
 		n.go([H(BO + Vector3(0, 0, randf_range(-0.6, 0.6)))], 1.5)
 		var e := { "fertig": false, "zieht": false }
 		var fl := HdProps.make("Phiole_Blut", Vector3(0.28, 1.15, 0.22), 0.0, { "scale": 2.0 })
-		n.add_child(fl)
+		n.in_hand(fl, Vector3(0, -0.02, 0.05))
 		fl.name = "Flasche"
 		fl.visible = false
 		var it: Dictionary = g.add_interact({ "pos": func(): return n.global_position if is_instance_valid(n) else Vector3(0, -900, 0), "r": 2.2, "who": "filch", "label": "„FINGER WEG!“", "sound": "alert", "on_done": func():

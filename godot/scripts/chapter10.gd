@@ -316,7 +316,7 @@ func step_schlacht(_fresh: bool) -> void:
 				n.geist = true
 				n.look_target = null
 				if kommen % 4 != 2:
-					n.add_child(HdProps.make("Todesser_Maske", Vector3(0, 1.72, 0.115), 0.0))
+					n.maskieren()
 				n.go([Vector3(randf_range(-2.0, 2.0), 0, -34.0), Vector3(randf_range(-1.5, 1.5), 0, -46.0), Vector3(0, 0, -56.0)], 2.1 + minf(1.4, kommen * 0.08))
 				feinde.append({ "n": n, "st": "lauf", "t": 0.0, "spd": 2.1 + minf(1.4, kommen * 0.08) })
 			for i in range(feinde.size() - 1, -1, -1):
