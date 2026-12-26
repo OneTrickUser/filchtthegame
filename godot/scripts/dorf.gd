@@ -46,6 +46,7 @@ func _statue() -> void:
 	n.rotation.y = -PI / 2           # Gesicht zum Korridor
 	n.add_child(HdProps.make("Statue_Hexe", Vector3(0, 0, -0.3), 0.0, { "scale": 1.05 }))
 	var col := StaticBody3D.new()
+	col.collision_layer = 5          # auch die Kamera weicht ihr aus
 	var cs := CollisionShape3D.new()
 	var bs := BoxShape3D.new()
 	bs.size = Vector3(1.0, 2.2, 0.8)

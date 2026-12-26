@@ -42,7 +42,7 @@ func _erlass(i: int) -> Node3D:
 	var n := HdProps.make("Erlass", p, yaw)
 	g.lnode(n)
 	n.name = "Erlass_%d" % i
-	for e in [["Bildungserlass " + ERLASSE[i][0], 0.36, 38, Color(0.45, 0.06, 0.18)], [ERLASSE[i][1], 0.04, 34, Color(0.10, 0.07, 0.05)], ["D. J. Umbridge", -0.36, 30, Color(0.55, 0.1, 0.28)]]:
+	for e in [["Bildungserlass " + ERLASSE[i][0], 0.36, 33, Color(0.45, 0.06, 0.18)], [ERLASSE[i][1], 0.04, 34, Color(0.10, 0.07, 0.05)], ["D. J. Umbridge", -0.36, 30, Color(0.55, 0.1, 0.28)]]:
 		var l := Label3D.new()
 		l.text = e[0]
 		l.font = load("res://fonts/IMFellEnglish.woff")
@@ -152,6 +152,7 @@ func step_erlasse(_fresh: bool) -> void:
 		g.cine_end()
 		g.filch.yaw = PI
 		g.set_camera_behind(g.filch)
+		g.cam_yaw -= 0.4 * signf(p.x)      # Kamera zur Gangmitte, sonst steht eine Statue davor
 		g.control_lock = false
 	um.queue_free()
 	var um2 := npc("g_umbridge", g.filch.global_position + Vector3(-1.6, 0, 1.4), 0.0)
