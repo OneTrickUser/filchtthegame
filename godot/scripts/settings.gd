@@ -28,6 +28,9 @@ func load_file() -> void:
 	# Wer mit „einfacher Grafik“ startet (OpenGL), bekommt als Vorgabe die niedrige Stufe
 	if RenderingServer.get_current_rendering_method() == "gl_compatibility":
 		v.quality = 0
+	# eingebaute Laptop-Grafik: beim ersten Start sparsam anfangen, hochstellen geht immer
+	elif RenderingServer.get_video_adapter_type() == RenderingDevice.DEVICE_TYPE_INTEGRATED_GPU:
+		v.quality = 0
 	var cf := ConfigFile.new()
 	if cf.load(PATH) != OK:
 		return

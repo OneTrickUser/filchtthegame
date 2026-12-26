@@ -54,4 +54,74 @@ lathe("ku", (0, 0, 0), [(0, .012), (.150, .012), (.150, 0), (.158, 0), (.205, .3
 for y, r in ((.09, .173), (.21, .192)): lathe("ri", (0, y, 0), [(r - .002, -.007), (r + .005, 0), (r - .001, .007)], "Blech", 36)
 tube("he", [(C(a) * .212, .30 + S(a) * .17, 0) for a in [pi * i / 16 for i in range(17)]], .005, "Eisen", 8); cylx("gr", (0, .47, 0), .014, .11, "Holz_Dunkel", "x", 14, .003); [B(s * .212, .29, 0, .010, .045, .035, "Eisen", .003) for s in (-1, 1)]
 prop("Kroetenkuebel")
+
+# ---------------- Cornwall-Wichtel: 20 cm, Kopf wie eine Birne, Segelohren, dürre Glieder (Blick +z, Schwebepunkt = Bauch)
+koerper([[(0, -.012, -.004, .0185, 1.0), (0, .012, .000, .0165), (0, .034, .000, .0125), (0, .048, .003, .0085)],
+    [(0, .072, .004, .0290), (0, .092, .000, .0265), (0, .108, -.008, .014)], [(0, .062, .020, .016), (0, .052, .028, .009)],
+    [(0, .068, .030, .0062), (0, .064, .044, .0045), (0, .058, .052, .0032)]] +
+    [[(s * .024, .078, -.002, .0085), (s * .044, .092, -.010, .0075), (s * .066, .112, -.022, .0024)] for s in (-1, 1)] +
+    [[(s * .016, .036, 0, .0068), (s * .034, .016, .008, .0050), (s * .044, .004, .026, .0042), (s * .046, .004, .036, .0052)] for s in (-1, 1)] +
+    [[(s * .010, -.022, 0, .0085), (s * .016, -.048, .014, .0060), (s * .014, -.074, .002, .0044), (s * .016, -.080, .014, .0050), (s * .017, -.082, .024, .0030)] for s in (-1, 1)], "Haut_Wichtel", .0026, 3, .8)
+for s in (-1, 1):
+    ei(s * .0125, .078, .0255, .0088, "Auge_Schwarz", (1, 1.2, .7), 3); ei(s * .0105, .0825, .0312, .0022, "Zahn", (1, 1, .5), 1)
+    for i in range(3): tube("fi", [(s * (.046 + (i - 1) * .004), .004, .038), (s * (.047 + (i - 1) * .007), .001, .050)], [.0019, .0010], "Haut_Wichtel", 6)
+tube("mu", [(-.014, .0575, .0265), (-.006, .0535, .0320), (.006, .0535, .0320), (.014, .0575, .0265)], .0016, "Rachen", 6)
+for i in range(6): x = -.010 + i * .004; ei(x, .0560, .0315 - abs(x) * .25, .0016, "Zahn", (.8, 1.5, .8), 1)
+for i in range(9): a = R(-.9, .9); tube("ha", [(S(a) * .012, .112, -.010), (S(a) * .024, .130 + R(0, .010), -.016 + R(-.01, .01))], [.0013, .0004], "Haut_Wichtel", 5)
+prop("Wichtel")
+# Flügel (links; der rechte wird gespiegelt): zwei Libellenblätter mit Adern, Drehpunkt an der Schulter
+def blatt(L, w, auf):
+    bm = bmesh.new(); n = 14; o = []; u = []
+    for i in range(n + 1): t = i / n; b = w * math.sin(pi * t ** .72) ** .8; x = t * L; o.append(bm.verts.new((x * C(auf) - b * .35 * S(auf), 0, 0))); u.append((x, b))
+    bm.free(); P = []
+    for t, b in [(i / n, w * math.sin(pi * (i / n) ** .72) ** .8) for i in range(n + 1)]: P.append((t * L, b * .55, -b * .45))
+    bm = bmesh.new(); up = [bm.verts.new(V(x * C(auf) - h * S(auf), x * S(auf) + h * C(auf), -.010 - x * .12)) for x, h, _ in P]; lo = [bm.verts.new(V(x * C(auf) - h * S(auf), x * S(auf) + h * C(auf), -.010 - x * .12)) for x, _, h in P]
+    for i in range(n):
+        if (up[i].co - lo[i].co).length < 1e-6 and (up[i + 1].co - lo[i + 1].co).length < 1e-6: continue
+        try: bm.faces.new([up[i], up[i + 1], lo[i + 1], lo[i]])
+        except ValueError: pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-6); obj("bl", bm, "Fluegel_Wichtel")
+    for k in (-.6, -.15, .3, .75): tube("ad", [(x * C(auf) - y * S(auf), x * S(auf) + y * C(auf), -.0098 - x * .12) for x, y in [(t * L * .96, (h if k > 0 else -l) * abs(k)) for t, h, l in [(q[0] / L, q[1], q[2]) for q in P[::2]]]], .0006, "Haut_Wichtel", 4)
+blatt(.105, .036, .42); blatt(.075, .026, -.25)
+prop("Wichtel_Fluegel")
+
+# ---------------- Vogelkäfig aus Messing: Ø 0,34, Kuppel, Ring, offene Klappe vorn
+lathe("bo", (0, 0, 0), [(0, 0), (.165, 0), (.174, .010), (.174, .034), (.166, .040), (.160, .018), (0, .018)], "Messing", 40)
+for i in range(22):
+    a = 2 * pi * i / 22
+    if 4 <= i <= 7: tube("st", [(C(a) * .165, y, S(a) * .165) for y in (.225, .27)] + [(C(a) * .165 * C(b), .27 + .125 * S(b), S(a) * .165 * C(b)) for b in [pi / 2 * k / 7 for k in range(1, 8)]], .0021, "Messing", 6); continue
+    tube("st", [(C(a) * .165, .036, S(a) * .165), (C(a) * .165, .27, S(a) * .165)] + [(C(a) * .165 * C(b), .27 + .125 * S(b), S(a) * .165 * C(b)) for b in [pi / 2 * k / 7 for k in range(1, 8)]], .0021, "Messing", 6)
+for y in (.225, .27): tube("ri", [(C(a) * .167, y, S(a) * .167) for a in [2 * pi * i / 40 for i in range(40)]], .0036, "Messing", 8, True)
+lathe("kn", (0, .392, 0), [(0, .030), (.010, .026), (.014, .016), (.020, .004), (.030, 0), (.026, -.006), (0, -.006)], "Messing", 20)
+tube("tr", [(C(a) * .034, .452 + S(a) * .034, 0) for a in [2 * pi * i / 24 for i in range(24)]], .0045, "Messing", 8, True)
+tube("sg", [(-.150, .14, 0), (.150, .14, 0)], .0055, "Holz_Dunkel", 10)
+prop("Wichtelkaefig")
+tube("ra", [(-.082, 0, 0), (.082, 0, 0), (.082, .185, 0), (-.082, .185, 0)], .0036, "Messing", 8, True)
+for i in range(1, 7): x = -.082 + i * .164 / 7; tube("gi", [(x, 0, 0), (x, .185, 0)], .0021, "Messing", 6)
+tube("ri", [(.060 + C(a) * .012, .095 + S(a) * .012, .006) for a in [2 * pi * i / 16 for i in range(16)]], .0022, "Eisen", 6, True)
+prop("Wichtelkaefig_Klappe")
+
+# ---------------- Das Monsterbuch der Monster: 0,30 × 0,38 × 0,11. Buchrücken hinten (−z), Maul vorn. Unterteil und Deckel getrennt, Drehpunkt Deckel = Rückenkante oben
+def deckel(y, dicht):
+    o = B(0, y, 0, .30, .022, .38, "Fell_Hund", .010); m = o.modifiers.new("s", "SUBSURF"); m.levels = m.render_levels = 3; m.subdivision_type = "SIMPLE"; bake(o)
+    zotteln(o, dicht, lambda g: .050 if abs(g.x) < .13 else .036, lambda g: (g.x * 3.0, -.5 if y > .05 else -.1, g.z * 2.0), lambda g: False, .013, "Fell_Hund_Z")
+deckel(.014, 700)
+B(0, .052, .006, .276, .054, .350, "Papier", .006)
+for k in range(9): B(0, .030 + k * .0055, .006, .2775, .0010, .3515, "Pergament_Amt", 0)
+tube("zu", [(0, .082, -.02), (0, .088, .10), (.004, .086, .18), (.010, .066, .235), (.012, .040, .262)], [.030, .036, .034, .026, .012], "Zunge", 14)
+for s in (-1, 1):
+    for i in range(8): o = lathe("za", (0, 0, 0), [(.0085, 0), (.0065, .016), (.0005, R(.030, .042))], "Zahn", 7); o.location = V(s * .136, .078, -.10 + i * .037)
+for i in range(7): o = lathe("za", (0, 0, 0), [(.0090, 0), (.0070, .018), (.0005, R(.032, .046))], "Zahn", 7); o.location = V(-.108 + i * .036, .078, .176)
+o = B(0, .055, -.186, .30, .100, .020, "Leder_Dunkel", .008); [tube("bu", [(-.150, y, -.197), (0, y, -.203), (.150, y, -.197)], .006, "Leder_Braun", 8) for y in (.026, .055, .084)]
+for s in (-1, 1): [tube("be", [(s * .150, .014, -.10 + i * .10), (s * .185, .034, -.09 + i * .10), (s * .205, .002, -.08 + i * .10)], [.010, .007, .003], "Horn_Dunkel", 7) for i in range(3)]
+prop("Monsterbuch_Unten")
+deckel(.012, 900)
+for s in (-1, 1):
+    for i in range(8): o = lathe("za", (0, 0, 0), [(.0085, 0), (.0065, .014), (.0005, R(.026, .038))], "Zahn", 7); rot(o, x=pi); o.location = V(s * .134, .002, -.082 + i * .037)
+for i in range(6): o = lathe("za", (0, 0, 0), [(.0090, 0), (.0070, .016), (.0005, R(.028, .042))], "Zahn", 7); rot(o, x=pi); o.location = V(-.090 + i * .036, .002, .180)
+B(0, -.001, 0, .270, .004, .345, "Rachen", .001)
+for x, z, r in ((-.066, .118, .021), (.066, .118, .021), (-.026, .150, .015), (.026, .150, .015)):
+    ei(x, .030, z, r, "Auge_Gelb", (1, 1, 1), 3); ei(x, .030 + r * .45, z + r * .72, r * .42, "Auge_Schwarz", (.5, 1.2, .8), 2)
+    tube("li", [(x + C(a) * r * 1.02, .030 + S(a) * r * .55 + r * .25, z - S(a) * r * .5) for a in [pi * k / 8 for k in range(9)]], r * .24, "Leder_Dunkel", 8)
+prop("Monsterbuch_Oben")
 export(OUT)

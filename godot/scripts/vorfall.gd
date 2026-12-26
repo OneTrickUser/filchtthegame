@@ -2,11 +2,13 @@
 #   niffler   Ein Niffler hat Filchs Schlüsselbund. Anschleichen, mit einem Sickel ködern oder Mrs. Norris vorschicken. Dreimal packen.
 #   kroeten   Trevors Verwandtschaft hüpft durch Hof und Korridor. Zehn Kröten in den Kübel, bevor McGonagall kommt.
 #   flut      Peeves hat die Ventile aufgedreht. Vier Räder zudrehen, ehe das Wasser im Korridor kniehoch steht.
+#   wichtel   Acht Cornwall-Wichtel im Hof. Laternenlicht und Stillstehen lockt sie an; Käfig zuschlagen, bevor sie zwicken.
+#   buecher   (ab Jahr 3) Fünf Monsterbücher schnappen nach Schuhen. Von hinten den Buchrücken streicheln; Mrs. Norris lenkt ab.
 class_name Vorfall
 extends Node3D
 
-const ARTEN := ["niffler", "kroeten", "flut"]
-const NAMEN := { "niffler": "Ein Niffler ist los!", "kroeten": "Krötenalarm!", "flut": "Land unter!" }
+const ARTEN := ["niffler", "kroeten", "wichtel", "flut", "buecher"]
+const NAMEN := { "niffler": "Ein Niffler ist los!", "kroeten": "Krötenalarm!", "flut": "Land unter!", "wichtel": "Wichtel los!", "buecher": "Bissige Bücher!" }
 const HOF := [Vector3(-6, 0, -13), Vector3(4, 0, -15), Vector3(16, 0, -8), Vector3(16.5, 0, 9), Vector3(-5, 0, 6), Vector3(-13, 0, 14), Vector3(8, 0, 16.6), Vector3(-15, 0, -4)]
 const GANG := [Vector3(-1.6, 0, -27.0), Vector3(1.5, 0, -33.0), Vector3(-1.4, 0, -39.0), Vector3(1.6, 0, -45.0), Vector3(-1.5, 0, -51.0)]
 const VENTILE := [Vector3(-3.42, 0, -29.4), Vector3(3.42, 0, -36.0), Vector3(-3.42, 0, -44.4), Vector3(3.42, 0, -50.6)]
@@ -41,6 +43,17 @@ var peeves_t := 0.0
 var abfluss := false
 var schulter := false              # Mrs. Norris reitet auf Filchs Schultern durchs Wasser
 
+# Wichtel
+var wi: Array = []
+var wi_n := 0
+var wi_zwick := 0.0
+var wi_zu := 0.0
+var kaefig: Node3D
+var kaefig_hand: BoneAttachment3D
+# Monsterbücher
+var bu: Array = []
+var bu_n := 0
+
 func setup(game, f) -> void:
 	g = game
 	fr = f
@@ -64,7 +77,8 @@ func heute() -> String:
 	var h: int = absi(hash("vf%d-%d" % [int(g.chapter), g.day])) % 100
 	if int(g.ruf.wege.get("vf_kap", 0)) == int(g.chapter) and h >= 45:
 		return ""
-	return ARTEN[(int(g.ruf.wege.get("vf_n", 0)) + int(g.chapter)) % 3]
+	var a: String = ARTEN[(int(g.ruf.wege.get("vf_n", 0)) + int(g.chapter)) % ARTEN.size()]
+	return "wichtel" if a == "buecher" and int(g.chapter) < 6 else a          # Hagrid führt das Buch erst in Jahr 3 ein
 
 func spawn() -> void:
 	_schluss()
@@ -83,16 +97,23 @@ func spawn() -> void:
 			_kroeten()
 		"flut":
 			_flut()
+		"wichtel":
+			_wichtel()
+		"buecher":
+			_buecher()
 	g.audio.play("alert", -10.0, 1.1)
 	g.ui.toast("[b]%s[/b]\n[font_size=18]%s[/font_size]" % [NAMEN[art], { "niffler": "Er hat den SCHLÜSSELBUND. Draußen im Hof hat jemand ihn graben sehen.",
-		"kroeten": "Zehn Kröten in Hof und Korridor. Trevor hat Familie.", "flut": "Aus dem Korridor läuft Wasser. Und jemand lacht."}[art]], 4.5)
+		"kroeten": "Zehn Kröten in Hof und Korridor. Trevor hat Familie.", "flut": "Aus dem Korridor läuft Wasser. Und jemand lacht.",
+		"wichtel": "Frisch gefangen, hat Lockhart gesagt. Frisch entkommen, sagt Filch.", "buecher": "Fünf „Monsterbücher der Monster“ sind aus der Bibliothek ausgebüxt."}[art]], 4.5)
 
 func liste() -> Array:
 	if art == "":
 		return []
-	return [{ "id": "vorfall", "title": NAMEN[art], "area": "castle", "status": "open", "pay": { "niffler": "alles, was er im Beutel hat", "kroeten": "1 Sickel je Kröte, 4 extra für alle zehn", "flut": "14 Sickel, Ansehen bei den Lehrern" }[art],
+	return [{ "id": "vorfall", "title": NAMEN[art], "area": "castle", "status": "open", "pay": { "niffler": "alles, was er im Beutel hat", "kroeten": "1 Sickel je Kröte, 4 extra für alle zehn", "wichtel": "2 Sickel je Wichtel, mehrere auf einmal bringen extra", "buecher": "2 Sickel je Buch, 4 extra von Madam Pince", "flut": "14 Sickel, Ansehen bei den Lehrern" }[art],
 		"desc": { "niffler": "Er rennt weg, sobald er Schritte hört. Also schleichen. Oder einen Sickel als Köder hinlegen. Vor Mrs. Norris erstarrt er. Dreimal packen, er windet sich heraus.",
 			"kroeten": "Einsammeln, bevor sie bei McGonagall im Teewasser sitzen. Mrs. Norris darf auch.",
+			"wichtel": "Wichtel lieben Licht. Laterne an, im Hof still stehen, und sie kommen näher. Käfig zuschlagen, wenn möglichst viele um Filch kreisen. Aber nicht zu lange warten: Sie zwicken. Mrs. Norris fängt sie im Sprung.",
+			"buecher": "Sie jagen alles, was Schuhe hat. Von HINTEN an den Buchrücken und streicheln (halten). Mrs. Norris kann sie ablenken: Einfach mit [Q] wechseln und sie herumlocken.",
 			"flut": "Peeves hat im Korridor vier Ventile aufgedreht. Zudrehen, bevor das Wasser im Büro steht. Achtung: Er dreht sie wieder auf." }[art], "spawn": Callable() }]
 
 func _it(o: Dictionary) -> Dictionary:
@@ -116,6 +137,12 @@ func _schluss() -> void:
 	da.clear()
 	kr.clear()
 	rad.clear()
+	wi.clear()
+	bu.clear()
+	if is_instance_valid(kaefig_hand):
+		kaefig_hand.queue_free()
+	kaefig = null
+	kaefig_hand = null
 	nf = null
 	nf_koeder = null
 	wasser = null
@@ -146,6 +173,10 @@ func _process(dt: float) -> void:
 			_kroeten_tick(dt)
 		"flut":
 			_flut_tick(dt)
+		"wichtel":
+			_wichtel_tick(dt)
+		"buecher":
+			_buecher_tick(dt)
 
 # ================================================================ Der Niffler
 func _niffler() -> void:
@@ -516,3 +547,271 @@ func _absteigen() -> void:
 	g.cat.set_collision_layer_value(2, true)
 	var y: float = g.filch.model.rotation.y
 	g.place_actor(g.cat, g.filch.global_position + Vector3(-sin(y) * 0.6, 0.1, -cos(y) * 0.6), y)
+
+# ================================================================ Wichtel
+const WICHTEL := 8
+
+func _wichtel() -> void:
+	wi_n = 0
+	wi_zwick = 0.0
+	wi_zu = 0.0
+	for i in WICHTEL:
+		var h: Vector3 = HOF[i % HOF.size()] * 0.85
+		h.y = _boden(h)
+		var n := _dazu(Node3D.new(), h + Vector3(0, 2.4, 0))
+		var k := Node3D.new()
+		n.add_child(k)
+		k.add_child(HdProps.make("Wichtel", Vector3(0, -0.02, 0)))
+		var fl: Array = []
+		for s in [1.0, -1.0]:
+			var f := Node3D.new()
+			f.position = Vector3(0.006 * s, 0.022, -0.012)
+			f.scale = Vector3(s, 1, 1)
+			f.add_child(HdProps.make("Wichtel_Fluegel", Vector3.ZERO))
+			k.add_child(f)
+			fl.append(f)
+		n.scale = Vector3.ONE * randf_range(1.25, 1.5)
+		wi.append({ "n": n, "k": k, "fl": fl, "heim": h, "ph": randf() * TAU, "lock": 0.0, "mut": randf_range(0.8, 1.25), "scheu": 0.0, "v": Vector3.ZERO, "dreh": 1.0 if i % 2 == 0 else -1.0 })
+	# der Käfig hängt in der linken Hand
+	var sk: Skeleton3D = g.filch.model.find_child("Skeleton3D", true, false)
+	if sk:
+		kaefig_hand = BoneAttachment3D.new()
+		kaefig_hand.bone_name = "finger3-2.L"
+		sk.add_child(kaefig_hand)
+	kaefig = _dazu(HdProps.make("Wichtelkaefig", Vector3.ZERO), g.filch.global_position)
+	var kl := HdProps.make("Wichtelkaefig_Klappe", Vector3(0, 0.038, 0.163))
+	kl.name = "Klappe"
+	kaefig.add_child(kl)
+	_kaefig_halten()
+	_it({ "pos": func(): return g.filch.global_position, "r": 1.0, "who": "filch", "extra": true, "rang": -2.0, "immer": true,
+		"label": func(): return "Käfig zuschlagen  (%d %s)" % [_nahe().size(), "Wichtel"],
+		"cond": func(): return art == "wichtel" and wi_zu <= 0.0 and not _nahe().is_empty(), "on_done": _zuschlagen })
+
+func _nahe() -> Array:
+	var m: Vector3 = g.filch.global_position + Vector3(0, 1.35, 0)
+	return wi.filter(func(w): return w.lock > 0.75 and (w.n.global_position - m).length() < 1.5)
+
+func _kaefig_halten() -> void:
+	if not is_instance_valid(kaefig):
+		return
+	if kaefig_hand and g.filch.is_visible_in_tree():
+		var p: Vector3 = kaefig_hand.global_position - Vector3(0, 0.49, 0)
+		if p.is_finite():
+			kaefig.global_position = p
+	var y: float = g.filch.model.global_rotation.y
+	kaefig.rotation = Vector3(sin(g.t * 3.0) * 0.03 + minf(g.filch.speed, 4.0) * 0.03 * sin(g.t * 9.0), y + PI * 0.15, 0)
+	(kaefig.get_node("Klappe") as Node3D).rotation.y = lerpf((kaefig.get_node("Klappe") as Node3D).rotation.y, 0.0 if wi_zu > 0.55 else 0.75, 0.3)
+
+func _zuschlagen() -> void:
+	var l := _nahe()
+	wi_zu = 1.3
+	wi_zwick = 0.0
+	g.audio.play("clank", -3.0, 1.5)
+	for w in l:
+		wi.erase(w)
+		wi_n += 1
+		var n: Node3D = w.n
+		da.erase(n)
+		n.reparent(kaefig)
+		var tw := n.create_tween().set_parallel()
+		tw.tween_property(n, "position", Vector3(randf_range(-0.075, 0.075), randf_range(0.08, 0.24), randf_range(-0.075, 0.075)), 0.28)
+		tw.tween_property(n, "scale", Vector3.ONE * 0.6, 0.28)
+	for w in wi:                      # der Rest erschrickt
+		w.lock *= 0.4
+		w.scheu = randf_range(1.5, 3.0)
+	var bonus: int = [0, 0, 1, 3, 5, 8, 10, 13, 16][mini(l.size(), 8)]
+	g.add_sickel(l.size() * 2 + bonus, "%d Wichtel%s" % [l.size(), " auf einen Schlag" if l.size() > 1 else ""])
+	if l.size() >= 3:
+		g.bubble(g.filch, ["DREI auf einen Streich! Und ganz ohne Zauberstab!", "So macht man das, Lockhart. SO."].pick_random(), 2.6, 2.25)
+	if wi.is_empty():
+		_wichtel_ende()
+
+func _wichtel_ende() -> void:
+	_fertig()
+	if wi_n >= WICHTEL:
+		g.add_ansehen(2.0, "Alle Wichtel im Käfig. Flitwick klatscht")
+	else:
+		g.add_ansehen(-1.0, "Ein paar Wichtel wohnen jetzt im Kronleuchter")
+	art = "fertig"
+	for i in 90:                      # noch kurz mit dem vollen Käfig herumstehen
+		await get_tree().process_frame
+		if art != "fertig":
+			return
+		wi_zu = 1.0
+		_kaefig_halten()
+	if art == "fertig":
+		_schluss()
+
+func _wichtel_tick(dt: float) -> void:
+	wi_zu = maxf(0.0, wi_zu - dt)
+	var F: Actor = g.filch
+	var licht: bool = F.lantern_mode == 0 and F.is_visible_in_tree()
+	var ruhig: bool = F.speed < 0.25 or F.sneaking
+	for w in wi.duplicate():
+		var n: Node3D = w.n
+		var ziel_d: float = Vector2(F.global_position.x - w.heim.x, F.global_position.z - w.heim.z).length()
+		w.scheu = maxf(0.0, w.scheu - dt)
+		if licht and ruhig and w.scheu <= 0.0 and ziel_d < 9.5 and F.global_position.y > -1.0 and F.global_position.y < 6.0:
+			w.lock = minf(1.0, w.lock + dt * 0.115 * w.mut)
+		else:
+			w.lock = maxf(0.0, w.lock - dt * (0.10 if ruhig else 0.32))
+		w.ph += dt * (1.0 + w.lock * 1.5) * w.dreh
+		var l: float = smoothstep(0.0, 0.85, w.lock)
+		var r := lerpf(2.4, 0.85, l)
+		var mitte: Vector3 = (w.heim + Vector3(0, 2.3, 0)).lerp(F.global_position + Vector3(0, 1.45, 0), l)
+		var z := mitte + Vector3(sin(w.ph) * r, sin(w.ph * 1.7 + w.mut * 9.0) * lerpf(0.7, 0.3, l), cos(w.ph) * r)
+		var v: Vector3 = (z - n.global_position) * 3.2 + Vector3(sin(g.t * 11.0 + w.mut * 30.0), cos(g.t * 13.0 + w.mut * 50.0), sin(g.t * 9.0 + w.mut * 70.0)) * 0.6
+		w.v = (w.v as Vector3).lerp(v.limit_length(7.0), 1.0 - exp(-7.0 * dt))
+		n.global_position += w.v * dt
+		n.global_position.y = maxf(n.global_position.y, _boden(n.global_position) + 0.35)
+		if Vector2(w.v.x, w.v.z).length() > 0.3:
+			var blick := atan2(w.v.x, w.v.z) if l < 0.7 else atan2(F.global_position.x - n.global_position.x, F.global_position.z - n.global_position.z)
+			n.rotation.y = lerp_angle(n.rotation.y, blick, 1.0 - exp(-9.0 * dt))
+		(w.k as Node3D).rotation.x = clampf((w.v as Vector3).length() * 0.09, 0.0, 0.6)
+		for i in 2:
+			(w.fl[i] as Node3D).rotation.y = (0.35 + 0.75 * sin(g.t * 62.0 + w.mut * 20.0)) * (1.0 if i == 0 else -1.0)
+		# Mrs. Norris schnappt im Sprung zu
+		if g.active == g.cat and not g.cat.is_on_floor() and (n.global_position - (g.cat.global_position + Vector3(0, 0.3, 0))).length() < 0.75:
+			wi.erase(w)
+			da.erase(n)
+			n.queue_free()
+			wi_n += 1
+			g.audio.play("meow", -4.0, 1.3)
+			g.add_sickel(3, "Mrs. Norris hat einen Wichtel erlegt")
+			if wi.is_empty():
+				_wichtel_ende()
+				return
+	# zu viele zu lange: Es wird gezwickt
+	var nah := _nahe()
+	wi_zwick = wi_zwick + dt * (nah.size() - 0.4) if not nah.is_empty() else maxf(0.0, wi_zwick - dt)
+	if wi_zwick > 7.0:
+		wi_zwick = 2.0
+		g.hurt(4.0, ["Gezwickt! Am Ohr!", "Wichtel! In den HAAREN!", "Er hat die Laterne geklaut! … Und wieder verloren.", "AU! Nicht die Nase!"].pick_random())
+		nah[0].lock = 0.0
+		nah[0].scheu = 3.0
+	_kaefig_halten()
+	if zeit > 300.0:
+		g.ui.toast("Den Rest holt sich Flitwick. Mit einem Wink. Angeber.", 3.0)
+		_wichtel_ende()
+
+# ================================================================ Monsterbücher
+func _buecher() -> void:
+	bu_n = 0
+	var orte: Array = [HOF[0], HOF[4], HOF[1], GANG[1], GANG[3]]
+	for p: Vector3 in orte:
+		p.y = _boden(p)
+		var n := _dazu(Node3D.new(), p)
+		n.rotation.y = randf() * TAU
+		n.add_child(HdProps.make("Monsterbuch_Unten", Vector3.ZERO))
+		var o := HdProps.make("Monsterbuch_Oben", Vector3.ZERO)
+		var gelenk := Node3D.new()
+		gelenk.position = Vector3(0, 0.092, -0.18)
+		o.position = Vector3(0, 0, 0.18)
+		gelenk.add_child(o)
+		n.add_child(gelenk)
+		n.scale = Vector3.ONE * 1.25
+		var e := { "n": n, "o": gelenk, "heim": p, "v": 0.0, "auf": 0.2, "kaut": 0.0, "zahm": 0.0, "ph": randf() * TAU, "it": null, "laut": 0.0 }
+		bu.append(e)
+		e.it = _it({ "pos": func(): return n.global_position if is_instance_valid(n) else Vector3(0, -100, 0), "r": 1.3, "who": "filch", "hold": 1.0, "immer": true, "extra": true, "rang": -1.0, "anim": "tinker", "sound": "schnurren",
+			"label": "Buchrücken streicheln", "cond": func(): return art == "buecher" and _hinten(e), "on_progress": func(_f): e.zahm = 0.35, "on_done": func(): _buch_zu(e) })
+
+# Steht Filch hinter dem Buch (oder kaut es gerade)?
+func _hinten(e: Dictionary) -> bool:
+	if not is_instance_valid(e.n):
+		return false
+	var d: Vector3 = g.filch.global_position - e.n.global_position
+	return e.kaut > 0.0 or e.zahm > 0.0 or absf(wrapf(atan2(d.x, d.z) - e.n.rotation.y, -PI, PI)) > 1.75
+
+func _buch_zu(e: Dictionary) -> void:
+	if not bu.has(e):
+		return
+	bu.erase(e)
+	g.remove_interact(e.it)
+	bu_n += 1
+	var n: Node3D = e.n
+	(e.o as Node3D).rotation.x = 0.0
+	var tw := n.create_tween()
+	tw.tween_property(n, "position:y", n.position.y + 0.9, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(n, "scale", Vector3.ONE * 0.3, 0.35)
+	tw.tween_callback(n.queue_free)
+	g.audio.play("schnurren", -4.0, 0.7)
+	g.add_sickel(2, "Monsterbuch %d von 5: schnurrt" % bu_n)
+	if bu_n in [1, 3]:
+		g.bubble(g.filch, "Man muss es STREICHELN. Wer denkt sich so was aus? … Hagrid." if bu_n == 1 else "Ja, fein. Feines Buch. … Hat das jemand gesehen?", 3.0, 2.25)
+	if bu.is_empty():
+		_buecher_ende()
+
+func _buecher_ende() -> void:
+	_fertig()
+	if bu_n >= 5:
+		g.add_sickel(4, "Dank von Madam Pince")
+		g.add_ansehen(2.0, "Madam Pince hat gelächelt. Zum ersten Mal seit 1974")
+	else:
+		g.add_ansehen(-1.0, "Ein Buch hat Percys Umhang gefressen. Mit Percy darin")
+	_schluss()
+
+func _buecher_tick(dt: float) -> void:
+	var F: Actor = g.filch
+	for e in bu:
+		var n: Node3D = e.n
+		e.kaut = maxf(0.0, e.kaut - dt)
+		e.zahm = maxf(0.0, e.zahm - dt)
+		e.laut = maxf(0.0, e.laut - dt)
+		e.ph += dt
+		# Beute: wer näher ist – und Schleichende fallen erst spät auf
+		var df: float = Vector2(F.global_position.x - n.global_position.x, F.global_position.z - n.global_position.z).length() + absf(F.global_position.y - n.global_position.y)
+		var dc: float = Vector2(g.cat.global_position.x - n.global_position.x, g.cat.global_position.z - n.global_position.z).length() + absf(g.cat.global_position.y - n.global_position.y)
+		var beute: Actor = null
+		if dc < 6.0 and (g.active == g.cat or dc < df - 0.8):
+			beute = g.cat
+		elif df < (1.5 if F.sneaking else 6.0):
+			beute = F
+		var ziel_v := 0.0
+		var maul := 0.16 + 0.05 * sin(e.ph * 2.2)
+		var z: Vector3 = e.heim
+		if e.zahm > 0.0:
+			maul = 0.03
+		elif e.kaut > 0.0:
+			maul = 0.14 + 0.12 * absf(sin(e.ph * 9.0))
+		elif beute != null:
+			z = beute.global_position
+			ziel_v = 2.9
+			maul = 0.5 + 0.38 * sin(e.ph * 13.0)
+			if e.laut <= 0.0:
+				e.laut = randf_range(2.2, 4.0)
+				g.audio.play("roecheln", -13.0, 1.7)
+		elif _hd2(n, e.heim) > 0.6:
+			ziel_v = 1.4
+		var d := Vector3(z.x - n.global_position.x, 0, z.z - n.global_position.z)
+		if ziel_v > 0.0 and d.length() > 0.05:
+			var soll := atan2(d.x, d.z)
+			var ab := wrapf(soll - n.rotation.y, -PI, PI)
+			n.rotation.y += clampf(ab, -1.7 * dt, 1.7 * dt)          # dreht nur langsam: man kommt herum
+			if absf(ab) > 1.0:
+				ziel_v *= 0.15
+			if beute != null and d.length() < 0.62 and absf(ab) < 0.9:
+				if beute == F:
+					e.kaut = 2.8
+					ziel_v = 0.0
+					g.audio.play("clank", -5.0, 0.6)
+					g.hurt(5.0, ["Es hat den SCHUH!", "Gebissen! Von einem SCHULBUCH!", "Kapitel eins: Aua."].pick_random())
+				else:
+					ziel_v = 0.0
+		e.v = lerpf(e.v, ziel_v, 1.0 - exp(-6.0 * dt))
+		if e.v > 0.05:
+			var neu: Vector3 = n.global_position + Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)) * e.v * dt
+			neu.y = _boden(neu)
+			if absf(neu.y - _boden(n.global_position)) < 0.25 and Wege.gerade(n.get_world_3d().direct_space_state, n.global_position, neu + Vector3(sin(n.rotation.y), 0, cos(n.rotation.y)) * 0.2, 0.12):
+				n.global_position.x = neu.x
+				n.global_position.z = neu.z
+		var hopp: float = absf(sin(e.ph * 8.0)) * 0.10 * clampf(e.v / 2.0, 0.0, 1.0)
+		n.global_position.y = lerpf(n.global_position.y, _boden(n.global_position) + hopp, 1.0 - exp(-20.0 * dt))
+		n.rotation.z = sin(e.ph * 8.0) * 0.10 * clampf(e.v / 2.0, 0.0, 1.0)
+		e.auf = lerpf(e.auf, maul, 1.0 - exp(-18.0 * dt))
+		(e.o as Node3D).rotation.x = -e.auf
+	if zeit > 300.0:
+		g.ui.toast("Die übrigen Bücher sind im Wald. Hagrid freut sich.", 3.0)
+		_buecher_ende()
+
+func _hd2(n: Node3D, p: Vector3) -> float:
+	return Vector2(p.x - n.global_position.x, p.z - n.global_position.z).length()
