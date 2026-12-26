@@ -287,11 +287,25 @@ func still() -> void:
 	var i := 0
 	for v in OS.get_environment("CAMS").split(";"):
 		var up := Annex.Y0 if v.begins_with("a") else 0.0
-		var f := v.trim_prefix("a").split_floats(",")
+		var f := v.trim_prefix("a").trim_prefix("c").trim_prefix("e").split_floats(",")
 		var p := Vector3(f[0], f[1] + up, f[2])
 		c.fov = f[6] if f.size() > 6 else 65.0
 		c.global_position = p
 		c.look_at(Vector3(f[3], f[4] + up, f[5]))
+		if v.begins_with("c") or v.begins_with("e"):      # Zugfahrt: c = im Abteil, e = Schlusseinstellung (Werte = Anteil 0..1)
+			var r: TrainRide = m.level_root.get_node("TrainRide")
+			if v.begins_with("c"):
+				r.cars[2].ext.visible = false
+				m.sun.light_energy *= 0.25
+				var tf := r.compartment.global_transform
+				c.global_position = tf * p
+				c.look_at(tf * Vector3(f[3], f[4], f[5]))
+			else:
+				r.cars[2].ext.visible = true
+				var es := r.end_shot(f[0])
+				c.fov = es[2]
+				c.global_position = es[0]
+				c.look_at(es[1])
 		c.current = true
 		if m.grounds and OS.get_environment("FILCH") == "1":
 			pass

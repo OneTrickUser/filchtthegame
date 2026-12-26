@@ -57,8 +57,8 @@ func build(game) -> void:
 func _terrain(noise: FastNoiseLite) -> void:
 	var stool := SurfaceTool.new()
 	stool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var N := 110
-	var x0 := -550.0; var z0 := 120.0; var cs := 10.0
+	var N := 184
+	var x0 := -550.0; var z0 := 120.0; var cs := 6.0
 	var hs := []
 	for j in N + 1:
 		var row := []
@@ -71,30 +71,26 @@ func _terrain(noise: FastNoiseLite) -> void:
 				Vector3(x0 + (i + 1) * cs, hs[j + 1][i + 1], z0 - (j + 1) * cs), Vector3(x0 + i * cs, hs[j + 1][i], z0 - (j + 1) * cs)]
 			for idx in [0, 2, 1, 0, 3, 2]:
 				var v: Vector3 = p[idx]
-				var f := clampf(v.y / 45.0, 0.0, 1.0)
-				var c := Color(0.16, 0.22, 0.1).lerp(Color(0.34, 0.31, 0.27), smoothstep(0.55, 0.95, f))
-				if v.y < 0.2:
-					c = Color(0.25, 0.22, 0.16)
-				c = c.darkened(noise.get_noise_2d(v.x * 7.0, v.z * 7.0) * 0.25)
-				stool.set_color(c)
+				var bed := 1.0 - smoothstep(4.0, 9.0, absf(v.x - A * sin(-v.z / R)))
+				stool.set_color(Color(0, maxf(bed, smoothstep(1.0, -3.0, v.y)), 0))
 				stool.add_vertex(v)
+	stool.index()
 	stool.generate_normals()
 	var mi := MeshInstance3D.new()
 	mi.mesh = stool.commit()
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.roughness = 1.0
-	mi.material_override = m
+	mi.material_override = HdMat.terrain(Color(0.2, 0.25, 0.11), Color(0.33, 0.31, 0.16), Color(0.3, 0.28, 0.27), Color(0.27, 0.22, 0.16))
 	add_child(mi)
 	# See
 	var lake := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(900, 320)
 	lake.mesh = pm
-	var wm := StandardMaterial3D.new()
-	wm.albedo_color = Color(0.08, 0.1, 0.16)
-	wm.roughness = 0.05
-	wm.metallic = 0.4
+	var wm := ShaderMaterial.new()
+	wm.shader = load("res://shaders/wasser.gdshader")
+	wm.set_shader_parameter("tief", Color(0.02, 0.05, 0.07))
+	wm.set_shader_parameter("flach", Color(0.05, 0.09, 0.11))
+	wm.set_shader_parameter("wellen", 1.6)
+	wm.set_shader_parameter("alpha", 1.0)
 	lake.material_override = wm
 	lake.position = Vector3(-60, -2.2, -950)
 	add_child(lake)
@@ -115,7 +111,7 @@ func _track() -> void:
 		mm_sl.set_instance_transform(k, Transform3D(Basis(Vector3.UP, atan2(-d.x, -d.z)), track(s) + Vector3(0, -0.45, 0)))
 	var ms := MultiMeshInstance3D.new()
 	ms.multimesh = mm_sl
-	ms.material_override = st.col_mat(Color(0.22, 0.16, 0.1), 0.95)
+	ms.material_override = HdMat.surf("beam", Color(0.2, 0.15, 0.11), {"scale": 1.2})
 	add_child(ms)
 	# Schienen + Schotterbett als Segmente
 	var mm_r := MultiMesh.new()
@@ -126,7 +122,7 @@ func _track() -> void:
 	var mm_b := MultiMesh.new()
 	mm_b.transform_format = MultiMesh.TRANSFORM_3D
 	var bbm := BoxMesh.new()
-	bbm.size = Vector3(4.2, 0.5, 4.1)
+	bbm.size = Vector3(4.6, 0.5, 4.1)
 	mm_b.mesh = bbm
 	var seg := 200
 	mm_r.instance_count = seg * 2
@@ -145,20 +141,10 @@ func _track() -> void:
 	add_child(mr)
 	var mb := MultiMeshInstance3D.new()
 	mb.multimesh = mm_b
-	mb.material_override = gravel
+	mb.material_override = HdMat.surf("gravel", Color(0.32, 0.29, 0.26), {"normal_strength": 1.8})
 	add_child(mb)
 
 func _trees(noise: FastNoiseLite) -> void:
-	var mm_f := MultiMesh.new()
-	mm_f.transform_format = MultiMesh.TRANSFORM_3D
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.0; cone.bottom_radius = 2.2; cone.height = 7.0; cone.radial_segments = 7; cone.rings = 1
-	mm_f.mesh = cone
-	var mm_t := MultiMesh.new()
-	mm_t.transform_format = MultiMesh.TRANSFORM_3D
-	var trunk := CylinderMesh.new()
-	trunk.top_radius = 0.18; trunk.bottom_radius = 0.25; trunk.height = 2.0; trunk.radial_segments = 5
-	mm_t.mesh = trunk
 	var xs := []
 	var tries := 0
 	while xs.size() < 1700 and tries < 9000:
@@ -175,64 +161,129 @@ func _trees(noise: FastNoiseLite) -> void:
 		if h > 40.0:
 			continue
 		xs.append(Vector3(x, h, z))
-	mm_f.instance_count = xs.size()
-	mm_t.instance_count = xs.size()
+	# in Feldern zu 80 m: weit entfernte Felder nehmen automatisch einfachere Modelle
+	var cells := {}
 	for i in xs.size():
-		var sc := rng.randf_range(0.7, 1.5)
-		var b := Basis().scaled(Vector3(sc, sc * rng.randf_range(0.9, 1.3), sc))
-		mm_t.set_instance_transform(i, Transform3D(b, xs[i] + Vector3(0, 1.0 * sc, 0)))
-		mm_f.set_instance_transform(i, Transform3D(b.rotated(Vector3.UP, rng.randf() * TAU), xs[i] + Vector3(0, 5.2 * sc, 0)))
-	var mf := MultiMeshInstance3D.new()
-	mf.multimesh = mm_f
-	mf.material_override = st.col_mat(Color(0.07, 0.15, 0.09), 0.95)
-	add_child(mf)
-	var mt := MultiMeshInstance3D.new()
-	mt.multimesh = mm_t
-	mt.material_override = st.col_mat(Color(0.2, 0.13, 0.08), 0.95)
-	add_child(mt)
+		var p: Vector3 = xs[i]
+		var off := absf(p.x - A * sin(-p.z / R))
+		var kind := "Tanne_%s" % "ABC"[rng.randi() % 3]
+		if off < 60.0 and rng.randf() < 0.22:
+			kind = "Baum_%s" % "AB"[rng.randi() % 2]
+		var k := [kind, floori(p.x / 80.0), floori(p.z / 80.0)]
+		if not cells.has(k):
+			cells[k] = []
+		var sc := rng.randf_range(0.7, 1.35)
+		(cells[k] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.9, 1.2), sc)), p - Vector3(0, 0.3, 0)))
+	for k in cells:
+		var near: bool = absf(k[1] * 80.0 + 40.0 - A * sin(-(k[2] * 80.0 + 40.0) / R)) < 160.0
+		add_child(HdPlants.many(k[0], cells[k], {}, near))
+	# Büsche und Felsen entlang der Strecke
+	var bush := []
+	for i in 340:
+		var z := rng.randf_range(80.0, -740.0)
+		var x := A * sin(-z / R) + (1.0 if i % 2 else -1.0) * rng.randf_range(7.0, 30.0)
+		var p := Vector3(x, height(x, z, noise) - 0.15, z)
+		if i % 4 == 0:
+			var f := HdProps.make("Fels_%s" % "ABCD"[i / 4 % 4], p, rng.randf() * TAU, { "scale": rng.randf_range(0.8, 3.2) })
+			f.visibility_range_end = 260.0
+			add_child(f)
+		else:
+			bush.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.7, 1.6)), p))
+	add_child(HdPlants.many("Busch_A", bush))
+	# Gras am Bahndamm
+	var gr := {}
+	for i in 26000:
+		var z := rng.randf_range(60.0, -560.0)
+		var x := A * sin(-z / R) + (1.0 if i % 2 else -1.0) * (4.2 + 22.0 * pow(rng.randf(), 1.6))
+		var c := floori(z / 40.0)
+		if not gr.has(c):
+			gr[c] = []
+		(gr[c] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.5, 1.3)), Vector3(x, height(x, z, noise) - 0.05, z)))
+	for c in gr:
+		var n := HdPlants.many("Gras", gr[c], {"bright": 0.36, "tint": Color(1.0, 0.88, 0.6)}, false)
+		n.visibility_range_end = 110.0
+		n.visibility_range_end_margin = 15.0
+		n.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(n)
 
+# zerklüftete Berge als ein Netz: Ringgebirge aus Rauschen
 func _mountains() -> void:
-	var rock := st.col_mat(Color(0.3, 0.29, 0.31), 1.0)
-	var snow := st.col_mat(Color(0.85, 0.85, 0.9), 0.8)
-	for i in 14:
-		var a := rng.randf_range(-PI, PI)
-		var c := Vector3(-50, 0, -350) + Vector3(sin(a), 0, cos(a)) * rng.randf_range(650.0, 850.0)
-		var h := rng.randf_range(140.0, 260.0)
-		var r := h * rng.randf_range(1.1, 1.6)
-		st.cyl(c + Vector3(0, h / 2.0 - 10.0, 0), 0.0, h, rock, "y", self, r, 9)
-		st.cyl(c + Vector3(0, h - 10.0 - h * 0.12, 0), 0.0, h * 0.24, snow, "y", self, r * 0.24 + 1.0, 9)
+	var n := FastNoiseLite.new()
+	n.seed = 21
+	n.frequency = 0.0032
+	n.fractal_type = FastNoiseLite.FRACTAL_RIDGED
+	n.fractal_octaves = 5
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var C := Vector3(-50, 0, -400)
+	var na := 220
+	var nr := 26
+	for i in na + 1:
+		for j in nr + 1:
+			var a := TAU * i / na
+			var r := 560.0 + 720.0 * j / nr
+			var p := C + Vector3(sin(a) * r, 0, cos(a) * r)
+			var env := sin(PI * clampf((r - 560.0) / 720.0, 0.0, 1.0))
+			# nach vorne (Richtung Schloss) flacher, damit der See offen bleibt
+			var open := smoothstep(0.35, 0.75, absf(angle_difference(a, PI)))
+			var qa := Vector3(sin(a) * r, 0, cos(a) * r)
+			p.y = -14.0 + env * (40.0 + 230.0 * pow(clampf(n.get_noise_2d(qa.x, qa.z) * 0.5 + 0.5, 0.0, 1.0), 1.7)) * lerpf(0.4, 1.0, open)
+			tool.set_color(Color.BLACK)
+			tool.add_vertex(p)
+	for i in na:
+		for j in nr:
+			var q := i * (nr + 1) + j
+			for v in [q, q + 1, q + nr + 2, q, q + nr + 2, q + nr + 1]:
+				tool.add_index(v)
+	tool.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = tool.commit()
+	mi.material_override = HdMat.terrain(Color(0.17, 0.2, 0.11), Color(0.24, 0.22, 0.14), Color(0.27, 0.26, 0.28), Color(0.25, 0.22, 0.18), { "schnee_y": 150.0, "steil": 0.86, "fels_scale": 0.012 })
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 # Schloss in der Ferne: dunkle Silhouette auf einem Felsen, warme Fenster
 func _castle() -> void:
-	var dark := st.col_mat(Color(0.12, 0.12, 0.15), 0.9)
-	var roof := st.col_mat(Color(0.08, 0.09, 0.14), 0.8)
-	var win := st.col_mat(Color(1, 0.8, 0.45), 0.4, 0.0, Color(1.0, 0.72, 0.35), 4.0)
 	castle_root = Node3D.new()
 	add_child(castle_root)
 	castle_root.position = Vector3(-150, 0, -1080)
-	var base := Vector3.ZERO
-	st.cyl(base + Vector3(0, 12, 0), 70.0, 70.0, st.col_mat(Color(0.18, 0.17, 0.17), 1.0), "y", castle_root, 120.0, 12)
-	var top := base + Vector3(0, 47, 0)
-	var parts := [[Vector3(0, 14, 0), Vector3(60, 28, 26)], [Vector3(-28, 22, 8), Vector3(18, 44, 18)], [Vector3(30, 10, -6), Vector3(30, 20, 30)],
-		[Vector3(-6, 30, -10), Vector3(22, 30, 14)]]
-	for pp in parts:
-		st.box(top + pp[0], pp[1], dark, false, castle_root)
-	var towers := [[Vector3(-38, 0, 14), 5.0, 62.0], [Vector3(36, 0, 12), 4.0, 46.0], [Vector3(10, 0, -18), 6.0, 70.0], [Vector3(-14, 0, 22), 3.5, 40.0],
-		[Vector3(48, 0, -14), 4.5, 38.0], [Vector3(-48, 0, -6), 3.0, 34.0]]
-	for tw in towers:
-		var p: Vector3 = top + tw[0]
-		st.cyl(p + Vector3(0, tw[2] / 2.0, 0), tw[1], tw[2], dark, "y", castle_root, -1.0, 12)
-		st.cyl(p + Vector3(0, tw[2] + tw[1] * 1.3, 0), 0.0, tw[1] * 2.6, roof, "y", castle_root, tw[1] * 1.25, 12)
-	for i in 70:
-		var tw2: Array = towers[i % towers.size()] if i < 24 else []
-		var p2: Vector3
-		if tw2.is_empty():
-			var pp2: Array = parts[i % parts.size()]
-			var hb: Vector3 = pp2[1] / 2.0
-			p2 = top + pp2[0] + Vector3(rng.randf_range(-hb.x, hb.x), rng.randf_range(-hb.y * 0.7, hb.y * 0.8), hb.z + 0.2)
-		else:
-			p2 = top + tw2[0] + Vector3(0, rng.randf_range(4.0, tw2[2] - 4.0), tw2[1] + 0.1)
-		st.box(p2, Vector3(1.2, 2.2, 0.2), win, false, castle_root)
+	# Felskuppe
+	var n := FastNoiseLite.new()
+	n.seed = 3
+	n.frequency = 0.02
+	n.fractal_octaves = 5
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var na := 72
+	var nr := 24
+	for i in na + 1:
+		for j in nr + 1:
+			var a := TAU * i / na
+			var k := float(j) / nr
+			var r := lerpf(0.0, 150.0, k)
+			var h := 47.0 * (1.0 - smoothstep(0.34, 1.0, k + n.get_noise_2d(cos(a) * r, sin(a) * r) * 0.22 * smoothstep(0.3, 0.5, k))) - 22.0 * smoothstep(0.8, 1.0, k)
+			tool.set_color(Color.BLACK)
+			tool.add_vertex(Vector3(sin(a) * r, h, cos(a) * r))
+	for i in na:
+		for j in nr:
+			var q := i * (nr + 1) + j
+			for v in [q, q + nr + 2, q + 1, q, q + nr + 1, q + nr + 2]:
+				tool.add_index(v)
+	tool.generate_normals()
+	var hill := MeshInstance3D.new()
+	hill.mesh = tool.commit()
+	hill.material_override = HdMat.terrain(Color(0.14, 0.18, 0.09), Color(0.22, 0.2, 0.12), Color(0.24, 0.22, 0.22), Color(0.2, 0.17, 0.13), { "fels_scale": 0.03 })
+	castle_root.add_child(hill)
+	var top := Vector3(0, 46, 0)
+	castle_root.add_child(HdProps.make("Schloss_Fern", top, 0.0, { "scale": 1.85 }))
+	var fir := []
+	for i in 260:
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(64.0, 128.0)
+		var k := r / 150.0
+		var h := 47.0 * (1.0 - smoothstep(0.34, 1.0, k + n.get_noise_2d(cos(a) * r, sin(a) * r) * 0.22 * smoothstep(0.3, 0.5, k))) - 22.0 * smoothstep(0.8, 1.0, k)
+		fir.append(Transform3D(Basis(Vector3.UP, a).scaled(Vector3.ONE * rng.randf_range(0.7, 1.1)), Vector3(sin(a) * r, h - 1.0, cos(a) * r)))
+	castle_root.add_child(HdPlants.many("Tanne_B", fir, {}, false))
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.7, 0.4)
 	l.light_energy = 3.0
@@ -256,7 +307,11 @@ func _train() -> void:
 		else:
 			L = CAR_L
 			st.carriage(0.0, L / 2.0, -L / 2.0, true)
-			ext = holder.get_child(holder.get_child_count() - 1)
+			ext = Node3D.new()      # alles vom Wagen zusammenfassen (Modell, Schrift), damit es im Abteil unsichtbar werden kann
+			for ch in holder.get_children():
+				holder.remove_child(ch)
+				ext.add_child(ch)
+			holder.add_child(ext)
 		cars.append({ "holder": holder, "off": off + L / 2.0, "ext": ext })
 		off += L + 1.1
 	st.root = self
@@ -269,13 +324,13 @@ func _compartment() -> void:
 	compartment = Node3D.new()
 	holder.add_child(compartment)
 	compartment.position = Vector3(0, 0.22, 2.0)
-	var wood: Material = st.M.wood
-	var panel := st.col_mat(Color(0.33, 0.2, 0.12), 0.6)
-	var plush := st.col_mat(Color(0.45, 0.08, 0.1), 0.95)
-	var brass: Material = st.M.gold
+	var wood: Material = HdProps.material("Holz")
+	var panel: Material = HdProps.material("Holz_Zug")
+	var plush: Material = HdProps.material("Stoff_Rot")
+	var brass: Material = HdProps.material("Messing")
 	var c := compartment
 	st.box(Vector3(0, -0.05, 0), Vector3(2.7, 0.1, 2.9), wood, false, c)                 # Boden
-	st.box(Vector3(0, 2.45, 0), Vector3(2.7, 0.1, 2.9), st.col_mat(Color(0.85, 0.78, 0.62), 0.8), false, c)   # Decke
+	st.box(Vector3(0, 2.45, 0), Vector3(2.7, 0.1, 2.9), HdMat.surf("plaster", Color(0.72, 0.64, 0.48), {"local_space": true, "grime": 0.0}), false, c)   # Decke
 	st.box(Vector3(0, 1.2, 1.45), Vector3(2.7, 2.5, 0.1), panel, false, c)              # Stirnwände
 	st.box(Vector3(0, 1.2, -1.45), Vector3(2.7, 2.5, 0.1), panel, false, c)
 	# Fensterwand (x+) mit Öffnung y 1.0..2.0, z -0.75..0.75
@@ -283,19 +338,45 @@ func _compartment() -> void:
 	st.box(Vector3(1.35, 2.25, 0), Vector3(0.1, 0.5, 2.9), panel, false, c)
 	st.box(Vector3(1.35, 1.5, 1.1), Vector3(0.1, 1.0, 0.7), panel, false, c)
 	st.box(Vector3(1.35, 1.5, -1.1), Vector3(0.1, 1.0, 0.7), panel, false, c)
-	st.box(Vector3(1.3, 1.0, 0), Vector3(0.12, 0.06, 1.6), brass, false, c)
-	st.box(Vector3(1.3, 2.0, 0), Vector3(0.12, 0.06, 1.6), brass, false, c)
+	for y in [1.0, 2.0]:
+		st.box(Vector3(1.29, y, 0), Vector3(0.1, 0.07, 1.62), panel, false, c)
+		st.box(Vector3(1.25, y, 0), Vector3(0.03, 0.025, 1.5), brass, false, c)
+	for z in [-0.77, 0.0, 0.77]:
+		st.box(Vector3(1.29, 1.5, z), Vector3(0.09, 1.0, 0.07 if z != 0.0 else 0.035), panel, false, c)
+	# Kassetten, Leisten und Vorhänge
+	for sd in [-1.0, 1.0]:
+		for k in 4:
+			st.box(Vector3(-0.98 + k * 0.65, 1.68, sd * 1.392), Vector3(0.56, 0.5, 0.02), HdProps.material("Holz"), false, c)
+			st.box(Vector3(-0.98 + k * 0.65, 1.68, sd * 1.378), Vector3(0.42, 0.36, 0.015), HdProps.material("Papier") if k in [1, 2] else panel, false, c)
+		st.box(Vector3(0, 2.36, sd * 1.37), Vector3(2.7, 0.08, 0.08), brass, false, c)
+		for k in 7:
+			var fold := st.cyl(Vector3(1.24 - 0.012 * (k % 2), 1.5, sd * (0.6 + k * 0.042)), 0.03, 1.08, plush, "y", c, 0.024, 10)
+			fold.rotation.x = sd * 0.02 * (k - 3)
+	st.cyl(Vector3(1.22, 2.06, 0), 0.012, 1.9, brass, "z", c, -1.0, 10)
 	# Gangseite (x-) mit Schiebetür und Glas
 	st.box(Vector3(-1.35, 1.2, 0), Vector3(0.1, 2.5, 2.9), panel, false, c)
-	st.box(Vector3(-1.29, 1.55, 0.35), Vector3(0.02, 0.8, 0.6), st.col_mat(Color(0.2, 0.24, 0.26), 0.1, 0.3), false, c)
+	st.box(Vector3(-1.29, 1.05, 0.0), Vector3(0.03, 2.0, 0.95), HdProps.material("Holz"), false, c)
+	st.box(Vector3(-1.265, 1.45, 0.0), Vector3(0.02, 0.8, 0.66), st.col_mat(Color(0.08, 0.075, 0.07), 0.08, 0.2, Color(0.6, 0.38, 0.18), 0.25), false, c)
+	st.box(Vector3(-1.25, 1.0, 0.38), Vector3(0.03, 0.16, 0.03), brass, false, c)
 	# Bänke
 	for sd in [-1.0, 1.0]:
 		st.box(Vector3(0, 0.22, sd * 1.05), Vector3(2.5, 0.44, 0.55), panel, false, c)
 		st.box(Vector3(0, 0.48, sd * 1.05), Vector3(2.5, 0.1, 0.55), plush, false, c)
-		st.box(Vector3(0, 0.95, sd * 1.32), Vector3(2.5, 0.9, 0.14), plush, false, c)
+		for k in 4:
+			var px := -0.94 + k * 0.625
+			var bk := st.box(Vector3(px, 0.95, sd * 1.32), Vector3(0.615, 0.9, 0.16), plush, false, c)
+			bk.mesh = HdMat.box(Vector3(0.615, 0.9, 0.16), 0.035)
+			var se := st.box(Vector3(px, 0.5, sd * 1.04), Vector3(0.615, 0.13, 0.6), plush, false, c)
+			se.mesh = HdMat.box(Vector3(0.615, 0.13, 0.6), 0.04)
+			for q in 4:
+				st.cyl(Vector3(px + (-0.14 if q % 2 else 0.14), 0.78 + 0.3 * (q / 2), sd * 1.238), 0.014, 0.012, brass, "z", c, -1.0, 10)
 		# Gepäcknetz mit Koffern
-		st.box(Vector3(0, 2.05, sd * 1.15), Vector3(2.5, 0.04, 0.45), brass, false, c)
-		st.box(Vector3(-0.5 + sd * 0.2, 2.2, sd * 1.15), Vector3(0.7, 0.28, 0.4), st.M.leather, false, c)
+		for k in 7:
+			st.cyl(Vector3(0, 2.03, sd * (0.94 + k * 0.07)), 0.007, 2.6, brass, "x", c, -1.0, 8)
+		for x in [-1.2, -0.4, 0.4, 1.2]:
+			st.cyl(Vector3(x, 2.03, sd * 1.15), 0.009, 0.45, brass, "z", c, -1.0, 8)
+		c.add_child(HdProps.make("Koffer", Vector3(-0.5 + sd * 0.2, 2.045, sd * 1.15), 0.0, { "size": Vector3(0.7, 0.24, 0.38) }))
+		c.add_child(HdProps.make("Koffer_B", Vector3(0.55, 2.045, sd * 1.15), 0.0, { "size": Vector3(0.52, 0.2, 0.34) }))
 	st.box(Vector3(0.95, 0.85, 0), Vector3(0.6, 0.05, 0.45), wood, false, c)               # Klapptischchen am Fenster
 	var lamp := OmniLight3D.new()
 	lamp.light_color = Color(1.0, 0.78, 0.5)
@@ -303,11 +384,12 @@ func _compartment() -> void:
 	lamp.omni_range = 4.5
 	lamp.position = Vector3(0, 2.2, 0)
 	c.add_child(lamp)
-	st.cyl(Vector3(0, 2.36, 0), 0.16, 0.12, st.M.lamp, "y", c)
+	st.cyl(Vector3(0, 2.385, 0), 0.16, 0.03, brass, "y", c, -1.0, 24)
+	st.cyl(Vector3(0, 2.32, 0), 0.09, 0.1, HdProps.material("Lampe"), "y", c, 0.13, 24)
 	# Katzenkorb neben Filch
-	var basket := st.col_mat(Color(0.55, 0.42, 0.24), 0.9)
-	st.cyl(Vector3(0.0, 0.62, 1.05), 0.32, 0.22, basket, "y", c, -1.0, 14)
-	st.cyl(Vector3(0.0, 0.7, 1.05), 0.27, 0.08, st.col_mat(Color(0.5, 0.15, 0.2), 0.95), "y", c, -1.0, 14)
+	var basket: Material = HdProps.material("Stroh")
+	st.cyl(Vector3(0.0, 0.62, 1.05), 0.29, 0.24, basket, "y", c, 0.33, 24)
+	st.cyl(Vector3(0.0, 0.7, 1.05), 0.27, 0.08, plush, "y", c, -1.0, 24)
 	var cat: Node3D = HD.norris()
 	c.add_child(cat)
 	cat.position = Vector3(0.0, 0.6, 1.02)     # tief im Korb: sieht aus, als läge sie eingerollt darin
@@ -391,7 +473,7 @@ func play() -> void:
 	const NAMES := { "trolley": "Vom Gang", "filch": "Filch", "g_mcgonagall": "McGonagall", "g_snape": "Snape", "g_quirrell": "Quirrell" }
 	var shots := {
 		"teachers": [Vector3(1.18, 1.85, 0.1), Vector3(-0.2, 1.0, -1.05), 62.0],
-		"filch": [Vector3(0.15, 1.45, -1.32), Vector3(0.45, 1.05, 1.05), 58.0],
+		"filch": [Vector3(0.1, 1.5, -0.55), Vector3(0.55, 1.05, 1.05), 58.0],
 	}
 	var talk := func(lines: Array) -> void:
 		for ln in lines:
@@ -412,7 +494,7 @@ func play() -> void:
 	])
 	g.ui.subtitle("", "", 0.0)
 	# 2) Filch schaut aus dem Fenster – Kamera folgt seinem Blick nach draußen
-	await cam_move_local(Vector3(0.15, 1.45, -1.32), Vector3(0.45, 1.05, 1.05), Vector3(0.2, 1.55, 0.55), Vector3(1.4, 1.45, -0.6), 1.4, 58.0, 55.0)
+	await cam_move_local(Vector3(0.1, 1.5, -0.55), Vector3(0.55, 1.05, 1.05), Vector3(0.2, 1.55, 0.55), Vector3(1.4, 1.45, -0.6), 1.4, 58.0, 55.0)
 	var shown := { "v": false }
 	await cam_move_local(Vector3(0.2, 1.55, 0.55), Vector3(1.4, 1.45, -0.6), Vector3(9.0, 3.4, -2.0), Vector3(0.0, 1.5, -10.0), 2.6, 55.0, 60.0,
 		func(e: float):
@@ -430,27 +512,30 @@ func play() -> void:
 		await get_tree().process_frame
 	cam_req = []
 	# 4) … dann hinter und über dem Zug: vorne taucht hinter dem See das Schloss auf, der Zug fährt darauf zu
-	# Schloss für die Schlusseinstellung vor den Zug setzen (auf einem Felsen hinter dem Hügelland)
-	var ahead := s_head + 270.0
-	castle_root.global_position = global_position + track(ahead) + Vector3(-35.0, -8.0, 0.0)
-	for mi in castle_root.find_children("*", "MeshInstance3D", true, false):
-		var mm = (mi as MeshInstance3D).material_override if (mi as MeshInstance3D).material_override else (mi as MeshInstance3D).mesh.surface_get_material(0)
-		if mm is BaseMaterial3D:
-			var m2: BaseMaterial3D = (mm as BaseMaterial3D).duplicate()
-			m2.disable_fog = true
-			(mi as MeshInstance3D).material_override = m2
-	var castle: Vector3 = castle_root.global_position + Vector3(0, 70, 0)
+	_castle_ahead()
 	var T := 7.0
 	var t0: float = g.t
 	while g.t < t0 + T and not g.cine_skip:
-		var k: float = (g.t - t0) / T
-		var e := smoothstep(0.0, 1.0, k)
-		var tail: Vector3 = (cars[4].holder as Node3D).global_position
-		var head: Vector3 = (cars[0].holder as Node3D).global_position
-		var fwd: Vector3 = (head - tail).normalized()
-		var side := fwd.cross(Vector3.UP).normalized()
-		var cp: Vector3 = tail - fwd * lerpf(16.0, 26.0, e) + Vector3.UP * lerpf(5.0, 13.0, e) + side * lerpf(6.0, 2.0, e)
-		var look: Vector3 = head.lerp(castle, lerpf(0.15, 0.9, e))
-		g.cine_shot(cp, look, lerpf(55.0, 40.0, e))
+		var es := end_shot((g.t - t0) / T)
+		g.cine_shot(es[0], es[1], es[2])
 		await get_tree().process_frame
 	await g.cine_wait(0.6)
+
+# Schloss für die Schlusseinstellung vor den Zug setzen (auf einem Felsen hinter dem Hügelland)
+var _castle_set := false
+func _castle_ahead() -> void:
+	if _castle_set:
+		return
+	_castle_set = true
+	castle_root.global_position = global_position + track(s_head + 270.0) + Vector3(-35.0, -8.0, 0.0)
+
+# Schlusseinstellung [Ort, Blick, Winkel] bei Anteil k: hinter und über dem Zug aufs Schloss zu
+func end_shot(k: float) -> Array:
+	_castle_ahead()
+	var castle: Vector3 = castle_root.global_position + Vector3(0, 70, 0)
+	var e := smoothstep(0.0, 1.0, k)
+	var tail: Vector3 = (cars[4].holder as Node3D).global_position
+	var head: Vector3 = (cars[0].holder as Node3D).global_position
+	var fwd: Vector3 = (head - tail).normalized()
+	var side := fwd.cross(Vector3.UP).normalized()
+	return [tail - fwd * lerpf(16.0, 26.0, e) + Vector3.UP * lerpf(5.0, 13.0, e) + side * lerpf(6.0, 2.0, e), head.lerp(castle, lerpf(0.15, 0.9, e)), lerpf(55.0, 40.0, e)]

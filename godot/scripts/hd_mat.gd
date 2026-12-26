@@ -152,6 +152,21 @@ static func std(kind: String, col: Color) -> StandardMaterial3D:
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	return m
 
+# Hügelland: Gras, Fels, Erde und Schnee je nach Steigung und Höhe
+static func terrain(g1: Color, g2: Color, fels: Color, erde: Color, o := {}) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/gelaende.gdshader")
+	for d in [["gras", "forrest_ground_01"], ["fels", "rock_face_03"], ["erde", "gravel_floor"]]:
+		m.set_shader_parameter(d[0], tex(d[1], "diff"))
+	m.set_shader_parameter("gras_n", tex("forrest_ground_01", "nor_gl"))
+	m.set_shader_parameter("fels_n", tex("rock_face_03", "nor_gl"))
+	for d in [["gras_tint", g1, "forrest_ground_01"], ["gras_tint2", g2, "forrest_ground_01"], ["fels_tint", fels, "rock_face_03"], ["erde_tint", erde, "gravel_floor"]]:
+		var l: Color = (d[1] as Color).srgb_to_linear()
+		m.set_shader_parameter(d[0], _gain(d[2], Vector3(l.r, l.g, l.b), 0.7))
+	for k in o:
+		m.set_shader_parameter(k, o[k])
+	return m
+
 # Kopie für bewegte Dinge: das Muster klebt am Objekt statt an der Welt
 static func local(m: Material) -> Material:
 	var c := m.duplicate() as Material
