@@ -980,6 +980,7 @@ func _aufgewacht() -> void:
 	g.add_ansehen(6.0, "Jahr 2 überstanden")
 	g.add_sickel(20, "Gefahrenzulage (rückwirkend)")
 	g.story_done = true
+	await Zeugnis.zeigen(g, 2)
 	await ui.show_card("Ende von Jahr 2", "Filch – Sieben Jahre Hogwarts", "[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=20]Aus Askaban ist jemand ausgebrochen. Aber das betrifft uns ja nicht.\nDas Schloss gehört dir.[/font_size]" % [int(g.ansehen), g.conf, g.sickel], 7.0)
 	fresh_place(Vector3(0.4, Y0, -62.0), PI)
 	g.control_lock = false

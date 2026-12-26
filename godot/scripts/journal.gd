@@ -227,6 +227,8 @@ func _misc_text() -> String:
 	s += "[b]Konfisziert (im Regal):[/b] %d\n" % g.stored_conf()
 	s += "[b]Fundsachen:[/b] %s\n" % Funde.liste(g.arten)
 	s += "[b]Tag:[/b] %d (%s)\n" % [g.day, "Nacht" if g.dark_level else "Tag"]
+	if Zeugnis.liste(g) != "":
+		s += "[b]Zeugnisse:[/b]\n%s" % Zeugnis.liste(g)
 	s += "[b]Geheimgänge gefunden:[/b] %d von %d\n" % [g.tunnels_found.size(), Tunnels.DEFS.size()]
 	var pk: Array = []
 	for r in Annex.RECIPES.brauen + Annex.RECIPES.basteln:

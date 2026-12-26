@@ -605,6 +605,7 @@ func step_morgen(_fresh: bool) -> void:
 	w["jahr6"] = true
 	g.add_ansehen(6.0, "Jahr 6 überstanden")
 	g.story_done = true
+	await Zeugnis.zeigen(g, 6)
 	await ui.show_card("Ende von Jahr 6", "Filch – Sieben Jahre Hogwarts", "[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=20]Nächstes Jahr heißt der Schulleiter Snape.\nUnd jemand muss den Schlüssel behalten.[/font_size]" % [int(g.ansehen), g.conf, g.sickel], 7.0)
 	fresh_place(Vector3(0.4, Y0, -62.0), PI)
 	g.control_lock = false

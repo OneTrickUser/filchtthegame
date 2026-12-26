@@ -239,6 +239,7 @@ func schenken() -> void:
 	var n := zahl(g) + 1
 	g.ruf.wege["maeuse"] = n
 	g.erfolge.zaehl("maeuse")
+	Zeugnis.plus(g, "maus")
 	g.audio.play("schnurren", -5.0)
 	g.hp = minf(100.0, g.hp + 10.0)
 	g.ui.set_hp(g.hp)

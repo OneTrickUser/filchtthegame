@@ -214,6 +214,7 @@ func _offer(target: Dictionary) -> void:
 		target.it = null
 		target.cool = t + 35.0
 		_say(g.filch, SCOLD.pick_random(), 2.2)
+		Zeugnis.plus(g, "erm")
 		var list: Array = target.members if is_group else [target]
 		# Wer gerade frech war oder Müll fallen ließ, ist „schuldig“
 		var culprit = null

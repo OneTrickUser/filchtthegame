@@ -785,6 +785,7 @@ func step_ab(_fresh: bool) -> void:
 	g.add_ansehen(6.0, "Jahr 5 überstanden")
 	g.add_sickel(20, "Entrosungs-Zulage")
 	g.story_done = true
+	await Zeugnis.zeigen(g, 5)
 	await ui.show_card("Ende von Jahr 5", "Filch – Sieben Jahre Hogwarts", "[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=20]%sNächstes Jahr stehen Auroren am Tor, und Filch bekommt ein Gerät,\ndas „Geheimnisdetektor“ heißt. Er wird es an ALLEM benutzen.[/font_size]" % [int(g.ansehen), g.conf, g.sickel, "Erlass Nr. 29 hängt jetzt über Filchs Bett. Gerahmt.\n" if behalten else ""], 7.0)
 	fresh_place(Vector3(0.4, Y0, -62.0), PI)
 	if behalten:

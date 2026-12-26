@@ -518,6 +518,7 @@ func step_epilog(_fresh: bool) -> void:
 	w["jahr7"] = true
 	g.add_ansehen(100.0, "Sieben Jahre")
 	g.story_done = true
+	await Zeugnis.zeigen(g, 7)
 	await ui.show_card("ENDE", "Filch – Sieben Jahre Hogwarts", "[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=22]Er hatte nie einen Zauberstab.\nEr hatte einen Mopp, eine Laterne und eine Katze.\n\nBitte Füße abtreten.[/font_size]" % [int(g.ansehen), g.conf, g.sickel], 12.0)
 	await Abspann.new(g, self).laufen()
 	_day()

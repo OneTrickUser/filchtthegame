@@ -688,6 +688,7 @@ func _karte_zurueck() -> void:
 	g.add_ansehen(6.0, "Jahr 3 überstanden")
 	g.add_sickel(20, "Gefahrenzulage (wieder rückwirkend)")
 	g.story_done = true
+	await Zeugnis.zeigen(g, 3)
 	await ui.show_card("Ende von Jahr 3", "Filch – Sieben Jahre Hogwarts", "[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=20]Nächstes Jahr kommen Gäste. Zwei ganze Schulen. Und ein Drache oder vier.\nWer das wohl alles aufwischt?[/font_size]" % [int(g.ansehen), g.conf, g.sickel], 7.0)
 	fresh_place(Vector3(0.4, Y0, -62.0), PI)
 	g.control_lock = false

@@ -672,6 +672,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 # Sommerferien: Lehrer und Schüler vergessen Gutes wie Schlechtes, das Ansehen rückt ein Stück zur Mitte
 func _neues_jahr(neu: bool) -> void:
 	if neu:
+		Zeugnis.leeren(self)
 		ansehen = lerpf(ansehen, 45.0, 0.4)
 		ui.set_ansehen(ansehen)
 		if ruf:
@@ -1343,6 +1344,7 @@ func skip_task() -> bool:
 		var f := skip_fn
 		skip_fn = Callable()
 		erfolge.uebersprungen = true
+		Zeugnis.plus(self, "skip")
 		f.call()
 		ui.toast("Aufgabe übersprungen", 1.2)
 		return true
@@ -1362,6 +1364,7 @@ func skip_task() -> bool:
 		n += 1
 	if n > 0:
 		erfolge.uebersprungen = true
+		Zeugnis.plus(self, "skip")
 		ui.toast("Aufgabe übersprungen", 1.2)
 	return n > 0
 
@@ -1403,6 +1406,7 @@ func add_conf(n: int, art := "") -> void:
 	conf += n
 	conf_carried += n
 	erfolge.zaehl("sammler", n)
+	Zeugnis.plus(self, "conf", n)
 	ui.set_conf(conf_carried, conf - conf_carried)
 
 # ---------------- Leben ----------------
@@ -1515,6 +1519,7 @@ func knocked_out() -> void:
 	# ohnmächtig: Filch wacht in seinem Büro auf – was er bei sich trug, ist weg
 	downed = true
 	erfolge.zaehl("steh")
+	Zeugnis.plus(self, "ko")
 	control_lock = true
 	filch.frozen = true
 	var tw := filch.model.create_tween()
@@ -1629,6 +1634,7 @@ func update_interact(dt: float) -> void:
 					it.progress = 0.0
 				else:
 					remove_interact(it)
+				Zeugnis.plus(self, "rep" if it.anim == "tinker" else ("wisch" if it.sound == "" else "sonst"))
 				it.on_done.call()
 				ui.set_prompt("")
 				return

@@ -58,6 +58,7 @@ var rettung := 0
 var berichte: Array = []        # { day, text, pts }
 var beschwerden := 0            # seit der letzten Prüfung
 var cat_time := 0.0             # Sekunden mit Mrs. Norris seit der letzten Prüfung
+var _zg_t := 0.0
 var geruechte := 0.0            # unbemerkte Ausflüge in Verbotenes seit der letzten Prüfung
 var gute_taten := 0             # seit der letzten Prüfung (Fundsachen u. a.)
 var next_check := 6             # Spieltag der nächsten (unangekündigten) Prüfung
@@ -378,6 +379,10 @@ func _process(dt: float) -> void:
 		_forbid_t = 0.0
 		return
 	cat_time += dt
+	_zg_t += dt
+	if _zg_t > 5.0:
+		Zeugnis.plus(g, "katze", _zg_t)
+		_zg_t = 0.0
 	if cloak_t > 0.0:
 		_forbid_t = 0.0
 		return

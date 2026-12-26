@@ -45,6 +45,7 @@ const LISTE := [
 	["monat", "Mitarbeiter des Monats", "Volles Ansehen bei den Lehrern."],
 	["post", "Mit freundlichen Grüßen", "Zwölf Dienstbriefe verschickt. Zwölf Antworten überlebt."],
 	["maeuse", "Mit Liebe gefangen", "Fünfzehn Mäuse von Mrs. Norris geschenkt bekommen.", false, 15],
+	["zeugnis", "Klassenbester", "Fünfmal „Ohnegleichen“ in einem einzigen Jahreszeugnis."],
 	["vorfall", "Katastrophenschutz", "Niffler, Kröten, Wichtel, Hochwasser und bissige Bücher: alles an einem Arbeitsplatz überstanden."],
 	["kartei", "Lückenlose Beweislage", "Alle Karten der Strafkartei ausgefüllt. Eine Schublade klemmt."],
 	["schicht", "Überstunden", "Drei Nachtschichten am Stück durchgehalten."],

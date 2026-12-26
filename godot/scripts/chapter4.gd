@@ -1068,6 +1068,7 @@ func step_zug(fresh: bool) -> void:
 	w["jahr1"] = true
 	g.story_done = true
 	var enden := { "bleibt": "Freispruch – die Katze bleibt", "glocke": "Bewährung – die Katze bimmelt", "nummer8": "Verbannt – es lebe Mister Norris" }
+	await Zeugnis.zeigen(g, 1)
 	await ui.show_card("Ende von Jahr 1", "Filch – Sieben Jahre Hogwarts", "[b]Dein Ende:[/b] %s  (1 von 3)\n\n[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=20]Der Sommer gehört dir: Das Schloss bleibt offen.   Esc → Pause / Hauptmenü[/font_size]" % [enden.get(w.get("ende", "bleibt"), ""), int(g.ansehen), g.conf, g.sickel], 7.0, true)
 	if is_instance_valid(paket):
 		paket.queue_free()
