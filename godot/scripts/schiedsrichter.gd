@@ -32,6 +32,7 @@ func laufen() -> void:
 	var zurueck := f.global_position
 	g.control_lock = true
 	g.no_switch = true
+	g.cat_unten = true
 	await ui.fade(1.0, 0.4)
 	if g.active != f:
 		g.switch_actor(f)
@@ -93,6 +94,7 @@ func laufen() -> void:
 	f.set_lantern_mode(lampe)
 	g.cam_dist = dist
 	g.place_actor(f, zurueck, PI / 2)
+	g.cat_unten = false
 	g.place_actor(g.cat, zurueck + Vector3(0, 0, 1.2), PI / 2)
 	g.set_camera_behind(f)
 	g.update_camera(1.0)

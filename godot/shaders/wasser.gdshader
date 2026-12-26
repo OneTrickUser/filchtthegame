@@ -29,12 +29,16 @@ void fragment() {
 	} else {
 		float e = 0.02; float h = hgt(wp.xz);
 		vec3 nw = normalize(vec3(h - hgt(wp.xz + vec2(e, 0.0)), e, h - hgt(wp.xz + vec2(0.0, e))));
+		// kleiner als ein Bildpunkt: Wellen glätten und dafür rauer werden, sonst rauscht der See in der Ferne
+		vec2 fw = max(abs(dFdx(wp.xz)), abs(dFdy(wp.xz)));
+		float fern = smoothstep(0.03, 0.30, max(fw.x, fw.y));
+		nw = normalize(mix(nw, vec3(0.0, 1.0, 0.0), fern * 0.96));
 		NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 		fr = 0.04 + 0.96 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 		float r = distance(wp.xz, ring);
 		float foam = smoothstep(0.32, 0.08, r + (vn(wp.xz * 22.0 + TIME * 2.0) - 0.5) * 0.25);
 		ALBEDO = mix(mix(flach, tief, 0.6), vec3(0.8), foam * 0.8);
-		ROUGHNESS = mix(0.04, 0.5, foam); SPECULAR = 0.6;
+		ROUGHNESS = mix(mix(0.04, 0.24, fern), 0.5, foam); SPECULAR = 0.6;
 		ALPHA = clamp(alpha + fr * 0.3 + foam, 0.0, 1.0);
 		if (gruetze > 0.0) {
 			float fl = vn(wp.xz * 0.9) * 0.55 + vn(wp.xz * 2.3 + 7.0) * 0.3 + vn(wp.xz * 6.0) * 0.15;

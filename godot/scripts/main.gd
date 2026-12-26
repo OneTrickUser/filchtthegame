@@ -518,6 +518,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	erfolge.neu()
 	ui.title_menu.visible = false
 	sneak_on = false
+	cat_unten = false
 	if fresh:
 		ansehen = 30.0; conf = 0; arten = {}; collected = []; has_map = false; perks = {}
 		tunnels_found = []
@@ -1220,6 +1221,7 @@ func _cat_cross(pts: Array) -> void:
 
 # Rückweg der Katze nach dem Wechsel mit Q
 var cat_heim := false
+var cat_unten := false
 var cat_heim_t := 0.0
 var cat_weg: Array = []
 var _cat_plan_t := 0.0
@@ -1279,6 +1281,8 @@ func cat_follow(dt: float) -> void:
 		cat.input_dir = Vector3.ZERO
 		cat_stuck = 0.0
 	cat_last_dist = dist
+	if cat_unten:            # Filch fliegt: Mrs. Norris bleibt am Boden
+		return
 	if dist > 18.0 or cat_stuck > 1.6 or (absf(cat.global_position.y - filch.global_position.y) > 3.0 and dist > 4.0):
 		place_actor(cat, filch.global_position - filch.forward() * 0.8 + Vector3.UP * 0.1)
 		cat_stuck = 0.0
