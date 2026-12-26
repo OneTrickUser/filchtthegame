@@ -279,7 +279,7 @@ func step_ohr(_fresh: bool) -> void:
 	g.add_sickel(9, "Finderlohn (ein Pastetchen)")
 
 # ================================================================ 2: Die Nacht des Dunklen Mals
-const ERSTIS := [Vector3(16.2, 0, 14.0), Vector3(-8.6, 0, 16.8), Vector3(12.0, 0, 3.0), Vector3(-8.6, 0, -9.0), Vector3(4.6, 0, -17.6), Vector3(17.6, 0, -15.6)]
+const ERSTIS := [Vector3(16.2, 0, 14.0), Vector3(-8.6, 0, 16.8), Vector3(11.4, 0, 6.0), Vector3(-8.6, 0, -9.0), Vector3(4.6, 0, -17.6), Vector3(17.6, 0, -15.6)]
 const RUNDE := [[Vector3(-3, 0, 16), Vector3(16, 0, 16), Vector3(16, 0, 8.6), Vector3(-3, 0, 9)], [Vector3(16, 0, -5), Vector3(16, 0, -13.6), Vector3(-2, 0, -9), Vector3(-2, 0, -4)], [Vector3(-6, 0, -16), Vector3(-6, 0, 14), Vector3(-1, 0, 14), Vector3(-1, 0, -16)]]
 const SICHER := Vector3(0, 0, -50.0)
 
