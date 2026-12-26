@@ -3,6 +3,7 @@ class_name CatHD
 extends CatAnim
 
 var anim: AnimCtl
+var vy := 0.0
 
 func _init(m: Node3D) -> void:
 	super(m)
@@ -12,4 +13,4 @@ func land() -> void:
 	anim.land()
 
 func animate(speed: float, dt: float, _t: float) -> void:
-	anim.update(dt, speed, air, crouch, 0.0, {})
+	anim.update(dt, speed, air, crouch, vy, {})

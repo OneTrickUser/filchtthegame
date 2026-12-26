@@ -176,8 +176,10 @@ func _animate(dt: float) -> void:
 				mop.transform = (rig as RigHD).mop_xf
 		if lantern:
 			lantern.at_hip = mopping or carried != null or rig.tinker or not climb.is_empty() or rig.idle_type == "wand"
+			rig.laterne_in_hand = lantern.visible and not lantern.at_hip
 	elif cat_anim:
 		cat_anim.air = air
+		cat_anim.vy = velocity.y
 		cat_anim.crouch = lerpf(cat_anim.crouch, 1.0 if sneaking else 0.0, minf(1.0, dt * 8.0))
 		cat_anim.animate(speed, dt, t)
 

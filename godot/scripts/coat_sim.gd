@@ -16,7 +16,10 @@ var len_h := PackedFloat32Array()
 var leg_rest: Array[Transform3D] = []
 var gw := PackedVector4Array()         # Formvorgabe: x = Bein-Anteil, y = Oberschenkel-Anteil, z = links-Anteil
 var last := Vector3.INF
-var acc := 0.0
+var rad_dir := PackedVector3Array()
+var goal0 := PackedVector3Array()
+var L0 := PackedVector3Array()
+var aus := PackedVector3Array()       # geglättete Lage im Beckenraum
 
 func _setup() -> bool:
 	sk = get_skeleton()
@@ -42,6 +45,8 @@ func _setup() -> bool:
 		var back := clampf(0.5 - (rest[i].z - mid.z) / 0.2, 0.0, 1.0)
 		gw.append(Vector4((0.80 + 0.08 * back) * tr, 1.0 - (0.30 + 0.35 * back) * tr, clampf(0.5 + (rest[i].x - mid.x) / 0.18, 0.0, 1.0), 0))
 	for i in NC * NR:
+		rad_dir.append(Vector3(rest[i].x - mid.x, 0.0, rest[i].z - mid.z).normalized())
+	for i in NC * NR:
 		len_v.append(rest[i].distance_to(rest[i - 1]) if i % NR > 0 else 0.0)
 		len_h.append(rest[i].distance_to(rest[(i + NR) % (NC * NR)]))
 	return true
@@ -57,16 +62,18 @@ func step(dt: float) -> void:
 		for i in n:
 			pos[i] = rt * rest[i]
 		prev = pos.duplicate()
-		acc = 1.0 / 60.0
+		goal0 = PackedVector3Array()
+		aus = PackedVector3Array()
+	# Figur bewegt sich mit: der Stoff rechnet im mitgeführten Raum und spürt nur einen Teil des Fahrtwinds
 	last = rt.origin
-	acc = minf(acc + dt, 0.05)
-	var h := 1.0 / 90.0
-	if acc < h:
+	dt = clampf(dt, 0.0, 0.05)
+	if dt <= 0.0:
 		return
+	var teile := maxi(1, ceili(dt * 90.0 - 0.01))      # immer ganze Teilschritte, sonst ruckelt es im Wechsel
+	var h := dt / teile
 	var L := PackedVector3Array()
 	for b in leg:
 		L.append(gt * sk.get_bone_global_pose(b).origin)
-	var ctr := (L[0] + L[3]) * 0.5
 	var LT: Array[Transform3D] = []
 	for k in 6:
 		LT.append(gt * sk.get_bone_global_pose(leg[k]) * leg_rest[k])
@@ -77,18 +84,39 @@ func step(dt: float) -> void:
 		var gl := (LT[0] * rest[i]) * g.y + (LT[1] * rest[i]) * (1.0 - g.y)
 		var gr := (LT[3] * rest[i]) * g.y + (LT[4] * rest[i]) * (1.0 - g.y)
 		goal[i] = (rt * rest[i]).lerp(gr.lerp(gl, g.z), g.x)
-	while acc >= h:
-		acc -= h
+	var aussen := PackedVector3Array()
+	aussen.resize(n)
+	for i in n:
+		aussen[i] = rt.basis * rad_dir[i]
+		if i % NR > 0:                 # die Formvorgabe selbst darf nicht im Bein stecken
+			for k in 2:
+				for s in 2:
+					goal[i] = _raus(goal[i], L[s * 3], L[s * 3 + 1], 0.100, aussen[i])
+					goal[i] = _raus(goal[i], L[s * 3 + 1], L[s * 3 + 2], 0.088, aussen[i])
+	if goal0.size() != n:
+		goal0 = goal.duplicate(); L0 = L.duplicate()
+	var goal1 := goal
+	var L1 := L
+	var ruhe := pow(0.90, h * 90.0)
+	var zug := h * 90.0
+	for teil in teile:
+		var u := float(teil + 1) / teile             # Ziel und Beine gleiten zwischen den Bildern mit
+		goal = PackedVector3Array(); goal.resize(n)
+		for i in n:
+			goal[i] = goal0[i].lerp(goal1[i], u)
+		L = PackedVector3Array()
+		for i in L1.size():
+			L.append(L0[i].lerp(L1[i], u))
 		for i in n:
 			var r := i % NR
 			if r == 0:
 				prev[i] = pos[i]
 				pos[i] = goal[i]
 				continue
-			var v := (pos[i] - prev[i]) * 0.90
+			var v := (pos[i] - prev[i]) * ruhe
 			prev[i] = pos[i]
 			# Schwerkraft + leichte Formtreue (dicker Wollstoff), oben steifer als am Saum
-			pos[i] += v.limit_length(0.12) + Vector3(0, -7.0 * h * h, 0) + (goal[i] - pos[i]) * lerpf(0.30, 0.10, float(r) / (NR - 1))
+			pos[i] += v.limit_length(0.12) + Vector3(0, -7.0 * h * h, 0) + (goal[i] - pos[i]) * minf(0.6, lerpf(0.30, 0.10, float(r) / (NR - 1)) * zug)
 		for it in 3:
 			for i in n:
 				var r := i % NR
@@ -100,8 +128,18 @@ func step(dt: float) -> void:
 				if i % NR == 0:
 					continue
 				for s in 2:
-					_collide(i, L[s * 3], L[s * 3 + 1], 0.088 if i % NR == 1 else 0.100, ctr)
-					_collide(i, L[s * 3 + 1], L[s * 3 + 2], 0.088, ctr)
+					_collide(i, L[s * 3], L[s * 3 + 1], 0.088 if i % NR == 1 else 0.100, aussen[i])
+					_collide(i, L[s * 3 + 1], L[s * 3 + 2], 0.088, aussen[i])
+	goal0 = goal1
+	L0 = L1
+	# Ausgabe im Beckenraum leicht glätten: nimmt das letzte Zittern, der Schwung bleibt
+	var inv := rt.affine_inverse()
+	var f := 1.0 - exp(-dt * 26.0)
+	if aus.size() != n:
+		aus.resize(n)
+		f = 1.0
+	for i in n:
+		aus[i] = aus[i].lerp(inv * pos[i], 1.0 if i % NR == 0 else f)
 
 func _link(a: int, b: int, l: float, wa: float, stiff: float) -> void:
 	var d := pos[b] - pos[a]
@@ -112,30 +150,28 @@ func _link(a: int, b: int, l: float, wa: float, stiff: float) -> void:
 	pos[a] += d * wa
 	pos[b] -= d * (1.0 - wa)
 
-func _collide(i: int, a: Vector3, b: Vector3, rad: float, ctr: Vector3) -> void:
+func _raus(p: Vector3, a: Vector3, b: Vector3, rad: float, o: Vector3) -> Vector3:
+	# Punkt aus einem Bein herausschieben. o = feste Außenrichtung der Stoffbahn, damit der Stoff nie die Seite wechselt
 	var ab := b - a
-	var p := pos[i]
 	var q := a + ab * clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
 	var d := p - q
-	if d.length_squared() > rad * rad:
-		return
-	# immer nach außen (weg von der Körpermitte), damit der Stoff nie auf die falsche Beinseite rutscht
-	var o := Vector3(p.x - ctr.x, 0.0, p.z - ctr.z).normalized()
-	o = (o - ab * (o.dot(ab) / ab.length_squared()))
-	var od := d.dot(o)
-	if od < 0.0:
-		d -= o * od * 2.0
-	d = (d + o * 0.03).normalized()
-	pos[i] = q + d * rad
+	var l := d.length()
+	if l > rad:
+		return p
+	o = (o - ab * (o.dot(ab) / ab.length_squared())).normalized()
+	# je tiefer der Stoff im Bein oder auf der falschen Seite steckt, desto mehr zählt „außen“ statt „nächste Stelle“
+	var w := smoothstep(-rad, rad * 0.35, d.dot(o)) * smoothstep(rad * 0.15, rad * 0.75, l)
+	return q + o.lerp(d / maxf(l, 0.0001), w).normalized() * rad
+
+func _collide(i: int, a: Vector3, b: Vector3, rad: float, o: Vector3) -> void:
+	var ab_ := (_raus(pos[i], a, b, rad, o) - pos[i]) * 0.6
+	pos[i] += ab_
+	prev[i] += ab_ * 0.92            # Anstoßen gibt keinen Schwung
 
 func apply_pose() -> void:
-	if pos.is_empty():
+	if aus.is_empty():
 		return
-	var inv := (sk.global_transform * sk.get_bone_global_pose(root)).affine_inverse()
-	var P := PackedVector3Array()
-	P.resize(NC * NR)
-	for i in NC * NR:
-		P[i] = inv * pos[i]
+	var P := aus
 	for c in NC:
 		for r in NR:
 			var i := c * NR + r

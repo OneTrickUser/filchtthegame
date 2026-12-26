@@ -8,10 +8,5 @@ def cp(rel, to=None):
         return
     os.makedirs(os.path.dirname(d), exist_ok=True)
     if not os.path.exists(d) or not filecmp.cmp(s, d, False): shutil.copyfile(s, d); print("neu:", rel)
-for d in ["assets/char", "assets/tex", "assets/env/ruestung.glb", "assets/env/ruestung.glb.import", "assets/env/ruestung_teile.glb"]: cp(d)
-for f in ["cloth", "leather", "hair", "char_metal", "eye", "cat_eye", "fur", "armor", "mail", "lantern_glass", "tri", "glass", "painting", "carpet"]:
-    cp("shaders/%s.gdshader" % f)
-cp("shaders/flame.gdshader", "shaders/candle.gdshader")
-for f in ["coat_sim", "anim_ctl", "armor"]: cp("scripts/%s.gd" % f)
-s = open(os.path.join(A, "scripts/char_mats.gd")).read().replace("res://shaders/flame.gdshader", "res://shaders/candle.gdshader")
-open(os.path.join(B, "scripts/char_mats.gd"), "w").write(s)
+# Stoffe, Shader und Rüstung sind im Hauptspiel inzwischen weiter als in der Demo – hier nur noch Figuren und ihre Steuerung.
+cp("assets/char"); cp("scripts/anim_ctl.gd")

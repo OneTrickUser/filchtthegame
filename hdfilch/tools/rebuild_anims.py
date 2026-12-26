@@ -14,6 +14,6 @@ byname = {n.get("name"): i for i, n in enumerate(G.j["nodes"])}
 jnodes = [byname[n] for n in order]
 G.j["animations"] = []
 meta = anims.build(G, jnodes, order, BI, HEAD, TAIL, PAR)
-G.save(OUT)
+G.aufraeumen(); G.save(OUT)
 json.dump(meta, open(os.path.join(os.path.dirname(OUT), "filch_anim.json"), "w"))
 print("Animationen neu:", meta)

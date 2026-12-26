@@ -54,7 +54,6 @@ static func make(n: String, fern := false) -> Node3D:
 	w.set_meta("skel", sk)
 	var a := AnimCtl.new()
 	a.setup(inst, "", inf.get("anim", {}))
-	a.walk_ref = 1.5; a.run_ref = 3.4; a.sneak_ref = 1.0
 	w.add_child(a.tree)
 	w.set_meta("anim", a)
 	return w

@@ -27,8 +27,6 @@ static func _wrap(path: String, kind: String) -> Node3D:
 		CharMats.apply(mi)
 	var a := AnimCtl.new()
 	a.setup(inst, kind)
-	if kind == "cat":
-		a.walk_ref = 3.6; a.run_ref = 6.5; a.sneak_ref = 2.0
 	w.add_child(a.tree)
 	w.set_meta("anim", a)
 	return w

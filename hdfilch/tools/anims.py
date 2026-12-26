@@ -137,16 +137,34 @@ def retarget(c, b, frames, ref):
             local[n] = rel
     return local
 
+def _heading(b):
+    # Blickrichtung (Gierwinkel) je Bild aus den Hüftgelenken
+    n = b["names"]; d = b["gpos"][:, n.index("UpperLeg_L")] - b["gpos"][:, n.index("UpperLeg_R")]
+    w = np.unwrap(np.arctan2(-d[:, 2], d[:, 0]))
+    k = np.ones(9) / 9.0
+    return np.convolve(np.pad(w, 4, mode="edge"), k, "valid")
+
 def find_cycle(b, lo, hi, pmin, pmax):
-    names = b["names"]
-    h = names.index("Hips")
-    rel = (b["gpos"] - b["gpos"][:, h:h + 1]).reshape(b["nf"], -1)
+    # Ganzer Doppelschritt: von „linker Fuß geht nach vorn vorbei“ bis zum nächsten Mal, die ähnlichste Stelle gewinnt
+    n = b["names"]; h = n.index("Hips"); w = _heading(b); nf = b["nf"]
+    rel = b["gpos"] - b["gpos"][:, h:h + 1]
+    c, s = np.cos(-w), np.sin(-w)
+    X = rel[..., 0] * c[:, None] + rel[..., 2] * s[:, None]; Z = -rel[..., 0] * s[:, None] + rel[..., 2] * c[:, None]
+    rel = np.stack([X, rel[..., 1], Z], -1)
+    vel = np.gradient(rel, axis=0) * 4.0
+    d = Z[:, n.index("Foot_L")] - Z[:, n.index("Foot_R")]
+    tempo = np.linalg.norm(np.gradient(b["gpos"][:, h], axis=0)[:, [0, 2]], axis=1); lahm = tempo < 0.6 * np.percentile(tempo, 80)
+    up = [i for i in range(2, nf - 3) if d[i] <= 0 < d[i + 1] and d[min(i + 3, nf - 1)] > d[max(i - 3, 0)] + 3]
     best = (1e18, 0, 0)
-    for P in range(pmin, pmax):
-        for f0 in range(lo, hi - P):
-            d = np.linalg.norm(rel[f0] - rel[f0 + P])
-            if d < best[0]:
-                best = (d, f0, P)
+    for i, a in enumerate(up[:-1]):
+        for q in range(-3, 4):
+            e = up[i + 1] + q
+            if e >= nf or e - a < 12:
+                continue
+            m = np.linalg.norm(rel[a] - rel[e]) + np.linalg.norm(vel[a] - vel[e]) + 60.0 * abs(w[e] - w[a]) + 120.0 * lahm[a:e].mean()
+            if m < best[0]:
+                best = (m, a, e - a)
+    assert best[2], "kein ganzer Schritt gefunden"
     return best[1], best[2]
 
 def finger_curl(c, local, nf, amount=1.0):
@@ -194,15 +212,99 @@ def clip_from_bvh(c, fname, pmin, pmax, scale_y, stoop):
     speed = np.linalg.norm((hp[-1] - hp[0])[[0, 2]]) / (P * b["ft"])
     off = (hp - lin) * scale_y
     off[:, 1] = (hp[:, 1] - hp[:, 1].mean()) * scale_y
-    # leichte Glättung der Schleife: letztes Bild = erstes
+    # Schleife schließen: den Rest-Unterschied gleichmäßig über den ganzen Schritt verteilen
     for n in local:
-        local[n][-1] = local[n][0]
-    off[-1] = off[0]
+        E = local[n][0] @ local[n][-1].T
+        for i in range(len(frames)):
+            local[n][i] = mat_pow(E[None], i / (len(frames) - 1.0))[0] @ local[n][i]
+    off = off + (off[0] - off[-1])[None] * t[:, None]
     # Filch-Haltung: gebeugter Rücken, Kopf vor
     add_rot(local, "spine03", axis_angle([1, 0, 0], stoop))
     add_rot(local, "neck02", axis_angle([1, 0, 0], -stoop * 1.2 - 0.12))
     finger_curl(c, local, len(frames))
     return {"local": local, "root_off": off, "dt": b["ft"], "n": len(frames), "speed": speed * scale_y}
+
+# ---------- Gang nachbearbeiten ----------
+def fk(c, clip, names):
+    # Weltposition der Knochen (ohne Wurzelversatz)
+    n = clip["n"]; RW, PW = {}, {}
+    def go(m):
+        if m in RW:
+            return
+        p = c.par.get(m); L = clip["local"].get(m)
+        if L is None: L = np.repeat(np.eye(3)[None], n, 0)
+        if not p:
+            RW[m] = L; PW[m] = np.repeat(c.HEAD[m][None], n, 0); return
+        go(p); PW[m] = PW[p] + np.einsum("fij,j->fi", RW[p], c.HEAD[m] - c.HEAD[p]); RW[m] = np.einsum("fij,fjk->fik", RW[p], L)
+    for m in names: go(m)
+    return PW, RW
+
+def _glatt(x, k):
+    # geschlossene Schleife glätten (letztes Bild = erstes)
+    y = x[:-1]; q = np.exp(-0.5 * (np.arange(-3 * k, 3 * k + 1) / max(k, 1e-6)) ** 2); q /= q.sum()
+    z = np.stack([sum(w * np.roll(y, i - 3 * k, 0) for i, w in enumerate(q))])[0]
+    return np.concatenate([z, z[:1]])
+
+def sohlen(c, clip):
+    PW, RW = fk(c, clip, ["foot.L", "foot.R"]); out = []
+    for s in "LR":
+        f = "foot." + s; H = c.HEAD[f]; T = c.TAIL[f]
+        ferse = np.array([H[0], 0.0, H[2] - 0.35 * abs(T[2] - H[2])]); ball = np.array([T[0], 0.0, T[2]])
+        out.append([PW[f] + np.einsum("fij,j->fi", RW[f], q - H) for q in (ferse, ball)])
+    return out          # [L/R][Ferse/Ballen] -> (n,3)
+
+def mittel(R):
+    U, _, Vt = np.linalg.svd(R.mean(0)); return U @ Vt
+
+def staerker(clip, bones, k):
+    # Ausschlag um die mittlere Haltung verstärken oder dämpfen
+    for n in bones:
+        if n in clip["local"]:
+            M = mittel(clip["local"][n]); clip["local"][n] = np.einsum("ij,fjk->fik", M, mat_pow(np.einsum("ji,fjk->fik", M, clip["local"][n]), k))
+
+def bild(clip, n2, warp=None):
+    # auf n2 Bilder umrechnen; warp: neue Phase -> alte Phase
+    n = clip["n"]; q = np.linspace(0, 1, n2); a = (warp(q) if warp else q) * (n - 1); i = np.clip(a.astype(int), 0, n - 2); f = a - i; loc = {}
+    for k, R in clip["local"].items():
+        Q = mat2quat(R); z = Q[i] * (1 - f)[:, None] + Q[i + 1] * f[:, None]; z /= np.linalg.norm(z, axis=1, keepdims=True); x, y, zz, w = z.T
+        loc[k] = np.stack([np.stack([1 - 2 * (y * y + zz * zz), 2 * (x * y - zz * w), 2 * (x * zz + y * w)], -1), np.stack([2 * (x * y + zz * w), 1 - 2 * (x * x + zz * zz), 2 * (y * zz - x * w)], -1), np.stack([2 * (x * zz - y * w), 2 * (y * zz + x * w), 1 - 2 * (x * x + y * y)], -1)], 1)
+    o = clip["root_off"]; off = o[i] * (1 - f)[:, None] + o[i + 1] * f[:, None]
+    return {"local": loc, "root_off": off, "dt": clip["dt"] * (n - 1) / (n2 - 1), "n": n2, "speed": clip.get("speed", 0)}
+
+def boden(c, clip, art="gehen"):
+    # Füße wirklich auf den Boden stellen und den Vorschub so verteilen, dass der Standfuß nicht rutscht
+    S = sohlen(c, clip); y = np.stack([p[:, 1] for f in S for p in f], 1); low = y.min(1)
+    if art == "gehen":
+        clip["root_off"][:, 1] = _glatt(-low, 1)
+        n = clip["n"]; v = np.zeros(n - 1); mid = [p for f in S for p in f]
+        for i in range(n - 1):
+            w = [np.exp(-(m[i, 1] - low[i]) / 0.008) for m in mid]
+            v[i] = -sum(q * (m[i + 1, 2] - m[i, 2]) for q, m in zip(w, mid)) / sum(w)
+        clip["speed"] = max(0.1, v.mean() / clip["dt"]); z = np.concatenate([[0], np.cumsum(v - v.mean())]); z = _glatt(z - z.mean(), 2)
+        clip["root_off"][:, 2] = np.clip(z, -0.07, 0.07)
+    else:
+        clip["root_off"][:, 1] -= np.min(low + clip["root_off"][:, 1])
+    return clip
+
+def einheit(c, clip, art="gehen", bilder=33):
+    # Jeder Gang dauert als Datei genau 1 s je Doppelschritt: so bleiben Gehen und Rennen beim Überblenden im Takt.
+    clip = bild(clip, bilder); boden(c, clip, art); clip["speed"] *= clip["dt"] * (clip["n"] - 1); clip["dt"] = 1.0 / (clip["n"] - 1)
+    return clip
+
+def humpeln(c, clip, k, bad="L"):
+    # Das schlechte Bein trägt nur kurz: Oberkörper kippt darüber, Knie bleibt steifer, Fuß dreht nach außen.
+    sx = 1.0 if bad == "L" else -1.0
+    S = sohlen(c, clip); lo = [np.minimum(f[0][:, 1], f[1][:, 1]) for f in S]; me = lo["LR".index(bad)]; an = lo["RL".index(bad)]
+    st = _glatt((me < an).astype(float), 2)                      # 1 = steht auf dem schlechten Bein
+    dauer = np.cumsum(np.concatenate([[0], 1.0 - 0.30 * k * st[:-1]])); dauer /= dauer[-1]; alt = np.linspace(0, 1, clip["n"])
+    loc = clip["local"]
+    for nm, a in (("spine04", -0.050), ("spine02", -0.045), ("spine01", -0.03)):
+        add_rot(loc, nm, np.stack([axis_angle([0, 0, 1], sx * a * k * (x - 0.35)) @ axis_angle([1, 0, 0], 0.05 * k * x) for x in st]))
+    add_rot(loc, "neck01", np.stack([axis_angle([0, 0, 1], -sx * -0.07 * k * (x - 0.35)) for x in st]))
+    staerker(clip, ["lowerleg01." + bad], max(.45, 1.0 - 0.35 * k)); staerker(clip, ["upperleg01." + bad], 1.0 - 0.16 * k)
+    add_rot(loc, "foot." + bad, axis_angle([0, 1, 0], sx * 0.22 * k))
+    clip["root_off"][:, 0] += sx * 0.022 * k * (st - st.mean())
+    return bild(clip, clip["n"], lambda q: np.interp(q, dauer, alt))
 
 def pose_base(c, src):
     # Mittelwert einer Schleife als Grundhaltung (Arme hängend); Beine senkrecht wie in der Ruhelage
@@ -250,31 +352,30 @@ def clip_idle(c, base, stoop):
     return {"local": local, "root_off": off, "dt": 4.0 / (n - 1), "n": n}
 
 def clip_jump(c, base, kind):
-    # Absprung (0.3 s), Flug (Schleife), Landung (0.35 s)
-    if kind == "start":
-        keys = [(0.0, 0.0, 0.0), (0.16, 1.0, 0.2), (0.3, -0.2, 1.0)]
-    elif kind == "air":
-        keys = [(0.0, 0.25, 1.0), (0.5, 0.45, 1.0), (1.0, 0.25, 1.0)]
+    # "air": 0 s Abdruck (steigend) · 0,5 s Scheitel · 1 s Füße suchen den Boden – das Spiel wählt die Stelle nach der Steiggeschwindigkeit.
+    # Werte: Hüfte L/R (vor), Knie L/R, Fuß L/R (Spitze runter), Oberkörper vor, Arm vor L/R, Arm seitlich, Ellbogen, Hocke
+    if kind == "land":
+        T = 0.45
+        K = [(0.00, .42, .30, .35, .30, .0, .0, .14, .25, .15, .45, .5, .0), (0.09, .95, .85, 1.45, 1.40, -.45, -.5, .42, -.25, -.30, .22, .7, 1.), (0.22, .62, .55, 1.0, .95, -.36, -.38, .28, .10, .05, .14, .6, .62), (T, .0, .0, .0, .0, .0, .0, .0, .0, .0, .0, .0, .0)]
     else:
-        keys = [(0.0, 0.2, 1.0), (0.1, 1.1, 0.4), (0.4, 0.0, 0.0)]
-    T = keys[-1][0]
-    n = int(T * 30) + 1
-    t = np.linspace(0, T, n)
-    crouch = np.interp(t, [k[0] for k in keys], [k[1] for k in keys])
-    arms = np.interp(t, [k[0] for k in keys], [k[2] for k in keys])
+        T = 1.0
+        K = [(0.00, .55, -.38, .75, .25, .35, .75, .10, -.35, .85, .16, .55, .0), (0.22, 1.05, -.10, 1.35, .75, .45, .60, .18, .15, 1.10, .34, .75, .0), (0.50, .95, .50, 1.20, 1.15, .30, .40, .22, .45, .80, .55, .70, .0), (0.78, .62, .48, .55, .70, .05, .10, .16, .40, .45, .62, .55, .0), (T, .45, .30, .30, .32, -.05, .0, .12, .28, .20, .50, .50, .0)]
+    n = int(T * 30) + 1; t = np.linspace(0, T, n); K = np.array(K); W = np.stack([np.interp(t, K[:, 0], K[:, i]) for i in range(1, K.shape[1])], 1)
+    q = np.array([.25, .5, .25])
+    for _ in range(3):
+        W[1:-1] = W[:-2] * q[0] + W[1:-1] * q[1] + W[2:] * q[2]
     local = {k: np.repeat(R[None], n, 0) for k, R in base.items()}
-    for side in ("L", "R"):
-        add_rot(local, "upperleg01." + side, np.stack([axis_angle([1, 0, 0], -0.9 * x) for x in crouch]))
-        add_rot(local, "lowerleg01." + side, np.stack([axis_angle([1, 0, 0], 1.6 * x) for x in crouch]))
-        add_rot(local, "foot." + side, np.stack([axis_angle([1, 0, 0], -0.7 * x) for x in crouch]))
+    X = [1, 0, 0]; rot = lambda ax, x: np.stack([axis_angle(ax, v) for v in x])
+    for i, side in enumerate("LR"):
         s = 1.0 if side == "L" else -1.0
-        add_rot(local, "upperarm01." + side, np.stack([axis_angle([0, 0, 1], s * 0.55 * a) @ axis_angle([1, 0, 0], -0.2 * a) for a in arms]))
-        add_rot(local, "lowerarm01." + side, np.stack([axis_angle([1, 0, 0], -0.35 * a) for a in arms]))
-    add_rot(local, "spine04", np.stack([axis_angle([1, 0, 0], 0.35 * x) for x in crouch]))
-    add_rot(local, "neck01", np.stack([axis_angle([1, 0, 0], -0.25 * x) for x in crouch]))
-    leg = c.HEAD["root"][1]
-    off = np.zeros((n, 3)); off[:, 1] = -leg * (1 - np.cos(0.9 * crouch)) * 0.75
-    return {"local": local, "root_off": off, "dt": T / (n - 1), "n": n}
+        add_rot(local, "upperleg01." + side, rot(X, -W[:, i])); add_rot(local, "lowerleg01." + side, rot(X, W[:, 2 + i])); add_rot(local, "foot." + side, rot(X, W[:, 4 + i]))
+        add_rot(local, "upperarm01." + side, np.einsum("fij,fjk->fik", rot([0, 0, 1], s * W[:, 9]), rot(X, -W[:, 7 + i]))); add_rot(local, "lowerarm01." + side, rot(X, -W[:, 10]))
+    add_rot(local, "spine04", rot(X, W[:, 6])); add_rot(local, "neck01", rot(X, -W[:, 6] * .7))
+    cl = {"local": local, "root_off": np.zeros((n, 3)), "dt": T / (n - 1), "n": n}
+    if kind == "land":
+        S = sohlen(c, cl); cl["root_off"][:, 1] = -np.stack([p[:, 1] for f in S for p in f], 1).min(1)
+        PW, _ = fk(c, cl, ["foot.L", "foot.R"]); cl["root_off"][:, 2] = -(PW["foot.L"][:, 2] + PW["foot.R"][:, 2]) * .5 + c.HEAD["foot.L"][2]
+    return cl
 
 def emit(G, c, jnodes, name, clip):
     times = np.arange(clip["n"]) * clip["dt"]
@@ -343,23 +444,22 @@ def build(G, jnodes, order, BI, HEAD, TAIL, parents=None):
     b = bvh.load(DATA + "dataset-2_walk_elderly_001.bvh")
     hip_s = b["gpos"][0, b["names"].index("UpperLeg_L"), 1] * 0.01
     sc = hip_t / hip_s
-    walk = clip_from_bvh(c, "dataset-2_walk_active_001.bvh", 24, 46, sc, 0.1)
+    walk = clip_from_bvh(c, "dataset-2_walk_normal_001.bvh", 24, 46, sc, 0.1)
     run = clip_from_bvh(c, "dataset-2_run_masculine_001.bvh", 14, 30, sc, 0.08)
     slow = clip_from_bvh(c, "dataset-2_walk_normal_001.bvh", 26, 50, sc, 0.1)
-    base = pose_base(c, walk)
+    base = pose_base(c, slow)
     idle = clip_idle(c, base, 0.18)
-    # rechter Arm hält die Laterne: Schwung dämpfen, Unterarm leicht angewinkelt
-    for cl, k in ((walk, 0.35), (run, 0.5), (slow, 0.3)):
-        for n in ("upperarm01.R", "lowerarm01.R"):
-            if n in cl["local"] and n in base:
-                Bm = base[n]
-                cl["local"][n] = np.einsum("ij,fjk->fik", Bm, mat_pow(np.einsum("ji,fjk->fik", Bm, cl["local"][n]), k))
-    sneak = crouchify(c, slow, 1.0, 0.32)
-    sneak["speed"] = slow["speed"] * 0.8
+    # rechter Arm hält die Laterne: Schwung dämpfen
+    for cl, k in ((walk, 0.45), (run, 0.55), (slow, 0.35)):
+        staerker(cl, ["upperarm01.R", "lowerarm01.R"], k)
+    staerker(walk, ["upperleg01.L", "upperleg01.R"], 1.3)         # längere Schritte statt Getrippel
+    leise = {**slow, "local": {k: v.copy() for k, v in slow["local"].items()}}; staerker(leise, ["upperarm01.L", "lowerarm01.L", "upperarm01.R", "lowerarm01.R"], 0.45)
+    sneak = crouchify(c, leise, 1.0, 0.32)
+    walk = einheit(c, humpeln(c, walk, 1.45)); run = einheit(c, humpeln(c, run, 0.8), "rennen"); sneak = einheit(c, sneak)
     sneak_idle = crouchify(c, idle, 1.0, 0.32)
     for nm, cl in (("idle", idle), ("walk", walk), ("run", run), ("sneak", sneak), ("sneak_idle", sneak_idle),
-                   ("jump_start", clip_jump(c, base, "start")), ("jump_air", clip_jump(c, base, "air")),
+                   ("jump_air", clip_jump(c, base, "air")),
                    ("jump_land", clip_jump(c, base, "land")), ("climb", clip_climb(c, base))):
         emit(G, c, jnodes, nm, cl)
-    print("Geschwindigkeit gehen %.2f m/s, rennen %.2f m/s, schleichen %.2f, Skala %.2f" % (walk["speed"], run["speed"], sneak["speed"], sc))
+    print("Doppelschritt gehen %.2f m, rennen %.2f m, schleichen %.2f m, Skala %.2f" % (walk["speed"], run["speed"], sneak["speed"], sc))
     return {"walk": float(walk["speed"]), "run": float(run["speed"]), "sneak": float(sneak["speed"])}

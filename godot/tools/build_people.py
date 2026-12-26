@@ -305,7 +305,7 @@ class Klein(gltf.GLB):      # kompakte Vertexdaten
             out.append({"attributes": at, "indices": s.accessor(p["idx"].astype(np.uint16 if len(p["pos"]) < 65535 else np.uint32).ravel(), "SCALAR", 34963), "material": p["material"]})
         s.j["meshes"].append({"name": name, "primitives": out}); return len(s.j["meshes"]) - 1
 D1 = "/home/user/makehumancommunity/bandai/dataset/Bandai-Namco-Research-Motiondataset-1/data/dataset-1_"
-STIL = {"k": ("childish", "childish"), "f": ("feminine", "feminine"), "m": ("normal", "active"), "stolz": ("proud", "proud"), "alt": ("old", "old"), "riese": ("giant", "giant"), "scheu": ("not-confident", "not-confident"), "froh": ("happy", "happy"), "muede": ("tired", "tired")}
+STIL = {"k": ("normal", "active"), "f": ("feminine", "active"), "m": ("normal", "active"), "stolz": ("proud", "proud"), "alt": ("old", "old"), "riese": ("giant", "giant"), "scheu": ("not-confident", "not-confident"), "froh": ("happy", "happy"), "muede": ("tired", "tired")}
 def bewegung(G, c, jn, s, o):
     st = STIL[o.get("gang", "f" if o.get("f") else "m")]; b = BVH.load(D1 + "walk_normal_001.bvh"); sc = s.hip / (b["gpos"][0, b["names"].index("UpperLeg_L"), 1] * .01); anims.DATA = D1
     hal = o.get("haltung", 0.); W = anims.clip_from_bvh(c, "walk_%s_001.bvh" % st[0], 22, 56, sc, hal); N = W if st[0] == "normal" else anims.clip_from_bvh(c, "walk_normal_001.bvh", 24, 50, sc, hal); base = anims.pose_base(c, N); R = anims.clip_from_bvh(c, "run_%s_001.bvh" % st[1], 14, 32, sc, hal); I = anims.clip_idle(c, base, hal)
@@ -320,6 +320,7 @@ def bewegung(G, c, jn, s, o):
         for kn, soll in (("spine02", vor), ("head", vor * .3)):
             if kn not in cl["local"]: continue
             Z_ = mitte(welt(cl, kn)); w = np.arctan2(Z_[2, 1], Z_[1, 1]); cl["local"][kn] = np.einsum("fij,jk->fik", cl["local"][kn], anims.axis_angle([1, 0, 0], soll - w))
+    W = anims.einheit(c, W); R = anims.einheit(c, R, "rennen")          # 1 s je Doppelschritt, Füße auf dem Boden
     for nm, cl in (("idle", I), ("walk", W), ("run", R), ("jump_air", anims.clip_jump(c, base, "air"))): anims.emit(G, c, jn, nm, cl)
     return {"walk": round(float(W["speed"]), 3), "run": round(float(R["speed"]), 3)}
 if __name__ == "__main__": sys.modules["build_people"] = sys.modules["__main__"]
@@ -390,9 +391,16 @@ def schreiben(s, o, name):
         if q in o: inf[q] = o[q]
     if name == s.name: json.dump(inf, open(os.path.join(OUT, s.name + ".json"), "w"))
     print("OK", name, tot, "Dreiecke, Höhe %.2f" % inf["h"], flush=True)
+def nur_gang(name):      # tauscht nur die Animationen in den fertigen Dateien aus (schnell)
+    o = people_spec.P[name]; s = Person(name, o); c = anims.setup(s.order, s.PAR, s.HEAD, s.TAIL); J = os.path.join(OUT, name + ".json"); inf = json.load(open(J))
+    for x in ("", "_fern"):
+        f = os.path.join(OUT, name + x + ".glb")
+        if not os.path.exists(f): continue
+        G = gltf.load(f); by = {n.get("name"): i for i, n in enumerate(G.j["nodes"])}; G.j["animations"] = []; inf["anim"] = bewegung(G, c, [by[n] for n in s.order], s, o); G.aufraeumen(); G.save(f)
+    json.dump(inf, open(J, "w")); print("Gang", name, inf["anim"], flush=True)
 if __name__ == "__main__":
     a = [x for x in sys.argv[1:] if not x.startswith("-")] or list(people_spec.P)
     for n in a:
-        try: make(n)
+        try: nur_gang(n) if "--gang" in sys.argv else make(n)
         except Exception as e:
             import traceback; print("FEHLER", n); traceback.print_exc()

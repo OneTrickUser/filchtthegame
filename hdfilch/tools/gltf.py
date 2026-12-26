@@ -87,6 +87,38 @@ class GLB:
             chans.append({"sampler": len(samplers) - 1, "target": {"node": node, "path": path}})
         self.j["animations"].append({"name": name, "samplers": samplers, "channels": chans})
 
+    def aufraeumen(self):
+        # nicht mehr benutzte Daten (alte Animationen) aus der Datei werfen
+        j = self.j; use = set()
+        for m in j.get("meshes", []):
+            for p in m["primitives"]:
+                use |= set(p["attributes"].values()) | ({p["indices"]} if "indices" in p else set())
+                for t in p.get("targets", []): use |= set(t.values())
+        for s in j.get("skins", []): use |= {s["inverseBindMatrices"]} if "inverseBindMatrices" in s else set()
+        for a in j.get("animations", []):
+            for s in a["samplers"]: use |= {s["input"], s["output"]}
+        am = {o: n for n, o in enumerate(sorted(use))}; acc = [j["accessors"][o] for o in sorted(use)]
+        vs = sorted({a["bufferView"] for a in acc if "bufferView" in a} | {i["bufferView"] for i in j.get("images", []) if "bufferView" in i}); vm = {o: n for n, o in enumerate(vs)}
+        neu = bytearray(); views = []
+        for o in vs:
+            v = dict(j["bufferViews"][o]); d = self.bin[v.get("byteOffset", 0):v.get("byteOffset", 0) + v["byteLength"]]
+            while len(neu) % 4: neu += b"\0"
+            v["byteOffset"] = len(neu); neu += d; views.append(v)
+        for a in acc:
+            if "bufferView" in a: a["bufferView"] = vm[a["bufferView"]]
+        for i in j.get("images", []):
+            if "bufferView" in i: i["bufferView"] = vm[i["bufferView"]]
+        for m in j.get("meshes", []):
+            for p in m["primitives"]:
+                p["attributes"] = {k: am[v] for k, v in p["attributes"].items()}
+                if "indices" in p: p["indices"] = am[p["indices"]]
+                if "targets" in p: p["targets"] = [{k: am[v] for k, v in t.items()} for t in p["targets"]]
+        for s in j.get("skins", []):
+            if "inverseBindMatrices" in s: s["inverseBindMatrices"] = am[s["inverseBindMatrices"]]
+        for a in j.get("animations", []):
+            for s in a["samplers"]: s["input"], s["output"] = am[s["input"]], am[s["output"]]
+        j["accessors"], j["bufferViews"], self.bin = acc, views, neu
+
     def save(self, path):
         for k in ["skins", "animations", "textures", "images", "materials"]:
             if not self.j[k]:

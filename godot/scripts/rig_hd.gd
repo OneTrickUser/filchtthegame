@@ -7,6 +7,7 @@ var body: HdBody
 var vy := 0.0
 var climb_ref := {}
 var mop_xf := Transform3D()      # Mopp im Modellraum; die Hände greifen per IK an den Stiel
+var laterne_in_hand := false
 var _w := [0.0, 0.0]
 var _lean := 0.0
 var _land := false
@@ -43,17 +44,23 @@ func animate(speed: float, dt: float, t: float) -> void:
 	var hy := head_yaw
 	var hp := 0.0
 	body.palm = [Vector3.ZERO, Vector3.ZERO]
+	body.achse = [Vector3.ZERO, Vector3.ZERO]
 	if mopping:
 		var w := sin(t * 3.2) * mop_sweep
-		var headp := Vector3(w * 0.42 + 0.06, 0.0, 0.80 + absf(cos(t * 3.2)) * 0.05)
-		var top := Vector3(-0.10 - w * 0.05, 1.30, 0.26)
+		var headp := Vector3(w * 0.36 + 0.05, 0.0, 0.66 + absf(cos(t * 3.2)) * 0.05)
+		var top := Vector3(0.0 - w * 0.05, 1.36, 0.24)
 		var up := (top - headp).normalized()
 		var bx := up.cross(Vector3(0, 0, 1)).normalized()
 		mop_xf = Transform3D(Basis(bx, up, bx.cross(up)), headp)
-		tr = headp + up * 1.20 + Vector3(-0.03, 0, -0.03)
-		tl = headp + up * 0.86 + Vector3(0.03, 0, -0.03)
+		# rechte Hand oben, linke weiter unten; die Finger liegen um den Stiel
+		var fr := Vector3(0.38, -0.12, 0.90).normalized()
+		var fl := Vector3(-0.30, -0.30, 0.90).normalized()
+		tr = headp + up * 1.32 - fr * 0.085 + Vector3(-0.030, 0, 0)
+		tl = headp + up * 1.05 - fl * 0.085 + Vector3(0.030, 0, 0)
+		body.palm = [fl, fr]
+		body.achse = [-up, up]
 		wl = 1.0; wr = 1.0
-		lean = 0.22
+		lean = 0.30
 		tw = w * 0.22
 		hp = 0.25
 	elif tinker:
@@ -82,6 +89,8 @@ func animate(speed: float, dt: float, t: float) -> void:
 	if not is_zero_approx(wl): body.hand[0] = tl
 	if not is_zero_approx(wr): body.hand[1] = tr
 	var k := minf(1.0, dt * 9.0)
+	var gr := 1.0 if mopping or (laterne_in_hand and not carrying and not tinker and idle_type != "wand") else 0.0
+	body.griff = [lerpf(body.griff[0], 1.0 if mopping else 0.0, k), lerpf(body.griff[1], gr, k)]
 	_w[0] = lerpf(_w[0], wl, k)
 	_w[1] = lerpf(_w[1], wr, k)
 	_lean = lerpf(_lean, lean, k)

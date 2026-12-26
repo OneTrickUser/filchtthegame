@@ -17,7 +17,7 @@ static func attach(sk: Skeleton3D) -> HdLantern:
 	l.name = "Laterne"
 	l.top_level = true
 	l.hand = BoneAttachment3D.new()
-	l.hand.bone_name = "wrist.R"
+	l.hand.bone_name = "finger3-2.R"
 	sk.add_child(l.hand)
 	l.hip = BoneAttachment3D.new()
 	l.hip.bone_name = "root"
@@ -54,7 +54,7 @@ func _process(dt: float) -> void:
 	_k = move_toward(_k, 1.0 if at_hip else 0.0, dt * 4.0)
 	var sk := hand.get_parent() as Skeleton3D
 	var yb := sk.global_basis.orthonormalized()
-	var hp := hand.global_position + Vector3(0, -0.06, 0) + yb * Vector3(0, 0, 0.03)
+	var hp := hand.global_position + Vector3(0, 0.004, 0) + yb * Vector3(0.016, 0, 0)
 	var bp := hip.global_position + yb * Vector3(-0.235, 0.05, 0.10)
 	var p := hp.lerp(bp, smoothstep(0.0, 1.0, _k))
 	if p0 == Vector3.INF or p.distance_to(p0) > 1.0:

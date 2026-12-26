@@ -10,17 +10,29 @@ var twist := 0.0                        # Oberkörper drehen
 var hand := [Vector3.ZERO, Vector3.ZERO]  # Ziele links/rechts (Modellraum)
 var hand_w := [0.0, 0.0]
 var palm := [Vector3.ZERO, Vector3.ZERO]  # wohin die Finger zeigen (ZERO = egal)
+var griff := [0.0, 0.0]                 # Faust schließen (Laterne, Mopp)
+var achse := [Vector3.ZERO, Vector3.ZERO] # Griffachse: liegt längs am Stiel (ZERO = egal)
 var sit := 0.0
 var foot_y := 0.07
 var limp := 0.0
 var k := 1.0                            # Körpermaß (Kinder kleiner)
 var sk: Skeleton3D
 var b := {}
+var krumm := {}
 
 func _b(n: String) -> int:
 	if not b.has(n):
 		b[n] = sk.find_bone(n)
 	return b[n]
+
+# Achse, um die sich ein Finger zur Handfläche krümmt (in der Ruhelage zeigt die Handfläche nach unten)
+func _krumm(fn: String, handg: int) -> Vector3:
+	if not krumm.has(fn):
+		var r := sk.get_bone_global_rest(_b(fn)).origin
+		var kid := _b(fn.replace("-1.", "-2.")) if fn.contains("-1.") else -1
+		var d := (sk.get_bone_global_rest(kid).origin - r) if kid >= 0 else (r - sk.get_bone_global_rest(handg).origin)
+		krumm[fn] = d.normalized().cross(Vector3.DOWN).normalized()
+	return krumm[fn]
 
 func _turn(bone: String, q: Quaternion) -> void:
 	var i := _b(bone)
@@ -50,7 +62,23 @@ func _process_modification() -> void:
 				if f >= 0:
 					var g := sk.get_bone_global_pose(i)
 					var d := (sk.get_bone_global_pose(f).origin - g.origin).normalized()
-					_turn("wrist" + e, Quaternion.IDENTITY.slerp(Quaternion(d, (palm[s] as Vector3).normalized()), hand_w[s]))
+					var fz := (palm[s] as Vector3).normalized()
+					_turn("wrist" + e, Quaternion.IDENTITY.slerp(Quaternion(d, fz), hand_w[s]))
+					if achse[s] != Vector3.ZERO:      # Handfläche an den Stiel drehen
+						var jetzt := sk.get_bone_global_pose(i).basis.orthonormalized() * _krumm("finger3-1" + e, i)
+						jetzt = (jetzt - fz * jetzt.dot(fz)).normalized()
+						var soll: Vector3 = (achse[s] - fz * (achse[s] as Vector3).dot(fz)).normalized()
+						_turn("wrist" + e, Quaternion(fz, jetzt.signed_angle_to(soll, fz) * hand_w[s]))
+		if griff[s] > 0.001:
+			for fi in range(1, 6):
+				for g in 3:
+					var fn := "finger%d-%d%s" % [fi, g + 1, e]
+					var bi := _b(fn)
+					if bi < 0:
+						continue
+					var a: float = ([0.25, 0.45, 0.5] if fi == 1 else [0.95, 1.25, 0.85])[g]
+					var ax := _krumm(fn, _b("wrist" + e))
+					sk.set_bone_pose_rotation(bi, sk.get_bone_pose_rotation(bi).slerp(Quaternion(ax, a), griff[s]))
 		if sit > 0.001:
 			var hip := sk.get_bone_global_pose(_b("upperleg01" + e)).origin
 			var tgt := Vector3(sx * 0.13 * k, foot_y, hip.z + 0.43 * k)

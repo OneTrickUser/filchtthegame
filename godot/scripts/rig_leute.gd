@@ -22,6 +22,7 @@ func _init(m: Node3D, kd: String) -> void:
 	sh = sk.get_bone_global_rest(sk.find_bone("upperarm01.L")).origin
 	hip = sk.get_bone_global_rest(sk.find_bone("upperleg01.L")).origin.y
 	k = sh.y / 1.40
+	anim.mass = k
 	if anim.tree:
 		anim.tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 
@@ -59,7 +60,7 @@ func animate(speed: float, dt: float, t: float) -> void:
 		vorspulen(_start * 4.0)
 		_start = 0.0
 	var tt := t * idle_rate + idle_ph
-	anim.update(dt, speed / k, air, crouch, 0.0, climb_ref_leer)
+	anim.update(dt, speed, air, crouch, 0.0, climb_ref_leer)
 	var drop := 0.0
 	if sit > 0.01:
 		drop = sit * (maxf(0.0, hip - 0.09 * k - seat_h) if seat_h >= 0.0 else sit_drop * k)

@@ -61,9 +61,6 @@ func setup(k: String, scene_path: String) -> void:
 		CharMats.apply(mi as MeshInstance3D)
 	anim = AnimCtl.new()
 	anim.setup(inst, kind)
-	anim.walk_ref = walk_speed
-	anim.run_ref = run_speed
-	anim.sneak_ref = sneak_speed
 	add_child(anim.tree)
 	floor_snap_length = 0.35
 	floor_max_angle = deg_to_rad(50)

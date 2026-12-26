@@ -5,16 +5,17 @@ extends RefCounted
 
 var tree: AnimationTree
 var ap: AnimationPlayer
-var native := {"walk": 1.3, "run": 3.2, "sneak": 0.8}   # m/s, aus den Clip-Metadaten
+var native := {"walk": 1.3, "run": 2.9, "sneak": 1.0}   # m je Doppelschritt, aus den Clip-Metadaten
+var mass := 1.0      # Körpergröße (Kinder < 1)
+var b_k := 0.0
+var air_t := 0.5
+var land_w := 0.85
 var air_k := 0.0
 var land_t := 0.0
 var jump_t := 0.0
 var climb_k := 0.0
 var lean := 0.0
 var has := {}
-var walk_ref := 2.5
-var run_ref := 4.3
-var sneak_ref := 1.3
 
 func setup(inst: Node, kind: String, anim_meta := {}) -> void:
 	ap = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -26,7 +27,7 @@ func setup(inst: Node, kind: String, anim_meta := {}) -> void:
 			continue
 		has[a] = true
 		var an := ap.get_animation(a)
-		if a in ["idle", "walk", "run", "sneak", "sneak_idle", "climb_hang"]:
+		if a in ["idle", "walk", "run", "trot", "sneak", "sneak_idle"]:
 			an.loop_mode = Animation.LOOP_LINEAR
 	var meta: Dictionary = anim_meta
 	if kind != "" and FileAccess.file_exists("res://assets/char/%s_anim.json" % kind):
@@ -37,7 +38,11 @@ func setup(inst: Node, kind: String, anim_meta := {}) -> void:
 	var loco := AnimationNodeBlendSpace1D.new()
 	loco.add_blend_point(_clip("idle"), 0.0)
 	loco.add_blend_point(_clip("walk"), 1.0)
-	loco.add_blend_point(_clip("run" if has.has("run") else "walk"), 2.0)
+	if has.has("trot"):                    # Vierbeiner: Gehen – Traben – Galopp
+		loco.add_blend_point(_clip("trot"), 2.0)
+		loco.add_blend_point(_clip("run"), 3.0)
+	else:
+		loco.add_blend_point(_clip("run" if has.has("run") else "walk"), 2.0)
 	loco.sync = true
 	bt.add_node("loco", loco)
 	var sn := AnimationNodeBlendSpace1D.new()
@@ -49,6 +54,7 @@ func setup(inst: Node, kind: String, anim_meta := {}) -> void:
 	bt.add_node("ts_sneak", AnimationNodeTimeScale.new())
 	bt.add_node("crouch", AnimationNodeBlend2.new())
 	bt.add_node("air_clip", _clip("jump_air" if has.has("jump_air") else "idle"))
+	bt.add_node("air_seek", AnimationNodeTimeSeek.new())
 	bt.add_node("air", AnimationNodeBlend2.new())
 	bt.add_node("land_clip", _clip("jump_land" if has.has("jump_land") else "idle"))
 	bt.add_node("land_seek", AnimationNodeTimeSeek.new())
@@ -61,7 +67,8 @@ func setup(inst: Node, kind: String, anim_meta := {}) -> void:
 	bt.connect_node("crouch", 0, "ts_loco")
 	bt.connect_node("crouch", 1, "ts_sneak")
 	bt.connect_node("air", 0, "crouch")
-	bt.connect_node("air", 1, "air_clip")
+	bt.connect_node("air_seek", 0, "air_clip")
+	bt.connect_node("air", 1, "air_seek")
 	bt.connect_node("land_seek", 0, "land_clip")
 	bt.connect_node("land", 0, "air")
 	bt.connect_node("land", 1, "land_seek")
@@ -84,33 +91,41 @@ func _clip(n: String) -> AnimationNodeAnimation:
 func jump() -> void:
 	jump_t = 0.0
 
-func land() -> void:
+func land(wucht := 0.85) -> void:
 	land_t = 0.45
+	land_w = wucht
 
 func update(dt: float, speed: float, air: bool, crouch: float, vy: float, climb: Dictionary) -> void:
 	if ap == null or not tree.active:
 		return
-	# Fortbewegung: 0 Stehen, 1 Gehen, 2 Rennen
-	var b := 0.0
-	if speed < walk_ref:
-		b = speed / walk_ref
-	else:
-		b = 1.0 + clampf((speed - walk_ref) / (run_ref - walk_ref), 0.0, 1.0)
-	tree.set("parameters/loco/blend_position", b)
+	# Fortbewegung: 0 Stehen, 1 Gehen, 2 Rennen. Ein Clip = 1 s = ein Doppelschritt, native = Schrittlänge in m.
+	# Erst wird die Schrittfolge schneller, dann mischt sich das Rennen dazu (längere Schritte statt Getrippel).
+	var v := speed / mass
+	var takt := lerpf(0.85, 1.42, clampf((v - 0.8) / 1.7, 0.0, 1.0))
+	var ziel := clampf(speed / (native.walk * 0.45), 0.0, 1.0)
+	if ziel >= 1.0:
+		ziel += clampf((speed / takt - native.walk) / maxf(native.run - native.walk, 0.1), 0.0, 1.0)
+	var lang: float = native.run
+	if native.has("trot"):
+		ziel = minf(ziel, 1.0) + clampf((speed - 1.3) / 1.5, 0.0, 1.0) + clampf((speed - 4.0) / 1.8, 0.0, 1.0)
+		lang = native.trot
+	b_k = move_toward(b_k, ziel, dt * 5.0)
+	tree.set("parameters/loco/blend_position", b_k)
 	var rate := 1.0
-	if speed > 0.15:
-		var nat := lerpf(native.walk, native.run, clampf(b - 1.0, 0.0, 1.0))
-		rate = clampf(speed / nat, 0.5, 1.8) if b >= 1.0 else clampf(speed / native.walk, 0.6, 1.8)
-		if b < 1.0:
-			rate = lerpf(1.0, rate, b)
+	if speed > 0.1:
+		var weit := lerpf(lerpf(native.walk, lang, clampf(b_k - 1.0, 0.0, 1.0)), native.run, clampf(b_k - 2.0, 0.0, 1.0))
+		rate = clampf(speed / weit, 0.45, 4.0 if native.has("trot") else 2.2)
 	tree.set("parameters/ts_loco/scale", rate)
-	tree.set("parameters/sneak/blend_position", clampf(speed / sneak_ref, 0.0, 1.0))
-	tree.set("parameters/ts_sneak/scale", clampf(speed / native.sneak, 0.5, 1.6) if speed > 0.15 else 1.0)
+	tree.set("parameters/sneak/blend_position", clampf(speed / (native.sneak * 0.45), 0.0, 1.0))
+	tree.set("parameters/ts_sneak/scale", clampf(speed / native.sneak, 0.45, 4.0 if native.has("trot") else 1.7) if speed > 0.1 else 1.0)
 	tree.set("parameters/crouch/blend_amount", crouch)
-	air_k = move_toward(air_k, 1.0 if air else 0.0, dt * (6.0 if air else 9.0))
+	air_k = move_toward(air_k, 1.0 if air else 0.0, dt * 8.0)
+	if air or air_k > 0.0:         # Flughaltung nach Steiggeschwindigkeit: Abdruck – Scheitel – Füße suchen den Boden
+		air_t = lerpf(air_t, clampf(0.5 - vy / 13.2, 0.02, 0.98), minf(1.0, dt * 14.0)) if air_k > 0.15 else clampf(0.5 - vy / 13.2, 0.02, 0.98)
+		tree.set("parameters/air_seek/seek_request", air_t)
 	tree.set("parameters/air/blend_amount", air_k)
 	land_t = maxf(0.0, land_t - dt)
-	tree.set("parameters/land/blend_amount", clampf(land_t / 0.2, 0.0, 1.0) * 0.7 if not air else 0.0)
+	tree.set("parameters/land/blend_amount", smoothstep(0.0, 1.0, land_t / 0.25) * land_w if not air else 0.0)
 	tree.set("parameters/land_seek/seek_request", 0.45 - land_t)
 	if not climb.is_empty():
 		var tot: float = climb.T1 + climb.T2
