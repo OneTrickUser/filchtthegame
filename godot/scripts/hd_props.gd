@@ -412,6 +412,7 @@ static func schnee_mesh(name: String, k := 0.9) -> Mesh:
 static func make(name: String, pos: Vector3, yaw := 0.0, o := {}) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = schnee_mesh(name, o.schnee) if o.has("schnee") else mesh(name)
+	mi.name = name
 	mi.position = pos
 	mi.rotation.y = yaw
 	if o.has("size"):
