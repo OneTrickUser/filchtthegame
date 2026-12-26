@@ -326,6 +326,8 @@ func _on_menu(a: String) -> void:
 			start_game(SCHICHT, 0, true)
 		"katzennacht":
 			start_game(KATZE, 0, true)
+		"poltergeist":
+			start_game(SPUK, 0, true)
 		"levels":
 			ui.title_menu.visible = false
 			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS], ["Kapitel 3 – Weihnachten", Chapter3.STEPS], ["Kapitel 4 – Prüfungen", Chapter4.SCHRITTE], ["Kapitel 5 – Jahr 2: Die Kammer", Chapter5.TEILE]] + ([["Kapitel 6 – Jahr 3: Der Streuner", Chapter6.TEILE6]] if JAHR3 else []) + ([["Kapitel 7 – Jahr 4: Der Feuerkelch", Chapter7.TEILE7]] if JAHR4 else []) + ([["Kapitel 8 – Jahr 5: Die Großinquisitorin", Chapter8.TEILE8]] if JAHR5 else []) + ([["Kapitel 9 – Jahr 6: Das Dunkle Mal", Chapter9.TEILE9]] if JAHR6 else []) + ([["Kapitel 10 – Jahr 7: Fegen", Chapter10.TEILE10]] if JAHR7 else []), _reached)
@@ -534,6 +536,7 @@ func resume() -> void:
 
 const SCHICHT := 99       # Nachtschicht (Endlosmodus), kein Kapitel der Geschichte
 const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
+const SPUK := 97          # Poltergeist (Bonusmodus mit Peeves), ebenso
 
 func start_game(ch: int, step: int, fresh: bool) -> void:
 	erfolge.neu()
@@ -574,9 +577,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	audio.start()
 	if dev_mode == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	if ch == SCHICHT or ch == KATZE:
+	if ch in [SCHICHT, KATZE, SPUK]:
 		load_level("castle")
-		chapter_ref = Nachtschicht.new(self) if ch == SCHICHT else Katzennacht.new(self)
+		chapter_ref = Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -1044,7 +1047,7 @@ func update_camera(dt: float) -> void:
 		cam_shake -= dt
 		sk = Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * 0.04 * cam_shake / 0.4
 	cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, 0) + sk
-	var want := (cam_dist if active == filch else cam_dist * 0.68) + koop_extra
+	var want := (cam_dist if active == filch else cam_dist * (0.68 if chapter != SPUK else 1.05)) + koop_extra
 	spring.spring_length = lerpf(spring.spring_length, want, minf(1.0, dt * 6.0))
 	# Wand im Rücken: steht die Kamera fast in der Figur, wird diese ausgeblendet (Ebene 19 zeichnet keine Kamera)
 	var nah := spring.get_hit_length() < (0.95 if active == filch else 0.5) and not in_cine
@@ -1111,8 +1114,9 @@ func _process(dt: float) -> void:
 	active.want_run = running
 	filch.sneaking = sneak_on and can_move and active == filch
 	var other := cat if active == filch else filch
-	other.want_run = false
-	other.sneaking = false
+	if not solo:                 # sonst führt das Bonuskapitel den anderen
+		other.want_run = false
+		other.sneaking = false
 	if other == cat and not cat_pinned:
 		if koop.on():
 			koop.drive(dt, can_move)
@@ -1121,7 +1125,8 @@ func _process(dt: float) -> void:
 			cat_follow(dt)
 	else:
 		koop.hide()
-		other.input_dir = Vector3.ZERO
+		if not solo:
+			other.input_dir = Vector3.ZERO
 	# Schritte
 	if active.speed > 0.3 and active.is_on_floor():
 		step_acc += dt * active.speed * (1.4 if active == cat else 0.8)
@@ -1360,6 +1365,9 @@ func say(lines: Array) -> void:
 
 func skip_task() -> bool:
 	if state != "play" or ui.dialog_active or control_lock:
+		return false
+	if chapter == SPUK:
+		ui.toast("Peeves überspringt nichts. Peeves überSPINNT.", 2.0)
 		return false
 	if chapter == KATZE:
 		ui.toast("Eine Katze überspringt nichts. Sie springt.", 2.0)

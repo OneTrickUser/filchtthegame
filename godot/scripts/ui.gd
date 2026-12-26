@@ -5,6 +5,7 @@ extends CanvasLayer
 const SPEAKERS := {
 	"filch": ["Argus Filch", Color(0.85, 0.7, 0.45)],
 	"norris": ["Mrs. Norris", Color(0.75, 0.75, 0.8)],
+	"baron": ["Der Blutige Baron", Color(0.7, 0.8, 0.9)],
 	"katze": ["Mrs. Norris (denkt)", Color(0.86, 0.82, 0.95)],
 	"krummbein": ["Krummbein", Color(0.95, 0.6, 0.3)],
 	"percy": ["Percy Weasley", Color(0.95, 0.55, 0.3)],
@@ -513,6 +514,7 @@ func _build_menus() -> void:
 	tv.add_child(button("Levelauswahl", "levels"))
 	tv.add_child(button("Nachtschicht (Endlosmodus)", "nachtschicht"))
 	tv.add_child(button("Katzennacht (Bonusgeschichte)", "katzennacht"))
+	tv.add_child(button("Poltergeist (als Peeves)", "poltergeist"))
 	tv.add_child(button("Einstellungen", "settings"))
 	tv.add_child(button("Steuerung", "controls"))
 	tv.add_child(button("Beenden", "quit"))

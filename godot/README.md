@@ -21,6 +21,8 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   (jede Taste neu belegbar, „Standard wiederherstellen“) – werden gespeichert
 - **Jedes Schuljahr ein eigener Nebenjob** (Notizbuch, Reiter „Nebenjobs“): Lockharts Autogramme abkratzen, Schokolade gegen Dementoren, Liebestränke erschnüffeln …
 - **Fotomodus** (Pausenmenü): freie Kamera, Zoom, Filter und Posen; die Bilder landen im Ordner „Bilder/Filch“
+- **Poltergeist** (Bonusmodus im Hauptmenü): Du bist Peeves. Fliegen, Wasserbomben werfen, acht Streiche spielen, bis das Chaos voll
+  ist. Filch jagt dich mit dem Mopp, und vor dem Blutigen Baron versteckst du dich besser
 - **Kommissar Filch** (freies Spiel ab Jahr 2): kleine Kriminalfälle. Drei Spuren sichern, fünf Verdächtige verhören, Schuhe messen,
   von Mrs. Norris beschnuppern lassen, anklagen. Täter und Spuren sind jedes Mal neu
 - **Katzennacht** (Bonusgeschichte im Hauptmenü): Filch liegt mit Drachenschnupfen im Bett, Mrs. Norris hütet das Schloss allein.
@@ -42,7 +44,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Feiertage:** An echten Feiertagen (Weihnachten, 1. April, Halloween …) liegt im freien Spiel ein Päckchen im Büro.
 - **Vorfälle** im freien Spiel nach jedem Schuljahr (ab Jahr 2): ein Niffler mit Filchs Schlüsselbund, eine Krötenplage, eine Überschwemmung, Cornwall-Wichtel (mit Laterne anlocken, Käfig zuschlagen) und bissige Monsterbücher (von hinten streicheln)
 - **Dienstpost** ab Jahr 2 (Schreibtisch im Büro): täglich ein Beschwerdebrief, drei Tonlagen, Antwort am nächsten Morgen
-- **Plaketten:** 58 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
+- **Plaketten:** 59 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
 - **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–10 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),
