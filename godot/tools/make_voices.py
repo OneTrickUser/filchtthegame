@@ -25,6 +25,7 @@ VOICES = {
     "peeves": ("thorsten_emotional-medium", 0, 5, 1.1, None),
     "trolley": ("kerstin-low", None, 2, 1.0, "highpass=f=150,aecho=0.6:0.4:30:0.2"),
     "murmur": ("thorsten_emotional-medium", 2, -1.5, 0.9, "lowpass=f=2500,aecho=0.8:0.7:60:0.35"),
+    "dobby": ("thorsten_emotional-medium", 0, 6, 1.08, "highpass=f=180"),
     "kid_a": ("pavoque-low", None, 5, 1.05, None),
     "kid_b": ("thorsten_emotional-medium", 0, 3, 1.05, None),
     "kid_c": ("karlsson-low", None, 3, 1.05, None),

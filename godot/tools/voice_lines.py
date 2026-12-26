@@ -124,10 +124,16 @@ QUOTES = [
     ("bubble", "Da steht gar nicht Udo!", "kid_c"),
     ("bubble", "Da steht gar nicht Eier!", "kid_b"),
     ("bubble", "Ich hab gesagt, du sollst die Schnauze halten!", "kid_a"),
+    ("hagrid", "Das hätt ich jetz' nich' sagen sollen.", "hagrid"),
+    ("filch", "ICH. HAB. ALLES. GESEHEN.", "filch!"),
+    ("filch", "Meine Katze. MEINE KATZE! Was habt ihr mit Mrs. Norris gemacht?!", "filch!"),
+    ("dumbledore", "ARGUS.", "dumbledore"),
+    ("dobby", "Master hat Dobby eine Socke gegeben! Dobby ist FREI!", "dobby"),
+    ("filch", "SCHÜLER NICHT IM BETT! SCHÜLER AUF DEM KORRIDOR!", "filch!"),
     ("bubble", "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!", "filch"),
 ]
 # Aussprache-Hilfen für die Sprachsynthese (Text im Spiel bleibt gleich)
-SAY = {"Hagrid?": "Haagried?", "WOAS ZUM NOASCHEN": "woas zum Noaschen", "HALLO": "hallo", "PRIMA": "prima", "ICH WILL FLEISCH!": "ich will Fleisch!", "GEB DIR FLEISCH!": "geb dir Fleisch!", "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!": "Stempeln, stempeln! Du Scheiß Formular, ich stempel dich tot!", "Gryffindor": "Griffindor", "10": "zehn",
+SAY = {"ICH. HAB. ALLES. GESEHEN.": "Ich, hab, alles, gesehen!", "ARGUS.": "Argus!", "MEINE KATZE": "Meine Katze", "FREI!": "frei!", "SCHÜLER NICHT IM BETT! SCHÜLER AUF DEM KORRIDOR!": "Schüler, nicht im Bett! Schüler, auf dem Korridor!", "jetz' nich'": "jetz nich", "Hagrid?": "Haagried?", "WOAS ZUM NOASCHEN": "woas zum Noaschen", "HALLO": "hallo", "PRIMA": "prima", "ICH WILL FLEISCH!": "ich will Fleisch!", "GEB DIR FLEISCH!": "geb dir Fleisch!", "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!": "Stempeln, stempeln! Du Scheiß Formular, ich stempel dich tot!", "Gryffindor": "Griffindor", "10": "zehn",
        "„fett“": ", fett,", "Dumbledore.": "Dumbledor.", "Geleebanane": "Gelee-Banane", "Malfoy": "Malfoi", "Tag Amanda": "Tag, Amanda", "nen Frei": "'nen Frei", "NUR NUSS": "nur Nuss", "Giiirl": "Görl", "ICH!": "Ich!", "POKALPOLIERER": "Pokalpolierer", "UNSICHTBARER HAUSMEISTER": "unsichtbarer Hausmeister", "ne Pepsi": "'ne Pepsi", "ne Cola": "'ne Cola"}
 
 def spoken():
