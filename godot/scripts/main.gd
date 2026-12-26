@@ -129,6 +129,7 @@ func _ready() -> void:
 	ui.full.move_child(map_view, ui.hud.get_index() + 1)
 	ruf = Ruf.new(self)
 	erfolge = Erfolge.new(self)
+	ui.spielt = func(): return dev_mode == "" and state == "play" and not in_cine and not get_tree().paused
 	add_child(ruf)
 	koop = Koop.new(self)
 	journal = Journal.new()

@@ -613,10 +613,27 @@ func _apply_text_scale() -> void:
 func _fix(t: String) -> String:
 	return settings.fix_text(t) if settings else t
 
+# Läuft das Spiel 15 s am Stück unter 27 Bildern/s, kommt einmal je Qualitätsstufe ein Hinweis auf die Grafik-Einstellung
+var spielt := Callable()      # setzt main.gd: läuft gerade wirklich das Spiel?
+var _ruckel := 0.0
+var _ruckel_stufe := 99
+func _ruckel_wache(dt: float) -> void:
+	if settings == null or not spielt.is_valid() or not spielt.call() or dialog_active or tip_panel.visible:
+		return
+	var q := int(settings.v.quality)
+	if q == 0 or q >= _ruckel_stufe or not DisplayServer.window_is_focused():
+		return
+	_ruckel = _ruckel + dt if Engine.get_frames_per_second() < 27 else maxf(0.0, _ruckel - dt * 2.0)
+	if _ruckel > 15.0:
+		_ruckel = 0.0
+		_ruckel_stufe = q
+		tip("Ruckelt es? Mit [b]Esc[/b] → [b]Einstellungen[/b] → Grafik [b]„%s“[/b] läuft es deutlich flüssiger." % Settings.QUALITY_NAMES[q - 1], 9.0)
+
 func _process(dt: float) -> void:
 	now += dt
 	if fps_lbl.visible:
-		fps_lbl.text = "%d FPS" % Engine.get_frames_per_second()
+		fps_lbl.text = "%d FPS  ·  %s  ·  %s" % [Engine.get_frames_per_second(), RenderingServer.get_video_adapter_name(), Settings.QUALITY_NAMES[int(settings.v.quality)] if settings else ""]
+	_ruckel_wache(dt)
 	if tip_panel.visible and now > tip_until:
 		tip_panel.visible = false
 	if toast_lbl.text != "" and now > toast_until:
