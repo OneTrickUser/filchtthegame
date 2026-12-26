@@ -154,16 +154,16 @@ func _request() -> void:
 # Ein Modell pro Bild laden (früher im Hintergrund-Thread – konnte beim Zurück ins Hauptmenü hängen)
 func _build_one() -> void:
 	var j: Dictionary = jobs.pop_front()
-	var ps: PackedScene = load("res://models/%s.glb" % j.c.file)
-	if ps == null:
+	if not ResourceLoader.exists("res://models/%s.glb" % j.c.file):
 		return
-	var m: Node3D = ps.instantiate()
+	var fg := Leute.figur("res://models/%s.glb" % j.c.file, "adult" if j.c.adult else "student")
+	var m: Node3D = fg[0]
 	var holder := Node3D.new()
 	group.add_child(holder)
 	holder.add_child(m)
 	holder.position = Vector3(j.x, j.y, j.z)
 	holder.rotation.y = -PI / 2 + (randf() - 0.5) * 0.35
-	var rig := Rig.new(m, "adult" if j.c.adult else "student")
+	var rig: Rig = fg[1]
 	var L: Array = IDLES_ADULT if j.c.adult else IDLES
 	rig.idle_type = L[j.idx % L.size()]
 	rig.idle_rate = 0.75 + randf() * 0.5

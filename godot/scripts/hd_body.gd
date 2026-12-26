@@ -13,6 +13,7 @@ var palm := [Vector3.ZERO, Vector3.ZERO]  # wohin die Finger zeigen (ZERO = egal
 var sit := 0.0
 var foot_y := 0.07
 var limp := 0.0
+var k := 1.0                            # Körpermaß (Kinder kleiner)
 var sk: Skeleton3D
 var b := {}
 
@@ -52,7 +53,7 @@ func _process_modification() -> void:
 					_turn("wrist" + e, Quaternion.IDENTITY.slerp(Quaternion(d, (palm[s] as Vector3).normalized()), hand_w[s]))
 		if sit > 0.001:
 			var hip := sk.get_bone_global_pose(_b("upperleg01" + e)).origin
-			var tgt := Vector3(sx * 0.13, foot_y, hip.z + 0.43)
+			var tgt := Vector3(sx * 0.13 * k, foot_y, hip.z + 0.43 * k)
 			_ik("upperleg01" + e, "lowerleg01" + e, "foot" + e, tgt, Vector3(sx * 0.12, 0.6, 1.0), sit)
 			var fi := _b("foot" + e)
 			var fg := sk.get_bone_global_pose(fi)

@@ -282,6 +282,8 @@ func still() -> void:
 	c.far = 1500.0
 	for i in 5:
 		await m.get_tree().physics_frame
+	for i in int(OS.get_environment("VORLAUF")) if OS.get_environment("VORLAUF") != "" else 4:
+		await m.get_tree().process_frame
 	out("Fackeln ohne Wand: %s" % [Castle.torch_check])
 	m.get_tree().paused = true
 	var i := 0

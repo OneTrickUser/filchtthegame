@@ -22,7 +22,7 @@ class GLB:
 
     def accessor(self, arr, kind, target=None, minmax=False, normalized=False):
         arr = np.ascontiguousarray(arr)
-        ct = {np.dtype("float32"): 5126, np.dtype("uint16"): 5123, np.dtype("uint32"): 5125, np.dtype("uint8"): 5121}[arr.dtype]
+        ct = {np.dtype("int16"): 5122, np.dtype("float32"): 5126, np.dtype("uint16"): 5123, np.dtype("uint32"): 5125, np.dtype("uint8"): 5121}[arr.dtype]
         bv = self._view(arr.tobytes(), target)
         a = {"bufferView": bv, "componentType": ct, "count": int(arr.shape[0]), "type": kind}
         if normalized:

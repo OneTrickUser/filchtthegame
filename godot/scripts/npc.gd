@@ -19,6 +19,7 @@ var talking_until := 0.0
 var body: StaticBody3D
 var body_shape: CollisionShape3D
 var head_h := 1.95
+var scene_file := ""
 var ground: Callable          # (x, z, y) -> Bodenhöhe
 var manual := false           # Story-Skript steuert Animation/Drehung selbst
 var auto_anim := true
@@ -30,9 +31,15 @@ var vy := 0.0
 static var gold_level := 0.1  # Dumbledores Goldbesatz (wächst mit den Kapiteln)
 var air := false
 
-func setup(scene_path: String, kind := "student", h := 1.95) -> void:
+func setup(scene_path: String, kind := "student", h := 1.95, fern := false) -> void:
 	var hd := scene_path.ends_with("/filch.glb")
-	model = HD.filch() if hd else load(scene_path).instantiate()
+	var leute := not hd and Leute.has(scene_path)
+	if leute:
+		model = Leute.make(Leute.key(scene_path), fern)
+		h = model.get_meta("info").h
+	else:
+		model = HD.filch() if hd else load(scene_path).instantiate()
+	scene_file = scene_path
 	add_child(model)
 	for mi in model.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
@@ -43,7 +50,7 @@ func setup(scene_path: String, kind := "student", h := 1.95) -> void:
 				(mi as MeshInstance3D).visible = false
 	if scene_path.ends_with("g_dumbledore.glb"):
 		gild(model, gold_level)
-	if kind == "student":
+	if kind == "student" and not leute:
 		# hellgrauer Pullover blitzt beim Armschwingen unter den Ärmeln durch -> dunkler
 		var torso := model.find_child("mesh_0", true, false) as MeshInstance3D
 		if torso and torso.mesh and torso.mesh.surface_get_material(0) is StandardMaterial3D:
@@ -51,7 +58,7 @@ func setup(scene_path: String, kind := "student", h := 1.95) -> void:
 			if tm.albedo_texture != null:
 				tm.albedo_color = Color(0.5, 0.5, 0.52)
 				torso.material_override = tm
-	rig = RigHD.new(model, kind) if hd else Rig.new(model, kind)
+	rig = RigHD.new(model, kind) if hd else (RigLeute.new(model, kind) if leute else Rig.new(model, kind))
 	head_h = h
 	body = StaticBody3D.new()
 	body.collision_layer = 1
@@ -164,6 +171,8 @@ func _process(dt: float) -> void:
 		rig.head_yaw = lerpf(rig.head_yaw, hy, minf(1.0, dt * 4.0))
 	model.rotation.y = yaw
 	rig.talk = t < talking_until
+	if model.has_meta("skel"):      # Zauberstab nur beim Zaubern in der Hand
+		_stab(rig.idle_type == "wand")
 	if auto_anim:
 		rig.animate(speed, dt, t)
 	if bubble.visible and t > bubble_until:
@@ -171,6 +180,9 @@ func _process(dt: float) -> void:
 
 # Goldbesatz auf die Robe (nur die äußere, texturierte Lage: Robe + Ärmel)
 static func gild(m: Node, lvl: float) -> void:
+	if m.has_meta("skel"):
+		Leute.gild(m, lvl)
+		return
 	var sh: Shader = load("res://shaders/gold_trim.gdshader")
 	var k := 0
 	for mi: MeshInstance3D in m.find_children("*", "MeshInstance3D", true, false):
@@ -188,3 +200,9 @@ static func gild(m: Node, lvl: float) -> void:
 		mat.next_pass = gm
 		mi.set_surface_override_material(0, mat)
 		k += 1
+
+var _stab_an := false
+func _stab(v: bool) -> void:
+	if v != _stab_an and not scene_file.ends_with("g_hagrid.glb"):
+		_stab_an = v
+		Leute.wand(model, v)

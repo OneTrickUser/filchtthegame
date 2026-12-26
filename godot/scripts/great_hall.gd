@@ -10,7 +10,7 @@ const L := 44.0      # Länge (z, Lehrertisch bei -L)
 const H := 13.0      # Wandhöhe
 const TABLE_X := [-6.0, -2.0, 2.0, 6.0]
 const HOUSE_COL := [Color(0.55, 0.08, 0.08), Color(0.75, 0.6, 0.12), Color(0.12, 0.2, 0.5), Color(0.1, 0.38, 0.2)]
-const STUDENTS := ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "kid1", "kid2", "kid3", "kid4"]
+const STUDENTS := ["s0", "s1", "s2", "s3", "s4", "s5", "s6", "s7", "g_ron", "g_hermine", "g_neville", "g_ginny"]
 
 var npcs: Array = []
 var dumbledore: Npc
@@ -112,7 +112,11 @@ func seat(g) -> void:
 			var z := -3.6 - fmod(k * 0.37, 0.6)
 			while z > -31.0:
 				var file: String = STUDENTS[k % STUDENTS.size()]
-				var n := _npc(file, Vector3(tx + side * 0.95, -0.36, z), atan2(-side, 0.0), "student")
+				var hd_s := Leute.has(file)
+				var n := _npc(file, Vector3(tx + side * 0.95, 0.0 if hd_s else -0.36, z), atan2(-side, 0.0), "student", true)
+				if hd_s:                    # HD-Figuren sitzen richtig auf der Bank
+					n.rig.sit = 1.0
+					n.rig.seat_h = 0.44
 				n.rig.idle_type = "talk" if k % 3 == 0 else "listen"
 				k += 1
 				z -= 1.55 + fmod(k * 0.53, 0.6)
@@ -131,9 +135,9 @@ func seat(g) -> void:
 		if dd:
 			dumbledore = n
 
-func _npc(file: String, p: Vector3, yaw: float, kind: String) -> Npc:
+func _npc(file: String, p: Vector3, yaw: float, kind: String, fern := false) -> Npc:
 	var n := Npc.new()
-	n.setup("res://models/%s.glb" % file, kind, 2.05 if kind == "adult" else 1.9)
+	n.setup("res://models/%s.glb" % file, kind, 2.05 if kind == "adult" else 1.9, fern)
 	n.set_solid(false)
 	root.add_child(n)
 	n.position = p

@@ -1501,11 +1501,15 @@ func make_portraits() -> void:
 		match e[0]:
 			"filch": m = HD.filch()
 			"norris": m = HD.norris()
-			_: m = load(e[1]).instantiate()
+			_: m = Leute.make(Leute.key(e[1])) if Leute.has(e[1]) else load(e[1]).instantiate()
 		vp.add_child(m)
 		m.rotation.y = -0.25 if e[0] == "george" else 0.25
 		var hp := _head_pos(m)
-		hp.y += e[2]
+		if m.has_meta("skel"):
+			hp.y += 0.0 if e[0] != "hagrid" else 0.06
+			e[3] = 0.18 if e[0] != "hagrid" else 0.28
+		else:
+			hp.y += e[2]
 		var dist: float = e[3] / tan(deg_to_rad(cam.fov / 2.0))
 		cam.global_position = Vector3(hp.x, hp.y + 0.03, hp.z + dist)
 		cam.look_at(hp)

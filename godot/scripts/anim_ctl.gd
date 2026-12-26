@@ -16,21 +16,23 @@ var walk_ref := 2.5
 var run_ref := 4.3
 var sneak_ref := 1.3
 
-func setup(inst: Node, kind: String) -> void:
+func setup(inst: Node, kind: String, anim_meta := {}) -> void:
 	ap = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
 	tree = AnimationTree.new()
 	if ap == null:
 		return
 	for a in ap.get_animation_list():
+		if ap.get_animation(a) == null or a == "RESET":
+			continue
 		has[a] = true
 		var an := ap.get_animation(a)
 		if a in ["idle", "walk", "run", "sneak", "sneak_idle", "climb_hang"]:
 			an.loop_mode = Animation.LOOP_LINEAR
-	var meta: Dictionary = {}
-	if FileAccess.file_exists("res://assets/char/%s_anim.json" % kind):
+	var meta: Dictionary = anim_meta
+	if kind != "" and FileAccess.file_exists("res://assets/char/%s_anim.json" % kind):
 		meta = JSON.parse_string(FileAccess.get_file_as_string("res://assets/char/%s_anim.json" % kind))
-		for k in meta:
-			native[k] = float(meta[k])
+	for k in meta:
+		native[k] = float(meta[k])
 	var bt := AnimationNodeBlendTree.new()
 	var loco := AnimationNodeBlendSpace1D.new()
 	loco.add_blend_point(_clip("idle"), 0.0)
