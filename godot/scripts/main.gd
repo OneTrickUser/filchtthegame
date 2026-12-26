@@ -387,12 +387,12 @@ func add_tunnel(id: String) -> void:
 		erfolge.gib("gaenge")
 
 # Auswahl mit Maus (Spiel steht still, solange die Liste offen ist)
-func choose(title: String, options: Array, info := "") -> int:
+func choose(title: String, options: Array, info := "", abbrechen := true) -> int:
 	if ui.choice_panel != null:
 		return -1
 	control_lock = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	var r: int = await ui.choose(title, options, info)
+	var r: int = await ui.choose(title, options, info, abbrechen)
 	if dev_mode == "" and state == "play":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	control_lock = false

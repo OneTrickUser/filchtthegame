@@ -218,9 +218,9 @@ func _neuer_dreck(p: Vector3, art: String) -> void:
 	else:
 		var m := MeshInstance3D.new()
 		var pm := PlaneMesh.new()
-		pm.size = Vector2(1.9, 1.6)
+		pm.size = Vector2(2.5, 2.1)
 		m.mesh = pm
-		var mt := Prints.material(Prints.puddle(), [Color(0.11, 0.075, 0.04, 0.95), Color(0.13, 0.20, 0.05, 0.9), Color(0.20, 0.06, 0.16, 0.9)].pick_random())
+		var mt := Prints.material(Prints.puddle(), [Color(0.20, 0.13, 0.06, 0.97), Color(0.24, 0.36, 0.08, 0.95), Color(0.36, 0.10, 0.28, 0.95)].pick_random())
 		mt.shading_mode = BaseMaterial3D.SHADING_MODE_PER_PIXEL
 		mt.roughness = 0.12
 		m.material_override = mt
@@ -334,7 +334,7 @@ func _pause_wahl() -> void:
 	var info := ""
 	for v in offen:
 		info += "[b]%s:[/b] %s\n" % [v[1], v[2]]
-	var c: int = await g.choose("Was nimmst du mit?", offen.map(func(v): return v[1]), info.strip_edges())
+	var c: int = await g.choose("Was nimmst du mit?", offen.map(func(v): return v[1]), info.strip_edges(), false)
 	g.control_lock = true
 	var id: String = offen[clampi(c, 0, offen.size() - 1)][0]
 	hat[id] = true
@@ -371,11 +371,11 @@ func _abrechnung() -> void:
 	g._store_progress(pd)
 	var info := "Erwischt: %d   ·   Gewischt: %d   ·   Beste Serie: ×%d\n\n" % [gefangen, gewischt, best_serie]
 	for i in mini(9, alle.size()):
-		var z := "%d.  %s – %d Punkte (Nacht %d)" % [i + 1, alle[i][0], alle[i][1], alle[i][2]]
+		var z := "%d.  %s – [b]%d[/b] · Nacht %d" % [i + 1, alle[i][0], alle[i][1], alle[i][2]]
 		info += ("[b][color=#8a2b12]%s[/color][/b]\n" % z) if alle[i][3] else z + "\n"
 	if g.dev_mode != "":
 		print("DEV: Schicht vorbei: %d Punkte, Nacht %d, %s" % [punkte, nacht, _uhrzeit()])
-	var c: int = await g.choose("Schicht vorbei: %d Punkte" % punkte, ["Noch eine Schicht", "Hauptmenü"], info.strip_edges())
+	var c: int = await g.choose("Schicht vorbei: %d Punkte" % punkte, ["Noch eine Schicht", "Hauptmenü"], info.strip_edges(), false)
 	g.control_lock = true
 	if c == 1:
 		g._restart(false)
