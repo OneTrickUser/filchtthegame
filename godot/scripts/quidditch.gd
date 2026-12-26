@@ -145,7 +145,7 @@ func _publikum() -> void:
 		fan_mm.append(f)
 	_huepfen()
 
-# weniger Dreiecke: die Zuschauer sieht man nie aus der Nähe (höchstens ein Fünftel der Vorlage)
+# weniger Dreiecke: die Zuschauer sieht man nie aus der Nähe (etwa ein Drittel der Vorlage)
 static func _duenn(am: ArrayMesh, mi: MeshInstance3D) -> ArrayMesh:
 	var im := ImporterMesh.new()
 	for k in am.get_surface_count():
@@ -158,7 +158,7 @@ static func _duenn(am: ArrayMesh, mi: MeshInstance3D) -> ArrayMesh:
 			continue
 		var arr: Array = am.surface_get_arrays(k)
 		var alt: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
-		if stoff == "Haare":               # Haarkarten lassen sich nicht vereinfachen: nur jede dritte Strähne
+		if stoff == "Haare":               # Haarkarten lassen sich nicht vereinfachen: nur jede zweite Strähne
 			var ix := PackedInt32Array()
 			var karte := 0
 			for d in range(0, alt.size(), 3):
@@ -166,16 +166,16 @@ static func _duenn(am: ArrayMesh, mi: MeshInstance3D) -> ArrayMesh:
 					var vor := alt.slice(d - 3, d)
 					if not (alt[d] in vor or alt[d + 1] in vor or alt[d + 2] in vor):
 						karte += 1
-				if karte % 3 == 0:
+				if karte % 2 == 0:
 					ix.append_array(alt.slice(d, d + 3))
 			arr[Mesh.ARRAY_INDEX] = ix
 		else:
 			for l in im.get_surface_lod_count(k):
 				var ix := im.get_surface_lod_indices(k, l)
-				if ix.size() < alt.size() / 10 or ix.size() < 60:
+				if ix.size() < alt.size() / 5 or ix.size() < 60:
 					break
 				arr[Mesh.ARRAY_INDEX] = ix
-				if ix.size() <= alt.size() / 5:
+				if ix.size() <= alt.size() / 2:
 					break
 		neu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		neu.surface_set_material(neu.get_surface_count() - 1, mi.get_active_material(k))
