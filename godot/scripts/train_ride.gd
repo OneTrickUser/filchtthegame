@@ -347,7 +347,20 @@ func _compartment() -> void:
 	for sd in [-1.0, 1.0]:
 		for k in 4:
 			st.box(Vector3(-0.98 + k * 0.65, 1.68, sd * 1.392), Vector3(0.56, 0.5, 0.02), HdProps.material("Holz"), false, c)
-			st.box(Vector3(-0.98 + k * 0.65, 1.68, sd * 1.378), Vector3(0.42, 0.36, 0.015), HdProps.material("Papier") if k in [1, 2] else panel, false, c)
+			st.box(Vector3(-0.98 + k * 0.65, 1.68, sd * 1.378), Vector3(0.42, 0.36, 0.015), panel, false, c)
+			if k in [1, 2]:                # gerahmte Landschaft über der Lehne
+				st.box(Vector3(-0.98 + k * 0.65, 1.68, sd * 1.374), Vector3(0.44, 0.38, 0.016), brass, false, c)
+				var bild := MeshInstance3D.new()
+				var bq := QuadMesh.new()
+				bq.size = Vector2(0.4, 0.34)
+				bild.mesh = bq
+				var bm := StandardMaterial3D.new()
+				bm.albedo_texture = load("res://assets/bilder/abteil_%d.jpg" % ((k + (1 if sd > 0.0 else 0)) % 2))
+				bm.roughness = 0.45
+				bild.material_override = bm
+				bild.position = Vector3(-0.98 + k * 0.65, 1.68, sd * 1.365)
+				bild.rotation.y = PI if sd > 0.0 else 0.0
+				c.add_child(bild)
 		st.box(Vector3(0, 2.36, sd * 1.37), Vector3(2.7, 0.08, 0.08), brass, false, c)
 		for k in 7:
 			var fold := st.cyl(Vector3(1.24 - 0.012 * (k % 2), 1.5, sd * (0.6 + k * 0.042)), 0.03, 1.08, plush, "y", c, 0.024, 10)
@@ -387,12 +400,12 @@ func _compartment() -> void:
 	st.cyl(Vector3(0, 2.385, 0), 0.16, 0.03, brass, "y", c, -1.0, 24)
 	st.cyl(Vector3(0, 2.32, 0), 0.09, 0.1, HdProps.material("Lampe"), "y", c, 0.13, 24)
 	# Katzenkorb neben Filch
-	c.add_child(HdProps.make("Katzenkorb", Vector3(0.0, 0.565, 1.05), 0.0, { "scale": 1.0 }))
+	c.add_child(HdProps.make("Katzenkorb", Vector3(0.0, 0.565, 1.05), 0.0, { "scale": 0.86 }))
+	_zeitung(c, Vector3(0.75, 0.68, 0.765))
 	var cat: Node3D = HD.norris()
 	c.add_child(cat)
-	cat.position = Vector3(0.0, 0.6, 1.02)     # tief im Korb: sieht aus, als läge sie eingerollt darin
-	cat.rotation.y = -2.4
-	cat.scale = Vector3(1.0, 0.8, 1.0)
+	cat.position = Vector3(0.0, 0.665, 1.05)     # auf dem Kissen im Korb, schaut heraus
+	cat.rotation.y = 2.75
 	var ca := CatHD.new(cat)
 	ca.crouch = 1.0
 	ca.animate(0.0, 0.016, 0.0)
@@ -415,6 +428,39 @@ func _compartment() -> void:
 	# Abteil: keine Sonnenschatten (die „schwimmen“ bei fahrendem, schaukelndem Wagen) – Licht kommt von der Lampe
 	for mi in c.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+# Tagesprophet, aufgeschlagen über den Knien: hängt links, rechts und vorn über
+func _zeitung(c: Node3D, p: Vector3) -> void:
+	var sf := SurfaceTool.new()
+	sf.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var nx := 28
+	var nz := 18
+	for j in nz + 1:
+		for i in nx + 1:
+			var u := float(i) / nx
+			var v := float(j) / nz
+			var x := (u - 0.5) * 0.62
+			var z := (v - 0.5) * 0.44
+			var y := -1.3 * pow(maxf(0.0, absf(x) - 0.17), 1.4)                  # Seiten hängen
+			y -= 1.6 * pow(maxf(0.0, -z - 0.08), 1.4)                           # Vorderkante fällt über die Knie
+			y += 0.014 * cos(x * 21.0) - 0.012 * exp(-x * x * 900.0) + 0.05 * maxf(0.0, z)
+			sf.set_uv(Vector2(1.0 - u, 1.0 - v))
+			sf.add_vertex(Vector3(x, y, z))
+	for j in nz:
+		for i in nx:
+			var k := j * (nx + 1) + i
+			for q in [k, k + nx + 1, k + 1, k + 1, k + nx + 1, k + nx + 2]:
+				sf.add_index(q)
+	sf.generate_normals()
+	var mi := MeshInstance3D.new()
+	mi.mesh = sf.commit()
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load("res://assets/bilder/tagesprophet.jpg")
+	m.roughness = 0.92
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = m
+	mi.position = p
+	c.add_child(mi)
 
 func _place_train() -> void:
 	for cdef in cars:

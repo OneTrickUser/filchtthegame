@@ -259,7 +259,7 @@ func run(main, mode: String) -> void:
 			out("%8d k · %5d Stück · %4d Objekte · %s" % [sum[k][0] / 1000, sum[k][1], sum[k][2], k])
 	elif mode == "ride":
 		m.start_game(0, Prologue.ARRIVAL, true)
-		for k in 24:
+		for k in (int(OS.get_environment("BILDER")) if OS.has_environment("BILDER") else 24):
 			m.get_viewport().disable_3d = true
 			await secs(2.7)
 			m.get_viewport().disable_3d = false
