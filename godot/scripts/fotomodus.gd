@@ -85,7 +85,10 @@ func _bauen() -> void:
 	_text()
 
 func _text(extra := "") -> void:
-	info.text = (extra + "\n" if extra != "" else "") + "[Maus] Blick · [W A S D] fliegen · [R/F] hoch/runter · [Mausrad] Zoom · [Q/E] kippen · [Tab] %s · [P] Pose: %s\n[Enter/Linksklick] Foto · [H] Leiste ausblenden · [Esc] zurück" % [FILTER[filter], POSEN[pose]]
+	var t := "[Maus] Blick · [W A S D] fliegen · [R/F] hoch/runter · [Mausrad] Zoom · [Q/E] kippen · [Tab] %s · [P] Pose: %s\n[Enter/Linksklick] Foto · [H] Leiste ausblenden · [Esc] zurück"
+	if Pad.an:
+		t = "[R-Stick] Blick · [L-Stick] fliegen · [RT/LT] hoch/runter · [Kreuz ↑↓] Zoom · [LB/RB] kippen · [X] %s · [Y] Pose: %s\n[A] Foto · [R-Stick drücken] Leiste ausblenden · [B] zurück"
+	info.text = (extra + "\n" if extra != "" else "") + t % [FILTER[filter], POSEN[pose]]
 
 func _input(e: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
@@ -102,6 +105,18 @@ func _input(e: InputEvent) -> void:
 			cam.fov = minf(100.0, cam.fov / 0.93)
 		elif e.button_index == MOUSE_BUTTON_LEFT:
 			foto()
+	elif e is InputEventJoypadButton and e.pressed:
+		match e.button_index:
+			JOY_BUTTON_B, JOY_BUTTON_START:
+				ende()
+			JOY_BUTTON_A:
+				foto()
+			JOY_BUTTON_X:
+				setze_filter((filter + 1) % FILTER.size())
+			JOY_BUTTON_Y:
+				setze_pose((pose + 1) % POSEN.size())
+			JOY_BUTTON_RIGHT_STICK:
+				leiste.visible = not leiste.visible
 	elif e is InputEventKey and e.pressed and not e.echo:
 		match e.physical_keycode:
 			KEY_ESCAPE:
@@ -192,6 +207,18 @@ func _process(dt: float) -> void:
 	v.z = taste.call(KEY_S) - taste.call(KEY_W)
 	v.y = taste.call(KEY_R) - taste.call(KEY_F)
 	roll = clampf(roll + (taste.call(KEY_Q) - taste.call(KEY_E)) * dt * 0.6, -0.8, 0.8)
+	if Pad.an and g.pad:
+		var p: Pad = g.pad
+		var l := Vector2(p._achse(JOY_AXIS_LEFT_X), p._achse(JOY_AXIS_LEFT_Y))
+		if l.length() > 0.2:
+			v += Vector3(l.x, 0, l.y)
+		v.y += p._achse(JOY_AXIS_TRIGGER_RIGHT) - p._achse(JOY_AXIS_TRIGGER_LEFT)
+		var r := p.stick_rechts() * dt * 1.8 * cam.fov / 60.0
+		yaw -= r.x
+		neigung = clampf(neigung - r.y, -1.45, 1.45)
+		var knopf := func(b: JoyButton) -> float: return 1.0 if p.pads().any(func(d): return Input.is_joy_button_pressed(d, b)) else 0.0
+		roll = clampf(roll + (knopf.call(JOY_BUTTON_LEFT_SHOULDER) - knopf.call(JOY_BUTTON_RIGHT_SHOULDER)) * dt * 0.6, -0.8, 0.8)
+		cam.fov = clampf(cam.fov * (1.0 + (knopf.call(JOY_BUTTON_DPAD_DOWN) - knopf.call(JOY_BUTTON_DPAD_UP)) * dt), 12.0, 100.0)
 	bewege(v * dt * (4.5 if Input.is_physical_key_pressed(KEY_SHIFT) else 1.8))
 
 func bewege(v: Vector3) -> void:

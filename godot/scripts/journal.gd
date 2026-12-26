@@ -78,6 +78,11 @@ func close() -> void:
 	if g.state == "play" and g.dev_mode == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
+const SEITEN := ["quest", "katze", "jobs", "misc", "plak"]
+func blaettern(r: int) -> void:
+	show_page(SEITEN[posmod(SEITEN.find(page) + r, SEITEN.size())])
+	g.audio.play("paper", -10.0)
+
 func show_page(pg: String) -> void:
 	page = pg
 	var s := ""

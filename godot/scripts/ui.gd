@@ -45,6 +45,12 @@ const CONTROLS := [
 	["@switch", "Wechsel Filch ↔ Mrs. Norris"], ["Leertaste / E / Klick", "Dialog weiter"], ["@lantern", "Laterne an / aus / wegstecken"], ["@journal", "Notizbuch (Hauptsache, Nebenjobs, Sickel)"],
 	["@skip", "Aufgabe sofort erledigen"], ["Mausrad", "Kamera-Abstand"], ["Esc", "Pause (dort auch Einstellungen, Tastenbelegung)"],
 ]
+const CONTROLS_PAD := [
+	["@move", "Laufen"], ["R-Stick", "Kamera"], ["@run", "Rennen (kostet Puste)"], ["@sneak", "Schleichen an/aus · im Menü: zurück"],
+	["@jump", "Springen / an Kanten hochziehen · im Menü: wählen"], ["@interact", "Benutzen / Wischen / Aufheben (halten)"], ["@switch", "Wechsel Filch ↔ Mrs. Norris"],
+	["@lantern", "Laterne an / aus / wegstecken"], ["@spit", "Spuckrohr"], ["@zuhalten", "Augen / Ohren zuhalten"], ["@map", "Karte auf-/zuklappen"],
+	["@journal", "Notizbuch (LB / RB blättern)"], ["@cloak", "Tarnumhang"], ["@skip", "Aufgabe sofort erledigen"], ["Kreuz ↑", "Kamera-Abstand"], ["@pause", "Pause"],
+]
 var text_scale := 1.0:
 	set(v):
 		text_scale = v
@@ -321,7 +327,7 @@ func _ready() -> void:
 	dlg_text = rich(25, Color(0.18, 0.12, 0.07))
 	dlg_text.custom_minimum_size = Vector2(900, 70)
 	dv.add_child(dlg_text)
-	var dlg_hint := lbl(15, Color(0.45, 0.35, 0.25), font_i)
+	dlg_hint = lbl(15, Color(0.45, 0.35, 0.25), font_i)
 	dlg_hint.text = "Leertaste / E / Klick: weiter"
 	dlg_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	dv.add_child(dlg_hint)
@@ -591,13 +597,13 @@ var ctrl_grid: GridContainer
 func fill_controls() -> void:
 	for c in ctrl_grid.get_children():
 		c.queue_free()
-	for c in CONTROLS:
+	for c in (CONTROLS_PAD if Pad.an else CONTROLS):
 		var k := lbl(21, Color(0.35, 0.18, 0.06), font_b)
 		var key: String = c[0]
 		if key == "@move":
-			key = " ".join(["move_f", "move_l", "move_b", "move_r"].map(func(a): return Settings.key_label(settings.key_of(a))))
+			key = Pad.label("move_f") if Pad.an else " ".join(["move_f", "move_l", "move_b", "move_r"].map(func(a): return Settings.key_label(settings.key_of(a))))
 		elif key.begins_with("@"):
-			key = Settings.key_label(settings.key_of(key.substr(1)))
+			key = settings.name_von(key.substr(1))
 		k.text = key
 		ctrl_grid.add_child(k)
 		var d := lbl(21, Color(0.22, 0.15, 0.08))
@@ -656,6 +662,7 @@ func advance() -> void:
 
 var cine_bars: Array = []
 var cine_hint: Label
+var dlg_hint: Label
 var _lb_tw: Tween
 
 # Kinobalken ein-/ausfahren (oben und unten je 11 % der Bildhöhe)
@@ -699,7 +706,7 @@ func toast(t: String, sec := 2.0) -> void:
 	toast_until = now + sec
 
 func set_prompt(t: String, progress := -1.0) -> void:
-	var kl := Settings.key_label(settings.key_of("interact")) if settings else "E"
+	var kl: String = settings.name_von("interact") if settings else "E"
 	prompt.text = ("[%s]  %s" % [kl, t]) if t != "" else ""
 	prompt_bar.visible = t != "" and progress >= 0.0
 	if progress >= 0.0:
@@ -708,7 +715,20 @@ func set_prompt(t: String, progress := -1.0) -> void:
 func set_char(cat: bool) -> void:
 	char_name.text = "Mrs. Norris" if cat else "Argus Filch"
 	char_pt.texture = portraits.get("norris" if cat else "filch")
-	help.text = ("[Q] Filch" if cat else "[Q] Mrs. Norris") + " · [C] Schleichen · [M] Karte · [L] Laterne · [N] Aufgabe überspringen · [Esc] Pause"
+	_hilfe(cat)
+
+func _hilfe(cat: bool) -> void:
+	var k := func(a: String, alt: String) -> String: return settings.name_von(a) if settings else alt
+	help.text = "[%s] %s · [%s] Schleichen · [%s] Karte · [%s] Laterne · [%s] Aufgabe überspringen · [%s] Pause" % [k.call("switch", "Q"), "Filch" if cat else "Mrs. Norris",
+		k.call("sneak", "C"), k.call("map", "M"), k.call("lantern", "L"), k.call("skip", "N"), Pad.label("pause") if Pad.an else "Esc"]
+
+# Wechsel zwischen Gamepad und Tastatur: alle dauerhaften Tastenhinweise neu schreiben
+func geraet_gewechselt() -> void:
+	_hilfe(char_name.text == "Mrs. Norris")
+	dlg_hint.text = "A / X: weiter" if Pad.an else "Leertaste / E / Klick: weiter"
+	cine_hint.text = "[%s] überspringen" % (Pad.label("jump") if Pad.an else "Leertaste")
+	if ctrl_screen.visible:
+		fill_controls()
 
 func set_ansehen(v: float) -> void:
 	ans_bar.value = v
@@ -879,7 +899,7 @@ func _build_settings() -> void:
 	_slider(grid, "Geräusche", "vol_sfx", 0.0, 1.0, 0.05, "%d %%", 100.0)
 	_slider(grid, "Stimmen", "vol_voice", 0.0, 1.0, 0.05, "%d %%", 100.0)
 	_check(grid, "Sprachausgabe (gesprochene Sätze)", "speech")
-	_section(grid, "Maus & Kamera")
+	_section(grid, "Maus, Stick & Kamera")
 	_slider(grid, "Empfindlichkeit", "mouse_sens", 0.3, 2.5, 0.05, "%.2f×", 1.0)
 	_check(grid, "Y-Achse umkehren", "invert_y")
 	_slider(grid, "Sichtfeld", "fov", 50.0, 90.0, 1.0, "%d°", 1.0)

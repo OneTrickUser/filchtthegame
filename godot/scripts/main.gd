@@ -132,6 +132,9 @@ func _ready() -> void:
 	ui.spielt = func(): return dev_mode == "" and state == "play" and not in_cine and not get_tree().paused
 	add_child(ruf)
 	koop = Koop.new(self)
+	pad = Pad.new()
+	pad.setup(self)
+	add_child(pad)
 	journal = Journal.new()
 	ui.full.add_child(journal)
 	journal.build(self)
@@ -161,6 +164,7 @@ func _ready() -> void:
 		show_title()
 
 # ---------------- Eingabe ----------------
+var pad: Pad
 func add_key(action: String, keys_list: Array) -> void:
 	if not InputMap.has_action(action):
 		InputMap.add_action(action)
@@ -489,6 +493,7 @@ func show_title() -> void:
 	ui.show_hud(false)
 	ui.title_menu.visible = true
 	ui.btn_cont.disabled = save.is_empty()
+	ui.btn_cont.focus_mode = Control.FOCUS_NONE if save.is_empty() else Control.FOCUS_ALL
 	title_cam.current = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	audio.start()
@@ -1395,6 +1400,8 @@ func hurt(amount: float, why := "") -> void:
 	if downed or state != "play" or amount <= 0.0:
 		return
 	hp = maxf(0.0, hp - amount)
+	if pad:
+		pad.ruettel(clampf(amount / 14.0, 0.25, 1.0), 0.18 + minf(0.3, amount * 0.015))
 	hp_hurt_t = t
 	ui.set_hp(hp)
 	cam_shake = maxf(cam_shake, clampf(amount / 40.0, 0.15, 0.6))

@@ -31,7 +31,7 @@ func run(start := 0) -> void:
 		g.ui.set_objective("")
 
 func taste(aktion: String) -> String:
-	return g.settings.key_label(g.settings.key_of(aktion))
+	return g.settings.name_von(aktion)
 
 # ---------------- Mrs. Norris aus Stein ----------------
 func norris_stein(p: Vector3, yaw: float) -> void:

@@ -56,7 +56,7 @@ func laufen() -> void:
 	_setzen(0.016)
 	g.update_camera(1.0)
 	ui.fade(0.0, 0.6)
-	ui.tip("Fliegen: [b]Laufen[/b] in Blickrichtung, [b]Springen[/b] höher, [b]Schleichen[/b] tiefer, [b]Rennen[/b] schneller. Zum [b]Foul[/b] hinfliegen und mit [b]%s[/b] pfeifen. Klatschern ausweichen!" % g.settings.key_label(g.settings.key_of("interact")), 9.0)
+	ui.tip("Fliegen: [b]Laufen[/b] in Blickrichtung, [b]Springen[/b] höher, [b]Schleichen[/b] tiefer, [b]Rennen[/b] schneller. Zum [b]Foul[/b] hinfliegen und mit [b]%s[/b] pfeifen. Klatschern ausweichen!" % g.settings.name_von("interact"), 9.0)
 	while zeit > 0.0 and not ab and is_instance_valid(spiel) and not g.downed:
 		var dt: float = minf(g.get_process_delta_time(), 0.05)
 		if g.state == "play":

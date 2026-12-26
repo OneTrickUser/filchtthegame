@@ -79,19 +79,35 @@ func apply_keys() -> void:
 			var ev := InputEventKey.new()
 			ev.physical_keycode = code
 			InputMap.action_add_event(a, ev)
+	# Gamepad dazu – außer es steuert als zweiter Spieler Mrs. Norris
+	for a in Pad.PLAN:
+		if not InputMap.has_action(a):
+			InputMap.add_action(a)
+		for e in InputMap.action_get_events(a):
+			if e is InputEventJoypadButton or e is InputEventJoypadMotion:
+				InputMap.action_erase_event(a, e)
+		if not v.koop:
+			InputMap.action_add_event(a, Pad.ereignis(a))
+		InputMap.action_set_deadzone(a, 0.22 if a.begins_with("move_") else 0.4)
+
+# Taste oder Pad-Knopf einer Aktion – je nachdem, womit gerade gespielt wird
+func name_von(a: String) -> String:
+	return Pad.label(a) if Pad.an else key_label(key_of(a))
 
 # Hinweistexte an die aktuelle Belegung anpassen ("(C)" -> "(Strg)")
 func fix_text(s: String) -> String:
 	for a in TEXT_KEYS:
-		var cur := key_label(key_of(a))
+		var cur := name_von(a)
 		var old: String = TEXT_KEYS[a]
 		if cur == old:
 			continue
 		s = s.replace("[b]%s[/b]" % old, "[b]%s[/b]" % cur).replace("(%s)" % old, "(%s)" % cur).replace("[b]%s (halten)[/b]" % old, "[b]%s (halten)[/b]" % cur)
-	if key_of("run") != KEY_SHIFT:
-		s = s.replace("Shift", key_label(key_of("run")))
-	if key_of("jump") != KEY_SPACE:
-		s = s.replace("Leertaste", key_label(key_of("jump")))
+	if key_of("run") != KEY_SHIFT or Pad.an:
+		s = s.replace("Shift", name_von("run"))
+	if key_of("jump") != KEY_SPACE or Pad.an:
+		s = s.replace("Leertaste", name_von("jump"))
+	if Pad.an:
+		s = s.replace("[b]Esc[/b]", "[b]Menü[/b]").replace("die [b]A[/b]", "[b]A[/b]").replace("der [b]A[/b]", "[b]A[/b]")
 	return s
 
 func save_file() -> void:

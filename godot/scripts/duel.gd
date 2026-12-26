@@ -232,7 +232,7 @@ func start() -> void:
 			["filch", "Ein Flummi, eine Wand, ein Mülltonnendeckel als Gegner. Mehr braucht ein echter Duellant nicht."],
 		])
 		g.control_lock = true
-	var K := func(a: String) -> String: return Settings.key_label(g.settings.key_of(a))
+	var K := func(a: String) -> String: return g.settings.name_von(a)
 	g.ui.tip("[b]%s / %s / %s[/b] = Bahn links/Mitte/rechts · [b]halten[/b] = blocken · [b]im letzten Moment drücken[/b] = fangen, dann mit %s/%s/%s zurückwerfen (nicht auf den Deckel!) · [b]%s[/b] = ducken bei hohen Bällen · Maus halten = blocken · [b]E[/b] = aufhören" % [K.call("move_l"), K.call("move_f"), K.call("move_r"), K.call("move_l"), K.call("move_f"), K.call("move_r"), K.call("move_b")], 9.0)
 	g.place_actor(g.filch, W(47.0, 0, 21.2), PI)
 	score = 0; combo = 0; best_combo = 0; errors = 0; speed = 1.0; fast_next = false; round_done = false
