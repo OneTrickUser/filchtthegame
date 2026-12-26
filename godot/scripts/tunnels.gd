@@ -265,7 +265,7 @@ func _process(dt: float) -> void:
 	if g == null or g.state != "play":
 		return
 	t += dt
-	if fmod(t, 0.25) > dt:
+	if fmod(t, 0.25) > dt or g.in_cine or g.ui.dialog_active:
 		return
 	for id in items:
 		var e: Dictionary = items[id]
