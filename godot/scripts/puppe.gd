@@ -6,8 +6,8 @@ var model: Node3D
 var sk: Skeleton3D
 var haengen := [Quaternion.IDENTITY, Quaternion.IDENTITY]    # Arme aus der Ruhelage an den Körper
 
-func _init(n: String) -> void:
-	model = Leute.make(n)
+func _init(n: String, fern := false) -> void:
+	model = Leute.make(n, fern)
 	sk = model.get_meta("skel")
 	var a: AnimCtl = model.get_meta("anim")
 	model.remove_child(a.tree)
@@ -41,16 +41,15 @@ func pose(rumpf: Vector3, kopf: Vector3, arme: Array, beine: Array, ellbogen: Ar
 		dreh("lowerleg01" + e, Quaternion.from_euler(Vector3(knie[s], 0, 0)))
 
 # Figur sitzt auf einem fliegenden Besen (Blick +z, Besenstiel auf y = 0)
-static func besenreiter(n: String) -> Node3D:
+static func besenreiter(n: String, fern := false) -> Node3D:
 	var o := Node3D.new()
 	var bs := HdProps.make("Besen", Vector3(0, 0, -0.75), 0.0)
 	bs.rotation.x = PI / 2
 	o.add_child(bs)
-	var p := Puppe.new(n)
+	var p := Puppe.new(n, fern)
 	p.model.position = Vector3(0, -0.85, -0.12)
 	o.add_child(p.model)
 	o.set_meta("puppe", p)
 	var sitzen := func(): p.pose(Vector3(0.55, 0, 0), Vector3(-0.35, 0, 0), [Vector3(-1.0, 0, -0.18), Vector3(-1.0, 0, 0.18)], [Vector3(-0.95, 0, 0.2), Vector3(-0.8, 0, -0.2)], [-0.25, -0.25], [1.45, 1.6])
 	o.ready.connect(sitzen)            # Gelenke lassen sich erst im Baum drehen
-	o.ready.connect(sitzen, CONNECT_DEFERRED)
 	return o

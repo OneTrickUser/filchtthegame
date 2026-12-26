@@ -46,6 +46,20 @@ func _build() -> void:
 			towers.append(p)
 			gr.castle.add_box_collider({ "minX": p.x - 3.5, "maxX": p.x + 3.5, "minZ": p.z - 3.5, "maxZ": p.z + 3.5, "top": Grounds.Y + 14.0, "bottom": Grounds.Y }, true, 5)
 
+# Spiel läuft, solange Filch am Spieltag tagsüber in Sichtweite des Feldes ist
+var spiel: Quidditch
+func _process(_dt: float) -> void:
+	if g == null or gr == null:
+		return
+	var nah: bool = match_day() and not g.in_cine and g.filch.global_position.distance_to(Quidditch.M) < (150.0 if spiel != null else 135.0)
+	if nah and spiel == null:
+		spiel = Quidditch.new()
+		add_child(spiel)
+		spiel.setup(g)
+	elif not nah and spiel != null:
+		spiel.queue_free()
+		spiel = null
+
 func spawn() -> void:
 	for ph in gr.placeholders:
 		if str(ph.label) == "Zum Quidditch-Feld":
@@ -90,7 +104,7 @@ func spawn() -> void:
 				g.ui.toast("Alles sauber. Bis zum nächsten Spiel. Also: übermorgen.", 2.4)
 			elif left % 4 == 0:
 				g.ui.toast("Noch %d Sachen unter den Tribünen." % left, 1.4) })
-	g.ui.tip("Heute war [b]Quidditch[/b]! Unter den Tribünen (Feldtor im Osten) liegt jede Menge Müll – 8 Sickel.", 4.0)
+	g.ui.tip("Heute ist [b]Quidditch[/b]! Unter den Tribünen (Feldtor im Osten) liegt jede Menge Müll – 8 Sickel.", 4.0)
 
 func _go(enter: bool) -> void:
 	var to := W(IN.x, IN.z) if enter else W(OUT.x, OUT.z)
