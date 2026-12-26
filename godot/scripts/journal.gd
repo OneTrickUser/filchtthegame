@@ -114,6 +114,10 @@ const JAHRE := {
 }
 
 func _quest_text() -> String:
+	if g.chapter_ref is Katzennacht:
+		return "[font_size=24][b]Katzennacht[/b][/font_size]\nFilch hat Drachenschnupfen. Heute Nacht führt Mrs. Norris das Notizbuch. Der Eintrag besteht aus einem Pfotenabdruck und einem Haar.\n\n" + g.ui.obj_text.text
+	if g.chapter_ref is Poltergeist:
+		return "[font_size=24][b]Poltergeist[/b][/font_size]\nPeeves hat Filchs Notizbuch gefunden. Jemand hat überall Schnurrbärte hineingemalt.\n\n" + g.ui.obj_text.text
 	if g.chapter_ref is Nachtschicht:
 		return "[font_size=24][b]Nachtschicht[/b][/font_size]\nVon 22 bis 6 Uhr. Schüler erwischen, wischen, Peeves vertreiben. Die Ordnung darf nicht auf null fallen.\n\n[font_size=22][b]Jetzt gerade[/b][/font_size]\n%s" % g.ui.obj_text.text
 	if JAHRE.has(int(g.chapter)):

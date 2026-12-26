@@ -21,13 +21,13 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   (jede Taste neu belegbar, „Standard wiederherstellen“) – werden gespeichert
 - **Jedes Schuljahr ein eigener Nebenjob** (Notizbuch, Reiter „Nebenjobs“): Lockharts Autogramme abkratzen, Schokolade gegen Dementoren, Liebestränke erschnüffeln …
 - **Fotomodus** (Pausenmenü): freie Kamera, Zoom, Filter und Posen; die Bilder landen im Ordner „Bilder/Filch“
-- **Poltergeist** (Bonusmodus im Hauptmenü): Du bist Peeves. Fliegen, Wasserbomben werfen, acht Streiche spielen, bis das Chaos voll
+- **Poltergeist** (Hauptmenü → Bonus): Du bist Peeves. Fliegen, Wasserbomben werfen, acht Streiche spielen, bis das Chaos voll
   ist. Filch jagt dich mit dem Mopp, und vor dem Blutigen Baron versteckst du dich besser
 - **Kommissar Filch** (freies Spiel ab Jahr 2): kleine Kriminalfälle. Drei Spuren sichern, fünf Verdächtige verhören, Schuhe messen,
   von Mrs. Norris beschnuppern lassen, anklagen. Täter und Spuren sind jedes Mal neu
-- **Katzennacht** (Bonusgeschichte im Hauptmenü): Filch liegt mit Drachenschnupfen im Bett, Mrs. Norris hütet das Schloss allein.
+- **Katzennacht** (Hauptmenü → Bonus): Filch liegt mit Drachenschnupfen im Bett, Mrs. Norris hütet das Schloss allein.
   Schüler ins Bett starren, Snapes Trank stibitzen, Peeves anspringen – und Filch darf nicht aufwachen. Mit Note
-- **Nachtschicht** (Endlosmodus im Hauptmenü): von 22 bis 6 Uhr Schüler erwischen, wischen, Stinkbomben entschärfen, Peeves
+- **Nachtschicht** (Endlosmodus, Hauptmenü → Bonus): von 22 bis 6 Uhr Schüler erwischen, wischen, Stinkbomben entschärfen, Peeves
   verscheuchen. Schnell hintereinander gibt eine Serie (bis ×5), nach jeder Nacht wählst du eine von drei Verbesserungen, am Ende
   steht deine Punktzahl in der Bestenliste. Der Spielstand der Geschichte bleibt unberührt
 - **Strafkartei:** 40 Karteikarten über erwischte Schüler, sortiert in vier Schubladen (Notizbuch, Reiter „Strafkartei“)

@@ -512,9 +512,7 @@ func _build_menus() -> void:
 	tv.add_child(btn_cont)
 	tv.add_child(button("Laden", "loadslot"))
 	tv.add_child(button("Levelauswahl", "levels"))
-	tv.add_child(button("Nachtschicht (Endlosmodus)", "nachtschicht"))
-	tv.add_child(button("Katzennacht (Bonusgeschichte)", "katzennacht"))
-	tv.add_child(button("Poltergeist (als Peeves)", "poltergeist"))
+	tv.add_child(button("Bonus: Katze, Peeves, Nachtschicht", "bonus"))
 	tv.add_child(button("Einstellungen", "settings"))
 	tv.add_child(button("Steuerung", "controls"))
 	tv.add_child(button("Beenden", "quit"))
@@ -719,6 +717,16 @@ func set_prompt(t: String, progress := -1.0) -> void:
 	if progress >= 0.0:
 		prompt_bar.value = progress
 
+var bonus := ""               # Bonusmodus: "katze" oder "spuk" (andere Tastenhinweise, keine Sickel)
+func set_bonus(art: String) -> void:
+	bonus = art
+	conf_lbl.visible = false
+	money_lbl.visible = false
+	set_char(true)
+	if art == "spuk":
+		char_name.text = "Peeves"
+		char_pt.texture = portraits.get("peeves", portraits.get("norris"))
+
 func set_char(cat: bool) -> void:
 	char_name.text = "Mrs. Norris" if cat else "Argus Filch"
 	char_pt.texture = portraits.get("norris" if cat else "filch")
@@ -726,6 +734,13 @@ func set_char(cat: bool) -> void:
 
 func _hilfe(cat: bool) -> void:
 	var k := func(a: String, alt: String) -> String: return settings.name_von(a) if settings else alt
+	if bonus == "katze":
+		help.text = "[%s] Witterung · [%s] Springen · [%s] Schleichen · [%s] Karte · [%s] Pause" % [k.call("lantern", "L"), k.call("jump", "Leertaste"), k.call("sneak", "C"), k.call("map", "M"), Pad.label("pause") if Pad.an else "Esc"]
+		return
+	if bonus == "spuk":
+		help.text = "[%s] Höher · [%s] Tiefer · [%s] Schneller · [%s] Wasserbombe · [%s] Streich · [%s] Pause" % [k.call("jump", "Leertaste"), k.call("sneak", "C"), k.call("run", "Shift"),
+			k.call("spit", "G") + ("" if Pad.an else "/Maus"), k.call("interact", "E"), Pad.label("pause") if Pad.an else "Esc"]
+		return
 	help.text = "[%s] %s · [%s] Schleichen · [%s] Karte · [%s] Laterne · [%s] Aufgabe überspringen · [%s] Pause" % [k.call("switch", "Q"), "Filch" if cat else "Mrs. Norris",
 		k.call("sneak", "C"), k.call("map", "M"), k.call("lantern", "L"), k.call("skip", "N"), Pad.label("pause") if Pad.an else "Esc"]
 

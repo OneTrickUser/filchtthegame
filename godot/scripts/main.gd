@@ -322,12 +322,8 @@ func _on_menu(a: String) -> void:
 				ui.title_menu.visible = true
 			else:
 				ui.pause_menu.visible = true
-		"nachtschicht":
-			start_game(SCHICHT, 0, true)
-		"katzennacht":
-			start_game(KATZE, 0, true)
-		"poltergeist":
-			start_game(SPUK, 0, true)
+		"bonus":
+			_bonus()
 		"levels":
 			ui.title_menu.visible = false
 			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS], ["Kapitel 3 – Weihnachten", Chapter3.STEPS], ["Kapitel 4 – Prüfungen", Chapter4.SCHRITTE], ["Kapitel 5 – Jahr 2: Die Kammer", Chapter5.TEILE]] + ([["Kapitel 6 – Jahr 3: Der Streuner", Chapter6.TEILE6]] if JAHR3 else []) + ([["Kapitel 7 – Jahr 4: Der Feuerkelch", Chapter7.TEILE7]] if JAHR4 else []) + ([["Kapitel 8 – Jahr 5: Die Großinquisitorin", Chapter8.TEILE8]] if JAHR5 else []) + ([["Kapitel 9 – Jahr 6: Das Dunkle Mal", Chapter9.TEILE9]] if JAHR6 else []) + ([["Kapitel 10 – Jahr 7: Fegen", Chapter10.TEILE10]] if JAHR7 else []), _reached)
@@ -465,6 +461,21 @@ func _slot_labels() -> Array:
 	for i in range(1, SLOTS + 1):
 		a.append(_slot_label(i))
 	return a
+
+# Bonusmodi: eigene Spielstände, die Geschichte bleibt unberührt
+func _bonus() -> void:
+	ui.title_menu.visible = false
+	var p := _progress()
+	var schicht: Array = p.get("schicht", [])
+	var info := "[b]Katzennacht:[/b] Filch liegt krank im Bett. Mrs. Norris hütet das Schloss allein.%s\n" % ("" if not p.has("katzennacht") else " Bestwert: [b]%d von 100[/b]" % int(p.katzennacht))
+	info += "[b]Poltergeist:[/b] Du bist Peeves. Fünf Minuten Chaos, und Filch jagt dich.%s\n" % ("" if not p.has("poltergeist") else " Bestwert: [b]%d[/b]" % int(p.poltergeist))
+	info += "[b]Nachtschicht:[/b] Endlosmodus. Erwischen, wischen, durchhalten.%s\n" % ("" if schicht.is_empty() else " Bestwert: [b]%d[/b]" % int(schicht[0].p))
+	info += "Der Spielstand der Geschichte bleibt dabei unberührt."
+	var c: int = await choose("Bonus", ["Katzennacht", "Poltergeist", "Nachtschicht", "Zurück"], info)
+	if c < 0 or c > 2:
+		ui.title_menu.visible = true
+		return
+	start_game([KATZE, SPUK, SCHICHT][c], 0, true)
 
 func save_to_slot() -> void:
 	ui.pause_menu.visible = false
@@ -1113,6 +1124,8 @@ func _process(dt: float) -> void:
 		CharMats.eye_mat.set_shader_parameter("strain", eye_strain)
 	active.want_run = running
 	filch.sneaking = sneak_on and can_move and active == filch
+	if solo:
+		cat.sneaking = sneak_on and can_move and chapter == KATZE
 	var other := cat if active == filch else filch
 	if not solo:                 # sonst führt das Bonuskapitel den anderen
 		other.want_run = false

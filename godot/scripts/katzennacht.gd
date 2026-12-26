@@ -65,7 +65,7 @@ func _aufbau() -> void:
 		_tuer(d)
 	annex.bett_klappen(true, true)
 	decke = HdProps.make("Schlaefer", BETT_MITTE + Vector3(0.05, 0.0, 0.0), 0.0)
-	decke.scale = Vector3(1.0, 1.25, 0.86)
+	decke.scale = Vector3(1.0, 1.75, 0.86)
 	g.lnode(decke)
 
 func _tuer(d: Array) -> void:
@@ -95,7 +95,7 @@ func _filch_hinlegen() -> void:
 	f.set_lantern_mode(2)
 	f.set_physics_process(false)
 	f.collision_layer = 0
-	f.global_position = BETT_MITTE + Vector3(0.86, 0.13, 0.0)
+	f.global_position = BETT_MITTE + Vector3(0.86, 0.02, 0.0)
 	f.yaw = PI / 2
 	f.model.rotation = Vector3(-PI / 2, PI / 2, 0)
 
@@ -109,7 +109,7 @@ func _nacht() -> void:
 	g.no_switch = true
 	g.cat_pinned = true
 	g.active = g.cat
-	ui.set_char(true)
+	ui.set_bonus("katze")
 	_filch_hinlegen()
 	_katze_hin(Vector3(1.3, Y0, -64.2), PI)
 	await ui.show_card("Eine Bonusgeschichte", "Katzennacht", "In dieser Nacht liegt Argus Filch mit Drachenschnupfen im Bett.\nDas Schloss gehört heute jemand anderem.", 3.6)
@@ -161,7 +161,7 @@ func _bild() -> void:
 
 func _atmen() -> void:
 	if is_instance_valid(decke):
-		decke.scale.y = 1.25 + 0.05 * sin(uhr * 1.5)
+		decke.scale.y = 1.75 + 0.05 * sin(uhr * 1.5)
 	if annex.zone == "buero" and fmod(uhr, 4.2) < 0.03:
 		g.audio.play("schnarchen", -12.0)
 

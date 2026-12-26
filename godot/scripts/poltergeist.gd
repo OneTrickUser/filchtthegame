@@ -78,7 +78,7 @@ func _runde() -> void:
 	g.cam_pitch = -0.25
 	g.update_camera(1.0)
 	_streiche()
-	ui.char_pt.texture = ui.portraits.get("peeves", ui.portraits.get("norris"))
+	ui.set_bonus("spuk")
 	await ui.show_card("Und jetzt mal andersrum", "Poltergeist", "Heute bist du das Problem.", 2.6)
 	ui.fade(0.0, 0.6)
 	g.cine_begin()
@@ -91,7 +91,6 @@ func _runde() -> void:
 		["erzaehler", "Peeves hat fünf Minuten, einen Beutel Wasserbomben und noch nie im Leben etwas bereut."]])
 	pv.look_at_target = null
 	g.cine_end()
-	ui.char_pt.texture = ui.portraits.get("peeves", ui.portraits.get("norris"))
 	ui.tip("[b]WASD[/b] fliegen, [b]Leertaste[/b] höher, [b]C (halten)[/b] tiefer, [b]Shift[/b] schneller. [b]Linke Maustaste[/b] oder [b]G[/b]: Wasserbombe. Streiche spielst du dicht am Boden mit [b]E[/b]. Und bleib über [b]Filchs Mopp[/b]!", 13.0)
 	laeuft = true
 	while laeuft:
