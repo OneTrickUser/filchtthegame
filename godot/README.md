@@ -19,6 +19,10 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Einstellungen:** Grafikqualität (Niedrig/Mittel/Hoch), Lautstärke getrennt (Gesamt, Musik, Effekte, Stimmen),
   Mausempfindlichkeit, Y-Achse umkehren, Sichtfeld, Vollbild, VSync, FPS-Anzeige, **Textgröße**, **Tastenbelegung**
   (jede Taste neu belegbar, „Standard wiederherstellen“) – werden gespeichert
+- **Nachtschicht** (Endlosmodus im Hauptmenü): von 22 bis 6 Uhr Schüler erwischen, wischen, Stinkbomben entschärfen, Peeves
+  verscheuchen. Schnell hintereinander gibt eine Serie (bis ×5), nach jeder Nacht wählst du eine von drei Verbesserungen, am Ende
+  steht deine Punktzahl in der Bestenliste. Der Spielstand der Geschichte bleibt unberührt
+- **Plaketten:** 41 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
 - **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–10 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),

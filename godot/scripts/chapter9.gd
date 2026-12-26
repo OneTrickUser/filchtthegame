@@ -296,14 +296,17 @@ func step_mal(_fresh: bool) -> void:
 	var mal := Node3D.new()
 	g.lnode(mal)
 	mal.global_position = Vector3(6.0, 34.0, 62.0)
-	var sch := _funken(Color(0.25, 1.0, 0.35), 260)
-	sch.lifetime = 3.0
-	(sch.process_material as ParticleProcessMaterial).emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
-	(sch.process_material as ParticleProcessMaterial).emission_sphere_radius = 5.0
-	(sch.process_material as ParticleProcessMaterial).gravity = Vector3.ZERO
-	(sch.draw_pass_1 as QuadMesh).size = Vector2(2.6, 2.6)
-	sch.visibility_aabb = AABB(Vector3(-20, -20, -20), Vector3(40, 40, 40))
-	mal.add_child(sch)
+	var schaedel := MeshInstance3D.new()
+	var sq := QuadMesh.new()
+	sq.size = Vector2(38.0, 38.0)
+	schaedel.mesh = sq
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/mal.gdshader")
+	sm.set_shader_parameter("bild", load("res://textures/mal.png"))
+	schaedel.material_override = sm
+	schaedel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	schaedel.rotation.y = PI               # Blick zum Schlosshof
+	mal.add_child(schaedel)
 	var gl := OmniLight3D.new()
 	gl.light_color = Color(0.3, 1.0, 0.4)
 	gl.light_energy = 1.6
@@ -421,7 +424,7 @@ func step_mal(_fresh: bool) -> void:
 		l.create_tween().tween_property(l, "light_energy", 1.1, 1.2).set_delay(i * 0.12)
 		lichter.append(l)
 	gl.create_tween().tween_property(gl, "light_energy", 0.0, 3.0)
-	sch.emitting = false
+	mal.create_tween().tween_method(func(k: float): sm.set_shader_parameter("staerke", k), 1.0, 0.0, 2.5)
 	await g.cine_wait(3.6)
 	await ui.say([["filch", "Ich hab keinen."], ["norris", "Mrr."], ["erzaehler", "Er hebt die Laterne."]])
 	g.control_lock = true

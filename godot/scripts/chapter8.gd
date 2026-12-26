@@ -523,22 +523,33 @@ static func _funken(farbe: Color, n := 40) -> GPUParticles3D:
 	pm.scale_min = 0.5
 	pm.scale_max = 1.2
 	var gr := Gradient.new()
-	gr.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
-	gr.colors = PackedColorArray([Color(1, 1, 0.9, 1), farbe, Color(farbe.r, farbe.g, farbe.b, 0.0)])
+	gr.offsets = PackedFloat32Array([0.0, 0.3, 1.0])
+	gr.colors = PackedColorArray([farbe.lerp(Color(1, 0.95, 0.8), 0.6), farbe, Color(farbe.r, farbe.g, farbe.b, 0.0)])
 	var gt := GradientTexture1D.new()
 	gt.gradient = gr
 	pm.color_ramp = gt
 	s.process_material = pm
 	var q := QuadMesh.new()
-	q.size = Vector2(0.085, 0.085)
+	q.size = Vector2(0.035, 0.2)            # kurze Leuchtstriche in Flugrichtung
+	s.transform_align = GPUParticles3D.TRANSFORM_ALIGN_Z_BILLBOARD_Y_TO_VELOCITY
+	var gx := GradientTexture2D.new()
+	gx.width = 32
+	gx.height = 64
+	gx.fill = GradientTexture2D.FILL_RADIAL
+	gx.fill_from = Vector2(0.5, 0.5)
+	gx.fill_to = Vector2(1.0, 0.5)
+	var gg := Gradient.new()
+	gg.set_color(0, Color(1, 1, 1, 1))
+	gg.set_color(1, Color(1, 1, 1, 0))
+	gx.gradient = gg
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = Station.puff_tex()
+	m.albedo_texture = gx
 	m.vertex_color_use_as_albedo = true
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	m.albedo_color = Color(2.5, 2.5, 2.5)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.albedo_color = Color(3.0, 3.0, 3.0)
 	q.material = m
 	s.draw_pass_1 = q
 	return s
@@ -656,24 +667,12 @@ func step_feuerwerk(_fresh: bool) -> void:
 	g.place_actor(g.cat, Vector3(2.0, 0, -7.6), 0.0)
 	var fl: Array = []
 	for i in 2:
-		var tr := Node3D.new()
+		var tr := Puppe.besenreiter(["fred", "george"][i])
 		g.lnode(tr)
-		var bs := HdProps.make("Besen", Vector3(0, 0.55, 0.1), 0.0)
-		bs.rotation.x = PI / 2
-		tr.add_child(bs)
-		var n: Npc = g.make_npc(["fred", "george"][i], Vector3.ZERO, 0.0, "student")
-		n.reparent(tr, false)
-		n.position = Vector3.ZERO
-		n.manual = true
-		n.look_target = null
-		n.set_process(false)
-		if n.rig:
-			n.rig.sit = 1.0
-			n.rig.seat_h = 0.5
 		tr.global_position = Vector3(-3.0 + i * 5.0, 3.2, 10.0 + i * 1.5)
 		tr.rotation.y = PI
 		var fu := _funken(FARBEN[i * 2], 70)
-		fu.position = Vector3(0, 0.5, -0.9)
+		fu.position = Vector3(0, 0, -0.95)
 		tr.add_child(fu)
 		fl.append(tr)
 	g.cine_shot(Vector3(4.4, 1.3, -11.8), Vector3(0.4, 3.0, 6.0), 58.0)

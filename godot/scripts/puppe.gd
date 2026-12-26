@@ -39,3 +39,16 @@ func pose(rumpf: Vector3, kopf: Vector3, arme: Array, beine: Array, ellbogen: Ar
 		dreh("lowerarm01" + e, Quaternion.from_euler(ellbogen[s] if ellbogen[s] is Vector3 else Vector3(ellbogen[s], 0, 0)))
 		dreh("upperleg01" + e, Quaternion.from_euler(beine[s]))
 		dreh("lowerleg01" + e, Quaternion.from_euler(Vector3(knie[s], 0, 0)))
+
+# Figur sitzt auf einem fliegenden Besen (Blick +z, Besenstiel auf y = 0)
+static func besenreiter(n: String) -> Node3D:
+	var o := Node3D.new()
+	var bs := HdProps.make("Besen", Vector3(0, 0, -0.75), 0.0)
+	bs.rotation.x = PI / 2
+	o.add_child(bs)
+	var p := Puppe.new(n)
+	p.model.position = Vector3(0, -0.93, -0.12)
+	o.add_child(p.model)
+	o.set_meta("puppe", p)
+	p.pose(Vector3(0.55, 0, 0), Vector3(-0.35, 0, 0), [Vector3(-1.25, 0, -0.16), Vector3(-1.25, 0, 0.16)], [Vector3(-0.95, 0, 0.2), Vector3(-0.8, 0, -0.2)], [-0.25, -0.25], [1.45, 1.6])
+	return o
