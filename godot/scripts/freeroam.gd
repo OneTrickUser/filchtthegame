@@ -59,6 +59,11 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	jagd = Jagd.new()
 	add_child(jagd)
 	jagd.setup(g, self)
+	if annex:
+		wr = Wunschraum.new()
+		add_child(wr)
+		wr.setup(g, self)
+		wr.rahmen()
 	jj = Jahresjob.new()
 	add_child(jj)
 	jj.setup(g, self)
@@ -98,8 +103,9 @@ var jj: Jahresjob
 var wt: Wetter
 var vf: Vorfall
 var jagd: Jagd
+var wr: Wunschraum
 func jobs() -> Array:
-	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
+	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
 		{ "id": "ruestung", "title": "Rüstungen ölen", "area": "castle", "status": "open", "pay": "2 Sickel je Rüstung (täglich)",
 			"desc": "Quietschende Rüstungen im Korridor ölen. Dann petzen sie nachts nicht mehr, wo du langgehst.", "spawn": _spawn_armor },
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
@@ -156,6 +162,8 @@ func refresh_day() -> void:
 		vf.spawn()
 	if jagd:
 		jagd.spawn()
+	if wr:
+		wr.spawn()
 	if jj:
 		jj.spawn()
 	if boss:

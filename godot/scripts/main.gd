@@ -69,6 +69,7 @@ var eye_strain := 0.0
 var collected: Array = []
 var save := {}
 var step_acc := 0.0
+var dauerwischen := false      # Wischparadies im Raum der Wünsche: der Mopp wischt beim Laufen
 var start_step := 0            # Abschnitt, mit dem das laufende Kapitel begonnen wurde
 var cat_stuck := 0.0
 var cat_last_dist := 0.0
@@ -1621,7 +1622,7 @@ func current_interact():
 
 func update_interact(dt: float) -> void:
 	var it = current_interact()
-	filch.mopping = false
+	filch.mopping = dauerwischen
 	if filch.rig:
 		filch.rig.tinker = false
 	if it == null:

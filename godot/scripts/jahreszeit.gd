@@ -38,7 +38,7 @@ static func schmuecken(g, annex) -> void:
 	n.name = "Festschmuck"
 	g.lnode(n)
 	match schmuck(g):
-		"weihnachten": _weihnachten(n)
+		"weihnachten": _weihnachten(g, n)
 		"halloween": _halloween(n)
 
 static func hinweis(g) -> void:
@@ -47,14 +47,75 @@ static func hinweis(g) -> void:
 	elif frei(g) and schmuck(g) == "halloween":
 		g.ui.toast("Dein Kalender sagt Halloween. Im Korridor leuchten Kürbisse. Diesmal ohne Troll.", 4.0)
 
-static func _weihnachten(n: Node3D) -> void:
+static func _weihnachten(g, n: Node3D) -> void:
 	var xf: Array = []
 	for k in 10:
 		xf.append(Transform3D(Basis(Vector3.UP, PI if k % 2 else 0.0), Vector3(0, 0, -24.0 - 4.0 * k)))
 	HdProps.viele(n, "Girlande_Quer", xf, false)
+	var fl: Array = []             # Kerzenlichter in den Girlanden
+	for x: Transform3D in xf:
+		for s in [-1.0, 1.0]:
+			for i in 7:
+				var u := (i + 0.7) / 7.4
+				fl.append(x * Vector3(s * 3.56 * (1.0 - u), lerpf(5.34, 6.46, u) - 0.62 * (1.0 - pow(2.0 * u - 1.0, 2.0)) + 0.20, 0.09 if i % 2 else -0.09))
 	n.add_child(HdProps.make("Festkranz", Vector3(0, 5.05, -61.93), 0.0))
+	for i in 9:
+		var a := TAU * (i + 0.5) / 9.0
+		fl.append(Vector3(0.45 * cos(a), 5.05 + 0.45 * sin(a) + 0.10, -61.68))
+	HdProps.flammen(n, fl, 0.26, 0.0, [], 0.10)
+	var kl := OmniLight3D.new()
+	kl.light_color = Color(1.0, 0.72, 0.4)
+	kl.light_energy = 1.4
+	kl.omni_range = 5.0
+	kl.position = Vector3(0, 4.9, -60.4)
+	n.add_child(kl)
+	baum(g, n, Vector3(11.2, 0.04, 10.3), 6.2)
 	# Filchs Büro: eine einzige Girlande. Mehr gibt er nicht zu.
-	n.add_child(HdProps.make("Girlande_Bogen", Vector3(0, Annex.Y0 + 3.05, -59.42), PI, { "scale": 0.72 }))
+	n.add_child(HdProps.make("Girlande_Bogen", Vector3(0, Annex.Y0 + 3.13, -59.42), PI, { "scale": 0.72 }))
+
+# Geschmückter Baum im Freien: Kugeln, Kerzen, Stern
+static func baum(g, n: Node3D, p: Vector3, hoch: float) -> void:
+	var ab := HdPlants.mesh("Tanne_B", { "snow": 0.5 }).get_aabb()
+	var k := hoch / ab.end.y
+	var breit := maxf(ab.size.x, ab.size.z) * 0.5 * k * 0.9
+	n.add_child(HdPlants.make("Tanne_B", p, 0.6, k, { "snow": 0.5 }))
+	n.add_child(HdProps.make("Stern", p + Vector3(0, hoch * 0.985, 0), 0.0, { "scale": 1.0 }))
+	var fl: Array = []
+	var ku := [[], []]
+	for i in 90:
+		var f := (i + 0.5) / 90.0
+		var y := lerpf(0.9, hoch * 0.94, 1.0 - pow(1.0 - f, 1.5))
+		var a := i * 2.39996
+		var r := breit * (1.0 - y / hoch) * (0.98 + 0.09 * sin(i * 5.1)) + 0.04
+		var q := p + Vector3(cos(a) * r, y, sin(a) * r)
+		if i % 2:
+			fl.append(q + Vector3(0, 0.08, 0))
+		else:
+			(ku[(i / 2) % 2] as Array).append(Transform3D(Basis(), q))
+	for j in 2:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		var sp := SphereMesh.new()
+		sp.radius = 0.085
+		sp.height = 0.17
+		sp.radial_segments = 20
+		sp.rings = 10
+		sp.material = HdProps.material(["Kugel_Rot", "Kugel_Gold"][j])
+		mm.mesh = sp
+		mm.instance_count = ku[j].size()
+		for i in ku[j].size():
+			mm.set_instance_transform(i, ku[j][i])
+		var mi := MultiMeshInstance3D.new()
+		mi.multimesh = mm
+		n.add_child(mi)
+	HdProps.flammen(n, fl, 0.7, 0.0, [], 0.2)
+	var l := OmniLight3D.new()
+	l.light_color = Color(1.0, 0.74, 0.42)
+	l.light_energy = 2.2
+	l.omni_range = 7.5
+	l.position = p + Vector3(-1.6, 2.2, -1.8)
+	n.add_child(l)
+	g.castle.add_box_collider({ "minX": p.x - 0.8, "maxX": p.x + 0.8, "minZ": p.z - 0.8, "maxZ": p.z + 0.8, "top": 3.0, "bottom": 0.0 })
 
 static func _halloween(n: Node3D) -> void:
 	var fl: Array = []
