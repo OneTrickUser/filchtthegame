@@ -49,6 +49,7 @@ func _process(_dt: float) -> void:
 	if cam:
 		var b := bereich(cam.global_position.y)
 		var ma := (0xFFFFF & ~(0x1F << EBENE_0)) | (1 << (EBENE_0 + b)) if g.castle != null else 0xFFFFF
+		ma &= ~(1 << 18)             # ausgeblendete Figur (Kamera zu nah)
 		if cam.cull_mask != ma:
 			cam.cull_mask = ma
 

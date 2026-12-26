@@ -206,11 +206,20 @@ func sign_label(text: String, pos: Vector3, yaw: float) -> void:
 	l.shaded = true
 	add_child(l)
 
-func _plants() -> void:
-	add_child(HdPlants.make("Baum_A", Vector3(10.0, 0.04, 4.0), 0.4, 1.08))
-	add_child(HdPlants.make("Baum_B", Vector3(4.4, 0.04, 11.2), 2.0))
+var gruen: Node3D                 # alles Gewachsene, im Winter ausgetauscht
+func _plants(winter := false) -> void:
+	gruen = Node3D.new()
+	gruen.name = "Gruen"
+	add_child(gruen)
+	var o := { "snow": 0.8 } if winter else {}
+	if winter:
+		gruen.add_child(HdProps.make("Baum_Tot", Vector3(10.0, 0.04, 4.0), 0.4, { "scale": 0.92, "schnee": 0.8 }))
+		gruen.add_child(HdProps.make("Baum_Tot", Vector3(4.4, 0.04, 11.2), 2.6, { "scale": 0.7, "schnee": 0.8 }))
+	else:
+		gruen.add_child(HdPlants.make("Baum_A", Vector3(10.0, 0.04, 4.0), 0.4, 1.08))
+		gruen.add_child(HdPlants.make("Baum_B", Vector3(4.4, 0.04, 11.2), 2.0))
 	for p in [Vector3(-6, 0.44, 18), Vector3(6, 0.44, 18), Vector3(18, 0.44, -12), Vector3(18, 0.44, 12), Vector3(-6, 0.44, -18), Vector3(6, 0.44, -18)]:
-		add_child(HdPlants.make("Busch_A", p, p.x, 0.84))
+		gruen.add_child(HdPlants.make("Busch_A", p, p.x, 0.84, o))
 	# Hecken genau auf den Kollisionsboxen
 	var xf := []
 	for c in data.colliders:
@@ -222,22 +231,22 @@ func _plants() -> void:
 				var u: float = (k + 0.5) / n - 0.5
 				var ctr := Vector3((c.minX + c.maxX) / 2.0 + (u * L if lx else 0.0), 0.05, (c.minZ + c.maxZ) / 2.0 + (0.0 if lx else u * L))
 				xf.append(Transform3D(Basis(Vector3.UP, (0.0 if lx else PI / 2) + (PI if k % 2 else 0.0)) * Basis.from_scale(Vector3(L / n * 1.02, 1, 1)), ctr))
-	add_child(HdPlants.many("Hecke", xf))
+	gruen.add_child(HdPlants.many("Hecke", xf, o))
 	# Gras auf den vier Beeten
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4
 	xf = []
-	while xf.size() < 2600:
+	while xf.size() < (260 if winter else 2600):
 		var x := rng.randf_range(2.8, 13.2)
 		var z := rng.randf_range(-1.2, 13.2)
 		if absf(x - 8.0) < 1.2 or absf(z - 6.0) < 1.2:
 			continue
 		xf.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.28, 0.55)), Vector3(x, 0.05, z)))
-	add_child(HdPlants.many("Gras", xf, {"bright": 0.62}, false))
+	gruen.add_child(HdPlants.many("Gras", xf, {"bright": 0.62, "snow": 0.35} if winter else {"bright": 0.62}, false))
 	# Efeu an den Mauern
 	for e in [["Efeu_A", Vector3(-12.0, 8.9, -22.96), 0.0, 0.85], ["Efeu_A", Vector3(18.6, 0, 19.95), PI, 1.1], ["Efeu_A", Vector3(-18.4, 0, 19.95), PI, 1.15], ["Efeu_B", Vector3(-14.5, 0, 19.95), PI, 0.8],
 			["Efeu_A", Vector3(-19.95, 0, 5.6), PI / 2, 1.1], ["Efeu_B", Vector3(-19.95, 0, 17.6), PI / 2, 1.2], ["Efeu_A", Vector3(19.95, 0, -10.4), -PI / 2, 1.0], ["Efeu_A", Vector3(19.95, 0, 10.2), -PI / 2, 1.0], ["Efeu_B", Vector3(15.6, 0, -19.95), 0.0, 1.2], ["Efeu_A", Vector3(9.4, 0, -19.95), 0.0, 1.0]]:
-		add_child(HdPlants.make(e[0], e[1], e[2], e[3]))
+		gruen.add_child(HdPlants.make(e[0], e[1], e[2], e[3], { "snow": 0.3 } if winter else {}))
 	# Wald rund ums Schloss (nur Silhouette)
 	var fir := [[], []]
 	for i in 70:
@@ -247,8 +256,40 @@ func _plants() -> void:
 		if absf(p.x) < 30.0 and p.z < 0.0 and p.z > -76.0 or absf(p.x) < 9.0 and p.z > 30.0 and p.z < 56.0:
 			continue
 		(fir[i % 2] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.8, 1.3)), p))
-	add_child(HdPlants.many("Tanne_A", fir[0]))
-	add_child(HdPlants.many("Tanne_C", fir[1]))
+	gruen.add_child(HdPlants.many("Tanne_A", fir[0], { "snow": 0.7 } if winter else {}))
+	gruen.add_child(HdPlants.many("Tanne_C", fir[1], { "snow": 0.7 } if winter else {}))
+
+# Kapitel 3: Schnee auf Dächern, Mauern, Brunnen und Pflaster, kahle Bäume, verschneite Hecken
+static var _winter := {}
+func winter() -> void:
+	gruen.queue_free()
+	_plants(true)
+	for mi: MeshInstance3D in get_node("HD").find_children("*", "MeshInstance3D", true, false):
+		var nm := String(mi.name)
+		if nm.contains("korridor") or nm.contains("galerie") or nm.contains("decke"):
+			continue
+		for i in mi.mesh.get_surface_count():
+			var art: String = mi.mesh.surface_get_material(i).resource_name
+			var m := _winter_mat(art)
+			if m:
+				mi.set_surface_override_material(i, m)
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mi.mesh and mi.mesh.get_surface_count() > 0 and mi.mesh.surface_get_material(0) and mi.mesh.surface_get_material(0).resource_name == "HD_wiese":
+			mi.set_surface_override_material(0, HdMat.surf("snow", Color(0.6, 0.62, 0.68)))
+
+static func _winter_mat(art: String) -> Material:
+	if _winter.has(art):
+		return _winter[art]
+	var m: Material = null
+	if art == "Rasen":
+		m = HdMat.surf("snow", Color(0.6, 0.62, 0.68))
+	elif HDM.has(art) and not art.contains("Innen") and not art.begins_with("Holz_B") and not art.begins_with("Holz_D") and not art.begins_with("Holz_T") and art != "Docht":
+		var h: Array = HDM[art]
+		var o: Dictionary = (h[2] as Dictionary).duplicate() if h.size() > 2 else {}
+		o["snow"] = {"Pflaster": 0.62, "Platten": 0.55, "Dach": 1.0, "Kies": 0.8}.get(art, 0.9)
+		m = HdMat.surf(h[0], h[1], o)
+	_winter[art] = m
+	return m
 
 # Aus dem alten Modell bleiben nur Berge, Wiese, Wolken, Lichtschächte und der Wasserstrahl
 func _keep_old(mi: MeshInstance3D) -> bool:

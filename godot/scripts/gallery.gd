@@ -69,17 +69,15 @@ func setup(game) -> void:
 	light.shadow_enabled = true
 	light.position = Vector3((R.X0 + R.X1) / 2.0 + 1.0, 4.3, (R.Z0 + R.Z1) / 2.0)
 	add_child(light)
-	var lamp := MeshInstance3D.new()
-	var lm := SphereMesh.new()
-	lm.radius = 0.22
-	lm.height = 0.44
-	lamp.mesh = lm
-	var le := StandardMaterial3D.new()
-	le.emission_enabled = true
-	le.emission = Color(1.0, 0.89, 0.66)
-	le.emission_energy_multiplier = 3.0
-	lamp.material_override = le
-	lamp.position = light.position
+	light.omni_shadow_mode = OmniLight3D.SHADOW_DUAL_PARABOLOID
+	var haken := Vector3(light.position.x, 5.2, light.position.z)
+	var lamp := HdProps.make("Kronleuchter", haken, 0.3, { "scale": 1.5 })
+	var fl: Array = []
+	for k in 6:
+		var a := TAU * k / 6.0 - 0.3
+		fl.append(haken + Vector3(cos(a) * 0.6, -0.58, sin(a) * 0.6))
+	HdProps.flammen(group, fl, 0.3)
+	lamp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	group.add_child(lamp)
 	_offer()
 	_plan()

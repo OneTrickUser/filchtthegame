@@ -28,6 +28,7 @@ func _init(game) -> void:
 
 func run(start := 0) -> void:
 	castle = g.castle
+	castle.winter()
 	annex = Annex.new()
 	g.lnode(annex)
 	annex.build(g)

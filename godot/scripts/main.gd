@@ -849,6 +849,17 @@ func setup_camera() -> void:
 	title_cam.far = 1500.0
 	add_child(title_cam)
 
+var _cam_nah := false
+var _cam_wer = null
+func _figur_ebene(wer: Node, weg: bool) -> void:
+	for mi: MeshInstance3D in wer.find_children("*", "MeshInstance3D", true, false):
+		if weg and mi.layers != 1 << 18:
+			mi.set_meta("ebene", mi.layers)
+			mi.layers = 1 << 18
+		elif not weg and mi.has_meta("ebene"):
+			mi.layers = mi.get_meta("ebene")
+			mi.remove_meta("ebene")
+
 func update_camera(dt: float) -> void:
 	var h := 1.55 if active == filch else 0.6
 	if active == filch and filch.sneaking:
@@ -871,6 +882,14 @@ func update_camera(dt: float) -> void:
 	cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, 0) + sk
 	var want := (cam_dist if active == filch else cam_dist * 0.68) + koop_extra
 	spring.spring_length = lerpf(spring.spring_length, want, minf(1.0, dt * 6.0))
+	# Wand im Rücken: steht die Kamera fast in der Figur, wird diese ausgeblendet (Ebene 19 zeichnet keine Kamera)
+	var nah := spring.get_hit_length() < (0.95 if active == filch else 0.5) and not in_cine
+	if nah != _cam_nah or _cam_wer != active:
+		if _cam_wer != null and is_instance_valid(_cam_wer):
+			_figur_ebene(_cam_wer, false)
+		_figur_ebene(active, nah)
+		_cam_nah = nah
+		_cam_wer = active
 
 # ---------------- Spielschleife ----------------
 var dev_run = null   # festhalten, sonst wird der DevRun-Koroutine das Objekt unterm Hintern weggeräumt
