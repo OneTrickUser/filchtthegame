@@ -164,7 +164,7 @@ func step_erlasse(_fresh: bool) -> void:
 	g.add_sickel(10, "Hammerzulage")
 
 # ================================================================ 1: Die Wand, an der nichts ist
-const LEERWAND := Vector3(-3.72, 0.0, -36.6)
+const LEERWAND := Vector3(-3.72, 0.0, -38.1)       # mittig zwischen zwei Pfeilern (-36 / -40)
 
 func step_wand(_fresh: bool) -> void:
 	var ui: GameUI = g.ui
@@ -193,26 +193,29 @@ func step_wand(_fresh: bool) -> void:
 	# Die Tür
 	g.cine_begin()
 	g.place_actor(g.cat, LEERWAND + Vector3(3.4, 0, 2.2), -2.2)
-	var tuer := HdProps.make("Tuerblatt_Klo", LEERWAND + Vector3(0.04, 0, 0), PI / 2, { "size": Vector3(1.4, 2.5, 0.12) })
+	var tuer := Node3D.new()              # Rahmen und Tür schieben sich als Ganzes aus der Mauer
+	tuer.add_child(HdProps.make("Rahmen_120_220", Vector3.ZERO))
+	tuer.add_child(HdProps.make("Tuer_120_220", Vector3(0, 0, 0.12)))
 	g.lnode(tuer)
-	var hoch := tuer.scale.y
-	tuer.scale.y = 0.01
+	tuer.global_position = LEERWAND + Vector3(-0.62, 0, 0)
+	tuer.rotation.y = PI / 2
+	tuer.scale.y = 0.92
 	var hell := OmniLight3D.new()
 	hell.light_color = Color(1.0, 0.8, 0.5)
 	hell.omni_range = 6.0
 	g.lnode(hell)
 	hell.global_position = LEERWAND + Vector3(0.8, 1.4, 0)
 	hell.light_energy = 0.0
-	g.cine_shot(LEERWAND + Vector3(5.6, 1.3, 3.4), LEERWAND + Vector3(0.2, 1.2, 0), 50.0)
+	g.cine_shot(LEERWAND + Vector3(5.4, 1.4, 2.4), LEERWAND + Vector3(0.2, 1.25, 0), 50.0)
 	g.audio.play("roecheln", -6.0, 0.6)
 	var tw := tuer.create_tween()
-	tw.tween_property(tuer, "scale:y", hoch, 1.5).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(tuer, "global_position:x", LEERWAND.x - 0.08, 1.7).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(hell, "light_energy", 3.5, 1.5)
 	await g.cine_wait(2.4)
 	await ui.say([["norris", "MRAU?!"], ["erzaehler", "Wo eben noch Wand war, ist eine Tür. Drei Schüler schlüpfen hinein. Dann ist da wieder Wand."]])
 	g.control_lock = true
 	var tz := tuer.create_tween()
-	tz.tween_property(tuer, "scale:y", 0.01, 0.9)
+	tz.tween_property(tuer, "global_position:x", LEERWAND.x - 0.62, 0.9)
 	tz.parallel().tween_property(hell, "light_energy", 0.0, 0.9)
 	await g.cine_wait(1.2)
 	tuer.queue_free()
@@ -248,7 +251,7 @@ func step_wand(_fresh: bool) -> void:
 
 func _beschatten() -> bool:
 	var ui: GameUI = g.ui
-	var W_ := [Vector3(0.0, 0, -8.0), Vector3(-8.0, 0, -14.0), Vector3(-6.5, 0, 4.0), Vector3(-1.0, 0, 4.0), Vector3(0.0, 0, -14.0), Vector3(0.6, 0, -26.0), Vector3(-1.4, 0, -44.0), Vector3(-1.4, 0, -33.0), Vector3(-1.4, 0, -42.0), Vector3(-1.4, 0, -32.0), Vector3(-1.4, 0, -36.6)]
+	var W_ := [Vector3(0.0, 0, -8.0), Vector3(-8.0, 0, -14.0), Vector3(-6.5, 0, 4.0), Vector3(-1.0, 0, 4.0), Vector3(0.0, 0, -14.0), Vector3(0.6, 0, -26.0), Vector3(-1.4, 0, -44.0), Vector3(-1.4, 0, -33.0), Vector3(-1.4, 0, -42.0), Vector3(-1.4, 0, -32.0), Vector3(-1.4, 0, -38.1)]
 	var leute: Array = []
 	for i in 3:
 		var n := npc(["g_hermine", "g_neville", "g_luna"][i], W_[0] + Vector3(-0.7 + i * 0.7, 0, 0.8 * (i % 2)), 0.0, "student")
