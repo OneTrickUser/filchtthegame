@@ -453,10 +453,10 @@ func _flut() -> void:
 	wasser.material_override = m
 	wasser.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_dazu(wasser, Vector3(0, stand, -39.5))
-	for i in 5:                    # Sandsäcke am Tor, damit wenigstens der Hof trocken bleibt
-		_dazu(HdProps.make("Sandsack", Vector3.ZERO, randf_range(-0.12, 0.12)), Vector3(-1.32 + i * 0.66, 0.0, -21.9))
-		if i < 4:
-			_dazu(HdProps.make("Sandsack", Vector3.ZERO, randf_range(-0.12, 0.12)), Vector3(-0.99 + i * 0.66, 0.155, -21.9))
+	for i in 11:                   # Sandsäcke quer durchs Tor, damit wenigstens der Hof trocken bleibt
+		_dazu(HdProps.make("Sandsack", Vector3.ZERO, randf_range(-0.12, 0.12)), Vector3(-3.2 + i * 0.64, 0.0, -21.9 + randf_range(-0.04, 0.04)))
+		if i < 10:
+			_dazu(HdProps.make("Sandsack", Vector3.ZERO, randf_range(-0.12, 0.12)), Vector3(-2.88 + i * 0.64, 0.155, -21.9 + randf_range(-0.04, 0.04)))
 
 func _ventil_it(e: Dictionary) -> void:
 	e.it = _it({ "pos": e.p + Vector3(-0.75 * signf(e.p.x), 0, 0), "r": 1.35, "who": "filch", "hold": 1.5, "label": "Ventil zudrehen", "anim": "tinker", "sound": "clank", "immer": true,
