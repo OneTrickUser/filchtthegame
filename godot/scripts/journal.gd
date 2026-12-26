@@ -174,6 +174,9 @@ func _cat_text() -> String:
 	s += "[b]Katzen-Waage[/b] (seit der letzten Überprüfung)\n"
 	s += "Mit Mrs. Norris unterwegs: %d Min. · Beschwerden: %d · gute Taten: %d\n" % [int(r.cat_time / 60.0), r.beschwerden, r.gute_taten]
 	s += "[i]Die nächste Überprüfung kommt unangekündigt.[/i]%s\n\n" % ("  Humpelt gerade: ja (hinlegen hilft)" if r.hobble > 0.0 else "")
+	if Jagd.zahl(g) > 0:
+		var kann: Array = Jagd.STUFEN.filter(func(x): return Jagd.zahl(g) >= x[0]).map(func(x): return x[1])
+		s += "[b]Mäusejagd:[/b] %d geschenkt%s\n\n" % [Jagd.zahl(g), " · kann: " + ", ".join(kann) if not kann.is_empty() else ""]
 	s += "[b]Katzenberichte[/b] (Brett im Büro)\n"
 	if r.berichte.is_empty():
 		s += "Keine. Mrs. Norris ist ein Engel. Offiziell.\n"
