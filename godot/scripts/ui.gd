@@ -10,6 +10,9 @@ const SPEAKERS := {
 	"fred": ["Fred Weasley", Color(0.95, 0.5, 0.25)],
 	"george": ["George Weasley", Color(0.95, 0.5, 0.25)],
 	"schueler": ["Schüler", Color(0.4, 0.65, 0.35)],
+	"argus": ["Argus, elf Jahre", Color(0.85, 0.7, 0.45)],
+	"mutter": ["Mrs. Filch", Color(0.8, 0.6, 0.55)],
+	"junge": ["Ein Junge mit Brille", Color(0.9, 0.6, 0.45)],
 	"erzaehler": ["", Color(0.9, 0.88, 0.8)],
 	"hagrid": ["Rubeus Hagrid", Color(0.75, 0.55, 0.35)],
 	"quirrell": ["Professor Quirrell", Color(0.7, 0.55, 0.75)],
@@ -761,7 +764,7 @@ func say(lines: Array) -> void:
 		var who: String = ln[0]
 		var sp: Array = SPEAKERS.get(who, [who.capitalize(), Color.WHITE])
 		dlg_name.text = sp[0]
-		dlg_pt_box.visible = who != "erzaehler"
+		dlg_pt_box.visible = portraits.has(who)
 		dlg_pt.texture = portraits.get(who)
 		var text: String = ln[1]
 		dlg_text.text = ("[i]" + text + "[/i]") if who == "erzaehler" else text

@@ -10,6 +10,7 @@ var radius := 0.32
 var height := 1.7
 var walk_speed := 2.5
 var speed_mul := 1.0      # z. B. Humpeln
+var wasser_mul := 1.0     # watet durchs Wasser
 var no_jump := false
 var run_speed := 4.3
 var sneak_speed := 1.3
@@ -41,7 +42,7 @@ var step_vis := 0.0
 func setup(k: String, scene_path: String) -> void:
 	kind = k
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 1 | 16   # Welt + Figuren
 	if kind == "cat":
 		radius = 0.18; height = 0.45
 		walk_speed = 3.6; run_speed = 6.5; sneak_speed = 2.0; jump_v = 6.8
@@ -92,6 +93,7 @@ func _physics_process(dt: float) -> void:
 		if carried:
 			target = minf(target, walk_speed * 0.85)
 		target *= speed_mul
+	target *= wasser_mul
 	grab_cd -= dt
 	if not is_on_floor() and input_dir.length() > 0.3 and velocity.y < 2.5 and grab_cd <= 0.0 and carried == null and not frozen:
 		grab_cd = 0.08
@@ -111,6 +113,9 @@ func _physics_process(dt: float) -> void:
 	else:
 		air_peak = maxf(air_peak, y0)
 	move_and_slide()
+	klemm_t = klemm_t + dt if not is_on_floor() and absf(global_position.y - y0) < 0.004 and velocity.y <= 0.0 else 0.0
+	if klemm_t > 0.12:
+		velocity.y = maxf(velocity.y, -1.0)
 	# Stufen nur im Gehen automatisch nehmen – im Sprung nicht (sonst „ploppt“ man auf Kisten)
 	if was_floor and is_on_wall() and hv.length() > 0.2:
 		_try_step(hv, dt)
@@ -187,12 +192,19 @@ func _animate(dt: float) -> void:
 func jump() -> bool:
 	if not climb.is_empty() or frozen or no_jump:
 		return false
-	if is_on_floor() and find_ledge():
+	if steht() and find_ledge():
 		return true
-	if is_on_floor():
-		velocity.y = jump_v
+	if steht():
+		velocity.y = jump_v * jump_mul
+		klemm_t = 0.0
 		return true
 	return false
+
+# auf dem Boden – oder zwischen zwei Sachen eingeklemmt (sinkt nicht mehr, hat aber keinen „Boden“): auch da muss man wegkommen
+var klemm_t := 0.0
+var jump_mul := 1.0
+func steht() -> bool:
+	return is_on_floor() or klemm_t > 0.12
 
 func find_ledge(lmin := -1.0, lmax := -1.0, vault := false) -> bool:
 	if carried != null:

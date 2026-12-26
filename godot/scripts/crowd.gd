@@ -45,7 +45,15 @@ static func castle_defs() -> Array:
 		{ "type": "group", "at": Vector3(11.5, 0, -16), "n": 2, "r": 0.6, "rot": 1.2 },
 		{ "type": "single", "at": Vector3(-3.2, 0, -48.5), "yaw": PI / 2 },
 		{ "type": "group", "at": Vector3(2.3, 0, -57.2), "files": ["g_dumbledore", "g_mcgonagall"], "adult": true, "r": 0.7, "rot": PI / 2, "no_scold": true,
-			"lines": [[1, "Hagrid? Ist das nicht dieser hässliche, haarige Kerl?"], [0, "Sie haben „fett“ vergessen."]] },
+			"einmal": "hagrid", "lines": [[1, "Hagrid? Ist das nicht dieser hässliche, haarige Kerl?"], [0, "Sie haben „fett“ vergessen."]],
+			"spaeter": [
+				[[1, "Albus, der Junge ist seit einer Stunde da und hat schon einen Besen kaputt."], [0, "Ein vielversprechender Anfang."]],
+				[[0, "Minerva, haben Sie meine Socken gesehen?"], [1, "Sie tragen sie, Albus. An den Händen."]],
+				[[1, "Der dritte Stock. Müssen Sie es den Kindern wirklich beim Essen SAGEN?"], [0, "Natürlich. Sonst weiß ja niemand, wo er nicht hinsoll."]],
+				[[0, "Zitronenbrausebonbon?"], [1, "Nein, danke. Immer noch nicht. Seit elf Jahren nicht."]],
+				[[1, "Fünfzig Punkte Abzug. War das zu hart?"], [0, "Ich gebe am Ende einfach wieder welche dazu. Das merkt keiner."]],
+				[[0, "Riechen Sie das? Frisch gewischt."], [1, "Das ist Essig, Albus."], [0, "Herrlich."]],
+			] },
 		{ "type": "walker", "route": [Vector3(-8, 0, 3), Vector3(0, 0, -28), Vector3(-1.5, 0, -51)] },
 		{ "type": "walker", "route": [Vector3(6, 0, -11), Vector3(-6, 0, -3), Vector3(-2, 0, 16), Vector3(12, 0, 17)] },
 	]
@@ -82,7 +90,7 @@ func setup(game, defs: Array) -> void:
 				for i in d.n:
 					files.append(next_student())
 			var grp := { "center": d.at, "members": [], "talker": 0, "next_swap": 3.0 + randf() * 3.0, "it": null, "cool": 0.0,
-				"lines": d.get("lines", []), "lines_at": -99.0, "no_scold": d.get("no_scold", false) }
+				"lines": d.get("lines", []), "einmal": d.get("einmal", ""), "spaeter": d.get("spaeter", []), "lines_at": -99.0, "no_scold": d.get("no_scold", false) }
 			groups.append(grp)
 			for i in files.size():
 				var a: float = TAU * i / files.size() + d.get("rot", 0.0)
@@ -212,13 +220,23 @@ func _process(dt: float) -> void:
 	var A: Vector3 = g.active.global_position
 	var F: Vector3 = g.filch.global_position
 	var is_cat: bool = g.active == g.cat
+	# Kapitelwechsel räumt alle Interaktionen ab – liegt der Müll noch da, muss man ihn auch weiter aufheben können
+	for e in litter:
+		if is_instance_valid(e.node) and not g.interactables.has(e.it):
+			_muell_angebot(e)
 	for gr in groups:
 		if not gr.no_scold and gr.it == null and t > gr.cool:
 			_offer(gr)
 		# festes Gespräch, wenn man vorbeikommt
-		if not gr.lines.is_empty() and t - gr.lines_at > 45.0 and t > talk_until and not g.ui.dialog_active and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 7.0 \
+		if not gr.lines.is_empty() and t - gr.lines_at > (45.0 if gr.spaeter.is_empty() else 100.0) and t > talk_until and not g.ui.dialog_active and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 7.0 \
 				and absf(A.y - gr.center.y) < 3.0:
 			gr.lines_at = t
+			# der erste Dialog kommt nur ein einziges Mal im Spiel, danach wechseln die anderen durch
+			if gr.einmal != "":
+				if g.ruf.wege.get("dialog_" + gr.einmal, false):
+					gr["dnr"] = (int(gr.get("dnr", randi() % gr.spaeter.size())) + 1) % gr.spaeter.size()
+					gr.lines = gr.spaeter[gr.dnr]
+				g.ruf.wege["dialog_" + gr.einmal] = true
 			_play_lines(gr)
 		# ganz selten: zwei Schüler zitieren sich gegenseitig
 		elif gr.lines.is_empty() and not gr.no_scold and gr.members.size() >= 2 and not gr.members[0].adult and not gr.members[0].teacher and t > talk_until and t - quote_t > 150.0 \
@@ -287,13 +305,29 @@ func _drop_litter(p: Vector3, no_throw := false) -> void:
 			return
 	var n := Node3D.new()
 	g.lnode(n)
-	n.global_position = p + Vector3(randf_range(-0.5, 0.5), 0.03, randf_range(-0.5, 0.5))
+	# neben den Schüler, nicht unter ihn, und nicht auf anderen Müll – sonst greift E daneben
+	var ort := p
+	for i in 12:
+		var a := randf() * TAU
+		ort = p + Vector3(cos(a), 0, sin(a)) * randf_range(0.7, 1.3)
+		var frei := true
+		for l in litter:
+			if is_instance_valid(l.node) and l.node.global_position.distance_to(ort) < 1.3:
+				frei = false
+		if frei and Wege.gerade(g.get_viewport().world_3d.direct_space_state, p, ort, 0.2):
+			break
+	ort.y = (g.ground_at(ort.x, ort.z, p.y + 0.6) if g.castle else p.y) + 0.03
+	n.global_position = ort
 	if randf() < 0.5:
 		n.add_child(HdProps.make("Papierknaeuel", Vector3(0, 0.02, 0), randf() * TAU))
 	else:
 		n.add_child(HdProps.make("Bonbonpapier", Vector3(0, -0.025, 0), randf() * TAU, { "mat": { "Bonbonpapier": HdProps.material(["Ware_Rot", "Ware_Gruen", "Ware_Gelb", "Ware_Violett", "Ware_Blau"].pick_random()) } }))
 	var e := { "node": n, "it": null }
 	litter.append(e)
+	_muell_angebot(e)
+
+func _muell_angebot(e: Dictionary) -> void:
+	var n: Node3D = e.node
 	e.it = g.add_interact({ "pos": n.global_position, "r": 1.2, "who": "filch", "label": "Müll aufheben", "extra": true,
 		"on_done": func():
 			g.audio.play("pickup", -8.0, 0.8)
@@ -303,8 +337,13 @@ func _drop_litter(p: Vector3, no_throw := false) -> void:
 				if g.freeroam.kk:
 					g.freeroam.kk.bean_drop("lag im Müll (noch gut!)", 0.18)
 			litter.erase(e)
-			if is_instance_valid(n):
-				n.queue_free() })
+			if is_instance_valid(n):      # wandert sichtbar in Filchs Hand
+				var tw := n.create_tween()
+				var von := n.global_position
+				tw.tween_method(func(k: float):
+					n.global_position = von.lerp(g.filch.global_position + Vector3.UP * 0.95 + g.filch.forward() * 0.25, k)
+					n.scale = Vector3.ONE * (1.0 - 0.6 * k), 0.0, 1.0, 0.28)
+				tw.tween_callback(n.queue_free) })
 
 func _throw_at_filch(p: Vector3) -> bool:
 	var stink := randf() < 0.35

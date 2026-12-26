@@ -81,13 +81,33 @@ func _next_target(s: Dictionary) -> void:
 	var path: Array = castle.find_path(npc.global_position, best, 0.28)
 	if path.is_empty():
 		path = [best]
-	npc.go(path, 1.15)
+	npc.go(schlendern(g, npc.global_position, path), 1.15)
+
+# Aus einer geraden Strecke wird ein Schlängelweg: alle paar Meter ein Schlenker nach links oder rechts
+static func schlendern(g_, von: Vector3, path: Array, weite := 1.5) -> Array:
+	var sp: PhysicsDirectSpaceState3D = g_.get_viewport().world_3d.direct_space_state
+	var out: Array = []
+	var a := von
+	var seite := 1.0 if randf() < 0.5 else -1.0
+	for b: Vector3 in path:
+		var L := Vector2(b.x - a.x, b.z - a.z).length()
+		var n := int(L / 2.6)
+		for i in range(1, n + 1):
+			var m := a.lerp(b, float(i) / (n + 1))
+			var q := (b - a).cross(Vector3.UP).normalized() * seite * randf_range(0.4, 1.0) * weite
+			seite = -seite
+			var von_hier: Vector3 = out.back() if not out.is_empty() else von
+			if Wege.gerade(sp, von_hier, m + q, 0.3) and Wege.gerade(sp, m + q, b, 0.3):
+				out.append(m + q)
+		out.append(b)
+		a = b
+	return out
 
 func _offer(s: Dictionary) -> void:
 	var lbl := func(): return "Tarnumhang wegziehen!" if s.cloak and not s.revealed else "Erwischt!"
 	var done := func(): _catch(s)
 	s.it = g.add_interact({ "pos": func(): return s.npc.global_position if is_instance_valid(s.npc) else Vector3(0, -999, 0), "r": 1.7, "label": lbl,
-		"cond": func(): return s.state == "sneak", "on_done": done })
+		"cond": func(): return s.state == "sneak" or s.state == "flee", "on_done": done })
 
 func _catch(s: Dictionary) -> void:
 	s.it = null
@@ -100,7 +120,7 @@ func _catch(s: Dictionary) -> void:
 	g.audio.play("success", -6.0)
 	if s.cloak:
 		npc.model.visible = true
-		_ghost(npc, 0.0)
+		_ghost(npc, false)
 		g.bubble(g.filch, "Ein TARNUMHANG! Konfisziert!", 2.4)
 		g.add_conf(1)
 		g.add_ansehen(5, "Tarnumhang-Schleicher erwischt")
@@ -125,12 +145,42 @@ func _catch(s: Dictionary) -> void:
 func _flee(s: Dictionary) -> void:
 	s.state = "flee"
 	s.t_flee = 0.0
-	escaped += 1
+	s["haken"] = 0.0
+	s["dauer"] = randf_range(9.0, 13.0)
 	var npc: Npc = s.npc
 	npc.rig.crouch = 0.0
 	g.bubble(npc, SPOT_KID.pick_random(), 1.8)
 	g.audio.play("alert", -6.0)
 	g.add_ansehen(-1)
+	_haken(s)
+
+# Panik: der Schüler schlägt Haken, mal links, mal rechts, manchmal stolpert er – wer dranbleibt, erwischt ihn
+func _haken(s: Dictionary) -> void:
+	var npc: Npc = s.npc
+	var fp: Vector3 = g.filch.global_position
+	var p := npc.global_position
+	s.haken = t + randf_range(0.9, 1.7)
+	if randf() < 0.22 and s.t_flee > 1.0:
+		npc.path = []
+		s.haken = t + 0.75
+		g.bubble(npc, ["Äh – links? RECHTS!", "Mein Schuh!", "Wo geht's hier raus?!"].pick_random(), 1.0)
+		return
+	var weg := Vector3(p.x - fp.x, 0, p.z - fp.z).normalized()
+	var sp: PhysicsDirectSpaceState3D = g.get_viewport().world_3d.direct_space_state
+	s["dreh"] = -float(s.get("dreh", 1.0 if randf() < 0.5 else -1.0))
+	for i in 10:
+		var a: float = s.dreh * randf_range(0.6, 1.5) * (1.0 if i < 5 else -1.0) * (1.0 + i * 0.12)
+		var q := p + weg.rotated(Vector3.UP, a) * randf_range(3.0, 5.0)
+		if _drin(q) and Wege.gerade(sp, p, q, 0.3):
+			npc.go([q], 3.7)
+			return
+	_weit_weg(s)
+
+func _drin(q: Vector3) -> bool:      # Hof oder Korridor
+	return (absf(q.x) < 19.3 and absf(q.z) < 19.3) or (absf(q.x) < 3.2 and q.z > -57.0 and q.z < 19.0)
+
+func _weit_weg(s: Dictionary) -> void:
+	var npc: Npc = s.npc
 	var fp: Vector3 = g.filch.global_position
 	var far: Vector3 = SPOTS[0]
 	for c in SPOTS:
@@ -139,9 +189,12 @@ func _flee(s: Dictionary) -> void:
 	var path: Array = castle.find_path(npc.global_position, far, 0.28)
 	npc.go(path if not path.is_empty() else [far], 4.2)
 
-func _ghost(npc: Npc, tr: float) -> void:
-	for mi: MeshInstance3D in npc.model.find_children("*", "MeshInstance3D", true, false):
-		mi.transparency = tr
+func _ghost(npc: Npc, an: bool) -> void:
+	if an and not npc.has_meta("geist"):
+		npc.set_meta("geist", Geist.an(npc.model))
+	elif not an and npc.has_meta("geist"):
+		Geist.aus(npc.get_meta("geist"))
+		npc.remove_meta("geist")
 
 func _sees_filch(npc: Npc) -> bool:
 	var f: Vector3 = g.filch.global_position
@@ -203,7 +256,14 @@ func _process(dt: float) -> void:
 					_flee(s)
 			"flee":
 				s.t_flee += dt
-				if npc.arrived() or s.t_flee > 7.0:
+				if s.t_flee < s.dauer:
+					if t > s.haken or npc.arrived():
+						_haken(s)
+				elif not s.has("fort"):
+					s["fort"] = true
+					_weit_weg(s)
+				elif (npc.arrived() or s.t_flee > s.dauer + 9.0) and npc.global_position.distance_to(g.filch.global_position) > 7.0:
+					escaped += 1
 					_remove(s)
 			"leave":
 				if npc.arrived():
@@ -221,7 +281,7 @@ func _process(dt: float) -> void:
 			if show != s.revealed:
 				s.revealed = show
 				npc.model.visible = show
-				_ghost(npc, 0.55 if show else 0.0)
+				_ghost(npc, show)
 			if not cat_on and npc.global_position.distance_to(g.cat.global_position) < 6.0 and t - cat_alert_t > 12.0 and not g.ui.dialog_active:
 				cat_alert_t = t
 				g.audio.play("meow", -2.0, 1.15)

@@ -189,6 +189,7 @@ func _misc_text() -> String:
 	s += "[b]Sickel:[/b] %d\n" % g.sickel
 	s += "[b]Ansehen:[/b] Lehrer %d · Schüler %d\n" % [int(g.ansehen), int(g.ruf.schueler)]
 	s += "[b]Konfisziert (im Regal):[/b] %d\n" % g.stored_conf()
+	s += "[b]Fundsachen:[/b] %s\n" % Funde.liste(g.arten)
 	s += "[b]Tag:[/b] %d (%s)\n" % [g.day, "Nacht" if g.dark_level else "Tag"]
 	s += "[b]Geheimgänge gefunden:[/b] %d von %d\n" % [g.tunnels_found.size(), Tunnels.DEFS.size()]
 	var pk: Array = []

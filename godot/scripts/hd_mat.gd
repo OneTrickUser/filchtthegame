@@ -93,6 +93,7 @@ const OLD := {
 static var _cache := {}
 static var _boxes := {}
 
+const TEX_STEIN := "castle_wall_slates"
 static func tex(n: String, k: String) -> Texture2D:
 	return load("%s%s/%s_%s_1k.jpg" % [TEX, n, n, k])
 

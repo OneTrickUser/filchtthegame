@@ -7,10 +7,10 @@ const Y0 := Annex.Y0
 # id, Name, Art, Objekt-Position, Blickrichtung des Objekts (lokal +z zeigt vom Objekt weg), Standpunkt, im Annex?
 const DEFS := [
 	{ "id": "korridor", "name": "Wandteppich im Korridor", "kind": "tapestry", "obj": Vector3(3.74, 0.0, -38.0), "yaw": -PI / 2, "stand": Vector3(3.0, 0.0, -38.0), "annex": false },
-	{ "id": "hof", "name": "Statue im Schlosshof", "kind": "statue", "obj": Vector3(19.3, 0.0, -12.0), "yaw": -PI / 2, "stand": Vector3(17.9, 0.0, -12.0), "annex": false },
-	{ "id": "buero", "name": "Falltür im Büro", "kind": "trapdoor", "obj": Vector3(2.6, Y0, -65.6), "yaw": 0.0, "stand": Vector3(2.6, Y0, -64.4), "annex": true },
+	{ "id": "hof", "name": "Statue im Schlosshof", "kind": "statue", "obj": Vector3(12.3, 0.0, -19.2), "yaw": 0.0, "stand": Vector3(12.3, 0.0, -17.8), "annex": false, "wand": 0.58 },
+	{ "id": "buero", "name": "Falltür im Büro", "kind": "trapdoor", "obj": Vector3(2.75, Y0, -63.2), "yaw": 0.0, "stand": Vector3(2.75, Y0, -61.9), "annex": true },
 	{ "id": "kerker", "name": "Lockerer Stein im Kerker", "kind": "stone", "obj": Vector3(-19.5, Y0, 23.98), "yaw": PI, "stand": Vector3(-19.5, Y0, 22.9), "annex": true },
-	{ "id": "treppen", "name": "Ritterstatue im 3. Stock", "kind": "statue", "obj": Vector3(37.3, Y0 + 15.0, 21.8), "yaw": -PI / 2, "stand": Vector3(36.0, Y0 + 15.0, 21.8), "annex": true },
+	{ "id": "treppen", "name": "Ritterstatue im 3. Stock", "kind": "statue", "obj": Vector3(37.3, Y0 + 15.0, 21.8), "yaw": -PI / 2, "stand": Vector3(36.0, Y0 + 15.0, 21.8), "annex": true, "wand": 0.66 },
 ]
 
 const HOLE_SHADER := preload("res://shaders/secret_hole.gdshader")
@@ -30,14 +30,16 @@ func setup(game, have_annex: bool) -> void:
 # Öffnung als einzelne Fläche (UV 0..1 über die ganze Öffnung – für den Gang-Shader)
 func _hole(p: Node3D, c: Vector3, size: Vector2, m: Material, flat := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = size
+	mi.mesh = q
 	if flat:
-		var pm := PlaneMesh.new()
-		pm.size = size
-		mi.mesh = pm
-	else:
-		var q := QuadMesh.new()
-		q.size = size
-		mi.mesh = q
+		mi.rotation.x = -PI / 2
+	m.set_shader_parameter("size", size)
+	m.set_shader_parameter("bogen", 0.0 if flat else 1.0)
+	m.set_shader_parameter("zacken", 0.0 if flat else 0.05)
+	m.set_shader_parameter("tiefe", 2.6 if flat else 5.0)
+	m.set_shader_parameter("stein", HdMat.tex(HdMat.TEX_STEIN, "diff"))
 	mi.material_override = m
 	mi.position = c
 	p.add_child(mi)
@@ -47,7 +49,7 @@ func _build(d: Dictionary) -> void:
 	var n := Node3D.new()
 	add_child(n)
 	n.global_position = d.obj
-	n.rotation.y = d.yaw + PI      # lokal +z zeigt zum Standpunkt
+	n.rotation.y = d.yaw           # lokal +z zeigt zum Standpunkt
 	var mover := Node3D.new()
 	n.add_child(mover)
 	var dark := ShaderMaterial.new()
@@ -59,7 +61,7 @@ func _build(d: Dictionary) -> void:
 			mover.position = Vector3(0, 2.55, 0.03)
 			mover.add_child(HdProps.make("Wandteppich", Vector3.ZERO))
 		"statue":
-			hole = _hole(n, Vector3(0, 1.05, -0.04), Vector2(0.9, 1.9), dark)
+			hole = _hole(n, Vector3(0, 1.0, -float(d.wand)), Vector2(1.05, 2.0), dark)
 			if d.id == "treppen":        # steinerne Ritterrüstung
 				mover.add_child(HdProps.make("Statue_Sockel", Vector3.ZERO))
 				var kn: Node3D = load("res://assets/env/ruestung.glb").instantiate()
@@ -71,8 +73,8 @@ func _build(d: Dictionary) -> void:
 			else:
 				mover.add_child(HdProps.make("Statue_Hexe", Vector3.ZERO))
 		"stone":
-			hole = _hole(n, Vector3(0, 0.55, 0.012), Vector2(0.7, 0.9), dark)
-			mover.add_child(HdProps.make("Loser_Stein", Vector3.ZERO))
+			hole = _hole(n, Vector3(0, 0.5, 0.012), Vector2(0.8, 1.0), dark)
+			mover.add_child(HdProps.make("Loser_Stein", Vector3.ZERO, 0.0, { "size": Vector3(0.92, 1.1, 0.16) }))
 		"trapdoor":
 			hole = _hole(n, Vector3(0, 0.008, 0), Vector2(0.9, 0.9), dark, true)
 			mover.position = Vector3(0, 0.02, -0.45)
@@ -111,44 +113,92 @@ func _build(d: Dictionary) -> void:
 	else:
 		_offer_search(e)
 
-func _open(e: Dictionary, animate: bool) -> void:
+# Öffnen als kleine Mechanik: erst ruckt es, dann schiebt sich das Versteck zur Seite und gibt das Loch frei
+func _stellung(e: Dictionary, k: float) -> void:
 	var mv: Node3D = e.mover
-	var to_pos := mv.position
-	var to_rot := mv.rotation
+	if not is_instance_valid(mv):
+		return
+	var a: Vector3 = e.rest_pos
 	match e.def.kind:
-		"tapestry":
-			to_rot = Vector3(-1.1, 0, 0)
+		"tapestry":                 # wird wie ein Vorhang an der Stange zusammengeschoben
+			mv.position = a + Vector3(-0.48 * k, 0, 0)
+			mv.scale.x = lerpf(1.0, 0.24, k)
+			mv.rotation.z = sin(k * PI) * 0.03
 		"statue":
-			to_pos = Vector3(0.95, 0, 0)
+			var ruck := clampf(k * 6.0, 0.0, 1.0)
+			mv.position = a + Vector3(1.25 * smoothstep(0.1, 1.0, k), 0, 0)
+			mv.rotation.y = e.rest_rot.y + 0.10 * sin(ruck * PI) + 0.35 * k
+			mv.rotation.z = 0.012 * sin(k * 60.0) * sin(k * PI)
 		"stone":
-			to_pos = Vector3(0, 0, -0.25)
+			var vor := smoothstep(0.0, 0.3, k)
+			mv.position = a + Vector3(0.98 * smoothstep(0.3, 1.0, k), 0, 0.13 * vor)
 		"trapdoor":
-			to_rot = Vector3(-1.9, 0, 0)
+			mv.rotation.x = e.rest_rot.x - 1.9 * smoothstep(0.0, 1.0, k)
+
+func _open(e: Dictionary, animate: bool) -> void:
+	if e.has("tw") and e.tw != null and e.tw.is_valid():
+		e.tw.kill()
 	e.hole.visible = true
-	var hm: ShaderMaterial = (e.hole as MeshInstance3D).material_override
-	if animate:
-		var fade := mv.create_tween()
-		fade.tween_method(func(k: float): hm.set_shader_parameter("open_k", k), 0.0, 1.0, 0.6)
-		var tw := mv.create_tween().set_parallel(true)
-		tw.tween_property(mv, "position", to_pos, 0.9).set_trans(Tween.TRANS_SINE)
-		tw.tween_property(mv, "rotation", to_rot, 0.9).set_trans(Tween.TRANS_SINE)
+	((e.hole as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter("open_k", 1.0)
+	if not animate:
+		_stellung(e, 1.0)
+		return
+	var stein: bool = e.def.kind in ["statue", "stone"]
+	if stein:
+		g.audio.play("clank", -8.0, 0.32)
+		_staub(e)
+		g.cam_shake = 0.25
 	else:
-		hm.set_shader_parameter("open_k", 1.0)
-		mv.position = to_pos
-		mv.rotation = to_rot
+		g.audio.play("whoosh", -8.0, 0.8)
+	e.tw = create_tween()
+	e.tw.tween_method(func(k: float): _stellung(e, k), 0.0, 1.0, 1.5 if stein else 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 # wieder zu: der Gang ist danach von außen nicht mehr zu erkennen
 func _close(e: Dictionary, delay := 0.0) -> void:
-	var mv: Node3D = e.mover
-	var tw := mv.create_tween()
+	var war = e.get("tw")
+	var tw := create_tween()
+	if war != null and war.is_valid() and delay > 0.0:
+		pass                         # Öffnen läuft noch und darf ausschwingen
 	if delay > 0.0:
 		tw.tween_interval(delay)
-	tw.set_parallel(true)
-	tw.tween_property(mv, "position", e.rest_pos, 0.9).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(mv, "rotation", e.rest_rot, 0.9).set_trans(Tween.TRANS_SINE)
-	var hm: ShaderMaterial = (e.hole as MeshInstance3D).material_override
-	tw.chain().tween_method(func(k: float): hm.set_shader_parameter("open_k", k), 1.0, 0.0, 0.4)
-	tw.chain().tween_callback(func(): e.hole.visible = false)
+	if e.def.kind in ["statue", "stone"]:
+		tw.tween_callback(func(): g.audio.play("clank", -12.0, 0.3))
+	tw.tween_method(func(k: float): _stellung(e, k), 1.0, 0.0, 1.2).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func(): e.hole.visible = false)
+	e.tw = tw
+
+func _staub(e: Dictionary) -> void:
+	var s := GPUParticles3D.new()
+	e.node.add_child(s)
+	s.position = Vector3(0, 0.12, 0.1)
+	s.amount = 26
+	s.lifetime = 1.8
+	s.explosiveness = 0.5
+	s.one_shot = true
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(0.7, 0.05, 0.3)
+	pm.direction = Vector3(0, 1, 0.6)
+	pm.spread = 50.0
+	pm.initial_velocity_min = 0.15
+	pm.initial_velocity_max = 0.6
+	pm.gravity = Vector3(0, -0.12, 0)
+	pm.scale_min = 0.5
+	pm.scale_max = 1.6
+	s.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.4, 0.4)
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.albedo_color = Color(0.62, 0.56, 0.47, 0.28)
+	m.albedo_texture = Station.puff_tex()
+	m.proximity_fade_enabled = true
+	m.proximity_fade_distance = 0.3
+	q.material = m
+	s.draw_pass_1 = q
+	s.emitting = true
+	get_tree().create_timer(3.0).timeout.connect(s.queue_free)
 
 func _offer_search(e: Dictionary) -> void:
 	var find := func():
@@ -157,7 +207,7 @@ func _offer_search(e: Dictionary) -> void:
 		e.sparks.emitting = false
 		g.audio.play("whoosh", -6.0, 0.6)
 		_open(e, true)
-		_close(e, 3.0)
+		_close(e, 4.5)
 		g.ui.toast("[b]Geheimgang entdeckt:[/b] %s!\nAb jetzt kannst du hier mit [b]E[/b] zu anderen gefundenen Geheimgängen reisen." % e.def.name, 4.5)
 		g.add_ansehen(1)
 		_offer_use(e)
@@ -188,14 +238,15 @@ func _use(e: Dictionary) -> void:
 	var d: Dictionary = opts[pick].def
 	g.control_lock = true
 	g.audio.play("whoosh", -8.0, 0.5)
+	g.filch.yaw = d_von_yaw(e)
 	_open(e, true)
-	await g.wait(0.6)
+	await g.wait(1.5)
 	await g.ui.fade(1.0, 0.35)
 	_close(e)
 	var dest: Dictionary = opts[pick]
 	_open(dest, false)
-	_close(dest, 1.0)
-	var face: float = d.yaw + PI
+	_close(dest, 1.6)
+	var face: float = d.yaw          # kommt aus der Wand heraus
 	g.place_actor(g.filch, d.stand, face)
 	g.place_actor(g.cat, d.stand + Vector3(cos(face), 0, -sin(face)) * 0.8, face)
 	g.set_camera_behind(g.filch)
@@ -204,6 +255,9 @@ func _use(e: Dictionary) -> void:
 	g.ui.fade(0.0, 0.4)
 	g.control_lock = false
 	g.ui.toast(d.name, 1.6)
+
+func d_von_yaw(e: Dictionary) -> float:
+	return float(e.def.yaw) + PI
 
 func _process(dt: float) -> void:
 	if g == null or g.state != "play":

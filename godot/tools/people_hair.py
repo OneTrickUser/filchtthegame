@@ -7,7 +7,7 @@ import textures
 X, Y, Z = np.eye(3); nz = lambda v: np.asarray(v, float) / max(np.linalg.norm(v), 1e-9)
 def scalp(s, p, up=0.):
     q = (np.atleast_2d(p) - [0, s.ey, s.ez]) / s.hk; x = np.abs(q[:, 0]); y, z = q[:, 1], q[:, 2]; lim = np.interp(z, [-.26, -.15, -.135, -.115, -.075, -.06, -.045, -.02, .03], [-.062, -.056, -.03, .032, .028, .0, .040, .066, .070]) + up
-    return (y > lim - (.012 if s.o.get("f") else 0)) & ~((x > .070) & (y < .042) & (np.abs(z + .092) < .036))
+    return (y > lim - (.012 if s.o.get("f") else 0)) & ~((x > .070) & (y < np.where(x > .098, .034, .014)) & (np.abs(z + .092) < .036))      # Ohr frei, aber keine kahle Stelle darüber
 def samples(s, sel, n):
     from build_people import BT, USED
     t = BT[(s.head_ & USED)[BT].all(1)]; c = s.P[t].mean(1); t = t[sel(c)]; a = np.linalg.norm(np.cross(s.P[t[:, 1]] - s.P[t[:, 0]], s.P[t[:, 2]] - s.P[t[:, 0]]), axis=1); i = s.rng.choice(len(t), n, p=a / a.sum()); u = np.sqrt(s.rng.random(n)); v = s.rng.random(n)
@@ -25,7 +25,7 @@ class Cards:
     def put(s, p, mat):
         if s.P: p.add(np.concatenate(s.P), np.concatenate(s.T), np.concatenate(s.U), np.concatenate(s.W), mat, nrm=np.concatenate(s.N), ao=False, col=np.concatenate(s.C))
 # Stil: Länge (rel. Kopf), Anheben, Schwerkraft, Lagen-Dicke, Karten, Breite, Locken (Weite, Frequenz), Kämmrichtung
-ST = {"mop": ((.06, .115), .22, .13, .013, 1500, .010, (.12, 7), "mop"), "side": ((.05, .10), .10, .20, .008, 1500, .009, (.03, 6), "side"), "slick": ((.09, .15), .05, .03, .004, 1100, .011, (.01, 5), "slick"), "buzz": ((.012, .018), .6, .0, .002, 1100, .007, (0, 1), "ab"),
+ST = {"mop": ((.06, .115), .22, .13, .013, 1500, .010, (.12, 7), "mop"), "side": ((.05, .10), .10, .20, .008, 1500, .009, (.03, 6), "side"), "slick": ((.09, .15), .05, .15, .004, 1100, .011, (.01, 5), "slick"), "buzz": ((.012, .018), .6, .0, .002, 1100, .007, (0, 1), "ab"),
     "straight": ((.30, .40), .05, .34, .009, 1150, .016, (.015, 4), "part"), "vorhang": ((.17, .22), .05, .34, .008, 1000, .015, (.015, 4), "part"), "wild_lang": ((.24, .36), .45, .15, .034, 1050, .017, (.16, 10), "part"), "bob": ((.15, .19), .08, .32, .010, 850, .016, (.02, 5), "part"), "curly": ((.07, .12), .55, .06, .022, 1050, .014, (.42, 17), "mop"), "locken": ((.26, .42), .6, .12, .055, 1150, .018, (.40, 15), "part"),
     "wild": ((.08, .15), .7, .05, .034, 850, .013, (.15, 8), "ab"), "zottel": ((.24, .38), .7, .12, .060, 1300, .020, (.28, 11), "part"), "alt_lang": ((.42, .56), .06, .30, .012, 850, .017, (.05, 5), "part"), "thin": ((.05, .09), .15, .15, .005, 420, .011, (.02, 5), "side"), "spiky": ((.05, .09), 1.4, .0, .030, 620, .012, (.05, 7), "ab"), "bun": ((.12, .16), .10, .03, .010, 1000, .014, (.01, 5), "slick"), "dutt": ((.10, .135), .03, .10, .005, 1700, .016, (.02, 5), "part"), "pony": ((.12, .17), .06, .02, .007, 1000, .014, (.01, 5), "slick")}
 def haare(s, st):
@@ -34,7 +34,7 @@ def haare(s, st):
     # Haarkappe gegen kahle Stellen
     from build_people import BODY, split, laplace, weldn
     if st not in ("thin",):
-        f = [q for q in BODY if s.head_[q[0]].all() and scalp(s, s.P[q[0]], .006).all()]; vi, uv, T = split(f); s.add(s.P[vi] + s.N[vi] * (.0028 * hk), T, np.stack([s.P[vi][:, 0], s.P[vi][:, 1] + s.P[vi][:, 2]], 1) * 9, s.W[vi], "Haarkappe", nrm=s.N[vi], ao=False, col=np.tile([.55, .4, 0, 1], (len(vi), 1)))
+        f = [q for q in BODY if s.head_[q[0]].all() and scalp(s, s.P[q[0]], .001).all()]; vi, uv, T = split(f); s.add(s.P[vi] + s.N[vi] * (.0028 * hk), T, np.stack([s.P[vi][:, 0], s.P[vi][:, 1] + s.P[vi][:, 2]], 1) * 9, s.W[vi], "Haarkappe", nrm=s.N[vi], ao=False, col=np.tile([.55, .4, 0, 1], (len(vi), 1)))
     hb, nb = s.bone(head=1.), s.bone(neck01=.5, spine01=.5); seg = .012 * hk
     for r in samples(s, sel, n):
         q = (r - [0, s.ey, s.ez]) / hk; nn = nz(r - hc); lay = s.rng.random(); L = s.rng.uniform(l0, l1) * hk; front = q[2] > -.06 and q[1] > .03; sg = np.sign(r[0] - part) or 1

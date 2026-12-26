@@ -240,9 +240,14 @@ func build_platform() -> void:
 		prop("Oberlicht", Vector3(6.8, 6.05, 7.5 - i))
 		prop("Blende", Vector3(2.28, 6.16, 7.5 - i))
 	# Schilder
-	sign_board(Vector3(2.4, 3.4, 2.0), 1.6, 0.6, "Gleis 9¾", PI / 2)
-	sign_board(Vector3(2.4, 3.4, -26.0), 1.6, 0.6, "Gleis 9¾", PI / 2)
-	sign_board(Vector3(10.95, 3.6, -10.0), 2.6, 0.7, "Hogwarts-Express · Abfahrt 11 Uhr", -PI / 2, Color(0.35, 0.05, 0.06), 70)
+	for z in [-2.0, -26.0]:            # hängen an Stangen von den Bindern, von beiden Seiten lesbar
+		for x in [4.1, 5.3]:
+			cyl(Vector3(x, 4.95, z), 0.018, 1.0, M.steel, "y", null, -1.0, 8)
+		sign_board(Vector3(4.7, 4.2, z), 1.6, 0.6, "Gleis 9¾", 0.0)
+		sign_board(Vector3(4.7, 4.2, z), 1.6, 0.6, "Gleis 9¾", PI)
+	sign_board(Vector3(10.95, 3.7, -10.75), 2.6, 0.7, "Hogwarts-Express · Abfahrt 11 Uhr", -PI / 2, Color(0.35, 0.05, 0.06), 70)
+	kamera_wand(Vector3(6.8, 6.4, -30), Vector3(9.4, 0.8, 80))
+	kamera_wand(Vector3(-3.8, 7.6, -30), Vector3(12.0, 0.8, 80))
 	# Bänke
 	for z in [-2.0, -34.0]:
 		bench(Vector3(9.9, 0, z), -PI / 2)
@@ -250,6 +255,10 @@ func build_platform() -> void:
 func bench(p: Vector3, rot_y: float) -> void:
 	prop("Bank_Gleis", p, rot_y)
 	add_collider(p + Vector3(0, 0.4, 0), Vector3(0.5, 0.8, 1.8) if absf(rot_y) > 0.1 else Vector3(1.8, 0.8, 0.5))
+
+# Nur für die Kamera: hält sie unter Dächern und Decken, Figuren merken davon nichts
+func kamera_wand(center: Vector3, size: Vector3) -> void:
+	add_collider(center, size).collision_layer = 4
 
 # ---------------- Muggel-Halle + Absperrung ----------------
 func build_hall() -> void:
@@ -308,8 +317,9 @@ func build_hall() -> void:
 			ol.shadow_enabled = false
 			root.add_child(ol)
 	prop("Uhr", Vector3(1.0, 6.6, 32.3), PI)
-	sign_board(Vector3(-9.45, 4.0, 22), 4.0, 0.9, "King's Cross · Gleise 9 – 11", PI / 2)
-	sign_board(Vector3(11.15, 4.0, 22), 4.0, 0.9, "Fahrkarten  →", -PI / 2)
+	sign_board(Vector3(-9.45, 4.0, 24.6), 3.9, 0.9, "King's Cross · Gleise 9 – 11", PI / 2)
+	sign_board(Vector3(11.15, 4.0, 19.5), 3.9, 0.9, "Fahrkarten  →", -PI / 2)
+	kamera_wand(Vector3(1.0, 9.2, 22), Vector3(21.5, 0.8, 22))
 	# Bänke + Gepäckwagen
 	bench(Vector3(-7.5, 0, 20), PI / 2)
 	bench(Vector3(-7.5, 0, 26), PI / 2)

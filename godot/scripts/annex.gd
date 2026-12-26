@@ -97,9 +97,170 @@ func shell(room: String, floor_m: Material, wall_m: Material, ceil_m: Material) 
 	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z1 + 0.4, b - 0.5, b, floor_m)
 	solid(x0 - 0.4, x0, z0, z1, b, b + h, wall_m)
 	solid(x1, x1 + 0.4, z0, z1, b, b + h, wall_m)
-	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z0, b, b + h, wall_m)
+	if room == "kerker":         # Südwand mit herausnehmbarem Stück: hier bricht später der Troll durch
+		solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z0, b, b + h, null)
+		deco(Vector3((x0 - 0.4 + BRUCH_X - BRUCH_B) / 2.0, h / 2.0, z0 - 0.2), Vector3(BRUCH_X - BRUCH_B - x0 + 0.4, h, 0.4), wall_m)
+		deco(Vector3((x1 + 0.4 + BRUCH_X + BRUCH_B) / 2.0, h / 2.0, z0 - 0.2), Vector3(x1 + 0.4 - BRUCH_X - BRUCH_B, h, 0.4), wall_m)
+		deco(Vector3(BRUCH_X, (h + BRUCH_H) / 2.0, z0 - 0.2), Vector3(BRUCH_B * 2.0, h - BRUCH_H, 0.4), wall_m)
+		bruch_stueck = deco(Vector3(BRUCH_X, BRUCH_H / 2.0, z0 - 0.2), Vector3(BRUCH_B * 2.0, BRUCH_H, 0.4), wall_m)
+	else:
+		solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z0, b, b + h, wall_m)
 	solid(x0 - 0.4, x1 + 0.4, z1, z1 + 0.4, b, b + h, wall_m)
 	solid(x0 - 0.4, x1 + 0.4, z0 - 0.4, z1 + 0.4, b + h, b + h + 0.4, ceil_m)
+
+# ---------------- Mauerdurchbruch (Troll) ----------------
+const BRUCH_X := -21.0
+const BRUCH_B := 1.75        # halbe Breite
+const BRUCH_H := 4.0
+var bruch_stueck: MeshInstance3D
+
+# Brocken aus der Wand schlagen: Tür samt Rahmen weg, gezackter Rand aus Bruchsteinen, Schutt am Boden.
+# mitte = Boden unter der Tür, raus = Richtung, in die die Steine fliegen
+func mauerbruch(door: Node3D, mitte: Vector3, raus: Vector3, animate: bool, mat: Material) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 21
+	var quer := raus.cross(Vector3.UP).normalized()
+	for ch in door.get_children():
+		if ch is Node3D and ch != door.get_meta("leaf"):
+			ch.visible = false
+	var brocken := func(sz: Vector3) -> MeshInstance3D:
+		var mi := MeshInstance3D.new()
+		mi.mesh = _bruchstein(sz, rng)
+		mi.material_override = mat
+		add_child(mi)
+		return mi
+	# Rand: verzahnte Steine ragen unregelmäßig in die Öffnung
+	var y := 0.0
+	while y < BRUCH_H - 0.1:
+		var hh := rng.randf_range(0.26, 0.42)
+		for sd in [-1.0, 1.0]:
+			var w := rng.randf_range(0.18, 0.62) + 0.25 * smoothstep(2.6, 3.9, y)
+			var mi: MeshInstance3D = brocken.call(Vector3(w + 0.16, hh, 0.46))
+			mi.global_position = mitte + quer * sd * (BRUCH_B - w / 2.0 + 0.08) + Vector3.UP * (y + hh / 2.0) - raus * 0.2
+			mi.rotation.y = atan2(raus.x, raus.z)
+		y += hh * 0.98
+	var x := -BRUCH_B
+	while x < BRUCH_B:
+		var ww := rng.randf_range(0.3, 0.55)
+		var hh := rng.randf_range(0.15, 0.6) + 0.35 * pow(absf(x) / BRUCH_B, 2.0)
+		var mi: MeshInstance3D = brocken.call(Vector3(ww, hh + 0.1, 0.46))
+		mi.global_position = mitte + quer * (x + ww / 2.0) + Vector3.UP * (BRUCH_H - hh / 2.0 + 0.05) - raus * 0.2
+		mi.rotation.y = atan2(raus.x, raus.z)
+		x += ww * 0.97
+	# Schutt
+	for i in 46:
+		var gross := i < 14
+		var sz := Vector3(rng.randf_range(0.3, 0.6), rng.randf_range(0.2, 0.38), rng.randf_range(0.25, 0.42)) if gross else Vector3.ONE * rng.randf_range(0.07, 0.2)
+		var mi: MeshInstance3D = brocken.call(sz)
+		var a := mitte + quer * rng.randf_range(-1.4, 1.4) + Vector3.UP * rng.randf_range(0.3, 3.6)
+		var weit := rng.randf_range(0.1, 2.9 if gross else 3.6)
+		var seite := signf((a - mitte).dot(quer)) * rng.randf_range(0.0, 0.7)
+		var e := mitte + quer * ((a - mitte).dot(quer) + seite) + raus * weit + Vector3.UP * sz.y * 0.42
+		# Durchgang in der Mitte bleibt halbwegs frei
+		if gross and absf((e - mitte).dot(quer)) < 0.8:
+			e += quer * signf((e - mitte).dot(quer) + 0.01) * 0.9
+		var r1 := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25))
+		if not animate:
+			mi.global_position = e
+			mi.basis = r1
+			continue
+		var ax := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)).normalized()
+		var dreh := rng.randf_range(2.0, 7.0)
+		var hoch := rng.randf_range(0.2, 0.9)
+		var flug := func(k: float):
+			mi.global_position = Vector3(lerpf(a.x, e.x, k), 0.0, lerpf(a.z, e.z, k)) + Vector3.UP * (lerpf(a.y, e.y, k * k) + sin(k * PI) * hoch)
+			mi.basis = Basis(ax, dreh * (1.0 - k)) * r1
+		flug.call(0.0)
+		var tw := mi.create_tween()
+		tw.tween_method(flug, 0.0, 1.0, rng.randf_range(0.5, 0.95))
+	if animate:
+		_bruchstaub(mitte + Vector3.UP * 1.4, raus)
+
+# unregelmäßiger Bruchstein: Quader mit verschobenen Ecken, flach schattiert
+static func _bruchstein(sz: Vector3, rng: RandomNumberGenerator) -> ArrayMesh:
+	var P: Array = []
+	for i in 27:
+		var u := Vector3(i % 3 - 1, (i / 3) % 3 - 1, i / 9 - 1)
+		var rund := lerpf(1.0, 0.86, clampf(u.length() - 1.0, 0.0, 1.0))
+		P.append(Vector3(u.x * sz.x, u.y * sz.y, u.z * sz.z) * 0.5 * rund + Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * minf(sz.x, minf(sz.y, sz.z)) * 0.09)
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_smooth_group(-1)
+	for ax in 3:
+		for sd in [0, 2]:
+			for a in 2:
+				for b in 2:
+					var q := []
+					for c in [[a, b], [a + 1, b], [a + 1, b + 1], [a, b + 1]]:
+						var ix := [0, 0, 0]
+						ix[ax] = sd
+						ix[(ax + 1) % 3] = c[0]
+						ix[(ax + 2) % 3] = c[1]
+						q.append(P[ix[0] + ix[1] * 3 + ix[2] * 9])
+					for k in ([0, 2, 1, 0, 3, 2] if sd == 2 else [0, 1, 2, 0, 2, 3]):
+						tool.add_vertex(q[k])
+	tool.generate_normals()
+	return tool.commit()
+
+func _bruchstaub(p: Vector3, raus: Vector3) -> void:
+	var s := GPUParticles3D.new()
+	add_child(s)
+	s.global_position = p
+	s.amount = 60
+	s.lifetime = 2.6
+	s.explosiveness = 0.85
+	s.one_shot = true
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(1.4, 1.4, 0.3)
+	pm.direction = raus + Vector3.UP * 0.2
+	pm.spread = 40.0
+	pm.initial_velocity_min = 0.5
+	pm.initial_velocity_max = 2.6
+	pm.damping_min = 0.8
+	pm.damping_max = 1.6
+	pm.gravity = Vector3(0, -0.25, 0)
+	pm.scale_min = 0.8
+	pm.scale_max = 2.4
+	s.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.9, 0.9)
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.albedo_color = Color(0.55, 0.5, 0.43, 0.3)
+	m.albedo_texture = Station.puff_tex()
+	m.proximity_fade_enabled = true
+	m.proximity_fade_distance = 0.5
+	q.material = m
+	s.draw_pass_1 = q
+	s.emitting = true
+	get_tree().create_timer(4.0).timeout.connect(s.queue_free)
+
+# Kerker-Südwand: der Troll nimmt die halbe Mauer mit; dahinter ein kurzer, dunkler Gang
+func kerker_durchbruch(animate: bool) -> void:
+	if bruch_stueck == null or not bruch_stueck.visible:
+		return
+	bruch_stueck.visible = false
+	for b in [[Vector3(BRUCH_X, -0.05, -17.0), Vector3(4.4, 0.1, 5.2)], [Vector3(BRUCH_X, 4.35, -17.0), Vector3(4.4, 0.3, 5.2)],
+			[Vector3(BRUCH_X - 2.0, 2.1, -17.0), Vector3(0.3, 4.4, 5.2)], [Vector3(BRUCH_X + 2.0, 2.1, -17.0), Vector3(0.3, 4.4, 5.2)]]:
+		deco(b[0], b[1], M.stone_dark)
+	deco(Vector3(BRUCH_X, 2.1, -19.6), Vector3(4.4, 4.4, 0.05), st.col_mat(Color(0.01, 0.01, 0.012), 1.0))
+	mauerbruch(kerker_exit_door, Vector3(BRUCH_X, Y0, -14.0), Vector3(0, 0, 1), animate, M.stone_dark)
+	# Treppenhaus-Seite: dieselbe Öffnung von vorn (der Gang ist gerechnet)
+	var hm := ShaderMaterial.new()
+	hm.shader = load("res://shaders/secret_hole.gdshader")
+	for kv in [["size", Vector2(3.5, 4.0)], ["bogen", 0.0], ["zacken", 0.12], ["tiefe", 5.0], ["open_k", 1.0], ["stein", HdMat.tex(HdMat.TEX_STEIN, "diff")]]:
+		hm.set_shader_parameter(kv[0], kv[1])
+	var q := QuadMesh.new()
+	q.size = Vector2(3.5, 4.0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.material_override = hm
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	mi.position = Vector3(11.5, Y0 - PIT_D + 2.0, -9.985)
+	mauerbruch(treppen_kerker_door, Vector3(11.5, Y0 - PIT_D, -10.0), Vector3(0, 0, 1), false, M.stone_dark)
 
 func torch(p: Vector3, shadow := false, side := 0.0) -> void:
 	castle.add_torch(p + Vector3(0, Y0, 0), shadow, side)
@@ -452,6 +613,96 @@ func make_doors(kerker_open: Callable, kerker_exit_open: Callable) -> void:
 	dh.locked_msg = "Der Wasserspeier rührt sich nicht. Der Schulleiter ist beim Festessen – und ich kenne das neue Passwort noch nicht."
 	add_door(Vector3(44.7, Y0, -5.5), "Zum Treppenhaus", Vector3(36.6, Y0 + 5.0, -8.0), -PI / 2)
 
+# ---------------- Klappbett an der Rückwand (geradeaus, wenn man reinkommt) ----------------
+const BETT := Vector3(-0.35, 0, -67.0)
+var bett: Node3D             # Liege (dreht um die lange Kante)
+var bett_fuss: Node3D
+var bett_col := {}
+var bett_offen := false
+var _bett_tw: Tween
+
+func _build_bett() -> void:
+	pr("Klappbett_Kasten", BETT)
+	solid(BETT.x - 1.15, BETT.x + 1.15, -67.0, -66.66, 0.0, 1.46, null)
+	bett = pr("Klappbett_Liege", BETT + Vector3(0, 0.40, 0.25))
+	bett_fuss = pr("Klappbett_Fuss", Vector3(0, -0.05, 0.74), 0.0, {}, bett)
+	_bett_k(0.0)
+
+func _bett_k(k: float) -> void:      # 0 = hochgeklappt, 1 = unten
+	bett.rotation.x = -PI / 2 * (1.0 - k)
+	bett_fuss.rotation.x = PI / 2 * (1.0 - smoothstep(0.35, 0.9, k))
+
+func bett_klappen(auf: bool, sofort := false) -> void:
+	if auf == bett_offen:
+		return
+	bett_offen = auf
+	if _bett_tw:
+		_bett_tw.kill()
+	if auf:
+		bett_col = solid(BETT.x - 1.02, BETT.x + 1.02, -66.7, -65.88, 0.0, 0.52, null)
+	else:
+		castle.remove_collider(bett_col)
+	if sofort:
+		_bett_k(1.0 if auf else 0.0)
+		return
+	_bett_tw = create_tween()
+	if auf:
+		g.audio.play("clank", -14.0, 0.7)
+		_bett_tw.tween_method(_bett_k, 0.0, 1.0, 1.1).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		_bett_tw.parallel().tween_callback(func(): g.audio.play("clank", -8.0, 0.5)).set_delay(0.4)
+	else:
+		_bett_tw.tween_method(_bett_k, 1.0, 0.0, 1.0).set_trans(Tween.TRANS_SINE)
+		_bett_tw.tween_callback(func(): g.audio.play("clank", -10.0, 0.6))
+
+# ---------------- Riegel und Schloss am Aktenschrank ----------------
+var schrank_schloss: Node3D
+const SCHLOSS_ORT := Vector3(-3.27, 1.2, -63.33)
+
+func schrank_verriegeln(stufe: int, animate := false) -> void:
+	if schrank_schloss:
+		schrank_schloss.queue_free()
+		schrank_schloss = null
+	if stufe <= 0:
+		return
+	schrank_schloss = Node3D.new()
+	add_child(schrank_schloss)
+	schrank_schloss.position = SCHLOSS_ORT + Vector3(0, Y0, 0)
+	schrank_schloss.rotation.y = PI / 2
+	var gold: Material = HdProps.material("Gold")
+	var ri := pr("Riegel_Schrank", Vector3.ZERO, 0.0, { "mat": { "Eisen": gold } } if stufe >= 2 else {}, schrank_schloss)
+	var sl := pr("Kettenschloss", Vector3(0, 0.40, 0.055), 0.0, { "scale": 1.0 }, schrank_schloss)
+	var licht: OmniLight3D
+	if stufe >= 2:
+		licht = OmniLight3D.new()
+		licht.light_color = Color(0.45, 0.65, 1.0)
+		licht.light_energy = 0.5
+		licht.omni_range = 1.6
+		licht.position = Vector3(0, 0, 0.3)
+		schrank_schloss.add_child(licht)
+	if not animate:
+		return
+	var ziel := sl.position
+	ri.position = Vector3(-1.9, 0, 0.05)
+	sl.visible = false
+	var tw := create_tween()
+	tw.tween_property(ri, "position", Vector3(0, 0, 0.05), 0.7).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(ri, "position", Vector3.ZERO, 0.12)
+	tw.tween_callback(func():
+		g.audio.play("clank", -8.0, 0.8)
+		sl.visible = true
+		sl.position = ziel + Vector3(0.05, -0.25, 0.45)
+		sl.rotation = Vector3(0.6, 0.8, 0.3))
+	tw.tween_property(sl, "position", ziel + Vector3(0, 0.05, 0.02), 0.55).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(sl, "rotation", Vector3.ZERO, 0.55)
+	tw.tween_property(sl, "position", ziel, 0.12)
+	tw.tween_callback(func(): g.audio.play("clank", -4.0, 1.5))
+	for w in [0.22, -0.14, 0.07, 0.0]:       # pendelt aus
+		tw.tween_property(sl, "rotation:z", w, 0.16).set_trans(Tween.TRANS_SINE)
+	if licht:
+		licht.light_energy = 0.0
+		tw.tween_property(licht, "light_energy", 3.0, 0.2)
+		tw.tween_property(licht, "light_energy", 0.5, 0.8)
+
 func remove_doors() -> void:
 	for d in doors:
 		if d.it != null:
@@ -491,6 +742,7 @@ func _build_office() -> void:
 	pr("Eimer", Vector3(3.0, 0, -59.7))
 	torch(Vector3(0.0, 2.1, -66.75), true)
 	_build_workshop()
+	_build_bett()
 	door_mesh(Vector3(0, 0, -59.06), PI, 1.3, 2.3, "korridor")
 	sign_text("Büro", Vector3(0, 2.9, -59.2), PI, 34)
 
@@ -627,7 +879,10 @@ func _build_head_office() -> void:
 		buecher(Vector3(48.0, 0, side) + Basis(Vector3.UP, yw) * Vector3(0, 0, 0.09), 4.0, yw, 5, brng, 0.608)
 	# Porträts früherer Schulleiter (schlafen alle)
 	for i in 4:
-		pr("Portraet_%d" % [0, 4, 3, 5][i], Vector3(R.end.x, 3.75, R.position.y + 1.5 + i * 2.7), -PI / 2)
+		var bild := pr("Portraet_0", Vector3(R.end.x, 3.75, R.position.y + 1.5 + i * 2.7), -PI / 2)
+		for k in bild.mesh.get_surface_count():
+			if bild.mesh.surface_get_material(k) == HdProps.material("Portraet0"):
+				bild.set_surface_override_material(k, HdProps.material("Portraet_Schlaf"))
 	# Fawkes auf seiner Stange
 	pr("Vogelstange", Vector3(46.2, 0, -9.0))
 	var fw := Node3D.new()
@@ -638,6 +893,7 @@ func _build_head_office() -> void:
 	hm_bird = fw
 	# Denkarium: Steinschale mit silbrigem Schimmer
 	pr("Denkarium", Vector3(46.6, 0, -1.7))
+	solid(46.14, 47.06, -2.16, -1.24, 0.0, 1.05, null)
 	var dl := OmniLight3D.new()
 	dl.position = Vector3(46.6, Y0 + 1.35, -1.7)
 	dl.light_color = Color(0.6, 0.75, 1.0)
@@ -667,6 +923,15 @@ func _build_head_office() -> void:
 	headmaster = dd
 	g.add_interact({ "pos": Vector3(51.0, Y0 + 0.3, -5.5), "r": 1.6, "label": "Mit Dumbledore reden", "extra": true,
 		"on_done": _talk_headmaster, "cond": func(): return int(g.chapter) >= 2 })
+	_denkarium_punkt()
+
+func _denkarium_punkt() -> void:
+	g.add_interact({ "pos": Vector3(47.3, Y0, -2.3), "r": 1.5, "label": func(): return "In das Denkarium schauen" if Denkarium.gesehen(g) < Denkarium.TITEL.size() else "Denkarium", "extra": true, "who": "filch",
+		"on_done": _denkarium, "cond": func(): return int(g.chapter) >= 2 })
+
+func _denkarium() -> void:
+	await Denkarium.new(g).schau()
+	_denkarium_punkt()
 
 func _talk_headmaster() -> void:
 	var talks := [
@@ -687,13 +952,13 @@ func _talk_headmaster() -> void:
 # Bezahlt wird mit eingelagerten konfiszierten Sachen; was man herstellt, hilft dauerhaft.
 const RECIPES := {
 	"brauen": [
-		["schleim", "Schleimlöser", 3, "Wischen geht 60 % schneller."],
-		["tee", "Knochentee", 4, "Puste hält länger, Stürze tun nur halb so weh."],
+		["schleim", "Schleimlöser", { "stinkbombe": 1, "glas": 1 }, "Wischen geht 60 % schneller."],
+		["tee", "Knochentee", { "glas": 1, "quietsch": 1, "karte": 1 }, "Puste hält länger, Stürze tun nur halb so weh."],
 	],
 	"basteln": [
-		["sohlen", "Filzsohlen", 3, "Beim Schleichen wird Filch langsamer entdeckt."],
-		["guertel", "Werkzeuggürtel", 2, "Reparieren geht doppelt so schnell."],
-		["spiegel", "Laternenspiegel", 2, "Die Laterne leuchtet viel weiter."],
+		["sohlen", "Filzsohlen", { "schal": 1, "riemen": 1 }, "Beim Schleichen wird Filch langsamer entdeckt."],
+		["guertel", "Werkzeuggürtel", { "riemen": 1, "schachtel": 1 }, "Reparieren geht doppelt so schnell."],
+		["spiegel", "Laternenspiegel", { "spiegel": 1, "zahnrad": 1 }, "Die Laterne leuchtet viel weiter."],
 	],
 }
 
@@ -742,6 +1007,18 @@ func _special_missing() -> Array:
 			miss.append("%s (%d/%d)" % [names.get(id, id), have, need])
 	return miss
 
+func _braucht(d: Dictionary) -> String:
+	var t: Array = []
+	for a in d:
+		t.append("%s %d/%d" % [Funde.ARTEN[a][0], mini(g.art_da(a), int(d[a])), int(d[a])])
+	return " + ".join(t)
+
+func _reicht(d: Dictionary) -> bool:
+	for a in d:
+		if g.art_da(a) < int(d[a]):
+			return false
+	return true
+
 func _use_station(kind: String, at: Vector3, label: String) -> void:
 	var opts: Array = []
 	var list: Array = RECIPES[kind]
@@ -755,7 +1032,7 @@ func _use_station(kind: String, at: Vector3, label: String) -> void:
 		opts.append("★ %s – %s" % [special_brew.name, ", ".join(zut)])
 		info = _inventory_info()
 	for r in list:
-		opts.append("%s – %s (%s)" % [r[1], r[3], "schon hergestellt" if g.perks.has(r[0]) else "%d Sachen" % r[2]])
+		opts.append("%s – %s (%s)" % [r[1], r[3], "schon hergestellt" if g.perks.has(r[0]) else _braucht(r[2])])
 	opts.append("Lieber nicht")
 	var title := "%s · im Regal: %d konfiszierte Sachen" % ["Kessel" if kind == "brauen" else "Werkbank", g.stored_conf()]
 	if sp:
@@ -777,10 +1054,11 @@ func _use_station(kind: String, at: Vector3, label: String) -> void:
 		var r: Array = list[i]
 		if g.perks.has(r[0]):
 			g.ui.toast("Hab ich schon. Doppelt hält nicht besser.", 2.0)
-		elif g.stored_conf() < int(r[2]):
-			g.ui.toast("Zu wenig im Regal. Erst mehr konfiszieren!", 2.2)
+		elif not _reicht(r[2]):
+			g.ui.toast("Dafür fehlt mir noch was. Es liegt genug herum in diesem Schloss – oder jemand tauscht.", 2.6)
 		else:
-			g.spend_conf(int(r[2]))
+			for a in r[2]:
+				g.nimm_art(a, int(r[2][a]))
 			g.perks[r[0]] = true
 			if r[0] == "sohlen":
 				await g.say([["filch", "Scheiß Quietscheschuhe!"]])
@@ -793,11 +1071,16 @@ func fill_shelf(n: int) -> void:
 	for it in shelf_items:
 		it.queue_free()
 	shelf_items.clear()
-	const FUND := ["Fund_Stinkbomben", "Fund_Frisbee", "Fund_Schachtel", "Fund_JoJo", "Fund_Raketen", "Fund_Quietscheding"]
-	for i in mini(n, 40):
+	# es stehen genau die Sachen im Regal, die Filch wirklich gefunden hat
+	var liste: Array = []
+	for a in Funde.ARTEN:
+		for k in g.art_da(a) - int(g.arten_dabei.get(a, 0)):
+			liste.append(a)
+	for i in mini(liste.size(), 40):
 		var j := i % 4
 		var k := i / 4
-		shelf_items.append(pr(FUND[(i * 5 + k) % FUND.size()], Vector3(3.62, 0.125 + j * 0.61, -66.25 + k * 0.58 + (j % 2) * 0.14), -PI / 2 + sin(i * 2.7) * 0.3))
+		var a: Array = Funde.ARTEN[liste[i]]
+		shelf_items.append(pr(a[2], Vector3(3.62, 0.125 + j * 0.61, -66.25 + k * 0.58 + (j % 2) * 0.14), -PI / 2 + sin(i * 2.7) * 0.3, { "scale": 0.95 if a[2] != "Einmachglas" else 0.7 }))
 
 # ---------------- Kerker ----------------
 const CELL_Z := [-12.0, -6.5, -1.0, 4.5, 10.0, 15.5, 21.0]
@@ -931,11 +1214,12 @@ func _build_stairs() -> void:
 		_stufe(35.44, 38.0, -2.54 + k, -1.5 + k, 5.0 + 5.0 * (k + 1) / 14.0)
 	solid(8.0, 13.5, -10.0, 24.0, 9.6, 10.0, M.slab)            # Westgalerie, 1. Stock (y 10)
 	solid(8.0, 38.0, 19.5, 24.0, 14.6, 15.0, M.slab)            # Nordgalerie, 3. Stock (y 15)
-	for iz in [4.0, 13.0]:                                        # zwei schwebende Inseln (y 7.5) auf Säulen
-		solid(22.0, 26.0, iz - 2.0, iz + 2.0, 7.1, 7.5, M.slab)
-		solid(23.4, 24.6, iz - 0.6, iz + 0.6, 0.0, 7.1, null)
-		pr("Tragsaeule", Vector3(24.0, 0, iz), 0.0, { "size": Vector3(2.5, 7.1, 2.5) })
-		_kante(22.0, 26.0, iz - 2.0, iz + 2.0, 7.5)
+	for ins in INSELN:                                            # vier Inseln auf Säulen, jede auf anderer Höhe
+		var c: Vector3 = ins
+		solid(c.x - 2.0, c.x + 2.0, c.z - 2.0, c.z + 2.0, c.y - 0.4, c.y, M.slab)
+		solid(c.x - 0.6, c.x + 0.6, c.z - 0.6, c.z + 0.6, 0.0, c.y - 0.4, null)
+		pr("Tragsaeule", Vector3(c.x, 0, c.z), 0.0, { "size": Vector3(2.5, c.y - 0.4, 2.5) })
+		_kante(c.x - 2.0, c.x + 2.0, c.z - 2.0, c.z + 2.0, c.y)
 	_kante(33.0, 38.0, -10.0, 24.0, 5.0)
 	_kante(33.0, 38.0, 11.5, 19.5, 10.0)
 	_kante(8.0, 13.5, -10.0, 24.0, 10.0)
@@ -971,14 +1255,19 @@ func _build_stairs() -> void:
 		for sz in [z0 + 0.1, z1 - 0.1]:
 			deco(Vector3(23.0, y, sz), Vector3(30.0, 0.7, 0.2), M.trim)
 	# Geländer (mit Kollision) an den offenen Kanten, Lücken für die Treppen
-	_rail_x(33.0, -7.5, 7.0, 5.0); _rail_x(33.0, 10.0, 11.5, 5.0); _rail_x(33.0, 19.5, 24.0, 5.0)
+	_rail_x(33.0, -7.5, 4.6, 5.0); _rail_x(33.0, 10.0, 11.5, 5.0); _rail_x(33.0, 19.5, 24.0, 5.0)
 	_rail_x(33.0, 11.5, 12.0, 10.0); _rail_x(33.0, 14.5, 19.5, 10.0); _rail_z(11.5, 33.0, 35.5, 10.0)
 	_rail_x(35.5, -2.5, 11.5, 5.0)
-	for iz in [4.0, 13.0]:
-		_rail_z(iz - 2.0, 22.0, 26.0, 7.5); _rail_z(iz + 2.0, 22.0, 26.0, 7.5)
-		_rail_x(26.0, iz - 2.0, iz - 1.1, 7.5); _rail_x(26.0, iz + 1.1, iz + 2.0, 7.5)
-		_rail_x(22.0, iz - 2.0, iz - 1.1, 7.5); _rail_x(22.0, iz + 1.1, iz + 2.0, 7.5)
-	_rail_x(13.5, -10.0, 7.0, 10.0); _rail_x(13.5, 10.0, 12.0, 10.0); _rail_x(13.5, 14.5, 19.5, 10.0)
+	for i in INSELN.size():      # Geländer mit Lücken an den Seiten, an denen Treppen anlegen (O, W, S, N)
+		var c: Vector3 = INSELN[i]
+		for sd in 4:
+			var lk: bool = INSEL_LUECKEN[i][sd]
+			for h in ([[-2.0, -1.1], [1.1, 2.0]] if lk else [[-2.0, 2.0]]):
+				if sd < 2:
+					_rail_x(c.x + (2.0 if sd == 0 else -2.0), c.z + h[0], c.z + h[1], c.y)
+				else:
+					_rail_z(c.z + (2.0 if sd == 2 else -2.0), c.x + h[0], c.x + h[1], c.y)
+	_rail_x(13.5, -10.0, 5.2, 10.0); _rail_x(13.5, 10.0, 12.0, 10.0); _rail_x(13.5, 14.5, 19.5, 10.0)
 	_rail_z(19.5, 13.5, 21.6, 15.0); _rail_z(19.5, 24.9, 38.0, 15.0); _rail_x(13.5, 19.5, 24.0, 15.0)
 	# Türen: Korridor (unten West), Besenkammer (Ostabsatz), Pokalzimmer (Ostbalkon), Mädchenklo + Bibliothek (Westgalerie),
 	# Verbotener Korridor + Astronomieturm (Nordgalerie)
@@ -996,42 +1285,78 @@ func _build_stairs() -> void:
 	sign_text("3. Stock – Betreten verboten!", Vector3(28.0, 18.95, 23.85), PI, 28)
 	door_mesh(Vector3(34.0, 15.0, 23.94), PI, 1.3, 2.3, "astro")
 	sign_text("Astronomieturm", Vector3(34.0, 17.9, 23.85), PI, 28)
-	# Porträts dicht an dicht – aber nie über Fackeln, Türen oder Galerieböden
-	var bilder: Array = []
-	for z in [-0.9, 1.4, 3.7, 6.0, 8.2, 12.3, 17.8, 20.0, 22.3]:
-		bilder.append([Vector3(8.0, 2.6 + 0.25 * sin(z * 3.0), z), PI / 2])
-	for k in 13:
-		bilder.append([Vector3(8.0, 5.7 + 0.35 * sin(k * 2.3), -8.6 + k * 2.55), PI / 2])
-	for z in [-8.4, -6.4, -1.4, 3.4, 8.6, 11.2, 16.4]:
-		bilder.append([Vector3(8.0, 12.5 + 0.2 * sin(z), z), PI / 2])
-	for z in [-3.2, -0.8, 1.5, 3.9, 6.2, 8.5, 10.9, 13.3, 15.6, 18.0, 20.3, 22.6]:
-		bilder.append([Vector3(38.0, 2.35 + 0.2 * sin(z * 2.0), z), -PI / 2])
-	for z in [-4.0, 13.2, 18.6, 20.6, 22.6]:
-		bilder.append([Vector3(38.0, 7.1, z), -PI / 2])
-	for z in [12.7, 18.7]:
-		bilder.append([Vector3(38.0, 12.2, z), -PI / 2])
-	for x in [10.2, 12.6, 15.0, 17.5, 20.0, 22.4, 25.0, 27.4, 30.0]:
-		bilder.append([Vector3(x, 2.7 + 0.25 * sin(x), 24.0), PI])
-		bilder.append([Vector3(x + 0.9, 5.5 + 0.3 * sin(x * 2.0), 24.0), PI])
-	for x in [17.0, 19.6, 22.4, 25.2, 28.0, 30.8]:
-		bilder.append([Vector3(x, 8.6 + 0.3 * sin(x * 1.7), -10.0), 0.0])
-		bilder.append([Vector3(x - 0.8, 11.6 + 0.3 * sin(x), -10.0), 0.0])
-	var je: Array = [[], [], [], [], [], [], [], []]
-	for i in bilder.size():
-		var gr := 0.8 + 0.35 * absf(sin(i * 4.1))
-		(je[(i * 3 + i / 8) % 8] as Array).append(Transform3D(Basis(Vector3.UP, bilder[i][1]).scaled(Vector3.ONE * gr), bilder[i][0]))
-	for i in 8:
-		viele("Portraet_%d" % i, je[i])
+	# Porträts dicht an dicht in wildem Durcheinander (große zuerst, kleine füllen die Lücken) – aber nie über
+	# Fackeln, Türen, Konsolen oder Galerieböden. Jede Fläche: [Wand, u von, u bis, y von, y bis], u = z bzw. x
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1693
+	bilder_treppen.clear()
+	var zu := { "w": [Rect2(13.9, 0, 2.2, 3.5), Rect2(9.4, 1.6, 1.2, 2.4), Rect2(4.6, 10, 2.8, 3.4), Rect2(-5.4, 10, 2.8, 3.7), Rect2(0.4, 11.6, 1.2, 2.4), Rect2(13.4, 11.6, 1.2, 2.4)],
+		"o": [Rect2(-6.6, 1.6, 1.2, 2.4), Rect2(-6.6, 6.6, 1.2, 2.4), Rect2(15.2, 5, 1.6, 2.9), Rect2(15.4, 10, 2.2, 3.4)],
+		"n": [Rect2(26.6, 15, 2.8, 4.4), Rect2(32.8, 15, 2.4, 3.4), Rect2(19.4, 16.6, 1.2, 2.4), Rect2(29.4, 16.6, 1.2, 2.4)],
+		"s": [Rect2(8.0, -3, 7.6, 5.2), Rect2(24.4, 3.1, 1.2, 2.4)] }
+	for z in [-8.7, -4.4, 0.0, 4.4, 8.8, 13.2, 17.6, 22.0]:
+		zu.w.append(Rect2(z - 0.32, 8.4, 0.64, 1.6))
+		zu.o.append(Rect2(z - 0.32, 3.4, 0.64, 1.6))
+		if z > 12.0 and z < 18.0:
+			zu.o.append(Rect2(z - 0.32, 8.4, 0.64, 1.6))
+	for x in [10.0, 14.6, 19.2, 23.8, 28.4, 33.0, 36.8]:
+		zu.n.append(Rect2(x - 0.32, 13.4, 0.64, 1.6))
+	for k in 14:          # Wandstücke hinter den festen Treppen
+		zu.o.append(Rect2(-2.5 + k, 5.0, 1.0, 5.0 * (k + 1) / 14.0 + 1.0))
+		zu.s.append(Rect2(19.0 + k, 0.0, 1.0, 5.0 * (k + 1) / 14.0 + 1.0))
+	for fl in [["w", -2.6, 23.6, 1.15, 9.3], ["w", -9.6, -2.6, 2.4, 9.3], ["w", -9.6, 23.6, 11.2, 16.6], ["o", -9.0, 23.6, 1.15, 4.3], ["o", -9.6, 23.6, 6.2, 9.3], ["o", -9.6, 23.6, 11.2, 16.6],
+			["n", 8.4, 37.6, 1.15, 14.2], ["n", 8.4, 37.6, 16.2, 18.2], ["s", 8.4, 37.6, 2.4, 9.3], ["s", 14.0, 32.6, 9.3, 16.6]]:
+		_haenge(rng, fl, zu[fl[0]])
+	viele("Portraet_0", bilder_treppen)
 	_rail_flush()
 	for p in [Vector3(8.25, 2.5, 10.0), Vector3(37.75, 2.5, -6.0), Vector3(37.75, 7.5, -6.0), Vector3(8.25, 12.5, 1.0), Vector3(8.25, 12.5, 14.0),
 			Vector3(20.0, 17.5, 23.75), Vector3(30.0, 17.5, 23.75), Vector3(14.0, 1.5, -9.75), Vector3(25.0, 4.0, -9.75)]:
 		torch(p, false, 1.0 if p.x > 30.0 else (-1.0 if p.x < 9.0 else 0.0))
-	# bewegliche Treppen
-	# bewegliche Treppen – jede liegt in JEDER Stellung an einem Absatz an (wie im Film):
-	# R1 Ostabsatz ↔ Süd-/Nordinsel, R2 Westgalerie ↔ Süd-/Nordinsel, R3 Nordgalerie ↔ Westgalerie/Ostbalkon
-	_make_ramp(Vector3(33.3, 5.0, 8.5), 2.5, [Vector2(25.7, 4.0), Vector2(25.7, 13.0)], 7.0, 0.0, 2.8)
-	_make_ramp(Vector3(13.2, 10.0, 8.5), -2.5, [Vector2(22.3, 4.0), Vector2(22.3, 13.0)], 9.0, 3.0, 2.8)
-	_make_ramp(Vector3(23.25, 15.0, 19.8), -5.0, [Vector2(13.1, 13.2), Vector2(33.4, 13.2)], 11.0, 6.0, 4.0)
+	# bewegliche Treppen – jede liegt in JEDER Stellung an einem Absatz an (wie im Film), wohin es als Nächstes geht, weiß keiner:
+	# R1 Ostabsatz → A / B / D, R2 Westgalerie → A / B / C, R3 Nordgalerie → Westgalerie / Ostbalkon / A, R4 Insel D → C / A
+	var A: Vector3 = INSELN[0]
+	var B: Vector3 = INSELN[1]
+	var C: Vector3 = INSELN[2]
+	var D: Vector3 = INSELN[3]
+	_make_ramp(Vector3(33.3, 5.0, 8.5), [A + Vector3(1.7, 0, 0), B + Vector3(1.7, 0, 0), D + Vector3(0.3, 0, 1.7)], 8.0, 0.0, 2.6)
+	_make_ramp(Vector3(13.2, 10.0, 8.5), [A + Vector3(-1.7, 0, 0), B + Vector3(-1.7, 0, 0), C + Vector3(-0.3, 0, 1.7)], 9.5, 3.0, 2.6)
+	_make_ramp(Vector3(23.25, 15.0, 19.8), [Vector3(13.1, 10.0, 13.2), Vector3(33.4, 10.0, 13.2), A + Vector3(0, 0, 1.7)], 11.0, 6.0, 3.0)
+	_make_ramp(D + Vector3(-1.7, 0, 0), [C + Vector3(1.7, 0, 0), A + Vector3(0, 0, -1.7)], 8.5, 2.0, 2.6)
+
+const INSELN := [Vector3(24, 7.5, 4), Vector3(24, 6.3, 13), Vector3(19.5, 11.6, -4.6), Vector3(29, 8.8, -4.6)]
+const INSEL_LUECKEN := [[true, true, true, true], [true, true, false, false], [true, false, true, false], [false, true, true, false]]
+
+var bilder_treppen: Array = []      # Transform3D aller Bilder im Treppenhaus
+func _haenge(rng: RandomNumberGenerator, fl: Array, zu: Array) -> void:
+	var fertig: Array = []
+	var flaeche: float = (fl[2] - fl[1]) * (fl[4] - fl[3])
+	for stufe in [[1.75, 0.035], [1.3, 0.09], [0.95, 0.22], [0.68, 0.35], [0.5, 0.4]]:
+		var soll := int(ceilf(flaeche * float(stufe[1]) * 0.75))
+		for versuch in soll * 7:
+			if soll <= 0:
+				break
+			var gr: float = stufe[0] * rng.randf_range(0.88, 1.12)
+			var quer: float = rng.randf_range(0.92, 1.12)
+			var w: float = 1.0 * gr * quer
+			var h: float = 1.36 * gr / quer
+			if w > fl[2] - fl[1] or h > fl[4] - fl[3]:
+				break
+			var r := Rect2(rng.randf_range(fl[1], fl[2] - w), rng.randf_range(fl[3], fl[4] - h), w, h)
+			var eng := r.grow(rng.randf_range(0.05, 0.13))
+			var ok := true
+			for q: Rect2 in zu + fertig:
+				if q.intersects(eng):
+					ok = false
+					break
+			if not ok:
+				continue
+			fertig.append(r)
+			soll -= 1
+			var u := r.position.x + w / 2.0
+			var y := r.position.y + h * 0.48
+			var wand: Array = { "w": [Vector3(8.0, y, u), PI / 2], "o": [Vector3(38.0, y, u), -PI / 2], "n": [Vector3(u, y, 24.0), PI], "s": [Vector3(u, y, -10.0), 0.0] }[fl[0]]
+			var bas := Basis(Vector3.UP, wand[1]) * Basis(Vector3.BACK, rng.randfn(0.0, 0.012)) * Basis.from_scale(Vector3(gr * quer, gr / quer, gr))
+			bilder_treppen.append(Transform3D(bas, wand[0]))
 
 # Trittstufe mit vorstehender Kante, Steinkante um eine Galerie
 func _stufe(x0: float, x1: float, z0: float, z1: float, top: float) -> void:
@@ -1087,72 +1412,56 @@ func _rail_z(z: float, xa: float, xb: float, y: float) -> void:
 # Bewegliche Treppe: Drehpunkt an einem Absatz; sie verläuft in lokaler -x-Richtung und steigt/fällt um `rise`.
 # Jede Stellung (tips: Zielpunkte xz) liegt an einem Absatz an; nur während des Schwenkens sperrt eine Kette das Ende.
 # Wer darauf steht, fährt mit.
-func _make_ramp(pivot: Vector3, rise: float, tips: Array, period: float, t0: float, swing: float) -> Dictionary:
-	var p2 := Vector2(pivot.x, pivot.z)
-	var L: float = p2.distance_to(tips[0])
-	var yaws: Array = []
-	for tp in tips:
-		var d: Vector2 = (tp - p2).normalized()
+# tips = Landepunkte (Weltkoordinaten, y relativ zum Boden der Halle). Jede Treppe kann sich strecken, steiler oder
+# flacher werden: Länge, Steigung und Drehung wandern beim Schwenken gemeinsam zum neuen Ziel.
+func _make_ramp(pivot: Vector3, tips: Array, period: float, t0: float, swing: float) -> Dictionary:
+	var ziele: Array = []         # [Drehung, Länge, Höhe]
+	var lmax := 0.0
+	for tp: Vector3 in tips:
+		var d := Vector2(tp.x - pivot.x, tp.z - pivot.z)
 		var yw := atan2(d.y, -d.x)        # lokal -x -> (-cos y, sin y)
-		if not yaws.is_empty():
-			yw = yaws[-1] + wrapf(yw - yaws[-1], -PI, PI)
-		yaws.append(yw)
+		if not ziele.is_empty():
+			yw = ziele[-1][0] + wrapf(yw - float(ziele[-1][0]), -PI, PI)
+		ziele.append([yw, d.length(), tp.y - pivot.y])
+		lmax = maxf(lmax, d.length())
 	var body := AnimatableBody3D.new()
 	body.collision_layer = 5
 	body.sync_to_physics = false
 	add_child(body)
 	body.position = pivot + Vector3(0, Y0, 0)
-	var ang := atan2(rise, L)
-	var len3 := sqrt(L * L + rise * rise)
-	var ar := absf(rise)
-	var cs := CollisionShape3D.new()
-	var sh := BoxShape3D.new()
-	sh.size = Vector3(len3 + 0.3, 0.3, 1.6)
-	cs.shape = sh
-	cs.position = Vector3(-L / 2.0, rise / 2.0 - 0.15, 0)
-	cs.rotation.z = -ang
-	body.add_child(cs)
 	# bewegliche Treppe: Textur am Körper festmachen (Welt-Triplanar würde beim Drehen über die Stufen „schwimmen“)
 	if not M.has("stone_ramp"):
 		for key in ["stone", "stone_dark", "wood_dark", "trim", "tritt", "slab"]:
 			M[key + "_ramp"] = HdMat.local(M[key])
-	var n := int(L / 0.55)
-	for k in n:
-		var f := (k + 0.5) / n
-		deco(Vector3(-L * f, rise * f - 0.12, 0), Vector3(L / n + 0.03, 0.26 + ar / n, 1.6), M.slab_ramp, body)
-		deco(Vector3(-L * f, rise * f + ar / n / 2.0 - 0.018, 0), Vector3(L / n + 0.05, 0.05, 1.66), M.tritt_ramp, body)
-	deco(Vector3(-L / 2.0, rise / 2.0 - 0.45, 0), Vector3(len3, 0.25, 1.4), M.stone_dark_ramp, body).rotation.z = -ang
+	var r := { "body": body, "ziele": ziele, "yaws": ziele.map(func(z): return z[0]), "i": 0, "t": t0, "period": period, "turning": false, "swing": swing,
+		"L": ziele[0][1], "rise": ziele[0][2], "n": int(lmax / 0.5), "stufen": [], "tritte": [], "lauf": [], "bal": [], "pf": [], "rc": [], "von": ziele[0], "k": 1.0, "marken": [] }
+	r["col"] = CollisionShape3D.new()
+	r.col.shape = BoxShape3D.new()
+	body.add_child(r.col)
+	for k in r.n:
+		r.stufen.append(deco(Vector3.ZERO, Vector3(0.5, 0.42, 1.6), M.slab_ramp, body))
+		r.tritte.append(deco(Vector3.ZERO, Vector3(0.52, 0.05, 1.66), M.tritt_ramp, body))
+	r["wange"] = deco(Vector3.ZERO, Vector3(8.0, 0.25, 1.4), M.stone_dark_ramp, body)
 	for sd in [-0.85, 0.85]:
-		# Geländer an beiden Enden 0.7 m kürzer: schräger Einstieg bleibt nicht am Pfosten hängen
-		var kk := (L - 1.4) / L
-		var rail := pr("Handlauf", Vector3(-L / 2.0, rise / 2.0 + 0.95, sd), 0.0, {}, body)
-		rail.scale.x = len3 * kk
-		rail.rotation.z = -ang
-		var bal: Array = []
-		var m := int(L * kk / 0.24)
-		for k3 in range(1, m):
-			var f2 := (0.7 + L * kk * k3 / m) / L
-			bal.append(Transform3D(Basis(), Vector3(-L * f2, rise * f2 + 0.02, sd)))
-		HdProps.viele(body, "Baluster", bal)
-		for f3 in [0.7 / L, 1.0 - 0.7 / L]:
-			pr("Gelaenderpfosten", Vector3(-L * f3, rise * f3, sd), 0.0, {}, body)
+		r.lauf.append(pr("Handlauf", Vector3(0, 0, sd), 0.0, {}, body))
+		var xf: Array = []
+		for k in int((lmax - 1.4) / 0.25):
+			xf.append(Transform3D(Basis(), Vector3(0, 0, sd)))
+		r.bal.append(HdProps.viele(body, "Baluster", xf))
+		for e in 2:
+			r.pf.append(pr("Gelaenderpfosten", Vector3(0, 0, sd), 0.0, {}, body))
 		var rc := CollisionShape3D.new()
-		var rs := BoxShape3D.new()
-		rs.size = Vector3(len3 - 1.4, 1.2, 0.08)
-		rc.shape = rs
-		rc.position = Vector3(-L / 2.0, rise / 2.0 + 0.5, sd)
-		rc.rotation.z = -ang
+		rc.shape = BoxShape3D.new()
 		body.add_child(rc)
+		r.rc.append(rc)
 	# Sperrkette am Ende (nur während des Schwenkens)
 	var gate := CollisionShape3D.new()
 	var gs := BoxShape3D.new()
 	gs.size = Vector3(0.12, 1.4, 1.7)
 	gate.shape = gs
-	gate.position = Vector3(-L + 0.25, rise + 0.7, 0)
 	body.add_child(gate)
 	var gv := Node3D.new()
 	body.add_child(gv)
-	gv.position = Vector3(-L + 0.25, rise, 0)
 	# zwei durchhängende Ketten aus echten Gliedern
 	var kx := []
 	for reihe in 2:
@@ -1161,25 +1470,79 @@ func _make_ramp(pivot: Vector3, rise: float, tips: Array, period: float, t0: flo
 			var bas := Basis(Vector3.UP, PI / 2) * Basis(Vector3.BACK, u * -0.22) * Basis(Vector3.RIGHT, PI / 2 if k % 2 else 0.0)
 			kx.append(Transform3D(bas, Vector3(0, 0.9 - reihe * 0.42 - 0.13 * (1.0 - u * u), u * 0.8)))
 	HdProps.viele(gv, "Kettenglied", kx)
-	var r := { "body": body, "yaws": yaws, "i": 0, "t": t0, "period": period, "turning": false, "gate": gate, "gate_vis": gv,
-		"L": L, "rise": rise, "swing": swing }
+	r["gate"] = gate
+	r["gate_vis"] = gv
 	ramps.append(r)
 	_set_ramp(r, 0, true)
 	return r
 
+# Treppe in die Form (Länge L, Höhe rise) bringen
+func _ramp_form(r: Dictionary, L: float, rise: float) -> void:
+	r.L = L
+	r.rise = rise
+	var ang := atan2(rise, L)
+	var len3 := sqrt(L * L + rise * rise)
+	var ar := absf(rise)
+	var n: int = r.n
+	(r.col.shape as BoxShape3D).size = Vector3(len3 + 0.3, 0.3, 1.6)
+	r.col.position = Vector3(-L / 2.0, rise / 2.0 - 0.15, 0)
+	r.col.rotation.z = -ang
+	for k in n:
+		var f := (k + 0.5) / n
+		var st_: Node3D = r.stufen[k]
+		st_.position = Vector3(-L * f, rise * f - 0.12, 0)
+		st_.scale = Vector3((L / n + 0.03) / 0.5, (0.26 + ar / n) / 0.42, 1.0)
+		var tr: Node3D = r.tritte[k]
+		tr.position = Vector3(-L * f, rise * f + ar / n / 2.0 - 0.018, 0)
+		tr.scale.x = (L / n + 0.05) / 0.52
+	r.wange.position = Vector3(-L / 2.0, rise / 2.0 - 0.45, 0)
+	r.wange.rotation.z = -ang
+	r.wange.scale.x = len3 / 8.0
+	var kk := (L - 1.4) / L      # Geländer an beiden Enden 0,7 m kürzer: schräger Einstieg bleibt nicht am Pfosten hängen
+	for s in 2:
+		var sd := -0.85 if s == 0 else 0.85
+		var hl: Node3D = r.lauf[s]
+		hl.transform = Transform3D(Basis(Vector3.BACK, -ang) * Basis.from_scale(Vector3(len3 * kk, 1, 1)), Vector3(-L / 2.0, rise / 2.0 + 0.95, sd))
+		var mm: MultiMesh = (r.bal[s] as MultiMeshInstance3D).multimesh
+		var m := mm.instance_count
+		for k in m:
+			var f2 := (0.7 + L * kk * (k + 1.0) / (m + 1.0)) / L
+			mm.set_instance_transform(k, Transform3D(Basis(), Vector3(-L * f2, rise * f2 + 0.02, sd)))
+		for e in 2:
+			var f3 := 0.7 / L if e == 0 else 1.0 - 0.7 / L
+			r.pf[s * 2 + e].position = Vector3(-L * f3, rise * f3, sd)
+		var rc: CollisionShape3D = r.rc[s]
+		(rc.shape as BoxShape3D).size = Vector3(len3 - 1.4, 1.2, 0.08)
+		rc.position = Vector3(-L / 2.0, rise / 2.0 + 0.5, sd)
+		rc.rotation.z = -ang
+	r.gate.position = Vector3(-L + 0.25, rise + 0.7, 0)
+	r.gate_vis.position = Vector3(-L + 0.25, rise, 0)
+	for mk in r.marken:          # Fußspuren kleben auf den Stufen
+		if is_instance_valid(mk[0]):
+			mk[0].position = ramp_local(r, mk[1]) + mk[2]
+
 # Punkt auf der Treppenoberfläche (f = 0 Drehpunkt … 1 Ende), lokal zum Treppenkörper
 func ramp_local(r: Dictionary, f: float) -> Vector3:
-	return Vector3(-r.L * f, r.rise * f + absf(r.rise) / (2.0 * int(r.L / 0.55)) + 0.02, 0)
+	return Vector3(-r.L * f, r.rise * f + absf(r.rise) / (2.0 * r.n) + 0.02, 0)
+
+# Wo liegt die Treppe gerade an? (Weltposition der Spitze in Stellung i)
+func ramp_tip(r: Dictionary, i: int) -> Vector3:
+	var z: Array = r.ziele[i]
+	return r.body.global_position + Vector3(-cos(z[0]) * z[1], z[2], sin(z[0]) * z[1])
 
 func _set_ramp(r: Dictionary, i: int, instant := false) -> void:
+	r.von = [r.body.rotation.y, r.L, r.rise]
 	r.i = i
-	var y: float = r.yaws[i]
 	if instant:
-		r.body.rotation.y = y
+		r.body.rotation.y = r.ziele[i][0]
+		_ramp_form(r, r.ziele[i][1], r.ziele[i][2])
 		r.gate.disabled = true
 		r.gate_vis.visible = false
+		r.turning = false
+		r.k = 1.0
 		return
 	r.turning = true
+	r.k = 0.0
 	r.gate.disabled = false
 	r.gate_vis.visible = true
 	if g and g.filch:
@@ -1187,13 +1550,36 @@ func _set_ramp(r: Dictionary, i: int, instant := false) -> void:
 		var dd: float = g.filch.global_position.distance_to(r.body.global_position)
 		if dd < 30.0:
 			g.audio.play("whoosh", -14.0 - dd * 0.5, 0.35)
-	var tw := create_tween()
-	tw.set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tw.tween_property(r.body, "rotation:y", y, r.swing).set_trans(Tween.TRANS_SINE)
-	tw.finished.connect(func():
-		r.turning = false
-		r.gate.disabled = true
-		r.gate_vis.visible = false)
+
+func _physics_process(dt: float) -> void:
+	for r in ramps:
+		if not r.turning:
+			continue
+		var weg: float = maxf(absf(r.ziele[r.i][0] - r.von[0]), 0.5)
+		r.k = minf(1.0, r.k + dt / (r.swing * (0.7 + 0.45 * weg)))
+		var k: float = 0.5 - 0.5 * cos(r.k * PI)
+		r.body.rotation.y = lerpf(r.von[0], r.ziele[r.i][0], k)
+		_ramp_form(r, lerpf(r.von[1], r.ziele[r.i][1], k), lerpf(r.von[2], r.ziele[r.i][2], k))
+		if r.k >= 1.0:
+			r.turning = false
+			r.gate.disabled = true
+			r.gate_vis.visible = false
+			r.t = 0.0
+
+# nächstes Ziel: zufällig, aber nie zweimal dasselbe und nie dorthin, wo schon eine andere Treppe anlegt
+func _ramp_weiter(r: Dictionary) -> int:
+	var frei: Array = []
+	for i in r.ziele.size():
+		if i == r.i:
+			continue
+		var tp := ramp_tip(r, i)
+		var ok := true
+		for q in ramps:
+			if q != r and ramp_tip(q, q.i).distance_to(tp) < 2.0:
+				ok = false
+		if ok:
+			frei.append(i)
+	return frei.pick_random() if not frei.is_empty() else int(r.i)
 
 func _on_ramp(r: Dictionary) -> bool:
 	if g == null or g.active == null:
@@ -1206,6 +1592,34 @@ func _on_ramp(r: Dictionary) -> bool:
 
 # ---------------- 1. Stock: Gang + Mädchentoilette ----------------
 var sinks: Array = []
+var kabinen: Array = []        # [Tür, Kollision, Trennwand links davon]
+
+# Die Keule ist durch die Kabinen gefahren (wie im Film): Tür liegt im Raum, Trennwand oben abgerissen, Bretter überall
+func kabine_bruch(i: int) -> void:
+	var kab: Array = kabinen[i]
+	var tuer: Node3D = kab[0]
+	castle.remove_collider(kab[1])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 50 + i
+	var x := 20.0 + i * 1.8
+	tuer.transform = Transform3D(Basis(Vector3.UP, rng.randf_range(-0.5, 0.5)) * Basis(Vector3.RIGHT, PI / 2.0 - 0.05) * tuer.basis, Vector3(x + rng.randf_range(-0.1, 0.4), Y0 + 0.1, -22.9))
+	var wand: Node3D = kab[2]
+	wand.scale.y *= rng.randf_range(0.42, 0.6)
+	var holz: Material = HdProps.material("Holz_Weiss")
+	for k in 15:
+		var L := rng.randf_range(0.3, 1.25)
+		var b := MeshInstance3D.new()
+		b.mesh = HdMat.box(Vector3(rng.randf_range(0.07, 0.16), 0.03, L), 0.006)
+		b.material_override = holz
+		add_child(b)
+		if k < 5:            # Zacken auf der Bruchkante der Trennwand
+			b.position = Vector3(x - 0.825, Y0 + 2.05 * wand.scale.y + L * 0.12, -23.6 - k * 0.28)
+			b.basis = Basis(Vector3.BACK, PI / 2) * Basis(Vector3.UP, rng.randf_range(1.1, 1.9))
+			b.scale = Vector3(1.0, 1.0, 0.4)
+		else:
+			b.position = Vector3(x + rng.randf_range(-1.3, 1.3), Y0 + 0.02 + 0.03 * (k % 3), rng.randf_range(-23.6, -20.6))
+			b.basis = Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.05, 0.05))
+
 var stock1_exit: Node3D        # Tür 1. Stock -> Treppenhaus
 var bath_door: Node3D          # Türblatt der Mädchentoilette (liegt nach dem Troll am Boden)
 var BATH_DOOR_FIXED := Transform3D(Basis.from_euler(Vector3(0, -1.3, 0)), Vector3(16.0, 0.0, -17.0))
@@ -1238,6 +1652,7 @@ func _build_stock1() -> void:
 		add_child(n)
 		n.position = Vector3(x, Y0, -12.35)
 		pr("Waschbecken", Vector3.ZERO, PI, {}, n)
+		solid(x - 0.36, x + 0.36, -12.85, -12.0, 0.0, 0.95, null)
 		sinks.append(n)
 		# Spiegel hängt fest an der Wand (fällt nicht mit um)
 		pr("Spiegel", Vector3(x, 1.3, -12.05), PI)
@@ -1250,8 +1665,10 @@ func _build_stock1() -> void:
 	for i in 4:
 		var x := 20.0 + i * 1.8
 		solid(x - 0.85, x - 0.8, -25.0, -23.4, 0.0, 2.1, null)
-		pr("Kabinenwand", Vector3(x - 0.825, 0, -24.2))
-		pr("Kabinentuer", Vector3(x + 0.075, 0, -23.42), 0.0, { "size": Vector3(1.72, 1.88, 0.1) }).position.y += 0.15
+		var kw := pr("Kabinenwand", Vector3(x - 0.825, 0, -24.2))
+		var kt := pr("Kabinentuer", Vector3(x + 0.075, 0, -23.42), 0.0, { "size": Vector3(1.72, 1.88, 0.1) })
+		kt.position.y += 0.15
+		kabinen.append([kt, solid(x - 0.8, x + 0.95, -23.5, -23.34, 0.0, 2.05, null), kw])
 		pr("Toilette", Vector3(x + 0.075, 0, -24.6))
 	solid(26.375, 26.425, -25.0, -23.4, 0.0, 2.1, null)
 	pr("Kabinenwand", Vector3(26.4, 0, -24.2))
@@ -1385,4 +1802,6 @@ func _process(dt: float) -> void:
 		r.t += dt
 		if r.t > r.period and not r.turning:
 			r.t = 0.0
-			_set_ramp(r, (r.i + 1) % r.yaws.size())
+			var ni := _ramp_weiter(r)
+			if ni != r.i:
+				_set_ramp(r, ni)

@@ -82,7 +82,9 @@ func step_muggle(_fresh: bool) -> void:
 	# Percy kommt aus der Wand
 	place_percy(Vector3(5.2, 0, 11.6), 0.0)
 	g.control_lock = true
+	percy.geist = true
 	await percy_to([Vector3(5.5, 0, 13.4)], 1.6)
+	percy.geist = false
 	await g.say([
 		["percy", "Mr. Filch? Percy Weasley, Vertrauensschüler. Professor McGonagall schickt mich."],
 		["percy", "Hier entlang, bitte. Und nicht bummeln, der Zug fährt pünktlich!"],
@@ -336,12 +338,12 @@ func step_sneak(fresh: bool) -> void:
 		["schueler", "Aber … die war für meinen Bruder!"],
 		["filch", "Dann kann dein Bruder sich bei mir bedanken. Abmarsch!"],
 	])
-	g.add_conf(1)
+	g.add_conf(1, "stinkbombe")
 	g.add_ansehen(3, "Stinkbombe konfisziert")
 	K.state = "leave"
 	kid.manual = false
 	kid.set_solid(false)
-	kid.go([Vector3(9.0, 0, -30), Vector3(9.0, 0, -20)], 2.2)
+	kid.go([S.board_door + Vector3(0.5, 0, 0)], 2.2)      # steigt in den Zug – außen um die Koffer herum
 	await g.wait(0.1)
 	ticker.queue_free()
 	bomb.queue_free()   # erst nach dem Ticker freigeben (der hält sie in seinem Lambda)
@@ -420,36 +422,13 @@ func step_arrival(_fresh: bool) -> void:
 		["percy", "Es ist gar nicht weit! Immer den Weg entlang bis zum Schlosstor."],
 		["filch", "Gar nicht weit. Mit meinem Rücken ist alles weit."],
 	])
-	# Kutschen fahren los (ohne Pferde – jedenfalls ohne sichtbare)
-	var route: Array = [Vector2(9.0, -40.0)] + Village.PATH + [Vector2(20.0, -116.0)]
-	var cs := { "t": 0.0 }
-	var coach_fn := func(dt: float):
-		cs.t += dt
-		for i in V.coaches.size():
-			var c: Node3D = V.coaches[i]
-			if not is_instance_valid(c) or not c.visible:
-				continue
-			var tt: float = cs.t - i * 3.5
-			if tt <= 0.0:
-				continue
-			var d := tt * 4.0
-			var pts: Array = [Vector2(c.get_meta("x0", c.position.x), c.get_meta("z0", c.position.z))] + route
-			if not c.has_meta("x0"):
-				c.set_meta("x0", c.position.x)
-				c.set_meta("z0", c.position.z)
-			var k := 0
-			while k < pts.size() - 1 and d > pts[k].distance_to(pts[k + 1]):
-				d -= pts[k].distance_to(pts[k + 1])
-				k += 1
-			if k >= pts.size() - 1 or pts[k].y < -109.0:
-				c.visible = false
-				continue
-			var p: Vector2 = pts[k].move_toward(pts[k + 1], d)
-			var dir: Vector2 = pts[k + 1] - pts[k]
-			c.position = Vector3(p.x, 0, p.y)
-			c.rotation.y = lerp_angle(c.rotation.y, atan2(dir.x, dir.y) + PI, 0.1)
-	var coach_tick := Ticker.new(coach_fn)
-	g.lnode(coach_tick)
+	# Kutschen fahren los (ohne Pferde – jedenfalls ohne sichtbare); die letzte bringt die Brücke zum Einsturz
+	await cine_bruecke()
+	await g.say([
+		["filch", "Was war DAS denn für ein Krach?"],
+		["norris", "Miau …"],
+		["filch", "Klang teuer. Und nach Arbeit."],
+	])
 	ui.set_objective("Folge dem Weg hinauf zum [b]Schlosstor[/b].")
 	ui.tip("Raus aus dem Bahnhofshof und den Weg hinauf. Shift rennt – aber Filch geht schnell die Puste aus.", 9.0)
 	var mk = g.add_marker(S.gate)
@@ -571,7 +550,6 @@ func step_arrival(_fresh: bool) -> void:
 		["filch", "Die behalte ich. Konfisziert!"],
 	])
 	g.has_map = true
-	g.add_conf(1)
 	g.add_ansehen(3, "Seltsames Pergament konfisziert")
 	g.write_save(0, ARRIVAL)
 	ui.tip("Drück [b]M[/b] für die [b]Karte[/b]: Sie zeigt wichtige Leute und dein Ziel – hinlaufen musst du selbst.", 12.0)
@@ -586,12 +564,12 @@ func step_arrival(_fresh: bool) -> void:
 		await g.wait_until(func(): return g.filch.global_position.z < -86.0)
 		g.skip_fn = Callable()
 		await g.say([
-			["filch", "Ein Bach. Natürlich ein Bach. Ich HASSE nasse Füße."],
+			["filch", "Wo … wo ist die BRÜCKE?! Dreißig Jahre hat die gehalten!"],
 			["norris", "Mrrr."],
-			["filch", "Du auch, ich weiß. Also: von Stein zu Stein."],
+			["filch", "Nur noch die Pfeiler stehen. Und nasse Füße HASSE ich. Also: von Stein zu Stein."],
 		])
-		ui.tip("Spring über die [b]Trittsteine[/b]. Wer danebentritt, landet im Wasser und muss zurück ans Ufer.", 10.0)
-		ui.set_objective("Überquere den Bach über die [b]Trittsteine[/b]. [font_size=16](Leertaste)[/font_size]")
+		ui.tip("Spring über die [b]Brückenpfeiler[/b]. Wer danebentritt, landet im Wasser und muss zurück ans Ufer.", 10.0)
+		ui.set_objective("Überquere den Bach über die Reste der [b]Brücke[/b]. [font_size=16](Leertaste)[/font_size]")
 		g.skip_fn = func(): g.place_actor(g.filch, Vector3(13.0, 0, -95.5), PI)
 		await g.wait_until(func(): return g.filch.global_position.z < -94.6 and g.filch.is_on_floor())
 		g.skip_fn = Callable()
@@ -602,18 +580,7 @@ func step_arrival(_fresh: bool) -> void:
 	await g.wait_until(func(): return at.v)
 	g.interactables.clear()
 	g.remove_marker(mk)
-	g.control_lock = true
-	V.open_gate()
-	g.audio.play("clank", -2.0, 0.7)
-	await g.wait(1.6)
-	g.say([["filch", "Zu Hause. Wenn man das so nennen will."]])
-	g.tween_pos(g.filch, g.filch.global_position + Vector3(0, 0, -3.0), 2.4)
-	await g.wait(1.0)
-	await ui.fade(1.0, 1.4)
-	while ui.dialog_active:
-		ui.advance()
-		await g.get_tree().process_frame
-	coach_tick.queue_free()
+	await cine_tor()
 	wet_tick.queue_free()
 	g.control_lock = false
 
@@ -641,6 +608,7 @@ func cine_barrier() -> void:
 	var ws: float = g.filch.walk_speed
 	g.filch.walk_speed = 1.7
 	percy.look_target = null
+	percy.geist = true
 	g.cine_shot(Vector3(3.2, 1.9, 17.2), Vector3(4.6, 1.2, 11.5))
 	percy.go([Vector3(4.75, 0, 12.7), Vector3(4.75, 0, 7.4)], 1.75)
 	await g.cine_wait(0.5)
@@ -663,7 +631,129 @@ func cine_barrier() -> void:
 	g.filch.walk_speed = ws
 	st.barrier_body.collision_layer = 5
 	percy.look_target = g.filch
+	percy.geist = false
 	g.cine_end()
+
+# Die Kutschen rollen los; die letzte ist zu schwer für die alte Holzbrücke.
+func cine_bruecke() -> void:
+	var V: Village = g.village
+	var route: Array = Village.spline([Vector2(9.0, -40.0)] + Village.PATH + [Vector2(20.0, -116.0)], 0.6)
+	var n := V.coaches.size()
+	var wege: Array = []
+	for c: Node3D in V.coaches:
+		wege.append(route_ab(Vector2(c.position.x, c.position.z), route))
+	# Ort auf dem Weg nach d Metern (mit Brückenhöhe); false = am Tor angekommen
+	var stelle := func(i: int, d: float, dt: float) -> bool:
+		var c: Node3D = V.coaches[i]
+		var pts: Array = wege[i]
+		var k := 0
+		while k < pts.size() - 1 and d > pts[k].distance_to(pts[k + 1]):
+			d -= pts[k].distance_to(pts[k + 1])
+			k += 1
+		if k >= pts.size() - 1:
+			c.visible = false
+			return false
+		var p: Vector2 = pts[k].move_toward(pts[k + 1], d)
+		var dir: Vector2 = pts[k + 1] - pts[k]
+		var y0 := V.bruecke_y(p.y + 1.2)
+		var y1 := V.bruecke_y(p.y - 1.2)
+		c.position = Vector3(p.x, (y0 + y1) / 2.0 + 0.012 * sin(g.t * 17.0 + i), p.y)
+		c.rotation.y = lerp_angle(c.rotation.y, atan2(dir.x, dir.y) + PI, minf(1.0, dt * 6.0))
+		c.rotation.x = lerpf(c.rotation.x, -atan2(y1 - y0, 2.4), minf(1.0, dt * 10.0))
+		return true
+	g.cine_begin()
+	# 1) Abfahrt vom Bahnhofshof
+	var tau := 0.0
+	var last: Node3D = V.coaches[n - 1]
+	while tau < 4.2 and not g.cine_skip:
+		var dt := minf(g.get_process_delta_time(), 0.05)
+		tau += dt
+		for i in n:
+			stelle.call(i, maxf(0.0, tau - (n - 1 - i) * 0.0 - i * 0.55) * 3.4, dt)
+		var c0: Node3D = V.coaches[0]
+		g.cine_shot(Vector3(5.4, 2.1, -37.5), c0.position.lerp(last.position, 0.45) + Vector3.UP * 1.1, 58.0)
+		await g.get_tree().process_frame
+	# 2) an der Brücke: die vorletzte rollt drüber, die letzte bricht ein
+	if not g.cine_skip:
+		await g.ui.fade(1.0, 0.25)
+	var d_br: Array = []
+	for i in n:
+		var l := 0.0
+		var pts: Array = wege[i]
+		for k in pts.size() - 1:
+			if pts[k + 1].y < Village.STREAM.end.y:
+				break
+			l += pts[k].distance_to(pts[k + 1])
+		d_br.append(l)
+	var los := false
+	tau = 0.0
+	var licht := OmniLight3D.new()       # Mondschein über dem Bach, nur für diese Szene
+	licht.position = Vector3(17.0, 4.6, -91.5)
+	licht.light_color = Color(0.68, 0.78, 1.0)
+	licht.light_energy = 2.6
+	licht.omni_range = 13.0
+	g.lnode(licht)
+	g.ui.fade(0.0, 0.3)
+	while tau < 7.4 and not g.cine_skip:
+		var dt := minf(g.get_process_delta_time(), 0.05)
+		tau += dt
+		for i in n:
+			var c: Node3D = V.coaches[i]
+			if i < n - 2:
+				c.visible = false
+			else:
+				stelle.call(i, d_br[i] - (9.0 if i == n - 1 else 2.0) + tau * 3.6, dt)
+		var schau: Vector3 = last.position.lerp(Vector3(13.0, 0.4, -91.0), smoothstep(2.2, 3.4, tau)) + Vector3.UP * 0.6
+		g.cine_shot(Vector3(19.4 - tau * 0.16, 1.55 + tau * 0.06, -92.4 + tau * 0.12), schau, 54.0)
+		if tau > 1.7 and tau < 2.6 and fmod(tau, 0.35) < dt:
+			g.audio.play("clank", -12.0, 0.55 + randf() * 0.2)     # Knarren
+		if not los and last.position.z < Village.STREAM.position.y + 1.6:
+			los = true
+			V.bruecke_einsturz(last.position.z)
+			g.audio.play("clank", 0.0, 0.5)
+			g.audio.play("splat", -2.0, 0.6)
+			g.cam_shake = 0.4
+			g.bubble(last, "Hoppla. Das repariert der Hausmeister!", 2.8, 2.9)
+		await g.get_tree().process_frame
+	licht.queue_free()
+	V.bruecke_fertig()
+	for c: Node3D in V.coaches:
+		c.visible = false
+	if not g.cine_skip:
+		await g.ui.fade(1.0, 0.3)
+	g.cine_end()
+	g.set_camera_behind(g.filch)
+	g.ui.fade(0.0, 0.5)
+
+# Wegpunkte ab dem Standort der Kutsche
+func route_ab(von: Vector2, route: Array) -> Array:
+	return [von] + route
+
+# Das Tor schwingt auf, Filch humpelt hindurch – mit eigenen Schritten, nicht geschoben
+func cine_tor() -> void:
+	var V: Village = g.village
+	var t0 := Village.GATE
+	g.cine_begin()
+	g.cat_pinned = false
+	g.place_actor(g.filch, t0 + Vector3(-0.2, 0.05, 2.6), PI)
+	g.place_actor(g.cat, t0 + Vector3(0.9, 0.05, 3.6), PI)
+	var p0 := t0 + Vector3(1.5, 1.5, -5.6)
+	g.cine_shot(p0, t0 + Vector3(0, 1.3, 1.0), 52.0)
+	await g.cine_wait(0.5)
+	V.open_gate()
+	g.audio.play("clank", -2.0, 0.7)
+	await g.cine_wait(1.5)
+	g.ui.subtitle("Filch", "Zu Hause. Wenn man das so nennen will.", 3.2)
+	g.audio.speak("filch", "Zu Hause. Wenn man das so nennen will.")
+	var ws: float = g.filch.walk_speed
+	g.filch.walk_speed = 1.7
+	g.cine_walk(g.filch, t0 + Vector3(-0.4, 0, -4.4), 6.0)
+	await g.cine_move(p0, t0 + Vector3(0, 1.3, 1.0), p0 + Vector3(0.9, 0.1, -1.2), t0 + Vector3(-0.3, 1.25, -2.6), 2.9, 52.0, 50.0)
+	await g.ui.fade(1.0, 1.1)
+	g.filch.walk_speed = ws
+	g.ui.subtitle("", "", 0.0)
+	g.cine_end()
+	g.control_lock = true
 
 # Ein Gepäckwagen mit einem Kofferturm wackelt, kippt um – und die Koffer verteilen sich quer über den Bahnsteig.
 func cine_cart() -> void:

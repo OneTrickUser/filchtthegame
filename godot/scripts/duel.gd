@@ -620,7 +620,7 @@ func _finish() -> void:
 		g.audio.play("success")
 		await g.say([
 			["filch", "Platz eins. Vor Agatha Flummfeld. Vor Mrs. Figg. Vor ALLEN."],
-			["filch", "Der Goldene Flummi gehört mir. Er kommt ins Büro. Neben die Pritsche. Wo ich ihn sehen kann."],
+			["filch", "Der Goldene Flummi gehört mir. Er kommt ins Büro. Neben das Bett. Wo ich ihn sehen kann."],
 		])
 		g.ui.toast("[b]Goldener Flummi[/b]: Wirft ein frecher Schüler mit Müll oder Stinkbomben, kannst du mit [b]E[/b] fangen.", 5.0)
 		if g.freeroam:

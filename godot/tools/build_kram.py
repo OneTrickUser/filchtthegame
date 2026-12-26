@@ -125,12 +125,25 @@ bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = obj("ls", bm, "Rinde_Kief
 for k in range(7): x = -2.1 + k * 0.72; a = [0.9, 2.2, 1.4, 0.4, 2.6, 1.1, 1.9][k]; L = R(0.35, 0.9); tube("as", [(x, 0.45 + math.sin(a) * 0.4, math.cos(a) * 0.4), (x + 0.12, 0.45 + math.sin(a) * (0.42 + L * 0.5), math.cos(a) * (0.42 + L * 0.5)), (x + 0.3, 0.45 + math.sin(a) * (0.42 + L), math.cos(a) * (0.42 + L))], [0.075, 0.05, 0.018], "Rinde_Kiefer", 8)
 for k in range(26): x = R(-2.6, 2.6); a = R(1.0, 2.2); ei(x, 0.44 + math.sin(a) * 0.43, math.cos(a) * 0.43, R(0.1, 0.22), "Moos", (1.4, 0.28, 1.0), 2)
 prop("Baumstamm_Liegend")
-for nm, sd in (("Felsblock_A", 1), ("Felsblock_B", 7)):
-    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=11, use_grid_fill=True)
+for nm, sd in (("Felsblock_A", 1), ("Felsblock_B", 7), ("Felsblock_C", 13)):
+    # gewachsener Brocken: abgerundeter Quader, von schrägen Bruchflächen angeschnitten, oben begehbar flach mit rauer Kante
+    bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1.0); bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=23, use_grid_fill=True); S_ = Vector((sd * 3.7, sd * 1.3, 0)); rs = random.Random(sd)
+    schnitte = [(Vector((math.cos(a_ + rs.uniform(-.3, .3)), math.sin(a_ + rs.uniform(-.3, .3)), rs.uniform(-0.25, 0.5))).normalized(), rs.uniform(0.44, 0.52)) for a_ in [math.pi / 4 + math.pi / 2 * i for i in range(4)] + [rs.uniform(0, 6.28) for _ in range(4)]]
     for v in bm.verts:
-        p = v.co.copy(); q = p * 1.0; m_ = max(abs(p.x), abs(p.y)); n_ = noise.noise(p * 2.3 + Vector((sd, 0, 0))); f = 1 - 0.10 * max(0, (abs(p.x) + abs(p.y)) - 0.62) - 0.07 * (0.5 + n_) - 0.03 * noise.noise(p * 7); top = p.z > 0.49 and m_ < 0.42
-        v.co.x = p.x * f; v.co.y = p.y * f; v.co.z = 0.5 if top else (p.z - 0.05 * abs(noise.noise(p * 3.1)) - (0.035 if p.z > 0.4 and m_ > 0.44 else 0)); v.co.z += 0.5
-    o = obj("fb", bm, "Fels"); smooth_by_angle(o, 34); prop(nm)
+        p = v.co.copy(); q = p * 2
+        n4 = (abs(q.x) ** 7 + abs(q.y) ** 7 + (abs(q.z) ** 9 if q.z > 0 else 0)) ** (1 / 8); p = p * (1 / max(1.0, n4)) if n4 > 0 else p
+        for d_, w_ in schnitte:
+            u_ = p.dot(d_) - w_
+            if u_ > 0: p -= d_ * u_ * 0.9
+        g_ = 0.10 * noise.noise(p * 1.7 + S_) + 0.05 * noise.noise(p * 4.1 + S_) + 0.022 * noise.noise(p * 9.5 + S_); schicht = 0.016 * math.sin((p.z + 0.15 * p.x + 0.08 * noise.noise(p * 2 + S_)) * 26)
+        r_ = Vector((p.x, p.y, 0)); r_ = r_.normalized() if r_.length > 0.001 else r_
+        oben = max(0, min(1, (p.z - 0.40) / 0.08)); p += r_ * (g_ + schicht) * (1 - 0.5 * oben); p.z += (0.5 - p.z) * oben * 0.55 + 0.012 * noise.noise(p * 5 + S_) * oben
+        v.co = p; v.co.z += 0.5
+    zz = max(v.co.z for v in bm.verts)
+    for v in bm.verts: v.co.z *= 1.0 / zz
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = obj("fb", bm, "Fels"); smooth_by_angle(o, 38)
+    for k in range(5): a_ = rs.uniform(0, 6.28); r_ = rs.uniform(0.44, 0.52); ei(math.cos(a_) * r_, 0.02, math.sin(a_) * r_, rs.uniform(0.05, 0.11), "Fels", (1.2, 0.7, 1.0), 2)
+    prop(nm)
 # ================= Holzsplitter + Tür-Rest =================
 for nm, L in (("Splitter_A", 0.75), ("Splitter_B", 0.4)):
     pts = [(-0.05, -L / 2), (0.03, -L / 2 + 0.05), (0.05, -L * 0.1), (0.035, L * 0.3), (0.012, L / 2), (-0.012, L * 0.36), (-0.03, L * 0.44), (-0.045, L * 0.1)]; bm = bmesh.new(); a = [bm.verts.new(V(x + R(-0.004, 0.004), 0.034 if abs(z) < L * 0.42 else 0.02, z)) for x, z in pts]; b = [bm.verts.new(V(x, 0.0, z)) for x, z in pts]; bm.faces.new(a); bm.faces.new(b[::-1]); [bm.faces.new((a[i], b[i], b[(i + 1) % 8], a[(i + 1) % 8])) for i in range(8)]; bmesh.ops.recalc_face_normals(bm, faces=bm.faces); obj("sp", bm, "Holz_Tuer"); prop(nm)

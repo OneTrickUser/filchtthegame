@@ -30,6 +30,9 @@ func build() -> void:
 	_fix_materials(w)
 	_load_hd()
 	for c in data.colliders:
+		if c.top == 0.75 and c.maxX == 20 and c.minZ == 2.75:
+			_becken()
+			continue
 		add_box_collider(c)
 	# Sicherheitsboden weit unten (falls doch jemand durchrutscht)
 	add_box_collider({ "minX": -60.0, "maxX": 60.0, "minZ": -90.0, "maxZ": 60.0, "top": -0.02, "bottom": -1.0 }, false)
@@ -349,6 +352,52 @@ func add_box_collider(c: Dictionary, register := true, layer := 1) -> StaticBody
 		bodies[c] = b
 		_cells_dirty = true
 	return b
+
+# Wandbrunnen: Rand als Ring aus Kästen, innen steht man wirklich im Wasser (vorher ein Klotz – man schwebte)
+const BRUNNEN := Vector3(20.0, 0.62, 5.0)       # Mitte an der Wand, y = Wasserspiegel
+func _becken() -> void:
+	var n := 14
+	for i in n:
+		var a := PI / 2 + PI * (i + 0.5) / n
+		var ex := signf(cos(a)) * pow(absf(cos(a)), 0.72)
+		var ez := signf(sin(a)) * pow(absf(sin(a)), 0.72)
+		var p := Vector2(20.0 + ex * 2.87, 5.0 + ez * 2.12)
+		add_box_collider({ "minX": p.x - 0.24, "maxX": minf(20.0, p.x + 0.24), "minZ": p.y - 0.24, "maxZ": p.y + 0.24, "top": 0.77, "bottom": 0.0 })
+	add_box_collider({ "minX": 17.3, "maxX": 20.0, "minZ": 3.0, "maxZ": 7.0, "top": 0.12, "bottom": 0.0 })
+
+func spritzer(p: Vector3, k: float) -> void:
+	var s := GPUParticles3D.new()
+	add_child(s)
+	s.global_position = Vector3(p.x, BRUNNEN.y, p.z)
+	s.amount = int(40 * k) + 6
+	s.lifetime = 0.7
+	s.one_shot = true
+	s.explosiveness = 0.95
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = Vector3.UP
+	pm.spread = 42.0
+	pm.initial_velocity_min = 1.0
+	pm.initial_velocity_max = 1.6 + 2.2 * k
+	pm.gravity = Vector3(0, -9.8, 0)
+	pm.scale_min = 0.4
+	pm.scale_max = 1.1
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE
+	pm.emission_sphere_radius = 0.22
+	s.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.07, 0.07)
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.albedo_color = Color(0.8, 0.88, 0.96, 0.7)
+	m.albedo_texture = Station.puff_tex()
+	q.material = m
+	s.draw_pass_1 = q
+	s.emitting = true
+	get_tree().create_timer(1.4).timeout.connect(s.queue_free)
+
+func im_brunnen(p: Vector3) -> bool:
+	return p.y < BRUNNEN.y - 0.1 and p.y > -0.5 and p.x > 17.2 and Vector2((p.x - 20.0) / 2.6, (p.z - 5.0) / 1.9).length() < 1.05
 
 func remove_collider(c: Dictionary) -> void:
 	colliders.erase(c)

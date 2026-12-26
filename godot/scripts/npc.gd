@@ -30,6 +30,10 @@ var water: Callable           # (Vector3) -> bool: steht hier Wasser?
 var vy := 0.0
 static var gold_level := 0.1  # Dumbledores Goldbesatz (wächst mit den Kapiteln)
 var air := false
+var geist := false            # darf durch Wände (Geister, Absperrung am Gleis)
+var _etappe := false          # ist die aktuelle Etappe schon auf Hindernisse geprüft?
+var _ziel := Vector3.INF
+var _plan_bis := 0.0
 
 func setup(scene_path: String, kind := "student", h := 1.95, fern := false) -> void:
 	var hd := scene_path.ends_with("/filch.glb")
@@ -61,7 +65,7 @@ func setup(scene_path: String, kind := "student", h := 1.95, fern := false) -> v
 	rig = RigHD.new(model, kind) if hd else (RigLeute.new(model, kind) if leute else Rig.new(model, kind))
 	head_h = h
 	body = StaticBody3D.new()
-	body.collision_layer = 1
+	body.collision_layer = 16      # eigene Ebene: Figuren versperren sich gegenseitig nicht den Weg
 	body_shape = CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.28
@@ -103,8 +107,38 @@ func face_point(p: Vector3) -> void:
 	face(atan2(p.x - global_position.x, p.z - global_position.z))
 
 func go(points: Array, spd := 1.4) -> void:
-	path = points.duplicate()
 	move_speed = spd
+	# Verfolger rufen das jedes Bild auf: laufenden Weg behalten, nur das Ende nachziehen
+	if points.size() == 1 and not path.is_empty() and t < _plan_bis and _ziel.distance_to(points[0]) < 1.2:
+		path[-1] = points[0]
+		return
+	path = points.duplicate()
+	_etappe = false
+	_plan_bis = t + 0.6
+	_ziel = points[-1] if not points.is_empty() else Vector3.INF
+
+# Etappe prüfen: ist die gerade Linie versperrt, werden Wegpunkte um das Hindernis herum eingefügt
+func _pruefe_etappe() -> void:
+	_etappe = true
+	if geist or hop or not is_inside_tree():
+		return
+	var a := global_position
+	var off := global_position - position
+	var b: Vector3 = path[0] + off
+	if ground.is_valid():
+		b.y = a.y
+	if Vector2(a.x - b.x, a.z - b.z).length() < 0.6:
+		return
+	var sp := get_world_3d().direct_space_state
+	if sp == null or Wege.gerade(sp, a, b):
+		return
+	var w := Wege.weg(sp, a, b)
+	if w.is_empty():
+		return
+	path.pop_front()
+	w.reverse()
+	for p: Vector3 in w:
+		path.push_front(p - off)
 
 func arrived() -> bool:
 	return path.is_empty()
@@ -139,11 +173,14 @@ func _hop(g: float, dt: float) -> void:
 func _process(dt: float) -> void:
 	t += dt
 	speed = 0.0
+	if not path.is_empty() and not _etappe and move_speed > 0.0:
+		_pruefe_etappe()
 	if not path.is_empty():
 		var tgt: Vector3 = path[0]
 		var d := Vector3(tgt.x - position.x, 0, tgt.z - position.z)
 		if d.length() < 0.18:
 			path.pop_front()
+			_etappe = false
 		else:
 			var step := minf(d.length(), move_speed * dt)
 			position += d.normalized() * step

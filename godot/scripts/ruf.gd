@@ -283,40 +283,14 @@ func use_cloak() -> void:
 func cloaked() -> bool:
 	return cloak_t > 0.0
 
-# Durchsichtig per Material-Alpha (läuft auch mit einfacher Grafik / OpenGL)
-var _ghost_saved: Array = []     # [mi, surface, alter Override]
+var _ghost_saved: Array = []
 func _ghost(on: bool) -> void:
 	if not on:
-		for e in _ghost_saved:
-			if is_instance_valid(e[0]):
-				e[0].set_surface_override_material(e[1], e[2])
-		_ghost_saved.clear()
-		return
-	if not _ghost_saved.is_empty():
-		return
-	for a in [g.filch, g.cat]:
-		if a == null:
-			continue
-		for mi: MeshInstance3D in a.find_children("*", "MeshInstance3D", true, false):
-			if mi.mesh == null:
-				continue
-			for si in mi.mesh.get_surface_count():
-				var cur: Material = mi.get_surface_override_material(si)
-				var src: Material = cur if cur != null else mi.mesh.surface_get_material(si)
-				var gm: StandardMaterial3D
-				if src is BaseMaterial3D:
-					gm = (src as BaseMaterial3D).duplicate()
-				else:
-					gm = StandardMaterial3D.new()
-					gm.albedo_color = Color(0.5, 0.45, 0.4)
-				gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-				gm.albedo_color.a = 0.22
-				gm.emission_enabled = true
-				gm.emission = Color(0.25, 0.3, 0.4)
-				gm.emission_energy_multiplier = 0.4
-				gm.next_pass = null
-				_ghost_saved.append([mi, si, cur])
-				mi.set_surface_override_material(si, gm)
+		Geist.aus(_ghost_saved)
+	elif _ghost_saved.is_empty():
+		for a in [g.filch, g.cat]:
+			if a:
+				_ghost_saved.append_array(Geist.an(a))
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("cloak") and g.state == "play" and g.freeroam != null and not g.ui.dialog_active and not g.control_lock:
@@ -364,9 +338,13 @@ func forbidden_here(p: Vector3) -> String:
 func _process(dt: float) -> void:
 	if g == null or g.state != "play" or g.freeroam == null:
 		return
-	if hobble > 0.0:
-		g.filch.speed_mul = 0.55
-		g.filch.no_jump = true
+	if hobble > 0.0:          # vergeht nach einer Minute von selbst (hobble zählt 1 → 0)
+		hobble -= dt / 60.0
+		g.filch.speed_mul = 0.7
+		g.filch.jump_mul = 0.78
+		if hobble <= 0.0:
+			heal()
+			g.bubble(g.filch, "Geht wieder. Halbwegs.", 1.8, 2.25)
 	if cloak_t > 0.0:
 		var before := cloak_t
 		cloak_t -= dt
@@ -438,13 +416,14 @@ func start_hobble() -> void:
 		return
 	hobble = 1.0
 	g.bubble(g.filch, ["Mein Bein hab ich beim Kartoffelschälen verloren …", "Aua. Mein Kartoffelschälbein.", "Das war die Treppe. Die hat das extra gemacht."].pick_random(), 2.4, 2.25)
-	g.filch.speed_mul = 0.55
-	g.filch.no_jump = true
-	g.ui.toast("Filch humpelt. Kein Springen, kein Rennen – bis er sich hinlegt." + (" (Knochentee hilft schon ein bisschen.)" if g.perks.has("tee") else ""), 3.0)
+	g.filch.speed_mul = 0.7
+	g.filch.jump_mul = 0.78
+	g.ui.toast("Filch humpelt: langsamer, kleinere Sprünge. Vergeht nach einer Minute – oder im Bett." + (" (Knochentee hilft schon ein bisschen.)" if g.perks.has("tee") else ""), 3.0)
 
 func heal() -> void:
 	hobble = 0.0
 	g.filch.speed_mul = 1.0
+	g.filch.jump_mul = 1.0
 	g.filch.no_jump = false
 
 # ---------------- Tageswechsel / Überprüfung ----------------
@@ -475,7 +454,7 @@ func _break_in() -> void:
 	var who: String = ["Ein paar Gryffindors", "Zwei Slytherins", "Drei Hufflepuffs mit Wut im Bauch", "Ein paar Ravenclaws (mit Plan)"].pick_random()
 	if schloss >= 2 or (schloss == 1 and randf() < 0.7):
 		einbrueche.append({ "day": g.day, "text": "%s – am Schloss gescheitert." % who })
-		g.ui.toast("Kratzer am Türschloss. Jemand wollte rein – und kam nicht weit.", 2.6)
+		g.ui.toast("Kratzer am Aktenschrank. Jemand war im Büro – und am Schloss ist Schluss gewesen.", 2.6)
 		return
 	var lines: Array = []
 	if not lager.is_empty():
@@ -494,11 +473,11 @@ func _break_in() -> void:
 		g.ui.set_money(g.sickel)
 		lines.append("Aus der Kaffeedose fehlen %d Sickel." % lost)
 	lines.append(["Ein Zettel an der Tür: „WIR SIND UNZUFRIEDEN!“", "Die Katzenberichte hängen verkehrt herum.", "Jemand hat „FILCH STINKT“ auf den Spiegel geschrieben. Mit Seife. Das ist fast Putzen.",
-		"Die Pritsche ist voller Krümel.", "Die Ketten an der Wand sind verknotet."].pick_random())
+		"Das Klappbett ist voller Krümel.", "Die Ketten an der Wand sind verknotet."].pick_random())
 	einbrueche.append({ "day": g.day, "text": "%s waren drin. %s" % [who, lines[0]] })
 	g.control_lock = true
 	g.audio.play("alert", -8.0, 0.7)
-	await g.ui.show_card("Einbruch!", "Jemand war in Filchs Büro", "\n".join(lines) + "\n\n[i]Ein Türschloss würde helfen (Bürotür).[/i]", 4.5)
+	await g.ui.show_card("Einbruch!", "Jemand war in Filchs Büro", "\n".join(lines) + "\n\n[i]Ein Schloss am Aktenschrank würde helfen.[/i]", 4.5)
 	g.control_lock = false
 
 func inspection() -> void:

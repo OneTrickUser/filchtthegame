@@ -153,7 +153,7 @@ class Person:
     def koerper(s):
         if s.o.get("nackt"):      # Troll: grobe, knubbelige Haut
             d = textures.fbm(s.P * 5.5, 3) * .030 + np.maximum(0, .22 - textures.cells(s.P, 7.)) * .16; q = np.abs(s.P[:, 1] - s.ey) < .10 * s.hk; d[q & s.head_] *= .25; d[s.hand] *= .4; s.P = s.P + s.N * d[:, None]; s.N = vnorm(s.P, BT)
-        vis = USED if s.o.get("nackt") else (s.head_ & (s.P[:, 1] > s.neck - .06 * s.k) & (np.abs(s.P[:, 0]) < .085 * s.k)) | s.hand; vi, uv, T = split(BODY); keep = vis[vi][T].any(1); T = T[keep]; u = np.unique(T); r = np.full(len(vi), -1); r[u] = np.arange(len(u)); s.add(s.P[vi[u]], r[T], uv[u], s.W[vi[u]], "Haut", 0, s.N[vi[u]])
+        vis = USED if s.o.get("nackt") else (s.head_ & (s.P[:, 1] > s.neck - .06 * s.k) & ((np.abs(s.P[:, 0]) < .085 * s.k) | (s.P[:, 1] > s.kinn))) | s.hand; vi, uv, T = split(BODY); keep = vis[vi][T].any(1); T = T[keep]; u = np.unique(T); r = np.full(len(vi), -1); r[u] = np.arange(len(u)); s.add(s.P[vi[u]], r[T], uv[u], s.W[vi[u]], "Haut", 0, s.N[vi[u]])
         Pe, PT, PF, _, _ = mh.fit_proxy(mh.MH + "/eyes/high-poly/high-poly.mhclo", s.Vraw); Pe = s.m(Pe); key, vl, tl = {}, [], []
         for vs, ts in tri([(v, t) for _, v, t in PF]):
             t = []

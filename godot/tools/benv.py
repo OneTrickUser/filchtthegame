@@ -117,9 +117,10 @@ def lathe(name, c, prof, mat, seg=24, coll=None):
         A, B = rings[k], rings[(k + 1) % seg]
         for i in range(len(prof) - 1):
             bm.faces.new((A[i], A[i + 1], B[i + 1], B[i]))
-    if prof[0][0] > 0.001:
+    zu = tuple(prof[0]) == tuple(prof[-1])      # geschlossenes Profil (Ring, Radreifen): keine Deckel
+    if prof[0][0] > 0.001 and not zu:
         bm.faces.new([rings[k][0] for k in range(seg)][::-1])
-    if prof[-1][0] > 0.001:
+    if prof[-1][0] > 0.001 and not zu:
         bm.faces.new([rings[k][-1] for k in range(seg)])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     o = obj(name, bm, mat, coll)

@@ -43,6 +43,7 @@ func run(start := 0) -> void:
 	patrol.setup(g)
 	if start >= 4:
 		troll_left = start >= 5
+	Funde.kapitel(g, 2)
 	var steps := [step_office, step_pumpkins, step_patrol, step_alarm, step_kerker, step_stairs, step_bathroom, step_outro]
 	for i in range(start, steps.size()):
 		g.write_save(2, i)
@@ -287,6 +288,47 @@ func step_pumpkins(fresh: bool) -> void:
 		hagrid.queue_free()
 	pile.queue_free()
 
+# Schale bricht in Stücke, Fruchtfleisch und Kerne spritzen, alles rollt aus. Gibt die liegenden Teile zurück.
+func _kuerbis_platzt(boden: Vector3) -> Array:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	var teile: Array = []
+	var mitte := boden + Vector3(0, 0.25, 0)
+	for i in 27:
+		var n: Node3D
+		var hoehe := 0.02
+		if i < 9:
+			n = HdProps.make("Kuerbis_Stueck_%d" % i, Vector3.ZERO)
+			hoehe = 0.09
+		else:
+			var mi := MeshInstance3D.new()
+			var sm := SphereMesh.new()
+			sm.radius = 0.5; sm.height = 1.0; sm.radial_segments = 10; sm.rings = 6
+			mi.mesh = sm
+			mi.material_override = HdProps.material("Kuerbisfleisch")
+			mi.scale = Vector3(rng.randf_range(0.05, 0.13), rng.randf_range(0.03, 0.06), rng.randf_range(0.05, 0.13)) if i < 17 else Vector3(0.022, 0.01, 0.034)
+			n = mi
+		g.lnode(n)
+		teile.append(n)
+		var a := TAU * i / 9.0 + rng.randf_range(-0.35, 0.35)
+		var weit := rng.randf_range(0.35, 1.05) if i < 9 else rng.randf_range(0.2, 1.5)
+		var von := mitte + Vector3(cos(a) * 0.2, rng.randf_range(-0.1, 0.15), sin(a) * 0.2)
+		var nach := boden + Vector3(cos(a) * weit, hoehe, sin(a) * weit)
+		var hoch := rng.randf_range(0.25, 0.8)
+		var masse := n.scale
+		var liegt := Basis.from_euler(Vector3(rng.randf_range(-0.3, 0.3) + (PI if i % 3 == 0 and i < 9 else 0.0), rng.randf() * TAU, rng.randf_range(-0.3, 0.3)))
+		var achse := Vector3(sin(a), 0, -cos(a))
+		var dreh := rng.randf_range(3.0, 8.0)
+		var flug := func(k: float):
+			var s := 1.0 - pow(1.0 - k, 1.7)
+			var huepf := absf(sin(minf(k * 1.55, 1.0) * PI)) * hoch if k < 0.645 else absf(sin((k - 0.645) / 0.355 * PI)) * hoch * 0.18
+			n.global_position = von.lerp(nach, s) + Vector3.UP * huepf
+			n.basis = Basis(achse, -dreh * (1.0 - s)) * liegt * Basis.from_scale(masse)
+		flug.call(0.0)
+		var tw := n.create_tween()
+		tw.tween_method(flug, 0.0, 1.0, rng.randf_range(0.7, 1.05))
+	return teile
+
 func _peeves_smash(slots: Array, st: Dictionary, upd: Callable) -> void:
 	var idx := -1
 	for i in 4:
@@ -301,9 +343,24 @@ func _peeves_smash(slots: Array, st: Dictionary, upd: Callable) -> void:
 	pv.global_position = target.global_position + Vector3(6, 7, 6)
 	pv.look_at_target = g.filch
 	g.audio.play("cackle")
-	await g.tween_pos(pv, target.global_position + Vector3(0, 3.2, 0.5), 1.2)
-	g.audio.play("splat")
+	# Peeves saust über den Kürbis, reißt ihn hoch, hält ihn kurz über den Boden – und lässt los
+	var boden: Vector3 = target.global_position
+	await g.tween_pos(pv, boden + Vector3(0, 1.15, 0.45), 1.1)
+	var hoch : Tween = g.create_tween().set_parallel(true)
+	hoch.tween_property(target, "global_position", boden + Vector3(0, 2.6, 0), 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	hoch.tween_property(target, "rotation", target.rotation + Vector3(0.25, 0.9, -0.2), 0.9)
+	hoch.tween_property(pv, "global_position", boden + Vector3(0, 3.3, 0.45), 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await hoch.finished
+	g.bubble(pv, "FANG!", 1.0, 1.6)
+	await g.wait(0.45)
+	var fall : Tween = g.create_tween().set_parallel(true)
+	fall.tween_property(target, "global_position", boden + Vector3(0, 0.02, 0), 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.tween_property(target, "rotation:x", target.rotation.x + 0.5, 0.6)
+	await fall.finished
+	g.audio.play("splat", 2.0, 0.75)
+	g.cam_shake = 0.3
 	target.queue_free()
+	var matsch := _kuerbis_platzt(boden)
 	slots[idx] = null
 	st.placed -= 1
 	upd.call()
@@ -322,8 +379,14 @@ func _peeves_smash(slots: Array, st: Dictionary, upd: Callable) -> void:
 	var wiped := { "v": false }
 	var prog := func(p: float):
 		stain.scale = Vector3.ONE * (1.0 - p * 0.75)
+		for i in matsch.size():          # die Brocken verschwinden nacheinander im Eimer
+			if is_instance_valid(matsch[i]) and p > float(i + 1) / (matsch.size() + 1):
+				matsch[i].queue_free()
 	var done := func():
 		stain.queue_free()
+		for m in matsch:
+			if is_instance_valid(m):
+				m.queue_free()
 		wiped.v = true
 	var mk = g.add_marker(PUMPKIN_SPOTS[idx], 1.4)
 	g.ui.set_objective("Wisch den [b]Kürbismatsch[/b] weg (E halten).")
@@ -619,6 +682,7 @@ func break_kerker_door(animate: bool) -> void:
 	_door_broken = true
 	var door: Node3D = annex.kerker_exit_door
 	var leaf: Node3D = door.get_meta("leaf")
+	annex.kerker_durchbruch(animate)
 	if animate:
 		g.audio.play("clank", 2.0, 0.4)
 		g.audio.play("clank", 0.0, 0.7)
@@ -651,11 +715,6 @@ func break_kerker_door(animate: bool) -> void:
 		g.lnode(sp2)
 		sp2.global_position = Vector3(11.5 + rng.randf_range(-1.5, 1.5), Y0 - Annex.PIT_D + 0.02, -9.4 + rng.randf_range(0.0, 2.2))
 		sp2.rotation.y = rng.randf() * TAU
-	# ein Brett hängt noch schief an der oberen Angel
-	var hang := HdProps.make("Tuerrest", Vector3.ZERO)
-	door.add_child(hang)
-	hang.position = Vector3(-0.62, 1.5, 0.12)
-	hang.rotation.z = 0.35
 
 # ---------------------------------------------------------------- 5: Treppenhaus
 func _troll_tracks() -> void:
@@ -690,7 +749,9 @@ func _troll_tracks() -> void:
 			m2.material_override = mat
 			m2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			r.body.add_child(m2)
-			m2.position = annex.ramp_local(r, f) + Vector3(0, 0.02, 0.32 if k % 2 == 0 else -0.32)
+			var ab := Vector3(0, 0.02, 0.32 if k % 2 == 0 else -0.32)
+			m2.position = annex.ramp_local(r, f) + ab
+			r.marken.append([m2, f, ab])
 			m2.rotation.y = (-PI / 2 if ri == 0 else PI / 2) + randf_range(-0.2, 0.2)
 			m2.scale.x = 1.0 if k % 2 == 0 else -1.0
 	var i := 0
@@ -742,13 +803,16 @@ func step_bathroom(fresh: bool) -> void:
 	# Filch steht etwas abseits der Tür – gleich gehen alle anderen hier hinaus
 	fresh_place(Vector3(11.2, Y0, -15.6), PI / 2)
 	# Was der Troll hinterlassen hat
-	for i in annex.sinks.size():
+	const KAPUTT := [1, 2]          # nur zwei Becken hat es erwischt, dafür auch zwei Kabinen
+	for i in KAPUTT:
 		annex.break_sink(i, true)
+	annex.kabine_bruch(1)
+	annex.kabine_bruch(2)
 	annex.set_bath_door(true)
 	troll = Troll.new()
 	g.lnode(troll)
 	troll.setup(g)
-	troll.global_position = Vector3(27.6, Y0 + 0.5, -18.6)
+	troll.global_position = Vector3(27.6, Y0, -18.0)
 	troll.face(PI / 2)
 	troll.knock_out()
 	var mc := npc("g_mcgonagall", Vector3(18.4, Y0, -17.2), -PI / 2)
@@ -765,7 +829,7 @@ func step_bathroom(fresh: bool) -> void:
 	await g.say([
 		["erzaehler", "Ein gewaltiges Krachen. Dann Stille."],
 		["mcgonagall", "Mr. Filch. Gut, dass Sie da sind. Der Troll ist … erledigt."],
-		["filch", "Erledigt. Und wer erledigt DAS hier? Die Waschbecken! Die Tür! Dieser … GERUCH!"],
+		["filch", "Erledigt. Und wer erledigt DAS hier? Die Waschbecken! Die Kabinen! Die Tür! Dieser … GERUCH!"],
 		["snape", "Ich würde mich beeilen, Argus. Trollrotz trocknet schnell. Und dann hält er ewig."],
 		["quirrell", "Ich g-g-glaube, ich m-muss mich setzen …"],
 		["hermine", "Es war meine Schuld, Professor. Ich wollte ihn mir aus der Nähe ansehen …"],
@@ -809,7 +873,7 @@ func step_bathroom(fresh: bool) -> void:
 	leave.call()
 	# Aufräumen: Trollrotz wischen, Waschbecken reparieren, Tür wieder einhängen
 	var stains := [Vector3(20.5, Y0, -15.2), Vector3(24.8, Y0, -14.4), Vector3(23.0, Y0, -21.0), Vector3(18.6, Y0, -22.0), Vector3(28.4, Y0, -14.0), Vector3(13.0, Y0, -17.4)]
-	var NS: int = annex.sinks.size()
+	var NS: int = KAPUTT.size()
 	var st := { "wipe": 0, "fix": 0, "door": false }
 	var upd := func(): ui.set_objective("Räum das Mädchenklo auf: [b]Trollrotz wischen (%d/%d)[/b] · [b]Waschbecken reparieren (%d/%d)[/b] · [b]Tür einhängen (%d/1)[/b]" % [st.wipe, stains.size(), st.fix, NS, 1 if st.door else 0])
 	upd.call()
@@ -829,7 +893,7 @@ func step_bathroom(fresh: bool) -> void:
 			g.add_ansehen(1)
 		g.add_interact({ "pos": sp, "r": 1.4, "hold": 1.8, "label": "Trollrotz wischen", "on_progress": prog, "on_done": done })
 	# Reparieren: das Becken wird Stück für Stück aufgerichtet (mit Wackeln), Filch werkelt daran
-	for i in NS:
+	for i: int in KAPUTT:
 		var sp2: Vector3 = annex.sinks[i].global_position
 		var mk3 = g.add_marker(sp2, 2.0)
 		var prog2 := func(p: float):
@@ -858,7 +922,7 @@ func step_bathroom(fresh: bool) -> void:
 		st.wipe = stains.size()
 		st.fix = NS
 		st.door = true
-		for i in NS:
+		for i: int in KAPUTT:
 			annex.sink_k(i, 1.0)
 		annex.set_bath_door(false)
 	await g.wait_until(func(): return st.wipe >= stains.size() and st.fix >= NS and st.door)

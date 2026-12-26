@@ -47,6 +47,8 @@ var t := 0.0
 var last_say := -9.0
 var ansehen := 30.0
 var conf := 0
+var arten := {}              # was genau: { Art: Anzahl } (siehe Funde.ARTEN), Summe = conf
+var arten_dabei := {}        # davon noch in der Manteltasche
 var stamina := 1.0
 var chapter := 0
 var perks := {}            # in der Werkstatt gebraut/gebastelt (bleibt im Spielstand)
@@ -382,7 +384,7 @@ func choose(title: String, options: Array, info := "") -> int:
 	return r
 
 func write_save(ch: int, step: int) -> void:
-	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "collected": collected, "map": has_map, "perks": perks, "tunnels": tunnels_found,
+	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "arten": arten.duplicate(), "collected": collected, "map": has_map, "perks": perks, "tunnels": tunnels_found,
 		"sickel": sickel, "items": items, "day": day, "ruf": ruf.to_dict() }
 	if dev_mode != "":
 		return
@@ -496,7 +498,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	ui.title_menu.visible = false
 	sneak_on = false
 	if fresh:
-		ansehen = 30.0; conf = 0; collected = []; has_map = false; perks = {}
+		ansehen = 30.0; conf = 0; arten = {}; collected = []; has_map = false; perks = {}
 		tunnels_found = []
 		sickel = 0; items = {}; day = 1
 		ruf.reset()
@@ -506,7 +508,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		tunnels_found = []
 		for id in save.get("tunnels", []):
 			tunnels_found.append(String(id))
-		ansehen = float(save.get("ansehen", 30.0)); conf = int(save.get("conf", 0)); collected = save.get("collected", [])
+		ansehen = float(save.get("ansehen", 30.0)); conf = int(save.get("conf", 0)); arten = (save.get("arten", {}) as Dictionary).duplicate(); collected = save.get("collected", [])
 		has_map = bool(save.get("map", false))
 		perks = save.get("perks", {})
 	if ch >= 1:
@@ -518,6 +520,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	chapter = ch
 	Npc.gold_level = clampf(0.08 + float(ch) / 7.0, 0.0, 1.0)
 	conf_carried = 0
+	_arten_pruefen()
 	hp = 100.0
 	downed = false
 	ui.set_hp(hp)
@@ -755,6 +758,9 @@ func switch_actor(to: Actor) -> void:
 	if to == active:
 		return
 	active = to
+	cat_heim = to == filch       # war sie auf eigene Faust unterwegs, läuft sie zurück (kein Sprung durch die Luft)
+	cat_heim_t = 0.0
+	cat_weg = []
 	ui.set_char(to == cat)
 	ui.toast("Mrs. Norris" if to == cat else "Argus Filch", 1.2)
 	if to == cat:
@@ -974,6 +980,38 @@ func _process(dt: float) -> void:
 		inside = ins
 		audio.set_outdoors(not ins and castle != null)
 	_lantern(dt)
+	_brunnen(dt)
+
+# Hofbrunnen: Filch watet (langsam, es spritzt), Mrs. Norris springt sofort wieder heraus
+var _nass := false
+var _nass_t := 0.0
+var _katze_trocken := Vector3.ZERO
+func _brunnen(dt: float) -> void:
+	if castle == null:
+		return
+	var drin: bool = castle.im_brunnen(filch.global_position)
+	if drin != _nass:
+		_nass = drin
+		filch.wasser_mul = 0.5 if drin else 1.0
+		castle.spritzer(filch.global_position, 1.0 if drin else 0.5)
+		audio.play("splat", -6.0, 1.5 if drin else 1.8)
+		if drin:
+			bubble(filch, ["Na wunderbar. Nasse Socken.", "Und wer wischt das wieder auf? ICH.", "Kalt. KALT!", "Da liegen Sickel drin … nein. Ein Knopf."].pick_random(), 2.4)
+	if drin and filch.speed > 0.4:
+		_nass_t -= dt
+		if _nass_t <= 0.0:
+			_nass_t = 0.45
+			castle.spritzer(filch.global_position, 0.35)
+			audio.play("splat", -16.0, 1.9)
+	if castle.im_brunnen(cat.global_position):
+		castle.spritzer(cat.global_position, 0.6)
+		audio.play("splat", -8.0, 2.0)
+		audio.play("meow", -4.0, 1.25)
+		bubble(cat, "FAUCH!", 1.4, 0.9)
+		place_actor(cat, _katze_trocken + Vector3.UP * 0.05)
+		cat.velocity = Vector3.UP * 3.0
+	elif cat.is_on_floor():
+		_katze_trocken = cat.global_position
 
 # Führungslicht nur für Filch und Mrs. Norris (Ebene 2), damit Stoff und Gesicht auch im Dunkeln lesbar bleiben
 var fill_l: OmniLight3D
@@ -1076,8 +1114,49 @@ func _cat_cross(pts: Array) -> void:
 	cat.set_physics_process(true)
 	cat_hopping = false
 
+# Rückweg der Katze nach dem Wechsel mit Q
+var cat_heim := false
+var cat_heim_t := 0.0
+var cat_weg: Array = []
+var _cat_plan_t := 0.0
+func _cat_heimweg(dt: float) -> bool:
+	if not cat_heim:
+		return false
+	cat_heim_t += dt
+	_cat_plan_t -= dt
+	var c := cat.global_position
+	var f := filch.global_position
+	var weit := Vector2(c.x - f.x, c.z - f.z).length()
+	if (weit < 2.2 and absf(c.y - f.y) < 1.2) or cat_heim_t > 25.0:
+		cat_heim = false
+		return false
+	var sp := get_world_3d().direct_space_state
+	if cat_weg.is_empty() or _cat_plan_t <= 0.0 or f.distance_to(cat_weg[-1]) > 2.5:
+		_cat_plan_t = 2.0
+		cat_weg = [f] if Wege.gerade(sp, c, f, 0.14) else Wege.weg(sp, c, f, 0.14)
+		if cat_weg.is_empty():
+			# kein Fußweg (anderes Stockwerk, Lücke): außer Sicht nachkommen
+			if screen_pos(c) == null or c.distance_to(camera.global_position) > 14.0 or cat_heim_t > 4.0:
+				cat_heim = false
+				return false
+			cat_weg = [f]
+	while cat_weg.size() > 1 and Vector2(cat_weg[0].x - c.x, cat_weg[0].z - c.z).length() < 0.4:
+		cat_weg.pop_front()
+	var d: Vector3 = cat_weg[0] - c
+	d.y = 0.0
+	cat.input_dir = d.normalized()
+	cat.want_run = weit > 3.5
+	if cat.speed < 0.4 and cat_heim_t > 0.5:
+		cat_stuck += dt
+		if cat_stuck > 0.4 and cat.is_on_floor():
+			cat.jump()
+			cat_stuck = 0.0
+	return true
+
 func cat_follow(dt: float) -> void:
 	if _cat_stream(dt):
+		return
+	if _cat_heimweg(dt):
 		return
 	var tgt := filch.global_position - filch.forward() * 1.1 + Vector3(sin(filch.yaw + 1.6), 0, cos(filch.yaw + 1.6)) * 0.7
 	var d := tgt - cat.global_position
@@ -1163,7 +1242,11 @@ func add_item(id: String, n := 1) -> void:
 	if int(items[id]) <= 0:
 		items.erase(id)
 
-func add_conf(n: int) -> void:
+func add_conf(n: int, art := "") -> void:
+	for i in n:
+		var a: String = art if art != "" else Funde.ZUFALL.pick_random()
+		arten[a] = int(arten.get(a, 0)) + 1
+		arten_dabei[a] = int(arten_dabei.get(a, 0)) + 1
 	conf += n
 	conf_carried += n
 	ui.set_conf(conf_carried, conf - conf_carried)
@@ -1182,6 +1265,7 @@ func _vitals(dt: float) -> void:
 		if an != null and an.zone == "buero":
 			ui.toast("%d konfiszierte Sache%s ins Regal gestellt. Hier ist sie sicher." % [conf_carried, "" if conf_carried == 1 else "n"], 2.4)
 			conf_carried = 0
+			arten_dabei = {}
 			ui.set_conf(conf_carried, conf)
 			an.fill_shelf(conf)
 
@@ -1214,8 +1298,49 @@ func sneak_mul() -> float:
 func stored_conf() -> int:
 	return conf - conf_carried
 
-func spend_conf(n: int) -> void:
+func art_da(art: String) -> int:
+	return int(arten.get(art, 0))
+
+# bestimmte Sachen hergeben (erst aus dem Regal, dann aus der Tasche)
+func nimm_art(art: String, n: int) -> void:
+	n = mini(n, art_da(art))
+	arten[art] = art_da(art) - n
+	if arten[art] <= 0:
+		arten.erase(art)
+	var rest := maxi(0, int(arten_dabei.get(art, 0)) - art_da(art))
+	if rest > 0:
+		arten_dabei[art] = int(arten_dabei[art]) - rest
+		conf_carried -= rest
 	conf -= n
+	_conf_neu()
+
+# irgendwas hergeben: immer das, wovon am meisten da ist
+func spend_conf(n: int) -> void:
+	for i in n:
+		var best := ""
+		for a in arten:
+			if best == "" or int(arten[a]) > int(arten[best]):
+				best = a
+		if best == "":
+			return
+		nimm_art(best, 1)
+
+# alte Spielstände kennen nur die Anzahl
+func _arten_pruefen() -> void:
+	var s := 0
+	for a in arten.keys():
+		arten[a] = int(arten[a])
+		s += arten[a]
+	var i := 0
+	while s < conf:
+		var a: String = Funde.ZUFALL[(i * 5 + 1) % Funde.ZUFALL.size()]
+		arten[a] = int(arten.get(a, 0)) + 1
+		s += 1
+		i += 1
+	conf = s
+	arten_dabei = {}
+
+func _conf_neu() -> void:
 	ui.set_conf(conf_carried, conf - conf_carried)
 	var an = level_root.get_node_or_null("Annex") if level_root else null
 	if an:
@@ -1224,8 +1349,8 @@ func spend_conf(n: int) -> void:
 func _on_filch_landed(drop: float) -> void:
 	# Fallschaden erst ab gut 4 m, und mild: vom 3. Stock (15 m) knapp die Hälfte
 	if drop > 4.2:
-		hurt((drop - 4.2) * (2.0 if perks.has("tee") else 4.0), "Autsch! Filchs Knie knacken bedenklich.")
-	if freeroam != null and drop > (4.6 if perks.has("tee") else 3.4) and not downed:
+		hurt((drop - 4.2) * (2.0 if perks.has("tee") else 4.0) * (0.75 if perks.has("zaeh") else 1.0), "Autsch! Filchs Knie knacken bedenklich.")
+	if freeroam != null and drop > (5.4 if perks.has("tee") else 4.4) and not downed:
 		ruf.start_hobble()
 
 func knocked_out() -> void:
@@ -1239,22 +1364,27 @@ func knocked_out() -> void:
 	await ui.fade(1.0, 0.6)
 	filch.model.rotation.x = 0.0
 	var lost := conf_carried
+	for a in arten_dabei:
+		arten[a] = art_da(a) - int(arten_dabei[a])
+		if arten[a] <= 0:
+			arten.erase(a)
+	arten_dabei = {}
 	conf -= conf_carried
 	conf_carried = 0
 	ui.set_conf(conf_carried, conf)
 	var an = level_root.get_node_or_null("Annex") if level_root else null
 	var bed_msg := ""
 	if freeroam != null:
-		# offene Welt: Filch wacht auf seiner Pritsche auf – Tag/Nacht ist vorbei, ein paar Sickel fehlen
+		# offene Welt: Filch wacht auf seinem Klappbett auf – Tag/Nacht ist vorbei, ein paar Sickel fehlen
 		var lost_s := mini(10, int(ceil(sickel * 0.2)))
 		sickel -= lost_s
 		ui.set_money(sickel)
-		place_actor(filch, Vector3(2.0, Annex.Y0, -62.6), PI / 2)
+		place_actor(filch, FreeRoam.BETT_VOR, 0.0)
 		place_actor(cat, Vector3(1.2, Annex.Y0, -62.0), PI)
 		var was_night: bool = dark_level
 		freeroam.set_daytime(was_night)
 		ruf.heal()
-		bed_msg = "Filch wacht auf seiner Pritsche auf. %s ist vorbei.%s" % ["Die Nacht" if was_night else "Der Tag", ("\n[font_size=18]Beim Arzt (Madam Pomfrey) gelassen: %d Sickel.[/font_size]" % lost_s) if lost_s > 0 else ""]
+		bed_msg = "Filch wacht auf seinem Klappbett auf. %s ist vorbei.%s" % ["Die Nacht" if was_night else "Der Tag", ("\n[font_size=18]Beim Arzt (Madam Pomfrey) gelassen: %d Sickel.[/font_size]" % lost_s) if lost_s > 0 else ""]
 	elif an != null:
 		place_actor(filch, Vector3(0.0, Annex.Y0, -61.5), PI)
 		place_actor(cat, Vector3(0.8, Annex.Y0, -61.0), PI)
@@ -1400,8 +1530,11 @@ func add_pickup(id: String, node: Node3D, pos: Vector3, on_pick: Callable) -> vo
 func update_pickups(dt: float) -> void:
 	for p in pickups.duplicate():
 		var n: Node3D = p.node
-		n.rotation.y += dt * 2.0
-		n.position.y = p.base + 0.25 + sin(t * 3.0 + p.base * 7.0) * 0.12
+		if n.has_meta("liegt"):
+			(n.get_meta("glanz") as Sprite3D).modulate.a = 0.14 + 0.1 * sin(t * 2.6 + n.position.x)
+		else:
+			n.rotation.y += dt * 2.0
+			n.position.y = p.base + 0.25 + sin(t * 3.0 + p.base * 7.0) * 0.12
 		var fp := filch.global_position
 		if Vector2(n.position.x - fp.x, n.position.z - fp.z).length() < 1.15 and absf(fp.y - p.base) < 1.0:
 			pickups.erase(p)

@@ -32,16 +32,8 @@ func run(start := 0) -> void:
 	armor.rotation.y = PI / 2
 	castle._shadows(armor)
 	castle.add_box_collider({ "minX": -3.8, "maxX": -2.8, "minZ": -42.5, "maxZ": -41.5, "top": 2.2, "bottom": 0.0 })
-	# Sammelobjekte: liegengebliebene Stinkbomben
-	var sb := [Vector3(-12, 0, -16), Vector3(12, 0, -14), Vector3(-2, 0, 10), Vector3(16, 0, 16), Vector3(-17, 1.2, -18), Vector3(6, 0, 4),
-		Vector3(0, 0, -30), Vector3(2.5, 0, -56), Vector3(-18, 1.2, 2), Vector3(18.5, 0, -18)]
-	for i in sb.size():
-		var on_pick := func():
-			g.add_conf(1)
-			g.ansehen = minf(100.0, g.ansehen + 1.0)
-			g.ui.set_ansehen(g.ansehen)
-			g.ui.toast("Stinkbombe konfisziert!", 1.2)
-		g.add_pickup("c1_sb_%d" % i, make_stinkbomb(), sb[i], on_pick)
+	# Fundsachen im ganzen Schloss, nicht nur auf dem Hof
+	Funde.kapitel(g, 1)
 	if start >= 3:
 		armor_done = true
 	var steps := [step_intro, step_peeves, step_armor, step_trail, step_catch, step_outro]

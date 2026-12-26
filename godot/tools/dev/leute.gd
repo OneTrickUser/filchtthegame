@@ -6,6 +6,8 @@ func _ready():
 	for l in [[Vector3(2.2,3.2,2.9),Color(1,.88,.72),4.0],[Vector3(-2.8,2.2,1.9),Color(.6,.72,1),1.8],[Vector3(-.8,3.0,-2.8),Color(.85,.9,1),4.0]]:
 		var s := SpotLight3D.new(); add_child(s); s.look_at_from_position(l[0], Vector3(0,1.1,0)); s.light_color=l[1]; s.light_energy=l[2]; s.spot_range=14; s.spot_angle=40; s.shadow_enabled=true; s.shadow_blur=1.5
 	var fl := MeshInstance3D.new(); var pm := PlaneMesh.new(); pm.size=Vector2(12,12); fl.mesh=pm; var fm := StandardMaterial3D.new(); fm.albedo_color=Color(.2,.2,.21); fl.material_override=fm; add_child(fl)
+	var frei := OS.get_environment("FREI") != ""       # durchsichtiger Hintergrund für die Porträts, dazu die Augenpunkte im Log
+	if frei: get_viewport().transparent_bg = true; e.background_mode = Environment.BG_CLEAR_COLOR; e.ssao_enabled = false; fl.visible = false
 	var cam := Camera3D.new(); add_child(cam); cam.fov=22; cam.current=true
 	get_viewport().msaa_3d = Viewport.MSAA_4X
 	var spd := float(OS.get_environment("SPD"))
@@ -46,11 +48,23 @@ func _ready():
 				"ganz": cam.fov = 22; cam.look_at_from_position(Vector3(.9, h*.62, 2.85*h), Vector3(0,h*.50,0))
 				"kopf": cam.fov = 14; cam.look_at_from_position(Vector3(.45, ey+.05, 1.75), Vector3(0,ey-.02,0.03))
 				"seite": cam.fov = 22; cam.look_at_from_position(Vector3(2.8*h, h*.62, .5), Vector3(0,h*.50,0))
+				"profil": cam.fov = 13; cam.look_at_from_position(Vector3(1.75, ey+.05, .35), Vector3(0,ey-.02,-.06))
 				"hinten": cam.fov = 22; cam.look_at_from_position(Vector3(-1.2, h*.66, -2.7*h), Vector3(0,h*.50,0))
+				"oben" when frei:
+					cam.fov = 15; cam.look_at_from_position(Vector3(.6, ey+.12, 2.3), Vector3(0,ey-.13,0)); var sk: Skeleton3D = m.get_meta("skel"); var gr := get_viewport().get_visible_rect().size
+					for b in ["eye.L", "eye.R"]: var q: Vector2 = cam.unproject_position(sk.global_transform * sk.get_bone_global_pose(sk.find_bone(b)).origin) / gr; print("AUGE %s %.4f %.4f" % [ps, q.x, q.y])
 				"oben": cam.fov = 18; cam.look_at_from_position(Vector3(.7, ey+.15, 2.3), Vector3(0,ey-.22,0))
 			await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(OS.get_environment("OUTD")+"/"+ps+"_"+v+".png")
+			if frei:      # Haut/Stoff schreiben kein Alpha → zweites Bild vor anderem Grund, die Maske ergibt sich aus dem Unterschied
+				get_viewport().transparent_bg = false; e.background_mode = Environment.BG_COLOR
+				for gk in 2:
+					e.background_color = [Color(0, 0.6, 0), Color(0.6, 0, 0.6)][gk]
+					await get_tree().process_frame
+					await RenderingServer.frame_post_draw
+					get_viewport().get_texture().get_image().save_png(OS.get_environment("OUTD")+"/"+ps+"_grund%d.png" % gk)
+				get_viewport().transparent_bg = true; e.background_mode = Environment.BG_CLEAR_COLOR
 		m.queue_free()
 		await get_tree().process_frame
 	get_tree().quit()

@@ -24,6 +24,7 @@ var houses: Array = []         # Rect2 (Weltkoordinaten x/z)
 var lamps: Array = []          # Vector2
 var coaches: Array = []        # Node3D
 var gate_l: Node3D
+var zaunteile: Array = []      # [Knoten, Mitte, Gierwinkel, ist Pfosten]
 var gate_r: Node3D
 var gate_col: StaticBody3D
 
@@ -160,11 +161,13 @@ func fence(a: Vector2, b: Vector2, posts := true) -> void:
 		var n := maxi(1, roundi(L / 2.4))
 		for i in n + 1:
 			var p := a.lerp(b, float(i) / n)
-			prop("Zaunpfosten", Vector3(p.x, 0, p.y), p.x * 7.0 + p.y)
+			var po := prop("Zaunpfosten", Vector3(p.x, 0, p.y), p.x * 7.0 + p.y)
+			zaunteile.append([po, p, yaw, true])
 			if i < n:
 				var q := a.lerp(b, (i + 0.5) / n)
 				var f := prop("Zaunfeld", Vector3(q.x, 0, q.y), yaw + (PI if i % 2 else 0.0))
 				f.scale.z = L / n / 2.4
+				zaunteile.append([f, q, yaw, false])
 	add_collider(Vector3(mid.x, 0.8, mid.y), Vector3(0.3, 1.6, L + 0.3), yaw)
 
 func build_yard_fences() -> void:
@@ -271,8 +274,12 @@ func build_path() -> void:
 			var t := (b - a).normalized()
 			var side := 1.0 if k % 2 == 0 else -1.0
 			var lp := p + Vector2(-t.y, t.x) * side * (PATH_W / 2.0 + 0.2)
-			if STREAM.grow(1.0).has_point(lp):
+			if STREAM.grow(2.6).has_point(lp):
 				continue
+			# dem fallenden Baum aus dem Weg: ein Stück den Weg hinauf
+			var fall := Geometry2D.get_closest_point_to_segment(lp, LOG_C - _log_dir() * 4.0, LOG_C + _log_dir() * 5.5)
+			if fall.distance_to(lp) < 3.0:
+				lp += t * (3.2 - (lp - fall).dot(t))
 			lamp_post(lp, k % 2 == 0)
 			k += 1
 
@@ -531,11 +538,155 @@ func build_stream() -> void:
 			continue
 		var r := rng.randf_range(0.15, 0.35)
 		rock(Vector3(x, -0.06, z), r * 2.6)
-	# Trittsteine
+	_bruecke_bauen()
+	# Pfeiler der Brücke – nach dem Einsturz die Trittsteine
 	for s in STONES:
 		prop("Trittstein", Vector3(s.x, 0, s.y), s.y * 5.0, { "mat": { "Fels": stone_m } })
 		add_collider(Vector3(s.x, STONE_TOP / 2.0, s.y), Vector3(0.8, STONE_TOP, 0.8))
 	sign_board(Vector3(15.6, 1.2, -86.2), 1.3, 0.4, "Vorsicht, nass!", PI, Color(0.2, 0.13, 0.07), 40)
+
+# ---------------- Holzbrücke (bricht unter der letzten Kutsche) ----------------
+const BR_X := 13.05
+const BR_Z0 := -86.9
+const BR_Z1 := -95.1
+const BR_H := 0.5
+var bruecke: Array = []        # [Knoten, Endlage (Transform3D) oder null, Zeitversatz]
+var br_kaputt := false
+var _br_tw: Array = []
+
+# Fahrbahnhöhe: Rampe – gerade – Rampe
+func bruecke_y(z: float) -> float:
+	if br_kaputt or z > BR_Z0 or z < BR_Z1:
+		return 0.0
+	return BR_H * smoothstep(0.0, 1.0, clampf(minf(BR_Z0 - z, z - BR_Z1) / 1.3, 0.0, 1.0))
+
+func _bruecke_bauen() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	var holz := HdMat.surf("beam", Color(0.36, 0.29, 0.22), { "local_space": true, "scale": 1.2 })
+	var alt := HdMat.surf("beam", Color(0.27, 0.22, 0.17), { "local_space": true, "scale": 1.2 })
+	var teil := func(size: Vector3, m: Material, p: Vector3, b := Basis()) -> MeshInstance3D:
+		var mi := MeshInstance3D.new()
+		mi.mesh = HdMat.box(size, 0.015)
+		mi.material_override = m
+		mi.transform = Transform3D(b, p)
+		root.add_child(mi)
+		return mi
+	# Endlage: an den Ufern liegen Bohlen herum, der Rest treibt ab
+	var ende := func(p: Vector3, i: int) -> Variant:
+		if p.z > STREAM.end.y - 0.4 or p.z < STREAM.position.y + 0.4 or i % 4 == 0:
+			var ufer := STREAM.end.y + 0.25 if p.z > STREAM.get_center().y else STREAM.position.y - 0.25
+			var sd := 1.0 if rng.randf() < 0.5 else -1.0
+			var q := Vector3(BR_X + sd * rng.randf_range(1.7, 2.6), 0.05 + rng.randf() * 0.1, ufer + rng.randf_range(-0.7, 0.7) * 1.2)
+			return Transform3D(Basis(Vector3.UP, rng.randf_range(-0.9, 0.9)) * Basis(Vector3.BACK, rng.randf_range(-0.16, 0.16)), q)
+		return null
+	var n := 27
+	for i in n:
+		var z := lerpf(BR_Z0 - 0.15, BR_Z1 + 0.15, float(i) / (n - 1))
+		var y := bruecke_y(z)
+		var steig := atan2(bruecke_y(z - 0.1) - bruecke_y(z + 0.1), 0.2)
+		var mi: MeshInstance3D = teil.call(Vector3(3.5 + rng.randf_range(-0.1, 0.1), 0.07, 0.285), holz if i % 3 else alt, Vector3(BR_X + rng.randf_range(-0.03, 0.03), y - 0.035, z), Basis(Vector3.RIGHT, steig) * Basis(Vector3.UP, rng.randf_range(-0.012, 0.012)))
+		bruecke.append([mi, ende.call(mi.position, i), 0.0])
+	for sd in [-1.0, 1.0]:
+		# Längsbalken unter den Bohlen (je zwei Hälften)
+		for h in 2:
+			var z0 := -88.0 - h * 3.0
+			var mi: MeshInstance3D = teil.call(Vector3(0.2, 0.24, 3.0), alt, Vector3(BR_X + sd * 1.35, BR_H - 0.19, z0 - 1.5))
+			bruecke.append([mi, null, 0.0])
+		# Geländer: Pfosten und Handlauf
+		for k in 5:
+			var z := -87.9 - k * 1.55
+			var mi: MeshInstance3D = teil.call(Vector3(0.1, 1.0, 0.1), alt, Vector3(BR_X + sd * 1.66, bruecke_y(z) + 0.42, z))
+			bruecke.append([mi, ende.call(mi.position + Vector3(0, 0, 1.0 if k < 2 else -1.0), 0) if k in [0, 4] else null, 0.0])
+			if k < 4:
+				for y in [0.5, 0.86]:
+					var ya := bruecke_y(z)
+					var yb := bruecke_y(z - 1.55)
+					var hl: MeshInstance3D = teil.call(Vector3(0.05, 0.09, 1.62), holz, Vector3(BR_X + sd * 1.66, (ya + yb) / 2.0 + y, z - 0.775), Basis(Vector3.RIGHT, atan2(yb - ya, 1.55)))
+					bruecke.append([hl, null, 0.0])
+
+# Bruch läuft von der Kutsche aus rückwärts durch die Brücke
+func bruecke_einsturz(ab_z: float) -> void:
+	br_kaputt = true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 12
+	for e in bruecke:
+		var mi: MeshInstance3D = e[0]
+		var a := mi.transform
+		var z: Variant = e[1]
+		var warte := absf(a.origin.z - ab_z) * 0.13 + rng.randf() * 0.12
+		var ax := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.3, 0.3), rng.randf_range(-1, 1)).normalized()
+		var dreh := rng.randf_range(0.7, 2.4)
+		var tw := root.create_tween()
+		_br_tw.append(tw)
+		tw.tween_interval(warte)
+		if z == null:
+			# fällt ins Wasser, taucht unter und treibt nach Westen ab
+			var tief := a.origin + Vector3(rng.randf_range(-0.5, 0.2), -a.origin.y - 0.02, rng.randf_range(-0.3, 0.3))
+			var fall := func(k: float): mi.transform = Transform3D(Basis(ax, dreh * k) * a.basis, a.origin.lerp(tief, k * k))
+			tw.tween_method(fall, 0.0, 1.0, 0.5)
+			var flach := Basis(Vector3.UP, rng.randf_range(-1.2, 1.2))
+			var treib := func(k: float):
+				var b := Quaternion((Basis(ax, dreh) * a.basis).orthonormalized()).slerp(Quaternion(flach), minf(1.0, k * 4.0))
+				mi.transform = Transform3D(Basis(b), tief + Vector3(-9.0 * k, 0.03 * sin(k * 40.0) - 0.5 * smoothstep(0.75, 1.0, k), 0.0))
+			tw.tween_method(treib, 0.0, 1.0, rng.randf_range(5.0, 7.5))
+		else:
+			var fin: Transform3D = z
+			var flug := func(k: float):
+				var b := Quaternion(a.basis.orthonormalized()).slerp(Quaternion(fin.basis), k) * Quaternion(Vector3.RIGHT, (1.0 - k) * k * 6.0 * dreh)
+				mi.transform = Transform3D(Basis(b), a.origin.lerp(fin.origin, k) + Vector3.UP * sin(k * PI) * 0.8)
+			tw.tween_method(flug, 0.0, 1.0, rng.randf_range(0.6, 0.9))
+	for k in 5:
+		_spritzer(Vector3(BR_X + rng.randf_range(-1.2, 1.2), 0.1, STREAM.position.y + 0.8 + k * 1.1), 0.15 + absf(STREAM.position.y + 0.8 + k * 1.1 - ab_z) * 0.13)
+
+func _spritzer(p: Vector3, warte: float) -> void:
+	var s := GPUParticles3D.new()
+	s.position = p
+	s.amount = 46
+	s.lifetime = 0.9
+	s.one_shot = true
+	s.explosiveness = 0.9
+	s.emitting = false
+	var pm := ParticleProcessMaterial.new()
+	pm.direction = Vector3.UP
+	pm.spread = 38.0
+	pm.initial_velocity_min = 1.6
+	pm.initial_velocity_max = 4.6
+	pm.gravity = Vector3(0, -9.8, 0)
+	pm.scale_min = 0.4
+	pm.scale_max = 1.2
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(0.7, 0.02, 0.4)
+	s.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2(0.09, 0.09)
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.albedo_color = Color(0.75, 0.85, 0.95, 0.75)
+	m.albedo_texture = puff_tex()
+	q.material = m
+	s.draw_pass_1 = q
+	root.add_child(s)
+	var tw := root.create_tween()
+	tw.tween_interval(warte)
+	tw.tween_callback(s.restart)
+	tw.tween_interval(1.5)
+	tw.tween_callback(s.queue_free)
+
+# Endzustand (auch nach dem Überspringen)
+func bruecke_fertig() -> void:
+	br_kaputt = true
+	for tw: Tween in _br_tw:
+		tw.kill()
+	_br_tw = []
+	for e in bruecke:
+		var mi: MeshInstance3D = e[0]
+		if e[1] == null:
+			mi.queue_free()
+		else:
+			mi.transform = e[1]
+	bruecke = []
 
 func in_stream(p: Vector3) -> bool:
 	return STREAM.has_point(Vector2(p.x, p.z))
@@ -561,10 +712,53 @@ func fall_tree() -> void:
 	var axis := Vector3(n.y, 0, -n.x).normalized()
 	var tw := root.create_tween()
 	tw.tween_method(func(a: float): log_pivot.basis = Basis(axis, a), 0.0, PI / 2.0 - 0.06, 1.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	root.get_tree().create_timer(1.18).timeout.connect(_zaun_bruch)
 	await tw.finished
 	var mid := (log_a + log_b) / 2.0
 	add_collider(Vector3(mid.x, 0.45, mid.y), Vector3(0.75, 0.9, 8.0), atan2(n.x, n.y))
 	log_fallen = true
+
+# Der Stamm zerschlägt die Zäune, auf die er fällt: Felder zersplittern, Pfosten knicken um
+func _zaun_bruch() -> void:
+	var n := _log_dir()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var holz := HdMat.surf("beam", Color(0.33, 0.27, 0.21), { "local_space": true, "scale": 1.4 })
+	for z in zaunteile:
+		var c: Vector2 = z[1]
+		var nah := Geometry2D.get_closest_point_to_segment(c, log_a, log_b)
+		var dist := nah.distance_to(c)
+		var node: Node3D = z[0]
+		if z[3]:
+			if dist < 1.0:
+				var weg := Vector3(c.x - nah.x, 0, c.y - nah.y) + Vector3(0.02, 0, 0.02)
+				var ax := Vector3.UP.cross(weg.normalized()).normalized()
+				var b0 := node.basis
+				var win := rng.randf_range(0.8, 1.25)
+				var tw := root.create_tween()
+				tw.tween_method(func(k: float): node.basis = Basis(ax, win * k) * b0, 0.0, 1.0, 0.28).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			continue
+		if dist > 1.35:
+			continue
+		node.visible = false
+		var laengs := Vector3(sin(z[2]), 0, cos(z[2]))
+		for i in 7:
+			var L := rng.randf_range(0.45, 1.15)
+			var st := MeshInstance3D.new()
+			st.mesh = HdMat.box(Vector3(0.035, rng.randf_range(0.09, 0.13), L), 0.008)
+			st.material_override = holz
+			root.add_child(st)
+			var a := Vector3(c.x, rng.randf_range(0.35, 1.0), c.y) + laengs * rng.randf_range(-0.9, 0.9)
+			var raus := Vector3(n.x, 0, n.y) * rng.randf_range(-0.3, 1.1) + laengs * rng.randf_range(-1.1, 1.1)
+			var e := Vector3(a.x, 0.04 + 0.035 * (i % 3), a.z) + raus
+			var r0 := Quaternion(Basis(Vector3.UP, z[2]))
+			var r1 := Quaternion(Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.FORWARD, PI / 2 + rng.randf_range(-0.12, 0.12)))
+			var dreh := rng.randf_range(-5.0, 5.0)
+			var flug := func(k: float):
+				st.position = a.lerp(e, k) + Vector3.UP * sin(k * PI) * 0.7
+				st.quaternion = Quaternion(Vector3.RIGHT, dreh * (1.0 - k)) * r0.slerp(r1, k)
+			flug.call(0.0)
+			root.create_tween().tween_method(flug, 0.0, 1.0, rng.randf_range(0.4, 0.75))
 
 func past_log(p: Vector3) -> bool:
 	var d := (Vector2(16, -72) - Vector2(10, -60)).normalized()
@@ -573,6 +767,8 @@ func past_log(p: Vector3) -> bool:
 # Bodenhöhe für Figuren ohne Physik (Zwillinge hüpfen über Stamm und Steine)
 func ground_at(x: float, z: float, _y: float) -> float:
 	var p := Vector2(x, z)
+	if not br_kaputt and absf(x - BR_X) < 1.7 and z < BR_Z0 and z > BR_Z1:
+		return bruecke_y(z)
 	if log_fallen:
 		var ab := log_b - log_a
 		var k := clampf((p - log_a).dot(ab) / ab.length_squared(), 0.0, 1.0)

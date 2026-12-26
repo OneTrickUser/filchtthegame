@@ -235,7 +235,7 @@ func _ground() -> void:
 	add_child(gp)
 	# Begrenzung: Schloss (N), Wald (W), Feldzaun (O), Tor (S)
 	wall_line(Vector2(-70, -46), Vector2(92, -46))
-	wall_line(Vector2(-68, -46), Vector2(-68, 128))
+	wall_line(Vector2(-64.7, -46), Vector2(-64.7, 128))      # genau am Waldzaun, damit man sieht, wo Schluss ist
 	wall_line(Vector2(90, -46), Vector2(90, 128))
 	wall_line(Vector2(-70, 126), Vector2(92, 126))
 
@@ -407,7 +407,7 @@ func _forest() -> void:
 	# Gatter am Waldrand
 	pr("Waldgatter", FOREST_GATE)
 	castle.add_box_collider({ "minX": FOREST_GATE.x - 0.25, "maxX": FOREST_GATE.x + 0.25, "minZ": FOREST_GATE.z - 2.05, "maxZ": FOREST_GATE.z + 2.05, "top": Y + 1.6, "bottom": Y }, true, 5)
-	for e in [[Vector2(-64, 54.05), Vector2(-64.6, 66)], [Vector2(-64, 49.95), Vector2(-64.8, 38)]]:
+	for e in [[Vector2(-64, 54.05), Vector2(-64.3, 66)], [Vector2(-64, 49.95), Vector2(-64.3, 38)], [Vector2(-64.3, 66), Vector2(-64.3, 124)], [Vector2(-64.3, 38), Vector2(-64.3, -30)]]:
 		_fence(e[0], e[1])
 	put_sign("Verbotener Wald", FOREST_GATE + Vector3(2.0, 1.6, -2.8), PI / 2, 32)
 	placeholder(FOREST_GATE + Vector3(2.0, 0, 0), "Verbotener Wald",

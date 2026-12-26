@@ -84,7 +84,7 @@ func _build(id: String) -> void:
 		return
 	match id:
 		"teppich":
-			annex.teppich(Vector3(0.9, 0.012, -62.6), 3.6, 2.4, PI / 2)
+			annex.teppich(Vector3(0.35, 0.012, -62.4), 3.6, 2.4, PI / 2)
 		"gemaelde":
 			# Rückwand, rechts neben der Fackel
 			annex.pr("Bild_Norris", Vector3(2.4, 1.95, -67.0))

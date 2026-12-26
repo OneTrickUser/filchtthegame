@@ -17,6 +17,17 @@ func shot(name: String) -> void:
 	m.get_viewport().get_texture().get_image().save_png(dir + "/" + name + ".png")
 	out("shot " + name)
 
+# n Bilder im Abstand dt (dazwischen kein 3D, das ist mit Software-Grafik langsam)
+func serie(name: String, n: int, dt: float) -> void:
+	for i in n:
+		m.get_viewport().disable_3d = true
+		await secs(dt)
+		m.get_viewport().disable_3d = false
+		for q in 2:
+			await m.get_tree().process_frame
+		await shot("%s_%d" % [name, i])
+	m.get_viewport().disable_3d = true
+
 func frames(n: int) -> void:
 	for i in n:
 		await m.get_tree().process_frame
@@ -288,6 +299,13 @@ func run(main, mode: String) -> void:
 		out("Gesamt %.2f Mio Dreiecke, %d Netze" % [ges / 1e6, ks.size()])
 		for k in ks.slice(0, 26):
 			out("%8d k · %5d Stück · %4d Objekte · %s" % [sum[k][0] / 1000, sum[k][1], sum[k][2], k])
+	elif mode == "skript":           # beliebiger Testablauf aus einer Datei (SKRIPT=/pfad.gd mit func lauf(m, d))
+		var gs := GDScript.new()
+		gs.source_code = FileAccess.get_file_as_string(OS.get_environment("SKRIPT"))
+		if gs.reload() == OK:
+			await gs.new().lauf(m, self)
+		out("fertig")
+		OS.kill(OS.get_process_id())
 	elif mode == "ride":
 		m.start_game(0, Prologue.ARRIVAL, true)
 		for k in (int(OS.get_environment("BILDER")) if OS.has_environment("BILDER") else 24):
@@ -1046,8 +1064,24 @@ func ramp_test() -> void:
 	var lp1: Vector3 = r1.body.to_local(m.filch.global_position)
 	out("Mitfahren: lokal vorher %s nachher %s, Stellung %d, global %s" % [lp0, lp1, r1.i, m.filch.global_position])
 	await walk_near(m.filch, r1.body.to_global(an.ramp_local(r1, 1.0)), 4.0)
-	await walk_near(m.filch, Vector3(24.0, Y, 13.0), 2.0)
-	out("Nordinsel: %s (soll y~%.1f)" % [m.filch.global_position, Y + 7.5])
+	var ziel: Vector3 = [Annex.INSELN[0], Annex.INSELN[1], Annex.INSELN[3]][r1.i]
+	await walk_near(m.filch, Vector3(ziel.x, Y, ziel.z), 3.0)
+	out("Insel %d: %s (soll y~%.1f)" % [r1.i, m.filch.global_position, Y + ziel.y])
+	# jede Treppe in jeder Stellung einmal hoch oder runter laufen
+	for ri in an.ramps.size():
+		var r: Dictionary = an.ramps[ri]
+		for zi in r.ziele.size():
+			for q in an.ramps:           # die anderen aus dem Weg
+				if q != r:
+					an._set_ramp(q, 0, true)
+			an._set_ramp(r, zi, true)
+			await frames(4)
+			place(m.filch, r.body.to_global(an.ramp_local(r, 0.15)) + Vector3(0, 0.3, 0), 0.0)
+			await frames(6)
+			var tip: Vector3 = r.body.to_global(Vector3(-r.L - 0.6, r.rise, 0))
+			await walk_near(m.filch, tip, 6.0)
+			var d: float = m.filch.global_position.distance_to(tip)
+			out("Treppe %d Stellung %d: Abstand %.2f %s" % [ri + 1, zi, d, "OK" if d < 1.0 else "FEHLER %s soll %s" % [m.filch.global_position, tip]])
 	# Fallschaden: von der Nordgalerie-Höhe in die Tiefe
 	m.hp = 100.0
 	place(m.filch, Vector3(18.0, Y + 15.2, 0.0), 0.0)

@@ -87,7 +87,7 @@ func setup(game) -> void:
 		add_child(hd.model)
 	# Körper zum Anrempeln (Filch läuft nicht durch den Troll hindurch)
 	var sb := StaticBody3D.new()
-	sb.collision_layer = 1
+	sb.collision_layer = 16
 	var cs := CollisionShape3D.new()
 	var cap := CapsuleShape3D.new()
 	cap.radius = 0.85
@@ -180,11 +180,32 @@ func knock_out() -> void:
 	manual = true
 	watching = false
 	cone.visible = false
-	rotation = Vector3(-PI / 2.0 + 0.1, yaw, 0.2)
-	arm_l.rotation.x = -2.6
-	arm_r.rotation.x = -2.2
-	leg_l.rotation.x = 0.3
-	leg_r.rotation.x = -0.2
+	# flach auf dem Rücken, Arme und Beine von sich gestreckt
+	rotation = Vector3(-PI / 2.0, yaw, 0.0)
+	position.y += KO_H
+	_ko_kollision()
+
+const KO_H := 0.47          # halbe Rückendicke
+func _ko_kollision() -> void:
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 1 | 16
+	for k in [[Vector3(0, 2.35, 0.1), Vector3(1.7, 2.2, 1.15)], [Vector3(0, 3.75, 0.1), Vector3(0.7, 0.8, 0.8)], [Vector3(0, 0.65, 0.0), Vector3(1.2, 1.4, 0.8)]]:
+		var cs := CollisionShape3D.new()
+		var bs := BoxShape3D.new()
+		bs.size = k[1]
+		cs.shape = bs
+		cs.position = k[0]
+		sb.add_child(cs)
+	add_child(sb)
+
+func _ko_pose() -> void:
+	if hd == null:
+		return
+	var atem := sin(t * 1.1) * 0.025
+	hd.model.position.y = 0.0
+	hd.model.scale = Vector3(1.0, 1.0, 1.0 + atem)      # Bauch hebt und senkt sich
+	hd.pose(Vector3(-0.04, 0, 0.03), Vector3(-0.12, 0.35 + sin(t * 0.7) * 0.05, 0.1), [Vector3(-0.12, 0, 1.05), Vector3(-0.1, 0, -0.8)], [Vector3(0.02, 0, 0.26), Vector3(0.0, 0, -0.2)],
+		[-0.25, -0.5], [0.05, 0.1])
 
 func _move_to(tgt: Vector3, dt: float) -> bool:
 	var d := Vector3(tgt.x - global_position.x, 0, tgt.z - global_position.z)
@@ -207,8 +228,7 @@ func _process(dt: float) -> void:
 	dt = minf(dt, 0.05)
 	t += dt
 	if ko:
-		head.rotation.z = sin(t * 0.7) * 0.05   # schnarcht
-		_hd_pose()
+		_ko_pose()                             # schnarcht
 		return
 	moving = maxf(0.0, moving - dt * 4.0)
 	if not manual and not route.is_empty():

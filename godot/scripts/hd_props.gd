@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -82,6 +82,8 @@ static func material(nm: String) -> Material:
 		m = HdMat.surf(MAT[nm][0], MAT[nm][1], o)
 	else:
 		match nm:
+			"Leder_Braun": m = _p(Color(0.2, 0.105, 0.055), "brown_leather", 3.0, 0.7)
+			"Kuerbisfleisch": m = _p(Color(0.85, 0.47, 0.1), "painted_plaster_wall", 3.0, 0.7, 0.6)
 			"Leder": m = _p(Color(0.3, 0.155, 0.08), "brown_leather", 2.2, 0.75)
 			"Leder_Dunkel": m = _p(Color(0.11, 0.06, 0.035), "brown_leather", 3.0, 0.7)
 			"Stoff_Koffer": m = _p(Color(0.2, 0.23, 0.17), "poly_wool_herringbone", 3.0, 1.0)
@@ -226,12 +228,12 @@ static func material(nm: String) -> Material:
 			"Porzellan": m = _s(Color(0.8, 0.79, 0.75), 0.12); m.clearcoat_enabled = true; m.clearcoat = 0.6; m.clearcoat_roughness = 0.05
 			"Spiegelglas": m = _s(Color(0.55, 0.58, 0.6), 0.06); m.metallic = 0.95
 			"Laken": m = _p(Color(0.72, 0.68, 0.6), "poly_wool_herringbone", 6.0, 1.0, 0.4)
-			"Portraet0", "Portraet1", "Portraet2", "Portraet3", "Portraet4", "Portraet5", "Portraet6", "Portraet7", "Bild_Katze":
-				var bt := "res://assets/bilder/portraet_%s.jpg" % (nm.substr(8) if nm != "Bild_Katze" else "norris")
+			"Portraet0", "Portraet1", "Portraet2", "Portraet3", "Portraet4", "Portraet5", "Portraet6", "Portraet7", "Portraet_Schlaf":
+				m = _portraet(nm)
+			"Bild_Katze":
 				m = _s(Color(1, 1, 1), 0.38)
-				if ResourceLoader.exists(bt):
-					m.albedo_texture = load(bt)
-				m.uv1_scale = Vector3(1.0 / 0.8, 1.0 / 1.1, 1) if nm != "Bild_Katze" else Vector3(1.0 / 1.14, 1.0 / 0.84, 1)
+				m.albedo_texture = load("res://assets/bilder/portraet_norris.jpg")
+				m.uv1_scale = Vector3(1.0 / 1.14, 1.0 / 0.84, 1)
 				m.uv1_offset = Vector3(0.5, 1.0 - m.uv1_scale.y, 0)   # Bildunterkante sitzt bei v = 1
 				m.normal_enabled = true
 				m.normal_texture = HdMat.tex("hessian_230", "nor_gl")
@@ -363,6 +365,18 @@ static func viele(parent: Node3D, name: String, xf: Array, schatten := true, far
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
 	return mi
+
+# Lebende Porträts (Atlas aus tools/portraet_tex.py, Augenpunkte aus tools/dev/leute.gd)
+const AUGEN := [Vector4(0.5839, 0.2949, 0.4653, 0.2894), Vector4(0.5644, 0.3008, 0.4330, 0.2945), Vector4(0.5977, 0.2948, 0.4639, 0.2886), Vector4(0.5649, 0.3013, 0.4285, 0.2948), Vector4(0.5779, 0.2991, 0.4432, 0.2928), Vector4(0.5778, 0.2995, 0.4399, 0.2930), Vector4(0.6066, 0.2931, 0.4729, 0.2870), Vector4(0.5974, 0.2943, 0.4672, 0.2883), Vector4(0.5722, 0.2991, 0.4434, 0.2931), Vector4(0.5999, 0.2943, 0.4667, 0.2882), Vector4(0.5766, 0.2998, 0.4380, 0.2933), Vector4(0.5750, 0.2999, 0.4377, 0.2934), Vector4(0.6056, 0.2930, 0.4745, 0.2870), Vector4(0.5856, 0.2951, 0.4571, 0.2892), Vector4(9, 9, 9, 9), Vector4(9, 9, 9, 9)]
+static func _portraet(nm: String) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/portraet.gdshader")
+	m.set_shader_parameter("figuren", load("res://assets/bilder/portraet_atlas.png"))
+	m.set_shader_parameter("grund", load("res://assets/bilder/portraet_grund.jpg"))
+	m.set_shader_parameter("leinwand", HdMat.tex("hessian_230", "nor_gl"))
+	m.set_shader_parameter("augen", PackedVector4Array(AUGEN))
+	m.set_shader_parameter("schlaf", 1.0 if nm == "Portraet_Schlaf" else 0.0)
+	return m
 
 # Kerzenflammen (Punkte = Dochtspitzen); bob: Phasen für schwebende Kerzen
 static func flammen(parent: Node3D, punkte: Array, groesse := 0.3, bob := 0.0, phasen: Array = [], hof := 0.10) -> MultiMeshInstance3D:

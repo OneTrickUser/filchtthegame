@@ -117,7 +117,7 @@ func npc(file: String, p: Vector3, yaw: float, kind := "adult") -> Npc:
 func zone() -> String:
 	return annex.zone_of(g.filch.global_position)
 
-# Wartet, bis Filch schlafen geht (Pritsche im Büro). Danach ist es Nacht.
+# Wartet, bis Filch schlafen geht (Klappbett im Büro, Rückwand). Danach ist es Nacht.
 func _sleep_to_night(text: String) -> void:
 	var ui: GameUI = g.ui
 	var slept := { "v": false }
@@ -127,7 +127,7 @@ func _sleep_to_night(text: String) -> void:
 		slept.v = true
 		return true
 	ui.set_objective(text)
-	var mk = g.add_marker(Vector3(2.95, Y0 + 0.5, -63.3), 1.0)
+	var mk = g.add_marker(Vector3(-0.35, Y0 + 0.9, -66.2), 1.0)
 	g.skip_fn = func(): slept.v = true
 	await g.wait_until(func(): return slept.v)
 	g.skip_fn = Callable()
@@ -198,7 +198,7 @@ func step_library(fresh: bool) -> void:
 		await ui.fade(1.0, 0.01)
 		fresh_place(Vector3(0.6, Y0, -62.2), PI)
 		g.control_lock = false
-	await _sleep_to_night("Wenn du so weit bist: [b]schlafen[/b] (Pritsche im Büro). In der Nacht geht's in die [b]Bibliothek[/b].\n[font_size=16]Vorher Zeit für Nebenjobs (J).[/font_size]")
+	await _sleep_to_night("Wenn du so weit bist: [b]schlafen[/b] (Klappbett im Büro, Rückwand). In der Nacht geht's in die [b]Bibliothek[/b].\n[font_size=16]Vorher Zeit für Nebenjobs (J).[/font_size]")
 	await g.say([
 		["filch", "Mitternacht. Zeit für die Bibliothek. Erster Stock, Westgalerie."],
 	])
@@ -456,7 +456,7 @@ func step_detention(fresh: bool) -> void:
 		_day()
 		fresh_place(Vector3(0.6, Y0, -62.2), PI)
 		g.control_lock = false
-	await _sleep_to_night("Pilze wachsen nur nachts. [b]Schlafen[/b] (Pritsche im Büro), dann zum Hof.\n[font_size=16]Vorher Zeit für Nebenjobs (J).[/font_size]")
+	await _sleep_to_night("Pilze wachsen nur nachts. [b]Schlafen[/b] (Klappbett im Büro, Rückwand), dann zum Hof.\n[font_size=16]Vorher Zeit für Nebenjobs (J).[/font_size]")
 	await g.say([
 		["filch", "Und ausgerechnet heute Nacht hab ich Strafarbeit zu beaufsichtigen. Vier Bälger. Hagrid nimmt sie mit in den Wald."],
 		["filch", "Wunderbar. Da komme ich ja ganz zufällig an den Waldrand. Zu den Pilzen."],
@@ -619,16 +619,16 @@ func _mushroom_spots() -> Array:
 	gr.solid(-58.7, -53.3, 42.4, 43.6, 0.0, 0.9, null)
 	var a := Vector3(-56.6, Yg, 42.15)
 	# 2) Felsnische: drei Brocken, Öffnung zum Wald hin
-	for r in [[-64.5, 61.6, 1.4, 1.6], [-63.0, 59.6, 1.2, 1.3], [-66.2, 59.4, 1.1, 1.5]]:
-		gr.pr("Felsblock_A" if r[2] > 1.15 else "Felsblock_B", Vector3(r[0], Yg - 0.05, r[1]), r[0], { "size": Vector3(r[2] * 1.75, r[3] + 0.05, r[2] * 1.75) })
+	for r in [[-59.6, 75.4, 1.4, 1.6], [-57.4, 73.4, 1.2, 1.3], [-59.9, 71.2, 1.1, 1.5]]:
+		gr.pr(["Felsblock_A", "Felsblock_B", "Felsblock_C"][int(r[1]) % 3], Vector3(r[0], Yg - 0.05, r[1]), r[0], { "size": Vector3(r[2] * 1.75, r[3] + 0.05, r[2] * 1.75) })
 		gr.solid(r[0] - r[2] * 0.8, r[0] + r[2] * 0.8, r[1] - r[2] * 0.8, r[1] + r[2] * 0.8, 0.0, r[3], null)
-	var b := Vector3(-64.6, Yg, 59.7)
+	var b := Vector3(-59.5, Yg, 73.2)
 	# 3) Felsturm: Blöcke wie eine Treppe, jeder 0,8 m höher, mit Lücken zum Springen
 	var steps := [[-49.0, 56.0, 0.8, 1.8], [-50.6, 58.4, 1.6, 1.5], [-52.9, 59.6, 2.4, 1.5], [-55.2, 61.0, 3.2, 1.4], [-57.4, 63.0, 4.0, 2.0]]
 	for e in steps:
 		var hs: float = e[3] / 2.0
 		gr.solid(e[0] - hs, e[0] + hs, e[1] - hs, e[1] + hs, 0.0, e[2], null)
-		gr.pr("Felsblock_A" if e[2] > 2.0 else "Felsblock_B", Vector3(e[0], Yg - 0.1, e[1]), 0.0, { "size": Vector3(e[3] * 1.06, e[2] + 0.1, e[3] * 1.06) })
+		gr.pr(["Felsblock_A", "Felsblock_B", "Felsblock_C"][int(e[2] * 1.25) % 3], Vector3(e[0], Yg - 0.1, e[1]), 0.0, { "size": Vector3(e[3] * 1.06, e[2] + 0.1, e[3] * 1.06) })
 	var c3 := Vector3(-57.6, Yg + 4.06, 63.2)
 	return [a, b, c3]
 

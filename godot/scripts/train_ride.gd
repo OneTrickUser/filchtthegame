@@ -542,7 +542,7 @@ func play() -> void:
 	var shown := { "v": false }
 	await cam_move_local(Vector3(0.2, 1.55, 0.55), Vector3(1.4, 1.45, -0.6), Vector3(9.0, 3.4, -2.0), Vector3(0.0, 1.5, -10.0), 2.6, 55.0, 60.0,
 		func(e: float):
-			if e > 0.35 and not shown.v:
+			if lerpf(0.2, 9.0, e) > 1.42 and not shown.v:      # genau beim Durchqueren des Fensters
 				shown.v = true
 				cars[2].ext.visible = true
 				g.sun.light_energy = sun_e)

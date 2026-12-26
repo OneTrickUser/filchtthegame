@@ -6,13 +6,13 @@
 class_name Wald
 extends Node3D
 
-const AREA := Rect2(-126.0, 24.0, 56.0, 72.0)     # x -126..-70, z 24..96
-const INSIDE := Vector3(-72.5, 0, 52.0)            # gleich hinter dem Gatter (innen)
+const AREA := Rect2(-126.0, 24.0, 61.0, 72.0)     # x -126..-65, z 24..96
+const INSIDE := Vector3(-66.0, 0, 52.0)            # gleich hinter dem Gatter (innen)
 const OUTSIDE := Vector3(-61.5, 0, 52.0)           # vor dem Gatter (außen)
 const CLEARING := Vector3(-100.0, 0, 60.0)         # Lichtung (Strafarbeit)
 const NEST := Vector3(-114.0, 0, 86.0)             # Spinnennest
 const UNICORN := Vector3(-117.0, 0, 34.0)          # Einhorn-Lichtung
-const PATH := [Vector2(-72, 52), Vector2(-82, 55), Vector2(-92, 58), Vector2(-100, 60)]
+const PATH := [Vector2(-65, 52), Vector2(-72, 52), Vector2(-82, 55), Vector2(-92, 58), Vector2(-100, 60)]
 
 var g
 var gr: Grounds
@@ -159,7 +159,7 @@ func spawn() -> void:
 		if str(ph.label) == "Verbotener Wald":
 			g.remove_interact(ph)
 	fr._add({ "pos": Grounds.FOREST_GATE + Vector3(2.0, 0, 0), "r": 2.2, "label": "In den Verbotenen Wald", "who": "any", "on_done": func(): _go(true) })
-	fr._add({ "pos": W(INSIDE.x - 0.5, INSIDE.z), "r": 2.0, "label": "Raus aus dem Wald", "who": "any", "on_done": func(): _go(false) })
+	fr._add({ "pos": W(INSIDE.x + 0.6, INSIDE.z), "r": 2.2, "label": "Raus aus dem Wald", "who": "any", "on_done": func(): _go(false) })
 	_uni_gone = false
 	unicorn.visible = g.dark_level and not g.day_done.has("einhorn")
 	if unicorn.visible:

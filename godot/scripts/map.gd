@@ -78,16 +78,47 @@ func greet(lines: Array) -> void:
 	var total := 0
 	for l in lines:
 		total += l.length()
-	while greet_n < total + 40.0:
+	total += lines.size() * 8
+	greet_fertig = false
+	_klick = false
+	while greet_n < total:
 		if not is_open:
 			open()   # falls doch zugeklappt wurde: wieder auf, sonst bliebe die Szene stehen
+		if _klick:       # Klick beim Schreiben: Rest sofort zeigen
+			greet_n = total
 		await get_tree().process_frame
-	await get_tree().create_timer(1.6).timeout
+	# in Ruhe lesen lassen – weiter geht es erst mit Linksklick
+	greet_fertig = true
+	_klick = false
+	var warte := 0.0
+	while not _klick and not (g.dev_mode != "" and warte > 0.5):
+		if not is_open:
+			open()
+		warte += get_process_delta_time()
+		await get_tree().process_frame
+	greet_fertig = false
 	greet_lines = []
 	reveal = 0.0
 	g.audio.play("ink", -4.0)
-	await get_tree().create_timer(3.2).timeout
+	# auch die Karte selbst bleibt offen, bis man klickt
+	await get_tree().create_timer(1.4).timeout
+	greet_fertig = true
+	_klick = false
+	warte = 0.0
+	while is_open and not _klick and not (g.dev_mode != "" and warte > 1.0):
+		warte += get_process_delta_time()
+		await get_tree().process_frame
+	greet_fertig = false
 	scripted = false
+
+var greet_fertig := false
+var _klick := false
+func _input(e: InputEvent) -> void:
+	if not scripted or not is_open:
+		return
+	if (e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT) or e.is_action_pressed("interact") or e.is_action_pressed("jump"):
+		_klick = true
+		get_viewport().set_input_as_handled()
 
 func close() -> void:
 	if not is_open:
@@ -228,6 +259,8 @@ func _draw() -> void:
 		_footer()
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	var hint := "[M] Karte zusammenfalten"
+	if scripted:
+		hint = "[Linksklick] weiter" if greet_fertig else ""
 	var hs := f_ui.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, int(18 * k))
 	draw_string(f_ui, Vector2((S.x - hs.x) / 2.0, paper.end.y + 34.0 * k), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, int(18 * k), Color(1, 0.95, 0.85, 0.8 * alpha))
 
@@ -265,12 +298,9 @@ func _folds() -> void:
 		var y1 := paper.end.y
 		var w := 26.0 * k
 		draw_polygon(PackedVector2Array([Vector2(x - w, y0), Vector2(x, y0), Vector2(x, y1), Vector2(x - w, y1)]),
-			PackedColorArray([Color(0, 0, 0, 0), Color(0.2, 0.1, 0, 0.16 * alpha), Color(0.2, 0.1, 0, 0.16 * alpha), Color(0, 0, 0, 0)]))
+			PackedColorArray([Color(0, 0, 0, 0), Color(0.2, 0.1, 0, 0.09 * alpha), Color(0.2, 0.1, 0, 0.09 * alpha), Color(0, 0, 0, 0)]))
 		draw_polygon(PackedVector2Array([Vector2(x, y0), Vector2(x + w * 0.6, y0), Vector2(x + w * 0.6, y1), Vector2(x, y1)]),
-			PackedColorArray([Color(1, 0.97, 0.85, 0.22 * alpha), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 0.97, 0.85, 0.22 * alpha)]))
-		draw_line(Vector2(x, y0), Vector2(x, y1), Color(0.3, 0.18, 0.06, 0.25 * alpha), 1.0)
-	var ym := paper.get_center().y
-	draw_line(Vector2(paper.position.x, ym), Vector2(paper.end.x, ym), Color(0.3, 0.18, 0.06, 0.12 * alpha), 1.0)
+			PackedColorArray([Color(1, 0.97, 0.85, 0.14 * alpha), Color(1, 1, 1, 0), Color(1, 1, 1, 0), Color(1, 0.97, 0.85, 0.14 * alpha)]))
 
 func _text(font: Font, s: String, at: Vector2, size: float, col: Color, rot := 0.0, centered := true) -> void:
 	var fs := int(size * k)
@@ -287,8 +317,6 @@ func _header() -> void:
 	var tw36 := f_title.get_string_size(info.title, HORIZONTAL_ALIGNMENT_LEFT, -1, int(36 * k)).x
 	var tsize := minf(36.0, 36.0 * (paper.size.x - 70.0 * k) / maxf(1.0, tw36))
 	_text(f_title, info.title, Vector2(cx, top + 70.0 * k), tsize, ic(a))
-	var w := minf(paper.size.x * 0.6, 520.0 * k)
-	_flourish(Vector2(cx - w / 2.0, top + 92.0 * k), Vector2(cx + w / 2.0, top + 92.0 * k), a)
 	# Windrose
 	var c := Vector2(paper.end.x - 44.0 * k, paper.end.y - 92.0 * k)
 	var r := 20.0 * k
@@ -296,15 +324,6 @@ func _header() -> void:
 	draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r * 1.5), c + Vector2(r * 0.28, 0), c + Vector2(-r * 0.28, 0)]), ic(a))
 	draw_polyline(PackedVector2Array([c + Vector2(0, r * 1.3), c + Vector2(r * 0.28, 0), c + Vector2(-r * 0.28, 0), c + Vector2(0, r * 1.3)]), ic(a), 1.2)
 	_text(f_title, "N", c + Vector2(0, -r * 2.1), 18.0, ic(a))
-
-func _flourish(a: Vector2, b: Vector2, al: float) -> void:
-	var pts := PackedVector2Array()
-	for i in 41:
-		var f := i / 40.0
-		pts.append(a.lerp(b, f) + Vector2(0, sin(f * TAU * 2.0) * 3.0 * k * sin(f * PI)))
-	draw_polyline(pts, ic(al * 0.8), 1.3, true)
-	var m := (a + b) / 2.0
-	draw_circle(m, 3.0 * k, ic(al))
 
 func _footer() -> void:
 	var obj: String = g.ui.obj_text.text if g.ui.obj_panel.visible else ""
@@ -317,19 +336,6 @@ func _footer() -> void:
 		_text(f_note, "Unfug verwaltet. Hausmeister im Dienst.", Vector2(paper.get_center().x, y), 24.0, ic(a * 0.7))
 
 # ---------------- Formen ----------------
-func _hatch(r: Rect2, sp: float, col: Color) -> void:
-	var x0 := r.position.x
-	var y0 := r.position.y
-	var x1 := r.end.x
-	var y1 := r.end.y
-	var c := x0 - y1
-	while c < x1 - y0:
-		var xa := maxf(x0, y0 + c)
-		var xb := minf(x1, y1 + c)
-		if xb > xa:
-			draw_line(Vector2(xa, xa - c), Vector2(xb, xb - c), col, 1.0)
-		c += sp
-
 func inb(w: Vector2) -> bool:
 	return (info.bounds as Rect2).has_point(w)
 
@@ -346,21 +352,20 @@ func _shape(s: Dictionary) -> void:
 		"stream":
 			var r := _srect(s.r)
 			var a := ink_a(r.get_center())
-			for yy in [r.position.y, r.end.y]:
-				var pts := PackedVector2Array()
-				var x := r.position.x
-				while x <= r.end.x:
-					pts.append(Vector2(x, yy + sin(x * 0.08 + yy) * 1.5 * k))
-					x += 4.0 * k
-				draw_polyline(pts, ic(a * 0.8), 1.3 * k, true)
-			var x2 := r.position.x + 14.0 * k
-			while x2 < r.end.x - 8.0 * k:
-				_wave(Vector2(x2, r.get_center().y), 5.0 * k, ic(a * 0.45))
-				x2 += 22.0 * k
+			var o := PackedVector2Array()
+			var u := PackedVector2Array()
+			var x := r.position.x
+			while x <= r.end.x:
+				var w0 := sin(x * 0.05 / k) * 1.6 * k
+				o.append(Vector2(x, r.position.y + w0))
+				u.append(Vector2(x, r.end.y + w0))
+				x += 4.0 * k
+			u.reverse()
+			_flaeche(o + u, WASSER, a)
 		"stones":
 			for w in s.pts:
 				var p := w2s(w)
-				draw_arc(p, 2.4 * k, 0, TAU, 10, ic(ink_a(p) * 0.9), 1.2)
+				draw_circle(p, 2.2 * k, ic(ink_a(p) * 0.75))
 		"line":
 			var a := w2s(s.pts[0])
 			var b := w2s(s.pts[1])
@@ -376,13 +381,12 @@ func _shape(s: Dictionary) -> void:
 			if a <= 0.0:
 				return
 			var f: float = s.get("fill", 0.0)
-			if minf(r.size.x, r.size.y) < 5.0 * k:
-				draw_rect(r, ic(a * (0.55 + 0.35 * f)))
+			# Mauern und Häuser als ruhige, satte Flächen; Niedriges nur als Hauch – keine Schraffur, keine Strichreste
+			if f <= 0.0:
+				if r.size.x * r.size.y > 90.0 * k * k:
+					draw_rect(r, ic(a * 0.07))
 				return
-			if f > 0.0:
-				draw_rect(r, ic(a * 0.07 * f))
-				_hatch(r, 5.0 * k, ic(a * 0.45 * f))
-			draw_rect(r, ic(a * 0.9), false, s.get("w", 1.5) * k)
+			draw_rect(r, MAUER.lerp(PAPER_HI, 0.55 * (1.0 - f)) * Color(1, 1, 1, a))
 		"water":
 			var r := _srect(s.r)
 			var a := ink_a(r.get_center())
@@ -391,19 +395,7 @@ func _shape(s: Dictionary) -> void:
 				var ang := TAU * i / 48.0
 				var wob := 1.0 + 0.06 * sin(ang * 5.0) + 0.04 * sin(ang * 9.0 + 1.0)
 				pts.append(r.get_center() + Vector2(cos(ang) * r.size.x * 0.5, sin(ang) * r.size.y * 0.5) * wob * 0.96)
-			draw_polyline(pts, ic(a * 0.8), 1.5 * k, true)
-			var step := 26.0 * k
-			var y := r.position.y + step
-			var row := 0
-			while y < r.end.y - step * 0.5:
-				var x := r.position.x + step * (0.5 if row % 2 else 1.0)
-				while x < r.end.x - step * 0.5:
-					var q := (Vector2(x, y) - r.get_center()) / (r.size * 0.5)
-					if q.length() < 0.8:
-						_wave(Vector2(x, y), 7.0 * k, ic(a * 0.5))
-					x += step
-				y += step * 0.7
-				row += 1
+			_flaeche(pts, WASSER, a)
 			_text(f_hand, s.label, r.get_center(), 24.0, ic(a * 0.9))
 		"rails":
 			var b: Rect2 = info.bounds
@@ -413,45 +405,14 @@ func _shape(s: Dictionary) -> void:
 			var o := Vector2(3.0 * k, 0)
 			draw_line(a0 - o, a1 - o, ic(a * 0.8), 1.0)
 			draw_line(a0 + o, a1 + o, ic(a * 0.8), 1.0)
-			var y := a1.y
-			while y < a0.y:
-				draw_line(Vector2(a0.x - 5.0 * k, y), Vector2(a0.x + 5.0 * k, y), ic(a * 0.6), 1.0)
-				y += 6.0 * k
 		"path":
 			var pts := PackedVector2Array()
 			for p in s.pts:
 				pts.append(w2s(p))
 			var a := ink_a(pts[pts.size() / 2])
-			draw_polyline(pts, Color(0.55, 0.38, 0.2, 0.18 * a), s.w * sc, false)
-			for side in [-1.0, 1.0]:
-				var e := PackedVector2Array()
-				for i in pts.size():
-					var p0: Vector2 = pts[maxi(0, i - 1)]
-					var p1: Vector2 = pts[mini(pts.size() - 1, i + 1)]
-					var tt := (p1 - p0).normalized()
-					e.append(pts[i] + Vector2(-tt.y, tt.x) * side * s.w * sc * 0.5)
-				draw_polyline(e, ic(a * 0.75), 1.2 * k, true)
-			# Tupfen in der Mitte
-			for i in pts.size() - 1:
-				var L := pts[i].distance_to(pts[i + 1])
-				var n := int(L / (9.0 * k))
-				for j in n:
-					var p := pts[i].lerp(pts[i + 1], (j + 0.5) / maxf(1, n))
-					draw_circle(p, 0.9 * k, ic(ink_a(p) * 0.45))
-		"fence":
-			var pts: Array = s.pts
-			for i in pts.size() - 1:
-				if not inb(pts[i]) and not inb(pts[i + 1]):
-					continue
-				var a := w2s(pts[i])
-				var b := w2s(pts[i + 1])
-				var L := a.distance_to(b)
-				var n := maxi(1, int(L / (7.0 * k)))
-				var al := ink_a((a + b) / 2.0)
-				for j in n:
-					var p0 := a.lerp(b, float(j) / n)
-					var p1 := a.lerp(b, (j + 0.55) / n)
-					draw_line(p0, p1, ic(al * 0.7), 1.2)
+			draw_polyline(pts, Color(0.6, 0.42, 0.22, 0.34 * a), s.w * sc, true)
+		"fence", "lamps":
+			pass            # Kleinkram: machte die Karte nur unruhig
 		"wall":
 			var bb: Rect2 = info.bounds
 			var a := w2s(Vector2(clampf(s.pts[0].x, bb.position.x, bb.end.x), s.pts[0].y))
@@ -472,30 +433,24 @@ func _shape(s: Dictionary) -> void:
 				var al := ink_a(p)
 				if al <= 0.0:
 					continue
-				var r := 3.2 * k
-				for j in 4:
-					var ang: float = j * TAU / 4.0 + w.x
-					draw_arc(p + Vector2(cos(ang), sin(ang)) * r * 0.8, r, 0, TAU, 10, ic(al * 0.55), 1.0)
-		"lamps":
-			for w in s.pts:
-				if not inb(w):
-					continue
-				var p := w2s(w)
-				var al := ink_a(p)
-				draw_circle(p, 1.6 * k, ic(al * 0.8))
-				for j in 4:
-					var d := Vector2.from_angle(j * PI / 2.0 + PI / 4.0) * 3.6 * k
-					draw_line(p + d * 0.5, p + d, ic(al * 0.6), 1.0)
+				draw_circle(p + Vector2(0.8, 1.0) * k, 4.6 * k, Color(LAUB.r * 0.8, LAUB.g * 0.8, LAUB.b * 0.8, 0.35 * al))
+				draw_circle(p, 4.2 * k, Color(LAUB.r, LAUB.g, LAUB.b, 0.6 * al))
 		"label":
 			var p := w2s(s.p)
 			_text(f_hand, s.text, p, s.size, ic(ink_a(p) * 0.92), s.get("rot", 0.0))
 
-func _wave(c: Vector2, w: float, col: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 9:
-		var f := i / 8.0
-		pts.append(c + Vector2((f - 0.5) * w * 2.0, sin(f * TAU) * w * 0.25))
-	draw_polyline(pts, col, 1.0, true)
+const MAUER := Color(0.47, 0.33, 0.2)
+const WASSER := Color(0.42, 0.52, 0.5)
+const LAUB := Color(0.5, 0.52, 0.3)
+
+# Tuschefläche mit weichem, etwas dunklerem Rand
+func _flaeche(pts: PackedVector2Array, c: Color, a: float) -> void:
+	if pts.size() < 3 or a <= 0.0:
+		return
+	draw_colored_polygon(pts, Color(c.r, c.g, c.b, 0.38 * a))
+	var rand := pts.duplicate()
+	rand.append(pts[0])
+	draw_polyline(rand, Color(c.r * 0.7, c.g * 0.7, c.b * 0.7, 0.55 * a), 1.6 * k, true)
 
 # ---------------- Fußspuren ----------------
 func _ellipse(c: Vector2, rx: float, ry: float, ang: float, col: Color) -> void:

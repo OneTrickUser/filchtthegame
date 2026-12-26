@@ -25,6 +25,7 @@ var wald: Wald
 var nodes: Array = []          # Deko dieses Tages (Ölkännchen-Glanz usw.)
 var sleep_hook := Callable()   # Hauptquest: "schlafen" startet den nächsten Schritt (gibt true zurück, wenn übernommen)
 var uw: Unterwelt              # Peeves-Draht + Schwarzmarkt
+var funde: Funde
 var rt: Rettung                # Wege, die Katze zu retten
 var dorm: Dorm                 # Schlafsaal (nur Mrs. Norris)
 
@@ -39,6 +40,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	rt = Rettung.new()
 	add_child(rt)
 	rt.setup(g, self)
+	funde = Funde.new()
+	add_child(funde)
+	funde.setup(g, self)
 	kk = Kleinkram.new()
 	add_child(kk)
 	kk.setup(g, self)
@@ -123,6 +127,8 @@ func refresh_day() -> void:
 		rt.spawn()
 	if dorm:
 		dorm.spawn(self)
+	if funde:
+		funde.spawn()
 	if kk:
 		kk.spawn()
 	if boss:
@@ -236,11 +242,33 @@ func _office_props() -> void:
 	annex.pr("Kiste", Vector3(-3.65, 0, -60.6), 0.0, { "size": Vector3(0.6, 0.48, 0.6) })
 	annex.sign_text("Fundkiste", Vector3(-3.3, 0.62, -60.6), PI / 2, 14)
 	g.add_interact({ "pos": Vector3(-2.6, Y, -63.2), "r": 1.2, "label": "Aktenschrank & Fundkiste", "extra": true, "who": "any", "on_done": _drawer })
-	# Pritsche
-	annex.solid(2.55, 3.35, -64.4, -62.2, 0.0, 0.42, null)
-	annex.pr("Pritsche", Vector3(2.95, 0, -63.3))
-	g.add_interact({ "pos": Vector3(2.2, Y, -63.3), "r": 1.1, "label": func(): return "Schlafen (bis zum Abend)" if not g.dark_level else "Schlafen (bis zum Morgen)",
-		"extra": true, "on_done": _sleep })
+	annex.schrank_verriegeln(g.ruf.schloss)
+	_bett_punkt()
+
+# Klappbett: erst herunterklappen, dann schlafen. Geht Filch weg, klappt er es wieder hoch.
+const BETT_VOR := Vector3(-0.35, Annex.Y0, -65.25)
+func _bett_punkt() -> void:
+	g.add_interact({ "pos": BETT_VOR, "r": 1.2, "extra": true, "label": func():
+		if not annex.bett_offen:
+			return "Bett herunterklappen"
+		return "Schlafen (bis zum Abend)" if not g.dark_level else "Schlafen (bis zum Morgen)", "on_done": _bett })
+
+func _bett() -> void:
+	if annex.bett_offen:
+		await _sleep()
+		return
+	g.control_lock = true
+	if g.filch.global_position.z < -65.3:       # Platz machen, sonst klappt es auf die Füße
+		g.place_actor(g.filch, Vector3(g.filch.global_position.x, Annex.Y0, -65.3), PI)
+	g.filch.yaw = PI
+	annex.bett_klappen(true)
+	await g.wait(1.2)
+	g.control_lock = false
+	_bett_punkt()
+
+func _process(_dt: float) -> void:
+	if annex and annex.bett_offen and not g.control_lock and g.filch.global_position.distance_to(BETT_VOR) > 2.6:
+		annex.bett_klappen(false)
 
 # ---------------- Fundsachen ----------------
 const LOST := [
@@ -324,6 +352,14 @@ func _spawn_forbidden() -> void:
 		n.global_position = p
 		var teil: String = { "drachenblut": "Phiole_Blut", "verbotenes_buch": "Buch", "akte": "Heft" }.get(id, "Socke")
 		var mi := HdProps.make(teil, Vector3(0, -0.04, 0), 0.6)
+		if teil == "Buch":      # Regalbuch ist ein Einheitsmaß (1 m) – hier als echtes Buch, das knurrend zuckt
+			mi = HdProps.make(teil, Vector3(0.15, 0.0, 0), 0.0, { "size": Vector3(0.065, 0.3, 0.22) })
+			mi.rotation = Vector3(0, 0, PI / 2)
+			var tw := n.create_tween().set_loops()
+			for w in [0.10, -0.08, 0.05, 0.0]:
+				tw.tween_property(n, "rotation:y", 0.6 + w, 0.07)
+			tw.tween_interval(1.3)
+			n.rotation.y = 0.6
 		n.add_child(mi)
 		nodes.append(n)
 		_add({ "pos": p, "r": 0.9, "who": "cat", "label": s[2], "on_done": func():
@@ -380,12 +416,12 @@ func _drawer() -> void:
 		if int(g.items.get("kuerbis", 0)) > 0:
 			opts.append("Kürbis im Kessel auspressen (2 Flaschen Kürbissaft)"); acts.append("juice")
 		if r.schloss == 0:
-			opts.append("Vorhängeschloss an die Tür (12 Sickel) – hält meistens"); acts.append("lock1")
+			opts.append("Riegel und Vorhängeschloss an den Schrank basteln (12 Sickel) – hält meistens"); acts.append("lock1")
 		if r.schloss <= 1:
 			opts.append("Zauberschloss von Flitwick (30 Sickel) – hält immer"); acts.append("lock2")
 		opts.append("Fertig"); acts.append("close")
 		var info := "[b]In der Schublade:[/b]\n" + r.lager_text()
-		info += "\n\n[b]Türschloss:[/b] " + ["keins", "Vorhängeschloss", "Zauberschloss"][r.schloss]
+		info += "\n\n[b]Schloss am Schrank:[/b] " + ["keins", "Vorhängeschloss", "Zauberschloss"][r.schloss]
 		if int(g.items.get("tarnumhang", 0)) > 0:
 			info += "\n[b]Tarnumhang:[/b] noch %d Mal (Taste T)" % int(g.items.tarnumhang)
 		var c: int = await g.choose("Aktenschrank „Konfisziert & höchst gefährlich“", opts, info)
@@ -414,9 +450,26 @@ func _drawer() -> void:
 				if g.sickel < cost:
 					g.ui.toast("Zu wenig Sickel.", 1.5)
 				else:
-					g.add_sickel(-cost, "Türschloss")
+					g.add_sickel(-cost, "Schrankschloss")
 					r.schloss = 1 if acts[c] == "lock1" else 2
-					g.audio.play("clank", -6.0, 0.8)
+					await _schloss_basteln(r.schloss)
+					return
+
+# Filch steht vor dem Schrank, hämmert den Riegel an und hängt das Schloss ein
+func _schloss_basteln(stufe: int) -> void:
+	g.control_lock = true
+	g.place_actor(g.filch, Vector3(-2.62, Annex.Y0, -63.33), -PI / 2)
+	annex.schrank_verriegeln(stufe, true)
+	var t0: float = g.t
+	while g.t - t0 < 2.4:
+		if g.filch.rig:
+			g.filch.rig.tinker = true
+		await g.get_tree().process_frame
+	if g.filch.rig:
+		g.filch.rig.tinker = false
+	g.bubble(g.filch, "HÄLT." if stufe == 1 else "Flitwick sagt, es beißt. Gut.", 1.8, 2.25)
+	await g.wait(0.6)
+	g.control_lock = false
 
 func _cat_board() -> void:
 	g.add_interact({ "pos": Vector3(-2.4, Annex.Y0, -65.9), "r": 1.1, "label": "Katzenberichte ansehen", "extra": true, "who": "any", "on_done": _cat_board })
@@ -427,8 +480,7 @@ func _board() -> void:
 	g.journal.open("jobs")
 
 func _sleep() -> void:
-	g.add_interact({ "pos": Vector3(2.2, Annex.Y0, -63.3), "r": 1.1, "label": func(): return "Schlafen (bis zum Abend)" if not g.dark_level else "Schlafen (bis zum Morgen)",
-		"extra": true, "on_done": _sleep })
+	_bett_punkt()
 	if sleep_hook.is_valid() and await sleep_hook.call():
 		return
 	await sleep_through()
@@ -442,7 +494,7 @@ func sleep_through() -> void:
 	if g.dark_level and kk and await kk.maybe_dream():
 		await g.ui.show_card("", "Zzz …", "", 1.0)
 	set_daytime(g.dark_level)
-	g.place_actor(g.filch, Vector3(2.0, Annex.Y0, -62.6), PI / 2)
+	g.place_actor(g.filch, BETT_VOR, 0.0)
 	g.set_camera_behind(g.filch)
 	g.update_camera(1.0)
 	await g.ui.fade(0.0, 0.8)
