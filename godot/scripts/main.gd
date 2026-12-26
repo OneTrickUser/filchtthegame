@@ -789,6 +789,10 @@ const SKIES := {
 	"station": { "gi": 1.0, "top": Color(0.22, 0.4, 0.68), "mid": Color(0.5, 0.63, 0.8), "horizon": Color(0.86, 0.87, 0.88), "ground": Color(0.35, 0.34, 0.33), "energy": 1.0,
 		"dir": Vector3(0.7, 0.62, 0.36), "disc": Color(1.0, 0.92, 0.78), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.62, "lit": Color(1.0, 0.98, 0.95), "dark": Color(0.55, 0.58, 0.65),
 		"light": Color(1.0, 0.92, 0.8), "le": 2.5, "amb": 1.35, "exp": 1.12, "fog": Color(0.72, 0.74, 0.78), "fd": 0.003, "fs": 0.1, "vd": 0.012, "va": Color(0.92, 0.92, 0.94), "sat": 1.06 },
+	# Schultag im Schloss und auf den Ländereien: klare Bergluft, nur fern ein Hauch Dunst
+	"tag": { "gi": 1.0, "top": Color(0.22, 0.4, 0.68), "mid": Color(0.5, 0.63, 0.8), "horizon": Color(0.86, 0.87, 0.88), "ground": Color(0.35, 0.34, 0.33), "energy": 1.0,
+		"dir": Vector3(0.7, 0.62, 0.36), "disc": Color(1.0, 0.92, 0.78), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.5, "lit": Color(1.0, 0.98, 0.95), "dark": Color(0.55, 0.58, 0.65),
+		"light": Color(1.0, 0.92, 0.8), "le": 2.5, "amb": 1.35, "exp": 1.12, "fog": Color(0.72, 0.74, 0.78), "fd": 0.0011, "fs": 0.1, "vd": 0.0035, "va": Color(0.92, 0.92, 0.94), "sat": 1.06 },
 }
 
 func _set_sky(mode: String) -> void:

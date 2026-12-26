@@ -54,7 +54,7 @@ func _welt() -> void:
 
 func _day() -> void:
 	super._day()
-	g._set_sky("station")
+	g._set_sky("tag")
 	g.audio.birds = true
 
 func _night() -> void:
