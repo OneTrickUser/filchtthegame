@@ -1300,6 +1300,9 @@ func say(lines: Array) -> void:
 func skip_task() -> bool:
 	if state != "play" or ui.dialog_active or control_lock:
 		return false
+	if chapter == SCHICHT:
+		ui.toast("Überspringen? Das ist eine SCHICHT. Da wird nichts übersprungen.", 2.0)
+		return false
 	if skip_fn.is_valid():
 		var f := skip_fn
 		skip_fn = Callable()

@@ -47,7 +47,7 @@ func _text() -> String:
 	t += paar.call("MakeHuman", "Grundkörper der Figuren · CC0")
 	t += paar.call("Bandai-Namco-Research-Motiondataset", "Gehen, Rennen, Humpeln · CC BY-NC 4.0")
 	t += paar.call("Poly Haven", "Stein, Holz, Putz und Dreck · CC0")
-	t += paar.call("Piper", "Sprachausgabe · Stimmen: Thorsten, Karlsson, Kerstin, Eva K, Pavoque (CC BY-NC-SA)")
+	t += paar.call("Piper", "Sprachausgabe · Thorsten, Karlsson, Kerstin, Eva K,\nPavoque (CC BY-NC-SA 4.0)")
 	t += paar.call("Caveat · Caladea · IM Fell English", "Schriften · OFL / Apache")
 	t += "\n\n[font_size=19][color=#b9ab90]Ein privates Fanprojekt ohne jede Einnahme.\nDie Welt gehört J. K. Rowling und Warner Bros.\nDer Dreck gehört Filch.[/color][/font_size]\n"
 	t += "\n[font_size=19][color=#b9ab90]Bei der Herstellung dieses Spiels\nkam kein Erstklässler zu Schaden.\nLeider, sagt Filch.[/color][/font_size]\n"
@@ -71,6 +71,7 @@ func laufen() -> void:
 	var ui: GameUI = g.ui
 	g.control_lock = true
 	g.cine_begin()
+	ui.letterbox(false)
 	g.audio.set_track("titel")
 	var wurzel := Control.new()
 	wurzel.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -140,8 +141,8 @@ func _flur(neu: bool, k: float) -> void:
 
 func _hof(neu: bool, k: float) -> void:
 	if neu:
-		g.place_actor(g.filch, Vector3(-4.6, 0, -9.6), 1.2)
-		g.place_actor(g.cat, Vector3(-3.4, 0, -9.0), 1.4)
+		g.place_actor(g.filch, Vector3(4.6, 0, -10.6), 3.6)
+		g.place_actor(g.cat, Vector3(3.6, 0, -11.2), 2.4)
 		wisch = true
 		_npc("g_hermine", Vector3(7.0, 0, -4.0), -1.6, [Vector3(-9.0, 0, -4.4)], 0.9)
 		_npc("g_ron", Vector3(7.9, 0, -4.9), -1.6, [Vector3(-9.0, 0, -5.2)], 0.9)
@@ -166,4 +167,4 @@ func _nacht(neu: bool, k: float) -> void:
 		g.place_actor(g.cat, Vector3(0.5, 0, -24.2), PI)
 		g.filch.set_lantern_mode(1)
 	g.filch.input_dir = Vector3(0, 0, -1) if g.filch.global_position.z > -56.0 else Vector3.ZERO
-	g.cine_shot(Vector3(1.2, 1.65, -22.6 - 9.0 * k), Vector3(2.0, 1.2, -34.0 - 9.0 * k), 50.0)
+	g.cine_shot(Vector3(1.2, 1.65, g.filch.global_position.z + 3.0 + 5.0 * k), Vector3(1.7, 1.15, g.filch.global_position.z - 6.0), 50.0)

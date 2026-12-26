@@ -8,7 +8,7 @@ const STUNDE := 22.0           # Sekunden je Stunde (22 bis 6 Uhr = 8 Stunden)
 const KOMBO_ZEIT := 11.0
 const RAENGE := [["Peeves (gelogen)", 99999, 99], ["Apollyon Pringle, Vorgänger", 40000, 7], ["Argus Filch, Bestform", 20000, 4], ["Ein Mopp ohne Filch", 9000, 2],
 	["Mrs. Norris allein", 4000, 1], ["Rubeus Hagrid (hat Schlamm GEBRACHT)", 900, 1], ["Prof. Lockhart (hat gewunken)", 20, 1]]
-const DRECK_ORTE := [Vector3(-10, 0, -13), Vector3(11, 0, -12), Vector3(-4, 0, 9), Vector3(14, 0, 13), Vector3(7, 0, 5), Vector3(-9, 0, 5), Vector3(3, 0, 16), Vector3(5, 0, -13),
+const DRECK_ORTE := [Vector3(-6, 0, -15), Vector3(11, 0, -12), Vector3(-4, 0, 9), Vector3(16, 0, 3), Vector3(5, 0, 8), Vector3(-9, 0, 5), Vector3(3, 0, 16), Vector3(5, 0, -13),
 	Vector3(1.4, 0, -27), Vector3(-1.6, 0, -33), Vector3(1.0, 0, -39), Vector3(-1.2, 0, -45), Vector3(1.5, 0, -52), Vector3(-15, 0, 12)]
 # Kennung, Name, Erklärung
 const VORTEILE := [["schleim", "Schmierseife extrastark", "Wischen geht deutlich schneller"], ["sohlen", "Filzsohlen", "Leise wie die Katze: Schüler hören dich später"],
@@ -43,6 +43,7 @@ func run(_start := 0) -> void:
 	annex.build(g)
 	annex.castle_door_meshes()
 	# Türen bleiben zu: gespielt wird in Hof und Korridor
+	g.tunnels_found = ["korridor", "hof"]      # Abkürzung zwischen Hof und Korridor ist bekannt
 	var tun := Tunnels.new()
 	g.lnode(tun)
 	tun.setup(g, false)
@@ -94,7 +95,6 @@ func _nacht() -> void:
 	patrol.active = true
 	var war_gef: int = patrol.caught
 	var war_weg: int = patrol.escaped
-	g.skip_fn = func(): uhr = 8.0 * STUNDE
 	while uhr < 8.0 * STUNDE and not ende:
 		var dt: float = minf(g.get_process_delta_time(), 0.05)
 		if g.state == "play" and not g.control_lock and not g.downed:
@@ -122,7 +122,6 @@ func _nacht() -> void:
 			if ordnung <= 0.0:
 				ende = true
 		await g.get_tree().process_frame
-	g.skip_fn = Callable()
 	patrol.active = false
 	ui.set_objective("")
 
@@ -180,7 +179,22 @@ func _dreck_zeit(dt: float) -> void:
 		dreck_cd = randf_range(7.0, 12.0) / (1.0 + 0.16 * (nacht - 1))
 		var frei: Array = DRECK_ORTE.filter(func(p): return p.distance_to(g.filch.global_position) > 6.0 and dreck.all(func(d): return d.n.global_position.distance_to(p) > 2.5))
 		if not frei.is_empty():
-			_neuer_dreck((frei.pick_random() as Vector3) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6)), "bombe" if randf() < 0.16 + 0.05 * nacht else "schlamm")
+			var p: Vector3 = (frei.pick_random() as Vector3) + Vector3(randf_range(-0.6, 0.6), 0, randf_range(-0.6, 0.6))
+			if _platz(p):
+				_neuer_dreck(p, "bombe" if randf() < 0.16 + 0.05 * nacht else "schlamm")
+			else:
+				dreck_cd = 0.5
+
+# Liegt hier nichts im Weg (Beet, Brunnen, Bank), sodass Filch auch herankommt?
+func _platz(p: Vector3) -> bool:
+	var q := PhysicsShapeQueryParameters3D.new()
+	var c := CylinderShape3D.new()
+	c.radius = 0.7
+	c.height = 1.2
+	q.shape = c
+	q.collision_mask = 1
+	q.transform.origin = p + Vector3(0, 0.9, 0)
+	return g.get_viewport().world_3d.direct_space_state.intersect_shape(q, 1).is_empty()
 
 func _neuer_dreck(p: Vector3, art: String) -> void:
 	var n := Node3D.new()
@@ -277,7 +291,7 @@ func _peeves_zeit(dt: float) -> void:
 		if (q.z < -21.0) != (pv.global_position.z < -21.0):       # zwischen Hof und Korridor nur durchs Tor
 			pv_ziel = Vector3(0, 2.4, -24.0 if q.z < -21.0 else -17.0)
 	pv_wurf -= dt
-	if pv_wurf <= 0.0 and dreck.size() < 6 + nacht:
+	if pv_wurf <= 0.0 and dreck.size() < 6 + nacht and _platz(Vector3(pv.global_position.x, 0, pv.global_position.z)):
 		pv_wurf = randf_range(7.0, 10.0)
 		g.bubble(pv, ["Platsch!", "Upsi!", "Für dich, Filchi!", "Schlamm-Schlamm-SCHLAMM!"].pick_random(), 1.4, 1.7)
 		g.audio.play("splat", -2.0)
