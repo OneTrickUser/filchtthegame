@@ -68,6 +68,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	sc = Schmuck.new()
 	g.lnode(sc)
 	sc.setup(g, self)
+	ko = Kommissar.new()
+	add_child(ko)
+	ko.setup(g, self)
 	ht = HmTurnier.new()
 	add_child(ht)
 	ht.setup(g, self)
@@ -119,9 +122,10 @@ var wr: Wunschraum
 var kb: Krummbein
 var ht: HmTurnier
 var sc: Schmuck
+var ko: Kommissar
 var kw: Kwikkurs
 func jobs() -> Array:
-	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (kb.liste() if kb else []) + (ht.liste() if ht else []) + (sc.liste() if sc else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
+	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (kb.liste() if kb else []) + (ko.liste() if ko else []) + (ht.liste() if ht else []) + (sc.liste() if sc else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
 		{ "id": "ruestung", "title": "Rüstungen ölen", "area": "castle", "status": "open", "pay": "2 Sickel je Rüstung (täglich)",
 			"desc": "Quietschende Rüstungen im Korridor ölen. Dann petzen sie nachts nicht mehr, wo du langgehst.", "spawn": _spawn_armor },
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
@@ -182,6 +186,8 @@ func refresh_day() -> void:
 		kw.spawn()
 	if kb:
 		kb.spawn()
+	if ko:
+		ko.spawn()
 	if ht:
 		ht.spawn()
 	if sc:

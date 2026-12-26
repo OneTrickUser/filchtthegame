@@ -9,12 +9,17 @@ var dir := ""
 func out(s: String) -> void:
 	print("DEV: ", s)
 
+var schnell := false           # 3D nur kurz vor jeder Aufnahme rechnen (Software-Grafik ist langsam)
 func shot(name: String) -> void:
 	if DisplayServer.get_name() == "headless":      # reiner Logiktest ohne Bild
 		out("shot " + name)
 		return
+	if schnell:
+		m.get_viewport().disable_3d = false
+		await frames(5)
 	await RenderingServer.frame_post_draw
 	m.get_viewport().get_texture().get_image().save_png(dir + "/" + name + ".png")
+	m.get_viewport().disable_3d = schnell
 	out("shot " + name)
 
 # n Bilder im Abstand dt (dazwischen kein 3D, das ist mit Software-Grafik langsam)
@@ -302,6 +307,8 @@ func run(main, mode: String) -> void:
 	elif mode == "skript":           # beliebiger Testablauf aus einer Datei (SKRIPT=/pfad.gd mit func lauf(m, d))
 		var gs := GDScript.new()
 		gs.source_code = FileAccess.get_file_as_string(OS.get_environment("SKRIPT"))
+		schnell = DisplayServer.get_name() != "headless" and not OS.has_environment("LANGSAM")
+		m.get_viewport().disable_3d = schnell
 		if gs.reload() == OK:
 			await gs.new().lauf(m, self)
 		out("fertig")
