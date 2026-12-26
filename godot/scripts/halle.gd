@@ -77,6 +77,8 @@ func _news() -> Array:
 	var lines: Array = []
 	var pool := NEWS.duplicate()
 	pool.shuffle()
+	if Zeit.HALLE.has(int(g.chapter)) and randf() < 0.75:      # Neuigkeiten des Schuljahrs
+		pool.push_front((Zeit.HALLE[int(g.chapter)] as Array).pick_random())
 	lines.append(["dumbledore", "Bevor wir uns dem Pudding widmen, ein paar Ankündigungen."])
 	lines.append(["dumbledore", pool[0]])
 	var left: int = r.hearing_day() - g.day

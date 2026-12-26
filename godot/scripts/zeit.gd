@@ -19,3 +19,58 @@ static func ist(n: String, k: int) -> bool:        # Schüler, die inzwischen we
 		"g_cedric", "g_krum", "g_fleur": return k <= 7
 		"fred", "george": return k <= 8
 	return true
+
+# Gespräche im Korridor: [0] Dumbledore, [1] McGonagall (Kapitel 10: [0] Hagrid, [1] McGonagall)
+const LEHRER := {
+	5: [
+		[[1, "Gilderoy hat sein eigenes Porträt signiert. Dann hat das Porträt IHN signiert."], [0, "Wenigstens sind sie sich einig."]],
+		[[1, "Zwei Schüler, ein fliegendes Auto und ein sehr alter Baum."], [0, "Wie geht es dem Baum?"]],
+		[[0, "Hören Sie auch manchmal eine Stimme in der Wand, Minerva?"], [1, "Das ist Argus. Er flucht im Geheimgang."]],
+		[[1, "Lockhart will den Schülern zeigen, wie man Knochen heilt."], [0, "Oh. Wie viele Knochen haben wir noch?"]],
+		[[0, "Das Mädchenklo ist schon wieder überschwemmt."], [1, "Argus weint im ersten Stock. Ich habe ihm ein Taschentuch gebracht. Er hat damit gewischt."]],
+	],
+	6: [
+		[[1, "Die Dementoren stehen am Tor, Albus."], [0, "Ich weiß. Ich habe ihnen Schokolade angeboten. Sie verstehen keinen Spaß."]],
+		[[1, "Remus ist schon wieder krank."], [0, "Ja. Ungefähr einmal im Monat. Kurios."]],
+		[[0, "Sibyll hat meinen Tod vorhergesagt."], [1, "Meinen auch. Am Dienstag. Um vier. Ich hatte da Unterricht."]],
+		[[1, "Die Fette Dame weigert sich, in ihr Gemälde zurückzugehen."], [0, "Haben wir noch ein dünneres?"]],
+		[[1, "Miss Granger war heute in drei Kursen. Gleichzeitig."], [0, "Und Mr. Weasley in keinem. Es gleicht sich aus."]],
+	],
+	7: [
+		[[1, "Die Durmstrangs haben ihr Schiff im See geparkt."], [0, "Hat der Krake einen Strafzettel geschrieben?"]],
+		[[1, "Alastor hat Draco Malfoy in ein Frettchen verwandelt!"], [0, "Ein hübsches?"], [1, "… Ja. Leider."]],
+		[[0, "Freuen Sie sich auf den Ball, Minerva?"], [1, "Ich habe geübt. Mit einem Besen. Der Besen hat geführt."]],
+		[[1, "Madame Maximes Pferde trinken nur Whisky."], [0, "Hagrid hat sich freiwillig als Vorkoster gemeldet."]],
+		[[1, "Wer hat denn nun Potters Namen in den Kelch geworfen?"], [0, "Ich habe ihn GANZ RUHIG danach gefragt."]],
+	],
+	8: [
+		[[1, "Sie hat schon wieder gehüstelt, Albus."], [0, "Ich habe ihr Hustenbonbons hingelegt. Brausende. Seit Montag schwebt sie manchmal."]],
+		[[1, "Erlass Nummer achtundvierzig: Lächeln nur noch mit Formular."], [0, "In dreifacher Ausfertigung?"], [1, "Rosa."]],
+		[[1, "Sie hat meinen Unterricht INSPIZIERT."], [0, "Und?"], [1, "Ich habe ihren Stuhl in einen Igel verwandelt. Aus Versehen. Zweimal."]],
+		[[0, "Argus wirkt so glücklich in letzter Zeit."], [1, "Ja. Es ist unheimlich."]],
+		[[1, "Wo treffen sich diese Schüler bloß immer?"], [0, "Welche Schüler? Ich sehe hier nur eine sehr leere Wand."]],
+	],
+	9: [
+		[[1, "Horace sammelt schon wieder Schüler."], [0, "Solange er sie nicht einklebt."]],
+		[[1, "Ihre Hand, Albus …"], [0, "Ein Küchenunfall. Ich wollte einen Toast."]],
+		[[1, "Mr. Weasley ist voller Liebestrank und schwärmt für einen Aktenschrank."], [0, "Ist es Argus’ Schrank?"], [1, "Argus ist eifersüchtig."]],
+		[[0, "Wissen Sie, Minerva, ich bereue wenig. Vielleicht die lila Socken."], [1, "Die waren wirklich schlimm, Albus."]],
+		[[1, "Geheimnis-Detektoren an jedem Eingang. Heute hat einer bei MIR gepiept."], [0, "Katzenminze?"], [1, "… Kein Wort."]],
+	],
+	10: [
+		[[1, "Hagrid, wessen Drache schläft da auf dem Gewächshaus?"], [0, "Is’ nur’n ganz KLEINER, Frau Direktor."]],
+		[[0, "Der kleine Potter war heut’ im Wald."], [1, "Welcher?"], [0, "Alle."]],
+		[[1, "Neville hat im Unterricht nur EINE Alraune verloren. Er wird besser."], [0, "Die sitzt bei mir. Mag Kekse."]],
+		[[0, "Argus is’ immer noch da, hm?"], [1, "Er geht erst, wenn der Boden sauber ist. Also nie."]],
+	],
+}
+
+# Ansagen beim Abendessen, je Schuljahr
+const HALLE := {
+	5: ["An den Wänden stehen neuerdings Botschaften. Mr. Filch bittet darum, künftig abwaschbare Tinte zu nehmen.", "Professor Lockhart verteilt Autogramme. Bitte nehmen Sie eins, sonst hört er nicht auf."],
+	6: ["Die Dementoren am Tor sind KEINE Dekoration. Bitte nicht füttern. Vor allem nicht mit Erstklässlern.", "Wer einen großen schwarzen Hund sieht: Er ist stubenrein. Mr. Filch hat das überprüft."],
+	7: ["Unsere Gäste aus Durmstrang bitten um wärmere Duschen. Unsere Gäste aus Beauxbatons bitten um andere Gäste aus Durmstrang.", "Für den Ball gilt: Festumhang, saubere Schuhe, und Mr. Filch ist KEIN Tanzpartner. Er hat gebissen."],
+	8: ["Laut Erlass Nummer dreiundvierzig darf ich keine Ansagen mehr machen. Dies ist also keine.", "Professor Umbridge erinnert daran, dass Freude nur dienstags erlaubt ist. Heute ist Mittwoch. Haben Sie Geduld."],
+	9: ["Mr. Filch untersucht am Eingang jede Eule. Die Eulen haben sich beschwert. Schriftlich.", "Scherzartikel von Weasleys Zauberhafte Zauberscherze sind verboten. Ich habe gestern alle getestet. Großartig."],
+	10: ["Die Winkelgasse 93 liefert ab sofort nicht mehr an die Schule. Mr. Filch hat die Eule persönlich zurückgeschickt.", "Der Brunnen im Hof ist kein Klettergerüst. James Potter, setzen Sie sich."],
+}

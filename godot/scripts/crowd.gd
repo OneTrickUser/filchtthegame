@@ -54,10 +54,14 @@ static func castle_defs(kap := 0) -> Array:
 	if kap == 10:                    # neunzehn Jahre später: neue Schulleiterin
 		var gr: Dictionary = liste[3]
 		gr.files = ["g_hagrid", "g_mcgonagall"]
-		gr.erase("einmal")
-		gr.erase("spaeter")
+		gr.einmal = "epilog"
 		gr.r = 0.9
-		gr.lines = [[1, "Hagrid, wessen Drache schläft da auf dem Gewächshaus?"], [0, "Is’ nur’n ganz KLEINER, Frau Direktor."]]
+		gr.lines = Zeit.LEHRER[10][0]
+		gr.spaeter = Zeit.LEHRER[10]
+	elif Zeit.LEHRER.has(kap):       # jedes Schuljahr eigene Gespräche
+		liste[3].einmal = "jahr%d" % kap
+		liste[3].lines = Zeit.LEHRER[kap][0]
+		liste[3].spaeter = Zeit.LEHRER[kap] + liste[3].spaeter.slice(3)
 	return liste
 
 static func _castle_defs() -> Array:

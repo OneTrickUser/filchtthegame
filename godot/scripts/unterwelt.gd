@@ -120,7 +120,7 @@ func chaos() -> void:
 		g.crowd._drop_litter(Vector3(p.x, g.ground_at(p.x, p.z, 1.0), p.z), true)
 	g.ui.toast("Aus dem Erdgeschoss: Kreischen, Klirren, Peeves' Lachen. Danach: [b]14 Haufen Müll[/b].", 3.0)
 	await g.wait(3.2)
-	g.ui.toast("Dumbledore (mit magischem Megafon): „RUHE BITTE, ICH KANN NICHT VERSTEHEN, WAS LUPIN SAGT!“\n[font_size=18]Es ist niemand namens Lupin im Schloss.[/font_size]", 3.5)
+	g.ui.toast("Dumbledore (mit magischem Megafon): „RUHE BITTE, ICH KANN NICHT VERSTEHEN, WAS LUPIN SAGT!“\n[font_size=18]%s[/font_size]" % ("Es ist niemand namens Lupin im Schloss." if int(g.chapter) != 6 else "Professor Lupin steht daneben. Er hat nichts gesagt."), 3.5)
 	g.ruf.add("schueler", 3.0, "„Bester Tag des Jahres!“")
 	g.add_ansehen(-3.0, "Chaos im Schloss – und der Hausmeister grinst.")
 
