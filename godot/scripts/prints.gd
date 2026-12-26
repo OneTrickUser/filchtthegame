@@ -39,6 +39,19 @@ static func shoe() -> ImageTexture:
 	_cache.shoe = t
 	return t
 
+# Katzenpfote: Ballen und vier Zehen
+static func pfote() -> ImageTexture:
+	if _cache.has("pfote"):
+		return _cache.pfote
+	var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+	img.fill(Color(1, 1, 1, 0))
+	_soft(img, 32, 22, 15, 12, 0.95)
+	for z in [[13, 38, 7, 9], [25, 49, 7, 9], [39, 49, 7, 9], [51, 38, 7, 9]]:
+		_soft(img, z[0], z[1], z[2], z[3], 0.95)
+	var t := ImageTexture.create_from_image(img)
+	_cache.pfote = t
+	return t
+
 static func troll() -> ImageTexture:
 	if _cache.has("troll"):
 		return _cache.troll

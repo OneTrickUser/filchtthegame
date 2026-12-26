@@ -53,6 +53,8 @@ func run(start := 0) -> void:
 	snow.g = g
 	snow.an = annex
 	g.lnode(snow)
+	for f in [[g.filch, false], [g.cat, true]]:
+		g.lnode(Schneespur.new(g, f[0], f[1], im_schnee))
 	if start == 0 and g.sickel < 10:
 		g.sickel = 10
 	g.ui.set_money(g.sickel, true)
@@ -729,6 +731,11 @@ func _vorratsregal() -> void:
 					z += 0.2 * s + 0.03
 
 # Schnee, der der Kamera folgt (nur draußen: Hof + Ländereien)
+# Liegt an dieser Stelle Schnee? (Hof, Ländereien, Dorfstraße – nicht in Räumen)
+func im_schnee(p: Vector3) -> bool:
+	var z: String = annex.zone_of(p)
+	return z == "gelaende" or (z == "" and p.z > -19.5 and p.y > -1.0 and p.y < 3.0)
+
 class SnowFall extends GPUParticles3D:
 	var g
 	var an

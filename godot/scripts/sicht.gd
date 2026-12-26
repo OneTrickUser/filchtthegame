@@ -87,7 +87,7 @@ func _einordnen(n: VisualInstance3D) -> void:
 		return
 	if lebt and n is MeshInstance3D and n.mesh and n.skin and n.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and not n.has_meta("schatten"):
 		_schatten(n)
-	if lebt or n is GPUParticles3D or n is Label3D or n.visibility_range_end > 0.0:
+	if lebt or n is Schneespur or n is GPUParticles3D or n is Label3D or n.visibility_range_end > 0.0:
 		return
 	var gr := 0.0
 	var weit := 0.0

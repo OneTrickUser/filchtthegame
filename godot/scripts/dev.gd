@@ -128,6 +128,29 @@ func run(main, mode: String) -> void:
 		await dorf_test()
 	elif mode == "extras":
 		await extras_test()
+	elif mode == "schneespur":        # Filch und Mrs. Norris laufen über den verschneiten Hof
+		m.start_game(3, 2, true)
+		var vps: Viewport = m.get_viewport()
+		vps.disable_3d = true
+		await secs(6.0)
+		for lauf in [[m.cat, Vector3(1.0, 0.1, -2.0)], [m.filch, Vector3(0.0, 0.1, -3.0)]]:
+			if m.active != lauf[0]:
+				m.switch_actor(lauf[0])
+			place(lauf[0], lauf[1], 0.0)
+			cam(PI, -0.3, 3.0)
+			await secs(0.4)
+			Input.action_press("move_f")
+			await secs(3.4)
+			Input.action_release("move_f")
+		for sp in m.level_root.find_children("*", "Schneespur", true, false):
+			out("Spuren: %d · %s · %s · Farbe %s · Ebene %d sichtbar %s" % [sp._nr, sp.multimesh.get_instance_transform(1), sp.wer.global_position, sp.multimesh.get_instance_color(1), sp.layers, sp.is_visible_in_tree()])
+		cam(2.7, -0.7, 2.6)
+		await secs(0.6)
+		vps.disable_3d = false
+		for q in 3:
+			await m.get_tree().process_frame
+		await shot("view_0")
+		OS.kill(OS.get_process_id())
 	elif mode == "views":
 		# VIEWS="x,y,z,camyaw,pitch,dist;..."  DEV_START=ch,step
 		var stv := OS.get_environment("DEV_START").split(",")
