@@ -227,6 +227,8 @@ func _offer(target: Dictionary) -> void:
 		if culprit != null:
 			wrong_streak = 0
 			g.add_ansehen(1, "Frechdachs erwischt")
+			if not culprit.get("adult", false) and not culprit.get("teacher", false):
+				g.kartei.neu(0.7)
 			if g.freeroam != null:
 				g.ruf.nudge("schueler", -0.5)
 				if not culprit.get("adult", false):

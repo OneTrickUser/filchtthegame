@@ -40,7 +40,7 @@ func build(game) -> void:
 	tabs = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	v.add_child(tabs)
-	for t in [["quest", "Hauptsache"], ["katze", "Ruf & Katze"], ["jobs", "Nebenjobs"], ["misc", "Kram"], ["plak", "Plaketten"]]:
+	for t in [["quest", "Hauptsache"], ["katze", "Ruf & Katze"], ["jobs", "Nebenjobs"], ["misc", "Kram"], ["kartei", "Strafkartei"], ["plak", "Plaketten"]]:
 		var b := Button.new()
 		b.text = t[1]
 		b.add_theme_font_override("font", ui.font_b)
@@ -78,7 +78,7 @@ func close() -> void:
 	if g.state == "play" and g.dev_mode == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-const SEITEN := ["quest", "katze", "jobs", "misc", "plak"]
+const SEITEN := ["quest", "katze", "jobs", "misc", "kartei", "plak"]
 func blaettern(r: int) -> void:
 	show_page(SEITEN[posmod(SEITEN.find(page) + r, SEITEN.size())])
 	g.audio.play("paper", -10.0)
@@ -93,6 +93,8 @@ func show_page(pg: String) -> void:
 			s = _jobs_text()
 		"katze":
 			s = _cat_text()
+		"kartei":
+			s = g.kartei.seite()
 		"plak":
 			s = g.erfolge.seite()
 		_:

@@ -120,6 +120,8 @@ func _catch(s: Dictionary) -> void:
 	npc.rig.crouch = 0.0
 	npc.face_point(g.filch.global_position)
 	caught += 1
+	if not neben:
+		g.kartei.neu()
 	g.audio.play("success", -6.0)
 	if s.cloak:
 		npc.model.visible = true
