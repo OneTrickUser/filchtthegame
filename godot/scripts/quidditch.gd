@@ -105,9 +105,7 @@ func _publikum() -> void:
 			var am: ArrayMesh = mi.bake_mesh_from_current_skeleton_pose()
 			if am == null:
 				continue
-			am = _duenn(am)
-			for k in am.get_surface_count():
-				am.surface_set_material(k, mi.get_active_material(k))
+			am = _duenn(am, mi)
 			teile.append([am, p.model.global_transform.affine_inverse() * mi.global_transform])
 		_fans.append(teile)
 		p.model.queue_free()
@@ -148,23 +146,39 @@ func _publikum() -> void:
 	_huepfen()
 
 # weniger Dreiecke: die Zuschauer sieht man nie aus der Nähe (höchstens ein Fünftel der Vorlage)
-static func _duenn(am: ArrayMesh) -> ArrayMesh:
+static func _duenn(am: ArrayMesh, mi: MeshInstance3D) -> ArrayMesh:
 	var im := ImporterMesh.new()
 	for k in am.get_surface_count():
 		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, am.surface_get_arrays(k))
 	im.generate_lods(60.0, 25.0, [])
 	var neu := ArrayMesh.new()
 	for k in am.get_surface_count():
+		var stoff: String = mi.mesh.surface_get_material(k).resource_name
+		if stoff == "Braue":
+			continue
 		var arr: Array = am.surface_get_arrays(k)
-		var voll: int = (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
-		for l in im.get_surface_lod_count(k):
-			var ix := im.get_surface_lod_indices(k, l)
-			if ix.size() < voll / 10 or ix.size() < 60:
-				break
+		var alt: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+		if stoff == "Haare":               # Haarkarten lassen sich nicht vereinfachen: nur jede dritte Strähne
+			var ix := PackedInt32Array()
+			var karte := 0
+			for d in range(0, alt.size(), 3):
+				if d > 0:
+					var vor := alt.slice(d - 3, d)
+					if not (alt[d] in vor or alt[d + 1] in vor or alt[d + 2] in vor):
+						karte += 1
+				if karte % 3 == 0:
+					ix.append_array(alt.slice(d, d + 3))
 			arr[Mesh.ARRAY_INDEX] = ix
-			if ix.size() <= voll / 5:
-				break
+		else:
+			for l in im.get_surface_lod_count(k):
+				var ix := im.get_surface_lod_indices(k, l)
+				if ix.size() < alt.size() / 10 or ix.size() < 60:
+					break
+				arr[Mesh.ARRAY_INDEX] = ix
+				if ix.size() <= alt.size() / 5:
+					break
 		neu.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		neu.surface_set_material(neu.get_surface_count() - 1, mi.get_active_material(k))
 	return neu
 
 func _huepfen() -> void:

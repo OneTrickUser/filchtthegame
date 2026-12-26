@@ -183,10 +183,17 @@ func _stein() -> void:
 	var n := Node3D.new()
 	_knoten(n, STEIN)
 	n.rotation.y = PI / 2
+	var ms := StandardMaterial3D.new()          # dunkler, polierter Stein
+	ms.albedo_texture = HdMat.tex("marble_01", "diff")
+	ms.albedo_color = Color(0.17, 0.175, 0.19)
+	ms.uv1_triplanar = true
+	ms.uv1_scale = Vector3.ONE * 0.7
+	ms.roughness = 0.34
+	ms.metallic_specular = 0.55
 	for e in [[Vector3(0, 0.11, 0), Vector3(1.9, 0.22, 0.9)], [Vector3(0, 1.12, 0), Vector3(1.24, 1.8, 0.26)], [Vector3(0, 2.07, 0), Vector3(1.40, 0.14, 0.36)]]:
 		var b := MeshInstance3D.new()
 		b.mesh = HdMat.box(e[1], 0.02)
-		b.material_override = HdMat.surf("stone", Color(0.36, 0.36, 0.38))
+		b.material_override = ms
 		b.position = e[0]
 		n.add_child(b)
 	_text(n, "2. MAI 1998", Vector3(0, 1.72, 0.134), 110, Color(0.72, 0.60, 0.32))
