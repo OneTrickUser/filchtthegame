@@ -49,6 +49,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	boss = PeevesBoss.new()
 	add_child(boss)
 	boss.setup(g, self)
+	jj = Jahresjob.new()
+	add_child(jj)
+	jj.setup(g, self)
 	halle = Halle.new()
 	add_child(halle)
 	halle.setup(g, self)
@@ -81,8 +84,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	place_trophy()
 
 # ---------------- Jobs ----------------
+var jj: Jahresjob
 func jobs() -> Array:
-	return [
+	return (jj.liste() if jj else []) + [
 		{ "id": "ruestung", "title": "Rüstungen ölen", "area": "castle", "status": "open", "pay": "2 Sickel je Rüstung (täglich)",
 			"desc": "Quietschende Rüstungen im Korridor ölen. Dann petzen sie nachts nicht mehr, wo du langgehst.", "spawn": _spawn_armor },
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
@@ -131,6 +135,8 @@ func refresh_day() -> void:
 		funde.spawn()
 	if kk:
 		kk.spawn()
+	if jj:
+		jj.spawn()
 	if boss:
 		boss.spawn()
 	if wald:

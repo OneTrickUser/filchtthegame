@@ -74,3 +74,7 @@ const HALLE := {
 	9: ["Mr. Filch untersucht am Eingang jede Eule. Die Eulen haben sich beschwert. Schriftlich.", "Scherzartikel von Weasleys Zauberhafte Zauberscherze sind verboten. Ich habe gestern alle getestet. Großartig."],
 	10: ["Die Winkelgasse 93 liefert ab sofort nicht mehr an die Schule. Mr. Filch hat die Eule persönlich zurückgeschickt.", "Der Brunnen im Hof ist kein Klettergerüst. James Potter, setzen Sie sich."],
 }
+
+# Warum es dieses Jahr wieder kein Lampenöl gibt (Notizbuch)
+static func ausgaben(k: int) -> String:
+	return { 5: "sechzehn Ganzkörperspiegel für einen gewissen Lehrer", 6: "Schokolade, sehr viel Schokolade", 7: "ein Turnier, drei Drachen und deren Futter", 8: "rosa Farbe", 9: "Geheimnis-Detektoren, die bei Katzen piepen", 10: "ein neues Schloss, im Wesentlichen" }.get(k, "ein gewisser Kelch für ein gewisses Turnier, man muss vorsorgen")

@@ -176,7 +176,7 @@ func _cat_text() -> String:
 func _jobs_text() -> String:
 	var s := "[font_size=22][b]Nebenjobs[/b][/font_size]   [color=#7a5a20]Sickel: %d[/color]\n" % g.sickel
 	s += "[i]Kein Muss – aber Geld kann man immer brauchen (z. B. für Snapes „Preise“).[/i]\n\n"
-	s += "[color=#6a3a2a][b]Mitteilung des Schulleiters:[/b] Aufgrund außerordentlicher Ausgaben (ein gewisser Kelch für ein gewisses Turnier, man muss vorsorgen) gibt es in diesem Schuljahr [b]kein Lampenöl und keine Kerzen[/b] für den Hausmeister. Das Budget für Putzmittel wurde in Zitronenbrausebonbons umgewandelt. Gez. A. Dumbledore[/color]\n\n"
+	s += "[color=#6a3a2a][b]Mitteilung der Schulleitung:[/b] Aufgrund außerordentlicher Ausgaben (" + Zeit.ausgaben(int(g.chapter)) + ") gibt es in diesem Schuljahr [b]kein Lampenöl und keine Kerzen[/b] für den Hausmeister. Das Budget für Putzmittel wurde in Zitronenbrausebonbons umgewandelt. Gez. " + ("M. McGonagall" if int(g.chapter) == 10 else "A. Dumbledore") + "[/color]\n\n"
 	if g.freeroam == null:
 		return s + "Gerade nicht verfügbar."
 	for j in g.freeroam.jobs():

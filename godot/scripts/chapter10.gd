@@ -521,5 +521,6 @@ func step_epilog(_fresh: bool) -> void:
 	await ui.show_card("ENDE", "Filch – Sieben Jahre Hogwarts", "[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=22]Er hatte nie einen Zauberstab.\nEr hatte einen Mopp, eine Laterne und eine Katze.\n\nBitte Füße abtreten.[/font_size]" % [int(g.ansehen), g.conf, g.sickel], 12.0)
 	await Abspann.new(g, self).laufen()
 	_day()
+	g.freeroam.refresh_day()        # jetzt steht der Gedenkstein im Hof
 	fresh_place(Vector3(0.4, Y0, -62.0), PI)
 	g.control_lock = false
