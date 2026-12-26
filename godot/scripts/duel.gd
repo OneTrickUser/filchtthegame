@@ -80,7 +80,7 @@ func _build_room() -> void:
 	built = true
 	an.shell("duell", an.M.slab, an.M.stone, an.M.stone_dark)
 	an.door_mesh(Vector3(44.06, 5.0, 21.0), PI / 2, 1.2, 2.2, "treppen")
-	an.sign_text("Zum Treppenhaus", Vector3(44.2, 7.6, 21.0), PI / 2, 24)
+	an.sign_text("Zum Treppenhaus", Vector3(44.2, 7.8, 21.0), PI / 2, 24)
 	an.add_door(Vector3(37.3, Annex.Y0 + 5.0, 16.0), "Duellierclub (Besenkammer)", W(45.0, 0, 21.0), PI / 2)
 	an.add_door(Vector3(44.7, Annex.Y0 + 5.0, 21.0), "Zum Treppenhaus", Vector3(36.6, Annex.Y0 + 5.0, 16.0), -PI / 2)
 	an.torch(Vector3(49.8, 7.4, 17.0), true, -1.0)

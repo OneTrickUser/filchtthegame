@@ -406,5 +406,13 @@ for x, z in ((-6, 18), (6, 18), (18, -12), (18, 12), (-6, -18), (6, -18)): marke
 
 # ---- zusammenfassen ----
 for o in list(CUT.objects): bpy.data.objects.remove(o)
-for (z, m), objs in GRP.items(): join([o for o in objs if o.name in SC.collection.objects], z + "__" + m)
+# in 14-m-Stücken zusammenfassen: so muss eine Fackel nicht das ganze Schloss für ihren Schatten rechnen
+bpy.context.view_layer.update()
+for (z, m), objs in GRP.items():
+    zellen = {}
+    for o in objs:
+        if o.name in SC.collection.objects:
+            q = [o.matrix_world @ Vector(c) for c in o.bound_box]; mx = sum(v.x for v in q) / 8; my = sum(v.y for v in q) / 8
+            zellen.setdefault((math.floor(mx / 14 + 0.5), math.floor(my / 14 + 0.5)), []).append(o)
+    for (a, b), os_ in zellen.items(): join(os_, "%s__%s__%d_%d" % (z, m, a, b))
 export(OUT)

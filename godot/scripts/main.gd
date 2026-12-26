@@ -106,6 +106,10 @@ func _ready() -> void:
 	setup_input()
 	audio = Sfx.new()
 	add_child(audio)
+	if OS.get_environment("OHNE_SICHT") == "":
+		var si := Sicht.new()
+		add_child(si)
+		si.setup(self)
 	ui = GameUI.new()
 	ui.audio = audio
 	add_child(ui)

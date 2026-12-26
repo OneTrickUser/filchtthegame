@@ -35,7 +35,7 @@ func _build() -> void:
 	an.solid(17.72, 18.28, 29.12, 29.68, Y, Y + 0.9, null)
 	# Tür im Treppenhaus (Nordwand der Galerie) mit Katzenklappe
 	an.door_mesh(Vector3(16.0, Y, 23.94), PI, 1.3, 2.3, "treppen")
-	an.sign_text("Schlafsaal · Erstklässler", Vector3(16.0, Y + 2.6, 23.85), PI, 26)
+	an.sign_text("Schlafsaal · Erstklässler", Vector3(16.0, Y + 2.9, 23.85), PI, 26)
 	an.deco(Vector3(16.0, Y + 0.17, 23.8), Vector3(0.34, 0.32, 0.03), st.col_mat(Color(0.2, 0.13, 0.08), 0.8))
 	var d := an.add_door(Vector3(16.0, Annex.Y0 + Y, 23.3), "Schlafsaal", Vector3.ZERO, 0.0, func(): return false)
 	d.locked_msg = "Abgeschlossen. Hausmeister haben in Schlafsälen nichts verloren, sagt Dumbledore. Die Katzenklappe ist offen …"

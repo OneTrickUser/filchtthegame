@@ -156,7 +156,7 @@ func apply(g) -> void:
 	RenderingServer.positional_soft_shadow_filter_set_quality([RenderingServer.SHADOW_QUALITY_HARD, RenderingServer.SHADOW_QUALITY_SOFT_LOW, RenderingServer.SHADOW_QUALITY_SOFT_MEDIUM][q])
 	if g.sun:
 		g.sun.directional_shadow_max_distance = [35.0, 55.0, 70.0][q]
-		g.sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 0 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		g.sun.directional_shadow_mode = [DirectionalLight3D.SHADOW_ORTHOGONAL, DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS, DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS][q]
 	var env: Environment = g.world_env.environment
 	env.ssao_enabled = q >= 1
 	env.ssil_enabled = q >= 2

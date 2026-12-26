@@ -404,11 +404,11 @@ func travel(to: Vector3, yaw: float) -> void:
 func castle_door_meshes() -> void:
 	var Y := -Y0
 	door_mesh(Vector3(0, Y, -61.94), 0.0, 1.8, 2.8, "buero", 0.8)
-	sign_text("Hausmeister", Vector3(0, Y + 3.55, -61.2), 0.0, 30)
+	sign_text("Hausmeister", Vector3(0, Y + 3.62, -61.2), 0.0, 30)
 	door_mesh(Vector3(-3.72, Y, -50.0), PI / 2, 1.4, 2.3, "kerker", 0.4)
 	sign_text("Kerker", Vector3(-3.45, Y + 3.6, -50.0), PI / 2, 30)
 	door_mesh(Vector3(3.72, Y, -30.0), -PI / 2, 1.3, 2.3, "treppen", 0.4)
-	sign_text("Treppenhaus", Vector3(3.45, Y + 2.65, -30.0), -PI / 2, 30)
+	sign_text("Treppenhaus", Vector3(3.45, Y + 2.95, -30.0), -PI / 2, 30)
 
 # Alle Übergänge. Das Treppenhaus ist immer offen; Kerker und Kerker-Südtür hängen an Bedingungen.
 func make_doors(kerker_open: Callable, kerker_exit_open: Callable) -> void:
@@ -492,7 +492,7 @@ func _build_office() -> void:
 	torch(Vector3(0.0, 2.1, -66.75), true)
 	_build_workshop()
 	door_mesh(Vector3(0, 0, -59.06), PI, 1.3, 2.3, "korridor")
-	sign_text("Büro", Vector3(0, 2.6, -59.2), PI, 34)
+	sign_text("Büro", Vector3(0, 2.9, -59.2), PI, 34)
 
 # ---------------- Bibliothek (1. Stock, ab Kapitel 3) ----------------
 # Regalreihen beiderseits eines Mittelgangs (z -5..-3), Lesetische vorn, hinten die Verbotene Abteilung hinter Gittern.
@@ -582,7 +582,7 @@ func build_library() -> void:
 func _build_head_office() -> void:
 	# Eingang im Treppenhaus: Tür am Ostabsatz mit Wasserspeier daneben
 	door_mesh(Vector3(37.94, 5.0, -8.0), -PI / 2, 1.2, 2.4, "schulleiter")
-	sign_text("Schulleiter", Vector3(37.8, 7.75, -8.0), -PI / 2, 26)
+	sign_text("Schulleiter", Vector3(37.8, 7.98, -8.0), -PI / 2, 26)
 	var gz := Node3D.new()
 	add_child(gz)
 	gz.position = Vector3(37.35, Y0 + 5.0, -9.35)
@@ -983,19 +983,19 @@ func _build_stairs() -> void:
 	# Türen: Korridor (unten West), Besenkammer (Ostabsatz), Pokalzimmer (Ostbalkon), Mädchenklo + Bibliothek (Westgalerie),
 	# Verbotener Korridor + Astronomieturm (Nordgalerie)
 	door_mesh(Vector3(8.06, 0, 15.0), PI / 2, 1.3, 2.3, "korridor")
-	sign_text("Korridor", Vector3(8.2, 2.6, 15.0), PI / 2, 30)
+	sign_text("Korridor", Vector3(8.2, 2.9, 15.0), PI / 2, 30)
 	door_mesh(Vector3(37.94, 5.0, 16.0), -PI / 2, 0.9, 1.9, "besen")
-	sign_text("Besenkammer", Vector3(37.8, 7.2, 16.0), -PI / 2, 26)
+	sign_text("Besenkammer", Vector3(37.8, 7.48, 16.0), -PI / 2, 26)
 	door_mesh(Vector3(37.94, 10.0, 16.5), -PI / 2, 1.3, 2.3, "pokal")
-	sign_text("Pokalzimmer", Vector3(37.8, 12.6, 16.5), -PI / 2, 26)
+	sign_text("Pokalzimmer", Vector3(37.8, 12.9, 16.5), -PI / 2, 26)
 	door_mesh(Vector3(8.06, 10.0, 6.0), PI / 2, 1.3, 2.3, "klo")
-	sign_text("1. Stock · Mädchentoilette", Vector3(8.2, 12.6, 6.0), PI / 2, 28)
+	sign_text("1. Stock · Mädchentoilette", Vector3(8.2, 12.9, 6.0), PI / 2, 28)
 	door_mesh(Vector3(8.06, 10.0, -4.0), PI / 2, 1.6, 2.6, "bibliothek")
-	sign_text("Bibliothek", Vector3(8.2, 12.9, -4.0), PI / 2, 30)
+	sign_text("Bibliothek", Vector3(8.2, 13.2, -4.0), PI / 2, 30)
 	door_mesh(Vector3(28.0, 15.0, 23.94), PI, 1.6, 2.6, "verboten")
-	sign_text("3. Stock – Betreten verboten!", Vector3(28.0, 18.6, 23.85), PI, 28)
+	sign_text("3. Stock – Betreten verboten!", Vector3(28.0, 18.95, 23.85), PI, 28)
 	door_mesh(Vector3(34.0, 15.0, 23.94), PI, 1.3, 2.3, "astro")
-	sign_text("Astronomieturm", Vector3(34.0, 17.6, 23.85), PI, 28)
+	sign_text("Astronomieturm", Vector3(34.0, 17.9, 23.85), PI, 28)
 	# Porträts dicht an dicht – aber nie über Fackeln, Türen oder Galerieböden
 	var bilder: Array = []
 	for z in [-0.9, 1.4, 3.7, 6.0, 8.2, 12.3, 17.8, 20.0, 22.3]:
@@ -1260,7 +1260,7 @@ func _build_stock1() -> void:
 	torch(Vector3(29.75, 2.6, -15.0), false, 1.0)
 	torch(Vector3(29.75, 2.6, -21.5), false, 1.0)
 	stock1_exit = door_mesh(Vector3(8.06, 0, -18.0), PI / 2, 1.3, 2.3, "treppen")
-	sign_text("Treppenhaus", Vector3(8.2, 2.6, -18.0), PI / 2, 30)
+	sign_text("Treppenhaus", Vector3(8.2, 2.9, -18.0), PI / 2, 30)
 
 # Toilettentür: eingeschlagen (liegt am Boden) bzw. wieder eingehängt (steht offen). k: 0 = kaputt, 1 = heil
 # Türblatt an der Angel aufschwenken (k 0 = zu, 1 = offen, in den Raum hinein)

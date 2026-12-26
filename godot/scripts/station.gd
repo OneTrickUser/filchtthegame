@@ -92,10 +92,19 @@ func label(text: String, pos: Vector3, size := 64, col := Color(0.95, 0.93, 0.85
 	return l
 
 func sign_board(pos: Vector3, w: float, h: float, text: String, rot_y: float, bg := Color(0.08, 0.12, 0.25), fs := 90) -> void:
-	var b := box(pos, Vector3(w, h, 0.08), col_mat(bg, 0.5), false)
-	b.rotation.y = rot_y
 	var fwd := Vector3(sin(rot_y), 0, cos(rot_y))
-	label(text, pos + fwd * 0.05, fs, Color(0.97, 0.95, 0.88), rot_y)
+	var l := label(text, pos + fwd * 0.05, fs, Color(0.97, 0.95, 0.88), rot_y)
+	l.outline_size = 0
+	# Schrift passt immer aufs Brett
+	var br := l.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, l.font_size).x * l.pixel_size
+	if br > w - 0.24:
+		l.pixel_size *= (w - 0.24) / br
+	var b := box(pos, Vector3(w, h, 0.08), HdMat.paint(bg * 1.5, "painted_plaster_wall", 2.0, 0.55, 0.4), false)
+	b.rotation.y = rot_y
+	# Messingrahmen
+	for q in [-1.0, 1.0]:
+		box(Vector3(0, q * h * 0.5, 0), Vector3(w + 0.05, 0.045, 0.12), HdProps.material("Messing"), false, b)
+		box(Vector3(q * w * 0.5, 0, 0), Vector3(0.045, h, 0.12), HdProps.material("Messing"), false, b)
 
 # Requisite aus der HD-Bibliothek
 func prop(name: String, pos: Vector3, yaw := 0.0, o := {}, parent: Node3D = null) -> MeshInstance3D:

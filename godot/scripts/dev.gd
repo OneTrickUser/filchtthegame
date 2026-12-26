@@ -154,10 +154,44 @@ func run(main, mode: String) -> void:
 				await m.get_tree().process_frame
 			await shot("view_%d" % vi)
 			if vi == 0 or OS.has_environment("ZAHLEN"):
-				out("Zeichenaufrufe %d · Dreiecke %.2f Mio · Objekte %d" % [RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME) / 1e6, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_OBJECTS_IN_FRAME)])
+				if OS.has_environment("ZAHLEN"):
+					for q in 5:           # die Schatten ruhender Lampen sind nach ein paar Bildern fertig
+						await m.get_tree().process_frame
+				var ri := func(ty: int, w: int) -> int: return RenderingServer.viewport_get_render_info(vp3.get_viewport_rid(), ty, w)
+				out("Bild: %d Aufrufe, %.2f Mio Dreiecke · Schatten: %d Aufrufe, %.2f Mio Dreiecke" % [ri.call(0, 2), ri.call(0, 1) / 1e6, ri.call(1, 2), ri.call(1, 1) / 1e6])
+				if OS.get_environment("ZAHLEN") == "2":   # wer kostet die Schatten?
+					var mess := func(was: String):
+						for q in 3:
+							await m.get_tree().process_frame
+						out("   %s: Schatten %d Aufrufe, %.2f Mio" % [was, ri.call(1, 2), ri.call(1, 1) / 1e6])
+					m.sun.shadow_enabled = false
+					await mess.call("ohne Sonne")
+					var om := []
+					for l in m.level_root.find_children("*", "OmniLight3D", true, false):
+						if l.shadow_enabled:
+							l.shadow_enabled = false
+							om.append(l)
+					await mess.call("ohne %d Lampen" % om.size())
+					m.sun.shadow_enabled = true
+					await mess.call("nur Sonne")
+					for n in m.level_root.find_children("*", "Skeleton3D", true, false):
+						n.visible = false
+					await mess.call("nur Sonne, ohne Figuren")
+					for n in m.level_root.find_children("*", "MultiMeshInstance3D", true, false):
+						n.visible = false
+					await mess.call("… und ohne Mengen")
 			vp3.disable_3d = true
 			vi += 1
 		out("fertig")
+		OS.kill(OS.get_process_id())     # sofort weg: die Software-Grafik übersetzt sonst minutenlang Shader weiter
+	elif mode == "leck":             # wächst der Speicher beim Spielen?
+		var stk := OS.get_environment("DEV_START").split(",")
+		m.get_viewport().disable_3d = OS.get_environment("MIT3D") == ""
+		m.start_game(int(stk[0]), int(stk[1]), true)
+		for i in 14:
+			for q in 40:
+				await m.get_tree().process_frame
+			out("Speicher %d MB · Grafik %d MB (Texturen %d, Puffer %d) · Objekte %d · Knoten %d · Bilder %d" % [Performance.get_monitor(Performance.MEMORY_STATIC) / 1048576, Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576, Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576, Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576, Performance.get_monitor(Performance.OBJECT_COUNT), Performance.get_monitor(Performance.OBJECT_NODE_COUNT), Engine.get_process_frames()])
 	elif mode == "zaehlen":          # größte Dreiecksfresser je Level (geht headless nicht: dort sind Netze leer)
 		var stz := OS.get_environment("DEV_START").split(",")
 		m.get_viewport().disable_3d = true
