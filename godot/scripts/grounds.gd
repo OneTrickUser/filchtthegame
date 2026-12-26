@@ -31,6 +31,7 @@ var forest_pts: Array = []    # alle Baumstandorte (Wald.gd braucht sie für Kol
 var lamps: Array = []
 var placeholders: Array = []
 var smoke: GPUParticles3D
+var weide: Weide
 var W := 0.0                   # Schneemenge auf Bauteilen (Winter 0.9, sonst 0)
 
 func build(game, is_winter := true) -> void:
@@ -63,6 +64,9 @@ func build(game, is_winter := true) -> void:
 	_road_gate()
 	_greenhouses()
 	_details()
+	weide = Weide.new()
+	add_child(weide)
+	weide.setup(g, self)
 	for p in [Vector2(-3, -28), Vector2(-12, -6), Vector2(-24, 13), Vector2(8, 4), Vector2(13, 30), Vector2(9, 62), Vector2(2, 100), Vector2(-46, 40)]:
 		_lamp(p)
 
@@ -533,7 +537,7 @@ func _details() -> void:
 	while placed < 26 and tries < 400:
 		tries += 1
 		var p := Vector2(rng.randf_range(-64, 86), rng.randf_range(-30, 118))
-		if _near_path(p, 4.0) or p.distance_to(Vector2(HUT.x, HUT.z)) < 9.0 or (p.x > 14 and p.y > 66) or (p.x > 28 and p.x < 54 and p.y < -15):
+		if _near_path(p, 4.0) or p.distance_to(Vector2(HUT.x, HUT.z)) < 9.0 or (p.x > 14 and p.y > 66) or (p.x > 28 and p.x < 54 and p.y < -15) or p.distance_to(Vector2(Weide.ORT.x, Weide.ORT.z)) < 11.5:
 			continue
 		var r := rng.randf_range(0.5, 1.6)
 		pr("Fels_" + "ABCD"[placed % 4], v(p.x, -0.1 * r, p.y), rng.randf() * TAU, { "scale": r * 1.9 })
@@ -637,7 +641,7 @@ func map_info() -> Dictionary:
 	shapes.append({ "t": "lamps", "pts": lamps })
 	for l in [["Schlossportal", Vector2(0, -42), 24, 0.0], ["Hagrids Hütte", Vector2(-38, 22), 20, 0.0], ["Kürbisbeet", Vector2(-27, 47), 16, 0.0],
 			["Verbotener Wald", Vector2(-62, 70), 22, -PI / 2], ["→ Quidditch-Feld", Vector2(78, 4), 18, 0.0],
-			["↓ nach Hogsmeade", Vector2(0, 116), 18, 0.0], ["Gewächshäuser", Vector2(40, -28), 16, 0.0],
+			["↓ nach Hogsmeade", Vector2(0, 116), 18, 0.0], ["Gewächshäuser", Vector2(40, -28), 16, 0.0], ["Peitschende Weide", Vector2(46, 26), 14, 0.0],
 			["Eulerei", Vector2(-58, -28), 16, 0.0], ["Bootshaus", Vector2(64, 60), 14, 0.0]]:
 		shapes.append({ "t": "label", "text": l[0], "p": l[1], "size": l[2], "rot": l[3] })
 	return { "title": "Die Ländereien", "bounds": Rect2(-72, -50, 166, 180), "shapes": shapes, "ylo": Y - 5.0, "yhi": Y + 30.0 }

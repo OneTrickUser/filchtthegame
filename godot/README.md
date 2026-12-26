@@ -1,10 +1,10 @@
 # Filch – Sieben Jahre Hogwarts (Godot-Version)
 
-**Neu: das ganze Spiel in der HD-Grafik der Demo** – Prolog am Gleis 9¾, Kapitel 1 „Der erste Abend“, Kapitel 2 „Halloween“ und
-Kapitel 3 „Weihnachten“ mit offener Welt. Steuerung, Story und Spielwerte sind gleich geblieben.
+**Neu: das ganze Spiel in der HD-Grafik der Demo** – Prolog am Gleis 9¾, Kapitel 1 „Der erste Abend“, Kapitel 2 „Halloween“,
+Kapitel 3 „Weihnachten“ mit offener Welt, Kapitel 4 „Prüfungen“ (Ende von Jahr 1) und Kapitel 5 „Ein ganz ruhiges Jahr“ (Jahr 2). Steuerung, Story und Spielwerte sind gleich geblieben.
 
 ## Spielen
-`Filch-Godot-Test-Windows.zip` ganz entpacken, `Filch-Godot-Test.exe` doppelklicken.
+`Filch-v2-Windows.zip` ganz entpacken, `Filch-Godot-Test.exe` doppelklicken.
 (Windows SmartScreen warnt evtl. „Unbekannter Herausgeber“ → *Weitere Informationen* → *Trotzdem ausführen*.)
 
 - **Der erste Start ruckelt**: Die Grafikkarte übersetzt dann die Shader. Nach ein paar Minuten bzw. beim zweiten Start ist es weg.
@@ -19,7 +19,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Einstellungen:** Grafikqualität (Niedrig/Mittel/Hoch), Lautstärke getrennt (Gesamt, Musik, Effekte, Stimmen),
   Mausempfindlichkeit, Y-Achse umkehren, Sichtfeld, Vollbild, VSync, FPS-Anzeige, **Textgröße**, **Tastenbelegung**
   (jede Taste neu belegbar, „Standard wiederherstellen“) – werden gespeichert
-- **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–3 direkt startbar. Normalerweise schaltet man sie durchs
+- **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–5 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),
   **Zugfahrt** als kurze Zwischensequenz (zwei Sätze im Abteil, dann aus dem Fenster hinaus; am Ende fährt der Zug
@@ -41,6 +41,14 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   in den 1. Stock folgen und das Mädchenklo aufräumen (Trollrotz wischen, Waschbecken aufrichten, Tür wieder einhängen).
   Kerker mit Bohlentüren im Verlies-Stil, Gittertüren, Ketten mit Fußfesseln, Stroh und Pfützen; der Troll schlägt mit der Keule zu,
   wenn er Filch erwischt, und bricht in einer kurzen Szene durch die Kerkertür. Trollspuren und Tarnumhang-Fußspuren als echte Fußabdrücke
+- **Kapitel 4 „Prüfungen“ (Sommer):** Ruhe im Prüfungskorridor (Lärmquellen abstellen, bevor die Anzeige voll ist), Spickzettel in der
+  Prüfungshalle (zwischen den Bänken schleichen und fünf Schummler erwischen; Mrs. Norris kann an Verdächtigen schnuppern), der **verbotene Korridor** mit einem dreiköpfigen
+  Hund (Harfe aufziehen, putzen, leise sein), das Urteil über Mrs. Norris vor dem Schulrat – mit Zeugen, die man vorher überzeugt;
+  **drei Enden** – und der letzte Zug. Danach Sommerferien: frei weiterspielen, bis man den Kalender im Büro umblättert
+- **Kapitel 5 „Ein ganz ruhiges Jahr“ (Jahr 2):** ein fliegendes Auto landet in der **Peitschenden Weide** (Schrott einsammeln: roter Kreis =
+  gleich kracht es; Mrs. Norris kann den Knoten drücken), Filchs heimlicher **Kwikzauber**-Fernkurs (Richtungen im Takt), die Schrift an der
+  Wand (als Mrs. Norris dem Flüstern folgen), Nachtwachen **ohne Mrs. Norris** – wenn es zischt, **R halten = Augen zu** – und sechs
+  schreiende **Alraunen** umtopfen (R = Ohren zu). Die Weide steht auch im freien Spiel auf den Ländereien und haut zu
 - **Kapitel 3 „Weihnachten“ – ab hier offene Welt:** Die Hauptquest läuft weiter (Rezept für einen Besänftigungstrank
   aus der **Verbotenen Abteilung** der Bibliothek – nachts, mit einem unsichtbaren Besucher; **Hornpulver** aus Snapes
   Vorratskammer im Kerker – für Sickel kaufen oder heimlich nehmen, wenn er wegschaut; **Strafarbeit**: vier Schüler über
@@ -168,7 +176,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 ## Steuerung
 WASD laufen · Maus Kamera (ins Bild klicken) · Mausrad Zoom · Shift rennen · Strg schleichen an/aus ·
 Leertaste springen / an Kanten hochziehen · E benutzen (halten = wischen) · Q Filch ↔ Mrs. Norris ·
-M Karte · J Notizbuch · L Laterne · T Tarnumhang · G Spuckrohr · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
+M Karte · J Notizbuch · L Laterne · T Tarnumhang · G Spuckrohr · R Augen/Ohren zuhalten (Kapitel 5) · N Aufgabe überspringen · Esc/P Pause (dort auch Einstellungen)
 Alle Tasten lassen sich unter Einstellungen → Tastenbelegung ändern.
 **Koop (Soft-Koop):** Einstellungen → Koop → „Gamepad steuert Mrs. Norris“. Dann spielt Spieler 1 Filch mit Tastatur/Maus
 und Spieler 2 die Katze mit dem Gamepad: linker Stick laufen · A springen · X halten = Katzen-Aktion · RB rennen ·

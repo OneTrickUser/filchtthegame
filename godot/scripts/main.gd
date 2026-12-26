@@ -7,6 +7,7 @@ const PROGRESS_PATH := "user://filch_progress.json"
 # Zum Testen: alle Speicherpunkte in der Levelauswahl freigeschaltet. Auf false setzen,
 # dann schaltet man sie erst durchs Spielen frei.
 const UNLOCK_ALL := true
+const JAHR3 := false      # Kapitel 6 ist noch in Arbeit (kommt mit v3)
 static var boot_action := ""
 
 var ui: GameUI
@@ -176,6 +177,7 @@ func setup_input() -> void:
 	add_key("journal", [KEY_J])
 	add_key("cloak", [KEY_T])
 	add_key("spit", [KEY_G])
+	add_key("zuhalten", [KEY_R])
 	add_key("pause", [KEY_ESCAPE, KEY_P])
 
 func _unhandled_input(e: InputEvent) -> void:
@@ -296,7 +298,7 @@ func _on_menu(a: String) -> void:
 				ui.pause_menu.visible = true
 		"levels":
 			ui.title_menu.visible = false
-			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS], ["Kapitel 3 – Weihnachten", Chapter3.STEPS], ["Kapitel 4 – Prüfungen", Chapter4.SCHRITTE]], _reached)
+			ui.fill_levels([["Prolog", Prologue.STEPS], ["Kapitel 1 – Der erste Abend", Chapter1.STEPS], ["Kapitel 2 – Halloween", Chapter2.STEPS], ["Kapitel 3 – Weihnachten", Chapter3.STEPS], ["Kapitel 4 – Prüfungen", Chapter4.SCHRITTE], ["Kapitel 5 – Jahr 2: Die Kammer", Chapter5.TEILE]] + ([["Kapitel 6 – Jahr 3: Der Streuner", Chapter6.TEILE6]] if JAHR3 else []), _reached)
 			ui.level_screen.visible = true
 		"levels_back":
 			ui.level_screen.visible = false
@@ -405,7 +407,7 @@ func autosave() -> void:
 # ---------------- Speicher-Slots ----------------
 const SLOT_FMT := "user://slot_%d.json"
 const SLOTS := 3
-const CH_NAMES := ["Prolog", "Kapitel 1", "Kapitel 2", "Kapitel 3", "Kapitel 4"]
+const CH_NAMES := ["Prolog", "Kapitel 1", "Kapitel 2", "Kapitel 3", "Kapitel 4", "Kapitel 5", "Kapitel 6"]
 
 func _slot_data(i: int) -> Dictionary:
 	var p := SLOT_FMT % i
@@ -556,10 +558,30 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		await chapter_ref.run(step)
 		step = 0
 	# Kapitel 4: Sommer, Prüfungen, Fluffy, das Urteil
-	chapter = 4
+	if ch <= 4:
+		chapter = 4
+		ui.set_money(sickel, true)
+		load_level("castle")
+		chapter_ref = Chapter4.new(self)
+		await chapter_ref.run(step)
+		step = 0
+	# Kapitel 5: Jahr 2 – die Kammer
+	if ch <= 5:
+		chapter = 5
+		story_done = false
+		ui.set_money(sickel, true)
+		load_level("castle")
+		chapter_ref = Chapter5.new(self)
+		await chapter_ref.run(step)
+		step = 0
+	# Kapitel 6: Jahr 3 – der Streuner
+	if not JAHR3 and ch < 6:
+		return
+	chapter = 6
+	story_done = false
 	ui.set_money(sickel, true)
 	load_level("castle")
-	chapter_ref = Chapter4.new(self)
+	chapter_ref = Chapter6.new(self)
 	await chapter_ref.run(step)
 
 # ---------------- Level ----------------
@@ -1634,7 +1656,8 @@ func make_portraits() -> void:
 		["mcgonagall", "res://models/g_mcgonagall.glb", 0.08, 0.24], ["snape", "res://models/g_snape.glb", 0.08, 0.24], ["hermine", "res://models/g_hermine.glb", 0.09, 0.23],
 		["dumbledore", "res://models/g_dumbledore.glb", 0.08, 0.26], ["draco", "res://models/g_draco.glb", 0.09, 0.23],
 		["lucius", "res://models/g_lucius_malfoy.glb", 0.08, 0.24], ["umbridge", "res://models/g_umbridge.glb", 0.08, 0.24], ["slughorn", "res://models/g_slughorn.glb", 0.08, 0.26],
-		["neville", "res://models/g_neville.glb", 0.09, 0.23], ["harry", "res://models/g_harry.glb", 0.09, 0.23]]
+		["neville", "res://models/g_neville.glb", 0.09, 0.23], ["harry", "res://models/g_harry.glb", 0.09, 0.23],
+		["ron", "res://models/g_ron.glb", 0.09, 0.23], ["lockhart", "res://models/g_lockhart.glb", 0.08, 0.24], ["dobby", "res://models/g_dobby.glb", 0.08, 0.24], ["lupin", "res://models/g_lupin.glb", 0.08, 0.24]]
 	var vp := SubViewport.new()
 	vp.size = Vector2i(256, 256)
 	vp.own_world_3d = true

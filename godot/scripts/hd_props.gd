@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -82,6 +82,23 @@ static func material(nm: String) -> Material:
 		m = HdMat.surf(MAT[nm][0], MAT[nm][1], o)
 	else:
 		match nm:
+			"Lack_Hellblau": m = _p(Color(0.2, 0.46, 0.62), "painted_plaster_wall", 0.8, 0.32, 0.08); m.clearcoat_enabled = true; m.clearcoat = 0.9; m.clearcoat_roughness = 0.1
+			"Lack_Weiss": m = _p(Color(0.72, 0.74, 0.72), "painted_plaster_wall", 0.8, 0.35, 0.08); m.clearcoat_enabled = true; m.clearcoat = 0.8; m.clearcoat_roughness = 0.12
+			"Chrom": m = _s(Color(0.75, 0.76, 0.78), 0.14); m.metallic = 1.0
+			"Autolampe": m = _e(Color(0.9, 0.88, 0.8), Color(1.0, 0.9, 0.65), 1.6); m.roughness = 0.1
+			"Glas_Auto": m = _s(Color(0.05, 0.07, 0.08, 0.5), 0.04); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.8
+			"Rinde_Weide": m = _p(Color(0.23, 0.185, 0.14), "bark_brown_02", 0.7, 1.0, 1.6)
+			"Alraunenhaut": m = _p(Color(0.36, 0.25, 0.15), "brown_leather", 7.0, 0.9, 1.2); m.rim_enabled = true; m.rim = 0.25
+			"Blatt_Alraune": m = _s(Color(0.12, 0.27, 0.06), 0.55); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.2, 0.32, 0.06)
+			"Plueschrosa": m = _s(Color(0.88, 0.34, 0.5), 0.95); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.rim_enabled = true; m.rim = 0.6
+			"Erde": m = _p(Color(0.13, 0.085, 0.055), "forest_ground_04", 2.0, 1.0)
+			"Schuppen": m = _p(Color(0.075, 0.155, 0.055), "brown_leather", 2.6, 0.5, 1.4); m.clearcoat_enabled = true; m.clearcoat = 0.5; m.clearcoat_roughness = 0.3; m.rim_enabled = true; m.rim = 0.25
+			"Schuppen_Bauch": m = _p(Color(0.36, 0.36, 0.2), "brown_leather", 2.6, 0.55, 1.0); m.clearcoat_enabled = true; m.clearcoat = 0.3
+			"Auge_Basilisk": m = _e(Color(0.95, 0.75, 0.05), Color(1.0, 0.82, 0.1), 3.5); m.roughness = 0.03
+			"Spiegelglas": m = _s(Color(0.85, 0.88, 0.9), 0.02); m.metallic = 1.0
+			"Pfuetzenwasser": m = _s(Color(0.03, 0.045, 0.05, 0.62), 0.02); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.9
+			"Leder_Rosa": m = _p(Color(0.5, 0.12, 0.3), "brown_leather", 3.0, 0.6)
+			"Stoff_Socke": m = _p(Color(0.42, 0.4, 0.34), "wool_boucle", 9.0, 0.95)
 			"Leder_Braun": m = _p(Color(0.2, 0.105, 0.055), "brown_leather", 3.0, 0.7)
 			"Kuerbisfleisch": m = _p(Color(0.85, 0.47, 0.1), "painted_plaster_wall", 3.0, 0.7, 0.6)
 			"Leder": m = _p(Color(0.3, 0.155, 0.08), "brown_leather", 2.2, 0.75)
@@ -148,6 +165,36 @@ static func material(nm: String) -> Material:
 			"Fell_Hund": m = _p(Color(0.2, 0.14, 0.1), "wool_boucle", 5.0, 0.9, 0.9); m.rim_enabled = true; m.rim = 0.35
 			"Fell_Hund_Z": m = _p(Color(0.33, 0.225, 0.15), "wool_boucle", 9.0, 0.7, 0.5); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.rim_enabled = true; m.rim = 0.5
 			"Nase_Hund": m = _p(Color(0.02, 0.018, 0.018), "brown_leather", 9.0, 0.35, 1.2); m.clearcoat_enabled = true; m.clearcoat = 0.7; m.clearcoat_roughness = 0.2
+			"Fell_Schwarz", "Fell_Wolf": m = _p(Color(0.022, 0.021, 0.024) if nm == "Fell_Schwarz" else Color(0.17, 0.155, 0.145), "wool_boucle", 7.0, 0.85, 0.8); m.rim_enabled = true; m.rim = 0.4
+			"Fell_Schwarz_Z", "Fell_Wolf_Z": m = _p(Color(0.035, 0.033, 0.038) if nm == "Fell_Schwarz_Z" else Color(0.27, 0.25, 0.235), "wool_boucle", 12.0, 0.6, 0.4); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.rim_enabled = true; m.rim = 0.6
+			"Drache_Haut": m = _p(Color(0.075, 0.062, 0.05), "brown_leather", 1.6, 0.62, 1.6); m.rim_enabled = true; m.rim = 0.25
+			"Drache_Schuppen": m = _p(Color(0.115, 0.095, 0.07), "brown_leather", 3.0, 0.42, 1.2); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.metallic_specular = 0.6; m.rim_enabled = true; m.rim = 0.3
+			"Drache_Horn": m = _p(Color(0.42, 0.25, 0.10), "painted_plaster_wall", 4.0, 0.4, 0.6)
+			"Drache_Flughaut": m = _p(Color(0.13, 0.075, 0.05), "brown_leather", 1.0, 0.7, 1.4); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.30, 0.09, 0.03)
+			"Auge_Gelb": m = _e(Color(0.8, 0.55, 0.05), Color(1.0, 0.65, 0.08), 0.7); m.roughness = 0.12
+			"Kelch_Holz": m = _p(Color(0.23, 0.15, 0.09), "bark_brown_02", 1.6, 0.8, 1.3)
+			"Glut_Blau": m = _e(Color(0.2, 0.45, 0.9), Color(0.25, 0.55, 1.0), 3.0)
+			"Kanone_Eisen": m = _p(Color(0.055, 0.056, 0.06), "rusty_metal_02", 1.8, 0.55, 0.7); m.metallic = 0.75
+			"Gold_Glanz": m = _p(Color(0.86, 0.62, 0.24), "rusty_metal_02", 2.0, 0.26, 0.08); m.metallic = 1.0
+			"Kristall_Blau": m = _e(Color(0.16, 0.42, 0.75, 0.8), Color(0.2, 0.55, 1.0), 0.8); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.roughness = 0.05; m.metallic_specular = 0.9
+			"Fensterlicht", "Schiff_Licht": m = _e(Color(0.5, 0.35, 0.15), Color(1.0, 0.66, 0.3) if nm == "Fensterlicht" else Color(0.35, 0.8, 0.7), 1.7)
+			"Velour_Blau": m = _p(Color(0.08, 0.12, 0.32), "velour_velvet", 1.5, 0.9, 0.6)
+			"Schiff_Holz": m = _p(Color(0.085, 0.066, 0.052), "weathered_planks", 0.6, 0.8, 1.4)
+			"Schiff_Segel": m = _p(Color(0.24, 0.215, 0.18), "hessian_230", 1.2, 0.95, 0.8); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Bowle": m = _s(Color(0.45, 0.03, 0.05), 0.04)
+			"Obst_Rot": m = _s(Color(0.5, 0.04, 0.03), 0.3)
+			"Obst_Gelb": m = _s(Color(0.75, 0.5, 0.08), 0.35)
+			"Bart_Weiss": m = _s(Color(0.72, 0.71, 0.68), 0.7); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Messing_Innen": m = _p(Color(0.72, 0.5, 0.2), "rusty_metal_02", 2.5, 0.4, 0.15); m.metallic = 1.0; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Eimer_Wasser_Flaeche": m = _s(Color(0.05, 0.065, 0.06), 0.03); m.metallic_specular = 0.8
+			"Dementor_Stoff": m = _p(Color(0.018, 0.019, 0.023), "hessian_230", 3.0, 0.95, 1.2); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.rim_enabled = true; m.rim = 0.45
+			"Dementor_Haut": m = _p(Color(0.24, 0.26, 0.24), "painted_plaster_wall", 9.0, 0.35, 1.2); m.clearcoat_enabled = true; m.clearcoat = 0.5
+			"Leere": m = StandardMaterial3D.new(); m.albedo_color = Color.BLACK; m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Auge_Hell": m = _e(Color(0.75, 0.72, 0.6), Color(0.9, 0.85, 0.65), 0.35)
+			"Schokolade": m = _s(Color(0.09, 0.04, 0.02), 0.35)
+			"Papier_Lila": m = _s(Color(0.22, 0.07, 0.3), 0.6)
+			"Wurst": m = _p(Color(0.42, 0.13, 0.08), "painted_plaster_wall", 8.0, 0.3, 0.4); m.clearcoat_enabled = true; m.clearcoat = 0.6
+			"Holz_Alt": m = _p(Color(0.5, 0.43, 0.34), "weathered_planks", 1.2)
 			"Rachen": m = _s(Color(0.05, 0.012, 0.012), 0.4)
 			"Zunge": m = _p(Color(0.5, 0.14, 0.13), "painted_plaster_wall", 7.0, 0.3, 0.6); m.clearcoat_enabled = true; m.clearcoat = 0.6
 			"Auge_Bernstein": m = _e(Color(0.7, 0.33, 0.04), Color(1.0, 0.45, 0.05), 0.35); m.roughness = 0.05; m.clearcoat_enabled = true

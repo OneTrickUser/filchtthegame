@@ -145,3 +145,22 @@ n = int(2.4 * SR); t = np.arange(n) / SR
 h = (0.5 + 0.5 * osc('sawtooth', np.interp(t, [0, 1.1, 2.4], [24, 30, 21]))) ** 2 * rng.uniform(-1, 1, n)
 h = biquad(h, 'bandpass', np.interp(t, [0, 1.0, 1.3, 2.4], [170, 330, 260, 130]), 1.8) * np.interp(t, [0, 0.35, 1.0, 1.25, 1.7, 2.4], [0, 0.8, 1, 0.12, 0.6, 0])
 save('schnarchen', h / np.max(np.abs(h)) * 0.75)
+
+# ---- Jahr 2: Basilisk, Alraune, Auto ----
+n = int(1.5 * SR); t = np.arange(n) / SR
+z = rng.uniform(-1, 1, n); z = biquad(z, 'bandpass', 2600 + 900 * np.sin(2 * np.pi * 0.9 * t), 1.1) * (0.7 + 0.3 * np.sin(2 * np.pi * 23 * t)) * np.interp(t, [0, 0.12, 0.9, 1.5], [0, 1, 0.7, 0])
+z += biquad(rng.uniform(-1, 1, n), 'lowpass', 180, 0.8) * np.interp(t, [0, 0.3, 1.1, 1.5], [0, 0.9, 0.6, 0]) * 1.6
+save('zischen', z / np.max(np.abs(z)) * 0.8)
+n = int(2.2 * SR); t = np.arange(n) / SR
+f = np.interp(t, [0, 0.12, 0.5, 0.9, 1.4, 2.2], [520, 930, 1010, 900, 1080, 640]) * (1 + 0.035 * np.sin(2 * np.pi * 7.5 * t) + 0.02 * np.interp(t, np.linspace(0, 2.2, 90), rng.uniform(-1, 1, 90)))
+q = osc('sawtooth', f) * 0.6 + osc('square', f * 1.51) * 0.22 + rng.uniform(-1, 1, n) * 0.25
+q = biquad(q, 'bandpass', 1500 + 500 * np.sin(2 * np.pi * 2.6 * t), 0.9) + 0.5 * biquad(q, 'bandpass', 3200, 1.4)
+q = np.tanh(q * 2.4) * (0.75 + 0.25 * np.sign(np.sin(2 * np.pi * 38 * t))) * np.interp(t, [0, 0.05, 1.8, 2.2], [0, 1, 0.9, 0])
+save('alraune', q / np.max(np.abs(q)) * 0.8)
+n = int(0.5 * SR); t = np.arange(n) / SR
+u = (osc('square', np.full(n, 392.0)) + osc('square', np.full(n, 494.0))) * 0.4 * np.interp(t, [0, 0.02, 0.42, 0.5], [0, 1, 1, 0])
+save('hupe', biquad(u, 'bandpass', 1100, 0.7) * 0.9)
+n = int(3.0 * SR); t = np.arange(n) / SR; r = np.interp(t, [0, 3.0], [46, 60])
+mo = osc('sawtooth', r) * 0.5 + osc('square', r * 0.5) * 0.35 + rng.uniform(-1, 1, n) * 0.18 * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(r) / SR))
+mo *= 1 - 0.8 * (np.interp(t, np.linspace(0, 3, 40), (rng.uniform(0, 1, 40) > 0.82).astype(float)))      # stottert
+save('motor', biquad(mo, 'lowpass', 700, 0.8) * np.interp(t, [0, 0.3, 2.6, 3.0], [0, 1, 1, 0]) * 0.8)

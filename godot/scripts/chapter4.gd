@@ -3,15 +3,26 @@
 class_name Chapter4
 extends Chapter3
 
-const SCHRITTE := ["Ruhe bitte!", "Spickzettel", "Der verbotene Korridor", "Das Urteil", "Der letzte Zug"]
+const SCHRITTE := ["Ruhe bitte!", "Spickzettel", "Der verbotene Korridor", "Das Urteil", "Der letzte Zug", "Sommerferien"]
 const PRUEFLINGE := ["s0", "g_ron", "s1", "g_hermine", "s2", "g_neville", "g_harry", "s3", "g_draco", "s4", "fred", "s5", "george", "g_cho", "s6", "g_cedric", "s7", "g_luna", "percy", "g_ginny"]
 
 var hall: GreatHall
 var kammer: Verboten
 var kammer_offen := false
+var tuer3: Dictionary              # Tür im dritten Stock
 var w: Dictionary                 # = g.ruf.wege (wird gespeichert)
 
 func run(start := 0) -> void:
+	_welt()
+	g.ui.set_money(g.sickel, true)
+	var steps := [step_ruhe, step_spicken, step_fluffy, step_urteil, step_zug, step_ferien]
+	for i in range(start, steps.size()):
+		g.write_save(4, i)
+		await steps[i].call(i == start)
+		g.ui.set_objective("")
+
+# Schloss, Annex, Ländereien (ohne Schnee), offene Welt
+func _welt() -> void:
 	castle = g.castle
 	w = g.ruf.wege
 	annex = Annex.new()
@@ -24,8 +35,8 @@ func run(start := 0) -> void:
 	kammer = Verboten.new()
 	g.lnode(kammer)
 	kammer.setup(g, annex)
-	var d := annex.add_door(Vector3(28.0, Y0 + 15.0, 23.0), "Dritter Stock (verboten)", Verboten.TUER + Vector3(0, 0, 0.6), 0.0, func(): return kammer_offen)
-	d.locked_msg = "„Betreten verboten – auf Anordnung des Schulleiters.“ Dahinter schnarcht etwas. Etwas Großes."
+	tuer3 = annex.add_door(Vector3(28.0, Y0 + 15.0, 23.0), "Dritter Stock (verboten)", Verboten.TUER + Vector3(0, 0, 0.6), 0.0, func(): return kammer_offen)
+	tuer3.locked_msg = "„Betreten verboten – auf Anordnung des Schulleiters.“ Dahinter schnarcht etwas. Etwas Großes."
 	annex.add_door(Verboten.TUER, "Raus hier", Verboten.AUSSEN, PI)
 	var tun := Tunnels.new()
 	g.lnode(tun)
@@ -39,12 +50,6 @@ func run(start := 0) -> void:
 	g.freeroam = FreeRoam.new()
 	g.lnode(g.freeroam)
 	g.freeroam.setup(g, annex, g.grounds)
-	g.ui.set_money(g.sickel, true)
-	var steps := [step_ruhe, step_spicken, step_fluffy, step_urteil, step_zug]
-	for i in range(start, steps.size()):
-		g.write_save(4, i)
-		await steps[i].call(i == start)
-		g.ui.set_objective("")
 
 func _day() -> void:
 	super._day()
@@ -888,6 +893,7 @@ func _verhandlung() -> void:
 	var fp := Vector3(-0.5, 0.05, -36.6)
 	g.place_actor(g.filch, H(fp), PI)
 	g.place_actor(g.cat, H(fp + Vector3(1.1, 0, -0.1)), PI)
+	g.cat_pinned = true          # sonst läuft sie hinter Filch und die Kamera steckt im Mantel
 	g.filch.set_lantern_mode(2)
 	leute["filch"] = g.filch
 	leute["norris"] = g.cat
@@ -940,6 +946,7 @@ func _verhandlung() -> void:
 				["filch", "Das ist … Mister Norris. Ihr Bruder. Nummer acht."], ["lucius", "Das ist DIESELBE—"], ["dumbledore", "Willkommen in Hogwarts, Mister Norris! Zitronendrops?"], ["norris", "Miau. (tief)"]])
 			await ui.show_card("Verbannt!", "… und zehn Minuten später wieder da", "Mrs. Norris hat Hogwarts verlassen. Mister Norris hat ihren Korb, ihren Napf und ihre Laune übernommen.", 4.8)
 	await ui.fade(1.0, 0.7)
+	g.cat_pinned = false
 	g.cine_end()
 	g.control_lock = true
 	_halle_weg()
@@ -1055,7 +1062,6 @@ func step_zug(fresh: bool) -> void:
 	ui.show_hud(false)
 	g.control_lock = true
 	w["jahr1"] = true
-	g.write_save(4, SCHRITTE.size() - 1)
 	g.story_done = true
 	var enden := { "bleibt": "Freispruch – die Katze bleibt", "glocke": "Bewährung – die Katze bimmelt", "nummer8": "Verbannt – es lebe Mister Norris" }
 	await ui.show_card("Ende von Jahr 1", "Filch – Sieben Jahre Hogwarts", "[b]Dein Ende:[/b] %s  (1 von 3)\n\n[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=20]Der Sommer gehört dir: Das Schloss bleibt offen.   Esc → Pause / Hauptmenü[/font_size]" % [enden.get(w.get("ende", "bleibt"), ""), int(g.ansehen), g.conf, g.sickel], 7.0, true)
@@ -1068,3 +1074,18 @@ func step_zug(fresh: bool) -> void:
 	ui.show_hud(true)
 	g.control_lock = false
 	ui.fade(0.0, 0.8)
+
+# Sommer: frei weiterspielen oder gleich ins zweite Jahr
+func step_ferien(fresh: bool) -> void:
+	g.story_done = true
+	if g.dev_mode != "":
+		return
+	if fresh:
+		await _frisch(Vector3(0.4, Y0, -62.0), PI)
+	var c: int = await g.choose("Und jetzt?", ["Jahr 2 beginnen", "Erst noch Sommerferien (freies Spiel)"], "Der Kalender auf dem Schreibtisch wartet. Er hat Zeit.")
+	if c == 0:
+		return
+	var los := { "v": false }
+	g.ui.toast("[b]Sommerferien![/b] Wenn du so weit bist: [b]Kalender[/b] auf dem Schreibtisch im Büro.", 5.0)
+	g.add_interact({ "pos": Vector3(-1.0, Y0, -62.8), "r": 1.3, "who": "filch", "label": "Kalender umblättern (Jahr 2 beginnen)", "extra": true, "on_done": func(): los.v = true })
+	await g.wait_until(func(): return los.v)

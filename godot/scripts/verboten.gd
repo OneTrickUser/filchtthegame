@@ -48,7 +48,7 @@ func setup(game, annex: Annex) -> void:
 	mond.light_energy = 9.0
 	mond.spot_range = 14.0
 	mond.spot_angle = 40.0
-	mond.light_specular = 0.6
+	mond.light_specular = 0.12
 	mond.shadow_enabled = true
 	for z in [28.6, 33.0, 37.4, 41.0]:
 		for x in [25.42, 35.58]:
@@ -175,13 +175,13 @@ func _process(dt: float) -> void:
 		var n: Node3D = k.n
 		var w: float = smoothstep(0.0, 1.0, wach)
 		var ziel: Vector3 = k.ruhe
-		n.position = k.pos + Vector3(0, 0.012 * sin(t * 1.25 + k.ph) + (0.62 + 0.22 * sin(k.ph * 1.3) + 0.06 * sin(t * 7.0 + k.ph)) * w, -0.15 * w)
+		n.position = k.pos + Vector3((0.0 if absf(k.pos.x) < 0.2 else signf(k.pos.x)) * 0.34 * w, 0.012 * sin(t * 1.25 + k.ph) + (0.62 + 0.22 * sin(k.ph * 1.3) + 0.06 * sin(t * 7.0 + k.ph)) * w, -0.15 * w)
 		var zuck: float = unruhe * 0.09 * sin(t * 3.0 + k.ph) * smoothstep(0.35, 0.9, sin(t * 0.8 + k.ph))
 		if w > 0.0:
 			var opfer: Node3D = g.cat if k.ph > 4.0 and g.cat.global_position.distance_to(HUND) < 16.0 else g.filch
 			var d: Vector3 = opfer.global_position + Vector3.UP * 1.0 - n.global_position
 			var blick := Vector3(-atan2(d.y, Vector2(d.x, d.z).length()) * 0.8, atan2(d.x, d.z) + 0.18 * sin(t * 2.3 + k.ph), 0.28 * sin(t * 1.7 + k.ph * 2.0))
-			blick.y = ziel.y + wrapf(blick.y - ziel.y, -PI, PI)
+			blick.y = ziel.y + clampf(wrapf(blick.y - ziel.y, -PI, PI), -0.55, 0.55)     # nicht durch den Nachbarkopf drehen
 			ziel = ziel.lerp(blick, w)
 		n.rotation = ziel + Vector3(zuck, zuck * 0.6, 0.0)
 		var maul: float = 0.04 + 0.03 * maxf(0.0, sin(t * 1.25 + k.ph)) + w * (0.35 + 0.35 * absf(sin(t * 9.0 + k.ph)))

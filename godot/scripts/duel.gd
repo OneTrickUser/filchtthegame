@@ -550,7 +550,11 @@ func _attach_wand(on: bool) -> void:
 		wand = null
 	if not on:
 		return
-	var sk: Skeleton3D = g.filch.model.find_child("Skeleton3D", true, false) as Skeleton3D if g.filch.model else null
+	wand = stab_an(g.filch)
+
+# Zauberstab in Filchs rechte Hand (auch für Kapitel 5)
+static func stab_an(filch: Actor) -> Node3D:
+	var sk: Skeleton3D = filch.model.find_child("Skeleton3D", true, false) as Skeleton3D if filch.model else null
 	var stick := HdProps.make("Zauberstab", Vector3.ZERO)
 	var bi := -1
 	if sk:
@@ -569,12 +573,11 @@ func _attach_wand(on: bool) -> void:
 			var dv := (sk.get_bone_global_rest(fi).origin - sk.get_bone_global_rest(bi).origin).normalized()
 			stick.basis = Basis(Quaternion(Vector3.UP, dv))
 			stick.position = dv * 0.22 + Vector3(0, -0.02, 0)
-		wand = ba
-	else:
-		g.filch.add_child(stick)
-		stick.position = Vector3(0.3, 1.2, -0.3)
-		stick.rotation.x = -1.0
-		wand = stick
+		return ba
+	filch.add_child(stick)
+	stick.position = Vector3(0.3, 1.2, -0.3)
+	stick.rotation.x = -1.0
+	return stick
 
 func _pop(text: String, p: Vector3, col: Color) -> void:
 	var l := Label3D.new()
