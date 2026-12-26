@@ -320,6 +320,8 @@ func _on_menu(a: String) -> void:
 			resume()
 		"saveslot":
 			save_to_slot()
+		"foto":
+			Fotomodus.start(self)
 		"loadslot":
 			load_from_slot()
 		"checkpoint":

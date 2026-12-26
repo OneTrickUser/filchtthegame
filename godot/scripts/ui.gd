@@ -563,7 +563,7 @@ func _build_menus() -> void:
 	ps.set_anchors_preset(Control.PRESET_FULL_RECT)
 	pause_menu.add_child(ps)
 	var pv := VBoxContainer.new()
-	place(pv, Control.PRESET_CENTER, -190, -260, 190, 260)
+	place(pv, Control.PRESET_CENTER, -190, -300, 190, 300)
 	pv.add_theme_constant_override("separation", 14)
 	var ph := lbl(54, Color(0.98, 0.9, 0.7), font_b)
 	ph.text = "Pause"
@@ -572,6 +572,7 @@ func _build_menus() -> void:
 	pv.add_child(ph)
 	pv.add_child(button("Weiter", "resume"))
 	pv.add_child(button("Speichern", "saveslot"))
+	pv.add_child(button("Fotomodus", "foto"))
 	pv.add_child(button("Einstellungen", "settings"))
 	pv.add_child(button("Steuerung", "controls"))
 	pv.add_child(button("Letzter Checkpoint", "checkpoint"))

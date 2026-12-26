@@ -295,7 +295,7 @@ func step_mal(_fresh: bool) -> void:
 	# Das Mal über dem Turm
 	var mal := Node3D.new()
 	g.lnode(mal)
-	mal.global_position = Vector3(6.0, 34.0, 62.0)
+	mal.global_position = Vector3(19.0, 49.0, 62.0)
 	var schaedel := MeshInstance3D.new()
 	var sq := QuadMesh.new()
 	sq.size = Vector2(38.0, 38.0)
@@ -408,30 +408,66 @@ func step_mal(_fresh: bool) -> void:
 		n.path = []
 		n.global_position = Vector3(-2.6 + i * 0.85, 0, -18.4 - (i % 2) * 0.5)
 		n.face(0.1)
-	g.cine_shot(Vector3(2.8, 1.2, -21.8), Vector3(0.6, 5.2, 0.0), 62.0)
+	# Die Menge im Hof, alle mit dem Blick zum Turm
+	var menge: Array = []
+	for i in 14:
+		var pu := Puppe.new(["s0", "g_ginny", "s3", "g_mcgonagall", "s5", "g_neville", "s1", "g_luna", "s4", "g_slughorn", "s2", "g_ron", "s6", "s7"][i], true)
+		var h := Node3D.new()
+		g.lnode(h)
+		h.add_child(pu.model)
+		h.global_position = Vector3(-6.4 + (i % 7) * 2.1 + (i / 7) * 0.9, 0, -8.6 + (i / 7) * 3.4 + 0.5 * sin(i * 2.3))
+		h.rotation.y = 0.22 + 0.12 * sin(i * 1.7)
+		h.scale = Vector3.ONE * (0.92 + 0.05 * sin(i * 5.1))
+		var stab := OmniLight3D.new()
+		stab.light_color = Color(1.0, 0.95, 0.8)
+		stab.light_energy = 0.0
+		stab.omni_range = 3.2
+		h.add_child(stab)
+		var spitze := MeshInstance3D.new()
+		var ku := SphereMesh.new()
+		ku.radius = 0.035
+		ku.height = 0.07
+		spitze.mesh = ku
+		var km := StandardMaterial3D.new()
+		km.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		km.albedo_color = Color(2.6, 2.4, 1.9)
+		spitze.material_override = km
+		spitze.visible = false
+		h.add_child(spitze)
+		var holz := HdProps.make("Zauberstab", Vector3.ZERO)
+		h.add_child(holz)
+		var heben := func(k: float):
+			pu.pose(Vector3.ZERO, Vector3(-0.35, 0, 0), [Vector3.ZERO, Vector3(-2.75 * k, 0, 0.1 * k)], [Vector3.ZERO, Vector3.ZERO], [0.0, -0.25 * (1.0 - k)], [0.0, 0.0])
+			var hand: Transform3D = h.global_transform.affine_inverse() * pu.sk.global_transform * pu.sk.get_bone_global_pose(pu.sk.find_bone("wrist.R"))
+			var arm: Transform3D = h.global_transform.affine_inverse() * pu.sk.global_transform * pu.sk.get_bone_global_pose(pu.sk.find_bone("lowerarm01.R"))
+			var ri: Vector3 = (hand.origin - arm.origin).normalized()
+			holz.position = hand.origin + ri * 0.09
+			holz.basis = Basis(Quaternion(Vector3.UP, ri))
+			spitze.position = hand.origin + ri * 0.40
+			stab.position = spitze.position
+		heben.call(0.0)
+		menge.append({ "n": h, "heben": heben, "l": stab, "s": spitze })
+	g.cine_shot(Vector3(0.3, 1.75, -21.9), Vector3(2.4, 4.9, 0.0), 62.0)
 	ui.fade(0.0, 1.0)
 	await g.cine_wait(2.2)
 	await ui.say([["erzaehler", "Am Fuß des Turms steht eine Menge. Niemand sagt etwas. Dann hebt einer den Zauberstab. Dann alle."]])
 	g.control_lock = true
-	var lichter: Array = []
-	for i in 16:
-		var l := OmniLight3D.new()
-		l.light_color = Color(1.0, 0.95, 0.8)
-		l.light_energy = 0.0
-		l.omni_range = 3.5
-		g.lnode(l)
-		l.global_position = Vector3(-7.0 + (i % 8) * 2.6, 2.3, -6.0 + (i / 8) * 4.0 + randf())
-		l.create_tween().tween_property(l, "light_energy", 1.1, 1.2).set_delay(i * 0.12)
-		lichter.append(l)
+	for i in menge.size():
+		var e: Dictionary = menge[i]
+		var tw: Tween = (e.n as Node3D).create_tween()
+		tw.tween_interval(0.0 if i == 3 else 0.7 + 0.13 * ((i * 5) % 14))
+		tw.tween_method(e.heben, 0.0, 1.0, 0.8).set_trans(Tween.TRANS_SINE)
+		tw.tween_callback(func(): e.s.visible = true)
+		tw.tween_property(e.l, "light_energy", 1.1, 0.5)
 	gl.create_tween().tween_property(gl, "light_energy", 0.0, 3.0)
 	mal.create_tween().tween_method(func(k: float): sm.set_shader_parameter("staerke", k), 1.0, 0.0, 2.5)
-	await g.cine_wait(3.6)
+	await g.cine_wait(4.6)
 	await ui.say([["filch", "Ich hab keinen."], ["norris", "Mrr."], ["erzaehler", "Er hebt die Laterne."]])
 	g.control_lock = true
 	g.filch.set_lantern_mode(0)
 	await g.cine_wait(2.0)
 	await ui.fade(1.0, 2.0)
-	for x in lichter + [gl, mal]:
+	for x in menge.map(func(e): return e.n) + [gl, mal]:
 		x.queue_free()
 	for k in kinder:
 		k.n.queue_free()

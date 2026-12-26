@@ -44,6 +44,7 @@ const LISTE := [
 	["reich", "Kopfkissen voller Sickel", "100 Sickel auf einmal besessen."],
 	["monat", "Mitarbeiter des Monats", "Volles Ansehen bei den Lehrern."],
 	["schicht", "Überstunden", "Drei Nachtschichten am Stück durchgehalten."],
+	["foto", "Bitte lächeln", "Im Fotomodus ein Bild gemacht. Niemand hat gelächelt."],
 	["serie", "Im Fluss", "Nachtschicht: eine Serie von ×5 geschafft."],
 	["keller", "Mitarbeiter des Monats (Keller)", "Ansehen: null. Das muss man erst mal schaffen.", true],
 	["bad", "Wasserscheu", "Mrs. Norris in den Brunnen fallen lassen. Sie merkt sich das.", true],
