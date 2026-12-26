@@ -31,11 +31,13 @@ var forest_pts: Array = []    # alle Baumstandorte (Wald.gd braucht sie für Kol
 var lamps: Array = []
 var placeholders: Array = []
 var smoke: GPUParticles3D
+var W := 0.0                   # Schneemenge auf Bauteilen (Winter 0.9, sonst 0)
 
 func build(game, is_winter := true) -> void:
 	g = game
 	castle = g.castle
 	winter = is_winter
+	W = 0.9 if winter else 0.0
 	name = "Grounds"
 	st = Station.new()
 	st.root = self
@@ -47,23 +49,13 @@ func build(game, is_winter := true) -> void:
 	M.roof = st.hd("roof", Color(0.17, 0.18, 0.23), {"snow": 0.9} if winter else {})
 	M.wood = st.hd("crate", Color(0.26, 0.18, 0.12), {"snow": 0.9} if winter else {})
 	M.wood_dark = st.hd("wood_dark", Color(0.17, 0.12, 0.08), {"snow": 0.9} if winter else {})
-	M.window = st.col_mat(Color(1.0, 0.8, 0.45), 0.4, 0.0, Color(1.0, 0.72, 0.35), 2.5)
-	M.iron = st.col_mat(Color(0.15, 0.15, 0.17), 0.4, 0.8)
-	M.pine = st.col_mat(Color(0.12, 0.25, 0.16), 0.9)
-	M.pine_snow = st.col_mat(Color(0.4, 0.5, 0.48), 0.9)
-	M.bark = st.hd("bark_pine", Color(0.27, 0.2, 0.15))
-	M.water = st.col_mat(Color(0.46, 0.56, 0.66), 0.3, 0.0) if winter else st.col_mat(Color(0.12, 0.2, 0.28), 0.05, 0.2)
-	M.pumpkin = st.col_mat(Color(0.9, 0.45, 0.08), 0.6)
+	M.iron = HdProps.material("Eisen")
 	M.castle = st.hd("block", Color(0.36, 0.35, 0.32), {"snow": 0.9} if winter else {})
-	M.castle_dark = st.hd("trim", Color(0.24, 0.23, 0.22), {"snow": 0.9} if winter else {})
+	M.castle_dark = st.hd("trim", Color(0.34, 0.33, 0.3), {"snow": 0.55} if winter else {})
+	M.bark = st.hd("bark_pine", Color(0.27, 0.2, 0.15))
 	M.rock = st.hd("rock", Color(0.24, 0.23, 0.23), {"snow": 0.9} if winter else {})
-	M.roof_snow = st.hd("snow", Color(0.6, 0.63, 0.7)) if winter else st.hd("roof", Color(0.17, 0.18, 0.23))
-	M.clock = st.col_mat(Color(0.92, 0.88, 0.75), 0.5, 0.0, Color(1.0, 0.85, 0.55), 0.6)
-	M.glass = st.col_mat(Color(0.7, 0.85, 0.8, 0.35), 0.1, 0.1)
-	M.glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_ground()
 	_castle_front()
-	_paths()
 	_hut()
 	_forest()
 	_lake()
@@ -88,12 +80,29 @@ func wall_line(a: Vector2, b: Vector2, h := 3.0) -> void:
 	castle.add_box_collider({ "minX": minf(a.x, b.x) - 0.3, "maxX": maxf(a.x, b.x) + 0.3, "minZ": minf(a.y, b.y) - 0.3, "maxZ": maxf(a.y, b.y) + 0.3,
 		"top": Y + h, "bottom": Y }, true, 5)
 
+# Modell aus dem Baukasten, im Winter mit Schneehaube
+func pr(name: String, p: Vector3, yaw := 0.0, o := {}, schnee := true) -> MeshInstance3D:
+	if W > 0.0 and schnee:
+		o = o.duplicate()
+		o["schnee"] = W
+	var mi := HdProps.make(name, p, yaw, o)
+	add_child(mi)
+	return mi
+
+func licht(p: Vector3, col: Color, e: float, r: float) -> OmniLight3D:
+	var ol := OmniLight3D.new()
+	ol.position = p
+	ol.light_color = col
+	ol.light_energy = e
+	ol.omni_range = r
+	ol.light_specular = 0.4
+	add_child(ol)
+	return ol
+
 func put_sign(text: String, p: Vector3, rot_y: float, size := 40) -> void:
-	st.box(p + Vector3(0, -0.9, 0), Vector3(0.12, 1.8, 0.12), M.wood_dark, false)
-	var b := st.box(p, Vector3(1.6, 0.6, 0.06), M.wood, false)
-	b.rotation.y = rot_y
-	var l := st.label(text, p + Vector3(sin(rot_y), 0, cos(rot_y)) * 0.05, size, Color(0.15, 0.1, 0.05), rot_y)
-	l.pixel_size = 0.0032
+	pr("Schild", p, rot_y)
+	var l := st.label(text, p + Vector3(sin(rot_y), 0, cos(rot_y)) * 0.036, size, Color(0.78, 0.7, 0.52), rot_y)
+	l.pixel_size = minf(0.0032, 1.42 / maxf(1.0, l.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)) if l.font else 0.0032
 
 # Platzhalter: Ort ist schon da, Inhalt kommt später
 func placeholder(at: Vector3, label: String, msg: String) -> void:
@@ -104,110 +113,147 @@ func placeholder(at: Vector3, label: String, msg: String) -> void:
 	placeholders.append(g.add_interact(o))
 
 # ---------------- Boden ----------------
+# Geländehöhe (0 auf allem Begehbaren, dahinter Hügel; am See eine Mulde unter dem Eis)
+func gelaende(x: float, z: float) -> float:
+	var dx := maxf(maxf(-134.0 - x, x - 226.0), 0.0)
+	var dz := maxf(maxf(-172.0 - z, z - 236.0), 0.0)
+	var d := sqrt(dx * dx + dz * dz)
+	var h := pow(d / 100.0, 1.25) * 30.0 * (0.55 + 0.9 * _nz.get_noise_2d(x * 0.55, z * 0.55) + 0.35)
+	if z > 130.0 and x < 12.0:
+		h += (1.0 - exp(-(z - 130.0) / 40.0)) * (3.0 + 5.0 * _nz.get_noise_2d(x * 2.0, z * 2.0)) * smoothstep(3.0, 16.0, absf(x))
+	var u := see(x, z)
+	if u > 0.0:
+		h = -minf(u * 0.35, 1.4)
+	return h
+
+# Abstand ins Seeinnere (> 0 = im See)
+func see(x: float, z: float) -> float:
+	var n := _nz.get_noise_2d(x * 3.1, z * 3.1) * 3.4 + _nz.get_noise_2d(x * 11.0, z * 11.0) * 0.9
+	var a := x - 18.5
+	var b := z - 72.5
+	var r := 9.0       # runde Ecke
+	var u := minf(a, b) if a > r or b > r else r - Vector2(r - a, r - b).length() if a > 0.0 and b > 0.0 else minf(a, b)
+	return minf(u, minf(218.0 - x, 226.0 - z)) + n
+
+var _nz := FastNoiseLite.new()
+
+func _achse(a0: float, a1: float, i0: float, i1: float) -> PackedFloat32Array:
+	var r := PackedFloat32Array()
+	var x := i0
+	var st_ := 1.6
+	var vor := PackedFloat32Array()
+	while x > a0:
+		x -= st_
+		st_ = minf(st_ * 1.16, 14.0)
+		vor.append(maxf(x, a0))
+	vor.reverse()
+	r.append_array(vor)
+	x = i0
+	while x < i1:
+		r.append(x)
+		x += 1.1
+	st_ = 1.6
+	while x < a1:
+		r.append(x)
+		x += st_
+		st_ = minf(st_ * 1.16, 14.0)
+	r.append(a1)
+	return r
+
 func _ground() -> void:
 	castle.add_box_collider({ "minX": -78.0, "maxX": 96.0, "minZ": -48.0, "maxZ": 130.0, "top": Y, "bottom": Y - 1.0 }, true, 5)
-	var pm := PlaneMesh.new()
-	pm.size = Vector2(700, 700)
+	_nz.seed = 31
+	_nz.frequency = 0.012
+	_nz.fractal_octaves = 3
+	var xs := _achse(-560.0, 640.0, -128.0, 126.0)
+	var zs := _achse(-560.0, 640.0, -48.0, 131.0)
+	var nx := xs.size()
+	var nzz := zs.size()
+	# Wege: wie viel Schnee liegt (1 = Pulverschnee, 0 = festgetreten)
+	var weg := PackedFloat32Array()
+	weg.resize(nx * nzz)
+	weg.fill(1.0)
+	var linien: Array = []
+	for pts in PATHS:
+		linien.append([Village.spline(pts, 1.0), 1.55])
+	linien.append([Village.spline(Wald.PATH, 1.0), 1.0])
+	for e in [[Vector2(0, -40), 3.6], [Vector2(-34.5, 26.6), 2.4], [Vector2(-36, 23), 1.6], [Vector2(-28.8, -29), 0.8], [Vector2(31, -17), 2.2], [Vector2(43, -17.5), 1.6], [Vector2(64, 60.5), 2.0], [Vector2(-100, 60), 3.0], [Vector2(-54, -31), 1.8], [Vector2(85, 10), 2.4], [Vector2(0, 120), 2.6]]:
+		linien.append([[e[0]], e[1]])
+	for l in linien:
+		var b: float = l[1]
+		for q: Vector2 in l[0]:
+			var i0 := xs.bsearch(q.x - b - 1.2)
+			var j0 := zs.bsearch(q.y - b - 1.2)
+			for j in range(j0, mini(nzz, j0 + 14)):
+				if zs[j] > q.y + b + 1.2:
+					break
+				for i in range(i0, mini(nx, i0 + 14)):
+					if xs[i] > q.x + b + 1.2:
+						break
+					var d := Vector2(xs[i] - q.x, zs[j] - q.y).length()
+					var k := j * nx + i
+					weg[k] = minf(weg[k], smoothstep(b - 0.7, b + 0.9, d))
+	var pos := PackedVector3Array()
+	var nor := PackedVector3Array()
+	var col := PackedColorArray()
+	pos.resize(nx * nzz); nor.resize(nx * nzz); col.resize(nx * nzz)
+	for j in nzz:
+		for i in nx:
+			pos[j * nx + i] = Vector3(xs[i], gelaende(xs[i], zs[j]), zs[j])
+	for j in nzz:
+		for i in nx:
+			var k := j * nx + i
+			var a := pos[j * nx + maxi(i - 1, 0)]
+			var b := pos[j * nx + mini(i + 1, nx - 1)]
+			var c := pos[maxi(j - 1, 0) * nx + i]
+			var d := pos[mini(j + 1, nzz - 1) * nx + i]
+			nor[k] = (d - c).cross(b - a).normalized()
+			col[k] = Color(0.06 + 0.94 * weg[k], 1.0 - weg[k], 0, 1) if weg[k] < 0.999 else Color(1, 0, 0, 1)
+	var idx := PackedInt32Array()
+	idx.resize((nx - 1) * (nzz - 1) * 6)
+	var w := 0
+	for j in nzz - 1:
+		for i in nx - 1:
+			var k := j * nx + i
+			for q in [k, k + 1, k + nx, k + 1, k + nx + 1, k + nx]:
+				idx[w] = q
+				w += 1
+	var arr := []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = pos
+	arr[Mesh.ARRAY_NORMAL] = nor
+	arr[Mesh.ARRAY_COLOR] = col
+	arr[Mesh.ARRAY_INDEX] = idx
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 	var gp := MeshInstance3D.new()
-	gp.mesh = pm
-	gp.material_override = M.ground
-	gp.position = v(10, 0, 40)
+	gp.mesh = am
+	gp.material_override = HdMat.surf("dirt", Color(0.27, 0.23, 0.19), { "vcol_snow": 1.0 }) if winter else HdMat.terrain(Color(0.21, 0.26, 0.12), Color(0.3, 0.29, 0.15), Color(0.28, 0.27, 0.26), Color(0.33, 0.27, 0.19))
+	gp.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gp.position.y = Y
+	gp.name = "Boden"
 	add_child(gp)
 	# Begrenzung: Schloss (N), Wald (W), Feldzaun (O), Tor (S)
 	wall_line(Vector2(-70, -46), Vector2(92, -46))
 	wall_line(Vector2(-68, -46), Vector2(-68, 128))
 	wall_line(Vector2(90, -46), Vector2(90, 128))
 	wall_line(Vector2(-70, 126), Vector2(92, 126))
-	# sanfte Hügel ringsum (nur Kulisse)
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 31
-	for i in 18:
-		var a := float(i) / 18.0 * TAU
-		var p := Vector3(cos(a) * 240.0 + 20.0, -6.0, sin(a) * 240.0 + 60.0)
-		var hill := st.cyl(v(p.x, p.y, p.z), 10.0, 26.0 + rng.randf() * 22.0, M.ground, "y", null, 70.0 + rng.randf() * 30.0, 14)
-		hill.position.y = Y + 4.0
 
 # ---------------- Schlossfassade ----------------
 func _castle_front() -> void:
-	# Schloss auf einem Felssockel: Front (begehbar bis zum Portal), Flügel, Torturm mit Uhr, Große Halle,
-	# viele Türme mit Kegeldächern – dahinter weitere Türme als Silhouette für die Fernsicht.
-	var wall: Material = M.castle
-	var dark: Material = M.castle_dark
-	# Felssockel hinter/unter dem Schloss
-	for r in [[-60.0, -95.0, 70.0, 10.0], [10.0, -110.0, 90.0, 12.0], [80.0, -95.0, 60.0, 9.0], [-20.0, -150.0, 80.0, 14.0]]:
-		var rock := st.cyl(v(r[0], r[3] * 0.5 - 2.0, r[1]), r[2] * 0.42, r[3] + 4.0, M.rock, "y", null, r[2] * 0.55, 9)
-		rock.scale.z = 0.7
-	# Front: Hauptbau (Kollision), Strebepfeiler, Gesimse, Zinnen
-	solid(-42, 42, -60, -46, 0, 24, wall)
-	solid(-75, -42, -64, -50, 0, 18, wall)
-	solid(42, 95, -64, -50, 0, 18, wall)
-	st.box(v(0, 0.6, -45.6), Vector3(86, 1.2, 0.8), dark, false)          # Sockel
-	for y in [12.0, 18.6]:
-		st.box(v(0, y, -45.85), Vector3(84.4, 0.35, 0.5), dark, false)
+	# Modelle aus tools/build_land.py (stehen schon in Weltkoordinaten); hier nur Kollision und Licht
+	for n in ["Schloss_Mitte", "Schloss_Tor_Turm", "Schloss_Portal", "Schloss_Fluegel", "Schloss_Ecktuerme", "Schloss_Hinten", "Schloss_Fels"]:
+		pr(n, v(0, 0, 0))
+	pr("Schloss_Zeiger", v(0, 0, 0), 0.0, {}, false)
+	solid(-42, 42, -60, -46, 0, 24, null)
+	solid(-75, -42, -64, -50, 0, 18, null)
+	solid(42, 95, -64, -50, 0, 18, null)
+	solid(-7, 7, -58, -45.4, 0, 38, null)
 	for x in range(-38, 39, 8):
-		if absf(x) < 8:
-			continue
-		var bp := st.box(v(x, 10.0, -45.2), Vector3(1.3, 20.0, 1.6), wall, false)
-		st.box(v(x, 20.4, -45.6), Vector3(1.1, 1.0, 0.9), dark, false).rotation.x = 0.5
-		castle.add_box_collider({ "minX": x - 0.65, "maxX": x + 0.65, "minZ": -46.0, "maxZ": -44.4, "top": Y + 20.0, "bottom": Y }, true, 5)
-		bp.name = "Strebe"
-	_battlement(Vector2(-42, -45.9), Vector2(42, -45.9), 24.0)
-	_battlement(Vector2(-75, -49.9), Vector2(-42, -49.9), 18.0)
-	_battlement(Vector2(42, -49.9), Vector2(95, -49.9), 18.0)
-	_gable(v(0, 24.0, -53.0), 84.0, 14.0, 7.0, M.roof_snow)
-	_gable(v(-58.5, 18.0, -57.0), 33.0, 14.0, 6.0, M.roof_snow)
-	_gable(v(68.5, 18.0, -57.0), 53.0, 14.0, 6.0, M.roof_snow)
-	# Spitzbogenfenster
-	for row in 2:
-		for i in 16:
-			var x := -37.5 + i * 5.0
-			if absf(x) < 7.0:
-				continue
-			_gothic_window(v(x, 5.0 + row * 8.6, -45.92), 1.5, 3.6)
-	for i in 6:
-		_gothic_window(v(-71.0 + i * 5.0, 7.5, -49.92), 1.3, 3.0)
-	for i in 10:
-		_gothic_window(v(47.0 + i * 5.0, 7.5, -49.92), 1.3, 3.0)
-	# Torturm über dem Portal mit Uhr
-	solid(-7, 7, -58, -45.4, 0, 38, wall)
-	_battlement(Vector2(-7, -45.3), Vector2(7, -45.3), 38.0)
-	_gable(v(0, 38.0, -51.7), 14.0, 12.6, 6.0, M.roof_snow)
-	var face := st.cyl(v(0, 30.0, -45.2), 3.2, 0.3, M.clock, "z", null, -1.0, 32)
-	face.name = "Uhr"
-	st.cyl(v(0, 30.0, -45.05), 3.5, 0.2, dark, "z", null, -1.0, 32)
-	for k in 12:
-		var a := k * TAU / 12.0
-		st.box(v(sin(a) * 2.7, 30.0 + cos(a) * 2.7, -44.95), Vector3(0.22, 0.5, 0.06), M.iron, false).rotation.z = -a
-	var hand1 := st.box(v(0.0, 30.9, -44.9), Vector3(0.18, 1.8, 0.05), M.iron, false)
-	hand1.rotation.z = 0.0
-	var hand2 := st.box(v(0.7, 30.0, -44.88), Vector3(1.4, 0.14, 0.05), M.iron, false)
-	hand2.name = "Zeiger"
-	_gothic_window(v(0, 21.5, -45.2), 2.2, 5.0)
-	# Portal: tiefer Spitzbogen, Flügeltür, Pilaster, Treppe, Laternen, Wappenbanner
-	st.box(v(0, 4.0, -45.3), Vector3(6.6, 8.0, 0.4), dark, false)
-	var arch := st.box(v(0, 8.0, -45.25), Vector3(4.67, 4.67, 0.42), dark, false)
-	arch.rotation.z = PI / 4
-	st.box(v(0, 3.6, -45.05), Vector3(5.2, 7.2, 0.3), st.col_mat(Color(0.03, 0.025, 0.02), 1.0), false)
-	for sd in [-1.0, 1.0]:
-		var leaf := st.box(v(sd * 1.3, 3.0, -44.8), Vector3(2.5, 6.0, 0.18), M.wood_dark, false)
-		leaf.rotation.y = sd * 0.2
-		st.box(v(sd * 4.0, 5.0, -44.9), Vector3(1.0, 10.0, 1.0), wall, false)
-		st.cyl(v(sd * 4.0, 10.4, -44.9), 0.0, 1.6, dark, "y", null, 0.7, 4)
-		# Laterne am Portal
-		st.box(v(sd * 4.0, 3.4, -44.2), Vector3(0.36, 0.5, 0.36), M.window, false)
-		var pl := OmniLight3D.new()
-		pl.position = v(sd * 4.0, 3.4, -43.6)
-		pl.light_color = Color(1.0, 0.72, 0.4)
-		pl.light_energy = 1.8
-		pl.omni_range = 9.0
-		add_child(pl)
-	var house_cols := [Color(0.55, 0.08, 0.08), Color(0.1, 0.35, 0.18), Color(0.12, 0.2, 0.5), Color(0.75, 0.6, 0.1)]
-	for i in 4:
-		var bx: float = [-16.0, -11.0, 11.0, 16.0][i]
-		st.box(v(bx, 15.0, -45.75), Vector3(2.2, 6.0, 0.06), st.col_mat(house_cols[i], 0.85), false)
-		st.box(v(bx, 18.1, -45.75), Vector3(2.6, 0.18, 0.18), M.iron, false)
-		var tip := st.box(v(bx, 11.9, -45.75), Vector3(1.56, 1.56, 0.06), st.col_mat(house_cols[i], 0.85), false)
-		tip.rotation.z = PI / 4
+		if absf(x) >= 8:
+			castle.add_box_collider({ "minX": x - 0.72, "maxX": x + 0.72, "minZ": -46.0, "maxZ": -44.4, "top": Y + 20.0, "bottom": Y }, true, 5)
+	for t in [[-42.0, -52.0, 6.2], [42.0, -52.0, 6.2], [-75.0, -57.0, 5.2], [95.0, -57.0, 5.2]]:
+		castle.add_box_collider({ "minX": t[0] - t[2], "maxX": t[0] + t[2], "minZ": t[1] - t[2], "maxZ": t[1] + t[2], "top": Y + 27.0, "bottom": Y }, true, 5)
 	# Treppe: zwei Stufen + Podest bis zur Tür, alles begehbar (Stufen 0,2 m < Stufenhöhe)
 	solid(-5.0, 5.0, -45.4, -42.6, 0.0, 0.6, M.castle_dark)
 	solid(-5.6, 5.6, -42.6, -42.0, 0.0, 0.4, M.castle_dark)
@@ -215,179 +261,36 @@ func _castle_front() -> void:
 	# Tür, Pilaster und Laternen sind massiv – man läuft nicht mehr hinein
 	solid(-3.4, 3.4, -45.4, -44.5, 0.0, 8.0, null)
 	for sd in [-1.0, 1.0]:
-		solid(sd * 4.0 - 0.55, sd * 4.0 + 0.55, -45.4, -43.95, 0.0, 10.0, null)
-	st.label("Hogwarts", v(0, 12.6, -45.0), 80, Color(0.9, 0.82, 0.55), 0.0, 8)
-	# Ecktürme der Front
-	for t in [[-42.0, -52.0, 6.0, 32.0], [42.0, -52.0, 6.0, 32.0], [-75.0, -57.0, 5.0, 27.0], [95.0, -57.0, 5.0, 27.0]]:
-		_tower(t[0], t[1], t[2], t[3], true)
-	# Große Halle (lang, steiles Dach) und Türme dahinter
-	solid(-8, 30, -96, -62, 0, 22, null)
-	st.box(v(11, 11.0, -79), Vector3(38, 22, 34), wall, false)
-	_gable(v(11, 22.0, -79), 38.0, 34.0, 14.0, M.roof_snow, true)
-	for i in 6:
-		_gothic_window(v(-8.05, 9.0, -92.0 + i * 5.4), 1.6, 7.0, -PI / 2)
-		_gothic_window(v(30.05, 9.0, -92.0 + i * 5.4), 1.6, 7.0, PI / 2)
-	for t in [[-30.0, -88.0, 6.5, 54.0], [-55.0, -80.0, 4.5, 44.0], [40.0, -86.0, 3.6, 72.0], [70.0, -90.0, 5.5, 48.0],
-			[10.0, -118.0, 8.0, 60.0], [-12.0, -140.0, 5.0, 50.0], [55.0, -125.0, 6.0, 40.0], [-45.0, -120.0, 5.0, 38.0],
-			[90.0, -80.0, 4.0, 34.0], [-80.0, -78.0, 4.5, 30.0]]:
-		_tower(t[0], t[1], t[2], t[3], false)
-	# Verbindungsmauern zwischen den hinteren Türmen
-	for seg in [[Vector2(-30, -88), Vector2(-8, -80), 20.0], [Vector2(30, -80), Vector2(40, -86), 18.0], [Vector2(40, -86), Vector2(70, -90), 18.0],
-			[Vector2(10, -118), Vector2(-12, -140), 22.0], [Vector2(10, -118), Vector2(55, -125), 20.0], [Vector2(-30, -88), Vector2(-55, -80), 16.0]]:
-		var a2: Vector2 = seg[0]
-		var b2: Vector2 = seg[1]
-		var d := b2 - a2
-		var wm := st.box(v((a2.x + b2.x) / 2.0, seg[2] / 2.0, (a2.y + b2.y) / 2.0), Vector3(4.0, seg[2], d.length()), wall, false)
-		wm.rotation.y = atan2(d.x, d.y)
-	_flush_batches()
+		solid(sd * 4.0 - 0.58, sd * 4.0 + 0.58, -45.4, -43.95, 0.0, 10.0, null)
+		pr("Laterne_Arm", v(sd * 4.0, 3.5, -44.5), 0.0, { "scale": 1.5 }, false)
+		licht(v(sd * 4.0, 3.3, -43.6), Color(1.0, 0.72, 0.4), 3.2, 10.0)
+	licht(v(0, 5.2, -42.6), Color(1.0, 0.76, 0.48), 1.6, 9.0)
+	licht(v(0, 31.6, -41.0), Color(1.0, 0.82, 0.55), 2.0, 9.0)      # Uhr
+	# Hausbanner zwischen den Fenstern
+	for i in 4:
+		var bx: float = [-19.9, -11.9, 11.9, 19.9][i]
+		pr("Hallenbanner_" + ["g", "s", "r", "h"][i], v(bx, 19.0, -45.86), 0.0, { "scale": 1.5 }, false)
+	st.label("Hogwarts", v(0, 13.4, -45.2), 90, Color(0.9, 0.78, 0.45), 0.0, 8)
 
-# Rundturm: Körper, Kragen mit Zinnen, Kegeldach (mit Schnee), Fenster in Spirale
-func _tower(x: float, z: float, r: float, h: float, collide: bool) -> void:
-	st.cyl(v(x, h / 2.0, z), r, h, M.castle, "y", null, r * 1.06, 18)
-	st.cyl(v(x, h + 0.6, z), r + 0.7, 1.2, M.castle_dark, "y", null, r + 0.2, 18)
-	for k in 14:
-		var a := k * TAU / 14.0
-		_batch(M.castle, Transform3D(Basis(Vector3.UP, a).scaled(Vector3(1.0, 1.1, 0.6)), v(x + cos(a) * (r + 0.45), h + 1.75, z + sin(a) * (r + 0.45))))
-	st.cyl(v(x, h + 1.2 + r * 0.9, z), 0.0, r * 1.8, M.roof_snow, "y", null, r + 0.9, 18)
-	st.cyl(v(x, h + 1.2 + r * 1.8 + 0.6, z), 0.04, 1.2, M.iron, "y", null, 0.04, 4)
-	var n := int(h / 6.0)
-	for k in n:
-		var a := 1.4 + k * 0.9
-		var wp := v(x + cos(a) * (r + 0.02), 4.0 + k * 5.5, z + sin(a) * (r + 0.02))
-		var wb := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(0.9, 1.8, 0.12)
-		wb.mesh = bm
-		wb.material_override = M.window
-		add_child(wb)
-		wb.position = wp
-		wb.rotation.y = -a + PI / 2
-	if collide:
-		castle.add_box_collider({ "minX": x - r, "maxX": x + r, "minZ": z - r, "maxZ": z + r, "top": Y + h, "bottom": Y }, true, 5)
-
-# Zinnen auf einer Mauerkrone (MultiMesh)
-func _battlement(a: Vector2, b: Vector2, top: float) -> void:
-	var d := b - a
-	var L := d.length()
-	var n := int(L / 2.4)
-	var ang := atan2(d.x, d.y)
-	for k in n + 1:
-		var p := a + d * (float(k) / float(maxi(n, 1)))
-		_batch(M.castle, Transform3D(Basis(Vector3.UP, ang).scaled(Vector3(0.9, 1.3, 1.2)), v(p.x, top + 0.65, p.y)))
-	var w := st.box(v((a.x + b.x) / 2.0, top + 0.12, (a.y + b.y) / 2.0), Vector3(0.9, 0.24, L), M.castle_dark, false)
-	w.rotation.y = ang
-
-# Satteldach als Prisma (längs x oder längs z)
-func _gable(base: Vector3, length: float, depth: float, h: float, mat: Material, along_z := false) -> void:
-	var pr := MeshInstance3D.new()
-	var pm := PrismMesh.new()
-	pm.size = Vector3(depth, h, length)
-	pr.mesh = pm
-	pr.material_override = mat
-	add_child(pr)
-	pr.position = base + Vector3(0, h / 2.0, 0)
-	pr.rotation.y = 0.0 if along_z else PI / 2
-
-# Spitzbogenfenster: leuchtende Scheibe + Spitze + Steinrahmen
-func _gothic_window(c: Vector3, w: float, h: float, rot := 0.0) -> void:
-	var n := Node3D.new()
-	add_child(n)
-	n.position = c
-	n.rotation.y = rot
-	var frame := MeshInstance3D.new()
-	var fb := BoxMesh.new()
-	fb.size = Vector3(w + 0.5, h + 0.4, 0.1)
-	frame.mesh = fb
-	frame.material_override = M.castle_dark
-	frame.position = Vector3(0, 0, -0.02)
-	n.add_child(frame)
-	var pane := MeshInstance3D.new()
-	var pb := BoxMesh.new()
-	pb.size = Vector3(w, h, 0.12)
-	pane.mesh = pb
-	pane.material_override = M.window
-	n.add_child(pane)
-	for m in [[M.castle_dark, w + 0.5, -0.02], [M.window, w, 0.0]]:
-		var tipm := MeshInstance3D.new()
-		var tb := BoxMesh.new()
-		tb.size = Vector3(m[1] * 0.7071, m[1] * 0.7071, 0.12 if m[2] == 0.0 else 0.1)
-		tipm.mesh = tb
-		tipm.material_override = m[0]
-		tipm.position = Vector3(0, h / 2.0, m[2])
-		tipm.rotation.z = PI / 4
-		n.add_child(tipm)
-	var bar := MeshInstance3D.new()
-	var bb := BoxMesh.new()
-	bb.size = Vector3(0.08, h, 0.14)
-	bar.mesh = bb
-	bar.material_override = M.castle_dark
-	n.add_child(bar)
-
-# Viele gleiche Kästen (Zinnen) gebündelt zeichnen
-var _batches := {}
-func _batch(mat: Material, tr: Transform3D) -> void:
-	if not _batches.has(mat):
-		_batches[mat] = []
-	_batches[mat].append(tr)
-
-func _flush_batches() -> void:
-	for mat in _batches:
-		var list: Array = _batches[mat]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = BoxMesh.new()
-		mm.instance_count = list.size()
-		for i in list.size():
-			mm.set_instance_transform(i, list[i])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.material_override = mat
-		add_child(mmi)
-	_batches.clear()
-
-# ---------------- Wege ----------------
-func _paths() -> void:
-	for pts in PATHS:
-		for i in pts.size() - 1:
-			var a: Vector2 = pts[i]
-			var b: Vector2 = pts[i + 1]
-			var d := b - a
-			var seg := st.box(v((a.x + b.x) / 2.0, 0.012 + i * 0.001, (a.y + b.y) / 2.0), Vector3(2.6, 0.02, d.length() + 2.4), M.path, false)
-			seg.rotation.y = atan2(d.x, d.y)
-
+# ---------------- Laternen ----------------
 func _lamp(p: Vector2) -> void:
 	lamps.append(p)
-	st.cyl(v(p.x, 1.5, p.y), 0.07, 3.0, M.iron, "y", null, 0.09, 8)
-	st.cyl(v(p.x, 3.15, p.y), 0.16, 0.35, M.window, "y", null, 0.1, 6)
-	var ol := OmniLight3D.new()
-	ol.position = v(p.x, 3.0, p.y)
-	ol.light_color = Color(1.0, 0.75, 0.45)
-	ol.light_energy = 1.6
-	ol.omni_range = 11.0
-	add_child(ol)
+	pr("Laternenpfahl", v(p.x, 0, p.y), sin(p.x * 3.0 + p.y) * 1.5)
+	licht(v(p.x, 3.0, p.y), Color(1.0, 0.75, 0.45), 2.8, 11.0)
 	castle.add_box_collider({ "minX": p.x - 0.15, "maxX": p.x + 0.15, "minZ": p.y - 0.15, "maxZ": p.y + 0.15, "top": Y + 3.0, "bottom": Y }, true, 5)
 
 # ---------------- Hagrids Hütte ----------------
 func _hut() -> void:
 	var c := HUT
-	st.cyl(c + Vector3(0, 1.7, 0), 3.6, 3.4, M.stone, "y", null, 3.8, 18)
-	castle.add_box_collider({ "minX": c.x - 3.4, "maxX": c.x + 3.4, "minZ": c.z - 3.4, "maxZ": c.z + 3.4, "top": Y + 3.4, "bottom": Y }, true, 5)
-	st.cyl(c + Vector3(0, 4.9, 0), 0.3, 3.2, M.roof if not winter else M.pine_snow, "y", null, 4.8, 18)
-	st.cyl(c + Vector3(2.0, 5.6, -1.2), 0.45, 2.4, M.stone_dark, "y", null, -1.0, 8)       # Schornstein
-	# Tür (zum Schloss hin) und Fenster
 	var dd := Vector2(HUT_DOOR.x - c.x, HUT_DOOR.z - c.z).normalized()
-	var door := st.box(c + Vector3(dd.x * 3.72, 1.2, dd.y * 3.72), Vector3(1.4, 2.4, 0.2), M.wood_dark, false)
-	door.rotation.y = atan2(dd.x, dd.y)
-	for a in [0.5, 2.4, 3.8]:
-		var wp := c + Vector3(cos(a) * 3.72, 1.8, sin(a) * 3.72)
-		var w := st.box(wp, Vector3(0.9, 0.8, 0.1), M.window, false)
-		w.rotation.y = -a + PI / 2
-	var ol := OmniLight3D.new()
-	ol.position = HUT_DOOR + Vector3(0.6, 2.6, -0.4)
-	ol.light_color = Color(1.0, 0.7, 0.4)
-	ol.light_energy = 2.0
-	ol.omni_range = 9.0
-	add_child(ol)
+	var yaw := atan2(dd.x, dd.y)          # Tür zum Schloss hin
+	pr("Huette", c, yaw)
+	castle.add_box_collider({ "minX": c.x - 3.5, "maxX": c.x + 3.5, "minZ": c.z - 3.5, "maxZ": c.z + 3.5, "top": Y + 3.4, "bottom": Y }, true, 5)
+	var dreh := Basis(Vector3.UP, yaw)
+	pr("Laterne_Arm", c + dreh * Vector3(1.25, 2.2, 3.62), yaw, { "scale": 1.2 }, false)
+	licht(c + dreh * Vector3(1.25, 2.3, 4.6), Color(1.0, 0.7, 0.4), 2.6, 9.0)
+	licht(c + dreh * Vector3(-3.0, 1.8, 4.6), Color(1.0, 0.68, 0.38), 0.7, 5.0)
+	var kamin := c + dreh * Vector3(-1.75, 8.6, -1.5)
 	# Rauch
 	smoke = GPUParticles3D.new()
 	smoke.amount = 30
@@ -410,19 +313,14 @@ func _hut() -> void:
 	qm.albedo_color = Color(0.6, 0.6, 0.62, 0.25)
 	q.material = qm
 	smoke.draw_pass_1 = q
-	smoke.position = c + Vector3(2.0, 7.0, -1.2)
+	smoke.position = kamin
 	add_child(smoke)
 	# Kürbisbeet mit Zaun (im Winter unter Schnee: ein paar Riesenkürbisse übrig)
 	for i in 5:
 		var pp := PATCH + Vector3((i % 3) * 2.2 - 2.2, 0.0, (i / 3) * 2.4 - 1.2)
-		var pk := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.7 + (i % 2) * 0.35
-		sm.height = sm.radius * 1.5
-		pk.mesh = sm
-		pk.material_override = M.pumpkin
-		pk.position = pp + Vector3(0, sm.height * 0.45, 0)
-		add_child(pk)
+		var r := 0.7 + (i % 2) * 0.35
+		pr("Kuerbis_A" if i % 2 else "Kuerbis_B", pp - Vector3(0, 0.04, 0), i * 1.9, { "scale": r }, false)
+		castle.add_box_collider({ "minX": pp.x - r * 0.75, "maxX": pp.x + r * 0.75, "minZ": pp.z - r * 0.75, "maxZ": pp.z + r * 0.75, "top": Y + r * 0.9, "bottom": Y }, true, 5)
 	for e in [[Vector2(-31, 36.5), Vector2(-23, 36.5)], [Vector2(-31, 43.5), Vector2(-23, 43.5)], [Vector2(-31, 36.5), Vector2(-31, 43.5)], [Vector2(-23, 36.5), Vector2(-23, 43.5)]]:
 		_fence(e[0], e[1])
 	put_sign("Hagrid – Wildhüter", HUT_DOOR + Vector3(2.4, 1.4, 1.6), -0.85 + PI, 30)
@@ -430,14 +328,14 @@ func _hut() -> void:
 func _fence(a: Vector2, b: Vector2) -> void:
 	var d := b - a
 	var L := d.length()
-	var mid := (a + b) / 2.0
-	var n := maxi(1, int(L / 2.0))
+	var n := maxi(1, roundi(L / 2.4))
+	var yaw := atan2(d.x, d.y)
 	for i in n + 1:
 		var p := a.lerp(b, float(i) / n)
-		st.box(v(p.x, 0.5, p.y), Vector3(0.12, 1.0, 0.12), M.wood_dark, false)
-	for y in [0.4, 0.8]:
-		var r := st.box(v(mid.x, y, mid.y), Vector3(0.05, 0.08, L), M.wood_dark, false)
-		r.rotation.y = atan2(d.x, d.y)
+		pr("Zaunpfosten", v(p.x, 0, p.y), p.x * 7.0 + p.y)
+		if i < n:
+			var q := a.lerp(b, (i + 0.5) / n)
+			pr("Zaunfeld", v(q.x, 0, q.y), yaw + (PI if i % 2 else 0.0)).scale.z = L / n / 2.4
 	castle.add_box_collider({ "minX": minf(a.x, b.x) - 0.15, "maxX": maxf(a.x, b.x) + 0.15, "minZ": minf(a.y, b.y) - 0.15, "maxZ": maxf(a.y, b.y) + 0.15,
 		"top": Y + 1.0, "bottom": Y }, true, 5)
 
@@ -445,15 +343,8 @@ func _fence(a: Vector2, b: Vector2) -> void:
 func _forest() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.05
-	cone.bottom_radius = 2.2
-	cone.height = 7.0
-	cone.radial_segments = 7
-	mm.mesh = cone
 	var pts: Array = []
+	var weg: Array = Village.spline(Wald.PATH, 1.0)
 	for i in 420:
 		var x := rng.randf_range(-150.0, -69.0)
 		var z := rng.randf_range(-40.0, 200.0)
@@ -462,35 +353,62 @@ func _forest() -> void:
 			z = rng.randf_range(132.0, 220.0)
 			if absf(x) < 6.0:
 				continue
-		pts.append(Vector3(x, 0, z))
+		var frei := true          # Trampelpfad, Lichtungen und Gatter bleiben frei
+		for q: Vector2 in weg:
+			if q.distance_to(Vector2(x, z)) < 2.4:
+				frei = false
+		for c in [Wald.CLEARING, Wald.NEST, Wald.UNICORN, Wald.INSIDE]:
+			if Vector2(c.x - x, c.z - z).length() < 5.6:
+				frei = false
+		if frei:
+			pts.append(Vector3(x, 0, z))
 	forest_pts = pts
-	mm.instance_count = pts.size()
+	# echte Tannen in drei Größen, in Zellen gebündelt (die Kamera lässt ganze Gruppen aus)
+	var cells := {}
+	var tot: Array = []
+	var stamm: Array = []
 	for i in pts.size():
-		var s := rng.randf_range(0.8, 1.6)
-		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3(s, s, s)), v(pts[i].x, 3.5 * s + 1.0, pts[i].z)))
+		var s := rng.randf_range(0.62, 1.12)
+		var kind: String = ["Tanne_A", "Tanne_B", "Tanne_C", "Tanne_A"][i % 4]
+		var hoch := 0.0
+		if Wald.AREA.grow(5.0).has_point(Vector2(pts[i].x, pts[i].z)):
+			# im begehbaren Wald: hohe, unten kahle Stämme – man kann darunter durchlaufen und sieht etwas
+			if i % 5 == 0:
+				var st_ := rng.randf_range(0.8, 1.25)
+				tot.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(st_, st_ * 1.15, st_)), v(pts[i].x, 0, pts[i].z)))
+				trees.append(Vector2(pts[i].x, pts[i].z))
+				continue
+			hoch = rng.randf_range(3.0, 4.6)
+			var dick := rng.randf_range(0.26, 0.4)
+			stamm.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(dick, 1, dick)), v(pts[i].x, 0, pts[i].z)))
+		var key := "%s|%d|%d" % [kind, floori(pts[i].x / 45.0), floori(pts[i].z / 45.0)]
+		if not cells.has(key):
+			cells[key] = []
+		cells[key].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.9, 1.12), s)), v(pts[i].x, gelaende(pts[i].x, pts[i].z) - 0.05 + hoch, pts[i].z)))
 		if i % 6 == 0:
 			trees.append(Vector2(pts[i].x, pts[i].z))
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.material_override = M.pine_snow if winter else M.pine
-	add_child(mmi)
-	var trunk := MultiMesh.new()
-	trunk.transform_format = MultiMesh.TRANSFORM_3D
-	var tm := CylinderMesh.new()
-	tm.top_radius = 0.25; tm.bottom_radius = 0.35; tm.height = 2.0; tm.radial_segments = 6
-	trunk.mesh = tm
-	trunk.instance_count = pts.size()
-	for i in pts.size():
-		trunk.set_instance_transform(i, Transform3D(Basis(), v(pts[i].x, 1.0, pts[i].z)))
-	var tmi := MultiMeshInstance3D.new()
-	tmi.multimesh = trunk
-	tmi.material_override = M.bark
-	add_child(tmi)
+	HdProps.viele(self, "Baum_Tot", tot, true, [], 0.5 if winter else 0.0)
+	HdProps.viele(self, "Kiefernstamm", stamm, true, [], 0.0)
+	# Fernwald auf den Hügeln (nur Kulisse, ohne Schatten)
+	for i in 900:
+		var a := rng.randf() * TAU
+		var r := rng.randf_range(215.0, 430.0)
+		var p := Vector2(20.0 + cos(a) * r, 40.0 + sin(a) * r)
+		if see(p.x, p.y) > -3.0 or (absf(p.x - 5.0) < 110.0 and p.y < -60.0 and p.y > -165.0) or (p.x > 85.0 and p.x < 215.0 and p.y > -45.0 and p.y < 62.0):
+			continue
+		var s := rng.randf_range(0.8, 1.5)
+		var key := "f%s|%d" % [["Tanne_B", "Tanne_C"][i % 2], int(a / TAU * 8.0)]
+		if not cells.has(key):
+			cells[key] = []
+		cells[key].append(Transform3D(Basis(Vector3.UP, a * 7.0).scaled(Vector3(s, s, s)), v(p.x, gelaende(p.x, p.y) - 0.3, p.y)))
+	for key: String in cells:
+		var fern := key.begins_with("f")
+		add_child(HdPlants.many(key.trim_prefix("f").get_slice("|", 0), cells[key], { "snow": 0.85 } if winter else {}, not fern))
 	# Gatter am Waldrand
-	for sd in [-1.0, 1.0]:
-		st.box(FOREST_GATE + Vector3(0, 1.2, sd * 1.8), Vector3(0.3, 2.4, 0.3), M.wood_dark, false)
-	var bar := st.box(FOREST_GATE + Vector3(0, 1.0, 0), Vector3(0.12, 0.12, 3.6), M.wood_dark, false)
-	bar.rotation.x = 0.15
+	pr("Waldgatter", FOREST_GATE)
+	castle.add_box_collider({ "minX": FOREST_GATE.x - 0.25, "maxX": FOREST_GATE.x + 0.25, "minZ": FOREST_GATE.z - 2.05, "maxZ": FOREST_GATE.z + 2.05, "top": Y + 1.6, "bottom": Y }, true, 5)
+	for e in [[Vector2(-64, 54.05), Vector2(-64.6, 66)], [Vector2(-64, 49.95), Vector2(-64.8, 38)]]:
+		_fence(e[0], e[1])
 	put_sign("Verbotener Wald", FOREST_GATE + Vector3(2.0, 1.6, -2.8), PI / 2, 32)
 	placeholder(FOREST_GATE + Vector3(2.0, 0, 0), "Verbotener Wald",
 		"Da geh ich nicht rein. Nicht ohne Laterne, nicht ohne Grund – und nicht vor dem nächsten Kapitel.")
@@ -498,19 +416,38 @@ func _forest() -> void:
 # ---------------- See ----------------
 func _lake() -> void:
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(210, 160)
+	pm.size = Vector2(212, 170)
 	var w := MeshInstance3D.new()
 	w.mesh = pm
-	w.material_override = M.water
-	w.position = v(120, 0.03, 150)
+	var m := ShaderMaterial.new()
+	if winter:
+		m.shader = load("res://shaders/eis.gdshader")
+		m.set_shader_parameter("schnee", HdMat.tex("snow_02", "diff"))
+		m.set_shader_parameter("schnee_n", HdMat.tex("snow_02", "nor_gl"))
+	else:
+		m.shader = load("res://shaders/wasser.gdshader")
+		m.set_shader_parameter("tief", Color(0.012, 0.03, 0.045))
+		m.set_shader_parameter("flach", Color(0.03, 0.06, 0.075))
+		m.set_shader_parameter("wellen", 2.2)
+		m.set_shader_parameter("alpha", 1.0)
+	w.material_override = m
+	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	w.position = v(120, -0.09, 150)
 	add_child(w)
-	var w2 := MeshInstance3D.new()
-	var pm2 := PlaneMesh.new()
-	pm2.size = Vector2(80, 60)
-	w2.mesh = pm2
-	w2.material_override = M.water
-	w2.position = v(55, 0.03, 100)
-	add_child(w2)
+	# Ufer: Steine, Schilf und ein vergessenes Ruderboot
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var st_xf := [[], []]
+	for i in 260:
+		var p := Vector2(rng.randf_range(15, 125), rng.randf_range(68, 140))
+		var u := see(p.x, p.y)
+		if u > -0.6 and u < 1.3 and absf(p.x - 64.0) > 5.5:
+			var sc := rng.randf_range(0.25, 1.0)
+			st_xf[i % 2].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * 0.8, sc)), v(p.x, -0.15 * sc - maxf(u, 0.0) * 0.2, p.y)))
+	for k in 2:
+		HdProps.viele(self, ["Fels_A", "Fels_B"][k], st_xf[k], true, [], W)
+	pr("Ruderboot", v(57.6, -0.05, 69.4), 1.9).rotation.z = 0.16
+	castle.add_box_collider({ "minX": 56.0, "maxX": 59.2, "minZ": 68.7, "maxZ": 70.2, "top": Y + 0.6, "bottom": Y }, true, 5)
 	wall_line(Vector2(15, 70), Vector2(92, 70), 1.4)
 	wall_line(Vector2(15, 70), Vector2(15, 126), 1.4)
 	put_sign("Der Schwarze See" + (" (zugefroren)" if winter else ""), v(36, 1.6, 66), PI, 30)
@@ -518,29 +455,23 @@ func _lake() -> void:
 # ---------------- Quidditch-Feld (Kulisse) ----------------
 func _pitch() -> void:
 	var c := v(150, 0, 10)
-	var cols := [Color(0.6, 0.1, 0.1), Color(0.1, 0.4, 0.2), Color(0.15, 0.25, 0.6), Color(0.8, 0.65, 0.1)]
+	var cols := [Color(0.42, 0.045, 0.045), Color(0.05, 0.24, 0.1), Color(0.06, 0.12, 0.38), Color(0.6, 0.42, 0.06)]
+	var zweit := [Color(0.62, 0.45, 0.12), Color(0.5, 0.52, 0.54), Color(0.4, 0.26, 0.12), Color(0.05, 0.05, 0.055)]
 	for i in 12:
 		var a := float(i) / 12.0 * TAU
 		var p := c + Vector3(cos(a) * 48.0, 0, sin(a) * 30.0)
-		st.box(p + Vector3(0, 7, 0), Vector3(7, 14, 7), M.wood, false)
-		st.cyl(p + Vector3(0, 16.5, 0), 0.2, 5.0, st.col_mat(cols[i % 4], 0.8), "y", null, 5.2, 4)
+		var ma := { "Tribuene_Stoff": HdMat.paint(cols[i % 4], "poly_wool_herringbone", 0.8, 0.95, 0.6), "Tribuene_Gold": HdMat.paint(zweit[i % 4], "poly_wool_herringbone", 0.8, 0.95, 0.6) }
+		# Türme bleiben achsparallel (die Kollision am Feldtor ist ein Kasten)
+		pr("Tribuene", p, round((atan2(c.x - p.x, c.z - p.z)) / (PI / 2)) * (PI / 2), { "mat": ma })
 	for sd in [-1.0, 1.0]:
 		for k in 3:
-			var hp := c + Vector3(sd * 40.0, 0, (k - 1) * 7.0)
-			var hh := 16.0 + (3.0 if k == 1 else 0.0)
-			st.cyl(hp + Vector3(0, hh / 2.0, 0), 0.25, hh, M.iron, "y", null, -1.0, 6)
-			var ring := MeshInstance3D.new()
-			var tor := TorusMesh.new()
-			tor.inner_radius = 1.6
-			tor.outer_radius = 1.9
-			ring.mesh = tor
-			ring.material_override = st.col_mat(Color(0.85, 0.7, 0.3), 0.3, 0.8)
-			ring.position = hp + Vector3(0, hh + 1.9, 0)
-			ring.rotation.z = PI / 2
-			add_child(ring)
-	# Zaun mit Tor
-	for z in [-40.0, -2.0, 22.0, 60.0]:
-		st.box(v(89.5, 0.8, z + 9.0), Vector3(0.15, 1.6, 18.0 if z != -2.0 else 8.0), M.wood_dark, false)
+			pr("Torring", c + Vector3(sd * 40.0, 3.0 if k == 1 else 0.0, (k - 1) * 7.0), 0.0, {}, false)
+			if k == 1:
+				st.cyl(c + Vector3(sd * 40.0, 1.5, 0), 0.45, 3.2, HdProps.material("Messing"), "y", null, 0.7, 20)
+	# Zaun mit Tor (Lücke bei z 8…12, darin das Gatter)
+	_fence(Vector2(89.5, -44), Vector2(89.5, 7.95))
+	_fence(Vector2(89.5, 12.05), Vector2(89.5, 69))
+	pr("Waldgatter", v(89.5, 0, 10), PI)
 	put_sign("Quidditch-Feld", PITCH_GATE + Vector3(-1.5, 1.6, -3.0), -PI / 2, 32)
 	placeholder(PITCH_GATE, "Zum Quidditch-Feld",
 		"Abgesperrt. „Tribünen fegen nach dem Spiel – Bewerbungen beim Hausmeister.“ Na, das bin ja ich. Später.")
@@ -548,22 +479,35 @@ func _pitch() -> void:
 # ---------------- Weg nach Hogsmeade ----------------
 func _road_gate() -> void:
 	for sd in [-1.0, 1.0]:
-		st.box(ROAD_GATE + Vector3(sd * 3.2, 2.2, 0), Vector3(1.4, 4.4, 1.4), M.stone, false)
-		st.box(ROAD_GATE + Vector3(sd * 3.2, 4.7, 0), Vector3(1.0, 0.6, 1.0), M.stone_dark, false)
-		var gate := st.box(ROAD_GATE + Vector3(sd * 1.3, 1.6, 0.1), Vector3(2.6, 3.0, 0.08), M.iron, false)
-		gate.rotation.y = sd * 0.04
+		pr("Torpfeiler", ROAD_GATE + Vector3(sd * 3.25, 0, 0))
+		pr("Torfluegel", ROAD_GATE + Vector3(sd * 2.36, 0, 0.05), 0.0 if sd < 0.0 else PI, {}, false)
+		castle.add_box_collider({ "minX": sd * 3.25 - 0.85, "maxX": sd * 3.25 + 0.85, "minZ": 121.2, "maxZ": 122.8, "top": Y + 5.0, "bottom": Y }, true, 5)
+	castle.add_box_collider({ "minX": -2.5, "maxX": 2.5, "minZ": 121.9, "maxZ": 122.2, "top": Y + 3.6, "bottom": Y }, true, 5)
+	# Mauer links und rechts vom Tor, bis in den Wald bzw. ans Seeufer
+	for e in [[-4.1, -40.0], [4.1, 17.0]]:
+		solid(minf(e[0], e[1]), maxf(e[0], e[1]), 121.7, 122.3, -0.3, 2.3, M.stone)
+		st.box(v((e[0] + e[1]) / 2.0, 2.38, 122.0), Vector3(absf(e[1] - e[0]) + 0.1, 0.18, 0.8), M.castle_dark, false)
 	put_sign("Nach Hogsmeade", ROAD_GATE + Vector3(4.5, 1.6, -2.0), PI, 32)
 	placeholder(ROAD_GATE + Vector3(0, 0, -1.5), "Tor nach Hogsmeade",
 		"Zu. Und den Schlüssel hat Hagrid. Aber irgendwo im Schloss soll es einen Gang ins Dorf geben …")
 
 # ---------------- Gewächshäuser ----------------
 func _greenhouses() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
 	for i in 2:
 		var c := v(34.0 + i * 13.0, 0, -22.0)
-		st.box(c + Vector3(0, 0.25, 0), Vector3(10.4, 0.5, 6.4), M.stone_dark, false)
-		st.box(c + Vector3(0, 1.75, 0), Vector3(10, 2.5, 6), M.glass, false)
-		var roof := st.cyl(c + Vector3(0, 3.0, 0), 3.4, 10.0, M.glass, "x", null, -1.0, 3)
-		roof.scale = Vector3(1.0, 1.0, 0.45)
+		pr("Gewaechshaus", c, 0.0, {}, false)
+		var pf := { "Busch_A": [], "Busch_B": [], "Gras": [] }
+		for sd in [-1.0, 1.0]:
+			for k in 10:
+				var kind: String = ["Busch_A", "Gras", "Busch_B"][rng.randi() % 3]
+				var sc := rng.randf_range(0.22, 0.42) * (2.2 if kind == "Gras" else 1.0)
+				pf[kind].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(sc, sc * rng.randf_range(0.9, 1.6), sc)), c + Vector3(-4.2 + k * 0.93, 1.2, sd * 2.1 + rng.randf_range(-0.2, 0.2))))
+		for k in pf:
+			if pf[k]:
+				add_child(HdPlants.many(k, pf[k], { "bright": 0.9 }, false))
+		licht(c + Vector3(0, 2.6, 0), Color(0.75, 1.0, 0.7), 1.6, 7.0)
 		castle.add_box_collider({ "minX": c.x - 5.2, "maxX": c.x + 5.2, "minZ": c.z - 3.2, "maxZ": c.z + 3.2, "top": Y + 4.0, "bottom": Y }, true, 5)
 	put_sign("Gewächshäuser", v(32.0, 1.6, -18.0), 0.0, 32)
 	placeholder(v(34.0, 0, -18.4), "Gewächshaus",
@@ -583,8 +527,6 @@ func _near_path(p: Vector2, d: float) -> bool:
 func _details() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 77
-	var snow_m: Material = M.ground
-	var bush_m := st.col_mat(Color(0.16, 0.26, 0.17), 0.9)
 	# Felsen mit Schneehaube
 	var placed := 0
 	var tries := 0
@@ -594,27 +536,7 @@ func _details() -> void:
 		if _near_path(p, 4.0) or p.distance_to(Vector2(HUT.x, HUT.z)) < 9.0 or (p.x > 14 and p.y > 66) or (p.x > 28 and p.x < 54 and p.y < -15):
 			continue
 		var r := rng.randf_range(0.5, 1.6)
-		var rock := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = r
-		sm.height = r * 1.3
-		sm.radial_segments = 7
-		sm.rings = 4
-		rock.mesh = sm
-		rock.material_override = M.rock
-		add_child(rock)
-		rock.position = v(p.x, r * 0.35, p.y)
-		rock.rotation = Vector3(rng.randf() * 0.4, rng.randf() * TAU, rng.randf() * 0.4)
-		var cap := MeshInstance3D.new()
-		var cm := SphereMesh.new()
-		cm.radius = r * 0.8
-		cm.height = r * 0.5
-		cm.radial_segments = 7
-		cm.rings = 3
-		cap.mesh = cm
-		cap.material_override = snow_m
-		add_child(cap)
-		cap.position = v(p.x, r * 0.35 + r * 0.5, p.y)
+		pr("Fels_" + "ABCD"[placed % 4], v(p.x, -0.1 * r, p.y), rng.randf() * TAU, { "scale": r * 1.9 })
 		if r > 0.8:
 			castle.add_box_collider({ "minX": p.x - r * 0.7, "maxX": p.x + r * 0.7, "minZ": p.y - r * 0.7, "maxZ": p.y + r * 0.7, "top": Y + r * 0.9, "bottom": Y }, true, 5)
 		placed += 1
@@ -623,132 +545,79 @@ func _details() -> void:
 		var x := -40.0 + i * 4.8 + rng.randf_range(-0.6, 0.6)
 		if absf(x) < 7.5:
 			continue
-		var b := MeshInstance3D.new()
-		var bm := SphereMesh.new()
-		bm.radius = 1.0
-		bm.height = 1.5
-		bm.radial_segments = 8
-		bm.rings = 4
-		b.mesh = bm
-		b.material_override = bush_m
-		add_child(b)
-		b.position = v(x, 0.6, -43.4)
-		var bc := MeshInstance3D.new()
-		var bcm := SphereMesh.new()
-		bcm.radius = 0.85
-		bcm.height = 0.6
-		bc.mesh = bcm
-		bc.material_override = snow_m
-		add_child(bc)
-		bc.position = v(x, 1.25, -43.4)
+		if absf(x - roundf((x - 2.0) / 8.0) * 8.0 - 2.0) < 1.4:      # nicht in die Strebepfeiler (x = ±8k+2)
+			x += 1.9
+		add_child(HdPlants.make("Busch_A" if i % 2 else "Busch_B", v(x, 0.05, -43.2), i * 1.3, rng.randf_range(0.8, 1.0), { "snow": 0.8 } if winter else {}))
 		castle.add_box_collider({ "minX": x - 0.9, "maxX": x + 0.9, "minZ": -44.3, "maxZ": -42.5, "top": Y + 1.3, "bottom": Y }, true, 5)
 	# Schneemann (mit Hut und Möhre) und geschmückter Weihnachtsbaum neben dem Portal
 	if winter:
 		var sp := Vector2(9.0, -35.0)
-		for k in 3:
-			var rr: float = [0.75, 0.55, 0.38][k]
-			var yy: float = [0.6, 1.5, 2.2][k]
-			var ball := st.cyl(v(sp.x, yy, sp.y), 0.0, 0.0, snow_m)
-			var bsm := SphereMesh.new()
-			bsm.radius = rr
-			bsm.height = rr * 2.0
-			ball.mesh = bsm
-		st.cyl(v(sp.x, 2.75, sp.y), 0.3, 0.45, st.col_mat(Color(0.05, 0.05, 0.06), 0.6), "y", null, 0.3, 12)
-		st.cyl(v(sp.x, 2.53, sp.y), 0.48, 0.05, st.col_mat(Color(0.05, 0.05, 0.06), 0.6), "y", null, -1.0, 12)
-		var nose := st.cyl(v(sp.x, 2.2, sp.y + 0.48), 0.0, 0.3, st.col_mat(Color(0.95, 0.45, 0.1), 0.6), "z", null, 0.06, 6)
-		nose.rotation.x = PI / 2
-		for sd in [-1.0, 1.0]:
-			st.box(v(sp.x + sd * 0.13, 2.33, sp.y + 0.34), Vector3(0.07, 0.07, 0.04), st.col_mat(Color(0.02, 0.02, 0.02), 0.5), false)
-			var arm := st.cyl(v(sp.x + sd * 0.8, 1.7, sp.y), 0.03, 0.9, M.bark, "x", null, 0.03, 5)
-			arm.rotation.z = PI / 2 + sd * 0.4
-		var scarf := st.cyl(v(sp.x, 1.98, sp.y), 0.42, 0.14, st.col_mat(Color(0.6, 0.08, 0.08), 0.9), "y", null, 0.42, 12)
-		scarf.name = "Schal"
+		pr("Schneemann", v(sp.x, 0, sp.y), 0.35, {}, false)
 		castle.add_box_collider({ "minX": sp.x - 0.7, "maxX": sp.x + 0.7, "minZ": sp.y - 0.7, "maxZ": sp.y + 0.7, "top": Y + 2.9, "bottom": Y }, true, 5)
 		var tp := Vector2(-10.0, -36.0)
-		for k in 4:
-			st.cyl(v(tp.x, 1.4 + k * 1.5, tp.y), 0.0, 2.6, M.pine, "y", null, 2.6 - k * 0.55, 10)
-		st.cyl(v(tp.x, 0.5, tp.y), 0.25, 1.0, M.bark, "y", null, 0.3, 6)
-		var star := st.box(v(tp.x, 7.9, tp.y), Vector3(0.5, 0.5, 0.1), st.col_mat(Color(1, 0.85, 0.3), 0.3, 0.0, Color(1, 0.8, 0.3), 3.0), false)
-		star.rotation.z = PI / 4
-		var cols := [Color(1, 0.2, 0.2), Color(1, 0.85, 0.2), Color(0.3, 0.6, 1), Color(0.3, 1, 0.4)]
-		for k in 40:
-			var hh := rng.randf_range(0.6, 6.8)
-			var rad := (2.6 - (hh - 0.4) / 6.6 * 2.4) * 0.95
-			var a := rng.randf() * TAU
-			var bulb := MeshInstance3D.new()
-			var bs := SphereMesh.new()
-			bs.radius = 0.09
-			bs.height = 0.18
-			bulb.mesh = bs
-			var c: Color = cols[k % 4]
-			bulb.material_override = st.col_mat(c, 0.3, 0.0, c, 3.0)
-			add_child(bulb)
-			bulb.position = v(tp.x + cos(a) * rad, hh, tp.y + sin(a) * rad)
+		add_child(HdPlants.make("Tanne_B", v(tp.x, 0, tp.y), 0.6, 0.68, { "snow": 0.5 }))
+		pr("Stern", v(tp.x, 8.25, tp.y), 0.0, { "scale": 1.3 }, false)
+		# Kerzenlichter, Kugeln und Strohgirlande spiralförmig um den Baum
+		var cols := [Color(0.75, 0.05, 0.04), Color(0.85, 0.6, 0.12), Color(0.1, 0.2, 0.6), Color(0.8, 0.82, 0.85)]
+		var fl: Array = []
+		for k in 64:
+			var f := float(k) / 63.0
+			var hh := 1.3 + f * 6.2
+			var rad := lerpf(2.25, 0.25, f) * rng.randf_range(0.92, 1.06)
+			var a := f * TAU * 6.0
+			var q := v(tp.x + cos(a) * rad, hh, tp.y + sin(a) * rad)
+			if k % 2 == 0:
+				fl.append(q + Vector3(0, 0.1, 0))
+			else:
+				var bulb := MeshInstance3D.new()
+				var bs := SphereMesh.new()
+				bs.radius = 0.1
+				bs.height = 0.2
+				bulb.mesh = bs
+				var gm := StandardMaterial3D.new()
+				gm.albedo_color = cols[k / 2 % 4]
+				gm.metallic = 0.6
+				gm.roughness = 0.12
+				bulb.material_override = gm
+				add_child(bulb)
+				bulb.position = q - Vector3(0, 0.12, 0)
+		HdProps.flammen(self, fl, 0.24, 0.0, [], 0.12)
 		var tl := OmniLight3D.new()
 		tl.position = v(tp.x, 3.0, tp.y + 2.5)
 		tl.light_color = Color(1.0, 0.8, 0.6)
-		tl.light_energy = 1.2
-		tl.omni_range = 8.0
+		tl.light_energy = 2.4
+		tl.omni_range = 9.0
 		add_child(tl)
 		castle.add_box_collider({ "minX": tp.x - 1.6, "maxX": tp.x + 1.6, "minZ": tp.y - 1.6, "maxZ": tp.y + 1.6, "top": Y + 7.0, "bottom": Y }, true, 5)
 	# Eulerei auf einer Anhöhe (Nordwesten)
 	var ow := Vector2(-58.0, -36.0)
-	st.cyl(v(ow.x, -0.1, ow.y), 6.0, 1.0, M.rock, "y", null, 7.5, 10)
-	st.cyl(v(ow.x, 8.0, ow.y), 3.2, 14.0, M.castle, "y", null, 3.5, 14)
-	st.cyl(v(ow.x, 15.6, ow.y), 3.7, 1.0, M.castle_dark, "y", null, 3.3, 14)
-	st.cyl(v(ow.x, 18.4, ow.y), 0.0, 4.6, M.roof_snow, "y", null, 4.0, 14)
-	for k in 10:
-		var a := k * TAU / 10.0
-		var hole := st.box(v(ow.x + cos(a) * 3.3, 10.0 + (k % 3) * 1.6, ow.y + sin(a) * 3.3), Vector3(0.5, 0.7, 0.15), st.col_mat(Color(0.03, 0.03, 0.03), 1.0), false)
-		hole.rotation.y = -a + PI / 2
+	pr("Eulerei", v(ow.x, -0.1, ow.y), PI / 4)
+	for k in 5:           # ein paar Bewohner in den Bögen
+		var a: float = [0.3, 0.95, 1.6, 5.7, 2.3][k]
+		pr("Eule", v(ow.x + cos(a) * 3.45, 9.62, ow.y + sin(a) * 3.45), PI / 2 - a, { "scale": 1.5 }, false)
+	licht(v(ow.x, 11.4, ow.y), Color(1.0, 0.7, 0.4), 1.2, 6.0)
+	for e in [[6.4, 3.4], [3.4, 6.4], [5.2, 5.2]]:       # Felshügel
+		castle.add_box_collider({ "minX": ow.x - e[0], "maxX": ow.x + e[0], "minZ": ow.y - e[1], "maxZ": ow.y + e[1], "top": Y + 0.75, "bottom": Y }, true, 5)
 	castle.add_box_collider({ "minX": ow.x - 3.6, "maxX": ow.x + 3.6, "minZ": ow.y - 3.6, "maxZ": ow.y + 3.6, "top": Y + 15.0, "bottom": Y }, true, 5)
 	put_sign("Eulerei", v(ow.x + 4.5, 1.6, ow.y + 5.0), PI / 4, 32)
 	placeholder(v(ow.x + 3.6, 0, ow.y + 4.2), "Eulerei",
 		"Eulendreck bis zu den Knöcheln. Wer hier putzt? Der Hausmeister. Irgendwann. Gegen Bezahlung.")
 	# Bootshaus mit Steg am See
 	var bh := Vector2(64.0, 66.0)
-	solid(bh.x - 4.0, bh.x + 4.0, bh.y - 3.0, bh.y + 3.0, 0, 3.0, M.wood_dark)
-	_gable(v(bh.x, 3.0, bh.y), 8.6, 6.6, 2.2, M.roof_snow)
-	st.box(v(bh.x, 1.2, bh.y - 3.02), Vector3(1.4, 2.2, 0.06), M.wood, false)
-	for k in 6:
-		st.box(v(bh.x, 0.08, bh.y + 4.0 + k * 1.2), Vector3(2.0, 0.12, 1.0), M.wood, false)
+	solid(bh.x - 4.0, bh.x + 4.0, bh.y - 3.0, bh.y + 3.0, 0, 3.0, null)
+	pr("Bootshaus", v(bh.x, 0, bh.y))
+	licht(v(bh.x + 1.3, 2.2, bh.y - 3.9), Color(1.0, 0.72, 0.42), 1.6, 6.0)
+	pr("Laterne_Arm", v(bh.x + 1.3, 2.3, bh.y - 3.1), PI, { "scale": 1.1 }, false)
+	pr("Fass", v(bh.x - 3.2, 0, bh.y - 3.45))
+	pr("Kiste", v(bh.x - 2.35, 0, bh.y - 3.5), 0.2, { "scale": 0.55 })
+	solid(bh.x - 3.55, bh.x - 2.0, bh.y - 3.85, bh.y - 3.0, 0, 0.8, null)
 	put_sign("Bootshaus", v(bh.x - 5.0, 1.6, bh.y - 3.5), 0.0, 30)
 	# Bänke an den Wegen
 	for bp in [[Vector2(-14, -9), 0.5], [Vector2(16, 20), -1.6], [Vector2(6, 70), 1.4], [Vector2(-44, 38), 0.7]]:
 		var c2: Vector2 = bp[0]
-		var bn := Node3D.new()
-		add_child(bn)
-		bn.position = v(c2.x, 0, c2.y)
-		bn.rotation.y = bp[1]
-		var seat := MeshInstance3D.new()
-		var sbm := BoxMesh.new()
-		sbm.size = Vector3(1.8, 0.08, 0.5)
-		seat.mesh = sbm
-		seat.material_override = M.wood
-		seat.position = Vector3(0, 0.45, 0)
-		bn.add_child(seat)
-		var back := MeshInstance3D.new()
-		var bbm := BoxMesh.new()
-		bbm.size = Vector3(1.8, 0.5, 0.06)
-		back.mesh = bbm
-		back.material_override = M.wood
-		back.position = Vector3(0, 0.75, -0.24)
-		bn.add_child(back)
-		for sd in [-0.8, 0.8]:
-			var leg := MeshInstance3D.new()
-			var lbm := BoxMesh.new()
-			lbm.size = Vector3(0.08, 0.45, 0.45)
-			leg.mesh = lbm
-			leg.material_override = M.iron
-			leg.position = Vector3(sd, 0.22, 0)
-			bn.add_child(leg)
-		var snowcap := MeshInstance3D.new()
-		var scm := BoxMesh.new()
-		scm.size = Vector3(1.7, 0.06, 0.4)
-		snowcap.mesh = scm
-		snowcap.material_override = snow_m
-		snowcap.position = Vector3(0, 0.52, 0.02)
-		bn.add_child(snowcap)
+		pr("Parkbank", v(c2.x, 0, c2.y), bp[1], {}, false)
+		if winter:
+			pr("Parkbank_Schnee", v(c2.x, 0, c2.y), bp[1], {}, false)
 		castle.add_box_collider({ "minX": c2.x - 0.9, "maxX": c2.x + 0.9, "minZ": c2.y - 0.9, "maxZ": c2.y + 0.9, "top": Y + 0.5, "bottom": Y }, true, 5)
 
 # ---------------- Karte ----------------

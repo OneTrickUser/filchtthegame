@@ -285,11 +285,16 @@ func still() -> void:
 	for i in int(OS.get_environment("VORLAUF")) if OS.get_environment("VORLAUF") != "" else 4:
 		await m.get_tree().process_frame
 	out("Fackeln ohne Wand: %s" % [Castle.torch_check])
+	if OS.has_environment("TIERE"):      # Tiere auf die Lichtung stellen
+		var k := 0
+		for n in ["Einhorn", "Thestral", "Ratte", "Waldkraut"]:
+			m.add_child(HdProps.make(n, Vector3(-103.0 + k * 2.2, Grounds.Y + 0.07, 62.0), 0.7, { "scale": 1.0 if k < 2 else 3.0 }))
+			k += 1
 	m.get_tree().paused = true
 	var i := 0
 	for v in OS.get_environment("CAMS").split(";"):
-		var up := Annex.Y0 if v.begins_with("a") else 0.0
-		var f := v.trim_prefix("a").trim_prefix("c").trim_prefix("e").split_floats(",")
+		var up := Annex.Y0 if v.begins_with("a") else (Grounds.Y if v.begins_with("g") else 0.0)
+		var f := v.trim_prefix("a").trim_prefix("g").trim_prefix("c").trim_prefix("e").split_floats(",")
 		var p := Vector3(f[0], f[1] + up, f[2])
 		c.fov = f[6] if f.size() > 6 else 65.0
 		c.global_position = p

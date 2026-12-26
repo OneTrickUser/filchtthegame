@@ -230,61 +230,7 @@ func _spawn_thestral() -> void:
 	p.y = g.ground_at(p.x, p.z, p.y + 1.0)
 	thestral.global_position = p
 	thestral.rotation.y = 0.6
-	var black := StandardMaterial3D.new()
-	black.albedo_color = Color(0.08, 0.08, 0.09)
-	black.roughness = 0.6
-	var wing := StandardMaterial3D.new()
-	wing.albedo_color = Color(0.1, 0.1, 0.12, 0.85)
-	wing.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	wing.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var parts := [
-		[Vector3(0, 1.4, 0), Vector3(0.36, 0.42, 1.4), 0.0],          # Rumpf (mager)
-		[Vector3(0, 1.85, 0.82), Vector3(0.18, 0.85, 0.2), 0.65],     # Hals, nach vorn gereckt
-		[Vector3(0, 2.12, 1.32), Vector3(0.17, 0.2, 0.62), 0.45],     # Kopf (lang, knochig, gesenkt)
-		[Vector3(0, 1.62, 0.1), Vector3(0.06, 0.08, 1.3), 0.0],       # Wirbelsäule
-		[Vector3(0, 1.15, -0.95), Vector3(0.05, 0.7, 0.05), -0.5],    # Schweif
-	]
-	for pt in parts:
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = pt[1]
-		mi.mesh = bm
-		mi.material_override = black
-		mi.position = pt[0]
-		mi.rotation.x = pt[2]
-		thestral.add_child(mi)
-	for lx in [-0.18, 0.18]:
-		for lz in [-0.6, 0.6]:
-			var leg := MeshInstance3D.new()
-			var cm := CylinderMesh.new()
-			cm.top_radius = 0.05; cm.bottom_radius = 0.035; cm.height = 1.2
-			leg.mesh = cm
-			leg.material_override = black
-			leg.position = Vector3(lx, 0.6, lz)
-			thestral.add_child(leg)
-	for side in [-1.0, 1.0]:
-		var w := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = Vector3(1.7, 0.02, 0.95)
-		w.mesh = bm
-		w.material_override = wing
-		w.position = Vector3(side * 0.72, 2.12, -0.05)
-		w.rotation.z = side * 0.95
-		w.rotation.y = side * 0.25
-		thestral.add_child(w)
-	for side in [-0.08, 0.08]:
-		var e := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.04; sm.height = 0.08
-		e.mesh = sm
-		var em := StandardMaterial3D.new()
-		em.albedo_color = Color(0.9, 0.95, 1.0)
-		em.emission_enabled = true
-		em.emission = Color(0.8, 0.9, 1.0)
-		em.emission_energy_multiplier = 2.0
-		e.material_override = em
-		e.position = Vector3(side, 2.12, 1.45)
-		thestral.add_child(e)
+	thestral.add_child(HdProps.make("Thestral", Vector3.ZERO, 0.0, { "scale": 1.12 }))
 	thestral.visible = false
 	fr._add({ "pos": p + Vector3(0, 0, -1.6), "r": 1.8, "who": "cat", "hold": 1.6, "label": "Das unsichtbare Ding anschnurren",
 		"on_done": func():

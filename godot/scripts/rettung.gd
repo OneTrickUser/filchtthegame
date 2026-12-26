@@ -243,28 +243,10 @@ func _release_rats() -> void:
 				return
 	rat_root = Node3D.new()
 	g.lnode(rat_root)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.28, 0.24, 0.22)
-	mat.roughness = 0.9
 	for i in 12:
 		var r := Node3D.new()
 		rat_root.add_child(r)
-		var body := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.07; sm.height = 0.12; sm.radial_segments = 8; sm.rings = 4
-		body.mesh = sm
-		body.scale = Vector3(1.0, 0.8, 1.8)
-		body.position.y = 0.06
-		body.material_override = mat
-		r.add_child(body)
-		var tail := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.006; cm.bottom_radius = 0.012; cm.height = 0.2
-		tail.mesh = cm
-		tail.rotation.x = PI / 2 - 0.2
-		tail.position = Vector3(0, 0.05, -0.2)
-		tail.material_override = mat
-		r.add_child(tail)
+		r.add_child(HdProps.make("Ratte", Vector3.ZERO, 0.0, { "scale": randf_range(0.95, 1.3) }))
 		var a := randf() * TAU
 		r.global_position = RAT_SPOT + Vector3(cos(a), 0, sin(a)) * randf_range(0.3, 1.0)
 		var e := { "n": r, "dir": a, "turn": 0.0, "it": null }

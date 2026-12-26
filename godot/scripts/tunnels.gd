@@ -27,22 +27,6 @@ func setup(game, have_annex: bool) -> void:
 			continue
 		_build(d)
 
-func _mat(c: Color, rough := 0.8) -> StandardMaterial3D:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = c
-	m.roughness = rough
-	return m
-
-func _box(p: Node3D, c: Vector3, s: Vector3, m: Material) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	var bm := BoxMesh.new()
-	bm.size = s
-	mi.mesh = bm
-	mi.material_override = m
-	mi.position = c
-	p.add_child(mi)
-	return mi
-
 # Öffnung als einzelne Fläche (UV 0..1 über die ganze Öffnung – für den Gang-Shader)
 func _hole(p: Node3D, c: Vector3, size: Vector2, m: Material, flat := false) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -73,46 +57,26 @@ func _build(d: Dictionary) -> void:
 		"tapestry":
 			hole = _hole(n, Vector3(0, 1.1, 0.012), Vector2(1.0, 2.0), dark)
 			mover.position = Vector3(0, 2.55, 0.03)
-			var cloth := _mat(Color(0.42, 0.1, 0.12), 0.95)
-			_box(mover, Vector3(0, -1.15, 0), Vector3(1.4, 2.3, 0.03), cloth)
-			_box(mover, Vector3(0, -1.15, 0.02), Vector3(1.1, 1.9, 0.01), _mat(Color(0.75, 0.6, 0.2), 0.6))
-			_box(mover, Vector3(0, -1.15, 0.03), Vector3(0.9, 1.7, 0.01), cloth)
-			_box(mover, Vector3(0, 0.02, 0), Vector3(1.6, 0.06, 0.06), _mat(Color(0.3, 0.2, 0.1)))
+			mover.add_child(HdProps.make("Wandteppich", Vector3.ZERO))
 		"statue":
 			hole = _hole(n, Vector3(0, 1.05, -0.04), Vector2(0.9, 1.9), dark)
-			var stone := _mat(Color(0.55, 0.54, 0.5), 0.9)
-			_box(mover, Vector3(0, 0.35, 0.3), Vector3(0.9, 0.7, 0.7), stone)
-			var body := MeshInstance3D.new()
-			var cm := CylinderMesh.new()
-			cm.top_radius = 0.18; cm.bottom_radius = 0.34; cm.height = 1.2
-			body.mesh = cm
-			body.material_override = stone
-			body.position = Vector3(0, 1.3, 0.3)
-			mover.add_child(body)
-			var head := MeshInstance3D.new()
-			var sm := SphereMesh.new()
-			sm.radius = 0.17; sm.height = 0.34
-			head.mesh = sm
-			head.material_override = stone
-			head.position = Vector3(0, 2.05, 0.32)
-			mover.add_child(head)
-			var hat := MeshInstance3D.new()
-			var hm := CylinderMesh.new()
-			hm.top_radius = 0.0; hm.bottom_radius = 0.2; hm.height = 0.4
-			hat.mesh = hm
-			hat.material_override = stone
-			hat.position = Vector3(0.03, 2.35, 0.3)
-			hat.rotation.z = -0.25
-			mover.add_child(hat)
+			if d.id == "treppen":        # steinerne Ritterrüstung
+				mover.add_child(HdProps.make("Statue_Sockel", Vector3.ZERO))
+				var kn: Node3D = load("res://assets/env/ruestung.glb").instantiate()
+				for mi in kn.find_children("*", "MeshInstance3D", true, false):
+					(mi as MeshInstance3D).material_override = HdProps.material("Skulptur")
+				kn.position = Vector3(0, 0.7, 0.3)
+				kn.scale = Vector3.ONE * 0.86
+				mover.add_child(kn)
+			else:
+				mover.add_child(HdProps.make("Statue_Hexe", Vector3.ZERO))
 		"stone":
 			hole = _hole(n, Vector3(0, 0.55, 0.012), Vector2(0.7, 0.9), dark)
-			_box(mover, Vector3(0, 0.55, 0.04), Vector3(0.72, 0.42, 0.1), _mat(Color(0.33, 0.3, 0.28), 0.95))
-			_box(mover, Vector3(0, 0.55, 0.095), Vector3(0.05, 0.05, 0.02), _mat(Color(0.2, 0.18, 0.15)))   # kleines Zeichen
+			mover.add_child(HdProps.make("Loser_Stein", Vector3.ZERO))
 		"trapdoor":
 			hole = _hole(n, Vector3(0, 0.008, 0), Vector2(0.9, 0.9), dark, true)
 			mover.position = Vector3(0, 0.02, -0.45)
-			_box(mover, Vector3(0, 0, 0.45), Vector3(0.95, 0.04, 0.95), _mat(Color(0.35, 0.25, 0.15), 0.9))
-			_box(mover, Vector3(0, 0.03, 0.75), Vector3(0.16, 0.03, 0.04), _mat(Color(0.2, 0.2, 0.22), 0.4))
+			mover.add_child(HdProps.make("Falltuer", Vector3.ZERO))
 	hole.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hole.visible = false
 	# Glitzern, wenn Mrs. Norris in der Nähe ist

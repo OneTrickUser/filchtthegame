@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -42,6 +42,13 @@ const MAT := {
 	"Holz_Tuer": ["beam", Color(0.27, 0.17, 0.1), {"scale": 1.2}],
 	"Stoff_Haus": ["velvet", Color(0.36, 0.045, 0.05), {"scale": 1.6}],
 	"Stoff_Violett": ["velvet", Color(0.16, 0.05, 0.2), {"scale": 1.6}],
+	"Schloss_Wand": ["block", Color(0.35, 0.33, 0.3), {"scale": 0.27, "normal_strength": 1.3}],
+	"Schloss_Trim": ["trim", Color(0.42, 0.4, 0.36), {"scale": 0.5}],
+	"Schloss_Dach": ["roof", Color(0.15, 0.17, 0.23), {"scale": 0.3, "normal_strength": 1.4}],
+	"Fels_Gross": ["rock", Color(0.26, 0.25, 0.25), {"scale": 0.12, "normal_strength": 1.6}],
+	"Rinde_Kiefer": ["bark_pine", Color(0.25, 0.19, 0.14), {}],
+	"Reet": ["thatch", Color(0.36, 0.28, 0.16), {"scale": 0.55, "normal_strength": 1.6}],
+	"Schindel": ["roof_old", Color(0.2, 0.17, 0.15), {"scale": 0.6}],
 	"Stroh": ["thatch", Color(0.55, 0.42, 0.2), {"scale": 1.4}],
 }
 static var _mesh := {}
@@ -97,6 +104,51 @@ static func material(nm: String) -> Material:
 			"Glas_Nacht": m = _e(Color(0.015, 0.02, 0.05), Color(0.12, 0.2, 0.5), 0.22)
 			"Edelstein": m = _s(Color(0.7, 0.02, 0.05), 0.3); m.metallic_specular = 0.5; m.emission_enabled = true; m.emission = Color(0.5, 0.01, 0.03); m.emission_energy_multiplier = 0.35
 			"Seil": m = _p(Color(0.42, 0.33, 0.2), "hessian_230", 6.0)
+			"Fell_Einhorn": m = _p(Color(0.82, 0.84, 0.9), "wool_boucle", 7.0, 0.55, 0.25); m.rim_enabled = true; m.rim = 0.7; m.emission_enabled = true; m.emission = Color(0.55, 0.65, 0.95); m.emission_energy_multiplier = 0.22
+			"Maehne_Silber": m = _s(Color(0.88, 0.91, 1.0), 0.32); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.emission_enabled = true; m.emission = Color(0.6, 0.72, 1.0); m.emission_energy_multiplier = 0.45
+			"Maehne_Schwarz": m = _s(Color(0.02, 0.02, 0.024), 0.45); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Horn_Perlmutt": m = _e(Color(0.95, 0.9, 0.78), Color(1.0, 0.9, 0.65), 0.9); m.roughness = 0.2; m.clearcoat_enabled = true
+			"Haut_Thestral": m = _p(Color(0.035, 0.034, 0.038), "brown_leather", 2.0, 0.55, 1.2); m.rim_enabled = true; m.rim = 0.35
+			"Flughaut": m = _p(Color(0.04, 0.036, 0.042), "brown_leather", 1.4, 0.6, 1.0); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.12, 0.05, 0.05)
+			"Auge_Schwarz": m = _s(Color(0.01, 0.01, 0.012), 0.03); m.clearcoat_enabled = true
+			"Auge_Milch": m = _e(Color(0.85, 0.9, 1.0), Color(0.75, 0.88, 1.0), 2.2)
+			"Auge_Spinne": m = _e(Color(0.05, 0.0, 0.0), Color(0.75, 0.04, 0.02), 0.9); m.roughness = 0.03; m.clearcoat_enabled = true
+			"Chitin": m = _p(Color(0.055, 0.042, 0.034), "rock_face_03", 3.0, 0.42, 0.8); m.rim_enabled = true; m.rim = 0.3
+			"Spinnenleib": m = _p(Color(0.075, 0.055, 0.042), "wool_boucle", 2.4, 0.8, 1.2)
+			"Borste": m = _s(Color(0.12, 0.085, 0.06), 0.7); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Spinnfaden": m = _s(Color(0.85, 0.87, 0.92, 0.55), 0.35); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Rattenfell": m = _p(Color(0.17, 0.13, 0.105), "wool_boucle", 12.0, 0.9, 1.0)
+			"Haut_Rosa": m = _s(Color(0.62, 0.36, 0.33), 0.55)
+			"Krautblatt": m = _e(Color(0.12, 0.32, 0.17), Color(0.1, 0.5, 0.25), 0.25); m.roughness = 0.6; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Krautbluete": m = _e(Color(0.5, 0.95, 0.7), Color(0.4, 1.0, 0.65), 1.8)
+			"Wandteppich_Rot": m = _p(Color(0.26, 0.05, 0.05), "poly_wool_herringbone", 3.0, 1.0)
+			"Wandteppich":
+				m = _p(Color(1, 1, 1), "poly_wool_herringbone", 1.0, 1.0, 0.7)
+				m.uv1_triplanar = false
+				m.uv1_scale = Vector3.ONE
+				m.normal_enabled = false
+				m.cull_mode = BaseMaterial3D.CULL_DISABLED
+				m.albedo_texture = load("res://assets/bilder/wandteppich.jpg")
+			"Bleiglas", "Bleiglas_Dunkel":
+				var bg := ShaderMaterial.new()
+				bg.shader = load("res://shaders/bleiglas.gdshader")
+				bg.set_shader_parameter("warm", 1.0 if nm == "Bleiglas" else 0.0)
+				m = bg
+			"Zifferblatt": m = _e(Color(0.85, 0.78, 0.6), Color(1.0, 0.8, 0.5), 0.9); m.roughness = 0.5
+			"Kuerbis": m = _p(Color(0.78, 0.3, 0.035), "painted_plaster_wall", 1.6, 0.42, 0.5); m.clearcoat_enabled = true; m.clearcoat = 0.3; m.clearcoat_roughness = 0.4
+			"Stiel": m = _p(Color(0.3, 0.3, 0.12), "pine_bark", 3.0, 0.95)
+			"Schnee": m = HdMat.surf("snow", Color(0.6, 0.62, 0.68), {"local_space": true})
+			"Filz_Schwarz": m = _p(Color(0.03, 0.03, 0.035), "hessian_230", 6.0, 0.95, 0.8)
+			"Stern_Gold": m = _e(Color(1.0, 0.8, 0.3), Color(1.0, 0.75, 0.3), 3.0)
+			"Eisen_Gruen": m = _p(Color(0.07, 0.15, 0.12), "rusty_metal_02", 1.8, 0.65, 0.5)
+			"Glas_Gewaechshaus": m = _s(Color(0.62, 0.78, 0.72, 0.16), 0.08); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.7; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Terrakotta": m = _p(Color(0.45, 0.2, 0.11), "painted_plaster_wall", 3.0, 0.9, 0.6)
+			"Tribuene_Stoff": m = _p(Color(0.42, 0.05, 0.05), "poly_wool_herringbone", 0.8, 0.95, 0.6)
+			"Tribuene_Gold": m = _p(Color(0.62, 0.45, 0.12), "poly_wool_herringbone", 0.8, 0.95, 0.6)
+			"Feder_Eule": m = _p(Color(0.42, 0.29, 0.17), "wool_boucle", 9.0, 0.95, 1.0)
+			"Feder_Eule_Dunkel": m = _p(Color(0.24, 0.16, 0.1), "wool_boucle", 9.0, 0.95, 1.0)
+			"Bernstein": m = _e(Color(0.9, 0.55, 0.05), Color(1.0, 0.6, 0.1), 0.4); m.roughness = 0.05
+			"Horn_Dunkel": m = _s(Color(0.12, 0.1, 0.08), 0.4)
 			"Russ": m = _p(Color(0.025, 0.022, 0.02), "rock_face_03", 1.0)
 			"Stoff_Sessel": m = _p(Color(0.1, 0.17, 0.1), "velour_velvet", 1.2, 0.95, 0.7); m.rim_enabled = true; m.rim = 0.35
 			"Kissen_Rosa": m = _p(Color(0.55, 0.22, 0.34), "velour_velvet", 2.0, 0.95, 0.7)
@@ -220,10 +272,28 @@ static func mesh(name: String) -> Mesh:
 static func size(name: String) -> Vector3:
 	return mesh(name).get_aabb().size
 
+# Dasselbe Teil mit Schneehaube auf allen gemauerten, hölzernen und gedeckten Flächen
+static func schnee_mesh(name: String, k := 0.9) -> Mesh:
+	var key := "❄%s|%.2f" % [name, k]
+	if not _mesh.has(key):
+		var m: Mesh = mesh(name).duplicate()
+		for i in m.get_surface_count():
+			var nm: String = (_mesh[name] as Mesh).surface_get_material(i).resource_name
+			var mk := "%s❄%.2f" % [nm, k]
+			if not _mat.has(mk):
+				var b := material(nm)
+				if b is ShaderMaterial and (b as ShaderMaterial).shader.resource_path.ends_with("tri.gdshader") and not nm.begins_with("Schnee"):
+					b = b.duplicate()
+					(b as ShaderMaterial).set_shader_parameter("snow", k)
+				_mat[mk] = b
+			m.surface_set_material(i, _mat[mk])
+		_mesh[key] = m
+	return _mesh[key]
+
 # o.size: auf dieses Maß bringen (Vector3), o.scale: Faktor, o.mat: {Materialname: Material}
 static func make(name: String, pos: Vector3, yaw := 0.0, o := {}) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
-	mi.mesh = mesh(name)
+	mi.mesh = schnee_mesh(name, o.schnee) if o.has("schnee") else mesh(name)
 	mi.position = pos
 	mi.rotation.y = yaw
 	if o.has("size"):
@@ -238,11 +308,11 @@ static func make(name: String, pos: Vector3, yaw := 0.0, o := {}) -> MeshInstanc
 	return mi
 
 # Viele gleiche Teile in einem Rutsch (MultiMesh)
-static func viele(parent: Node3D, name: String, xf: Array, schatten := true, farben: Array = []) -> MultiMeshInstance3D:
+static func viele(parent: Node3D, name: String, xf: Array, schatten := true, farben: Array = [], schnee := 0.0) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = not farben.is_empty()
-	mm.mesh = mesh(name)
+	mm.mesh = schnee_mesh(name, schnee) if schnee > 0.0 else mesh(name)
 	mm.instance_count = xf.size()
 	for i in xf.size():
 		mm.set_instance_transform(i, xf[i])

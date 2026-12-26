@@ -68,15 +68,9 @@ func _build() -> void:
 		if free:
 			continue
 		c.add_box_collider({ "minX": p.x - 0.4, "maxX": p.x + 0.4, "minZ": p.z - 0.4, "maxZ": p.z + 0.4, "top": Grounds.Y + 4.0, "bottom": Grounds.Y }, false, 5)
-	# Trampelpfad
-	for i in PATH.size() - 1:
-		var a: Vector2 = PATH[i]
-		var b: Vector2 = PATH[i + 1]
-		var d := b - a
-		var seg := gr.st.box(W((a.x + b.x) / 2.0, (a.y + b.y) / 2.0, 0.015), Vector3(1.6, 0.02, d.length() + 1.0), gr.M.path, false)
-		seg.rotation.y = atan2(d.x, d.y)
 	# Lichtung: Baumstumpf + Laterne von Hagrid
-	gr.st.cyl(W(CLEARING.x + 2.0, CLEARING.z - 1.5, 0.3), 0.55, 0.6, gr.M.bark, "y", null, 0.6, 10)
+	gr.pr("Baumstumpf", W(CLEARING.x + 2.0, CLEARING.z - 1.5))
+	gr.pr("Laterne_Arm", W(CLEARING.x + 2.0, CLEARING.z - 1.83, 0.98), 0.0, {}, false)
 	var l := OmniLight3D.new()
 	l.light_color = Color(1.0, 0.7, 0.4)
 	l.light_energy = 0.8
@@ -111,72 +105,46 @@ func _build_spider() -> void:
 	spider = Node3D.new()
 	add_child(spider)
 	spider.global_position = W(NEST.x, NEST.z)
-	var black := gr.st.col_mat(Color(0.06, 0.05, 0.05), 0.6)
-	var body := MeshInstance3D.new()
-	var sm := SphereMesh.new()
-	sm.radius = 0.9; sm.height = 1.3
-	body.mesh = sm
-	body.material_override = black
-	body.position = Vector3(0, 1.1, 0)
-	spider.add_child(body)
-	var head := MeshInstance3D.new()
-	var hm := SphereMesh.new()
-	hm.radius = 0.5; hm.height = 0.8
-	head.mesh = hm
-	head.material_override = black
-	head.position = Vector3(0, 1.0, 1.0)
-	spider.add_child(head)
-	for k in 8:
+	spider.add_child(HdProps.make("Spinne_Leib", Vector3.ZERO))
+	for k in 8:           # acht Beine, einzeln beweglich
 		var side := -1.0 if k < 4 else 1.0
-		var leg := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.06; cm.bottom_radius = 0.04; cm.height = 2.2
-		leg.mesh = cm
-		leg.material_override = black
-		leg.position = Vector3(side * 1.1, 0.8, -0.6 + (k % 4) * 0.45)
-		leg.rotation = Vector3(0, 0, side * 1.0)
-		spider.add_child(leg)
-	for k in 4:
-		var e := MeshInstance3D.new()
-		var es := SphereMesh.new()
-		es.radius = 0.07; es.height = 0.14
-		e.mesh = es
-		var em := StandardMaterial3D.new()
-		em.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		em.albedo_color = Color(0.9, 0.1, 0.1)
-		e.material_override = em
-		e.position = Vector3(-0.2 + (k % 2) * 0.4, 1.15 + (k / 2) * 0.15, 1.42)
-		spider.add_child(e)
-	# Netze
-	for k in 5:
-		var web := gr.st.box(W(NEST.x + randf_range(-4, 4), NEST.z + randf_range(-4, 4), 1.5 + randf()), Vector3(2.5, 2.0, 0.02), gr.st.col_mat(Color(0.85, 0.85, 0.9, 0.25), 0.5), false)
-		(web.material_override as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		web.rotation.y = randf() * PI
+		var hip := Node3D.new()
+		var q := k % 4
+		hip.position = Vector3(side * 0.3, 1.0, [0.72, 0.46, 0.2, -0.04][q])
+		hip.rotation.y = (-side) * [0.85, 0.3, -0.25, -0.85][q] + (0.0 if side > 0.0 else PI)
+		hip.add_child(HdProps.make("Spinne_Bein", Vector3.ZERO, 0.0, { "scale": [1.05, 0.98, 0.98, 1.12][q] }))
+		spider.add_child(hip)
+		legs.append([hip, hip.rotation.y, (q % 2) * PI + (PI if side > 0.0 else 0.0), side])
+	_leg_pos = spider.global_position
+	# Netze zwischen den Bäumen und ein paar am Boden
+	for k in 7:
+		var a := k * TAU / 7.0 + 0.4
+		var r := 3.2 + 1.6 * absf(sin(k * 2.3))
+		var web := HdProps.make("Spinnennetz", W(NEST.x + cos(a) * r, NEST.z + sin(a) * r, 1.7 + 0.5 * sin(k * 3.0)), PI / 2 - a + 0.5 * sin(k * 5.0), { "scale": 1.1 + 0.5 * absf(cos(k * 1.7)) })
+		web.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(web)
+
+var legs: Array = []           # [Hüfte, Ruhewinkel, Phase, Seite]
+var _leg_pos := Vector3.ZERO
+var _leg_t := 0.0
+var _leg_amp := 0.0
+
+func _spider_legs(dt: float) -> void:
+	var p := spider.global_position
+	var v := p.distance_to(_leg_pos) / maxf(dt, 0.001)
+	_leg_pos = p
+	_leg_amp = lerpf(_leg_amp, clampf(v / 2.0, 0.06, 1.0), 1.0 - exp(-6.0 * dt))
+	_leg_t += dt * (1.2 + minf(v, 6.0) * 5.0)
+	for l in legs:
+		var s := sin(_leg_t + l[2])
+		l[0].rotation.y = l[1] + s * 0.3 * _leg_amp
+		l[0].rotation.z = maxf(0.0, cos(_leg_t + l[2])) * 0.28 * _leg_amp
 
 func _build_unicorn() -> void:
 	unicorn = Node3D.new()
 	add_child(unicorn)
 	unicorn.global_position = W(UNICORN.x, UNICORN.z)
-	var silver := gr.st.col_mat(Color(0.92, 0.94, 1.0), 0.3, 0.0, Color(0.7, 0.8, 1.0), 0.6)
-	var parts := [[Vector3(0, 1.15, 0), Vector3(0.5, 0.55, 1.4)], [Vector3(0, 1.6, 0.8), Vector3(0.28, 0.5, 0.3)], [Vector3(0, 1.85, 1.05), Vector3(0.24, 0.24, 0.45)]]
-	for k in 4:
-		parts.append([Vector3(-0.18 + (k % 2) * 0.36, 0.45, -0.55 + (k / 2) * 1.1), Vector3(0.1, 0.9, 0.1)])
-	for pt in parts:
-		var mi := MeshInstance3D.new()
-		var bm := BoxMesh.new()
-		bm.size = pt[1]
-		mi.mesh = bm
-		mi.material_override = silver
-		mi.position = pt[0]
-		unicorn.add_child(mi)
-	var horn := MeshInstance3D.new()
-	var hm := CylinderMesh.new()
-	hm.top_radius = 0.0; hm.bottom_radius = 0.05; hm.height = 0.45
-	horn.mesh = hm
-	horn.material_override = gr.st.col_mat(Color(1, 0.95, 0.7), 0.3, 0.0, Color(1, 0.9, 0.5), 1.2)
-	horn.position = Vector3(0, 2.1, 1.25)
-	horn.rotation.x = 0.9
-	unicorn.add_child(horn)
+	unicorn.add_child(HdProps.make("Einhorn", Vector3.ZERO))
 	var l := OmniLight3D.new()
 	l.light_color = Color(0.75, 0.85, 1.0)
 	l.light_energy = 1.0
@@ -229,15 +197,7 @@ func spawn() -> void:
 		add_child(plant)
 		plant.global_position = p
 		fr.nodes.append(plant)
-		for k in 3:
-			var mi := MeshInstance3D.new()
-			var cm := CylinderMesh.new()
-			cm.top_radius = 0.0; cm.bottom_radius = 0.06; cm.height = 0.35
-			mi.mesh = cm
-			mi.material_override = gr.st.col_mat(Color(0.5, 0.9, 0.6), 0.6, 0.0, Color(0.4, 1.0, 0.6), 0.9)
-			mi.position = Vector3(cos(k * 2.1) * 0.12, 0.17, sin(k * 2.1) * 0.12)
-			mi.rotation = Vector3(sin(k) * 0.3, 0, cos(k) * 0.3)
-			plant.add_child(mi)
+		plant.add_child(HdProps.make("Waldkraut", Vector3.ZERO, rng.randf() * TAU, { "scale": 1.25 }))
 		fr._add({ "pos": p, "r": 1.2, "who": "any", "hold": 0.8, "label": "Waldkräuter pflücken", "on_done": func():
 			g.day_done[key] = 1
 			if is_instance_valid(plant):
@@ -290,6 +250,9 @@ func _process(dt: float) -> void:
 		for e in eyes:
 			e.a.visible = false; e.b.visible = false
 		return
+	_spider_legs(dt)
+	if unicorn.visible:      # ruhiger Atem
+		unicorn.scale = Vector3(1.0 + 0.008 * sin(g.t * 1.6), 1.0 + 0.005 * sin(g.t * 1.6), 1.0)
 	var fp: Vector3 = g.active.global_position
 	# Augen im Dunkeln
 	_eye_cd -= dt
