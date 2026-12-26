@@ -132,8 +132,8 @@ func step_zettel(_fresh: bool) -> void:
 const RAHMEN := Vector3(19.6, Y0 + 16.75, 23.86)
 const VERSTECKE := [
 	[Vector3(-3.70, 1.95, -46.0), PI / 2, "im langen [b]Korridor[/b], zwischen lauter Ritterrüstungen", "Huuuh! Er war es! Mit dem MESSER! … Ist der Korridor sicher? NEIN! Hier zieht’s!"],
-	[Vector3(-16.06, Y0 + 1.95, 4.0), -PI / 2, "im [b]Kerker[/b]. Da sucht sie keiner. Und da ist der Wein", "Nicht näher! Ich bin noch nicht frisiert! … Der Mann riecht ja nach HERING!"],
-	[Vector3(0.9, Y0 + 1.95, -66.95), 0.0, "Moment mal. In [b]Filchs Büro[/b]?!", ""]]
+	[Vector3(-16.06, Y0 + 1.95, 3.1), -PI / 2, "im [b]Kerker[/b]. Da sucht sie keiner. Und da ist der Wein", "Nicht näher! Ich bin noch nicht frisiert! … Der Mann riecht ja nach HERING!"],
+	[Vector3(0.9, Y0 + 1.95, -66.95), 0.0, "in [b]Filchs Büro[/b]. … Moment mal. In FILCHS BÜRO?!", ""]]
 
 func _bild(p: Vector3, yaw: float, tex: String, gross := 1.0) -> MeshInstance3D:
 	var b := HdProps.make("Portraet_0", p, yaw, { "scale": gross })
@@ -199,9 +199,15 @@ func step_dame(_fresh: bool) -> void:
 		var V: Array = VERSTECKE[i]
 		var b := _bild(V[0], V[1], "dame", 1.0)
 		var vorn: Vector3 = V[0] + Vector3(sin(V[1]), 0, cos(V[1])) * 1.4
+		var kerze := OmniLight3D.new()          # ein Rest Kerzenlicht, damit man sie im Dunkeln findet
+		kerze.light_color = Color(1.0, 0.72, 0.42)
+		kerze.light_energy = 0.7
+		kerze.omni_range = 3.2
+		b.add_child(kerze)
+		kerze.position = Vector3(0, 0.75, 0.7)
 		var boden: float = Y0 if V[0].y < -10.0 else 0.0
 		vorn.y = boden
-		ui.set_objective("Such die [b]fette Dame[/b]. Die Porträts flüstern: Sie ist %s." % V[2])
+		ui.set_objective("Such die [b]fette Dame[/b]. Die Porträts flüstern: Sie ist %s%s" % [V[2], "" if i == 2 else "."])
 		var mk = g.add_marker(vorn, 2.4)
 		var da := { "v": false, "t": 0.0 }
 		var it: Dictionary = g.add_interact({ "pos": vorn, "r": 1.9, "who": "any", "label": "Die fette Dame ansprechen", "on_done": func(): da.v = true })

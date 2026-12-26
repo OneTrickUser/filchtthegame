@@ -50,6 +50,18 @@ func build() -> void:
 func make_armor(lose := false) -> Node3D:
 	return Armor.make("res://assets/env/ruestung_%s.glb" % ("lose" if lose else "teile"))
 
+# Die Rüstung, die in Kapitel 1 zerfällt: ab Kapitel 3 wieder zusammengesteckt, aber etwas schief
+func geflickte_ruestung(g) -> void:
+	var a := make_armor(true)
+	g.lnode(a)
+	a.global_position = spots.brokenArmor + Vector3(0, 0.15, 0)
+	a.rotation.y = PI / 2
+	(a.find_child("helm", true, false) as Node3D).rotation = Vector3(0.05, 0.42, -0.13)
+	(a.find_child("chest", true, false) as Node3D).rotation = Vector3(0.0, -0.05, 0.03)
+	(a.find_child("shield", true, false) as Node3D).rotate_object_local(Vector3.BACK, 0.16)
+	_shadows(a)
+	add_box_collider({ "minX": -3.8, "maxX": -2.8, "minZ": -42.5, "maxZ": -41.5, "top": 2.2, "bottom": 0.0 })
+
 func _shadows(n: Node) -> void:
 	for mi in n.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
