@@ -343,22 +343,24 @@ func step_sumpf(_fresh: bool) -> void:
 	w_.mesh = pm
 	var wm := ShaderMaterial.new()
 	wm.shader = load("res://shaders/wasser.gdshader")
-	wm.set_shader_parameter("tief", Color(0.055, 0.075, 0.022))
-	wm.set_shader_parameter("flach", Color(0.13, 0.15, 0.05))
+	wm.set_shader_parameter("tief", Color(0.13, 0.16, 0.05))
+	wm.set_shader_parameter("flach", Color(0.24, 0.27, 0.10))
 	wm.set_shader_parameter("wellen", 0.5)
+	wm.set_shader_parameter("gruetze", 0.56)
 	wm.set_shader_parameter("alpha", 1.0)
 	w_.material_override = wm
 	sumpf.add_child(w_)
 	w_.global_position = Vector3(0, 0.16, -39.5)
 	var rp := ReflectionProbe.new()         # das Wasser spiegelt den Korridor, nicht den blauen Himmel
-	rp.size = Vector3(8.6, 9.0, 36.0)
+	rp.size = Vector3(10.5, 9.0, 38.0)
+	rp.blend_distance = 0.1
 	rp.origin_offset = Vector3(0, -1.6, 0)
 	rp.interior = true
 	rp.box_projection = true
 	rp.max_distance = 60.0
 	rp.ambient_mode = ReflectionProbe.AMBIENT_COLOR
 	rp.ambient_color = Color(0.30, 0.30, 0.18)
-	rp.ambient_color_energy = 0.6
+	rp.ambient_color_energy = 1.0
 	rp.update_mode = ReflectionProbe.UPDATE_ONCE
 	sumpf.add_child(rp)
 	rp.global_position = Vector3(0, 3.6, -39.5)

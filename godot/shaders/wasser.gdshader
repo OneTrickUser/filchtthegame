@@ -8,6 +8,7 @@ uniform vec2 ring = vec2(9999.0);
 uniform float wellen = 1.0;
 uniform float alpha = 0.86;
 uniform vec2 flow = vec2(0.0);
+uniform float gruetze = 0.0;      // Entengrütze: 0 = keine, 1 = fast zu
 varying vec3 wp;
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
@@ -35,5 +36,13 @@ void fragment() {
 		ALBEDO = mix(mix(flach, tief, 0.6), vec3(0.8), foam * 0.8);
 		ROUGHNESS = mix(0.04, 0.5, foam); SPECULAR = 0.6;
 		ALPHA = clamp(alpha + fr * 0.3 + foam, 0.0, 1.0);
+		if (gruetze > 0.0) {
+			float fl = vn(wp.xz * 0.9) * 0.55 + vn(wp.xz * 2.3 + 7.0) * 0.3 + vn(wp.xz * 6.0) * 0.15;
+			float korn = vn(wp.xz * 46.0);
+			float g = smoothstep(1.0 - gruetze, 1.12 - gruetze, fl + (korn - 0.5) * 0.22);
+			ALBEDO = mix(ALBEDO, mix(vec3(0.07, 0.12, 0.02), vec3(0.24, 0.32, 0.07), korn), g);
+			ROUGHNESS = mix(ROUGHNESS, 0.75, g); SPECULAR = mix(SPECULAR, 0.25, g);
+			NORMAL = normalize(mix(NORMAL, normalize((VIEW_MATRIX * vec4(normalize(vec3(korn - 0.5, 1.6, vn(wp.zx * 46.0) - 0.5)), 0.0)).xyz), g));
+		}
 	}
 }
