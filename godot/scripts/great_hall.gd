@@ -191,7 +191,7 @@ func _ballsaal() -> void:
 	sp.rings = 10
 	var km := StandardMaterial3D.new()
 	km.vertex_color_use_as_albedo = true
-	km.metallic = 1.0
+	km.metallic = 0.55
 	km.roughness = 0.16
 	sp.material = km
 	mm.mesh = sp
@@ -202,7 +202,7 @@ func _ballsaal() -> void:
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	root.add_child(mi)
-	HdProps.flammen(root, fl, 0.42, 0.0, [], 0.16)
+	HdProps.flammen(root, fl, 0.85, 0.0, [], 0.22)
 	for sx in [-1.0, 1.0]:       # kühles Winterlicht zwischen den Tannen
 		var ol := OmniLight3D.new()
 		ol.position = Vector3(sx * 4.6, 3.4, -21.0)
