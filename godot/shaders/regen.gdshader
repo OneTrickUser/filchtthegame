@@ -11,7 +11,7 @@ void vertex() {
 	vec3 w = o + seit * VERTEX.x + hoch * VERTEX.y;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(w, 1.0)).xyz;
 	da = (o.y < -250.0 || (o.y > -0.1 && o.z > -20.4)) ? 1.0 : 0.0;
-	da *= smoothstep(0.6, 1.8, distance(CAMERA_POSITION_WORLD, o));
+	da *= smoothstep(1.4, 3.2, distance(CAMERA_POSITION_WORLD, o));
 }
 void fragment() {
 	ALBEDO = farbe;

@@ -121,10 +121,11 @@ func himmel() -> void:
 	sm.set_shader_parameter("disc_col", grau)
 	g.sun.light_energy = k.le * ((0.4 if nacht else 0.2) if r else 0.35)
 	g.sun.light_color = (k.light as Color).lerp(Color(0.8, 0.86, 0.95), 0.7)
+	g.sun.shadow_opacity = 0.45 if r else 0.3        # bedeckt: weiche, blasse Schatten
 	env.fog_light_color = grau * 1.1
-	env.fog_density = lerpf(k.fd, 0.010 if r else 0.038, aus)
+	env.fog_density = lerpf(k.fd, 0.010 if r else 0.025, aus)
 	env.fog_sky_affect = lerpf(k.fs, 0.35 if r else 0.9, aus)
-	env.volumetric_fog_density = lerpf(k.vd, 0.010 if r else 0.030, aus)
+	env.volumetric_fog_density = lerpf(k.vd, 0.010 if r else 0.017, aus)
 	env.adjustment_saturation = k.sat * (0.86 if r else 0.82)
 	env.tonemap_exposure = k.exp * 1.12
 	Castle.shaft_tint(Color(0.6, 0.68, 0.8) * (0.12 if r else 0.25))

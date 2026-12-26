@@ -39,6 +39,7 @@ var stand := 0.0
 var rad: Array = []
 var peeves_t := 0.0
 var abfluss := false
+var schulter := false              # Mrs. Norris reitet auf Filchs Schultern durchs Wasser
 
 func setup(game, f) -> void:
 	g = game
@@ -48,6 +49,10 @@ func setup(game, f) -> void:
 func _exit_tree() -> void:
 	if g and is_instance_valid(g.filch):
 		g.filch.wasser_mul = 1.0
+	if schulter and g and is_instance_valid(g.cat):
+		g.cat_pinned = false
+		g.cat.set_physics_process(true)
+		g.cat.set_collision_layer_value(2, true)
 
 # Welcher Vorfall gehört zu heute? Der erste freie Tag eines Schuljahrs hat immer einen.
 func heute() -> String:
@@ -116,6 +121,7 @@ func _schluss() -> void:
 	wasser = null
 	if art == "flut":
 		g.filch.wasser_mul = 1.0
+		_absteigen()
 	art = ""
 
 func _fertig() -> void:
@@ -159,7 +165,7 @@ func _niffler() -> void:
 	nf_starr = 0.0
 	_it({ "pos": func(): return nf.global_position if is_instance_valid(nf) else Vector3(0, -100, 0), "r": 1.35, "who": "filch", "extra": true, "label": "Niffler packen!", "immer": true,
 		"cond": func(): return art == "niffler", "on_done": _packen })
-	_it({ "pos": func(): return g.filch.global_position, "r": 1.0, "who": "filch", "extra": true, "label": "Einen Sickel als Köder hinlegen", "immer": true,
+	_it({ "pos": func(): return g.filch.global_position, "r": 1.0, "who": "filch", "extra": true, "rang": 20.0, "label": "Einen Sickel als Köder hinlegen", "immer": true,
 		"cond": func(): return art == "niffler" and g.sickel > 0 and not is_instance_valid(nf_koeder) and nf_frisst <= 0.0 and is_instance_valid(nf) \
 			and _weit(g.filch) > 1.6 and _weit(g.filch) < 11.0, "on_done": _koeder })
 
@@ -412,7 +418,7 @@ func _flut() -> void:
 			_dazu(HdProps.make("Sandsack", Vector3.ZERO, randf_range(-0.12, 0.12)), Vector3(-0.99 + i * 0.66, 0.155, -21.9))
 
 func _ventil_it(e: Dictionary) -> void:
-	e.it = _it({ "pos": e.p + Vector3(-0.75 * signf(e.p.x), 0, 0), "r": 1.35, "who": "filch", "hold": 1.5, "label": "Ventil zudrehen", "anim": "tinker", "immer": true,
+	e.it = _it({ "pos": e.p + Vector3(-0.75 * signf(e.p.x), 0, 0), "r": 1.35, "who": "filch", "hold": 1.5, "label": "Ventil zudrehen", "anim": "tinker", "sound": "clank", "immer": true,
 		"cond": func(): return art == "flut" and not e.zu and not abfluss,
 		"on_progress": func(f): e.rad.rotation.z = -f * TAU * 1.5,
 		"on_done": func(): _zu(e) })
@@ -467,6 +473,7 @@ func _flut_tick(dt: float) -> void:
 			tempo_t = 0.42
 			g.castle.spritzer(g.filch.global_position + Vector3(0, stand, 0), 0.3)
 			g.audio.play("splat", -17.0, 1.9)
+	_schulter(im)
 	# Mrs. Norris geht da nicht rein
 	var c: Vector3 = g.cat.global_position
 	if g.active == g.cat and stand > 0.05 and absf(c.x) < 3.5 and c.z < -22.6 and c.z > -56.8 and c.y < 0.3 and c.y > -1.0:
@@ -474,3 +481,35 @@ func _flut_tick(dt: float) -> void:
 		g.audio.play("meow", -4.0, 1.25)
 		g.cat.velocity = Vector3.UP * 3.0
 		g.place_actor(g.cat, Vector3(c.x * 0.3, 0.05, -20.8) if c.z > -40.0 else g.filch.global_position + Vector3(0, 1.2, 0))
+
+func _schulter(im: bool) -> void:
+	if not im or g.active != g.filch or stand < 0.05 or g.in_cine:
+		_absteigen()
+		return
+	var F: Actor = g.filch
+	if not schulter:
+		if (g.cat.global_position - F.global_position).length() > 9.0 or g.cat_pinned:
+			return
+		schulter = true
+		g.cat_pinned = true
+		g.cat.set_physics_process(false)
+		g.cat.set_collision_layer_value(2, false)
+		g.audio.play("meow", -5.0, 1.2)
+		g.bubble(F, ["Krallen, meine Süße. KRALLEN!", "Hoch mit dir. Wasser ist nichts für uns.", "Du bist schwerer geworden. Sag ich ja nur."].pick_random(), 2.4, 2.6)
+	var y: float = F.model.rotation.y
+	g.cat.global_position = F.global_position + Vector3(-sin(y) * 0.13, 1.44 + sin(g.t * 6.0) * 0.012 * minf(F.speed, 1.0), -cos(y) * 0.13)
+	g.cat.velocity = Vector3.ZERO
+	g.cat.speed = 0.0
+	g.cat.yaw = y + PI / 2
+	g.cat.model.rotation.y = g.cat.yaw
+	g.cat._animate(get_process_delta_time())
+
+func _absteigen() -> void:
+	if not schulter:
+		return
+	schulter = false
+	g.cat_pinned = false
+	g.cat.set_physics_process(true)
+	g.cat.set_collision_layer_value(2, true)
+	var y: float = g.filch.model.rotation.y
+	g.place_actor(g.cat, g.filch.global_position + Vector3(-sin(y) * 0.6, 0.1, -cos(y) * 0.6), y)

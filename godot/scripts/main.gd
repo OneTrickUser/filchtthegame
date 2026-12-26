@@ -855,6 +855,7 @@ func _set_sky(mode: String) -> void:
 	env.adjustment_saturation = k.sat
 	sun.light_color = k.light
 	sun.light_energy = k.le
+	sun.shadow_opacity = 1.0
 	sun.light_volumetric_fog_energy = 1.4
 	Castle.shaft_tint(Color(0.62, 0.74, 1.0) * 0.5 if mode == "night" else Color(1.0, 0.85, 0.65) * 0.8)
 	sun.look_at_from_position(Vector3.ZERO, -(k.dir as Vector3).normalized(), Vector3.UP)
@@ -1596,6 +1597,7 @@ func current_interact():
 		if d < it.r and absf(p.y - active.global_position.y) < 2.0:
 			if not it.extra:       # Aufgaben gehen vor Nebensachen (Karten, Müll, Ermahnen)
 				d -= 0.9
+			d += float(it.get("rang", 0.0))          # hinten anstellen (z. B. Köder hinlegen)
 			if d < bd:
 				bd = d
 				best = it
