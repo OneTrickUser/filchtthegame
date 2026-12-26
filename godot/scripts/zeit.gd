@@ -83,6 +83,78 @@ const TRAUER := [
 	[[1, "Ich finde überall Zitronendrops. In JEDER Schublade."], [0, "Ich ess sie nich’. Ich heb sie auf."]],
 ]
 
+# Worüber Schülergruppen in diesem Schuljahr tuscheln (abwechselnde Sätze) – unabhängig von den Zitaten
+const TUSCHELN := {
+	2: [
+		["Hast du den Troll gesehen?", "Gesehen nicht. Aber gerochen.", "Das war Goyle."],
+		["Hermine hat einen Troll besiegt!", "Mit was?", "Mit Ron.", "… Als Waffe?"],
+		["Potter ist im Quidditch-Team. Als Erstklässler!", "Mein Vater hätte gern ein Wort dazu.", "Dein Vater hat zu allem gern ein Wort."],
+	],
+	3: [
+		["Was ist eigentlich im dritten Stock?", "Der qualvolle Tod.", "Und dahinter?"],
+		["Ich hab im Verbotenen Wald ein Einhorn gesehen.", "Echt?", "Oder Hagrid im Nachthemd."],
+		["Quirrell riecht nach Knoblauch.", "Wegen der Vampire.", "Es wirkt. Ich halte auch Abstand."],
+	],
+	4: [
+		["Hast du für Verwandlung gelernt?", "Ich hab eine Maus in eine Schnupftabaksdose verwandelt.", "Super!", "Sie niest."],
+		["Noch drei Wochen bis zu den Ferien.", "Und dann?", "Schlafen. Ohne dass jemand mit der Laterne reinleuchtet."],
+		["Hausaufgaben über die Ferien. Zwei Rollen Pergament.", "Breit oder lang?", "… Du bist ein Genie."],
+	],
+	5: [
+		["Die Kammer des Schreckens wurde geöffnet!", "Von wem?", "Keine Ahnung. Aber Filch muss sie putzen."],
+		["Lockhart hat mir ein Autogramm gegeben.", "Wolltest du eins?", "Ich wollte aufs Klo."],
+		["Alle Versteinerten haben in einen Spiegel geguckt.", "Goyle guckt nie in den Spiegel.", "Deshalb lebt der noch."],
+		["Ich hab Ohrenschützer für Kräuterkunde. Die rosa Puschel-Dinger.", "Die schützen vor Alraunen?", "Vor Freunden vor allem."],
+		["Ron spuckt Schnecken.", "Immer noch?", "Er hat ihnen inzwischen Namen gegeben."],
+		["Im Mädchenklo wohnt ein Geist.", "Und was macht der da?", "Heulen. Also eigentlich wie alle."],
+	],
+	6: [
+		["Black ist ins Schloss eingebrochen. An Halloween!", "Und was hat er geklaut?", "Nix. Er hat ein Bild verprügelt."],
+		["Mein Irrwicht ist meine Oma.", "Wovor hast du da Angst?", "Vor dem Küssen."],
+		["Trelawney sagt, ich sterbe am Donnerstag.", "Dann brauchst du die Hausaufgaben für Freitag nicht.", "Das ist der erste gute Tag dieses Jahr."],
+		["Hermine war gerade in Arithmantik.", "Nee, die saß neben mir in Wahrsagen.", "Dann hat sie bestimmt eine Schwester.", "Die heißt auch Hermine?"],
+		["Professor Lupin sieht müde aus.", "Nur bei Vollmond.", "Schläft der bei Licht schlecht?", "Wird’s wohl sein."],
+		["Hagrids Hippogreif hat Malfoy gekratzt.", "Schlimm?", "Der Hippogreif hat’s gut überstanden."],
+	],
+	7: [
+		["Krum hat mich angeguckt!", "Du standst vor dem Klo.", "TROTZDEM."],
+		["Hast du schon wen für den Ball?", "Ja. Meinen Cousin.", "Echt?", "Er weiß es noch nicht."],
+		["Moody hat aus Malfoy ein Frettchen gemacht.", "Das war der beste Tag meines Lebens.", "Meiner auch. Und ich bin in Slytherin."],
+		["Die aus Beauxbatons finden unser Essen zu schwer.", "Ich finde deren Taschen zu schwer.", "Warum trägst du deren Taschen?", "… Sie hat gelächelt."],
+		["Potter muss gegen einen Drachen kämpfen!", "Und wir?", "Zaubertränke.", "Ich nehm den Drachen."],
+		["Tragen Durmstrangs Pelz auch unter dem Pelz?", "Ich frag nicht.", "Ich hab gefragt. Ja."],
+	],
+	8: [
+		["Erlass Nummer 24: keine Gruppen über drei Leute.", "Wir sind zwei.", "Zähl dich nicht so klein."],
+		["*hem hem*", "HÖR AUF, ich hab mich fast eingenässt!"],
+		["Was lernen wir bei Umbridge?", "Kapitel eins: Grundlagen für Anfänger.", "Und in Kapitel zwei?", "Kapitel eins nochmal lesen."],
+		["Kommst du heute Abend?", "Wohin?", "Zu … Häkelclub.", "Bring deinen Zauberstab mit."],
+		["Die Weasleys haben einen Sumpf in den Gang gezaubert!", "Und Filch?", "Der fährt die Leute mit dem Boot rüber.", "Nimmt der Trinkgeld?"],
+		["Ihre Teller miauen.", "Wessen Teller?", "Umbridges. An der Wand. Lauter Katzen.", "Mrs. Norris hat bestimmt Hausverbot."],
+	],
+	9: [
+		["Ich hab heute Felix Felicis getrunken!", "Und?", "Ich bin die Treppe runtergefallen. Aber WEICH."],
+		["Ron und Lavender knutschen schon wieder.", "Wo?", "Überall. Das ist ja das Problem."],
+		["Filch hat mich mit so ’nem Stab abgesucht.", "Und was hat er gefunden?", "Meine Würde. Hat er behalten."],
+		["Slughorn hat mich eingeladen!", "Hast du berühmte Verwandte?", "Mein Onkel saß mal neben einem."],
+		["Ich hab Liebestrank in den Keksen gerochen.", "Und?", "Ich liebe Kekse.", "Das ist normal."],
+		["Montague steckte im Verschwindekabinett fest.", "Wie lange?", "Bis er im Klo wieder rauskam.", "Ich hab auch schon solche Tage gehabt."],
+	],
+	10: [
+		["Mein Papa sagt, Filch war schon zu seiner Zeit alt.", "Mein Opa sagt das auch.", "Wie alt ist die Katze?!"],
+		["Ist das DER Mopp?", "Aus der Schlacht?", "Ja.", "Fass ihn nicht an. Er spürt das."],
+		["Professor Longbottom hat eine Schlange geköpft.", "Der?! Der hat gestern über einen Kaktus geweint.", "Der Kaktus war krank."],
+		["James Potter hat schon wieder Nachsitzen.", "Bei wem?", "Filch.", "Was macht man da?", "Wischen. Und zuhören."],
+		["Mein Vater hatte früher eine Karte vom ganzen Schloss.", "Und wo ist die jetzt?", "James sagt: „Welche Karte?“"],
+	],
+}
+
+static func tuscheln(k: int) -> Array:
+	if k == 9 and ferien:
+		return [["Weißt du noch, wie er immer von Socken geredet hat?", "Ich hab ihm welche geschickt. Jedes Jahr.", "Ich auch."],
+			["Filch hat heute gar nicht geschimpft.", "Ich hab extra Matsch reingetragen.", "Und?", "Er hat genickt."]]
+	return TUSCHELN.get(k, [])
+
 # Ansagen beim Abendessen, je Schuljahr
 const HALLE := {
 	5: ["An den Wänden stehen neuerdings Botschaften. Mr. Filch bittet darum, künftig abwaschbare Tinte zu nehmen.", "Professor Lockhart verteilt Autogramme. Bitte nehmen Sie eins, sonst hört er nicht auf."],

@@ -111,7 +111,7 @@ Kernidee: **Mrs. Norris soll weg** (aus der Schule geworfen, „Urteil“ des Sc
 - [x] ✅ *teilweise umgesetzt (Zwillinge ablenken, verpetzt Filch manchmal)* **Peeves** macht Ärger, ist aber auch ein bisschen **Verbündeter** und hilft zwischendurch ●●
 - [x] Running Gag: **Es ist nicht seine erste Mrs. Norris** – Dumbledore ersetzt sie heimlich immer wieder ●
 - [x] ✅ *umgesetzt (Easter Egg im Korridor)* Dumbledore zu McGonagall über Hagrid: **„Sie haben fett vergessen.“** ●
-- [ ] Weitere **kurze Anspielungen** auf deutsche Fan-Parodien (Synchros, Podcast) – dafür eine Liste mit Lieblings-Gags sammeln (nur kurze Zitate/Anspielungen, keine ganzen Szenen) ●
+- [x] ✅ Schüler tuscheln in jedem Schuljahr über Aktuelles (Kapitel 2–10, eigene Witze); weitere **kurze Anspielungen** auf deutsche Fan-Parodien (Synchros, Podcast) – dafür eine Liste mit Lieblings-Gags sammeln (nur kurze Zitate/Anspielungen, keine ganzen Szenen) ●
 
 ### Ganz weit in der Zukunft
 - [x] ✅ *Soft-Koop umgesetzt* **Koop:** einer Filch, einer Mrs. Norris (Wechsel per Knopf) – oder **„Soft-Koop“**: Katze als kleiner Begleiter, der im Einzelspieler nicht stört und im Koop nicht langweilig wird ●●● → Einstellung „Gamepad steuert Mrs. Norris“: Spieler 2 läuft, springt, schleicht und erledigt Katzen-Aktionen per Gamepad; ohne Einstellung folgt sie wie bisher

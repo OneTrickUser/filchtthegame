@@ -39,6 +39,8 @@ var sidx := 0
 var wrong_streak := 0    # Ermahnungen hintereinander, die Unschuldige trafen
 var litter: Array = []
 var quote_t := -60.0      # letzter Zitat-Spruch (selten halten)
+var jahr_t := -20.0       # letztes Schülergespräch über das laufende Schuljahr
+var jahr_nr := -1
 var talk_until := 0.0     # solange ein festes Gespräch / ein Spruch läuft: keine weiteren Sprüche
 
 # Solange eine Figur mit eigenem Auftritt da ist, bleibt ihr Doppelgänger in der Menge unsichtbar
@@ -275,6 +277,15 @@ func _process(dt: float) -> void:
 					gr.lines = gr.spaeter[gr.dnr]
 				g.ruf.wege["dialog_" + gr.einmal] = true
 			_play_lines(gr)
+		# Schüler tuscheln über das laufende Schuljahr (reihum, damit sich nichts wiederholt)
+		elif gr.lines.is_empty() and not gr.no_scold and _tuschelt(gr, A) and t - jahr_t > 55.0 and randf() < dt * 0.35:
+			var alle := Zeit.tuscheln(int(g.chapter))
+			jahr_t = t
+			jahr_nr = (jahr_nr + 1) % alle.size() if jahr_nr >= 0 else randi() % alle.size()
+			var zeilen: Array = []
+			for i in alle[jahr_nr].size():
+				zeilen.append([i % 2, alle[jahr_nr][i]])
+			_play_lines({ "lines": zeilen, "members": gr.members, "talker": 0, "next_swap": 0.0 })
 		# ganz selten: zwei Schüler zitieren sich gegenseitig
 		elif gr.lines.is_empty() and not gr.no_scold and gr.members.size() >= 2 and not gr.members[0].adult and not gr.members[0].teacher and t > talk_until and t - quote_t > 150.0 \
 				and not g.ui.dialog_active and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 6.0 and absf(A.y - gr.center.y) < 3.0 and randf() < dt * 0.04:
@@ -335,6 +346,10 @@ func _process(dt: float) -> void:
 			_say(npc, pool.pick_random())
 			if is_cat and g.freeroam != null and (n.teacher or n.adult or randf() < 0.3):
 				g.ruf.complaint("Jemand hat sich über Mrs. Norris beschwert.")
+
+func _tuschelt(gr: Dictionary, A: Vector3) -> bool:
+	return gr.members.size() >= 2 and not gr.members[0].adult and not gr.members[0].teacher and t > talk_until and not g.ui.dialog_active \
+		and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 6.5 and absf(A.y - gr.center.y) < 3.0 and g.chapter_ref is not Prologue and not Zeit.tuscheln(int(g.chapter)).is_empty()
 
 # Müll fallen lassen: zerknülltes Pergament oder Bonbonpapier – Filch kann es aufheben
 func _drop_litter(p: Vector3, no_throw := false) -> void:
