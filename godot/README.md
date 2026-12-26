@@ -4,7 +4,7 @@
 Kapitel 3 „Weihnachten“ mit offener Welt, Kapitel 4 „Prüfungen“ (Ende von Jahr 1) und jetzt **alle sieben Schuljahre**: Kapitel 5 bis 10 (Jahr 2 bis 7) samt Ende. Steuerung, Story und Spielwerte sind gleich geblieben.
 
 ## Spielen
-`Filch-v3-Windows.zip` ganz entpacken, `Filch-Godot-Test.exe` doppelklicken.
+`Filch-v3.1-Windows.zip` ganz entpacken, `Filch.exe` doppelklicken.
 (Windows SmartScreen warnt evtl. „Unbekannter Herausgeber“ → *Weitere Informationen* → *Trotzdem ausführen*.)
 
 - **Der erste Start ruckelt**: Die Grafikkarte übersetzt dann die Shader. Nach ein paar Minuten bzw. beim zweiten Start ist es weg.

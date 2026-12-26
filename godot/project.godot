@@ -1,10 +1,12 @@
-; Godot-Test für "Filch – Sieben Jahre Hogwarts" (privates Fan-Projekt)
+; Projekt "Filch – Sieben Jahre Hogwarts" (privates Fan-Projekt)
 config_version=5
 
 [application]
 
-config/name="Filch – Godot-Test"
-config/description="Prolog am Gleis 9¾ als Engine-Vergleich"
+config/name="Filch – Sieben Jahre Hogwarts"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Filch – Godot-Test"
+config/description="Privates, nicht-kommerzielles Fan-Spiel: sieben Jahre Hogwarts aus der Sicht des Hausmeisters"
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 
