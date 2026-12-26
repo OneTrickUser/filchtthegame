@@ -218,7 +218,7 @@ func _maul_tick() -> void:
 	var p: Vector3 = kopf.global_position if is_instance_valid(kopf) else g.cat.global_position + vor * 0.17 + Vector3(0, 0.33, 0)
 	maul.visible = g.cat.is_visible_in_tree()
 	maul.rotation = Vector3(0, y + PI / 2, 0.12)
-	maul.global_position = p + vor * 0.115 + Vector3(0, -0.075, 0) - Vector3(sin(y + PI / 2), 0, cos(y + PI / 2)) * 0.01
+	maul.global_position = p + vor * 0.035 + Vector3(0, -0.07, 0) - Vector3(sin(y + PI / 2), 0, cos(y + PI / 2)) * 0.01
 	# folgt sie Filch, legt sie die Maus von selbst ab
 	if g.active == g.filch and not g.control_lock and not g.ui.dialog_active and g.filch.speed < 0.3 and (g.cat.global_position - g.filch.global_position).length() < 1.9:
 		schenken()
