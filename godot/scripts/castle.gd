@@ -25,7 +25,7 @@ func build() -> void:
 		var s: Array = data.spots[k]
 		spots[k] = Vector3(s[0], s[1], s[2])
 	sight_boxes = data.sightBoxes
-	var w: Node3D = load("res://world/castle.glb").instantiate()
+	var w: Node3D = load("res://world/castle_rest.scn").instantiate()   # nur noch Berge, Wiese, Lichtstrahlen (tools/schloss_rest.gd)
 	add_child(w)
 	_fix_materials(w)
 	_load_hd()

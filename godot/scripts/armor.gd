@@ -2,7 +2,7 @@
 class_name Armor
 extends RefCounted
 
-static func make(path := "res://assets/env/ruestung.glb") -> Node3D:
+static func make(path := "res://assets/env/ruestung_teile.glb") -> Node3D:
 	var n: Node3D = load(path).instantiate()
 	for c in n.find_children("*", "MeshInstance3D", true, false):
 		var mi := c as MeshInstance3D
