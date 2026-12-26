@@ -43,8 +43,10 @@ static func mesh(name: String, o := {}) -> Mesh:
 			"Rinde_Tanne": mt = HdMat.surf("bark_pine", Color(0.24, 0.18, 0.13), {"local_space": true})
 			"Kern":
 				var k := StandardMaterial3D.new()
-				k.albedo_color = Color(0.07, 0.11, 0.04)
+				k.albedo_color = Color(0.022, 0.036, 0.012)
 				k.roughness = 1.0
+				k.metallic_specular = 0.0             # sonst glänzt das Heckeninnere im Mondlicht grau
+				k.cull_mode = BaseMaterial3D.CULL_DISABLED
 				mt = k
 			_: mt = leaf_mat(nm, o)
 		m.surface_set_material(i, mt)
