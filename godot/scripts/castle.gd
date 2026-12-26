@@ -694,7 +694,8 @@ func sight_clear(from: Vector3, to: Vector3) -> bool:
 	return true
 
 # Wegsuche (A*) auf 25-cm-Raster mit Stufen/Höhen
-func find_path(from: Vector3, to: Vector3, r := 0.3) -> Array:
+# teil > 0: höchstens so viele Felder absuchen und notfalls bis zum nächstgelegenen erreichbaren Punkt gehen (Verfolger)
+func find_path(from: Vector3, to: Vector3, r := 0.3, teil := 0) -> Array:
 	const S := 0.25
 	var ti := roundi(to.x / S)
 	var tj := roundi(to.z / S)
@@ -713,9 +714,12 @@ func find_path(from: Vector3, to: Vector3, r := 0.3) -> Array:
 	var D := [[1, 0, 1.0], [-1, 0, 1.0], [0, 1, 1.0], [0, -1, 1.0], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]]
 	var found = null
 	var n := 0
-	while heap.size() > 0 and n < 40000:
+	var nah: Dictionary = start
+	while heap.size() > 0 and n < (teil if teil > 0 else 40000):
 		n += 1
 		var cur: Dictionary = _pop(heap)
+		if cur.f - cur.g < nah.f - nah.g:
+			nah = cur
 		if absi(cur.i - ti) <= 1 and absi(cur.j - tj) <= 1:
 			found = cur
 			break
@@ -735,7 +739,8 @@ func find_path(from: Vector3, to: Vector3, r := 0.3) -> Array:
 			var y := ground_at(x, z, cur.y)
 			if cur.y - y > 0.6:
 				continue
-			var g: float = cur.g + dd[2]
+			# Mäuerchen (über 30 cm) nur, wenn außen herum viel weiter wäre
+			var g: float = cur.g + dd[2] + (6.0 if absf(y - cur.y) > 0.3 else 0.0)
 			var nk := _k3(ni, nj, y)
 			if g >= best.get(nk, 1e9):
 				continue
@@ -744,7 +749,10 @@ func find_path(from: Vector3, to: Vector3, r := 0.3) -> Array:
 			nd.f = g + Vector2(ni - ti, nj - tj).length() * 1.3
 			_push(heap, nd)
 	if found == null:
-		return []
+		if teil <= 0:
+			return []
+		found = nah
+		to = Vector3(nah.i * S, nah.y, nah.j * S)
 	var pts: Array = []
 	var c = found
 	while c != null:
@@ -764,10 +772,15 @@ func find_path(from: Vector3, to: Vector3, r := 0.3) -> Array:
 func _clear_line(a: Vector3, b: Vector3, r: float) -> bool:
 	var L := a.distance_to(b)
 	var st := ceili(L / 0.1)
+	var vor := a.y
 	for q in range(1, st):
 		var k := float(q) / st
 		var x := lerpf(a.x, b.x, k)
 		var z := lerpf(a.z, b.z, k)
+		var h := ground_at(x, z, vor)
+		if absf(h - vor) > 0.3:
+			return false
+		vor = h
 		if blocked(x, z, minf(a.y, b.y), r, false) or absf(ground_at(x, z, maxf(a.y, b.y)) - lerpf(a.y, b.y, k)) > 0.6:
 			return false
 	return true

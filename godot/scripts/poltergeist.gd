@@ -33,6 +33,8 @@ var f_plan := 0.0
 var f_puste := 6.0
 var f_ruf := 3.0
 var f_nass := 0.0
+var f_haengt := 0.0
+var f_alt := Vector3.ZERO
 var schlag_cd := 0.0
 var schlag := 0.0
 var baron: Node3D
@@ -471,12 +473,22 @@ func _filch(dt: float) -> void:
 	if f_plan <= 0.0:
 		f_plan = 0.7
 		var ziel := Vector3(p.x, 0, p.z)
-		f_weg = castle.find_path(a, ziel, 0.3)
+		f_weg = castle.find_path(a, ziel, 0.3, 1500)
+		if d > 1.5 and (f_weg.is_empty() or Vector2(f_weg[-1].x - a.x, f_weg[-1].z - a.z).length() < 0.7):
+			f_weg = castle.find_path(a, ziel, 0.1, 1500)        # klemmt an einer Ecke
+			if f_weg.is_empty() or Vector2(f_weg[-1].x - a.x, f_weg[-1].z - a.z).length() < 0.7:
+				f_weg = [Vector3(a.x + randf_range(-1.5, 1.5), a.y, a.z + randf_range(-1.5, 1.5))]
 	while f_weg.size() > 0 and Vector2(f_weg[0].x - a.x, f_weg[0].z - a.z).length() < 0.45:
 		f_weg.pop_front()
 	var z: Vector3 = f_weg[0] if not f_weg.is_empty() else a
 	var r := Vector3(z.x - a.x, 0, z.z - a.z)
 	f.input_dir = r.normalized() if r.length() > 0.1 and d > 0.9 else Vector3.ZERO
+	# hängt an einem Mäuerchen: drüberspringen
+	f_haengt = f_haengt + dt if f.input_dir != Vector3.ZERO and Vector2(a.x - f_alt.x, a.z - f_alt.z).length() < 0.6 * dt else maxf(0.0, f_haengt - dt * 2.0)
+	f_alt = a
+	if f_haengt > 0.35:
+		f_haengt = 0.0
+		f.jump()
 	var renn := f_puste > 0.0 and d > 2.0 and f_nass <= 0.0
 	f_puste = f_puste - dt if renn else (f_puste + dt * 0.9 if f_puste > 0.0 else f_puste + dt)
 	if renn and f_puste <= 0.0:
