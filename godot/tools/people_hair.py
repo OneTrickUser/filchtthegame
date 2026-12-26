@@ -27,7 +27,7 @@ class Cards:
 # Stil: Länge (rel. Kopf), Anheben, Schwerkraft, Lagen-Dicke, Karten, Breite, Locken (Weite, Frequenz), Kämmrichtung
 ST = {"mop": ((.06, .115), .22, .13, .013, 1500, .010, (.12, 7), "mop"), "side": ((.05, .10), .10, .20, .008, 1500, .009, (.03, 6), "side"), "slick": ((.09, .15), .05, .03, .004, 1100, .011, (.01, 5), "slick"), "buzz": ((.012, .018), .6, .0, .002, 1100, .007, (0, 1), "ab"),
     "straight": ((.30, .40), .05, .34, .009, 1150, .016, (.015, 4), "part"), "vorhang": ((.17, .22), .05, .34, .008, 1000, .015, (.015, 4), "part"), "wild_lang": ((.24, .36), .45, .15, .034, 1050, .017, (.16, 10), "part"), "bob": ((.15, .19), .08, .32, .010, 850, .016, (.02, 5), "part"), "curly": ((.07, .12), .55, .06, .022, 1050, .014, (.42, 17), "mop"), "locken": ((.26, .42), .6, .12, .055, 1150, .018, (.40, 15), "part"),
-    "wild": ((.08, .15), .7, .05, .034, 850, .013, (.15, 8), "ab"), "zottel": ((.24, .38), .7, .12, .060, 1300, .020, (.28, 11), "part"), "alt_lang": ((.42, .56), .06, .30, .012, 850, .017, (.05, 5), "part"), "thin": ((.05, .09), .15, .15, .005, 420, .011, (.02, 5), "side"), "spiky": ((.05, .09), 1.4, .0, .030, 620, .012, (.05, 7), "ab"), "bun": ((.12, .16), .10, .03, .010, 1000, .014, (.01, 5), "slick"), "pony": ((.12, .17), .06, .02, .007, 1000, .014, (.01, 5), "slick")}
+    "wild": ((.08, .15), .7, .05, .034, 850, .013, (.15, 8), "ab"), "zottel": ((.24, .38), .7, .12, .060, 1300, .020, (.28, 11), "part"), "alt_lang": ((.42, .56), .06, .30, .012, 850, .017, (.05, 5), "part"), "thin": ((.05, .09), .15, .15, .005, 420, .011, (.02, 5), "side"), "spiky": ((.05, .09), 1.4, .0, .030, 620, .012, (.05, 7), "ab"), "bun": ((.12, .16), .10, .03, .010, 1000, .014, (.01, 5), "slick"), "dutt": ((.10, .135), .03, .10, .005, 1700, .016, (.02, 5), "part"), "pony": ((.12, .17), .06, .02, .007, 1000, .014, (.01, 5), "slick")}
 def haare(s, st):
     (l0, l1), lift, grav, thick, n, wid, (ca, cf), comb = ST[st]; hk = s.hk; b = s.hbvh; body = getattr(s, "rbvh", None) or BVHTree.FromPolygons([tuple(p) for p in s.ub[0]], [tuple(int(i) for i in t) for t in s.ub[1]]); C = Cards(); hc = s.hc; ub = getattr(s, "rob", s.ub[0]); part = .02 * hk if st not in ("alt_lang", "vorhang") else 0
     sel = (lambda c: scalp(s, c)) if st != "thin" else (lambda c: scalp(s, c) & ((c[:, 1] < s.ey + .062 * hk) | (c[:, 2] < s.ez - .15 * hk)))
@@ -53,10 +53,10 @@ def haare(s, st):
         pts = np.array(pts); 
         if len(pts) > 11: i = np.linspace(0, len(pts) - 1, 11); pts = np.stack([np.interp(i, np.arange(len(pts)), pts[:, c]) for c in range(3)], 1)
         w = np.clip((s.neck + .05 * s.k - pts[:, 1]) / (.10 * s.k), 0, 1)[:, None]; C.add(pts, wid * hk * s.rng.uniform(.75, 1.25), hb * (1 - w) + nb * w, s.rng.random(), tw=s.rng.normal() * .4, ctr=hc - Y * .02)
-    if st in ("bun", "pony"):
-        c = np.array([0, s.ey + (.075 if st == "bun" else .045) * hk, s.ez - .205 * hk])
+    if st in ("bun", "pony", "dutt"):
+        c = np.array([0, s.ey + ((.0 if s.o.get("hut") else .075) if st != "pony" else .045) * hk, s.ez - .205 * hk])
         for i in range(260):
-            if st == "bun":
+            if st != "pony":
                 a, b2 = s.rng.random() * 6.28, s.rng.normal() * .5; R = .040 * hk * s.rng.uniform(.85, 1.05); q = np.linspace(0, 2.6, 11); pts = c + np.stack([np.cos(a + q) * R * np.cos(b2), np.sin(a + q) * R * np.cos(b2), np.full(11, math.sin(b2) * R * .8) - .004], 1); C.add(pts, .011 * hk, hb, s.rng.random(), ctr=c, dep0=.7)
             else:
                 o = s.rng.normal(size=2) * .010 * hk; L = s.rng.uniform(.17, .26) * hk; q = np.linspace(0, 1, 11); pts = c + np.stack([o[0] * (1 + 1.6 * q), o[1] * (1 - q) + .02 * hk * np.sin(q * 3) - L * q ** 1.4, -.045 * hk * np.sin(q * 2.2) + .01 * hk * np.sin(q * 9 + i)], 1); w = np.clip(q - .3, 0, .5)[:, None]; C.add(pts, .013 * hk, hb * (1 - w) + nb * w, s.rng.random(), ctr=c + Z * .05, dep0=.7)
@@ -96,7 +96,11 @@ def brille(s, art):
         x0 = sx * (s.ex + (.004 + r) * hk); s.tube([[x0, cy + .003 * hk, z - .003 * hk - abs(x0) * .18], [sx * (s.ex + .042 * hk), cy + .008 * hk, s.ez - .035 * hk], [sx * (s.ex + .047 * hk), cy + .012 * hk, s.ez - .085 * hk], [sx * (s.ex + .046 * hk), cy - .004 * hk, s.ez - .105 * hk]], w, hb, mat, 6)
     q = s.ex - (r - .004) * hk; s.tube([[-q, cy + .004 * hk, z - .002 * hk], [0, cy + .009 * hk, z + .003 * hk], [q, cy + .004 * hk, z - .002 * hk]], w * 1.2, hb, mat, 6)
 def hut(s, art):
-    hk = s.hk; hb = s.bone(head=1.); g = np.linspace(0, 2 * np.pi, 48, endpoint=False); c = np.array([0, s.ey + .062 * hk, s.ez - .098 * hk]); el = lambda r, y, dx=0, dz=0, wob=0: np.stack([c[0] + dx * hk + np.sin(g) * r * hk * .93, c[1] + y * hk + wob * hk * np.sin(g * 3 + 1), c[2] + dz * hk + np.cos(g) * r * hk * 1.12], 1)
+    hk = s.hk; hb = s.bone(head=1.); g = np.linspace(np.pi, 3 * np.pi, 48, endpoint=False); c = np.array([0, s.ey + .062 * hk, s.ez - .098 * hk]); el = lambda r, y, dx=0, dz=0, wob=0: np.stack([c[0] + dx * hk + np.sin(g) * r * hk * .93, c[1] + y * hk + wob * hk * np.sin(g * 3 + 1), c[2] + dz * hk + np.cos(g) * r * hk * 1.12], 1)
+    for p in s.PR:                  # Haare unter den Hut drücken, sonst stechen sie durch Krempe und Band
+        if p["m"] == "Haare":
+            Q = p["P"]; o_ = Q[:, 1] > c[1] - .012 * hk; e = np.stack([(Q[:, 0] - c[0]) / (.93 * hk), (Q[:, 2] - c[2]) / (1.12 * hk)], 1); r = np.maximum(np.linalg.norm(e, axis=1), 1e-9); k_ = np.clip((Q[:, 1] - c[1] + .055 * hk) / (.043 * hk), 0, 1); f = np.minimum(1, (.098 + .022 * (1 - k_)) / r) * k_ + 1 - k_
+            Q[:, 0] = c[0] + (Q[:, 0] - c[0]) * f; Q[:, 2] = c[2] + (Q[:, 2] - c[2]) * f; Q[o_, 1] = np.minimum(Q[o_, 1], c[1] + .05 * hk)
     if art == "zauber":
         R = [el(.108, .012), el(.112, .0), el(.20, -.006, wob=.006), el(.205, -.002, wob=.006), el(.20, .004, wob=.006), el(.115, .008), el(.110, .02)] + [el(.110 * (1 - t) ** .9 + .004, .02 + .34 * t, .03 * t ** 3, -.10 * t ** 2.2, .004 * math.sin(t * 20) * (1 - t)) for t in np.linspace(.06, 1, 16)]; s.loft(R, hb, "Hut", caps=(0, 1), wear=.15, fix=None); s.PR[-1]["T"] = s.PR[-1]["T"] if s.PR[-1]["N"][-60:, 1].mean() > -.2 else s.PR[-1]["T"][:, ::-1]; s.fixn(s.PR[-1], c + Y * .1 * hk); s.loft([el(.1115, .014), el(.1125, .018), el(.1095, .046), el(.108, .048)], hb, "Futter")
     elif art == "turban":
@@ -116,6 +120,7 @@ def extras(s, o):
     if o.get("haar"): haare(s, o["haar"])
     if o.get("brauen", 1): brauen(s, 1.8 if o.get("bart") in ("lang", "zottel") else 1.)
     if o.get("bart"): bart(s, o["bart"])
+    if o.get("bart") == "zottel": bart(s, "walross")      # Schnurrbart schließt die Lücke über dem Mund
     if o.get("brille"): brille(s, o["brille"])
     if o.get("hut"): hut(s, o["hut"])
     def vorn(x, y): h = ub.ray_cast(Vector((x, y, 3)), Vector((0, 0, -1)), 5); return np.array(h[0]) if h[0] else None
