@@ -22,7 +22,7 @@ prop("Erlass")
 # Floß: Stämme mit Tauen (2,2 breit × 3,2 lang, Oberkante ~0,2), Fähnchen „Hausmeister“ und Kiste
 for i in range(8):
     x = -.98 + i * .28; r = R(.125, .15); L = 1.6 + R(-.12, .12); n = 16; q = []
-    for j in range(13): z = -L + 2 * L * j / 12; rr = r * (1 + .05 * noise.noise(Vector((i * 3, z * 2, 0)))); q.append([(x + C(a) * rr, .07 + S(a) * rr, z) for a in [-2 * pi * k / n for k in range(n)]])
+    for j in range(13): z = -L + 2 * L * j / 12; rr = r * (1 + .05 * noise.noise(Vector((i * 3, z * 2, 0)))); q.append([(x + C(a) * rr, .07 + S(a) * rr, z) for a in [2 * pi * k / n for k in range(n)]])
     netz([[(x, .07, -L)] * n] + q + [[(x, .07, L)] * n], "Bohle", winkel=50)
 for z in (-1.15, 0, 1.15):
     B(0, .215, z, 2.25, .05, .14, "Bohle", .015)
