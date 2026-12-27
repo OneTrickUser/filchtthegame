@@ -90,6 +90,7 @@ func setup(game, f) -> void:
 	d.locked_msg = "Abgeschlossen. Nachts nur für den Unterricht. Und für Pärchen, die ich gleich erwische."
 	an.add_door(ORT + Vector3(0, 0, -3.5), "Die Wendeltreppe hinunter", TUER + Vector3(0, 0, -0.7), PI)
 	_bauen()
+	_plakat()
 
 func da() -> bool:
 	return int(g.chapter) >= 5 and g.story_done
@@ -494,6 +495,7 @@ func _taufen(id: String) -> void:
 	var c: int = await g.choose("Und wie soll es heißen?", q[2], "[i]Offiziell: %s. Auf der Karte steht künftig, was der Hausmeister sagt.[/i]" % q[0], false)
 	var nm: String = q[2][clampi(c, 0, 2)]
 	b.namen[id] = nm
+	_plakat()
 	g.day_done["sterne"] = int(g.day_done.get("sterne", 0)) + 1
 	Bilanz.plus(g, "stern", 1)
 	g.audio.play("stempel", -6.0)
@@ -942,3 +944,70 @@ func _tafel() -> void:
 		s += "%s  →  %s\n" % [BILDER[id][0], "[b]„%s“[/b]" % String(b.namen[id]).trim_suffix(".") if (b.namen as Dictionary).has(id) else "[i]noch leer[/i]"]
 	s += "\n[i]%s[/i]" % ("Vollständig. Und kein einziger davon ist im Lehrbuch." if (b.namen as Dictionary).size() >= FOLGE.size() else "Eingetragen wird nachts, mit Professor Sinistra.")
 	await g.choose("Die Sternkarte", ["Zusammenrollen"], s)
+
+# Filchs eigene Sternkarte hängt ab dem ersten Bild im Büro (Wand hinter der Werkbank) und wächst mit jedem Namen
+const WAND := Vector3(-2.45, Annex.Y0 + 1.82, -59.03)
+var plakat: Node3D
+var plakat_v: SubViewport
+
+func _plakat() -> void:
+	var b := buch()
+	if an == null or (b.namen as Dictionary).is_empty():
+		return
+	if plakat == null:
+		plakat = Node3D.new()
+		an.add_child(plakat)
+		plakat.global_position = WAND
+		plakat.rotation.y = PI
+		plakat_v = SubViewport.new()
+		plakat_v.size = Vector2i(1024, 768)
+		plakat.add_child(plakat_v)
+		var c := Control.new()
+		c.size = Vector2(1024, 768)
+		c.draw.connect(_plakat_malen.bind(c))
+		plakat_v.add_child(c)
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(1.52, 1.14)
+		q.mesh = qm
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = plakat_v.get_texture()
+		m.roughness = 0.85
+		m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+		q.material_override = m
+		q.position.z = 0.02
+		plakat.add_child(q)
+		for l in [[Vector3(0, 0.59, 0.02), Vector3(1.64, 0.06, 0.05)], [Vector3(0, -0.59, 0.02), Vector3(1.64, 0.06, 0.05)], [Vector3(-0.79, 0, 0.02), Vector3(0.06, 1.24, 0.05)], [Vector3(0.79, 0, 0.02), Vector3(0.06, 1.24, 0.05)]]:
+			var k := MeshInstance3D.new()
+			k.mesh = HdMat.box(l[1], 0.008)
+			k.position = l[0]
+			k.material_override = HdProps.material("Holz_Balken")
+			plakat.add_child(k)
+	(plakat_v.get_child(0) as Control).queue_redraw()
+	plakat_v.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+func _plakat_malen(c: Control) -> void:
+	c.draw_rect(Rect2(0, 0, 1024, 768), Color(0.035, 0.05, 0.12))
+	var r2 := RandomNumberGenerator.new()
+	r2.seed = 12
+	for i in 420:
+		var h := r2.randf()
+		c.draw_circle(Vector2(r2.randf_range(18, 1006), r2.randf_range(70, 750)), 0.6 + h * h * 1.3, Color(0.7, 0.76, 0.9, 0.25 + 0.45 * h), true, -1.0, true)
+	var gold := Color(0.86, 0.70, 0.36)
+	c.draw_rect(Rect2(12, 12, 1000, 744), gold, false, 2.5)
+	var f: Font = g.ui.font_i
+	c.draw_string(f, Vector2(0, 54), "Der Himmel über Hogwarts, berichtigt von A. Filch", HORIZONTAL_ALIGNMENT_CENTER, 1024, 32, gold)
+	var namen: Dictionary = buch().namen
+	for i in FOLGE.size():
+		var id: String = FOLGE[i]
+		var o := Vector2(132 + (i % 4) * 253, 158 + (i / 4) * 225)
+		if not namen.has(id):
+			c.draw_string(f, o + Vector2(-115, 12), "?", HORIZONTAL_ALIGNMENT_CENTER, 230, 40, Color(gold, 0.28))
+			continue
+		var q: Dictionary = SterneDaten.BILDER[id]
+		var gr := 68.0
+		for l in q.k:
+			c.draw_line(o + q.p[l[0]] * gr, o + q.p[l[1]] * gr, Color(gold, 0.75), 1.8, true)
+		for k in (q.p as Array).size():
+			c.draw_circle(o + q.p[k] * gr, clampf(5.4 - 0.9 * float(q.h[k]), 2.2, 5.6), Color(1.0, 0.96, 0.84), true, -1.0, true)
+		c.draw_multiline_string(f, o + Vector2(-118, 98), String(namen[id]).trim_suffix("."), HORIZONTAL_ALIGNMENT_CENTER, 236, 19, 2, Color(0.95, 0.91, 0.80))

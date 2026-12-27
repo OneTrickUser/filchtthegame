@@ -71,6 +71,32 @@ func menu() -> void:
 			g.ruf.add_rescue(6, "Schickes Hausmeisterbüro (der Inspektor nickt anerkennend)")
 			g.add_ansehen(4.0, "silent")
 
+const SESSEL := Vector3(2.9, 0, -63.0)
+const GEDANKEN := ["Hhhhach.", "Zwei Minuten. Mehr nicht.", "Horch. Kein Kichern. Kein Rennen. Herrlich.", "Die Feder da links ist auch neu.",
+	"Wenn jetzt jemand klopft, gibt es Tote.", "Früher saß hier Pringle. Nein. Der saß nie.", "Mrs. Norris, das ist MEIN Kissen. … Na gut."]
+var sitz_nr := 0
+
+func _sitzen() -> void:
+	g.control_lock = true
+	await g.ui.fade(1.0, 0.25)
+	var p := SESSEL + Vector3(0, Annex.Y0, 0)
+	g.cine_begin()
+	g.filch.setzen(p + Vector3(-0.06, 0, 0), -PI / 2, 0.46)
+	g.cine_shot(p + Vector3(-2.7, 1.35, 1.35), p + Vector3(0, 0.85, 0), 40.0)
+	await g.ui.fade(0.0, 0.3)
+	g.bubble(g.filch, GEDANKEN[sitz_nr % GEDANKEN.size()], 3.6, 1.75)
+	sitz_nr += 1
+	g.audio.play("schnurren", -12.0)
+	await g.cine_wait(4.5)
+	await g.ui.fade(1.0, 0.25)
+	g.filch.aufstehen()
+	g.place_actor(g.filch, p + Vector3(-0.85, 0.02, 0), -PI / 2)
+	g.stamina = 1.0
+	g.cine_end()
+	g.set_camera_behind(g.filch)
+	g.control_lock = false
+	await g.ui.fade(0.0, 0.25)
+
 # Morgens (FreeRoam.sleep_through) – kleine Boni der Einrichtung
 func on_wake() -> void:
 	if g.perks.has("buero_sessel"):
@@ -89,8 +115,9 @@ func _build(id: String) -> void:
 			# Rückwand, rechts neben der Fackel
 			annex.pr("Bild_Norris", Vector3(2.4, 1.95, -67.0))
 		"sessel":
-			annex.solid(-2.7, -1.7, -60.5, -59.6, 0.0, 0.45, null)
-			annex.pr("Ohrensessel", Vector3(-2.2, 0, -60.0), PI)
+			annex.solid(2.46, 3.34, -63.5, -62.5, 0.0, 0.45, null)
+			annex.pr("Ohrensessel", SESSEL, -PI / 2)
+			g.add_interact({ "pos": SESSEL + Vector3(-0.7, Annex.Y0, 0), "r": 0.95, "who": "filch", "label": "In den Sessel setzen", "extra": true, "immer": true, "on_done": _sitzen })
 		"leuchter":
 			annex.pr("Kronleuchter", Vector3(0.0, 3.1, -63.0), 0.3)
 			var fl: Array = []
