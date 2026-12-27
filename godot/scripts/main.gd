@@ -25,6 +25,7 @@ var crowd: Crowd
 var village: Village
 var seebad: Seebad
 var gasse: Gasse
+var zeltplatz: Zeltplatz
 var map_view: MapView
 var has_map := false
 var dark_level := false
@@ -474,14 +475,15 @@ func _bonus() -> void:
 	info += "[b]Poltergeist:[/b] Du bist Peeves. Fünf Minuten Chaos, und Filch jagt dich.%s\n" % ("" if not p.has("poltergeist") else " Bestwert: [b]%d[/b]" % int(p.poltergeist))
 	info += "[b]Urlaub:[/b] Dumbledore schickt Filch ans Meer. Er erholt sich, indem er aufräumt.%s\n" % ("" if not p.has("urlaub") else " Bestwert: [b]%d von 100[/b]" % int(p.urlaub))
 	info += "[b]Einkaufstag:[/b] Filch in der Winkelgasse, mit vierzig Galleonen und ohne Zauberstab.%s\n" % ("" if not p.has("einkaufstag") else " Bestwert: [b]%d von 100[/b]" % int(p.einkaufstag))
+	info += "[b]Platzwart:[/b] Quidditch-Weltmeisterschaft 1994. Hunderttausend Zauberer, fünf Klos, ein Filch.%s\n" % ("" if not p.has("platzwart") else " Bestwert: [b]%d von 100[/b]" % int(p.platzwart))
 	info += "[b]Der erste Tag:[/b] 1973. Ein junger Filch, ein alter Hausmeister und ein Koffer, der miaut.%s\n" % ("" if not p.has("erstertag") else " Bestwert: [b]%d von 100[/b]" % int(p.erstertag))
 	info += "[b]Nachtschicht:[/b] Endlosmodus. Erwischen, wischen, durchhalten.%s\n" % ("" if schicht.is_empty() else " Bestwert: [b]%d[/b]" % int(schicht[0].p))
 	info += "Der Spielstand der Geschichte bleibt dabei unberührt."
-	var c: int = await choose("Bonus", ["Der erste Tag", "Einkaufstag", "Katzennacht", "Poltergeist", "Urlaub", "Nachtschicht"], info)
-	if c < 0 or c > 5:
+	var c: int = await choose("Bonus", ["Der erste Tag", "Einkaufstag", "Platzwart", "Katzennacht", "Poltergeist", "Urlaub", "Nachtschicht"], info)
+	if c < 0 or c > 6:
 		ui.title_menu.visible = true
 		return
-	start_game([ERSTTAG, EINKAUF, KATZE, SPUK, URLAUB, SCHICHT][c], 0, true)
+	start_game([ERSTTAG, EINKAUF, ZELT, KATZE, SPUK, URLAUB, SCHICHT][c], 0, true)
 
 func save_to_slot() -> void:
 	ui.pause_menu.visible = false
@@ -554,6 +556,7 @@ const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
 const ERSTTAG := 95       # Der erste Tag (Bonusgeschichte 1973), ebenso
 const EINKAUF := 94       # Einkaufstag in der Winkelgasse (Bonusgeschichte), ebenso
+const ZELT := 93          # Platzwart bei der Quidditch-Weltmeisterschaft (Bonusgeschichte), ebenso
 const SPUK := 97          # Poltergeist (Bonusmodus mit Peeves), ebenso
 
 func start_game(ch: int, step: int, fresh: bool) -> void:
@@ -604,6 +607,12 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	if ch == EINKAUF:
 		load_level("gasse")
 		chapter_ref = Einkaufstag.new(self)
+		start_step = 0
+		await chapter_ref.run()
+		return
+	if ch == ZELT:
+		load_level("zelt")
+		chapter_ref = Platzwart.new(self)
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -750,6 +759,7 @@ func load_level(which: String) -> void:
 	village = null
 	seebad = null
 	gasse = null
+	zeltplatz = null
 	castle = null
 	freeroam = null
 	grounds = null
@@ -799,6 +809,13 @@ func load_level(which: String) -> void:
 		_set_sky("gasse")
 		audio.set_outdoors(true)
 		map_view.set_info(gasse.map_info())
+	elif which == "zelt":
+		zeltplatz = Zeltplatz.new()
+		station = zeltplatz
+		zeltplatz.build(level_root)
+		_set_sky("moor")
+		audio.set_outdoors(true)
+		map_view.set_info(zeltplatz.map_info())
 	elif which == "seebad":
 		seebad = Seebad.new()
 		station = seebad
@@ -910,6 +927,10 @@ const SKIES := {
 	"meerabend": { "gi": 1.2, "top": Color(0.10, 0.18, 0.42), "mid": Color(0.55, 0.42, 0.52), "horizon": Color(1.0, 0.58, 0.30), "ground": Color(0.30, 0.22, 0.22), "energy": 1.0,
 		"dir": Vector3(-0.16, 0.13, -0.97), "disc": Color(1.0, 0.62, 0.30), "halo": 1.6, "moon": 0.0, "stars": 0.12, "cloud": 0.46, "lit": Color(1.0, 0.68, 0.48), "dark": Color(0.36, 0.28, 0.42),
 		"light": Color(1.0, 0.64, 0.38), "le": 2.3, "amb": 0.95, "exp": 1.1, "fog": Color(0.80, 0.50, 0.38), "fd": 0.0010, "fs": 0.06, "vd": 0.0, "va": Color(1.0, 0.82, 0.70), "sat": 1.08 },
+	# Früher Morgen im Moor: Nebel überm Gras, blasse Sonne (Bonusgeschichte „Platzwart“)
+	"moor": { "gi": 1.1, "top": Color(0.24, 0.32, 0.46), "mid": Color(0.52, 0.55, 0.62), "horizon": Color(0.88, 0.76, 0.62), "ground": Color(0.30, 0.29, 0.28), "energy": 1.0,
+		"dir": Vector3(0.82, 0.20, 0.42), "disc": Color(1.0, 0.86, 0.66), "halo": 1.4, "moon": 0.0, "stars": 0.0, "cloud": 0.66, "lit": Color(1.0, 0.88, 0.76), "dark": Color(0.46, 0.46, 0.54),
+		"light": Color(1.0, 0.84, 0.66), "le": 1.7, "amb": 1.15, "exp": 1.1, "fog": Color(0.74, 0.72, 0.70), "fd": 0.006, "fs": 0.18, "vd": 0.022, "va": Color(0.94, 0.92, 0.90), "sat": 1.0 },
 	# Schultag im Schloss und auf den Ländereien: klare Bergluft, nur fern ein Hauch Dunst
 	"tag": { "gi": 1.0, "top": Color(0.22, 0.4, 0.68), "mid": Color(0.5, 0.63, 0.8), "horizon": Color(0.86, 0.87, 0.88), "ground": Color(0.35, 0.34, 0.33), "energy": 1.0,
 		"dir": Vector3(0.7, 0.62, 0.36), "disc": Color(1.0, 0.92, 0.78), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.5, "lit": Color(1.0, 0.98, 0.95), "dark": Color(0.55, 0.58, 0.65),
@@ -995,6 +1016,8 @@ func make_npc(file: String, pos: Vector3, y: float, kind := "student") -> Npc:
 		n.ground = seebad.ground_at
 	elif gasse:
 		n.ground = gasse.ground_at
+	elif zeltplatz:
+		n.ground = zeltplatz.ground_at
 	_map_name(n, file)
 	return n
 
@@ -1458,6 +1481,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == EINKAUF:
 		ui.toast("Überspringen? Die Schlange bei Gringotts überspringt auch keiner.", 2.0)
+		return false
+	if chapter == ZELT:
+		ui.toast("Überspringen? Das versuchen die Leute an der Kloschlange auch.", 2.0)
 		return false
 	if chapter == ERSTTAG:
 		ui.toast("Überspringen? Am ERSTEN Tag?! Pringle guckt schon.", 2.0)

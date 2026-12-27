@@ -176,13 +176,4 @@ for i in range(36):
     a = i / 36 * 2 * pi; o = box("sp", (C(a) * 102, 21, S(a) * 72), (3.0, 42, 3.0), "Stadiongold", 0, -a); o = box("sf", (C(a + pi / 36) * 101.6, 24, S(a + pi / 36) * 71.6), (5.0, 9, 1.0), "Fensterlicht", 0, 0); rot(o, y=-(a + pi / 36) + pi / 2)
     T([(C(a) * 103, 50, S(a) * 73), (C(a) * 104, 64, S(a) * 74)], .5, "Stadiongold", 5); tuch(lambda u, v: (C(a) * 104 + u * 7, 64 - v * 4, S(a) * 74 + S(u * 5) * 1.0), 6, 2, "Fahnenstoff")
 prop("Stadion_Fern")
-# ---- Todessermaske mit Kapuze (sitzt am Kopfknochen, Ursprung Kopfmitte, Blick +z)
-def kap(u, v):     # offene Kapuze: u um den Kopf, v von der Stirnkante nach hinten unten
-    a = (u - .5) * 2 * 2.35; q = v; rx = .125 + .02 * q; ry = .165 + .015 * q; z = .13 - .30 * q; sch = 1 - .92 * max(0, q - .55) / .45 if q > .55 else 1; return (S(a) * rx * sch, C(a) * ry * sch + .02 - .05 * q * q + (.03 * (1 - abs(u - .5) * 2) * (1 - q)), z + welle(u * 2, v * 2, .01))
-o = tuch(kap, 28, 14, "Kapuzenstoff", 80); m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = .008; bake(o)
-def ma(u, v): a = (u - .5) * 2 * 1.25; y = (v - .5) * .235; q = .092 * (1 - .22 * max(0, .5 - v) * 2); return (S(a) * q, y - .01, .045 + C(a) * .075 - .05 * abs(v - .5) ** 2 * 4 * .5 + (.016 * math.exp(-(a * 5) ** 2) * math.exp(-((v - .46) * 6) ** 2)))
-o = tuch(ma, 40, 36, "Silber_Alt", 70); m = o.modifiers.new("s", "SOLIDIFY"); m.thickness = .005; bake(o)
-subtract(o, [prism("cut", (s * .036, .018, .1), "z", [(-.019, -.004), (-.006, -.012), (.014, -.008), (.021, .004), (.006, .012), (-.012, .008)][::(1 if s > 0 else 1)], .2, None, CUT) for s in (-1, 1)] + [rect_cut((-.026 + i * .013, -.068, .1), (.004, .028, .2)) for i in range(5)])
-for s in (-1, 1): T([(s * .058, .055, .098), (s * .072, .01, .088), (s * .062, -.05, .092), (s * .035, -.085, .100)], .0022, "Silber_Alt", 5)
-prop("Todessermaske")
 export(OUT)

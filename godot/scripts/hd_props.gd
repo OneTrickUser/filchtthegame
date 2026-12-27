@@ -102,7 +102,6 @@ static func material(nm: String) -> Material:
 			"Teerpappe": m = _p(Color(0.07, 0.07, 0.072), "painted_plaster_wall", 1.5, 1.0, 1.2)
 			"Leder_Rot": m = _p(Color(0.34, 0.05, 0.04), "brown_leather", 3.0, 0.6)
 			"Stadiongold": m = _p(Color(0.62, 0.44, 0.16), "rusty_metal_02", 0.05, 0.5, 0.3); m.metallic = 0.7; m.emission_enabled = true; m.emission = Color(0.75, 0.48, 0.14); m.emission_energy_multiplier = 0.06
-			"Kapuzenstoff": m = _zelt(Color(0.016, 0.015, 0.02), 0.0)
 			"Wasser_Eimer": m = _s(Color(0.06, 0.10, 0.11), 0.05); m.metallic_specular = 0.7
 			"Backstein": m = _p(Color(0.55, 0.30, 0.22), "brick_4", 1.2, 1.0, 1.0)
 			"Fussmatte": m = _p(Color(0.26, 0.18, 0.10), "hessian_230", 4.0, 1.0, 1.6)
