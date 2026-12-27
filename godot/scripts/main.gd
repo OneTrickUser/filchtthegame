@@ -174,6 +174,9 @@ func _ready() -> void:
 		dev_run = DevRun.new()
 		dev_run.run(self, dev_mode)
 		return
+	if OS.has_feature("verhandlung") or OS.get_environment("VERHANDLUNG") != "":
+		VerhandlungSolo.los(self)
+		return
 	if boot_action == "continue" and not save.is_empty():
 		boot_action = ""
 		start_game(int(save.get("chapter", 1)), int(save.get("step", 0)), false)
@@ -2237,6 +2240,8 @@ func make_portraits(extra: Array = []) -> void:
 	wand.position.z = -5.0
 	cam.add_child(wand)
 	for e in list:
+		if e[0] not in ["filch", "filch_jung", "norris", "koenig", "krummbein", "ruestung"] and not Leute.has(e[1]) and not ResourceLoader.exists(e[1]):
+			continue                                      # abgespeckte Ausgabe: Figur ist nicht dabei
 		var m: Node3D
 		match e[0]:
 			"filch": m = HD.filch()

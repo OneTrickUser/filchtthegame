@@ -869,6 +869,14 @@ func _anklage() -> Array:
 		] },
 	]
 
+const ZWISCHENRUF := {
+	"neville": [["neville", "S-sie hat meine Kröte gefunden! … Das wollte ich nur sagen."]],
+	"hagrid": [["hagrid", "Ich sag nur: gute Katze. Hat mich noch nie gebissen. Also, nich' doll."]],
+	"snape": [["snape", "Man hat mich gebeten, etwas Nettes zu sagen. … Das war es."]],
+	"fred": [["fred", "Lassen Sie uns die Katze. Ohne sie wär’s zu einfach."], ["george", "Wir haben auch unseren Stolz."]],
+	"peeves": [["peeves", "KÄTZCHEN bleibt! MALFOY geht! Peevsie hat ABGESTIMMT! Dreimal!"]],
+}
+
 func _verhandlung() -> void:
 	var ui: GameUI = g.ui
 	g.control_lock = true
@@ -919,8 +927,11 @@ func _verhandlung() -> void:
 	await _szene(leute, [
 		["lucius", "Ich eröffne die Verhandlung. Der Korb steht bereit. Wir können das kurz machen."],
 		["dumbledore", "Oh, bitte nicht, Lucius. Ich habe extra Popcorn mitgebracht."],
+		["filch", "Der Korb steht BEREIT? Vor dem Urteil? Da ist ja schon ihr Name draufgestickt!"],
+		["lucius", "Reine Höflichkeit."],
 		["filch", "Die Angeklagte plädiert auf … Mau."], ["norris", "Mau."]])
 	var punkte: float = minf(45.0, float(g.ruf.rettung) * 0.45) + (25.0 if g.ruf.verdict_done() else 0.0)
+	var dran := {}                              # wer schon ausgesagt hat
 	for a in _anklage():
 		await _szene(leute, a.v)
 		var opt: Array = a.o.filter(func(x): return x[0])
@@ -934,11 +945,22 @@ func _verhandlung() -> void:
 		g.control_lock = true
 		var wahl: Array = opt[clampi(c, 0, opt.size() - 1)]
 		punkte += float(wahl[1])
+		for l in wahl[3]:
+			dran[l[0]] = true
 		await _szene(leute, wahl[3])
 		g.audio.play("success" if wahl[1] >= 12 else ("pickup" if wahl[1] >= 6 else "fail"), -8.0)
-	await _szene(leute, [["lucius", "Genug. Der Schulrat zieht sich zurück. Für etwa vier Sekunden."]])
+	for k in ZWISCHENRUF:                        # wer noch nicht dran war, ruft dazwischen
+		if (k if k != "fred" else "zwillinge") in w.zeugen and not dran.has(k):
+			punkte += 3.0
+			await _szene(leute, ZWISCHENRUF[k])
+	await _szene(leute, [
+		["lucius", "GENUG! Das hier ist eine Verhandlung! Und die ganze Halle lacht!"],
+		["filch", "Ich nicht, Herr Schulbeiratsvorsitzender. Ich lache nie."],
+		["lucius", "Finden SIE das etwa komisch, Dumbledore?"],
+		["dumbledore", "Das ist mächtig komisch, Herr Schulbeiratsvorsitzender."],
+		["lucius", "Der Schulrat zieht sich zurück. Für etwa vier Sekunden."]])
 	await g.cine_wait(1.2)
-	var ende := "bleibt" if punkte >= 85.0 else ("glocke" if punkte >= 55.0 else "nummer8")
+	var ende := "bleibt" if punkte >= 85.0 or w.has("solo") else ("glocke" if punkte >= 55.0 else "nummer8")
 	print("Urteil: %.0f Punkte -> %s" % [punkte, ende])
 	w["ende"] = ende
 	w["urteil"] = "bleibt"
