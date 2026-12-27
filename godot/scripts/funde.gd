@@ -26,12 +26,10 @@ const Y0 := Annex.Y0
 const GY := Grounds.Y
 # feste Plätze je Kapitel: [Art, Ort]
 const PLAETZE := {
-	1: [["stinkbombe", Vector3(-12, 1.2, -16)], ["schal", Vector3(16, 0, 16)], ["karte", Vector3(-17, 1.2, -18)], ["frisbee", Vector3(-18, 1.2, 2)], ["glas", Vector3(18.5, 0, -18)], ["quietsch", Vector3(-8, 0, 17)],
-		["jojo", Vector3(-2.3, 0, -26)], ["riemen", Vector3(2.4, 0, -34.5)], ["schachtel", Vector3(-2.4, 0, -46)], ["zahnrad", Vector3(2.5, 0, -56)],
-		["spiegel", Vector3(13.0, 0, -38)], ["rakete", Vector3(3.0, Y0, -61.2)]],
-	2: [["karte", Vector3(-2.4, 0, -31)], ["schal", Vector3(2.3, 0, -53)], ["glas", Vector3(-15, 1.2, -13)], ["rakete", Vector3(15.3, 0, 15.2)], ["jojo", Vector3(17, 0, -8)],
-		["riemen", Vector3(-21.8, Y0, 14)], ["zahnrad", Vector3(-20.2, Y0, 2)], ["quietsch", Vector3(-21.8, Y0, -9)],
-		["spiegel", Vector3(36.8, Y0 + 5, 0.5)], ["schachtel", Vector3(30, Y0, 18)], ["frisbee", Vector3(19.5, Y0 + 11.6, -4.9)], ["karte", Vector3(9.6, Y0 + 10, 21.0)], ["glas", Vector3(28, Y0 + 15, 22.5)], ["schal", Vector3(12, Y0, -20)]],
+	1: [["stinkbombe", Vector3(-12, 1.2, -16)], ["schal", Vector3(16, 0, 16)], ["frisbee", Vector3(-18, 1.2, 2)],
+		["jojo", Vector3(-2.3, 0, -28)], ["schachtel", Vector3(2.4, 0, -50)], ["spiegel", Vector3(13.0, 0, -38)], ["glas", Vector3(3.0, Y0, -61.2)]],
+	2: [["rakete", Vector3(15.3, 0, 15.2)], ["glas", Vector3(-15, 1.2, -13)], ["schal", Vector3(2.3, 0, -53)], ["riemen", Vector3(-21.8, Y0, 14)], ["quietsch", Vector3(-20.2, Y0, -4)],
+		["spiegel", Vector3(36.8, Y0 + 5, 0.5)], ["zahnrad", Vector3(30, Y0, 18)], ["karte", Vector3(9.6, Y0 + 10, 21.0)], ["frisbee", Vector3(28, Y0 + 15, 22.5)]],
 }
 # ab Kapitel 3 jeden Tag andere: Hof, Korridor, Treppenhaus, Kerker, Bibliothek, Klo, Besenkammer, Ländereien
 const TAGES := [Vector3(-12, 1.2, -16), Vector3(15.3, 0, 15.2), Vector3(-17, 1.2, -18), Vector3(17, 0, -8), Vector3(-8, 0, 17), Vector3(-2.4, 0, -26), Vector3(2.3, 0, -34.5), Vector3(-2.4, 0, -46), Vector3(2.4, 0, -56), Vector3(13, 0, -38),
@@ -44,19 +42,13 @@ var g
 static func zeige(art: String) -> Node3D:
 	var n := Node3D.new()
 	var a: Array = ARTEN[art]
-	n.add_child(HdProps.make(a[2], Vector3.ZERO, 0.0, { "scale": a[3] }))
+	n.add_child(HdProps.make(a[2], Vector3(0, fuss(a[2]) * float(a[3]), 0), 0.0, { "scale": a[3] }))
 	n.set_meta("liegt", true)
-	# leises Glitzern, damit man es auch im Dunkeln findet
-	var s := Sprite3D.new()
-	s.texture = Station.puff_tex()
-	s.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	s.shaded = false
-	s.pixel_size = 0.55 / s.texture.get_width()
-	s.modulate = Color(1.0, 0.82, 0.45, 0.16)
-	s.position.y = 0.12
-	n.set_meta("glanz", s)
-	n.add_child(s)
 	return n
+
+# so weit muss das Modell hoch, damit es auf dem Boden steht (die Stinkbombe hat ihren Ursprung in der Mitte)
+static func fuss(modell: String) -> float:
+	return 0.165 if modell == "Stinkbombe" else 0.0
 
 static func name_von(art: String, n := 1) -> String:
 	return String(ARTEN[art][0]) if n == 1 else "%d %s" % [n, ARTEN[art][1]]
@@ -137,7 +129,7 @@ func spawn() -> void:
 	await g.get_tree().physics_frame
 	if not is_inside_tree():
 		return
-	for i in 9:
+	for i in 6:
 		var p: Vector3 = pl.pop_at(rng.randi() % pl.size())
 		if p.y < GY + 50:
 			p.y = g.ground_at(p.x, p.z, GY + 6.0)

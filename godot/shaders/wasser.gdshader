@@ -12,9 +12,18 @@ uniform float gruetze = 0.0;      // Entengrütze: 0 = keine, 1 = fast zu
 varying vec3 wp;
 float h2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
+// weiches Rauschen ohne sichtbare Kästchen (5. Grad, jede Lage gedreht)
+float vw(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }
 float hgt(vec2 p) {
 	p -= flow * TIME;
-	float s = (vn(p * 3.0 + TIME * 0.35) + vn(p * 5.3 - TIME * 0.5) * 0.6 + vn(p * 11.0 + vec2(TIME, -TIME) * 0.8) * 0.25) * 0.02 * wellen;
+	vec2 q = p + 0.45 * vec2(vw(p * 0.55 + TIME * 0.09), vw(p * 0.55 + 9.0 - TIME * 0.11));
+	const mat2 R = mat2(vec2(0.764, 0.645), vec2(-0.645, 0.764));
+	float s = 0.0, a = 1.0, f = 1.35;
+	for (int i = 0; i < 5; i++) {
+		s += a * vw(q * f + vec2(0.55, 0.25) * TIME * (0.5 + 0.25 * float(i)));
+		q = R * q; f *= 1.87; a *= 0.50;
+	}
+	s *= 0.021 * wellen;
 	float r = distance(p + flow * TIME, ring);
 	return s + (r < 3.0 ? sin(r * 26.0 - TIME * 9.0) * 0.006 * exp(-r * 1.6) : 0.0);
 }
@@ -33,6 +42,9 @@ void fragment() {
 		vec2 fw = max(abs(dFdx(wp.xz)), abs(dFdy(wp.xz)));
 		float fern = smoothstep(0.03, 0.30, max(fw.x, fw.y));
 		nw = normalize(mix(nw, vec3(0.0, 1.0, 0.0), fern * 0.96));
+		// flach über das Wasser geschaut: Wellen kippen sonst unter den Horizont und spiegeln den Boden (gelbgrüne Flecken)
+		float steil = clamp((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).y * 2.2, 0.12, 1.0);
+		nw = normalize(vec3(nw.x * steil, nw.y, nw.z * steil));
 		NORMAL = normalize((VIEW_MATRIX * vec4(nw, 0.0)).xyz);
 		fr = 0.04 + 0.96 * pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 5.0);
 		float r = distance(wp.xz, ring);

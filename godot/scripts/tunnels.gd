@@ -38,7 +38,8 @@ func _hole(p: Node3D, c: Vector3, size: Vector2, m: Material, flat := false) -> 
 	m.set_shader_parameter("size", size)
 	m.set_shader_parameter("bogen", 0.0 if flat else 1.0)
 	m.set_shader_parameter("zacken", 0.0 if flat else 0.05)
-	m.set_shader_parameter("tiefe", 2.6 if flat else 5.0)
+	m.set_shader_parameter("tiefe", 3.4 if flat else 5.0)
+	m.set_shader_parameter("leiter", 1.0 if flat else 0.0)
 	m.set_shader_parameter("stein", HdMat.tex(HdMat.TEX_STEIN, "diff"))
 	mi.material_override = m
 	mi.position = c
@@ -61,9 +62,11 @@ func _build(d: Dictionary) -> void:
 			mover.position = Vector3(0, 2.55, 0.03)
 			mover.add_child(HdProps.make("Wandteppich", Vector3.ZERO))
 		"statue":
-			hole = _hole(n, Vector3(0, 1.0, -float(d.wand)), Vector2(1.05, 2.0), dark)
+			hole = _hole(n, Vector3(0, 0.008, 0.3), Vector2(0.80, 0.64), dark, true)      # Schacht genau unter dem Sockel, etwas kleiner als er
 			if d.id == "treppen":        # steinerne Ritterrüstung
-				mover.add_child(HdProps.make("Statue_Sockel", Vector3.ZERO))
+				var sockel := HdProps.make("Statue_Sockel", Vector3.ZERO)
+				mover.add_child(sockel)
+				Annex.fest(sockel, 0.05)
 				var kn: Node3D = load("res://assets/env/ruestung_lose.glb").instantiate()
 				for mi in kn.find_children("*", "MeshInstance3D", true, false):
 					(mi as MeshInstance3D).material_override = HdProps.material("Skulptur")
@@ -71,7 +74,9 @@ func _build(d: Dictionary) -> void:
 				kn.scale = Vector3.ONE * 0.86
 				mover.add_child(kn)
 			else:
-				mover.add_child(HdProps.make("Statue_Hexe", Vector3.ZERO))
+				var hexe := HdProps.make("Statue_Hexe", Vector3.ZERO)
+				mover.add_child(hexe)
+				Annex.fest(hexe, 0.1)
 		"stone":
 			hole = _hole(n, Vector3(0, 0.5, 0.012), Vector2(0.8, 1.0), dark)
 			mover.add_child(HdProps.make("Loser_Stein", Vector3.ZERO, 0.0, { "size": Vector3(0.92, 1.1, 0.16) }))
@@ -223,12 +228,49 @@ func _offer_use(e: Dictionary) -> void:
 		_offer_use(e)
 	e.it = g.add_interact({ "pos": e.def.stand, "r": 1.4, "label": "Geheimgang benutzen", "on_done": use, "extra": true })
 
+func _schacht(e: Dictionary) -> bool:
+	return e.def.kind in ["statue", "trapdoor"]
+
+# Mitte der Öffnung auf dem Boden (Schacht) bzw. Fuß der Wandöffnung
+func _loch(e: Dictionary) -> Vector3:
+	var n: Node3D = e.node
+	return n.global_transform * Vector3(0, 0, 0.3 if e.def.kind == "statue" else 0.0)
+
+func _hinein(e: Dictionary) -> void:
+	var f = g.filch
+	var l := _loch(e)
+	f.sneaking = false
+	if _schacht(e):
+		f.gefuehrt([[Vector3(l.x, e.def.stand.y, l.z), 0.75], [Vector3(l.x, e.def.stand.y - 2.0, l.z), 1.5, true]])
+	else:
+		var v: Vector3 = l - e.def.stand
+		f.gefuehrt([[e.def.stand + v * 1.75, 1.1]])
+
+func _heraus(e: Dictionary) -> void:
+	var f = g.filch
+	var l := _loch(e)
+	var st: Vector3 = e.def.stand
+	if _schacht(e):
+		g.place_actor(f, Vector3(l.x, st.y - 1.7, l.z), float(e.def.yaw))
+		f.gefuehrt([[Vector3(l.x, st.y, l.z), 1.3, true], [st, 0.7]])
+	else:
+		g.place_actor(f, st + (l - st) * 1.75, float(e.def.yaw))
+		f.gefuehrt([[st, 1.1]])
+
 func _use(e: Dictionary) -> void:
 	var opts: Array = []
 	for id in items:
 		if id != e.def.id and id in g.tunnels_found:
 			opts.append(items[id])
+	# erst geht das Versteck auf, dann kommt die Frage
+	g.control_lock = true
+	g.filch.input_dir = Vector3.ZERO
+	g.filch.yaw = d_von_yaw(e)
+	_open(e, true)
+	await g.wait(1.1)
 	if opts.is_empty():
+		g.control_lock = false
+		_close(e, 2.2)
 		g.ui.toast("Der Gang führt in die Dunkelheit … aber zu keinem Ausgang, den du kennst. Finde weitere Geheimgänge!", 3.5)
 		return
 	var names: Array = []
@@ -236,25 +278,27 @@ func _use(e: Dictionary) -> void:
 		names.append(o.def.name)
 	var pick: int = await g.choose("Geheimgang – wohin?", names)
 	if pick < 0:
+		g.control_lock = false
+		_close(e, 0.2)
 		return
-	var d: Dictionary = opts[pick].def
-	g.control_lock = true
-	g.audio.play("whoosh", -8.0, 0.5)
-	g.filch.yaw = d_von_yaw(e)
-	_open(e, true)
-	await g.wait(1.5)
-	await g.ui.fade(1.0, 0.35)
-	_close(e)
 	var dest: Dictionary = opts[pick]
+	var d: Dictionary = dest.def
+	g.control_lock = true
+	_hinein(e)
+	await g.wait(1.55 if _schacht(e) else 0.6)
+	await g.ui.fade(1.0, 0.45)
+	g.filch.gang = []
+	_close(e)
 	_open(dest, false)
-	_close(dest, 1.6)
-	var face: float = d.yaw          # kommt aus der Wand heraus
-	g.place_actor(g.filch, d.stand, face)
+	_heraus(dest)
+	var face: float = d.yaw          # kommt aus der Öffnung heraus
 	g.place_actor(g.cat, d.stand + Vector3(cos(face), 0, -sin(face)) * 0.8, face)
-	g.set_camera_behind(g.filch)
-	g.update_camera(1.0)
+	g.camera_auf(d.stand, face)
 	await g.get_tree().process_frame
 	g.ui.fade(0.0, 0.4)
+	while not g.filch.gang.is_empty():
+		await g.get_tree().process_frame
+	_close(dest, 0.4)
 	g.control_lock = false
 	g.ui.toast(d.name, 1.6)
 

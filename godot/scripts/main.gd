@@ -1123,6 +1123,10 @@ func place_actor(a: Actor, p: Vector3, yaw = null) -> void:
 func set_camera_behind(a: Actor) -> void:
 	cam_yaw = a.yaw + PI
 
+func camera_auf(p: Vector3, yaw: float) -> void:      # Kamera hinter eine Stelle setzen, ohne Schwenk dorthin
+	cam_yaw = yaw + PI
+	cam_pivot.global_position = p + Vector3.UP * 1.55
+
 func switch_actor(to: Actor) -> void:
 	if to == active:
 		return
@@ -1294,6 +1298,8 @@ func update_camera(dt: float) -> void:
 	if active == filch and filch.sneaking:
 		h = 1.25
 	var tgt := active.global_position + Vector3.UP * h
+	if not active.gang.is_empty():
+		tgt.y = active.gang_y + h
 	var koop_extra := 0.0
 	if koop and koop.on() and not in_cine:
 		# Koop: Kamera zwischen Filch und Katze, weiter weg je größer der Abstand
@@ -1619,19 +1625,22 @@ func cat_follow(dt: float) -> void:
 		cat_stuck = 0.0
 
 # ---------------- Aufgaben-Werkzeuge ----------------
+var nebenszene := false      # Erinnerung o. Ä. läuft: die Geschichte wartet so lange
 func wait_until(cond: Callable) -> void:
-	while not cond.call():
+	while nebenszene or not cond.call():
 		await get_tree().process_frame
 
 func wait(sec: float) -> void:
 	var end := t + sec
-	while t < end:
+	while t < end or nebenszene:
 		await get_tree().process_frame
 
 func say(lines: Array) -> void:
+	while nebenszene or ui.spricht:
+		await get_tree().process_frame
 	control_lock = true
 	await ui.say(lines)
-	control_lock = false
+	control_lock = in_cine
 	last_say = t
 
 func skip_task() -> bool:
@@ -2077,9 +2086,7 @@ func add_pickup(id: String, node: Node3D, pos: Vector3, on_pick: Callable) -> vo
 func update_pickups(dt: float) -> void:
 	for p in pickups.duplicate():
 		var n: Node3D = p.node
-		if n.has_meta("liegt"):
-			(n.get_meta("glanz") as Sprite3D).modulate.a = 0.14 + 0.1 * sin(t * 2.6 + n.position.x)
-		else:
+		if not n.has_meta("liegt"):
 			n.rotation.y += dt * 2.0
 			n.position.y = p.base + 0.25 + sin(t * 3.0 + p.base * 7.0) * 0.12
 		var fp := filch.global_position
@@ -2251,6 +2258,13 @@ func make_portraits(extra: Array = []) -> void:
 		else:
 			hp.y += e[2]
 		var dist: float = e[3] / tan(deg_to_rad(cam.fov / 2.0))
+		if e[0] in ["norris", "krummbein"]:      # Katzen ganz zeigen: schräg von vorn, vom Ohr bis zur Pfote
+			m.rotation.y = 0.75
+			await get_tree().process_frame
+			await get_tree().process_frame
+			var kopf := _head_pos(m)
+			hp = Vector3(lerpf(m.global_position.x, kopf.x, 0.45), (kopf.y + 0.02) * 0.56, 0.0)
+			dist = maxf(kopf.y * 0.74, 0.29) / tan(deg_to_rad(cam.fov / 2.0))
 		cam.global_position = Vector3(hp.x, hp.y + 0.03, hp.z + dist)
 		cam.look_at(hp)
 		if DisplayServer.get_name() == "headless":       # Logiktests ohne Bild
@@ -2263,6 +2277,9 @@ func make_portraits(extra: Array = []) -> void:
 		await get_tree().process_frame
 	vp.queue_free()
 	ui.portraits["brief"] = _letter_icon()
+	if OS.get_environment("PORTRAETS") != "":
+		for k in ui.portraits:
+			(ui.portraits[k] as Texture2D).get_image().save_png(OS.get_environment("PORTRAETS") + "/" + k + ".png")
 	ui.set_char(active == cat and cat != null)
 
 # Porträt für Briefe: Pergament-Umschlag mit grünem Wachssiegel (Schulrat)

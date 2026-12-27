@@ -308,7 +308,7 @@ func step_sneak(fresh: bool) -> void:
 		["percy", "Wenn er Sie kommen sieht, versteckt er sie. Sie müssen sich anschleichen."],
 		["filch", "Ich bin so auffällig unauffällig."],
 	])
-	ui.tip("Drück [b]C[/b] zum [b]Schleichen[/b] (nochmal C oder Shift beendet es). Bleib hinter den Koffern, wenn er sich umdreht. Dann [b]E[/b]!", 11.0)
+	ui.tip("Drück [b]C[/b] zum [b]Schleichen[/b] (nochmal [b]C[/b] = aufstehen). Bleib hinter den Koffern, wenn er sich umdreht. Dann [b]E[/b]!", 11.0)
 	ui.set_objective("Schleich dich an den Schüler heran und nimm ihm die [b]Stinkbombe[/b] ab.")
 	K.armed = true
 	var mk = g.add_marker(func(): return kid.global_position)

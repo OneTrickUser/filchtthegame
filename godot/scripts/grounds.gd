@@ -80,6 +80,37 @@ func solid(x0: float, x1: float, z0: float, z1: float, b: float, t: float, mat: 
 	if mat:
 		st.box(v((x0 + x1) / 2.0, (b + t) / 2.0, (z0 + z1) / 2.0), Vector3(x1 - x0, t - b, z1 - z0), mat, false)
 
+# Fels oder Stamm: die Trefferfläche ist die Form selbst (konvexe Hülle), nicht ein Kasten in voller Höhe. Für Sichtlinien und Karte bleibt ein Kasten gemeldet.
+func form_koerper(mi: MeshInstance3D, melden := true) -> void:
+	var b := StaticBody3D.new()
+	b.collision_layer = 5
+	var cs := CollisionShape3D.new()
+	var pts := PackedVector3Array()
+	var tr := mi.global_transform
+	var ab := AABB(tr * mi.mesh.get_aabb().get_center(), Vector3.ZERO)
+	for p in (mi.mesh.create_convex_shape(true, true) as ConvexPolygonShape3D).points:
+		pts.append(tr * p - tr.origin)
+		ab = ab.expand(tr * p)
+	var sh := ConvexPolygonShape3D.new()
+	sh.points = pts
+	cs.shape = sh
+	b.add_child(cs)
+	add_child(b)
+	b.global_transform = Transform3D(Basis(), tr.origin)
+	if not melden:
+		return
+	var k := ab.grow(-0.12)
+	castle.colliders.append({ "minX": k.position.x, "maxX": k.end.x, "minZ": k.position.z, "maxZ": k.end.z, "top": ab.end.y - 0.15, "bottom": Y })
+	castle._cells_dirty = true
+
+# Oberkante eines Modells an der Stelle x/z (NAN: daneben)
+static func oben_auf(mi: MeshInstance3D, x: float, z: float) -> float:
+	var inv := mi.global_transform.affine_inverse()
+	var tm := mi.mesh.generate_triangle_mesh()
+	var hoch := mi.global_position.y + 30.0
+	var r: Dictionary = tm.intersect_segment(inv * Vector3(x, hoch, z), inv * Vector3(x, mi.global_position.y - 2.0, z))
+	return NAN if r.is_empty() else (mi.global_transform * (r.position as Vector3)).y
+
 func wall_line(a: Vector2, b: Vector2, h := 3.0) -> void:
 	# unsichtbare Begrenzung (z. B. Seeufer, Waldrand)
 	castle.add_box_collider({ "minX": minf(a.x, b.x) - 0.3, "maxX": maxf(a.x, b.x) + 0.3, "minZ": minf(a.y, b.y) - 0.3, "maxZ": maxf(a.y, b.y) + 0.3,
@@ -92,6 +123,8 @@ func pr(name: String, p: Vector3, yaw := 0.0, o := {}, schnee := true) -> MeshIn
 		o["schnee"] = W
 	var mi := HdProps.make(name, p, yaw, o)
 	add_child(mi)
+	if name in ["Fels_A", "Fels_B", "Fels_C", "Fels_D", "Baumstumpf"] and mi.mesh.get_aabb().size.y * mi.scale.y > 0.3:
+		form_koerper(mi, false)
 	return mi
 
 func licht(p: Vector3, col: Color, e: float, r: float) -> OmniLight3D:
@@ -300,7 +333,7 @@ func _hut() -> void:
 	var c := HUT
 	var dd := Vector2(HUT_DOOR.x - c.x, HUT_DOOR.z - c.z).normalized()
 	var yaw := atan2(dd.x, dd.y)          # Tür zum Schloss hin
-	pr("Huette", c, yaw)
+	huette = pr("Huette", c, yaw)
 	castle.add_box_collider({ "minX": c.x - 3.5, "maxX": c.x + 3.5, "minZ": c.z - 3.5, "maxZ": c.z + 3.5, "top": Y + 3.4, "bottom": Y }, true, 5)
 	var dreh := Basis(Vector3.UP, yaw)
 	pr("Laterne_Arm", c + dreh * Vector3(1.25, 2.2, 3.62), yaw, { "scale": 1.2 }, false)
@@ -340,6 +373,92 @@ func _hut() -> void:
 	for e in [[Vector2(-31, 36.5), Vector2(-23, 36.5)], [Vector2(-31, 43.5), Vector2(-23, 43.5)], [Vector2(-31, 36.5), Vector2(-31, 43.5)], [Vector2(-23, 36.5), Vector2(-23, 43.5)]]:
 		_fence(e[0], e[1])
 	put_sign("Hagrid – Wildhüter", HUT_DOOR + Vector3(2.4, 1.4, 1.6), -0.85 + PI, 30)
+
+# Hüttentür: das Türblatt steckt im Hüttenmodell. Beim ersten Öffnen wird es herausgelöst und hängt dann an einer Angel.
+var huette: Node3D
+var _tuer: Node3D
+func huettentuer() -> Node3D:
+	if _tuer:
+		return _tuer
+	var mi := (huette if huette is MeshInstance3D else huette.find_children("*", "MeshInstance3D", true, false)[0]) as MeshInstance3D
+	var alt := mi.mesh
+	var rest := ArrayMesh.new()
+	var blatt := ArrayMesh.new()
+	var angel := Vector3(-0.71, 0.0, 3.62)
+	for i in alt.get_surface_count():
+		var a := alt.surface_get_arrays(i)
+		var V: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		var ia := PackedInt32Array()
+		var ib := PackedInt32Array()
+		for k in range(0, idx.size(), 3):
+			var drin := true
+			for q in 3:
+				var v := V[idx[k + q]]
+				if absf(v.x) > 0.735 or v.y < 0.0 or v.y > 2.47 or v.z < 3.565 or v.z > 3.76:
+					drin = false
+					break
+			(ib if drin else ia).append_array(idx.slice(k, k + 3))
+		var mat := mi.get_active_material(i)
+		for e in [[rest, ia, Vector3.ZERO], [blatt, ib, angel]]:
+			if (e[1] as PackedInt32Array).is_empty():
+				continue
+			var b := a.duplicate()
+			b[Mesh.ARRAY_INDEX] = e[1]
+			var W := V.duplicate()
+			if e[2] != Vector3.ZERO:
+				for k in W.size():
+					W[k] -= e[2]
+			b[Mesh.ARRAY_VERTEX] = W
+			(e[0] as ArrayMesh).add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, b)
+			(e[0] as ArrayMesh).surface_set_material((e[0] as ArrayMesh).get_surface_count() - 1, mat)
+	for i in alt.get_surface_count():
+		mi.set_surface_override_material(i, null) if i < mi.get_surface_override_material_count() else null
+	mi.mesh = rest
+	_tuer = Node3D.new()
+	mi.add_child(_tuer)
+	_tuer.position = angel
+	var tb := MeshInstance3D.new()
+	tb.mesh = blatt
+	_tuer.add_child(tb)
+	# dahinter: warmer Schein aus der Stube
+	var innen := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1.44, 2.42)
+	innen.mesh = qm
+	var im := StandardMaterial3D.new()
+	im.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var gr := GradientTexture2D.new()
+	gr.fill = GradientTexture2D.FILL_RADIAL
+	gr.fill_from = Vector2(0.62, 0.72); gr.fill_to = Vector2(0.05, 0.0)
+	gr.gradient = Gradient.new()
+	gr.gradient.set_color(0, Color(0.85, 0.42, 0.14)); gr.gradient.set_color(1, Color(0.045, 0.022, 0.012))
+	im.albedo_texture = gr
+	innen.material_override = im
+	innen.position = Vector3(0, 1.22, 3.585)
+	mi.add_child(innen)
+	return _tuer
+
+# Hagrid (oder wer sonst) kommt aus der Hütte: Tür auf, zwei Schritte heraus, Tür zu
+func aus_der_huette(n: Npc, wohin: Vector3) -> void:
+	var t := huettentuer()
+	var drin := (t.get_parent() as Node3D).global_transform * Vector3(0, 0, 2.7)
+	var schwelle := (t.get_parent() as Node3D).global_transform * Vector3(0, 0, 4.6)
+	n.global_position = Vector3(drin.x, wohin.y, drin.z)
+	n.face_point(schwelle)
+	g.audio.play("quietsch", -10.0, 0.7)
+	var tw := create_tween()
+	tw.tween_property(t, "rotation:y", -1.75, 0.8).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	await tw.finished
+	n.go([Vector3(schwelle.x, wohin.y, schwelle.z), wohin], 1.7)
+	var t0: float = g.t
+	while is_instance_valid(n) and not n.arrived() and g.t - t0 < 5.0:
+		if g.cine_skip:
+			break
+		await get_tree().process_frame
+	var zu := create_tween()
+	zu.tween_property(t, "rotation:y", 0.0, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	zu.tween_callback(func(): g.audio.play("clank", -8.0, 0.5))
 
 func _fence(a: Vector2, b: Vector2) -> void:
 	var d := b - a

@@ -123,12 +123,30 @@ func toggle_music() -> bool:
 		music.stop()
 	return music_on
 
+# Erinnerungen, Träume: gar kein Wind
+var stille := false:
+	set(v):
+		stille = v
+		set_outdoors(outdoors)
+
 func set_outdoors(v: bool) -> void:
 	outdoors = v
 	var tw := create_tween()
-	tw.tween_property(wind, "volume_db", -18.0 if v else -28.0, 1.0)
+	tw.tween_property(wind, "volume_db", -60.0 if stille or not v else -20.0, 1.0)
+
+# „clank“ war früher ein einziger Metallklang für alles; jetzt entscheidet die Tonhöhe des Aufrufs, was da aufschlägt
+const EFFEKT_DB := -3.0       # alle Effekte etwas leiser
+var _reihum := 0
 
 func play(name: String, vol_db := 0.0, pitch := 1.0, bus := "Effekte") -> void:
+	if name == "clank":
+		_reihum = (_reihum + 1 + randi() % 2) % 3
+		var art := "wumms" if pitch < 0.72 else ("klirr" if pitch > 1.25 else "blech")
+		name = art + str(_reihum)
+		pitch = clampf(pitch * { "wumms": 1.75, "klirr": 0.68, "blech": 1.0 }[art], 0.75, 1.35)
+		vol_db -= { "wumms": 0.0, "klirr": 1.0, "blech": 3.0 }[art]
+	if bus == "Effekte":
+		vol_db += EFFEKT_DB
 	if not cache.has(name):
 		cache[name] = load("res://audio/%s.wav" % name)
 	for p: AudioStreamPlayer in players:

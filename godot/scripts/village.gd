@@ -89,7 +89,6 @@ func _grass_mat() -> Material:
 func build_ground() -> void:
 	# Hof + Weg-Gelände (Oberkante 0), Gleisbett liegt tiefer
 	box(Vector3(31.2, -0.5, -55), Vector3(67.2, 1.0, 170), M.grass)             # x -2.6..65
-	box(Vector3(-35, -0.5, -107.5), Vector3(60, 1.0, 65), M.grass)              # Westen hinter dem Zugende
 	box(Vector3(-35, -0.5, -20), Vector3(52, 1.0, 100), M.grass)                # hinter dem Gleis
 	# Bahnsteig
 	box(Vector3(1.2, -0.54, -22), Vector3(7.6, 1.1, 64), M.slab)   # 1 cm über der Wiese (kein Flimmern)
@@ -100,9 +99,196 @@ func build_ground() -> void:
 	for i in 58:
 		box(Vector3(-4.2, -1.07, 13.5 - i * 1.5), Vector3(2.4, 0.08, 0.25), M.wood, false)
 	add_collider(Vector3(-2.6, 0.6, -22), Vector3(0.1, 1.2, 64))
-	# See im Westen
-	var lake := box(Vector3(-30, 0.02, -95), Vector3(56, 0.02, 60), M.water, false)
+	build_lake()
+
+# ---------------- See, Ufer und Bahndamm ----------------
+const SEE_Y := -1.65           # Wasserspiegel (Schienenoberkante liegt bei -0.92)
+const LAND := Rect2(-150, -140, 147.4, 70)      # Gelände westlich des Weges (Ostkante x = -2.6, Südkante z = -70)
+# Gleis: am Seeufer entlang, in weitem Bogen auf einem Damm über den See und im Westen zwischen den Hügeln hinaus
+const GLEIS := [Vector2(-4.2, -66), Vector2(-4.2, -71), Vector2(-5.6, -78), Vector2(-10, -85.5), Vector2(-18, -91), Vector2(-31, -94.5), Vector2(-50, -96), Vector2(-75, -95), Vector2(-105, -91), Vector2(-150, -84)]
+const BRUECKE_GLEIS := [24.0, 40.0]             # Eisenbrücke im Damm (Weglänge ab GLEIS[1]), hier fließt das Wasser durch
+var _gleis: Array = []
+
+static func _welle(t: float, k: float) -> float:
+	return sin(t * 0.17 + k) * 0.55 + sin(t * 0.41 + k * 2.3) * 0.3 + sin(t * 0.97 + k * 4.1) * 0.15
+
+# Abstand ins Wasser hinein (>0 = See)
+func _see(x: float, z: float) -> float:
+	var ost := -5.0 + _welle(z, 0.7) * 1.7 - x
+	var sued := -78.0 + _welle(x, 2.0) * 3.0 + 4.0 * smoothstep(-20.0, -60.0, x) - z
+	var nord := z + 133.0 + _welle(x, 4.4) * 3.5
+	var west := x + 112.0 + _welle(z, 1.4) * 6.0
+	return minf(minf(ost, sued), minf(nord, west))
+
+# [Abstand zum Gleis, Weglänge]
+func _gleis_nah(p: Vector2) -> Vector2:
+	var best := Vector2(1e9, 0)
+	var len := 0.0
+	for i in _gleis.size() - 1:
+		var a: Vector2 = _gleis[i]
+		var ab: Vector2 = _gleis[i + 1] - a
+		var k := clampf((p - a).dot(ab) / ab.length_squared(), 0.0, 1.0)
+		var d := p.distance_to(a + ab * k)
+		if d < best.x:
+			best = Vector2(d, len + ab.length() * k)
+		len += ab.length()
+	return best
+
+func land_y(x: float, z: float) -> float:
+	if x > LAND.end.x or z > LAND.end.y or z < LAND.position.y:
+		return 0.0
+	var h := -4.2 * smoothstep(-2.6, 7.5, _see(x, z) + 0.35 * sin(x * 1.7 + z * 0.9) * sin(z * 1.3))
+	var g := _gleis_nah(Vector2(x, z))
+	if g.x < 9.0:
+		var damm := -1.17 - maxf(0.0, g.x - 2.3) * 0.62
+		if g.y > BRUECKE_GLEIS[0] and g.y < BRUECKE_GLEIS[1]:
+			var rein := minf(g.y - BRUECKE_GLEIS[0], BRUECKE_GLEIS[1] - g.y)
+			damm = maxf(-4.2, damm - rein * 1.6)
+		h = maxf(h, damm) if h < -1.17 else lerpf(-1.17, h, smoothstep(2.4, 4.6, g.x))
+	return minf(h, 0.0)
+
+func build_lake() -> void:
+	_gleis = spline(GLEIS, 2.0)
+	# Gelände: vorn feines Raster, hinten grob
+	var xs: Array = []
+	var x := LAND.end.x
+	while x > LAND.position.x:
+		xs.append(x)
+		x -= 0.6 if x > -22.0 else (1.5 if x > -50.0 else 4.0)
+	xs.append(LAND.position.x)
+	var zs: Array = []
+	var z := LAND.end.y
+	while z > LAND.position.y:
+		zs.append(z)
+		z -= 0.8
+	zs.append(LAND.position.y)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for zz in zs:
+		for xx in xs:
+			var e := 0.25
+			st.set_normal(Vector3(land_y(xx - e, zz) - land_y(xx + e, zz), 2.0 * e, land_y(xx, zz - e) - land_y(xx, zz + e)).normalized())
+			var yy := land_y(xx, zz)
+			st.set_color(Color(0, 1.0 - smoothstep(-0.9, -0.15, yy) if _gleis_nah(Vector2(xx, zz)).x > 5.0 else 0.75, 0))
+			st.add_vertex(Vector3(xx, yy, zz))
+	var w := xs.size()
+	for j in zs.size() - 1:
+		for i in w - 1:
+			var a := j * w + i
+			for q in [a, a + 1, a + w, a + 1, a + w + 1, a + w]:
+				st.add_index(q)
+	var mi := MeshInstance3D.new()
+	mi.name = "Seeufer"
+	mi.mesh = st.commit()
+	mi.material_override = HdMat.terrain(Color(0.17, 0.21, 0.10), Color(0.19, 0.215, 0.105), Color(0.25, 0.24, 0.23), Color(0.24, 0.20, 0.15))
+	root.add_child(mi)
+	# Wasser
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(118, 66)
+	var lake := MeshInstance3D.new()
+	lake.mesh = pm
+	lake.material_override = M.water
+	lake.position = Vector3(-62, SEE_Y, -106)
 	lake.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(lake)
+	_gleis_bauen()
+	# Bachmündung: das Wasser läuft über die Uferböschung in den See
+	var bm := SurfaceTool.new()
+	bm.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 13:
+		var bx := -2.55 - i * 0.5
+		var br := lerpf(STREAM.size.y / 2.0, 3.6, i / 12.0)
+		for sd in 9:
+			var bz: float = STREAM.get_center().y + (sd / 4.0 - 1.0) * br
+			bm.set_normal(Vector3(-0.3, 1, 0).normalized())
+			bm.add_vertex(Vector3(bx, maxf(land_y(bx, bz) + 0.085, SEE_Y - 0.05), bz))
+	for i in 12:
+		for sd in 8:
+			var a := i * 9 + sd
+			for q in [a, a + 1, a + 9, a + 1, a + 10, a + 9]:
+				bm.add_index(q)
+	var bmi := MeshInstance3D.new()
+	bmi.mesh = bm.commit()
+	var wm: ShaderMaterial = M.water.duplicate()
+	wm.set_shader_parameter("flow", Vector2(-2.2, 0.0))
+	wm.set_shader_parameter("wellen", 2.6)
+	bmi.material_override = wm
+	bmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(bmi)
+	# unsichtbare Grenze an der Böschung
+	add_collider(Vector3(-3.1, 1.5, -97.5), Vector3(0.2, 5.0, 87.0))
+
+func _gleis_bauen() -> void:
+	# Bettung, Schwellen und Schienen entlang der Kurve
+	var bett := SurfaceTool.new(); bett.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var schwellen: Array = []
+	var schienen: Array = []
+	var len := 0.0
+	var naechste := 0.0
+	for i in range(1, _gleis.size()):
+		var a: Vector2 = _gleis[i - 1]
+		var b: Vector2 = _gleis[i]
+		var d := (b - a).normalized()
+		var n := Vector2(-d.y, d.x)
+		var L := a.distance_to(b)
+		if b.y > -74.0:      # davor liegt das gerade Gleisbett des Bahnhofs
+			continue
+		var bas := Basis(Vector3.UP, atan2(d.x, d.y))
+		var m := (a + b) / 2.0
+		for sd: float in [-0.72, 0.72]:
+			schienen.append(Transform3D(bas * Basis.from_scale(Vector3(1, 1, L + 0.06)), Vector3(m.x + n.x * sd, -1.0, m.y + n.y * sd)))
+		while naechste < L:
+			var p := a.lerp(b, naechste / L)
+			schwellen.append(Transform3D(bas, Vector3(p.x, -1.07, p.y)))
+			naechste += 0.75
+		naechste -= L
+		var q := [Vector3(a.x + n.x * 1.9, -1.1, a.y + n.y * 1.9), Vector3(a.x - n.x * 1.9, -1.1, a.y - n.y * 1.9), Vector3(b.x - n.x * 1.9, -1.1, b.y - n.y * 1.9), Vector3(b.x + n.x * 1.9, -1.1, b.y + n.y * 1.9)]
+		for k in [0, 1, 2, 0, 2, 3]:
+			bett.set_normal(Vector3.UP); bett.add_vertex(q[k])
+	var bmi := MeshInstance3D.new()
+	bmi.mesh = bett.commit()
+	var gm: Material = M.gravel.duplicate()
+	if gm is BaseMaterial3D:
+		(gm as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_DISABLED
+	bmi.material_override = gm
+	root.add_child(bmi)
+	for e in [[schwellen, Vector3(2.4, 0.08, 0.25), M.wood], [schienen, Vector3(0.08, 0.16, 1.0), M.steel]]:
+		var bx := BoxMesh.new()
+		bx.size = e[1]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = bx
+		mm.instance_count = e[0].size()
+		for k in e[0].size():
+			mm.set_instance_transform(k, e[0][k])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.material_override = e[2]
+		root.add_child(mmi)
+	# Eisenbrücke im Damm: Träger, Geländer, Steinpfeiler
+	len = 0.0
+	for i in range(1, _gleis.size()):
+		var a: Vector2 = _gleis[i - 1]
+		var b: Vector2 = _gleis[i]
+		var L := a.distance_to(b)
+		var mitte := len + L / 2.0
+		len += L
+		if mitte < BRUECKE_GLEIS[0] - 1.0 or mitte > BRUECKE_GLEIS[1] + 1.0:
+			continue
+		var d := (b - a).normalized()
+		var n := Vector2(-d.y, d.x)
+		var yaw := atan2(d.x, d.y)
+		var m := (a + b) / 2.0
+		for sd: float in [-1.95, 1.95]:
+			var c := m + n * sd
+			for t in [[-1.28, 0.62, 0.16], [0.06, 0.07, 0.07], [-0.42, 0.05, 0.05]]:
+				var tr := box(Vector3(c.x, t[0], c.y), Vector3(t[2], t[1], L + 0.1), M.iron, false)
+				tr.rotation.y = yaw
+			var po := box(Vector3(a.x + n.x * sd, -0.45, a.y + n.y * sd), Vector3(0.09, 1.1, 0.09), M.iron, false)
+			po.rotation.y = yaw
+		if i % 3 == 0:
+			var pf := box(Vector3(a.x, -2.9, a.y), Vector3(3.6, 2.7, 1.1), M.stone, false)
+			pf.rotation.y = yaw
 
 # ---------------- Bahnhof ----------------
 func build_station() -> void:
@@ -127,7 +313,7 @@ func build_station() -> void:
 	for i in 3:
 		var c := coach(Vector3(12.8, 0, -22.0 - i * 6.5), PI)
 		coaches.append(c)
-	spots.board_door = Vector3(-2.0, 0, -24.0)
+	spots.board_door = Vector3(-2.0, 0, -16.4)      # hier ist wirklich eine Tür
 	spots.van_door = Vector3(-2.0, 0, -8.0)
 
 func coach(p: Vector3, rot_y: float) -> Node3D:
@@ -301,9 +487,10 @@ func build_gate() -> void:
 	ol.shadow_normal_bias = 2.5
 	root.add_child(ol)
 	# Mauer links und rechts
-	box(Vector3((g.x - 3.6 - 45.0) / 2.0, 1.5, g.z), Vector3(g.x - 3.6 + 45.0, 3.0, 0.8), M.stone)
+	box(Vector3((g.x - 3.6 - 8.0) / 2.0, 0.5, g.z), Vector3(g.x - 3.6 + 8.0, 5.0, 0.8), M.stone)
+	box(Vector3(-8.0, 0.4, g.z), Vector3(1.6, 6.4, 1.6), M.stone_trim, false)      # Eckpfeiler steht im Wasser
 	box(Vector3((g.x + 3.6 + 70.0) / 2.0, 1.5, g.z), Vector3(70.0 - g.x - 3.6, 3.0, 0.8), M.stone)
-	for r in [[g.x - 3.7, -45.0], [70.0, g.x + 3.7]]:
+	for r in [[g.x - 3.7, -8.0], [70.0, g.x + 3.7]]:
 		var L: float = r[0] - r[1]
 		box(Vector3((r[0] + r[1]) / 2.0, 3.08, g.z), Vector3(L, 0.18, 1.05), M.stone_trim, false)
 		box(Vector3((r[0] + r[1]) / 2.0, 0.25, g.z), Vector3(L, 0.5, 1.0), M.stone_trim, false)
@@ -340,6 +527,8 @@ func _near_path(p: Vector2, d: float) -> bool:
 	return false
 
 func tree(p: Vector2, s: float, pine: bool) -> void:
+	if land_y(p.x, p.y) < -0.25:
+		return      # nicht in den See pflanzen
 	trees.append(p)
 	var h := absf(sin(p.x * 12.9898 + p.y * 78.233))
 	var kind := (["Tanne_A", "Tanne_B", "Tanne_B"] if pine else ["Baum_A", "Baum_B", "Baum_A"])[int(h * 2.99)] as String
@@ -390,6 +579,7 @@ func house(c: Vector2, w: float, d: float, h: float, rot := 0.0) -> void:
 	var nat: Vector3 = { "Haus_A": Vector3(5, 4, 7), "Haus_B": Vector3(6, 5, 8), "Haus_C": Vector3(5, 3.6, 6) }[nm]
 	m.scale = Vector3(w, h, d) / nat
 	houses.append(Rect2(c.x - w / 2, c.y - d / 2, w, d))
+	add_collider(Vector3(c.x, h / 2.0, c.y), Vector3(w, h, d), rot)
 	var ol := OmniLight3D.new()
 	ol.position = Vector3(c.x - w / 2 - 1.2, 1.8, c.y)
 	ol.light_color = Color(1.0, 0.68, 0.38)
@@ -503,14 +693,16 @@ func build_scenery() -> void:
 	scatter_grass(Rect2(5, -56, 24, 68), 12000, free, 0.25, 0.7)
 	scatter_grass(Rect2(0, -112, 34, 56), 14000, free, 0.25, 0.7)
 	scatter_grass(Rect2(6, -150, 40, 38), 4000, free, 0.25, 0.7)
-	for i in 120:
-		var z := rng.randf_range(-124, -65)
-		if STREAM.grow(0.5).has_point(Vector2(0, z)):
+	for i in 460:
+		var p := Vector2(rng.randf_range(-20, -2.7) if i % 4 else rng.randf_range(-100, -20), rng.randf_range(-136, -72))
+		var u := _see(p.x, p.y)
+		var y := land_y(p.x, p.y)
+		if u < -2.6 or y < SEE_Y - 0.45 or _gleis_nah(p).x < 2.6 or absf(p.y - STREAM.get_center().y) < 2.6 and p.x > -10.0 or absf(p.y - GATE.z) < 1.2:
 			continue
-		if i % 3 == 0:
-			rock(Vector3(-2.0 + rng.randf_range(-0.7, 0.4), -0.1, z), rng.randf_range(0.4, 1.3))
+		if i % 3 == 0 or y < SEE_Y - 0.05:
+			rock(Vector3(p.x, y - 0.1, p.y), rng.randf_range(0.4, 1.3))
 		else:
-			_add_plant("Gras", Vector3(-2.2 + rng.randf_range(-0.9, 0.5), 0, z), rng.randf() * TAU, rng.randf_range(1.2, 2.2))
+			_add_plant("Gras", Vector3(p.x, y, p.y), rng.randf() * TAU, rng.randf_range(0.9, 2.0))
 	_plant_all()
 
 func _add_plant(kind: String, p: Vector3, yaw: float, s: float) -> void:
@@ -526,6 +718,7 @@ func build_stream() -> void:
 	wm.set_shader_parameter("wellen", 1.3)
 	var w := box(Vector3(STREAM.get_center().x, 0.075, STREAM.get_center().y), Vector3(STREAM.size.x, 0.02, STREAM.size.y), wm, false)
 	w.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	w.position.x = (STREAM.end.x - 2.6) / 2.0; w.mesh = HdMat.box(Vector3(STREAM.end.x + 2.6, 0.02, STREAM.size.y))      # nur bis zur Uferböschung
 	# Ufersteine
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 99
@@ -543,7 +736,6 @@ func build_stream() -> void:
 	for s in STONES:
 		prop("Trittstein", Vector3(s.x, 0, s.y), s.y * 5.0, { "mat": { "Fels": stone_m } })
 		add_collider(Vector3(s.x, STONE_TOP / 2.0, s.y), Vector3(0.8, STONE_TOP, 0.8))
-	sign_board(Vector3(15.6, 1.2, -86.2), 1.3, 0.4, "Vorsicht, nass!", PI, Color(0.2, 0.13, 0.07), 40)
 
 # ---------------- Holzbrücke (bricht unter der letzten Kutsche) ----------------
 const BR_X := 13.05
@@ -787,6 +979,10 @@ func map_info() -> Dictionary:
 	shapes.append({ "t": "water", "r": Rect2(-58, -125, 56, 60), "label": "Der See" })
 	shapes.append({ "t": "rect", "r": Rect2(-2.6, -54, 7.6, 64), "fill": 0.0, "w": 1.5 })   # Bahnsteig
 	shapes.append({ "t": "rails", "x": -4.2, "z0": 14.0, "z1": -74.0 })
+	var gl := spline(GLEIS.slice(1), 3.0)
+	for i in range(1, gl.size()):
+		if gl[i].x > -31.0:
+			shapes.append({ "t": "line", "pts": [gl[i - 1], gl[i]], "w": 3.0 })
 	shapes.append({ "t": "rect", "r": Rect2(-5.6, -67.5, 2.8, 75.5), "fill": 0.55, "w": 1.5 })   # Zug
 	for h in houses:
 		shapes.append({ "t": "rect", "r": h, "fill": 1.0, "w": 2.0 })
@@ -797,7 +993,7 @@ func map_info() -> Dictionary:
 	shapes.append({ "t": "fence", "pts": [Vector2(7.4, -50), Vector2(-2.6, -54)] })
 	for side in [-1.0, 1.0]:
 		shapes.append({ "t": "fence", "pts": _offset(PATH, side * (PATH_W / 2.0 + 0.6)) })
-	shapes.append({ "t": "wall", "pts": [Vector2(-45, GATE.z), Vector2(GATE.x - 3.6, GATE.z)] })
+	shapes.append({ "t": "wall", "pts": [Vector2(-8, GATE.z), Vector2(GATE.x - 3.6, GATE.z)] })
 	shapes.append({ "t": "wall", "pts": [Vector2(GATE.x + 3.6, GATE.z), Vector2(70, GATE.z)] })
 	shapes.append({ "t": "gate", "p": Vector2(GATE.x, GATE.z) })
 	shapes.append({ "t": "trees", "pts": trees })

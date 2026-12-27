@@ -59,6 +59,8 @@ func _danach(nr: int) -> void:
 
 # ---------------- Bühne ----------------
 func spiele(nr: int) -> void:
+	g.nebenszene = true
+	g.audio.stille = true
 	g.control_lock = true
 	g.audio.play("whoosh", -6.0, 0.45)
 	await g.ui.fade(1.0, 0.7)
@@ -78,6 +80,8 @@ func spiele(nr: int) -> void:
 	g.update_camera(1.0)
 	await g.ui.fade(0.0, 0.7)
 	g.control_lock = false
+	g.nebenszene = false
+	g.audio.stille = false
 
 func _buehne_an() -> void:
 	root = Node3D.new()

@@ -101,8 +101,55 @@ func aufstehen() -> void:
 	rig.sit = 0.0
 	rig.seat_h = -1.0
 
+# Geführter Weg ohne Kollision (Leiter hinunter, durch ein Loch in der Wand): Punkte in Weltkoordinaten, je Teilstück Sekunden.
+# Unter dem Boden verdeckt ihn der Boden selbst, hinter der Wand die Wand.
+var gang: Array = []      # [[von, bis, Dauer, k, sprossen]]
+signal gang_fertig
+var gang_pause := 0.0
+var gang_y := 0.0        # Bodenhöhe: die Kamera taucht nicht mit in den Schacht
+func gefuehrt(weg: Array) -> void:
+	gang = []
+	var von := global_position
+	gang_y = von.y
+	for w in weg:
+		gang_y = maxf(gang_y, (w[0] as Vector3).y)
+		gang.append([von, w[0], float(w[1]), 0.0, bool(w[2]) if w.size() > 2 else false])
+		von = w[0]
+	velocity = Vector3.ZERO
+	input_dir = Vector3.ZERO
+	climb = {}
+
+func _update_gang(dt: float) -> void:
+	var a: Array = gang[0]
+	a[3] = minf(1.0, float(a[3]) + dt / maxf(0.01, a[2]))
+	var k: float = a[3]
+	var alt := global_position
+	if a[4]:      # Sprosse für Sprosse
+		var n := maxf(1.0, roundf(absf((a[1] as Vector3).y - (a[0] as Vector3).y) / 0.27))
+		var f := fmod(k * n, 1.0)
+		k = minf(1.0, (floorf(k * n) + smoothstep(0.1, 0.9, f)) / n)
+	global_position = (a[0] as Vector3).lerp(a[1], k)
+	velocity = Vector3.ZERO
+	var h := Vector2(global_position.x - alt.x, global_position.z - alt.z)
+	speed = h.length() / maxf(dt, 0.001)
+	if speed > 0.2 and not a[4]:
+		yaw = lerp_angle(yaw, atan2(h.x, h.y), minf(1.0, dt * 10.0))
+	model.rotation.y = yaw
+	if a[3] >= 1.0:
+		gang.pop_front()
+		if gang.is_empty():
+			air_peak = global_position.y
+			speed = 0.0
+			gang_fertig.emit()
+
 func _physics_process(dt: float) -> void:
 	t += dt
+	gang_pause -= dt
+	if not gang.is_empty():
+		gang_pause = 0.2
+		_update_gang(dt)
+		_animate(dt)
+		return
 	if sitzt:
 		velocity = Vector3.ZERO
 		speed = 0.0
@@ -190,7 +237,7 @@ func _try_step(hv: Vector3, dt: float) -> void:
 			velocity.y = 0.0
 
 func _animate(dt: float) -> void:
-	var air := not is_on_floor() and climb.is_empty() and not sitzt
+	var air := not is_on_floor() and climb.is_empty() and not sitzt and gang.is_empty() and gang_pause <= 0.0
 	if rig:
 		rig.air = air
 		rig.vy = velocity.y

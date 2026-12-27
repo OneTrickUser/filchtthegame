@@ -282,7 +282,24 @@ func torch(p: Vector3, shadow := false, side := 0.0) -> void:
 func pr(n: String, p: Vector3, yaw := 0.0, o := {}, parent: Node3D = null) -> MeshInstance3D:
 	var mi := HdProps.make(n, p + (Vector3(0, Y0, 0) if parent == null else Vector3.ZERO), yaw, o)
 	(parent if parent else self).add_child(mi)
+	if parent == null and n in FEST:
+		fest(mi)
 	return mi
+
+# Möbel, durch die man nicht hindurchgehen und in denen man nicht stehen soll: Kasten in Modellgröße
+const FEST := ["Truhe", "Eimer", "Toilette", "Teleskop", "Globus", "Nachttisch", "Vogelstange", "Stuhl_Polster", "Thron"]
+static func fest(mi: Node3D, o := 0.03) -> void:
+	var m3 := (mi if mi is MeshInstance3D else mi.find_children("*", "MeshInstance3D", true, false)[0]) as MeshInstance3D
+	var ab := m3.mesh.get_aabb()
+	var b := StaticBody3D.new()
+	b.collision_layer = 1
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(maxf(0.1, ab.size.x - o * 2.0), ab.end.y - maxf(0.0, ab.position.y), maxf(0.1, ab.size.z - o * 2.0))
+	cs.shape = sh
+	cs.position = Vector3(ab.get_center().x, ab.end.y - sh.size.y * 0.5, ab.get_center().z)
+	b.add_child(cs)
+	m3.add_child(b)
 
 # viele gleiche Teile; Transformationen relativ zum Raumboden
 func viele(n: String, xf: Array, schatten := true, farben: Array = []) -> MultiMeshInstance3D:
@@ -548,12 +565,18 @@ func add_door(at: Vector3, label: String, to: Vector3, yaw: float, cond := Calla
 	_offer_door(d)
 	return d
 
+var sperre := ""        # Text: solange gesetzt, verlässt Filch den Raum nicht (erst die Aufgabe hier)
 func _offer_door(d: Dictionary) -> void:
 	var use := func():
 		d.it = null
+		if sperre != "":
+			g.bubble(g.filch, sperre, 3.0, 2.25)
+			_offer_door(d)
+			return
 		if d.cond.is_valid() and not d.cond.call():
 			if d.locked_msg != "":
-				g.ui.toast(d.locked_msg, 2.0)
+				g.audio.play("clank", -8.0, 1.5)      # rüttelt an der Klinke
+				g.bubble(g.filch if g.active == g.filch else g.cat, d.locked_msg, 3.0, 2.25)
 			_offer_door(d)
 			return
 		await travel(d.to, d.yaw)
@@ -874,7 +897,7 @@ func _build_head_office() -> void:
 	add_child(gz)
 	gz.position = Vector3(37.35, Y0 + 5.0, -9.35)
 	gz.rotation.y = -PI / 2
-	pr("Wasserspeier", Vector3.ZERO, 0.0, { "scale": 0.95 }, gz)
+	fest(pr("Wasserspeier", Vector3.ZERO, 0.0, { "scale": 0.95 }, gz), 0.08)
 	var R: Rect2 = ROOMS.schulleiter.r
 	shell("schulleiter", M.wood, M.stone, M.wood_dark)
 	leisten("schulleiter", M.trim, M.wood_dark)
@@ -1152,7 +1175,7 @@ func fill_shelf(n: int) -> void:
 		var j := i % 4
 		var k := i / 4
 		var a: Array = Funde.ARTEN[liste[i]]
-		shelf_items.append(pr(a[2], Vector3(3.62, 0.125 + j * 0.61, -66.25 + k * 0.58 + (j % 2) * 0.14), -PI / 2 + sin(i * 2.7) * 0.3, { "scale": 0.95 if a[2] != "Einmachglas" else 0.7 }))
+		shelf_items.append(pr(a[2], Vector3(3.62, 0.125 + j * 0.61 + Funde.fuss(a[2]) * 0.95, -66.25 + k * 0.58 + (j % 2) * 0.14), -PI / 2 + sin(i * 2.7) * 0.3, { "scale": 0.95 if a[2] != "Einmachglas" else 0.7 }))
 
 # ---------------- Kerker ----------------
 const CELL_Z := [-12.0, -6.5, -1.0, 4.5, 10.0, 15.5, 21.0]

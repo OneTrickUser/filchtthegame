@@ -21,6 +21,48 @@ def wheel(x, z, r, spokes=0, mat="Lack_Schwarz", w=0.12, tyre="Stahl"):
     for o in ps:      # Achse y → x, Außenseite nach außen
         rot(o, z=math.pi / 2 * s); o.location = V(x, y, z)
 def side_box(x, y, z, w, h, d, mat, b=0.01): return box("b", (x, y, z), (w, h, d), mat, b)
+def tuer(sx, z, passenger):
+    X = lambda d: sx * (1.41 + d)                      # d = Abstand vom Nischenboden nach außen
+    B = lambda d, y, dz, t, h, w, mat, b=0.008: side_box(X(d), y, z + dz, t, h, w, mat, b)
+    if passenger:
+        W, y0, y1 = 0.92, 0.30, 2.58
+        for dz in (-W / 2 - 0.03, W / 2 + 0.03): B(0.05, (y0 + y1) / 2, dz, 0.055, y1 - y0 + 0.12, 0.06, "Holz_Zug", 0.012)      # Zarge
+        B(0.05, y1 + 0.03, 0, 0.055, 0.06, W + 0.12, "Holz_Zug", 0.012)
+        B(0.085, y1 + 0.10, 0, 0.13, 0.025, W + 0.34, "Lack_Schwarz", 0.01)                                   # Regenleiste
+        for dz in (-0.385, 0.385): B(0.018, 1.44, dz, 0.034, 2.26, 0.13, "Lack_Rot", 0.01)                       # Rahmen der Tür
+        for y, h in ((0.40, 0.18), (1.50, 0.16), (2.50, 0.13)): B(0.018, y, 0, 0.034, h, 0.65, "Lack_Rot", 0.01)
+        B(0.004, 0.95, 0, 0.02, 0.96, 0.66, "Lack_Rot", 0.004)                                                 # Füllung unten
+        for y in (0.56, 1.34): B(0.018, y, 0, 0.012, 0.014, 0.56, "Gold", 0.0)
+        for dz in (-0.28, 0.28): B(0.018, 0.95, dz, 0.012, 0.79, 0.014, "Gold", 0.0)
+        prism("Tg", (X(0.012), 1.63, z), "x", [(-0.28, 0), (0.28, 0), (0.28, 0.78), (-0.28, 0.78)], 0.012, "Fenster_Tuer", uv=True)
+        for (y, dz, h, d) in ((2.42, 0, 0.045, 0.66), (1.62, 0, 0.045, 0.66), (2.02, 0.31, 0.84, 0.045), (2.02, -0.31, 0.84, 0.045)): B(0.036, y, dz, 0.03, h, d, "Holz_Zug", 0.01)
+        B(0.038, 1.48, 0.385, 0.012, 0.17, 0.07, "Gold", 0.006)                                              # Beschlag, Klinke
+        tube("Kl", [(X(0.03), 1.50, z + 0.385), (X(0.09), 1.50, z + 0.385), (X(0.095), 1.495, z + 0.35), (X(0.095), 1.47, z + 0.25)], 0.012, "Gold", 10)
+        for y in (0.55, 1.45, 2.35): B(0.045, y, -0.45, 0.03, 0.12, 0.05, "Gold", 0.008); tube("Ba", [(X(0.062), y - 0.075, z - 0.455), (X(0.062), y + 0.075, z - 0.455)], 0.014, "Gold", 8)
+        for dz in (-0.60, 0.60):                                                                              # Haltestangen beidseits
+            tube("Gr", [(X(0.05), 0.92, z + dz), (X(0.11), 0.95, z + dz), (X(0.11), 1.90, z + dz), (X(0.05), 1.93, z + dz)], 0.016, "Gold", 10)
+            for y in (0.92, 1.93): B(0.05, y, dz, 0.012, 0.07, 0.05, "Gold", 0.004)
+        for y, out in ((0.0, 0.16), (-0.42, 0.26)):                                                              # zwei Trittstufen
+            side_box(sx * (1.40 + out), y, z, 0.30, 0.045, 1.0, "Holz_Zug", 0.01); side_box(sx * (1.55 + out), y, z, 0.012, 0.055, 1.0, "Gold", 0.0)
+        for dz in (-0.44, 0.44): side_box(sx * 1.50, -0.19, z + dz, 0.30, 0.5, 0.03, "Lack_Schwarz", 0.0)
+    else:
+        W, y0, y1 = 2.06, 0.30, 2.58
+        for dz in (-W / 2 - 0.05, W / 2 + 0.05): B(0.05, 1.44, dz, 0.06, 2.42, 0.09, "Lack_Schwarz", 0.012)
+        B(0.05, y0 - 0.02, 0, 0.09, 0.06, W + 0.2, "Stahl", 0.008)
+        B(0.10, y1 + 0.07, 0, 0.03, 0.05, W + 0.9, "Stahl", 0.006)                                             # Laufschiene
+        for dz in (-0.53, 0.53):
+            for i in range(6): B(0.014, 1.44, dz + (i - 2.5) * 0.166, 0.028, 2.22, 0.158, "Lack_Rot", 0.008)       # Bretter
+            for y in (0.42, 1.36, 2.46): B(0.036, y, dz, 0.02, 0.13, 1.0, "Lack_Rot", 0.008)                      # Querriegel
+            for y in (0.42, 1.36, 2.46):
+                for i in range(6): B(0.050, y, dz + (i - 2.5) * 0.166, 0.012, 0.028, 0.028, "Gold", 0.01)
+            for d2 in (-0.30, 0.30):                                                                               # Rollen
+                B(0.075, y1 + 0.0, dz + d2, 0.02, 0.24, 0.06, "Stahl", 0.006); lathe_x("Ro", (X(0.10), y1 + 0.115, z + dz + d2), [(0.05, -0.02), (0.05, 0.02), (0.02, 0.03), (0, 0.03)], "Stahl", sx, 16)
+            s2 = 1 if dz > 0 else -1
+            tube("Gr", [(X(0.04), 1.52, z + s2 * 0.13), (X(0.11), 1.55, z + s2 * 0.13), (X(0.11), 1.92, z + s2 * 0.13), (X(0.04), 1.95, z + s2 * 0.13)], 0.016, "Gold", 10)
+        B(0.055, 1.14, 0, 0.022, 0.07, 0.62, "Stahl", 0.006)                                                     # Riegel mit Vorhängeschloss
+        for dz in (-0.24, 0.24): B(0.055, 1.14, dz, 0.05, 0.12, 0.05, "Stahl", 0.008)
+        B(0.09, 1.02, 0.10, 0.04, 0.10, 0.085, "Gold", 0.014); tube("Bg", [(X(0.09), 1.06, z + 0.07), (X(0.09), 1.12, z + 0.07), (X(0.09), 1.145, z + 0.10), (X(0.09), 1.12, z + 0.13), (X(0.09), 1.06, z + 0.13)], 0.008, "Stahl", 8)
+        side_box(sx * 1.56, -0.05, z, 0.30, 0.05, 2.0, "Holz_Zug", 0.01)
 def carriage(L, passenger, name, n_win):
     # Querschnitt mit eingezogenen Seiten und Tonnendach
     side = [(1.40, 0.1), (1.45, 0.45), (1.45, 2.5), (1.41, 2.86)]; roof = [(1.50, 2.86), (1.47, 3.02), (1.32, 3.2), (1.02, 3.36), (0.6, 3.46), (0.2, 3.5)]
@@ -32,33 +74,24 @@ def carriage(L, passenger, name, n_win):
         for z in zs: cuts.append(rect_cut((sx * 1.45, wy, z), (0.24, wh, ww)))
         for z in doors:
             if passenger: cuts.append(rect_cut((sx * 1.45, 2.05, z), (0.2, 0.75, 0.56)))
-            for (yy, zz, h, d) in ((1.45, z - 0.46, 2.3, 0.014), (1.45, z + 0.46, 2.3, 0.014), (2.6, z, 0.014, 0.92), (0.3, z, 0.014, 0.92)): cuts.append(rect_cut((sx * 1.46, yy, zz), (0.05, h, d)))
-        if not passenger:
-            for z in (0.25,): cuts += [rect_cut((sx * 1.46, 1.45, z + d), (0.05, 2.3, 0.014)) for d in (-1.0, 1.0)]
+            cuts.append(rect_cut((sx * 1.46, 1.44, z), (0.10, 2.30, 0.94 if passenger else 2.10)))      # Nische
+        pass
     subtract(body, cuts)
     r = prism("D", (0, 0, 0), "z", roof + [(-x, y) for x, y in roof[::-1]], L + 0.12, "Lack_Dach"); smooth_by_angle(r, 40)
     for z in [(-L / 2 + 1.2 + i * 2.1) for i in range(int((L - 1.5) / 2.1) + 1)]:       # Lüfter, Dachnähte
         lathe("Lu", (0.45, 3.46, z), [(0.11, -0.05), (0.11, 0.06), (0.17, 0.08), (0.17, 0.12), (0.05, 0.17), (0, 0.17)], "Lack_Dach", 14); tube("Dn", [(x, y + 0.004, z + 1.0) for x, y in roof[1:] + [(-x, y) for x, y in roof[1:][::-1]]], 0.014, "Lack_Dach", 6)
     for sx in (-1, 1):
         tube("Rr", [(sx * 1.52, 2.86, -L / 2), (sx * 1.52, 2.86, L / 2)], 0.03, "Lack_Dach", 8)
-        for y, h in ((0.5, 0.022), (1.4, 0.022), (2.56, 0.022), (0.55, 0.008), (2.5, 0.008)): side_box(sx * 1.452, y, 0, 0.012, h, L - 0.1, "Gold", 0.0)
+        q = sorted([-L / 2 + 0.05, L / 2 - 0.05] + [d + e for d in doors for e in ((-0.53, 0.53) if passenger else (-1.13, 1.13))])
+        for y, h in ((0.5, 0.022), (1.4, 0.022), (2.56, 0.022), (0.55, 0.008), (2.5, 0.008)):
+            for a, b in zip(q[::2], q[1::2]):
+                if b - a > 0.05: side_box(sx * 1.452, y, (a + b) / 2, 0.012, h, b - a, "Gold", 0.0)
         for z in zs:
             side_box(sx * 1.37, wy, z, 0.02, wh, ww, "Fenster_Zug", 0.0) if False else None
             g = prism("Fg", (sx * 1.375, wy - wh / 2, z), "x", [(-ww / 2, 0), (ww / 2, 0), (ww / 2, wh), (-ww / 2, wh)], 0.012, "Fenster_Zug", uv=True)
             for (y, dz, h, d) in ((wy + wh / 2, 0, 0.055, ww + 0.1), (wy - wh / 2, 0, 0.055, ww + 0.1), (wy, ww / 2, wh, 0.055), (wy, -ww / 2, wh, 0.055)): side_box(sx * 1.45, y, z + dz, 0.05, h, d, "Holz_Zug", 0.012)
             side_box(sx * 1.4, wy + 0.2, z, 0.03, 0.03, ww, "Holz_Zug", 0.0)
-        for z in doors:
-            if passenger:
-                prism("Tg", (sx * 1.38, 1.675, z), "x", [(-0.28, 0), (0.28, 0), (0.28, 0.75), (-0.28, 0.75)], 0.012, "Fenster_Tuer", uv=True)
-                for (y, dz, h, d) in ((2.43, 0, 0.05, 0.64), (1.67, 0, 0.05, 0.64), (2.05, 0.29, 0.76, 0.05), (2.05, -0.29, 0.76, 0.05)): side_box(sx * 1.45, y, z + dz, 0.05, h, d, "Holz_Zug", 0.01)
-            else:
-                for dz in (-0.5, 0.5):
-                    for y0 in (0.42, 1.5): side_box(sx * 1.45, y0 + 0.5, z + dz, 0.03, 0.94, 0.82, "Lack_Rot", 0.012)
-            tube("Gr", [(sx * 1.46, 0.95, z + 0.56), (sx * 1.53, 1.0, z + 0.56), (sx * 1.53, 1.85, z + 0.56), (sx * 1.46, 1.9, z + 0.56)], 0.014, "Gold", 8)
-            tube("Kl", [(sx * 1.45, 1.3, z + 0.34), (sx * 1.51, 1.3, z + 0.34), (sx * 1.51, 1.3, z + 0.22)], 0.013, "Gold", 8)
-            for y in (0.55, 1.45, 2.4): side_box(sx * 1.46, y, z - 0.47, 0.03, 0.12, 0.05, "Lack_Schwarz", 0.006)
-            side_box(sx * 1.55, -0.25, z, 0.32, 0.05, 1.1, "Holz_Zug", 0.01)
-            for dz in (-0.4, 0.4): side_box(sx * 1.42, -0.1, z + dz, 0.05, 0.36, 0.05, "Lack_Schwarz", 0.0)
+        for z in doors: tuer(sx, z, passenger)
         side_box(sx * 1.3, 0.02, 0, 0.12, 0.22, L - 0.1, "Lack_Schwarz", 0.01)      # Längsträger
         for k in range(3): side_box(sx * 1.05, -0.35, -1.6 + 1.5 * k, 0.5, 0.42, 1.1, "Lack_Schwarz", 0.03)
         for k in (-1, 1): tube("Sw", [(sx * 0.9, 0, k * 3.2), (sx * 0.9, -0.42, k * 1.8), (sx * 0.9, -0.42, 0)], 0.035, "Lack_Schwarz", 6)

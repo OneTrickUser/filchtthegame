@@ -404,8 +404,8 @@ func _compartment() -> void:
 	_zeitung(c, Vector3(0.75, 0.68, 0.765))
 	var cat: Node3D = HD.norris()
 	c.add_child(cat)
-	cat.position = Vector3(0.0, 0.665, 1.05)     # auf dem Kissen im Korb, schaut heraus
-	cat.rotation.y = 2.75
+	cat.position = Vector3(0.66, 0.745, -0.58)     # der Korb bleibt leer: sie liegt auf McGonagalls Umhang
+	cat.rotation.y = 1.0
 	var ca := CatHD.new(cat)
 	ca.crouch = 1.0
 	ca.animate(0.0, 0.016, 0.0)
@@ -516,7 +516,7 @@ func play() -> void:
 	# 1) im Abteil: kurz – Schuss/Gegenschuss
 	const NAMES := { "trolley": "Vom Gang", "filch": "Filch", "g_mcgonagall": "McGonagall", "g_snape": "Snape", "g_quirrell": "Quirrell" }
 	var shots := {
-		"teachers": [Vector3(1.18, 1.85, 0.1), Vector3(-0.2, 1.0, -1.05), 62.0],
+		"teachers": [Vector3(1.18, 1.85, 0.1), Vector3(-0.08, 0.93, -1.05), 62.0],
 		"filch": [Vector3(0.1, 1.5, -0.55), Vector3(0.55, 1.05, 1.05), 58.0],
 	}
 	var talk := func(lines: Array) -> void:

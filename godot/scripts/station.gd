@@ -346,7 +346,7 @@ func build_train() -> void:
 	locomotive(tx, -51.5)
 	add_collider(Vector3(tx, 1.6, -30), Vector3(2.9, 4.5, 80))
 	spots.van_door = Vector3(-2.0, 0, -8.0)
-	spots.board_door = Vector3(-2.0, 0, -24.0)
+	spots.board_door = Vector3(-2.0, 0, -16.4)      # hier ist wirklich eine Tür
 
 func carriage(tx: float, z0: float, z1: float, passenger: bool) -> void:
 	var L := z0 - z1

@@ -476,7 +476,7 @@ func _falle_hin(q: Dictionary) -> void:
 				n.add_child(HdProps.make("Mausefalle", Vector3(cos(w) * r, 0.0, sin(w) * r), i * 1.3))
 		"stink":
 			for i in 3:
-				n.add_child(HdProps.make("Stinkbombe", Vector3(-0.2 + i * 0.2, 0.0, 0.1 * (i % 2)), i * 1.0))
+				n.add_child(HdProps.make("Stinkbombe", Vector3(-0.2 + i * 0.2, 0.165, 0.1 * (i % 2)), i * 1.0))
 		"heuler":
 			var h := HdProps.make("Umschlag", Vector3(0, 0.03, 0), 0.4, { "scale": 1.6 })
 			n.add_child(h)

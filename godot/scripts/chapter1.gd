@@ -477,7 +477,8 @@ func bomb_mat() -> StandardMaterial3D:
 
 func make_stinkbomb() -> Node3D:
 	var n := Node3D.new()
-	n.add_child(HdProps.make("Stinkbombe", Vector3.ZERO))
+	n.add_child(HdProps.make("Stinkbombe", Vector3(0, 0.165, 0)))
+	n.set_meta("liegt", true)
 	return n
 
 func throw_bomb(from: Vector3, to: Vector3, done: Callable) -> void:
@@ -497,6 +498,7 @@ func throw_bomb(from: Vector3, to: Vector3, done: Callable) -> void:
 func make_stain(p: Vector3, i: int) -> Decal:
 	var d := Decal.new()
 	d.texture_albedo = load("res://textures/stain%d.png" % (i % 3))
+	d.texture_orm = load("res://textures/stain%d_orm.png" % (i % 3))      # nass glänzend
 	d.size = Vector3(2.0, 0.8, 2.0)
 	d.albedo_mix = 1.0
 	d.normal_fade = 0.3

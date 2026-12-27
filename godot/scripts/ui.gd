@@ -130,7 +130,7 @@ var prompt: Label
 var prompt_bar: ProgressBar
 var dlg: PanelContainer
 var dlg_pt: TextureRect
-var dlg_pt_box: PanelContainer
+var dlg_pt_box: Control
 var dlg_name: Label
 var dlg_text: RichTextLabel
 var toast_lbl: RichTextLabel
@@ -369,22 +369,9 @@ func _ready() -> void:
 	dlg.custom_minimum_size = Vector2(1200, 160)
 	var dh := HBoxContainer.new()
 	dh.add_theme_constant_override("separation", 18)
-	dlg_pt_box = PanelContainer.new()
-	var ps := StyleBoxFlat.new()
-	ps.bg_color = Color(0.29, 0.21, 0.13)
-	ps.border_color = Color(0.45, 0.32, 0.18)
-	ps.set_border_width_all(3)
-	ps.set_corner_radius_all(70)
-	ps.corner_detail = 16
-	dlg_pt_box.add_theme_stylebox_override("panel", ps)
-	dlg_pt_box.custom_minimum_size = Vector2(136, 136)
-	dlg_pt_box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	dlg_pt_box.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	dlg_pt = TextureRect.new()
-	dlg_pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	dlg_pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	dlg_pt.custom_minimum_size = Vector2(130, 130)
-	dlg_pt_box.add_child(dlg_pt)
+	var pr := portraetrahmen(136.0, Color(0.45, 0.32, 0.18), 4)
+	dlg_pt_box = pr[0]
+	dlg_pt = pr[1]
 	dh.add_child(dlg_pt_box)
 	var dv := VBoxContainer.new()
 	dv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -453,6 +440,43 @@ func _ready() -> void:
 	full.add_child(card)
 	_build_menus()
 
+# rundes Porträt: das Bild füllt den Kreis ganz, der Rahmen liegt als geschlossener Ring darüber
+func portraetrahmen(d: float, farbe: Color, dicke: int) -> Array:
+	var box := Control.new()
+	box.custom_minimum_size = Vector2(d, d)
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var teile: Array = []
+	for i in 2:
+		var pn := Panel.new()
+		var st := StyleBoxFlat.new()
+		st.set_corner_radius_all(int(d / 2.0) + 1)
+		st.corner_detail = 24
+		st.anti_aliasing_size = 1.2
+		if i == 0:
+			st.bg_color = Color(0.10, 0.07, 0.045)
+			pn.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+		else:
+			st.draw_center = false
+			st.border_color = farbe
+			st.set_border_width_all(dicke)
+			st.shadow_color = Color(0, 0, 0, 0.35)
+			st.shadow_size = 3
+		pn.add_theme_stylebox_override("panel", st)
+		pn.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_child(pn)
+		pn.set_anchors_preset(Control.PRESET_FULL_RECT)
+		if i == 0:                       # das Bild bleibt einen Hauch innerhalb des Rings
+			pn.offset_left = 1; pn.offset_top = 1; pn.offset_right = -1; pn.offset_bottom = -1
+		teile.append(pn)
+	var bild := TextureRect.new()
+	bild.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bild.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	bild.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	(teile[0] as Panel).add_child(bild)
+	bild.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return [box, bild]
+
 func _build_hud() -> void:
 	# oben links: Figur, Ansehen, Konfisziert, Puste
 	var p := PanelContainer.new()
@@ -460,21 +484,9 @@ func _build_hud() -> void:
 	place(p, Control.PRESET_TOP_LEFT, 24, 24, 24, 24)
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
-	var ptb := PanelContainer.new()
-	var ps := StyleBoxFlat.new()
-	ps.bg_color = Color(0.29, 0.21, 0.13)
-	ps.set_corner_radius_all(36)
-	ps.corner_detail = 12
-	ps.border_color = Color(0.7, 0.55, 0.3)
-	ps.set_border_width_all(2)
-	ptb.add_theme_stylebox_override("panel", ps)
-	ptb.custom_minimum_size = Vector2(72, 72)
-	ptb.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	char_pt = TextureRect.new()
-	char_pt.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	char_pt.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	char_pt.custom_minimum_size = Vector2(68, 68)
-	ptb.add_child(char_pt)
+	var pr := portraetrahmen(104.0, Color(0.7, 0.55, 0.3), 3)
+	var ptb: Control = pr[0]
+	char_pt = pr[1]
 	h.add_child(ptb)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 4)
@@ -898,7 +910,11 @@ func hide_card() -> void:
 	card.modulate.a = 0.0
 
 var gebruell := Callable()            # zählt Filchs GROSSBUCHSTABEN (Bilanz)
+var spricht := false                  # immer nur ein Gespräch: ein zweites wartet, bis das erste zu Ende ist
 func say(lines: Array) -> void:
+	while spricht:
+		await get_tree().process_frame
+	spricht = true
 	dialog_active = true
 	dlg.visible = true
 	prompt.text = ""
@@ -925,6 +941,7 @@ func say(lines: Array) -> void:
 		var spoken: bool = audio != null and audio.speak(who, text) > 0.0
 		while int(shown) < n:
 			await get_tree().process_frame
+			dialog_active = true
 			shown += get_process_delta_time() * 38.0
 			dlg_text.visible_characters = int(shown)
 			if audio and not spoken and who != "norris" and who != "katze" and int(shown) / 2 != last and int(shown) < n and text[int(shown)] != " ":
@@ -936,11 +953,13 @@ func say(lines: Array) -> void:
 		dlg_text.visible_characters = -1
 		while not _advance:
 			await get_tree().process_frame
+			dialog_active = true
 		_advance = false
 		if audio:
 			audio.stop_voice()
 	dlg.visible = false
 	dialog_active = false
+	spricht = false
 
 # ---------------- Einstellungen ----------------
 # Wird beim ersten Öffnen gebaut (dann sind die Werte aus der Datei schon geladen).

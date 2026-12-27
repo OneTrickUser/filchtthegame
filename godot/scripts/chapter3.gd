@@ -539,7 +539,11 @@ func step_detention(fresh: bool) -> void:
 		await g.get_tree().process_frame
 	g.skip_fn = Callable()
 	g.remove_marker(mk)
-	var hag := npc("g_hagrid", Grounds.HUT_DOOR + Vector3(-0.4, 0, -1.4), atan2(g.filch.global_position.x - Grounds.HUT_DOOR.x, g.filch.global_position.z - Grounds.HUT_DOOR.z))
+	var hag := npc("g_hagrid", Grounds.HUT_DOOR + Vector3(-0.4, -30, -1.4), 0.0)
+	var dorthin := Grounds.HUT_DOOR + Vector3(-0.4, 0, -1.4)
+	g.control_lock = true
+	await g.grounds.aus_der_huette(hag, dorthin)
+	hag.face_point(g.filch.global_position)
 	await g.say([
 		["hagrid", "N'Abend, Argus. Da sind sie ja. Alle vier, sehr gut."],
 		["filch", "Alle vier. Einer wollte einem Mondkalb hinterher, einer zu Papi. Ich wünsche viel Vergnügen im Wald."],
@@ -617,7 +621,7 @@ func _mushroom_spots() -> Array:
 	var gr: Grounds = g.grounds
 	var Yg := Grounds.Y
 	# 1) umgestürzter Stamm, Pilz auf der wegabgewandten Seite
-	var stamm: Node3D = gr.pr("Baumstamm_Liegend", Vector3(-56.0, Yg, 43.0), 0.12)
+	var stamm: MeshInstance3D = gr.pr("Baumstamm_Liegend", Vector3(-56.0, Yg, 43.0), 0.12)
 	for k in [-1.0, 1.0]:          # Schnittflächen mit Jahresringen
 		var ho := MeshInstance3D.new()
 		var qm := QuadMesh.new()
@@ -631,20 +635,22 @@ func _mushroom_spots() -> Array:
 		ho.position = Vector3(k * 2.722, 0.45, 0)
 		ho.rotation.y = k * PI / 2
 		stamm.add_child(ho)
-	gr.solid(-58.7, -53.3, 42.4, 43.6, 0.0, 0.9, null)
+	gr.form_koerper(stamm)
 	var a := Vector3(-56.6, Yg, 42.15)
 	# 2) Felsnische: drei Brocken, Öffnung zum Wald hin
 	for r in [[-59.6, 75.4, 1.4, 1.6], [-57.4, 73.4, 1.2, 1.3], [-59.9, 71.2, 1.1, 1.5]]:
-		gr.pr(["Felsblock_A", "Felsblock_B", "Felsblock_C"][int(r[1]) % 3], Vector3(r[0], Yg - 0.05, r[1]), r[0], { "size": Vector3(r[2] * 1.75, r[3] + 0.05, r[2] * 1.75) })
-		gr.solid(r[0] - r[2] * 0.8, r[0] + r[2] * 0.8, r[1] - r[2] * 0.8, r[1] + r[2] * 0.8, 0.0, r[3], null)
+		gr.form_koerper(gr.pr(["Felsblock_A", "Felsblock_B", "Felsblock_C"][int(r[1]) % 3], Vector3(r[0], Yg - 0.05, r[1]), r[0], { "size": Vector3(r[2] * 1.75, r[3] + 0.05, r[2] * 1.75) }))
 	var b := Vector3(-59.5, Yg, 73.2)
 	# 3) Felsturm: Blöcke wie eine Treppe, jeder 0,8 m höher, mit Lücken zum Springen
 	var steps := [[-49.0, 56.0, 0.8, 1.8], [-50.6, 58.4, 1.6, 1.5], [-52.9, 59.6, 2.4, 1.5], [-55.2, 61.0, 3.2, 1.4], [-57.4, 63.0, 4.0, 2.0]]
+	var letzter: MeshInstance3D
 	for e in steps:
-		var hs: float = e[3] / 2.0
-		gr.solid(e[0] - hs, e[0] + hs, e[1] - hs, e[1] + hs, 0.0, e[2], null)
-		gr.pr(["Felsblock_A", "Felsblock_B", "Felsblock_C"][int(e[2] * 1.25) % 3], Vector3(e[0], Yg - 0.1, e[1]), 0.0, { "size": Vector3(e[3] * 1.06, e[2] + 0.1, e[3] * 1.06) })
+		letzter = gr.pr(["Felsblock_A", "Felsblock_B", "Felsblock_C"][int(e[2] * 1.25) % 3], Vector3(e[0], Yg - 0.1, e[1]), 0.0, { "size": Vector3(e[3] * 1.06, e[2] + 0.1, e[3] * 1.06) })
+		gr.form_koerper(letzter)
 	var c3 := Vector3(-57.6, Yg + 4.06, 63.2)
+	var oben := Grounds.oben_auf(letzter, c3.x, c3.z)      # genau auf dem Stein, nicht darüber
+	if not is_nan(oben):
+		c3.y = oben - 0.02
 	return [a, b, c3]
 
 func _mushroom() -> Node3D:

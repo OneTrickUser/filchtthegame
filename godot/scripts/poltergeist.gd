@@ -376,7 +376,7 @@ func _streiche() -> void:
 		_dazu(t, Vector3((h.position.x if h else 3.4) - 0.05, 1.75, -42.5), -PI / 2))
 	# Stinkbombe
 	_streich("stink", "Stinkbombe zünden", Vector3(0.4, 0, -50.0), 1.2, func():
-		_dazu(HdProps.make("Stinkbombe", Vector3.ZERO, 0.0, { "scale": 1.5 }), Vector3(0.4, 0, -50.0))
+		_dazu(HdProps.make("Stinkbombe", Vector3.ZERO, 0.0, { "scale": 1.5 }), Vector3(0.4, 0.25, -50.0))
 		var f := FogVolume.new()
 		f.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
 		f.size = Vector3(6.0, 3.4, 9.0)

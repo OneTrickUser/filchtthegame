@@ -202,7 +202,7 @@ func _neuer_dreck(p: Vector3, art: String) -> void:
 	n.global_position = p
 	var d := { "n": n, "art": art, "it": null, "mk": null }
 	if art == "bombe":
-		n.add_child(HdProps.make("Stinkbombe", Vector3.ZERO, randf() * TAU, { "scale": 1.5 }))
+		n.add_child(HdProps.make("Stinkbombe", Vector3(0, 0.25, 0), randf() * TAU, { "scale": 1.5 }))
 		var f := FogVolume.new()
 		f.shape = RenderingServer.FOG_VOLUME_SHAPE_ELLIPSOID
 		f.size = Vector3(5.0, 3.0, 5.0)

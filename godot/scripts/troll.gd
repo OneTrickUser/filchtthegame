@@ -271,6 +271,7 @@ func _dist(v: Dictionary, a: float) -> float:
 	var wa: float = a + v.yaw
 	return castle.sight_dist(v.gx, v.gz, v.hy, sin(wa), cos(wa), v.range, v.base, true)
 
+var gewarnt := false
 func _watch(dt: float) -> void:
 	var v := _view()
 	castle.set_focus(v.gx, v.gz, v.range + 2.0)
@@ -299,7 +300,15 @@ func _watch(dt: float) -> void:
 	var diff := wrapf(atan2(dx, dz) - v.yaw, -PI, PI)
 	var seen: bool = dist < v.range and absf(diff) < HALF and absf(f.y - global_position.y) < 3.0 and dist < _dist(v, diff) + 0.25
 	var heard: bool = not g.filch.sneaking and g.filch.speed > 3.0 and dist < 6.0
-	if seen or heard:
+	# wer im Versteck aufrecht steht, den hört er aus der Nähe schnaufen; geduckt hält Filch die Luft an
+	var schnauft: bool = not seen and not heard and not g.filch.sneaking and dist < 5.5 and absf(f.y - global_position.y) < 3.0
+	if schnauft:
+		meter += dt * 0.55 * (1.3 - dist / 5.5) * g.sneak_mul()
+		sniff = minf(1.0, sniff + dt * 3.0)
+		if not gewarnt and meter > 0.3:
+			gewarnt = true
+			g.bubble(g.filch, "Er hört mich schnaufen … ducken!", 2.2, 2.25)
+	elif seen or heard:
 		meter += (dt * (1.1 if g.filch.sneaking else 1.8) * (1.4 - minf(1.0, dist / 9.0)) + (dt * 1.0 if heard else 0.0)) * g.sneak_mul()
 	else:
 		meter = maxf(0.0, meter - dt * 0.4)

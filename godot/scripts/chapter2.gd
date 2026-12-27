@@ -101,6 +101,8 @@ func step_office(_fresh: bool) -> void:
 	var ui: GameUI = g.ui
 	_day()
 	g.control_lock = true
+	_kuerbishof()
+	annex.sperre = "Erst der Brief. Grünes Siegel heißt: Ärger. Und Ärger wird sofort gelesen."
 	ui.show_hud(false)
 	await ui.fade(1.0, 0.01)
 	g.place_actor(g.filch, Vector3(0.6, Y0, -62.2), PI)
@@ -125,6 +127,7 @@ func step_office(_fresh: bool) -> void:
 	await g.wait_until(func(): return got.v)
 	g.skip_fn = Callable()
 	g.remove_marker(mk)
+	annex.sperre = ""
 	g.audio.play("paper")
 	await g.say([
 		["brief", "„Sehr geehrter Mr. Filch, dem Schulrat liegt eine Beschwerde über Ihre Katze vor.“"],
@@ -172,23 +175,32 @@ func light_pumpkin(n: Node3D) -> void:
 	l.position = Vector3(0, 0.35, 0.5)
 	n.add_child(l)
 
+# Hagrid und sein Kürbishaufen stehen schon im Hof, bevor Filch aus dem Büro kommt
+var _hagrid: Npc
+var _kuerbisberg: Node3D
+func _kuerbishof() -> void:
+	if is_instance_valid(_hagrid) and is_instance_valid(_kuerbisberg):
+		return
+	_hagrid = npc("g_hagrid", PILE + Vector3(-1.2, 0, 1.4), PI)
+	_hagrid.rig.idle_type = "hips"
+	_kuerbisberg = Node3D.new()
+	g.lnode(_kuerbisberg)
+	_kuerbisberg.global_position = PILE
+	for i in 5:
+		var p := make_pumpkin()
+		_kuerbisberg.add_child(p)
+		p.position = Vector3((i % 3) * 0.55 - 0.55, 0.0 if i < 3 else 0.42, (i / 3) * 0.3 - 0.15)
+		p.rotation.y = i * 1.3
+		p.scale = Vector3.ONE * (1.1 if i < 3 else 0.95)
+
 func step_pumpkins(fresh: bool) -> void:
 	var ui: GameUI = g.ui
 	_day()
 	if fresh:
 		fresh_place(Vector3(0, 0, -16), 0.0)
-	var hagrid := npc("g_hagrid", PILE + Vector3(-1.2, 0, 1.4), PI)
-	hagrid.rig.idle_type = "hips"
-	# Kürbishaufen
-	var pile := Node3D.new()
-	g.lnode(pile)
-	pile.global_position = PILE
-	for i in 5:
-		var p := make_pumpkin()
-		pile.add_child(p)
-		p.position = Vector3((i % 3) * 0.55 - 0.55, 0.0 if i < 3 else 0.42, (i / 3) * 0.3 - 0.15)
-		p.rotation.y = i * 1.3
-		p.scale = Vector3.ONE * (1.1 if i < 3 else 0.95)
+	_kuerbishof()
+	var hagrid: Npc = _hagrid
+	var pile: Node3D = _kuerbisberg
 	var mk = g.add_marker(PILE, 2.0)
 	ui.set_objective("Geh zu [b]Hagrid[/b] und seinen Kürbissen.")
 	g.skip_fn = func(): g.place_actor(g.filch, PILE + Vector3(-2.0, 0, -1.0), 0.0)
@@ -597,7 +609,7 @@ func step_kerker(fresh: bool) -> void:
 		["filch", "Da ist er. Groß, grau und … meine Güte, der stinkt ja schlimmer als Peeves' Stinkbomben."],
 		["filch", "Meine Kettenkammer ist ganz hinten links, am anderen Ende. Ich muss nachsehen, ob er da drin war. Ganz leise …"],
 	])
-	ui.tip("Bleib aus dem [b]roten Sichtfeld[/b] des Trolls. Versteck dich in den [b]Zellen[/b]. Mit [b]Laterne aus (L)[/b] und [b]Schleichen (C)[/b] sieht er dich schlechter.", 11.0)
+	ui.tip("Bleib aus dem [b]roten Sichtfeld[/b] des Trolls. Versteck dich in den [b]Zellen[/b] und bleib dort [b]geduckt (C)[/b]: Stehst du aufrecht, hört er dich schnaufen. Mit [b]Laterne aus (L)[/b] sieht er dich schlechter.", 11.0)
 	ui.set_objective("Schleich dich zu deiner [b]Kettenkammer[/b], ohne dass der Troll dich sieht.")
 	var mk = g.add_marker(Vector3(-24.6, Y0, -9.25), 1.6)
 	troll.watching = true
