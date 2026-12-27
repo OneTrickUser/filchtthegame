@@ -504,15 +504,25 @@ func _bonus() -> void:
 		b.custom_minimum_size = Vector2(486, 176)
 		b.pressed.connect(func(): ui.choice_made.emit(i))
 		gr.add_child(b)
-		var r: RichTextLabel = ui.rich(20, Color(0.2, 0.14, 0.08))
+		var r: RichTextLabel = ui.rich(19, Color(0.2, 0.14, 0.08))
 		r.set_anchors_preset(Control.PRESET_FULL_RECT)
-		r.offset_left = 20; r.offset_right = -16; r.offset_top = 14
+		r.offset_left = 184; r.offset_right = -12; r.offset_top = 12
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var wert = p.get(e[3])
 		if e[3] == "schicht":
 			wert = null if p.get("schicht", []).is_empty() else p.schicht[0].p
 		r.text = "[font_size=27][color=#7a1c10][b]%s[/b][/color][/font_size]\n%s\n[font_size=17][i]%s[/i][/font_size]" % [e[1], e[2], "Noch nicht gespielt" if wert == null else "Bestwert: " + e[4] % int(wert)]
 		b.add_child(r)
+		var bi := TextureRect.new()       # Bild aus dem Spiel (assets/bilder/bonus.jpg, 3 × 3 Felder)
+		var at := AtlasTexture.new()
+		at.atlas = load("res://assets/bilder/bonus.jpg")
+		at.region = Rect2(i % 3 * 256, i / 3 * 256, 256, 256)
+		bi.texture = at
+		bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		bi.position = Vector2(7, 7)
+		bi.size = Vector2(162, 162)
+		bi.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		b.add_child(bi)
 		if i == 0:
 			b.call_deferred("grab_focus")
 	var un: Label = ui.lbl(19, Color(0.3, 0.22, 0.14), ui.font_i)

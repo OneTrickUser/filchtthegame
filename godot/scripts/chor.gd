@@ -90,15 +90,17 @@ var auto := 0                    # Test: 1 = trifft alles, 2 = trifft die Hälft
 var _schluss := false
 var _vor := [false, false, false, false]
 var musik_alt := 0.0
+var pult: Node3D
 
 func setup(game, f) -> void:
 	g = game
 	fr = f
 	name = "Chor"
-	if g.castle == null or not da():
+	if g.castle == null or int(g.chapter) < 3 or int(g.chapter) > 9:
 		return
-	var p := HdProps.make("Notenpult", PULT, -0.5)
-	add_child(p)
+	pult = HdProps.make("Notenpult", PULT, -0.5)
+	add_child(pult)
+	pult.visible = da()
 	g.add_interact({ "pos": PULT, "r": 1.7, "who": "filch", "label": "Rüstungschor dirigieren", "immer": true, "extra": true,
 		"cond": func(): return not laeuft and da(), "on_done": func(): await _fragen() })
 
@@ -237,7 +239,7 @@ func starten(i: int) -> void:
 	g.place_actor(g.cat, Vector3(-1.6, 0.0, -55.0), PI - 0.5)
 	var rg = g.filch.rig
 	rg.dirigent = true
-	g.cine_shot(Vector3(0.0, 2.55, -50.6), Vector3(0.0, 1.05, -58.4), 47.0)
+	g.cine_shot(Vector3(0.0, 2.9, -51.2), Vector3(0.0, 0.05, -58.4), 47.0)
 	_ui_bauen()
 	musik_alt = g.audio.music.volume_db
 	create_tween().tween_property(g.audio.music, "volume_db", -60.0, 0.5)
@@ -312,8 +314,8 @@ func _aufbauen() -> void:
 	mi.position.y = 0.15
 	stock.add_child(mi)
 	add_child(stock)
-	(get_child(0) as Node3D).position = Vector3(0, 0, -56.35)      # Notenpult vor den Dirigenten
-	(get_child(0) as Node3D).rotation.y = 0.0
+	pult.position = Vector3(0, 0, -56.35)      # Notenpult vor den Dirigenten
+	pult.rotation.y = 0.0
 
 # ---------------- Notenband ----------------
 func _ui_bauen() -> void:
@@ -412,6 +414,8 @@ func prozent() -> int:                # von allem, was bisher dran war
 
 # ---------------- Ablauf ----------------
 func _process(dt: float) -> void:
+	if pult and not pult.visible and da():
+		pult.visible = true
 	if g == null or not laeuft or tafel == null or _schluss:
 		return
 	if get_tree().paused:
@@ -634,8 +638,8 @@ func _aufraeumen() -> void:
 	if is_instance_valid(stock):
 		stock.queue_free()
 	g.filch.rig.dirigent = false
-	(get_child(0) as Node3D).position = PULT
-	(get_child(0) as Node3D).rotation.y = -0.5
+	pult.position = PULT
+	pult.rotation.y = -0.5
 	if g.crowd and is_instance_valid(g.crowd):
 		g.crowd.process_mode = Node.PROCESS_MODE_INHERIT
 	for n in versteckt:
