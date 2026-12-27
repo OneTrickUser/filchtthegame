@@ -645,7 +645,7 @@ func make_doors(kerker_open: Callable, kerker_exit_open: Callable) -> void:
 		[Vector3(28.0, Y0 + 15.0, 23.3), "Dritter Stock", "„Betreten verboten – auf Anordnung des Schulleiters.“ Sogar für den Hausmeister. Unerhört."],
 		[Vector3(34.0, Y0 + 15.0, 23.3), "Astronomieturm", "Abgeschlossen. Nachts nur für den Unterricht. Und für Pärchen, die ich gleich erwische."],
 	]
-	if int(g.chapter) >= 5:
+	if int(g.chapter) >= 4:
 		locked.remove_at(3)    # Astronomieturm: die Tür legt Sternwarte an
 	if int(g.chapter) >= 4:
 		locked.remove_at(2)    # dritter Stock: die Tür legt Kapitel 4 an
