@@ -7,7 +7,7 @@ extends Node3D
 const DAUER := 110.0
 const ARBEIT := 52.0            # Sekunden Schrubben, bis ein Fleck weg ist
 const PLAETZE := [Vector3(-1.75, 0, -28.5), Vector3(1.75, 0, -35.0), Vector3(-1.6, 0, -40.5), Vector3(1.75, 0, -48.0)]
-const TAFEL := Vector3(2.5, 0, -55.6)
+const TAFEL := Vector3(2.5, 0, -54.35)
 const TUN := {
 	"zaubert": { "ruf": "ZAUBERSTAB HER!", "sagt": ["Ratzeputz!", "Psst … Ratzeputz …", "Sieht ja keiner … Ratzeputz!"], "ertappt": ["Das … das ist ein Bleistift!", "Der ist von allein losgegangen!", "Mist."] },
 	"schwatzt": { "ruf": "RUHE! SCHRUBBEN!", "sagt": ["… und dann hat er GEWEINT!", "Hast du gehört, wer mit wem …?", "Filch hat früher Haare gehabt. ECHT!"], "ertappt": ["Wir haben … über Putzmittel geredet!", "Ich hab nur geatmet! Laut!", "Entschuldigung, Mr. Filch."] },
@@ -74,10 +74,9 @@ func spawn() -> void:
 		"on_done": func(): await _beginn() })
 
 func _schiefertafel() -> void:
-	var h: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(0, 1.55, TAFEL.z), Vector3(6, 1.55, TAFEL.z), 1))
 	var n := Node3D.new()
 	add_child(n)
-	n.global_position = Vector3((h.position.x if h else 3.2) - 0.03, 1.55, TAFEL.z)
+	n.global_position = Vector3(3.68, 2.05, TAFEL.z)      # über der Vertäfelung, zwischen den Pfeilern
 	n.rotation.y = -PI / 2
 	da.append(n)
 	var rahmen := MeshInstance3D.new()
@@ -116,6 +115,9 @@ func _beginn() -> void:
 	naechst = 7.0
 	g.control_lock = true
 	await g.ui.fade(1.0, 0.4)
+	var dreck := StandardMaterial3D.new()      # matt und dunkel – kein roter Farbklecks
+	dreck.albedo_color = Color(0.085, 0.06, 0.035)
+	dreck.roughness = 0.62
 	var wahl: Array = Kommissar.LEUTE.duplicate()
 	wahl.shuffle()
 	for i in 4:
@@ -127,7 +129,7 @@ func _beginn() -> void:
 		n.wischt(true)
 		if g.crowd:
 			g.crowd.doppelt(n)
-		var fleck := HdProps.make("Klecks", Vector3.ZERO, randf() * TAU, { "scale": 1.7 })
+		var fleck := HdProps.make("Klecks", Vector3.ZERO, randf() * TAU, { "scale": 1.7, "mat": { "Klecks": dreck } })
 		add_child(fleck)
 		fleck.global_position = ort + Vector3(0.75 if ort.x < 0 else -0.75, 0.012, 0)
 		da.append(fleck)

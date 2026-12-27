@@ -67,10 +67,9 @@ func _process(_dt: float) -> void:
 func _haengen(id: String, schlag := false) -> void:
 	if is_instance_valid(zettel):
 		zettel.queue_free()
-	var h: Dictionary = get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(0, 1.6, ORT.z), Vector3(-6, 1.6, ORT.z), 1))
 	zettel = Node3D.new()
 	add_child(zettel)
-	zettel.global_position = Vector3((h.position.x if h else -3.2) + 0.03, 1.6, ORT.z)
+	zettel.global_position = Vector3(-3.70, 2.05, ORT.z)
 	zettel.rotation.y = PI / 2
 	var blatt := HdProps.make("Erlass", Vector3.ZERO, 0.0)
 	zettel.add_child(blatt)
