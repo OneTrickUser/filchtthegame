@@ -399,8 +399,8 @@ func _spawn_forbidden() -> void:
 	var spots := [
 		["verbotenes_buch", Vector3(-6.4, Y + 10.0, -3.2), "Knurrendes Buch schnappen"],
 		["drachenblut", Vector3(-17.0, Y, 13.4), "Phiole stibitzen"],
-		["socke", Vector3(52.0, Y + 5.0, -8.5), "Socke klauen"],
-		["akte", Vector3(49.0, Y + 5.0, -2.0), "Akte „Schulrat – privat“ schnappen"],
+		["socke", Vector3(52.0, Y, -8.5), "Socke klauen"],
+		["akte", Vector3(49.0, Y, -2.0), "Akte „Schulrat – privat“ schnappen"],
 	]
 	for s in spots:
 		var id: String = s[0]

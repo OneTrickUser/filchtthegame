@@ -250,7 +250,23 @@ func find_ledge(lmin := -1.0, lmax := -1.0, vault := false) -> bool:
 	if vault and h < 0.6:
 		velocity.y = maxf(velocity.y, sqrt(2.0 * gravity * (h + 0.12)))
 		return false
-	var dest: Vector3 = top.position + f * (radius + 0.05)
+	# Zielplatz muss für den ganzen Körper frei sein – steht eine Wand dahinter, weiter vorn auf der Kante bleiben
+	var dest := Vector3.INF
+	var platz := PhysicsShapeQueryParameters3D.new()
+	var kap := CapsuleShape3D.new()
+	kap.radius = radius * 0.92
+	kap.height = maxf(height - 0.06, kap.radius * 2.0 + 0.01)
+	platz.shape = kap
+	platz.collision_mask = 1
+	platz.exclude = [get_rid()]
+	for vor in [radius + 0.05, radius * 0.5, 0.0, -0.15]:
+		var z: Vector3 = top.position + f * vor
+		platz.transform = Transform3D(Basis(), z + Vector3.UP * (kap.height * 0.5 + 0.05))
+		if space.intersect_shape(platz, 1).is_empty():
+			dest = z
+			break
+	if dest == Vector3.INF:
+		return false
 	climb = { "start": p, "up": Vector3(p.x, top.position.y, p.z) - f * 0.02, "dest": dest, "k": 0.0, "T1": 0.6 if kind == "filch" else 0.28, "T2": 0.35 if kind == "filch" else 0.18 }
 	velocity = Vector3.ZERO
 	return true
