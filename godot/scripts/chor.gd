@@ -561,7 +561,7 @@ func _dirigieren() -> void:
 	var h: Node3D = g.filch.lantern.hand if g.filch.lantern else null
 	if h and stock:
 		var hp: Vector3 = h.global_position
-		var vor: Vector3 = (g.filch.global_basis * Vector3(0.12, 0.75, 0.65 + cos(u * TAU) * 0.2)).normalized()
+		var vor: Vector3 = (g.filch.model.global_basis * Vector3(0.12, 0.75, 0.65 + cos(u * TAU) * 0.2)).normalized()
 		var bx := vor.cross(Vector3.RIGHT).normalized()
 		stock.global_transform = Transform3D(Basis(bx.cross(vor).normalized() * -1.0, vor, bx).orthonormalized(), hp)
 

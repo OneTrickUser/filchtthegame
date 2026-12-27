@@ -109,8 +109,8 @@ func _process(_dt: float) -> void:
 	a.rig.dirig_l = li
 	a.rig.dirig_r = re
 	a.rig.hieb_lean = lerpf(-0.10, 0.30, hieb)
-	var bs := a.global_basis.orthonormalized()
-	hammer.global_transform = Transform3D(Basis(bs * Vector3.RIGHT, bs * h, bs * Vector3(0, -h.z, h.y)), a.global_transform * (li - h * 0.10 + Vector3(-0.04, 0, 0)))
+	var bs := a.model.global_basis.orthonormalized()
+	hammer.global_transform = Transform3D(Basis(bs * Vector3.RIGHT, bs * h, bs * Vector3(0, -h.z, h.y)), a.model.global_transform * (li - h * 0.10 + Vector3(-0.04, 0, 0)))
 
 func taste() -> bool:
 	var t := _taste
@@ -168,10 +168,13 @@ func schlag(q: int, n: Node3D) -> void:
 	var quer := Vector3(best.z, 0, -best.x)
 	var weg: Array = []
 	var kam := Vector3.ZERO
+	var best_w := 1e9
 	for v in [1.0, -1.0]:
 		var c: Vector3 = p + quer * 3.1 * v + best * 1.5
 		var l := _im_weg(c, p + best * 0.7, [o, n])
-		if kam == Vector3.ZERO or l.size() < weg.size():
+		var w := l.size() + 6.0 * maxf(0.0, 0.6 - _abstand(n.position, c, p + Vector3.ZERO))      # die eigene Figur soll nicht davorstehen
+		if w < best_w:
+			best_w = w
 			kam = c
 			weg = l
 	for k in weg + s.fig.values().filter(func(k): return k != o and is_instance_valid(k) and k.position.distance_to(p + best * 1.42) < 0.62):
@@ -210,14 +213,14 @@ func schlag(q: int, n: Node3D) -> void:
 
 func _im_weg(von: Vector3, nach: Vector3, ohne: Array) -> Array:
 	var l: Array = []
-	var a := Vector2(von.x, von.z)
-	var b := Vector2(nach.x, nach.z)
 	for k in s.fig.values():
-		if is_instance_valid(k) and not k in ohne:
-			var c := Vector2(k.position.x, k.position.z)
-			if Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) < 0.62:
-				l.append(k)
+		if is_instance_valid(k) and not k in ohne and (_abstand(k.position, von, nach) < 0.62 or (k.position * Vector3(1, 0, 1)).distance_to(von * Vector3(1, 0, 1)) < 1.5):
+			l.append(k)
 	return l
+
+func _abstand(p: Vector3, von: Vector3, nach: Vector3) -> float:
+	var c := Vector2(p.x, p.z)
+	return Geometry2D.get_closest_point_to_segment(c, Vector2(von.x, von.z), Vector2(nach.x, nach.z)).distance_to(c)
 
 func _ruck(st: float) -> void:
 	var c: Camera3D = g.cine_cam
@@ -480,9 +483,10 @@ func flicken(f: int) -> Array:
 		fx = lerpf(fx, clampf(tip.x * 0.55, -1.2, 1.2), minf(1.0, dt * 5.0))
 		a.global_position = s.M0 + PLATZ + Vector3(fx, 0.03, -1.95)
 		a.yaw = atan2(tip.x - fx, tip.z + 1.95) * 0.6
+		a.model.rotation.y = a.yaw
 		a.rig.dirig_l = Vector3(0.10, 1.06, 0.30)
 		a.rig.dirig_r = Vector3(-0.08, 1.24, 0.42)
-		var ha: Vector3 = a.global_transform * Vector3(0.12, 1.00, 0.20) - s.M0 - PLATZ
+		var ha: Vector3 = a.model.global_transform * Vector3(0.12, 1.00, 0.20) - s.M0 - PLATZ
 		_spannen(stange, ha, oben)
 		ring.scale = Vector3.ONE * (1.0 + 0.04 * sin(Time.get_ticks_msec() * 0.006)) * Vector3(1, 0.2, 1)
 		hud.text = ("%s ablegen, wenn das Stück über dem goldenen Ring hängt" if traegt else "%s: Magnet runter    ·    WASD oder Maus bewegt ihn    ·    Gesucht: " + ["", "das Mittelstück", "der Kopf"][mini(nr, 2)] + " vom " + WAS[absi(f)] + "    ·    Esc: lassen") % "Klick / E"
