@@ -35,8 +35,8 @@ const SAAL := [["g_dumbledore", 0, 3], ["g_mcgonagall", 0, 4], ["g_snape", 0, 5]
 # Schritt: [wer, Text, Stichwort ("" = keins), Zeit fürs Stichwort, wenn es klappt [wer, Text], wenn nicht [wer, Text]] oder ["!", "befehl"] oder ["?", nr]
 const AKTE := [
 	[
-		["percy", "Verehrtes Publikum! „Ich, Gilderoy“. Ein Heldenleben in fünf Akten. Von Gilderoy Lockhart. Nach einer Idee von Gilderoy Lockhart. VORHANG!", "vorhang", 14.0, ["", ""], ["percy", "Vorhang? … VOR-HANG! … Stellen Sie sich einen offenen Vorhang vor."]],
-		["lockhart", "Es war eine finstere Nacht in Bandon. Doch dann ging der Welt ein LICHT auf. ICH!", "licht", 12.0, ["lockhart", "Ah. Meine Schokoladenseite. Beide."], ["lockhart", "Man sieht mich auch im Dunkeln! Ich LEUCHTE!"]],
+		["percy", "Verehrtes Publikum! „Ich, Gilderoy“. Ein Heldenleben in fünf Akten. Von Gilderoy Lockhart. Nach einer Idee von Gilderoy Lockhart. VORHANG!", "vorhang:1", 14.0, ["", ""], ["percy", "Vorhang? … VOR-HANG! … Stellen Sie sich einen offenen Vorhang vor."]],
+		["lockhart", "Es war eine finstere Nacht in Bandon. Doch dann ging der Welt ein LICHT auf. ICH!", "licht:1", 12.0, ["lockhart", "Ah. Meine Schokoladenseite. Beide."], ["lockhart", "Man sieht mich auch im Dunkeln! Ich LEUCHTE!"]],
 		["neville", "Ich bin ein Baum."],
 		["lockhart", "Und da! Das furchtbare GEWITTER von Bandon!", "donner", 11.0, ["ron", "Uaaah! Der war GUT!"], ["ron", "Rums. … Rums, hab ich gesagt."]],
 		["lockhart", "Aus dem kalten NEBEL trat sie hervor …", "nebel", 11.0, ["!", "goyle_fee"], ["goyle", "Ich komm trotzdem mal raus, ja?"]],
@@ -47,11 +47,11 @@ const AKTE := [
 		["?", 0],
 		["lockhart", "Und so versank sie … im BODEN!", "klappe", 11.0, ["goyle", "Aua."], ["goyle", "Soll ich gehen? Ich geh dann mal. Tschüss."]],
 		["!", "goyle_weg"],
-		["percy", "Ende des ersten Aktes. VORHANG!", "vorhang", 11.0, ["", ""], ["lockhart", "Ich verbeuge mich so lange, bis er zugeht. Ich kann das STUNDEN."]],
+		["percy", "Ende des ersten Aktes. VORHANG!", "vorhang:0", 11.0, ["", ""], ["lockhart", "Ich verbeuge mich so lange, bis er zugeht. Ich kann das STUNDEN."]],
 	],
 	[
 		["percy", "Umbau! Wir brauchen die WÜSTE. Wagga Wagga!", "kulisse:1", 16.0, ["", ""], ["percy", "Wir … spielen die Wüste diesmal … woanders."]],
-		["percy", "Zweiter Akt. Der Werwolf von Wagga Wagga. VORHANG!", "vorhang", 11.0, ["", ""], ["neville", "Ist er auf? Ich seh nichts. Ich bin ein Baum."]],
+		["percy", "Zweiter Akt. Der Werwolf von Wagga Wagga. VORHANG!", "vorhang:1", 11.0, ["", ""], ["neville", "Ist er auf? Ich seh nichts. Ich bin ein Baum."]],
 		["neville", "Ich bin … immer noch ein Baum."],
 		["ron", "In der WÜSTE?"],
 		["neville", "Ein tapferer Baum."],
@@ -61,13 +61,13 @@ const AKTE := [
 		["hermine", "Oh, Professor, wie tapfer! Das ist Seite 142!"],
 		["ron", "Sie hat’s AUSWENDIG gelernt."],
 		["lockhart", "Der Himmel GROLLTE …", "donner", 10.0, ["", ""], ["ron", "Der Himmel grummelt innerlich."]],
-		["lockhart", "… und das LICHT der Wahrheit traf uns!", "licht", 11.0, ["goyle", "Aua. Hell."], ["goyle", "Ich seh nix. Wo ist der Mann mit den Haaren?"]],
+		["lockhart", "… und das LICHT der Wahrheit traf uns!", "licht:1", 11.0, ["goyle", "Aua. Hell."], ["goyle", "Ich seh nix. Wo ist der Mann mit den Haaren?"]],
 		["?", 1],
-		["percy", "Ende des zweiten Aktes! VORHANG!", "vorhang", 11.0, ["", ""], ["percy", "Dann gehen WIR eben. Alle ab. Der Baum auch."]],
+		["percy", "Ende des zweiten Aktes! VORHANG!", "vorhang:0", 11.0, ["", ""], ["percy", "Dann gehen WIR eben. Alle ab. Der Baum auch."]],
 	],
 	[
 		["percy", "Umbau! Der HIMALAYA! Schnell!", "kulisse:2", 16.0, ["", ""], ["percy", "Für das Protokoll: DAS ist nicht der Himalaya."]],
-		["percy", "Dritter Akt. Ein Jahr mit dem Yeti. VORHANG!", "vorhang", 10.0, ["", ""], ["percy", "Ich ERZÄHLE Ihnen den dritten Akt einfach."]],
+		["percy", "Dritter Akt. Ein Jahr mit dem Yeti. VORHANG!", "vorhang:1", 10.0, ["", ""], ["percy", "Ich ERZÄHLE Ihnen den dritten Akt einfach."]],
 		["neville", "Ich bin jetzt eine Tanne."],
 		["harry", "„Ich bin Harry Potter. Ich wünschte, ich wäre Gilderoy Lockhart.“ … Das steht da so."],
 		["lockhart", "Ein SCHNEESTURM! Er heulte und blies!", "wind", 10.0, ["ron", "Mir fliegt gleich der Hut … ich hab gar keinen Hut."], ["ron", "Hui. Hui. Ich puste selber, ja?"]],
@@ -79,31 +79,31 @@ const AKTE := [
 		["goyle", "DIESER schon."],
 		["lockhart", "Ich schrie so laut, dass es DONNERTE!", "donner", 9.0, ["", ""], ["lockhart", "Es donnerte eher … nach innen."]],
 		["?", 2],
-		["percy", "Ende des dritten Aktes. VORHANG!", "vorhang", 10.0, ["", ""], ["goyle", "Muh?"]],
+		["percy", "Ende des dritten Aktes. VORHANG!", "vorhang:0", 10.0, ["", ""], ["goyle", "Muh?"]],
 	],
 	[
 		["!", "schilder"],
 		["percy", "Umbau! Wir brauchen den HIMMEL!", "kulisse:3", 16.0, ["", ""], ["percy", "Ein sehr … bodenständiger Himmel."]],
-		["percy", "Vierter Akt. Wie ich fliegen lernte. Ohne Besen. VORHANG!", "vorhang", 10.0, ["", ""], ["lockhart", "Hinter mir! Hinter mir bin ICH, in GROSS! Zeigt das doch!"]],
+		["percy", "Vierter Akt. Wie ich fliegen lernte. Ohne Besen. VORHANG!", "vorhang:1", 10.0, ["", ""], ["lockhart", "Hinter mir! Hinter mir bin ICH, in GROSS! Zeigt das doch!"]],
 		["hermine", "Das ist … Ihr Gesicht. In der Sonne."],
-		["lockhart", "Die Kinder von Hogwarts wollten es so. Und dann … SCHWEBTE ICH!", "flug", 11.0, ["lockhart", "Huch! Ich meine: HA!"], ["lockhart", "Ich schwebe … innerlich. Auf Zehenspitzen. Seht ihr?"]],
+		["lockhart", "Die Kinder von Hogwarts wollten es so. Und dann … SCHWEBTE ICH!", "flug:1", 11.0, ["lockhart", "Huch! Ich meine: HA!"], ["lockhart", "Ich schwebe … innerlich. Auf Zehenspitzen. Seht ihr?"]],
 		["lockhart", "Die Winde der FERNE trugen mich!", "wind", 10.0, ["lockhart", "Mir ist SCHLECHT!"], ["ron", "Er hängt da einfach nur so."]],
-		["lockhart", "Ein LICHTSTRAHL! Auf mich! Mehr! MEHR!", "licht", 10.0, ["", ""], ["lockhart", "Wo ist mein Licht?! Ich hänge hier im DUNKELN wie ein Schinken!"]],
-		["lockhart", "Und dann kam ich wieder … hinunter. HINUNTER! Filch! RUNTER!", "flug", 9.0, ["lockhart", "Sanft wie eine Feder. Eine teure."], ["!", "absturz"]],
+		["lockhart", "Ein LICHTSTRAHL! Auf mich! Mehr! MEHR!", "licht:1", 10.0, ["", ""], ["lockhart", "Wo ist mein Licht?! Ich hänge hier im DUNKELN wie ein Schinken!"]],
+		["lockhart", "Und dann kam ich wieder … hinunter. HINUNTER! Filch! RUNTER!", "flug:0", 9.0, ["lockhart", "Sanft wie eine Feder. Eine teure."], ["!", "absturz"]],
 		["?", 3],
-		["percy", "Ende des vierten Aktes. VORHANG!", "vorhang", 10.0, ["", ""], ["neville", "Ich bin müde. Und ein Baum."]],
+		["percy", "Ende des vierten Aktes. VORHANG!", "vorhang:0", 10.0, ["", ""], ["neville", "Ich bin müde. Und ein Baum."]],
 	],
 	[
-		["percy", "Fünfter und letzter Akt! Noch einmal der HIMMEL, bitte. Dann VORHANG!", "vorhang", 12.0, ["", ""], ["percy", "Ich mach ihn gleich mit den ZÄHNEN auf."]],
+		["percy", "Fünfter und letzter Akt! Noch einmal der HIMMEL, bitte. Dann VORHANG!", "vorhang:1", 12.0, ["", ""], ["percy", "Ich mach ihn gleich mit den ZÄHNEN auf."]],
 		["lockhart", "Und so stand ich da. Im DONNER …", "donner", 11.0, ["", ""], ["ron", "Rums."], 1.6],
 		["lockhart", "… im NEBEL …", "nebel", 13.0, ["", ""], ["harry", "Welcher Nebel?"], 1.6],
-		["lockhart", "… im LICHT MEINES RUHMS!", "licht", 15.0, ["", ""], ["neville", "Ich halt eine Kerze hoch, ja?"]],
+		["lockhart", "… im LICHT MEINES RUHMS!", "licht:1", 15.0, ["", ""], ["neville", "Ich halt eine Kerze hoch, ja?"]],
 		["ron", "Riecht das hier … verbrannt?"],
 		["hermine", "Da liegt ein ASCHWINDER-Ei! Die Kulisse BRENNT! WASSER!", "eimer", 15.0, ["lockhart", "Das gehörte … äh … ZUM STÜCK! Applaus für das Wasser!"], ["snape", "*Aguamenti.* … Wie jedes Jahr."]],
 		["lockhart", "Und zum Schluss, meine Freunde … erscheint … MEIN BILDNIS!"],
 		["!", "bildnis"],
 		["?", 4],
-		["percy", "ENDE! VORHANG! Und zwar SCHNELL!", "vorhang", 11.0, ["", ""], ["percy", "Der Vorhang bleibt offen. Wie dieser Mund. … Meiner."]],
+		["percy", "ENDE! VORHANG! Und zwar SCHNELL!", "vorhang:0", 11.0, ["", ""], ["percy", "Der Vorhang bleibt offen. Wie dieser Mund. … Meiner."]],
 	],
 ]
 # Soufflieren: Frage, drei Vorschläge [Text, Antwort-Sprecher, Antwort, "gut" | "witz"]
@@ -141,7 +141,8 @@ var witze := {}                      # schon verbrauchte Gags dieses Akts
 var kul := 0
 var vor_auf := false
 var licht_an := false
-var fliegt := false
+var fliegt := false                  # hängt oben und schaukelt
+var oben := false                    # soll oben sein
 var brennt := false
 var goyle_zu := ""                   # als was Goyle gerade geht
 var auto: Callable                   # Test: spielt mit
@@ -504,7 +505,7 @@ func _vorspiel() -> void:
 func _aufschrift(k: String) -> String:
 	match k:
 		"vorhang": return "Vorhang zuziehen" if vor_auf else "Vorhang aufziehen"
-		"flug": return "Lockhart herunterlassen" if fliegt else "Lockhart hochziehen"
+		"flug": return "Lockhart herunterlassen" if oben else "Lockhart hochziehen"
 		"donner": return "Am Donnerblech rütteln"
 		"wind": return "Windmaschine kurbeln"
 		"kulisse": return "Kulisse wechseln: jetzt %s, dann %s" % [PROSPEKT[kul], PROSPEKT[(kul + 1) % 4]]
@@ -561,7 +562,7 @@ func _stichwort(s: Array) -> void:
 	var ziel := -1
 	if ":" in k:
 		ziel = int(k.split(":")[1])
-		k = "kulisse"
+		k = k.split(":")[0]
 	var mx: float = s[3] / g.schwer(0.7, 1.25)
 	var c := { "k": k, "ziel": ziel, "rest": mx, "max": mx, "s": s, "m": "" }
 	offen.append(c)
@@ -572,9 +573,12 @@ func _stichwort(s: Array) -> void:
 		_goyle_schlaeft()
 	if k == "eimer":
 		_brand(true)
-	if k == "kulisse" and kul == ziel:
+	if ziel >= 0 and _stand(k) == ziel:            # steht schon richtig
 		_geschafft(c)
 	_karten_neu()
+
+func _stand(k: String) -> int:
+	return { "vorhang": int(vor_auf), "licht": int(licht_an), "flug": int(oben), "kulisse": kul }.get(k, -1)
 
 func _takt(dt: float) -> void:
 	for c in offen.duplicate():
@@ -614,7 +618,7 @@ func _verpasst(c: Dictionary) -> void:
 	_lachen(1.2)
 	_antwort(c.s[5])
 	match c.k:                      # das Stück geht trotzdem weiter
-		"vorhang": _vorhang(not vor_auf, 1.4)
+		"vorhang": _vorhang(c.ziel == 1, 1.4)
 		"kulisse": pass
 		"eimer": _brand(false)
 	_karten_neu()
@@ -626,7 +630,7 @@ func _antwort(a: Array) -> void:
 		_sprich(a[0], a[1])
 
 func _lachen(p: float) -> void:
-	lacher += p * 100.0 / 150.0
+	lacher += p * 100.0 / 185.0
 	g.audio.play("lachen%d" % (2 if p >= 5.0 else randi() % 2), -7.0, randf_range(0.95, 1.06))
 	for k in leute:
 		if k.begins_with("saal") and is_instance_valid(leute[k]) and randf() < 0.5:
@@ -651,9 +655,9 @@ func _station(k: String) -> void:
 		_prospekt((kul + 1) % 4)
 	for c in offen:
 		if c.k == k:
-			if k == "kulisse" and kul != c.ziel:
-				if vor_auf:
-					_witz("kulisse", 3.0)
+			if c.ziel >= 0 and _stand(k) != c.ziel:
+				if vor_auf or k != "kulisse":
+					_witz(k, 3.0)
 				return
 			_geschafft(c)
 			return
@@ -668,6 +672,11 @@ func _station(k: String) -> void:
 	if vor_auf or k == "flug":
 		if _witz(k, 3.0):
 			_antwort(FALSCH[k])
+		if k == "flug" and oben:                      # nach dem Schreck wieder herunter
+			var tw: Tween = g.create_tween()
+			tw.tween_interval(3.0)
+			tw.tween_callback(func():
+				if spiel and oben and akt != 3: _fliegen(false))
 
 func _effekt(k: String) -> void:
 	var tw: Tween = g.create_tween()
@@ -675,7 +684,7 @@ func _effekt(k: String) -> void:
 		"vorhang":
 			_vorhang(not vor_auf, 1.5)
 		"flug":
-			_fliegen(not fliegt)
+			_fliegen(not oben)
 		"donner":
 			g.audio.play("donnerblech", 0.0, randf_range(0.92, 1.05))
 			g.cam_shake = 0.15
@@ -763,6 +772,7 @@ func _prospekt(i: int, sofort := false) -> void:
 func _fliegen(auf: bool) -> void:
 	var lo: Npc = leute.lock
 	fliegt = false
+	oben = auf
 	g.audio.play("seilzug", -4.0, 0.9)
 	var r: Node3D = _teile.flug
 	g.create_tween().tween_property(r, "rotation:x", r.rotation.x + TAU * (3 if auf else -3), 0.9)
@@ -782,7 +792,7 @@ func _fliegen(auf: bool) -> void:
 	var tw: Tween = g.create_tween()
 	tw.tween_property(lo, "global_position", _w(MITTE) + Vector3(0, 2.3 if auf else 0.0, 0), 0.9 if auf else 0.7).set_trans(Tween.TRANS_SINE)
 	if auf:
-		tw.tween_callback(func(): fliegt = true)
+		tw.tween_callback(func(): fliegt = oben)
 
 func _treiben() -> void:                 # Blätter und Papier fegen über die Bühne
 	var ps := _teilchen(60, 2.6, Vector2(0.10, 0.07), Color(0.85, 0.78, 0.6), false)
@@ -955,8 +965,7 @@ func _befehl(b: String) -> void:
 			_sprich("george", "Die Schilder stimmen jetzt … nicht mehr alle. Toi, toi, toi!")
 			await _warte(2.6 if not schnell else 0.1)
 		"absturz":
-			if fliegt:
-				fliegt = false
+			if oben:
 				_fliegen(false)
 				g.cam_shake = 0.3
 				g.audio.play("clank", 0.0, 0.5)
@@ -1040,10 +1049,9 @@ func _hud_bauen() -> void:
 		l.custom_minimum_size.x = 96
 		h.add_child(l)
 		var b := ProgressBar.new()
-		b.show_percentage = false
+		ui.balken(b, e[1])
 		b.custom_minimum_size = Vector2(370, 16)
 		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		b.modulate = e[1]
 		h.add_child(b)
 		v.add_child(h)
 		_bal.append(b)
@@ -1067,10 +1075,14 @@ func _karten_neu() -> void:
 		var nm: String = "GOYLE WECKEN" if c.k == "goyle" else ("WASSER!" if c.k == "eimer" else ST[c.k][1])
 		if c.k == "kulisse":
 			nm = "KULISSE: " + PROSPEKT[c.ziel]
+		elif c.k == "vorhang":
+			nm = "VORHANG " + ("AUF" if c.ziel == 1 else "ZU")
+		elif c.k == "flug":
+			nm = "FLUGSEIL " + ("HOCH" if c.ziel == 1 else "RUNTER")
 		l.text = "Stichwort!" if streng else nm
 		v.add_child(l)
 		var b := ProgressBar.new()
-		b.show_percentage = false
+		g.ui.balken(b, Color(0.93, 0.62, 0.15))
 		b.max_value = c.max
 		b.custom_minimum_size = Vector2(270, 12)
 		v.add_child(b)
@@ -1081,7 +1093,7 @@ func _karten_takt() -> void:
 	for c in offen:
 		if c.has("b") and is_instance_valid(c.b):
 			c.b.value = c.rest
-			c.b.modulate = Color(1.0, 0.75, 0.3) if c.rest > c.max * 0.35 else Color(1.0, 0.3, 0.2)
+			g.ui.balken_farbe(c.b, Color(0.93, 0.62, 0.15) if c.rest > c.max * 0.35 else Color(0.88, 0.16, 0.08))
 	if _hud and _bal.size() == 2:
 		_bal[0].value = lerpf(_bal[0].value, minf(100.0, applaus), 0.1)
 		_bal[1].value = lerpf(_bal[1].value, minf(100.0, lacher), 0.1)
@@ -1095,7 +1107,7 @@ func _nachspiel() -> void:
 	ui.show_hud(false)
 	for i in ST.keys():
 		_schild[i].text = ST[i][1]
-	if fliegt:
+	if oben:
 		_fliegen(false)
 	_brand(false)
 	_vorhang(true, 0.0)

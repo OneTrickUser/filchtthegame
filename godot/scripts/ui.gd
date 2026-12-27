@@ -172,6 +172,21 @@ func parchment(alpha := 0.92) -> StyleBoxFlat:
 	s.shadow_size = 8
 	return s
 
+# Fortschrittsbalken: dunkle Rinne, farbige Füllung (Farbe später mit balken_farbe ändern)
+func balken(b: ProgressBar, farbe: Color) -> void:
+	b.show_percentage = false
+	var r := StyleBoxFlat.new()
+	r.bg_color = Color(0.16, 0.11, 0.07, 0.85)
+	r.set_corner_radius_all(4)
+	b.add_theme_stylebox_override("background", r)
+	var f := StyleBoxFlat.new()
+	f.bg_color = farbe
+	f.set_corner_radius_all(4)
+	b.add_theme_stylebox_override("fill", f)
+
+func balken_farbe(b: ProgressBar, farbe: Color) -> void:
+	(b.get_theme_stylebox("fill") as StyleBoxFlat).bg_color = farbe
+
 func dark(alpha := 0.82) -> StyleBoxFlat:
 	var s := parchment()
 	s.bg_color = Color(0.1, 0.08, 0.06, alpha)

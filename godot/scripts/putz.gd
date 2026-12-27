@@ -722,7 +722,7 @@ func _hud_bauen() -> void:
 		v.add_child(r)
 		var b := ProgressBar.new()
 		b.max_value = 1.0
-		b.show_percentage = false
+		ui.balken(b, Color(0.4, 0.7, 1.0))
 		b.custom_minimum_size = Vector2(0, 9)
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.visible = k < 2
@@ -756,9 +756,8 @@ func _hud_neu() -> void:
 			sb.set_border_width_all(3)
 		hud_k[k].add_theme_stylebox_override("panel", sb)
 	hud_b[0].value = mopp_dreck
-	hud_b[0].modulate = Color(1.0, 0.45, 0.3) if mopp_dreck > 0.85 else Color(0.75, 0.6, 0.45)
+	g.ui.balken_farbe(hud_b[0], Color(0.85, 0.2, 0.1) if mopp_dreck > 0.85 else Color(0.62, 0.42, 0.22))
 	hud_b[1].value = lauge
-	hud_b[1].modulate = Color(0.5, 0.75, 1.0)
 	var z := "%d %% sauber" % mini(99, int(sauber / 0.965 * 100.0))
 	if ORTE[akt][3] == "streit":
 		z = "%d %%  |  %d %%" % [int(teil_l * 100), int(teil_r * 100)]
