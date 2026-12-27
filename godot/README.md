@@ -4,7 +4,7 @@
 Kapitel 3 „Weihnachten“ mit offener Welt, Kapitel 4 „Prüfungen“ (Ende von Jahr 1) und jetzt **alle sieben Schuljahre**: Kapitel 5 bis 10 (Jahr 2 bis 7) samt Ende. Steuerung, Story und Spielwerte sind gleich geblieben.
 
 ## Spielen
-`Filch-v3.2-Windows.zip` ganz entpacken, `Filch.exe` doppelklicken.
+`Filch-v3.3-Windows.zip` ganz entpacken, `Filch.exe` doppelklicken.
 (Windows SmartScreen warnt evtl. „Unbekannter Herausgeber“ → *Weitere Informationen* → *Trotzdem ausführen*.)
 
 - **Der erste Start ruckelt**: Die Grafikkarte übersetzt dann die Shader. Nach ein paar Minuten bzw. beim zweiten Start ist es weg.
@@ -27,6 +27,8 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   ist. Filch jagt dich mit dem Mopp, und vor dem Blutigen Baron versteckst du dich besser
 - **Nachsitzen** (freies Spiel ab Jahr 2, einmal am Tag): An der Schiefertafel vor dem Büro lässt Filch vier Schüler den Korridor schrubben, ohne
   Zauberei. Sobald er wegsieht, wird gezaubert, geschwatzt, geschlafen oder abgehauen. Wo Mrs. Norris sitzt, traut sich keiner etwas
+- **Elternsprechtag** (freies Spiel ab Jahr 2, alle vier Tage): Drei Eltern warten im Korridor vor dem Büro, von Mrs. Weasley bis Lucius Malfoy.
+  Schleimen, ehrlich sein oder ganz Filch bleiben: Jede Antwort hat Folgen für Sickel, Schüler und Lehrer
 - **Kommissar Filch** (freies Spiel ab Jahr 2): kleine Kriminalfälle. Drei Spuren sichern, fünf Verdächtige verhören, Schuhe messen,
   von Mrs. Norris beschnuppern lassen, anklagen. Täter und Spuren sind jedes Mal neu
 - **Katzennacht** (Hauptmenü → Bonus): Filch liegt mit Drachenschnupfen im Bett, Mrs. Norris hütet das Schloss allein.
@@ -48,7 +50,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Feiertage:** An echten Feiertagen (Weihnachten, 1. April, Halloween …) liegt im freien Spiel ein Päckchen im Büro.
 - **Vorfälle** im freien Spiel nach jedem Schuljahr (ab Jahr 2): ein Niffler mit Filchs Schlüsselbund, eine Krötenplage, eine Überschwemmung, Cornwall-Wichtel (mit Laterne anlocken, Käfig zuschlagen) und bissige Monsterbücher (von hinten streicheln)
 - **Dienstpost** ab Jahr 2 (Schreibtisch im Büro): täglich ein Beschwerdebrief, drei Tonlagen, Antwort am nächsten Morgen
-- **Plaketten:** 60 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
+- **Plaketten:** 61 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
 - **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–10 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),

@@ -41,6 +41,10 @@ const SPEAKERS := {
 	"tonks": ["Nymphadora Tonks", Color(0.95, 0.5, 0.8)],
 	"umbridge": ["Dolores Umbridge (Schulrat)", Color(1.0, 0.65, 0.78)],
 	"slughorn": ["Horace Slughorn (Schulrat)", Color(0.85, 0.75, 0.45)],
+	"molly": ["Mrs. Weasley", Color(0.95, 0.6, 0.35)],
+	"augusta": ["Mrs. Longbottom (Augusta)", Color(0.65, 0.75, 0.55)],
+	"xeno": ["Xenophilius Lovegood", Color(1.0, 0.85, 0.4)],
+	"granger": ["Dr. Granger (Zahnarzt)", Color(0.6, 0.75, 0.95)],
 	"rosmerta": ["Madam Rosmerta", Color(0.95, 0.7, 0.5)],
 }
 # Einträge mit "@aktion" zeigen die aktuelle Taste

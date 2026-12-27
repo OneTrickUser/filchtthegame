@@ -68,6 +68,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	sc = Schmuck.new()
 	g.lnode(sc)
 	sc.setup(g, self)
+	st = Sprechtag.new()
+	add_child(st)
+	st.setup(g, self)
 	ns = Nachsitzen.new()
 	add_child(ns)
 	ns.setup(g, self)
@@ -127,9 +130,10 @@ var ht: HmTurnier
 var sc: Schmuck
 var ko: Kommissar
 var ns: Nachsitzen
+var st: Sprechtag
 var kw: Kwikkurs
 func jobs() -> Array:
-	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (kb.liste() if kb else []) + (ko.liste() if ko else []) + (ns.liste() if ns else []) + (ht.liste() if ht else []) + (sc.liste() if sc else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
+	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (kb.liste() if kb else []) + (ko.liste() if ko else []) + (ns.liste() if ns else []) + (st.liste() if st else []) + (ht.liste() if ht else []) + (sc.liste() if sc else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
 		{ "id": "ruestung", "title": "Rüstungen ölen", "area": "castle", "status": "open", "pay": "2 Sickel je Rüstung (täglich)",
 			"desc": "Quietschende Rüstungen im Korridor ölen. Dann petzen sie nachts nicht mehr, wo du langgehst.", "spawn": _spawn_armor },
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
@@ -194,6 +198,8 @@ func refresh_day() -> void:
 		ko.spawn()
 	if ns:
 		ns.spawn()
+	if st:
+		st.spawn()
 	if ht:
 		ht.spawn()
 	if sc:
