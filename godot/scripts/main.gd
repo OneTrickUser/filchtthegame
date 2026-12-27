@@ -27,6 +27,7 @@ var seebad: Seebad
 var gasse: Gasse
 var zeltplatz: Zeltplatz
 var zug: Expresszug
+var abfahrt: Abfahrt
 var map_view: MapView
 var has_map := false
 var dark_level := false
@@ -474,6 +475,7 @@ const BONUS := [
 	[ERSTTAG, "Der erste Tag", "1973. Ein junger Filch, ein alter Hausmeister und ein Koffer, der miaut.", "erstertag", "%d von 100"],
 	[ZUGFAHRT, "Die Fahrkarten, bitte!", "1992. Filch ist Schaffner im Hogwarts-Express. Elf Karten, drei Schwarzfahrer, ein Dach.", "schaffner", "%d von 100"],
 	[EINKAUF, "Einkaufstag", "Filch in der Winkelgasse, mit vierzig Galleonen und ohne Zauberstab.", "einkaufstag", "%d von 100"],
+	[KISTEN, "Seifenkistenrennen", "1995. Bergab nach Hogsmeade gegen Hagrid, Draco und eine Badewanne mit Raketen.", "seifenkiste", "%d von 100"],
 	[ZELT, "Platzwart", "Quidditch-Weltmeisterschaft 1994. Hunderttausend Zauberer, fünf Klos, ein Filch.", "platzwart", "%d von 100"],
 	[PROZESS, "Einspruch!", "Mrs. Norris steht vor dem Zaubergamot. Ihr Anwalt hat einen Mopp.", "prozess", "%d von 100"],
 	[SILVESTER, "Silvester 1999", "Abendessen für fünf, ein Käfer frisst das Jahr, und um Mitternacht muss die Zahl stimmen.", "silvester", "%d von 100"],
@@ -618,6 +620,7 @@ const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
 const ERSTTAG := 95       # Der erste Tag (Bonusgeschichte 1973), ebenso
 const EINKAUF := 94       # Einkaufstag in der Winkelgasse (Bonusgeschichte), ebenso
+const KISTEN := 89        # Seifenkistenrennen (Bonusspiel), ebenso
 const ZUGFAHRT := 90      # Die Fahrkarten, bitte! (Bonusgeschichte, Filch als Schaffner), ebenso
 const PROZESS := 91       # Einspruch! (Bonusgeschichte, Mrs. Norris vor Gericht), ebenso
 const SILVESTER := 92     # Silvester 1999 (Bonusgeschichte), ebenso
@@ -679,6 +682,12 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	if ch == ZELT:
 		load_level("zelt")
 		chapter_ref = Platzwart.new(self)
+		start_step = 0
+		await chapter_ref.run()
+		return
+	if ch == KISTEN:
+		load_level("abfahrt")
+		chapter_ref = Seifenkisten.new(self)
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -833,6 +842,7 @@ func load_level(which: String) -> void:
 	gasse = null
 	zeltplatz = null
 	zug = null
+	abfahrt = null
 	cam_roll = 0.0
 	castle = null
 	freeroam = null
@@ -890,6 +900,12 @@ func load_level(which: String) -> void:
 		_set_sky("moor")
 		audio.set_outdoors(true)
 		map_view.set_info(zeltplatz.map_info())
+	elif which == "abfahrt":
+		abfahrt = Abfahrt.new()
+		station = abfahrt
+		abfahrt.build(level_root)
+		_set_sky("express")
+		audio.set_outdoors(true)
 	elif which == "express":
 		zug = Expresszug.new()
 		station = zug
@@ -1100,6 +1116,8 @@ func make_npc(file: String, pos: Vector3, y: float, kind := "student") -> Npc:
 		n.ground = seebad.ground_at
 	elif gasse:
 		n.ground = gasse.ground_at
+	elif abfahrt:
+		n.ground = abfahrt.ground_at
 	elif zug:
 		n.ground = zug.ground_at
 	elif zeltplatz:
@@ -1600,6 +1618,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == ZELT:
 		ui.toast("Überspringen? Das versuchen die Leute an der Kloschlange auch.", 2.0)
+		return false
+	if chapter == KISTEN:
+		ui.toast("Überspringen kann man hier nur die Kuppen. Mit Anlauf.", 2.0)
 		return false
 	if chapter == ZUGFAHRT:
 		ui.toast("Überspringen? Dieser Zug hält NICHT an allen Stationen. Sie schon.", 2.0)

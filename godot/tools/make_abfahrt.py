@@ -27,7 +27,7 @@ for q in schanzen:
     a = np.clip((S - (q - 9)) / 9, 0, 1); H += np.where((S >= q - 9) & (S <= q), 1.15 * a * a, 0)
 # ---- Kurvenneigung aus der Krümmung
 T = np.stack([np.gradient(X), np.gradient(Z)], 1); T /= np.linalg.norm(T, axis=1)[:, None]; w = np.unwrap(np.arctan2(T[:, 0], T[:, 1])); k = np.gradient(w); k = np.convolve(np.pad(k, 9, "edge"), np.ones(19) / 19, "valid")
-B = np.clip(k * 5.5, -.16, .16)                              # Querneigung (m Höhe je m nach links)
+B = np.clip(-k * 5.5, -.16, .16)                              # Querneigung (m Höhe je m nach links): Außenseite höher
 W = np.full(len(S), 5.0); W += 1.3 * np.clip(np.abs(k) / .018, 0, 1); d = np.abs(S - ib); W[d < 16] = 4.2      # Halbe Breite, schmale Brücke
 # ---- Gelände
 D = 3.0; x0, x1, z0, z1 = -300, 300, -1080, 150; xs = np.arange(x0, x1 + 1, D); zs = np.arange(z0, z1 + 1, D); GX, GZ = np.meshgrid(xs, zs)

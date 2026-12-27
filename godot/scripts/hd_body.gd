@@ -14,6 +14,8 @@ var griff := [0.0, 0.0]                 # Faust schließen (Laterne, Mopp)
 var achse := [Vector3.ZERO, Vector3.ZERO] # Griffachse: liegt längs am Stiel (ZERO = egal)
 var sit := 0.0
 var foot_y := 0.07
+var sitz_vor := 0.43                    # sitzend: Füße so weit vor der Hüfte …
+var sitz_hoch := 0.0                    # … und so hoch über dem Boden (Seifenkiste: ausgestreckte Beine)
 var limp := 0.0
 var k := 1.0                            # Körpermaß (Kinder kleiner)
 var sk: Skeleton3D
@@ -81,7 +83,7 @@ func _process_modification() -> void:
 					sk.set_bone_pose_rotation(bi, sk.get_bone_pose_rotation(bi).slerp(Quaternion(ax, a), griff[s]))
 		if sit > 0.001:
 			var hip := sk.get_bone_global_pose(_b("upperleg01" + e)).origin
-			var tgt := Vector3(sx * 0.13 * k, foot_y, hip.z + 0.43 * k)
+			var tgt := Vector3(sx * 0.13 * k, foot_y + sitz_hoch, hip.z + sitz_vor * k)
 			_ik("upperleg01" + e, "lowerleg01" + e, "foot" + e, tgt, Vector3(sx * 0.12, 0.6, 1.0), sit)
 			var fi := _b("foot" + e)
 			var fg := sk.get_bone_global_pose(fi)
