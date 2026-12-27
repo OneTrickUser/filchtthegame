@@ -343,7 +343,7 @@ func _schluessel() -> void:
 	var stange := _ding(HdProps.make("Schl_Stange", Vector3.ZERO), mitte)
 	var lampe := OmniLight3D.new()
 	lampe.light_color = Color(1.0, 0.86, 0.66)
-	lampe.light_energy = 1.5
+	lampe.light_energy = 2.3
 	lampe.omni_range = 3.2
 	_ding(lampe, kam + Vector3(-0.5, 0.35, 0.1))
 	var teile: Array = []
@@ -357,12 +357,15 @@ func _schluessel() -> void:
 		teile[platz[i]].global_position = haeng.call(i)
 	await ui.fade(0.0, 0.6)
 	await _sag([["filch", "Pass auf. Ich sag's EINMAL."], ["tillyg", "Darf ich mitschreiben?"], ["filch", "Wer mitschreibt, hat den Schlüssel in der falschen Hand."]])
+	g.cine_shot(kam, T + Vector3(0, 1.20, 0), 46.0)          # die Schlüssel über das Textfeld heben
 	for i in 8:
 		teile[i].global_position = haeng.call(i) + Vector3(0, 0.03, -0.16)
 		g.audio.play("clank", -14.0, 1.3 + i * 0.05)
 		await _sag([["filch", "%s: %s" % [String(BUND[i][1]).to_upper(), BUND[i][2]]]])
 		teile[i].global_position = haeng.call(i)
 	await _sag([["tillyg", "Und wenn ich einen verwechsle?"], ["filch", "Dann ertrinkt einer. Oder verhungert. Oder WÄCHST."], ["filch", "So. Und jetzt bin ich die Leute."]])
+	g.cine_shot(kam, T + Vector3(0, 1.40, 0), 46.0)
+	ui.cine_hint.visible = false                               # hier gibt es nichts zu überspringen
 	_kopfzeile()
 	_anzeige_kopf("Zeit", Color(0.95, 0.72, 0.28))
 	_hinweis_fest("%s / %s: Schlüssel wählen   ·   %s: nehmen" % [taste("move_l"), taste("move_r"), taste("interact")])
@@ -453,6 +456,7 @@ func _schluessel() -> void:
 			_z.text = "Notfall %d von %d   ·   gerettet: %d" % [r + 1, rufe.size(), bund_ok]
 		g.control_lock = true
 		await _warte(1.2)
+	ui.cine_hint.visible = true
 	pk["Schlüssel"] = clampi(int(round(bund_ok * 2.5)), 0, 25)
 	_hud_weg()
 	await _sag([["filch", "Gut. Du hast %s." % ("keinen einzigen verwechselt. Verdächtig" if fehlgriffe == 0 else ("fast nichts verwechselt" if fehlgriffe <= 3 else "SEHR viel verwechselt"))], ["tillyg", "Und wofür sind die anderen hundertfünfunddreißig?"], ["filch", "…"], ["filch", "Hab ich mich nie getraut zu fragen."]])
