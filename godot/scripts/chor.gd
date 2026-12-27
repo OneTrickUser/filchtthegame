@@ -91,6 +91,7 @@ var _schluss := false
 var _vor := [false, false, false, false]
 var musik_alt := 0.0
 var pult: Node3D
+var lampe := 0
 
 func setup(game, f) -> void:
 	g = game
@@ -239,6 +240,8 @@ func starten(i: int) -> void:
 	g.place_actor(g.cat, Vector3(-1.6, 0.0, -55.0), PI - 0.5)
 	var rg = g.filch.rig
 	rg.dirigent = true
+	lampe = g.filch.lantern_mode
+	g.filch.set_lantern_mode(2)
 	g.cine_shot(Vector3(0.0, 2.9, -51.2), Vector3(0.0, 0.05, -58.4), 47.0)
 	_ui_bauen()
 	musik_alt = g.audio.music.volume_db
@@ -638,6 +641,7 @@ func _aufraeumen() -> void:
 	if is_instance_valid(stock):
 		stock.queue_free()
 	g.filch.rig.dirigent = false
+	g.filch.set_lantern_mode(lampe)
 	pult.position = PULT
 	pult.rotation.y = -0.5
 	if g.crowd and is_instance_valid(g.crowd):
