@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4hyhq45k8f8b"
-path.s3tc="res://.godot/imported/glas_baum.jpg-1f6ba98e170451f06f23eaf627e32e62.s3tc.ctex"
+path="res://.godot/imported/glas_baum.jpg-1f6ba98e170451f06f23eaf627e32e62.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/bilder/glas_baum.jpg"
-dest_files=["res://.godot/imported/glas_baum.jpg-1f6ba98e170451f06f23eaf627e32e62.s3tc.ctex"]
+dest_files=["res://.godot/imported/glas_baum.jpg-1f6ba98e170451f06f23eaf627e32e62.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

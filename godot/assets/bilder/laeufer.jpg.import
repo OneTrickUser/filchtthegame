@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d0t0ycii022h8"
-path.s3tc="res://.godot/imported/laeufer.jpg-b591cecc956fd7648099ad61ce9f617e.s3tc.ctex"
+path="res://.godot/imported/laeufer.jpg-b591cecc956fd7648099ad61ce9f617e.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/bilder/laeufer.jpg"
-dest_files=["res://.godot/imported/laeufer.jpg-b591cecc956fd7648099ad61ce9f617e.s3tc.ctex"]
+dest_files=["res://.godot/imported/laeufer.jpg-b591cecc956fd7648099ad61ce9f617e.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0

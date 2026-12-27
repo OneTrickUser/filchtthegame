@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -90,6 +90,23 @@ static func material(nm: String) -> Material:
 			"Autolampe": m = _e(Color(0.9, 0.88, 0.8), Color(1.0, 0.9, 0.65), 1.6); m.roughness = 0.1
 			"Glas_Wagen": m = _s(Color(0.55, 0.62, 0.62, 0.10), 0.08); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.4; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Laub_Braun": m = _s(Color(0.23, 0.12, 0.05), 0.85); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Zeltstoff": m = _zelt(Color(0.52, 0.45, 0.30))
+			"Zeltstoff_2": m = _zelt(Color(0.62, 0.58, 0.48))
+			"Fahnenstoff": m = _zelt(Color(0.1, 0.4, 0.15), 0.5)
+			"Klee": m = _s(Color(0.10, 0.34, 0.08), 0.6); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.12, 0.30, 0.05)
+			"Schwarz": m = _s(Color(0.012, 0.012, 0.014), 0.7)
+			"Pfauenblau": m = _s(Color(0.02, 0.10, 0.42), 0.32); m.metallic = 0.5; m.rim_enabled = true; m.rim = 0.5
+			"Pfauenbraun": m = _p(Color(0.32, 0.26, 0.17), "hessian_230", 6.0, 0.9)
+			"Pfauengruen": m = _s(Color(0.05, 0.26, 0.12), 0.4); m.metallic = 0.45; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Horn": m = _s(Color(0.36, 0.30, 0.22), 0.5)
+			"Teerpappe": m = _p(Color(0.07, 0.07, 0.072), "painted_plaster_wall", 1.5, 1.0, 1.2)
+			"Leder_Rot": m = _p(Color(0.34, 0.05, 0.04), "brown_leather", 3.0, 0.6)
+			"Stadiongold": m = _p(Color(0.62, 0.44, 0.16), "rusty_metal_02", 0.05, 0.5, 0.3); m.metallic = 0.7; m.emission_enabled = true; m.emission = Color(0.75, 0.48, 0.14); m.emission_energy_multiplier = 0.06
+			"Kapuzenstoff": m = _zelt(Color(0.016, 0.015, 0.02), 0.0)
+			"Wasser_Eimer": m = _s(Color(0.06, 0.10, 0.11), 0.05); m.metallic_specular = 0.7
+			"Backstein": m = _p(Color(0.55, 0.30, 0.22), "brick_4", 1.2, 1.0, 1.0)
+			"Fussmatte": m = _p(Color(0.26, 0.18, 0.10), "hessian_230", 4.0, 1.0, 1.6)
+			"Teppich_Rot": m = _p(Color(0.34, 0.03, 0.035), "velour_velvet", 2.0, 0.95)
 			"Laub_Rost": m = _s(Color(0.42, 0.17, 0.04), 0.8); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Glas_Auto": m = _s(Color(0.05, 0.07, 0.08, 0.5), 0.04); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.8
 			"Rinde_Weide": m = _p(Color(0.23, 0.185, 0.14), "bark_brown_02", 0.7, 1.0, 1.6)
@@ -564,6 +581,14 @@ static func _s(c: Color, rough: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = c
 	m.roughness = rough
+	return m
+# Zeltleinwand: von beiden Seiten sichtbar, Licht scheint etwas durch
+static func _zelt(c: Color, durch := 0.35) -> StandardMaterial3D:
+	var m := _p(c, "hessian_230", 3.0, 0.92, 0.8)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if durch > 0.0:
+		m.backlight_enabled = true
+		m.backlight = c * durch
 	return m
 static func _e(c: Color, e: Color, en: float) -> StandardMaterial3D:
 	var m := _s(c, 0.4)

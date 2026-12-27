@@ -3,22 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bk5cj7wtsjche"
-path.s3tc="res://.godot/imported/abteil_0.jpg-23731e1d080b231f14687ccef387163d.s3tc.ctex"
+path="res://.godot/imported/abteil_0.jpg-23731e1d080b231f14687ccef387163d.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://assets/bilder/abteil_0.jpg"
-dest_files=["res://.godot/imported/abteil_0.jpg-23731e1d080b231f14687ccef387163d.s3tc.ctex"]
+dest_files=["res://.godot/imported/abteil_0.jpg-23731e1d080b231f14687ccef387163d.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=1
 compress/high_quality=false
-compress/lossy_quality=0.7
+compress/lossy_quality=0.88
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
