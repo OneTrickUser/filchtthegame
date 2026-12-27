@@ -103,7 +103,7 @@ func spawn() -> void:
 	fall = FAELLE[n]
 	fehl = 0
 	_szene()
-	_it({ "pos": fall.wo, "r": 2.2, "who": "filch", "label": "Tatort untersuchen", "rang": 0.4, "on_done": func(): await _beginn() })
+	_it({ "pos": fall.wo, "r": 2.2, "who": "filch", "label": "Tatort untersuchen", "rang": 0.4, "cond": func(): return not (fr.ns and fr.ns.laeuft), "on_done": func(): await _beginn() })
 	g.ui.toast("[b]Ein Fall für Filch![/b]\n[font_size=18]%s – %s hat jemand Unfug getrieben.[/font_size]" % [fall.titel, "im Hof" if fall.wo.z > -21.0 else "im Korridor"], 4.0)
 
 func _dazu(n: Node3D, p: Vector3, yaw := 0.0) -> Node3D:
@@ -367,6 +367,8 @@ func _ende() -> void:
 		_weg()
 
 func _process(_dt: float) -> void:
+	if fall.is_empty() and Engine.get_process_frames() % 40 == 20 and g.state == "play" and heute() >= 0:
+		spawn()                       # z. B. gerade erst ins freie Spiel gekommen
 	if not laeuft or g.state != "play" or taeter >= leute.size():
 		return
 	if is_instance_valid(dunst):

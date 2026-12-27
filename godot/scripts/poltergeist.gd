@@ -5,7 +5,7 @@ class_name Poltergeist
 extends Chapter2
 
 const DAUER := 300.0
-const START := Vector3(2.0, 2.4, 9.0)
+const START := Vector3(-3.0, 2.4, 9.0)
 const RUFE := ["PEEVES! Komm da RUNTER!", "Ich krieg dich! Ich krieg dich JEDES Jahr FAST!", "Das wisch ICH wieder auf! ICH!", "Fünfundzwanzig Jahre! FÜNFUNDZWANZIG!", "Ich hol den BARON!", "Bleib STEHEN! … Schweb STILL!"]
 const NASS := ["IIIH! Meine Haare!", "PEEVES!!", "Das war mein TROCKENER Umhang!", "Ist das … Wasser? Bitte sag, dass das Wasser ist.", "Das kriegt meine Mutter zu hören!", "Mein Aufsatz! Danke!"]
 const BARON_WEG := [[Vector3(-13, 1.0, -17), Vector3(0, 1.0, -12), Vector3(12, 1.0, -2), Vector3(6, 1.0, 15), Vector3(-8, 1.0, 15)],
@@ -74,7 +74,7 @@ func _runde() -> void:
 	g.lnode(pv)
 	pv.global_position = START
 	g.cat.global_position = START
-	g.place_actor(g.filch, Vector3(-3.0, 0, -6.0), 0.8)
+	g.place_actor(g.filch, Vector3(-1.0, 0, -8.0), 0.0)
 	g.filch.set_lantern_mode(1)
 	g.cam_yaw = 0.0
 	g.cam_pitch = -0.25
@@ -84,7 +84,7 @@ func _runde() -> void:
 	await ui.show_card("Und jetzt mal andersrum", "Poltergeist", "Heute bist du das Problem.", 2.6)
 	ui.fade(0.0, 0.6)
 	g.cine_begin()
-	g.cine_shot(Vector3(3.6, 2.6, 6.2), START + Vector3(0, 0.7, 0), 46.0)
+	g.cine_shot(Vector3(-1.4, 2.6, 6.2), START + Vector3(0, 0.7, 0), 46.0)
 	pv.look_at_target = g.cine_cam
 	g.audio.play("cackle", -2.0)
 	await ui.say([
@@ -127,16 +127,16 @@ func _plus(n: float, wo: Vector3, text := "") -> void:
 	l.text = ("%+d Chaos" % int(n)) + ("\n" + text if text != "" else "")
 	l.font = load("res://fonts/Caladea-Bold.ttf")
 	l.font_size = 60
-	l.pixel_size = 0.005
+	l.pixel_size = 0.0036
 	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	l.no_depth_test = true
 	l.outline_size = 14
 	l.modulate = Color(0.85, 0.6, 1.0) if n > 0 else Color(1.0, 0.45, 0.35)
 	l.outline_modulate = Color(0.12, 0.05, 0.16)
 	g.lnode(l)
-	l.global_position = wo + Vector3(0, 1.2, 0)
+	l.global_position = wo + Vector3(0, 1.5, 0)
 	var tw := l.create_tween()
-	tw.tween_property(l, "global_position:y", wo.y + 2.4, 1.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	tw.tween_property(l, "global_position:y", wo.y + 2.5, 1.2).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.5).set_delay(0.7)
 	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.5).set_delay(0.7)
 	tw.tween_callback(l.queue_free)
@@ -404,11 +404,10 @@ func _streiche() -> void:
 func _schaum() -> void:
 	g.audio.play("splat", -2.0, 0.6)
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.97, 0.97, 1.0, 0.9)
-	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	m.roughness = 0.25
-	m.rim_enabled = true
-	m.rim = 0.6
+	m.albedo_color = Color(0.93, 0.95, 0.98)
+	m.roughness = 0.45
+	m.subsurf_scatter_enabled = true
+	m.subsurf_scatter_strength = 0.4
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	var s := SphereMesh.new()
@@ -418,15 +417,15 @@ func _schaum() -> void:
 	s.rings = 8
 	s.material = m
 	mm.mesh = s
-	mm.instance_count = 170
+	mm.instance_count = 620
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	for i in 170:
+	for i in 620:
 		var w := rng.randf() * PI
 		var r := sqrt(rng.randf()) * 2.1
 		var hoch := (1.0 - r / 2.3) * 1.1
-		var gr := rng.randf_range(0.18, 0.55)
-		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * gr), Vector3(-sin(w) * r, rng.randf() * hoch, cos(w) * r)))
+		var gr := rng.randf_range(0.10, 0.34)
+		mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * gr), Vector3(-sin(w) * r, sqrt(rng.randf()) * hoch, cos(w) * r)))
 	var n := MultiMeshInstance3D.new()
 	n.multimesh = mm
 	_dazu(n, Castle.BRUNNEN + Vector3(-0.1, 0.02, 0))
@@ -468,7 +467,6 @@ func _filch(dt: float) -> void:
 			v = Vector3(p.x - a.x, 0, p.z - a.z).normalized() * 6.0
 			_plus(-8, p, "KLATSCH!")
 			g.bubble(f, ["HAB dich!", "HA! Mit dem MOPP!", "Das war für 1973!"].pick_random(), 1.8, 2.1)
-			g.bubble(pv, ["Autsch! Nass! BÄH!", "Der Mopp! Nicht der MOPP!"].pick_random(), 1.5, 1.7)
 		return
 	if f_plan <= 0.0:
 		f_plan = 0.7

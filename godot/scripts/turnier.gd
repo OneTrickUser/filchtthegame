@@ -135,7 +135,7 @@ func _ansprechen(i: int) -> void:
 	if g.day_done.has("ht"):
 		g.bubble(n, (SPRUCH[i] as Array).pick_random(), 4.0, 2.4 + i * 0.15)
 		return
-	if (fr.vf and fr.vf.art != "") or (fr.ko and fr.ko.laeuft):
+	if (fr.vf and fr.vf.art != "") or (fr.ko and fr.ko.laeuft) or (fr.ns and fr.ns.laeuft):
 		g.bubble(n, ["Erst Ihr kleines… Problem, Monsieur. Dann das Turnier.", "Du hast Chaos im Haus. Mach Chaos weg. Dann Turnier."][i], 4.0, 2.4)
 		return
 	if int(_w("n")) >= 3:            # neues Turnier

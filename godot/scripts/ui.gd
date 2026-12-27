@@ -724,8 +724,9 @@ func set_prompt(t: String, progress := -1.0) -> void:
 var bonus := ""               # Bonusmodus: "katze" oder "spuk" (andere Tastenhinweise, keine Sickel)
 func set_bonus(art: String) -> void:
 	bonus = art
-	conf_lbl.visible = false
-	money_lbl.visible = false
+	for n in [hp_bar.get_parent(), ans_bar.get_parent(), sch_row, conf_lbl, money_lbl]:
+		n.visible = false
+	stam_bar.get_parent().visible = art == "katze"
 	set_char(true)
 	if art == "spuk":
 		char_name.text = "Peeves"
@@ -763,7 +764,7 @@ func set_ansehen(v: float) -> void:
 func set_schueler(v: float, show = null) -> void:
 	sch_bar.value = v
 	if show != null:
-		sch_row.visible = bool(show)
+		sch_row.visible = bool(show) and bonus == ""
 		ans_lbl.text = "Lehrer" if bool(show) else "Ansehen"
 
 func set_conf(carried: int, stored := -1) -> void:
@@ -775,7 +776,7 @@ func set_conf(carried: int, stored := -1) -> void:
 func set_money(n: int, show = null) -> void:
 	money_lbl.text = "Sickel: %d  ·  [J] Notizbuch" % n
 	if show != null:
-		money_lbl.visible = bool(show)
+		money_lbl.visible = bool(show) and bonus == ""
 
 func set_hp(v: float) -> void:
 	hp_bar.value = v

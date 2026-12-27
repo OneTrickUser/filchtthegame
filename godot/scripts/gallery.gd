@@ -90,7 +90,12 @@ func _box(parent: Node3D, p: Vector3, s: Vector3, m: Material) -> void:
 	parent.add_child(mi)
 
 func _offer() -> void:
-	var toggle := func(): it = null; (close() if is_open else open())
+	var toggle := func():
+		it = null
+		if is_open:
+			close()
+		else:
+			open()
 	it = g.add_interact({ "pos": Vector3(4.5, 0, D.z), "r": 1.9, "who": "filch", "label": "Tür schließen" if is_open else "Tür öffnen", "extra": true, "on_done": toggle })
 
 func _swing(to: float) -> void:

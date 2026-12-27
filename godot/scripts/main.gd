@@ -987,6 +987,9 @@ func bubble(over: Node3D, text: String, sec := 2.6, h := 2.3) -> void:
 	b.width = 600
 	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	b.position.y = h
+	if over.has_meta("blase") and is_instance_valid(over.get_meta("blase")):      # nie zwei Sätze derselben Figur übereinander
+		over.get_meta("blase").queue_free()
+	over.set_meta("blase", b)
 	over.add_child(b)
 	if over != cat:
 		audio.speak_at(over, text)
@@ -1180,7 +1183,7 @@ func _brunnen(dt: float) -> void:
 			_nass_t = 0.45
 			castle.spritzer(filch.global_position, 0.35)
 			audio.play("splat", -16.0, 1.9)
-	if castle.im_brunnen(cat.global_position):
+	if chapter != SPUK and castle.im_brunnen(cat.global_position):
 		castle.spritzer(cat.global_position, 0.6)
 		audio.play("splat", -8.0, 2.0)
 		audio.play("meow", -4.0, 1.25)
