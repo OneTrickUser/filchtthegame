@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -88,6 +88,9 @@ static func material(nm: String) -> Material:
 			"Lack_Weiss": m = _p(Color(0.72, 0.74, 0.72), "painted_plaster_wall", 0.8, 0.35, 0.08); m.clearcoat_enabled = true; m.clearcoat = 0.8; m.clearcoat_roughness = 0.12
 			"Chrom": m = _s(Color(0.75, 0.76, 0.78), 0.14); m.metallic = 1.0
 			"Autolampe": m = _e(Color(0.9, 0.88, 0.8), Color(1.0, 0.9, 0.65), 1.6); m.roughness = 0.1
+			"Glas_Wagen": m = _s(Color(0.55, 0.62, 0.62, 0.10), 0.08); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.4; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Laub_Braun": m = _s(Color(0.23, 0.12, 0.05), 0.85); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Laub_Rost": m = _s(Color(0.42, 0.17, 0.04), 0.8); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Glas_Auto": m = _s(Color(0.05, 0.07, 0.08, 0.5), 0.04); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.8
 			"Rinde_Weide": m = _p(Color(0.23, 0.185, 0.14), "bark_brown_02", 0.7, 1.0, 1.6)
 			"Alraunenhaut": m = _p(Color(0.36, 0.25, 0.15), "brown_leather", 7.0, 0.9, 1.2); m.rim_enabled = true; m.rim = 0.25
@@ -405,7 +408,7 @@ static func material(nm: String) -> Material:
 			"Gasse_Glas": m = _s(Color(0.05, 0.065, 0.08), 0.08); m.metallic = 0.35; m.metallic_specular = 0.95
 			"Gasse_Glas_An": m = _s(Color(0.07, 0.06, 0.05), 0.08); m.metallic = 0.25; m.emission_enabled = true; m.emission = Color(1.0, 0.62, 0.3); m.emission_energy_multiplier = 0.10
 			"Laden_Licht": m = _e(Color(1.0, 0.85, 0.6), Color(1.0, 0.72, 0.42), 1.8)
-			"Scheibe", "Glas_Bus": m = _s(Color(0.5, 0.55, 0.55, 0.03) if nm == "Scheibe" else Color(0.05, 0.06, 0.08, 0.62), 0.06); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.35 if nm == "Scheibe" else 0.8
+			"Scheibe", "Glas_Bus": m = _s(Color(0.5, 0.55, 0.55, 0.03) if nm == "Scheibe" else Color(0.05, 0.06, 0.08, 0.62), 0.06); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.10 if nm == "Scheibe" else 0.8
 			"Scheibe_Dick": m = _s(Color(0.75, 0.88, 0.92, 0.30), 0.04); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.9
 			"Buch_Rot": m = _p(Color(0.24, 0.045, 0.04), "brown_leather", 3.0, 0.7)
 			"Buch_Gruen": m = _p(Color(0.06, 0.13, 0.08), "brown_leather", 3.0, 0.7)

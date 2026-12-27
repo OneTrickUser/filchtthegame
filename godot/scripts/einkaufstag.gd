@@ -397,11 +397,13 @@ func _bank() -> void:
 	for i in 6:
 		var s := -1.0 if i % 2 else 1.0
 		var n: Npc = g.make_npc("w_kobold", o + Vector3(s * 5.3, 0, -9.8 + (i / 2) * 4.84 + 2.42 * (i % 2)), -s * PI / 2, "adult")
-		n.ground = func(_x, _z, _y): return Gasse.BANK.y + 0.62
+		n.ground = func(_x, _z, _y): return Gasse.BANK.y + 0.98
+		gs.box(o + Vector3(s * 5.42, 0.49, n.global_position.z - o.z), Vector3(0.62, 0.98, 0.7), HdProps.material("Holz_Balken"), false)
 		n.set_map("Kobold", false)
 		ko.append(n)
-	var chef: Npc = g.make_npc("w_kobold", o + Vector3(0, 0, -11.9), 0.0, "adult")
-	chef.ground = func(_x, _z, _y): return Gasse.BANK.y + 0.92
+	var chef: Npc = g.make_npc("w_kobold", o + Vector3(0, 0, -12.1), 0.0, "adult")
+	chef.ground = func(_x, _z, _y): return Gasse.BANK.y + 1.26
+	gs.box(o + Vector3(0, 0.63, -12.15), Vector3(0.9, 1.26, 0.7), HdProps.material("Holz_Balken"), false)
 	var grip: Npc = g.make_npc("w_griphook", o + Vector3(-2.2, 0, -10.6), 0.6, "adult")
 	ko.append_array([chef, grip])
 	_setz(o + Vector3(0, 0, 11.2), PI)
@@ -417,11 +419,11 @@ func _bank() -> void:
 	_weg(i1)
 	g.cine_begin()
 	g.place_actor(g.filch, o + Vector3(0, 0.05, -8.8), PI)
-	g.cine_shot(o + Vector3(1.9, 1.5, -7.0), o + Vector3(-0.2, 1.75, -11.4), 46.0)
+	g.cine_shot(o + Vector3(1.7, 1.65, -6.7), o + Vector3(-0.15, 1.95, -11.6), 40.0)
 	await ui.say([
 		["filch", "Ähem."], ["kobold", "Formular neun."], ["filch", "Ich hab doch noch gar nichts GESAGT."], ["kobold", "Deshalb Formular neun. „Unaufgefordertes Räuspern“."],
 		["filch", "Ich will Geld abheben. Hogwarts, Hausmeisterei."], ["kobold", "Name?"], ["filch", "Filch. Argus."], ["kobold", "Beruf?"], ["filch", "HAUSMEISTER. Steht doch auf dem Schlüssel!"], ["kobold", "Und Ihr Zauberstab zur Bestätigung?"]])
-	g.cine_shot(o + Vector3(-1.5, 1.75, -10.9), o + Vector3(0.1, 1.55, -8.6), 40.0)
+	g.cine_shot(o + Vector3(-0.85, 2.75, -12.8), o + Vector3(0.12, 1.5, -8.8), 40.0)
 	await ui.say([["filch", "…"], ["filch", "In der Reinigung."]])
 	var c: int = await g.choose("Der Kobold hebt eine Augenbraue.", ["Den Schlüsselbund auf den Tresen legen", "Mrs. Norris auf den Tresen setzen", "Zurückstarren"], "Vierhundertzwölf Schlüssel. Eine Katze. Zwei rote Augen. Was überzeugt einen Kobold?", false)
 	g.control_lock = true

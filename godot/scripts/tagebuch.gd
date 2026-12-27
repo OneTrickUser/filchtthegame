@@ -18,6 +18,7 @@ const TAGE := [
 	["ht", ["Turnier! Monsieur Balai hat meinen Mopp „rustikal“ genannt. Ich habe seinen Schnurrbart „vorübergehend“ genannt."]],
 	["peeves_boss", ["Peeves BESIEGT. Mit eigenen Händen. Ich habe danach allein getanzt. Zwei Takte."]],
 	["bt_schnatz", ["Den Übungsschnatz gefangen. Ich. ARGUS FILCH. Mit den bloßen Händen. Potter hat zugeschaut, glaub ich. Hoff ich."]],
+	["auto_f", ["Auto gefahren. Dienstlich. Den Umweg um den See auch.", "Das Auto hat heute von selbst gebremst, als eine Ente kam. Mehr Anstand als ganz Slytherin."]],
 	["bt", ["Einen Schulbesen geprüft. Von oben sieht das Schloss fast sauber aus.", "Geflogen. Freiwillig wäre übertrieben. Aber KEINER hat es gesehen, das ist die Hauptsache."]],
 	["tor", ["Torwache. Eine Unterschrift war von „Merlin“. Ich hab trotzdem kurz nachgeschaut, ob er auf der Liste steht.", "Zettel kontrolliert. „DARF NICHT“ ist der schönste Stempel, den wir haben. Ich hab ihn sauber gemacht. Mit der Zahnbürste."]],
 	["stern", ["Auf dem Turm gewesen. Sterne geguckt. Man kann sie nicht wischen. Schade eigentlich.", "Ein Sternbild benannt. Professor Sinistra hat geseufzt. Vor Begeisterung, denke ich."]],

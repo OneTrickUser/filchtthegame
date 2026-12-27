@@ -417,7 +417,9 @@ func _tuer_innen(p: Vector3, yaw: float, glas := true) -> void:
 	root.add_child(t)
 	box(Vector3(0, 1.1, 0), Vector3(1.0, 2.2, 0.07), HdProps.material("Holz_Tuer"), false, t)
 	if glas:
-		box(Vector3(0, 1.5, 0.04), Vector3(0.66, 1.0, 0.02), HdProps.material("Glas_Tag"), false, t)
+		var gl := HdProps.material("Glas_Tag").duplicate() as StandardMaterial3D
+		gl.emission_energy_multiplier = 0.32
+		box(Vector3(0, 1.5, 0.04), Vector3(0.66, 1.0, 0.02), gl, false, t)
 	else:
 		for y in [0.62, 1.55]:
 			box(Vector3(0, y, 0.04), Vector3(0.62, 0.72, 0.03), HdProps.material("Holz_Balken"), false, t)
@@ -483,7 +485,7 @@ func _bank() -> void:
 	_tuer_innen(o + Vector3(0, 0, 12.96), PI)
 	licht(o + Vector3(0, 2.4, 11.8), Color(0.8, 0.88, 1.0), 1.2, 6.0)
 	for i in [[0, 5.4, "Fremder, komm du nur herein, doch lass dir dies ’ne Warnung sein."]]:
-		var l := label(i[2], o + Vector3(0, i[1], -12.94), 60, Color(0.85, 0.66, 0.3), 0.0)
+		var l := label(i[2], o + Vector3(0, i[1], -12.94), 150, Color(0.85, 0.66, 0.3), 0.0)
 		l.outline_size = 0
 
 func _kwik() -> void:
