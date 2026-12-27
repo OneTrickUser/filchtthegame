@@ -87,13 +87,13 @@ func buch() -> Dictionary:
 	return g.ruf.wege["rohr"]
 
 func offen() -> bool:
-	return an != null and int(g.chapter) >= 5 and g.story_done and not g.dark_level and not g.day_done.has("rohr") and (fr.vf == null or fr.vf.art == "")
+	return an != null and int(g.chapter) >= 4 and g.frei() and not g.dark_level and not g.day_done.has("rohr") and (fr.vf == null or fr.vf.art == "")
 
 func liste() -> Array:
-	if an == null or int(g.chapter) < 5 or not g.story_done:
+	if an == null or int(g.chapter) < 4 or not g.frei():
 		return []
 	var b := buch()
-	return [{ "id": "rohr", "title": "Rohrbruch im Mädchenklo", "area": "annex", "status": "open" if offen() else "done", "pay": "10–18 Sickel, Rest nach Zeit", "spawn": Callable(),
+	return [{ "id": "rohr", "title": "Rohrbruch im Mädchenklo", "area": "annex", "status": "open" if offen() else ("done" if g.day_done.has("rohr") else "zu"), "pay": "10–18 Sickel, Rest nach Zeit", "spawn": Callable(),
 		"desc": "Myrte hat wieder geweint. Hinter der Klappe im ersten Stock die Rohre drehen, bis nichts mehr leckt. Stufe %d von 5.%s" % [mini(5, int(b.stufe)), " Schon %d-mal abgedichtet." % int(b.n) if int(b.n) > 0 else ""] }]
 
 # ---------------- Wandnische ----------------
@@ -163,7 +163,7 @@ func spawn() -> void:
 		if is_instance_valid(n):
 			n.queue_free()
 	pfuetzen.clear()
-	if int(g.chapter) < 5 or not g.story_done:
+	if int(g.chapter) < 4 or not g.frei():
 		return
 	if not is_instance_valid(myrte):
 		myrte = g.make_npc("geist_myrte", MY + Vector3(0, Annex.Y0, 0), PI / 2, "student")
@@ -666,9 +666,9 @@ func _process(dt: float) -> void:
 	t += dt
 	if not laeuft:                                           # aufbauen, sobald die Geschichte des Jahres durch ist
 		_sieh -= dt
-		if _sieh <= 0.0 and an != null and g.story_done:
+		if _sieh <= 0.0 and an != null and g.frei():
 			_sieh = 1.0
-			if (int(g.chapter) >= 5 and its.is_empty()) or offen() == pfuetzen.is_empty():
+			if (int(g.chapter) >= 4 and its.is_empty()) or offen() == pfuetzen.is_empty():
 				spawn()
 		return
 	if not spiel or g.state != "play":

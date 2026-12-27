@@ -83,7 +83,7 @@ func setup(game, f) -> void:
 	an = f.annex
 	name = "Sternwarte"
 	rng.randomize()
-	if an == null or g.grounds == null or int(g.chapter) < 5:
+	if an == null or g.grounds == null or int(g.chapter) < 4:
 		return
 	position = ORT
 	var d = an.add_door(TUER, "Astronomieturm", ORT + Vector3(0, 0.05, -2.9), 0.0, func(): return da())
@@ -93,7 +93,7 @@ func setup(game, f) -> void:
 	_plakat()
 
 func da() -> bool:
-	return int(g.chapter) >= 5 and g.story_done
+	return int(g.chapter) >= 4 and g.frei()
 
 func buch() -> Dictionary:
 	if not g.ruf.wege.has("sterne"):

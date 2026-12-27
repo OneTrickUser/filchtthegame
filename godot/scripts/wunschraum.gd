@@ -17,7 +17,7 @@ const ZEIT := 70.0
 # Suchliste: [Modell, Name, Werte, Filch dazu]
 const SACHEN := [
 	["Ohrenschuetzer", "Flauschige Ohrenschützer", {}, "Rosa. ROSA. Und trotzdem hat sie einer vermisst."],
-	["Socke", "Ein einzelner Socken", { "scale": 1.3 }, "Der andere liegt bei Dobby. Ganz sicher."],
+	["Socke", "Ein einzelner Socken", { "scale": 1.3 }, "Der andere ist in der Wäsche. Seit 1979."],
 	["Falscher_Bart", "Ein falscher Bart", {}, "Bei wem ist der abgefallen? Und warum ist er noch WARM?"],
 	["Hammer", "Mein alter Hammer", {}, "MEIN HAMMER! 1987 verlegt. Ich hab dem Flitwick zwölf Jahre lang misstraut."],
 	["Schluesselbund", "Ein Bund Ersatzschlüssel", { "scale": 1.2 }, "Neunzehn Schlüssel. Und keiner weiß, wofür. Herrlich."],
@@ -66,7 +66,7 @@ func setup(game, f) -> void:
 	name = "Wunschraum"
 
 func offen() -> bool:
-	return int(g.chapter) >= 8 and g.story_done and g.castle != null and an != null
+	return int(g.chapter) >= 4 and g.frei() and g.castle != null and an != null
 
 func spawn() -> void:                   # neuer Tag: Tür weg, neue Liste
 	if drin != "" and an.zone_of(g.filch.global_position) == "wuensche":
@@ -82,7 +82,7 @@ func liste() -> Array:
 	if not offen():
 		return []
 	var w: Dictionary = g.ruf.wege
-	var d := "Im Korridor, links, wo NICHTS ist. Dreimal dran vorbeigehen und fest an etwas denken. Umbridge hat davon gefaselt. Ich glaub ihr kein Wort. Ich geh nur zufällig dreimal vorbei."
+	var d := "Im Korridor, links, wo NICHTS ist. Dreimal dran vorbeigehen und fest an etwas denken. %s Ich geh nur zufällig dreimal vorbei." % ("Umbridge hat davon gefaselt. Ich glaub ihr kein Wort." if int(g.chapter) >= 8 else "Der Schulleiter hat mal beim Frühstück erzählt, da sei nachts ein Zimmer voller Nachttöpfe gewesen. Am nächsten Tag war es weg. Ich glaub ihm kein Wort.")
 	if int(w.get("wr_wisch", 0)) > 0:
 		d += "\nBester Boden: %d %% in %d Sekunden." % [int(w.wr_wisch), int(ZEIT)]
 	if bool(w.get("wr_brief", false)):

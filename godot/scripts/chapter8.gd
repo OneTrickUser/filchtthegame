@@ -225,7 +225,7 @@ func step_wand(_fresh: bool) -> void:
 	g.place_actor(g.filch, LEERWAND + Vector3(4.6, 0, 6.5), 3.6)
 	g.set_camera_behind(g.filch)
 	await _warte_auf(LEERWAND + Vector3(1.6, 0, 0), 2.2, "Mrs. Norris hat was gefunden: Sieh dir die [b]Wand[/b] an.")
-	await g.say([["filch", "Hier? Das ist eine LEERWAND."], ["norris", "Mrau!"], ["filch", "Eine sehr gute Wand. Solide. Hab ich 1981 selbst verputzt."]])
+	await g.say([["filch", "Hier? Das ist eine LEERWAND."], ["norris", "Mrau!"], ["filch", "Eine sehr gute Wand. Solide. Hab ich 1981 selbst verputzt." if not g.ruf.wege.has("wr_da") else "Manchmal ist da eine Besenkammer. MEINE Besenkammer. Und wehe, da feiert einer drin."]])
 	var kasten := HdProps.make("Naschschachtel", LEERWAND + Vector3(1.0, 0.0, 0.5), PI / 2, { "scale": 1.4 })
 	g.lnode(kasten)
 	var st := { "v": false }

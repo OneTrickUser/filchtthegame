@@ -100,7 +100,7 @@ static func bauen(a: Annex) -> void:
 		a.sign_text(r[0], (r[1] as Vector3) + n * 0.16 + Vector3(0, 2.95, 0), r[2], 22 if String(r[0]).length() < 26 else 16)
 		var spruch: String = r[3]
 		a.g.add_interact({ "pos": (r[1] as Vector3) + n * 0.75 + Vector3(0, Y0, 0), "r": 1.1, "who": "filch", "extra": true, "immer": true, "label": "Durchs Schlüsselloch gucken",
-			"cond": func(): return a.g.freeroam != null and a.g.story_done, "on_done": func(): a.g.bubble(a.g.filch, spruch, 3.4, 2.25) })
+			"cond": func(): return a.g.freeroam != null and a.g.frei() and not (r[0] == "Verwandlung" and int(a.g.chapter) == 4), "on_done": func(): a.g.bubble(a.g.filch, spruch, 3.4, 2.25) })
 	a.sign_text("RUHE! PRÜFUNG", Vector3(282.8, 2.45, 9.6), -PI / 2, 24) if int(a.g.chapter) == 4 else null
 	a.door_mesh(Vector3(279.0, 0, 15.94), PI, 1.6, 2.6, "korridor")
 	a.sign_text("Korridor", Vector3(279.0, 3.4, 15.86), PI, 26)

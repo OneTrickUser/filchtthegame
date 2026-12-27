@@ -85,15 +85,16 @@ func nummer() -> int:
 	return (int(g.day) + 1) / 4
 
 func offen() -> bool:
-	return int(g.chapter) >= 5 and int(g.day) % 4 == 3 and g.story_done and not g.dark_level and g.castle != null and fr.annex != null \
+	return int(g.chapter) >= 4 and int(g.day) % 4 == 3 and g.frei() and not g.dark_level and g.castle != null and fr.annex != null \
 		and not g.day_done.has("sprechtag") and (fr.vf == null or fr.vf.art == "")
 
 func gaeste() -> Array:
 	var n := nummer()
 	var r: Array = []
+	var wer: Array = ELTERN.filter(func(e): return e.id != "xeno" or int(g.chapter) >= 5)      # Luna kommt erst in Jahr 2
 	for i in 3:
 		var k := ((n - 1) * 3 + i)
-		r.append([ELTERN[k % 5], (k / 5) % 2])
+		r.append([wer[k % wer.size()], (k / wer.size()) % 2])
 	return r
 
 func liste() -> Array:

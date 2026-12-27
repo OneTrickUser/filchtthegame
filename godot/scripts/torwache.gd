@@ -88,13 +88,13 @@ func buch() -> Dictionary:
 	return g.ruf.wege["tor"]
 
 func offen() -> bool:
-	return g.grounds != null and int(g.chapter) >= 6 and g.story_done and not g.dark_level and not g.day_done.has("tor") and (fr.vf == null or fr.vf.art == "")
+	return g.grounds != null and int(g.chapter) >= 4 and g.frei() and not g.dark_level and not g.day_done.has("tor") and (fr.vf == null or fr.vf.art == "")
 
 func liste() -> Array:
-	if g == null or g.grounds == null or int(g.chapter) < 6 or not g.story_done:
+	if g == null or g.grounds == null or int(g.chapter) < 4 or not g.frei():
 		return []
 	var b := buch()
-	return [{ "id": "tor", "title": "Torwache", "area": "grounds", "status": "open" if offen() else "done", "pay": "1 Sickel je Zettel, mehr für begründete Absagen", "spawn": Callable(),
+	return [{ "id": "tor", "title": "Torwache", "area": "grounds", "status": "open" if offen() else ("done" if g.day_done.has("tor") else "zu"), "pay": "1 Sickel je Zettel, mehr für begründete Absagen", "spawn": Callable(),
 		"desc": "Hogsmeade-Tag. Am Tisch vor dem Schlosstor (tagsüber) Erlaubniszettel mit Liste und Regeln vergleichen, den Fehler anklicken und stempeln. Mit jeder Schicht kommen neue Regeln dazu.%s" % (" Bisher am besten: %d von %d." % [int(b.best), MENGE] if int(b.n) > 0 else "") }]
 
 func _weg() -> void:
@@ -206,7 +206,7 @@ func _gaeste() -> Array:
 			a.append({ "file": "g_harry", "name": "Harry Potter", "klasse": ch - 3, "haus": 0, "vormund": "S. Black (Pate, gesucht)", "sagt": "Der ist wirklich mein Pate. Dass er gesucht wird, steht ja dabei.", "ja": "Echt? Einfach so? Sie lesen das GAR nicht, oder?" })
 	if ch >= 8:
 		a = a.filter(func(x): return x.file != "fred")
-	return a
+	return a.filter(func(x): return int(x.klasse) == 0 or int(x.klasse) >= 3)      # nach Hogsmeade darf man erst ab der dritten Klasse
 
 func vorbereiten() -> void:
 	stufe = clampi(int(buch().stufe), 1, 5)

@@ -85,7 +85,7 @@ func setup(game, f) -> void:
 		"cond": func(): return not laeuft and da() and not g.dark_level and not g.day_done.has("fuehrung"), "on_done": func(): await _fragen() })
 
 func da() -> bool:
-	return g.story_done and int(g.chapter) >= 3 and int(g.chapter) <= 9
+	return g.frei() and int(g.chapter) >= 3 and int(g.chapter) <= 9
 
 func buch() -> Dictionary:
 	if not g.ruf.wege.has("fuehr"):

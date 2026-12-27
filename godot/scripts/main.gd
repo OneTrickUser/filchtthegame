@@ -93,6 +93,11 @@ var story_done := false:
 	set(v):
 		story_done = v
 		Zeit.ferien = v
+# Freies Frühjahr in Jahr 1 (Kapitel 4): Nebenjobs wie nach dem Schuljahr, aber die Schule läuft weiter
+var frei_phase := false
+func frei() -> bool:
+	return story_done or frei_phase
+
 # offene Welt (ab Kapitel 3)
 var sickel := 0             # Geld aus Nebenjobs
 var items := {}             # Trankzutaten und Questsachen: id -> Anzahl
@@ -787,10 +792,12 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		chapter_ref = Chapter3.new(self)
 		start_step = step
 		await chapter_ref.run(step)
-		step = 0
+		step = 6             # Jahr 1 geht mit dem freien Frühjahr weiter
 	# Kapitel 4: Sommer, Prüfungen, Fluffy, das Urteil
 	if ch <= 4:
 		chapter = 4
+		story_done = false
+		frei_phase = false
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter4.new(self)
@@ -802,6 +809,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		chapter = 5
 		_neues_jahr(ch < 5)
 		story_done = false
+		frei_phase = false
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter5.new(self)
@@ -815,6 +823,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		chapter = 6
 		_neues_jahr(ch < 6)
 		story_done = false
+		frei_phase = false
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter6.new(self)
@@ -828,6 +837,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		chapter = 7
 		_neues_jahr(ch < 7)
 		story_done = false
+		frei_phase = false
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter7.new(self)
@@ -841,6 +851,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		chapter = 8
 		_neues_jahr(ch < 8)
 		story_done = false
+		frei_phase = false
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter8.new(self)
@@ -854,6 +865,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		chapter = 9
 		_neues_jahr(ch < 9)
 		story_done = false
+		frei_phase = false
 		ui.set_money(sickel, true)
 		load_level("castle")
 		chapter_ref = Chapter9.new(self)
@@ -866,6 +878,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	chapter = 10
 	_neues_jahr(ch < 10)
 	story_done = false
+	frei_phase = false
 	ui.set_money(sickel, true)
 	load_level("castle")
 	chapter_ref = Chapter10.new(self)
@@ -908,6 +921,7 @@ func load_level(which: String) -> void:
 	grounds = null
 	day_done = {}
 	if journal:
+		journal.verfolgen("")
 		journal.close()
 	gallery = null
 	crowd = null
@@ -1839,7 +1853,7 @@ func skip_task() -> bool:
 		f.call()
 		ui.toast("Aufgabe übersprungen", 1.2)
 		return true
-	if story_done:          # freies Spiel: hier ist nichts Pflicht (sonst liefen alle Aktionen im ganzen Schloss auf einmal los)
+	if frei():          # freies Spiel: hier ist nichts Pflicht (sonst liefen alle Aktionen im ganzen Schloss auf einmal los)
 		ui.toast("Freizeit überspringen? Filch hatte seit 1973 keine.", 2.0)
 		return false
 	var n := 0

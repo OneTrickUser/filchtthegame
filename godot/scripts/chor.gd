@@ -106,7 +106,7 @@ func setup(game, f) -> void:
 		"cond": func(): return not laeuft and da(), "on_done": func(): await _fragen() })
 
 func da() -> bool:
-	return int(g.chapter) >= 3 and int(g.chapter) <= 9 and g.story_done
+	return int(g.chapter) >= 3 and int(g.chapter) <= 9 and g.frei()
 
 func buch() -> Dictionary:
 	if not g.ruf.wege.has("chor"):

@@ -31,7 +31,7 @@ func stand() -> int:
 	return int(g.ruf.wege.get("kwik_l", 0))
 
 func _da() -> bool:
-	return int(g.chapter) >= 5 and g.story_done and fr.annex != null and not g.dark_level
+	return int(g.chapter) >= 5 and g.frei() and fr.annex != null and not g.dark_level
 
 func spawn() -> void:
 	if not it.is_empty():

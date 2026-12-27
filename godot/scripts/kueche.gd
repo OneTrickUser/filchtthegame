@@ -82,7 +82,7 @@ func setup(game, f) -> void:
 		"on_progress": func(_k): kitzel = 0.25, "on_done": _gekitzelt })
 
 func da() -> bool:
-	return int(g.chapter) >= 5 and g.story_done
+	return int(g.chapter) >= 4 and g.frei()
 
 func dobby_da() -> bool:                             # Dobby und Winky arbeiten seit Jahr 4 hier
 	return int(g.chapter) in [7, 8, 9]

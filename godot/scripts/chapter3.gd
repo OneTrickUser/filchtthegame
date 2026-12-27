@@ -724,7 +724,7 @@ func step_brew(fresh: bool) -> void:
 	await ui.fade(1.0, 1.5)
 	ui.show_hud(false)
 	g.write_save(3, STEPS.size() - 1)
-	await ui.show_card("Ende von Kapitel 3", "Ein halbes Jahr später …",
+	await ui.show_card("Ende von Kapitel 3", "Der Schnee schmilzt …",
 		"Tränke für den Schulrat: 1 von 3\n\n[b]Ansehen:[/b] %d / 100   ·   [b]Sickel:[/b] %d" % [int(g.ansehen), g.sickel], 5.0)
 
 # Snapes Regal: Rückwand, Seiten, vier Böden, dicht gefüllt mit Gläsern, Phiolen, Büchern

@@ -110,7 +110,7 @@ func rest() -> int:
 	return maxi(0, WUERMER - int(g.day_done.get(LETZTE, 0)))
 
 func _da() -> bool:
-	return g.grounds != null and g.story_done
+	return g.grounds != null and g.frei()
 
 func liste() -> Array:
 	if not _da():

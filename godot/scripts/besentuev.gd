@@ -13,7 +13,7 @@ const BESEN := [
 	["bockt", 13, ["Hooo! HOOO!", "Ich bin … HUPP … kein … HUPP … Rodeo!"], "Bockt wie ein Esel", "Ein Besen, der bockt. Der gehört in den Stall zu Hagrid."],
 	["schluckauf", 4, ["Hat der gerade HICKS gemacht?", "Halt die Luft an! … Hast du überhaupt Luft?"], "Schluckauf", "Schluckauf. Man müsste ihn erschrecken. Ich schick ihn Snape."],
 	["hoehe", 21, ["Höher! HÖHER! Was hast du denn?!", "Er zittert. Der Besen ZITTERT."], "Höhenangst", "Höhenangst. Ein BESEN. Mit HÖHENANGST. … Ich versteh ihn."],
-	["verkehrt", 9, ["Rechts! Das ANDERE Rechts!", "Oben ist OBEN, du Zahnstocher!"], "Lenkt verkehrt herum", "Links ist rechts und oben ist unten. Den hat Lockhart repariert."],
+	["verkehrt", 9, ["Rechts! Das ANDERE Rechts!", "Oben ist OBEN, du Zahnstocher!"], "Lenkt verkehrt herum", "Links ist rechts und oben ist unten. Den hat ein Zweitklässler repariert."],
 	["bremse", 16, ["BREMSE! WO IST DIE BREMSE?!", "Langsamer! LANGSAMER! Ich hab KNOCHEN!"], "Bremst nicht", "Keine Bremse. Das erklärt den Abdruck in Gewächshaus drei."],
 	["pirouette", 2, ["Nicht schon wieder dr… UUUAAAH!", "Mir ist schlecht. Mir ist RUND."], "Dreht Pirouetten", "Er TANZT. Einmal Durmstrang-Ball und schon Flausen im Reisig."],
 	["heimweh", 11, ["Da lang! Nicht ZURÜCK!", "Du warst doch gerade erst zu Hause!"], "Hat Heimweh", "Heimweh. Will immer zurück in den Schrank. Der einzige Besen mit Verstand."],
@@ -52,13 +52,13 @@ func setup(game, f) -> void:
 	fr = f
 	name = "BesenTuev"
 	rng.randomize()
-	if g.grounds == null or int(g.chapter) < 5:
+	if g.grounds == null or int(g.chapter) < 4:
 		return
 	_stand_bauen()
 	spawn()
 
 func _da() -> bool:
-	return g.grounds != null and g.story_done and int(g.chapter) >= 5 and not g.dark_level
+	return g.grounds != null and g.frei() and int(g.chapter) >= 4 and not g.dark_level
 
 func buch() -> Dictionary:
 	if not g.ruf.wege.has("bt"):
@@ -76,7 +76,7 @@ func heute() -> Array:
 	return offen[(int(g.day) * 7 + 3) % offen.size()]
 
 func liste() -> Array:
-	if g == null or g.grounds == null or int(g.chapter) < 5 or not g.story_done:
+	if g == null or g.grounds == null or int(g.chapter) < 4 or not g.frei():
 		return []
 	var fertig := geprueft() >= BESEN.size()
 	return [{ "id": "tuev", "title": "Besen-Hauptuntersuchung", "area": "grounds", "status": "done" if fertig or g.day_done.has("bt") else "open", "pay": "6 Sickel je Besen, mehr für flotte Zeiten", "spawn": Callable(),

@@ -35,7 +35,7 @@ func siege() -> int:
 	return int(g.ruf.wege.get("kb_siege", 0))
 
 func da() -> bool:
-	return int(g.chapter) >= 6 and int(g.chapter) <= 9 and g.story_done and not g.dark_level and g.castle != null and not (fr.vf and fr.vf.art == "flut")
+	return int(g.chapter) >= 6 and int(g.chapter) <= 9 and g.frei() and not g.dark_level and g.castle != null and not (fr.vf and fr.vf.art == "flut")
 
 func spawn() -> void:
 	_weg()

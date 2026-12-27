@@ -1,4 +1,4 @@
-# Filchs Hausordnung: Ab Jahr 2 darf er jeden Tag EINE eigene Regel an die Wand nageln. Die Schüler halten sich dran. Auf ihre Art.
+# Filchs Hausordnung: Er darf jeden Tag EINE eigene Regel an die Wand nageln. Die Schüler halten sich dran. Auf ihre Art.
 class_name Hausordnung
 extends Node3D
 
@@ -34,7 +34,7 @@ func setup(game, f) -> void:
 	name = "Hausordnung"
 
 func offen() -> bool:
-	return int(g.chapter) >= 5 and g.story_done and not g.dark_level and g.castle != null and g.crowd != null
+	return int(g.chapter) >= 4 and g.frei() and not g.dark_level and g.castle != null and g.crowd != null
 
 func liste() -> Array:
 	if not offen() or g.day_done.has("ho"):

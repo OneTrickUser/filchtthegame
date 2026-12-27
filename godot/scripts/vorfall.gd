@@ -74,7 +74,7 @@ func heute() -> String:
 	var zwang := OS.get_environment("VORFALL") if g.dev_mode != "" else ""
 	if zwang != "":
 		return zwang
-	if int(g.chapter) < 5 or not g.story_done or g.dark_level or g.day % 3 == 0:
+	if int(g.chapter) < 4 or not g.frei() or g.dark_level or g.day % 3 == 0:
 		return ""
 	var h: int = Wetter.wurf("vf%d-%d" % [int(g.chapter), g.day])
 	if int(g.ruf.wege.get("vf_kap", 0)) == int(g.chapter) and h >= 45:
@@ -111,7 +111,7 @@ func spawn() -> void:
 	g.audio.play("alert", -10.0, 1.1)
 	g.ui.toast("[b]%s[/b]\n[font_size=18]%s[/font_size]" % [NAMEN[art], { "niffler": "Er hat den SCHLÜSSELBUND. Draußen im Hof hat jemand ihn graben sehen.",
 		"kroeten": "Zehn Kröten in Hof und Korridor. Trevor hat Familie.", "flut": "Aus dem Korridor läuft Wasser. Und jemand lacht.",
-		"wichtel": "Frisch gefangen, hat Lockhart gesagt. Frisch entkommen, sagt Filch.", "buecher": "Fünf „Monsterbücher der Monster“ sind aus der Bibliothek ausgebüxt."}[art]], 4.5)
+		"wichtel": "Frisch gefangen, hat der Professor gesagt. Frisch entkommen, sagt Filch.", "buecher": "Fünf „Monsterbücher der Monster“ sind aus der Bibliothek ausgebüxt."}[art]], 4.5)
 
 func liste() -> Array:
 	if art == "":
@@ -314,7 +314,7 @@ func _packen() -> void:
 		var beute: Array = [["Er windet sich heraus und verliert: [b]Filchs Taschenuhr[/b].", 3], ["Wieder entwischt! Er spuckt [b]acht Silberlöffel[/b] der Großen Halle aus.", 4]][gepackt - 1]
 		g.ui.toast(beute[0], 3.0)
 		g.add_sickel(beute[1], "Fund aus dem Niffler (%d/3)" % gepackt)
-		g.bubble(g.filch, ["HAB ich dich! … Nein. NEIN!", "Der ist glitschig wie Lockhart!"][gepackt - 1], 2.4, 2.25)
+		g.bubble(g.filch, ["HAB ich dich! … Nein. NEIN!", "Der ist glitschig wie Snapes Haare!"][gepackt - 1], 2.4, 2.25)
 		_flucht()
 		nf_ruhe = randf_range(7.0, 12.0)
 		return
@@ -375,7 +375,7 @@ func _kroete(e: Dictionary) -> void:
 	else:
 		g.ui.toast("Kröte %d von 10" % kr_n, 1.0)
 	if g.active == g.filch and kr_n in [2, 5, 8]:
-		g.bubble(g.filch, ["Glibber. Alles Glibber.", "Du. In den Kübel. Und keine Diskussion.", "Die hier guckt wie Umbridge. IST das Umbridge?", "Nicht in den ÄRMEL!"].pick_random(), 2.2, 2.25)
+		g.bubble(g.filch, ["Glibber. Alles Glibber.", "Du. In den Kübel. Und keine Diskussion.", "Die hier guckt wie meine Tante. IST das meine Tante?", "Nicht in den ÄRMEL!"].pick_random(), 2.2, 2.25)
 	if kr.is_empty():
 		_kroeten_ende()
 
@@ -629,7 +629,7 @@ func _zuschlagen() -> void:
 	var bonus: int = [0, 0, 1, 3, 5, 8, 10, 13, 16][mini(l.size(), 8)]
 	g.add_sickel(l.size() * 2 + bonus, "%d Wichtel%s" % [l.size(), " auf einen Schlag" if l.size() > 1 else ""])
 	if l.size() >= 3:
-		g.bubble(g.filch, ["DREI auf einen Streich! Und ganz ohne Zauberstab!", "So macht man das, Lockhart. SO."].pick_random(), 2.6, 2.25)
+		g.bubble(g.filch, ["DREI auf einen Streich! Und ganz ohne Zauberstab!", "So macht man das, Herr Professor. SO."].pick_random(), 2.6, 2.25)
 	if wi.is_empty():
 		_wichtel_ende()
 

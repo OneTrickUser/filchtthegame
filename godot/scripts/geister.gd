@@ -37,7 +37,7 @@ func spawn() -> void:
 			d.npc.queue_free()
 	da.clear()
 	kopf = null
-	if g.castle == null or not g.story_done or not g.dark_level:
+	if g.castle == null or not g.frei() or not g.dark_level:
 		return
 	_geist("nick", "Der Fast Kopflose Nick", [Vector3(1.9, 0, -28), Vector3(-1.9, 0, -36), Vector3(1.6, 0, -47), Vector3(-1.7, 0, -55), Vector3(-1.2, 0, -41)])
 	_geist("moench", "Der Dicke Mönch", [Vector3(-7.5, 0, 6), Vector3(-9.0, 0, -6), Vector3(-5.5, 0, -14), Vector3(-10.5, 0, -1)])
@@ -95,7 +95,7 @@ func _process(dt: float) -> void:
 	_sieh -= dt
 	if _sieh <= 0.0:                                         # es wird Nacht / es wird Tag
 		_sieh = 1.0
-		if da.is_empty() == (g.story_done and g.dark_level and g.castle != null):
+		if da.is_empty() == (g.frei() and g.dark_level and g.castle != null):
 			spawn()
 	for d in da:                                              # stehen bleiben, wenn Filch kommt
 		if is_instance_valid(d.npc) and not g.day_done.has("geist_" + d.id) and d.npc.global_position.distance_to(g.filch.global_position) < 3.2 and not d.npc.arrived():

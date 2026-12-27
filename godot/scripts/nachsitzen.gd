@@ -33,7 +33,7 @@ func setup(game, f) -> void:
 	name = "Nachsitzen"
 
 func offen() -> bool:
-	return int(g.chapter) >= 5 and g.story_done and not g.dark_level and g.castle != null and g.crowd != null and not g.day_done.has("nachsitzen") \
+	return int(g.chapter) >= 4 and g.frei() and not g.dark_level and g.castle != null and g.crowd != null and not g.day_done.has("nachsitzen") \
 		and (fr.vf == null or fr.vf.art == "")
 
 func liste() -> Array:

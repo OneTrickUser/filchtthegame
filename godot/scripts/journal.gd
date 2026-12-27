@@ -24,10 +24,10 @@ func build(game) -> void:
 	add_child(dim)
 	var p := PanelContainer.new()
 	p.add_theme_stylebox_override("panel", ui.parchment(0.97))
-	p.custom_minimum_size = Vector2(820, 560)
+	p.custom_minimum_size = Vector2(1040, 620)
 	add_child(p)
 	# fest in der Bildschirmmitte (Anker Mitte, Offsets symmetrisch – unabhängig davon, wann die Größe feststeht)
-	ui.place(p, Control.PRESET_CENTER, -430, -300, 430, 300)
+	ui.place(p, Control.PRESET_CENTER, -520, -325, 520, 325)
 	p.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	p.grow_vertical = Control.GROW_DIRECTION_BOTH
 	z_index = 50
@@ -40,21 +40,26 @@ func build(game) -> void:
 	tabs = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	v.add_child(tabs)
-	for t in [["quest", "Hauptsache"], ["katze", "Ruf & Katze"], ["jobs", "Nebenjobs"], ["inventar", "Inventar"], ["misc", "Kram"], ["kartei", "Strafkartei"], ["buch", "Tagebuch"], ["bilanz", "Bilanz"], ["plak", "Plaketten"]]:
+	for t in [["quest", "Aufgaben"], ["katze", "Ruf & Katze"], ["inventar", "Inventar"], ["misc", "Kram"], ["kartei", "Strafkartei"], ["buch", "Tagebuch"], ["bilanz", "Bilanz"], ["plak", "Plaketten"]]:
 		var b := Button.new()
 		b.text = t[1]
 		b.add_theme_font_override("font", ui.font_b)
 		b.add_theme_font_size_override("font_size", 16)
+		b.toggle_mode = true
+		b.set_meta("seite", t[0])
 		var pg: String = t[0]
 		b.pressed.connect(func(): show_page(pg))
 		tabs.add_child(b)
 	var sc := ScrollContainer.new()
-	sc.custom_minimum_size = Vector2(780, 420)
+	sc.custom_minimum_size = Vector2(1000, 500)
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	v.add_child(sc)
 	body = ui.rich(19, Color(0.22, 0.14, 0.07))
-	body.custom_minimum_size = Vector2(760, 0)
+	body.custom_minimum_size = Vector2(970, 0)
 	sc.add_child(body)
+	_text = sc
+	_aufgaben_bauen(v)
 	var foot := ui.lbl(15, Color(0.4, 0.28, 0.15))
 	foot.text = "[J] oder [Esc] schließen"
 	v.add_child(foot)
@@ -78,19 +83,24 @@ func close() -> void:
 	if g.state == "play" and g.dev_mode == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-const SEITEN := ["quest", "katze", "jobs", "inventar", "misc", "kartei", "buch", "bilanz", "plak"]
+const SEITEN := ["quest", "katze", "inventar", "misc", "kartei", "buch", "bilanz", "plak"]
 func blaettern(r: int) -> void:
 	show_page(SEITEN[posmod(SEITEN.find(page) + r, SEITEN.size())])
 	g.audio.play("paper", -10.0)
 
 func show_page(pg: String) -> void:
+	if pg == "jobs":              # Nebenjobs und Hauptsache stehen zusammen auf einer Seite
+		pg = "quest"
 	page = pg
+	for b in tabs.get_children():
+		(b as Button).set_pressed_no_signal(b.get_meta("seite") == pg)
+	_aufg.visible = pg == "quest"
+	_text.visible = pg != "quest"
+	if pg == "quest":
+		_aufgaben_zeigen()
+		return
 	var s := ""
 	match pg:
-		"quest":
-			s = _quest_text()
-		"jobs":
-			s = _jobs_text()
 		"katze":
 			s = _cat_text()
 		"kartei":
@@ -196,38 +206,11 @@ func _cat_text() -> String:
 			s += "Tag %d: %s%s\n" % [int(b.day), b.text, "  [color=#8a6a4a](geprüft)[/color]" if b.get("checked", false) else ""]
 	if spaet:
 		return s + "\n" + (g.post.stand() + "Verschickt: %d von %d\n" % [g.post.geschrieben(), 24] if g.post else "")
-	s += "\n[b]Wege zur Rettung[/b] [font_size=15](nicht alle nötig – nur genug)[/font_size]\n"
-	var w: Dictionary = r.wege
-	var lines: Array = [
-		["Briefe an den Schulrat (Schreibtisch)", "%d von 6" % int(w.get("letters", 0)), "leicht, wenig"],
-		["Rattenplage beweisen (Ratten vom Bootshaus)", "%d× versucht" % int(w.get("rats", 0)) if int(w.get("rats", 0)) > 0 else "offen", "mittel"],
-		["Schüler-Petition (ab Schüler 50)", "abgegeben" if int(w.get("petition", -1)) > PETITION_GOAL else ("%d von %d" % [int(w.petition), PETITION_GOAL] if int(w.get("petition", -1)) >= 0 else "offen"), "mittel"],
-		["Gutachten von Hagrid", ["offen", "will Drachenblut", "erledigt"][int(w.get("hagrid", 0))], "mittel"],
-		["Gutes Wort bei Lehrern (ab Lehrer 50)", "alle 3 Tage", "mittel, unsicher"],
-		["Schulrat erpressen (Akte + Unterwelt 40)", "erledigt" if w.get("erpressung", false) else ("Akte da" if r.has_thing("akte") else "offen"), "viel – oder viel Ärger"],
-		["Tränke für den Schulrat (Hauptsache)", "%d gebraut" % int(g.items.get("trank_schulrat", 0)), "viel"],
-		["Kampagne (ab Schüler 75)", "erledigt" if w.get("kampagne", false) else "offen", "viel"],
-	]
-	for l in lines:
-		s += "• %s – [b]%s[/b] [color=#8a6a4a](%s)[/color]\n" % l
 	if not r.rescue_log.is_empty():
 		s += "\n[b]Woher die Rettungspunkte kommen[/b]\n"
 		for i in range(r.rescue_log.size() - 1, maxi(-1, r.rescue_log.size() - 9), -1):
 			var e: Dictionary = r.rescue_log[i]
 			s += "Tag %d: %s%d – %s\n" % [int(e.day), "+" if int(e.pts) >= 0 else "", int(e.pts), e.text]
-	return s
-
-func _jobs_text() -> String:
-	var s := "[font_size=22][b]Nebenjobs[/b][/font_size]   [color=#7a5a20]Sickel: %d[/color]\n" % g.sickel
-	s += "[i]Kein Muss – aber Geld kann man immer brauchen (z. B. für Snapes „Preise“).[/i]\n\n"
-	s += "[color=#6a3a2a][b]Mitteilung der Schulleitung:[/b] Aufgrund außerordentlicher Ausgaben (" + Zeit.ausgaben(int(g.chapter)) + ") gibt es in diesem Schuljahr [b]kein Lampenöl und keine Kerzen[/b] für den Hausmeister. Das Budget für Putzmittel wurde in Zitronenbrausebonbons umgewandelt. Gez. " + ("M. McGonagall" if int(g.chapter) == 10 else "A. Dumbledore") + "[/color]\n\n"
-	if g.freeroam == null:
-		return s + "Gerade nicht verfügbar."
-	for j in g.freeroam.jobs():
-		var soon: bool = j.status == "soon"
-		var done: int = g.freeroam.job_done_today(j.id)
-		s += "[b]%s[/b]%s\n" % [j.title, "  [color=#8a6a4a](kommt bald)[/color]" if soon else ("  [color=#3a7a2a](heute schon %dx)[/color]" % done if done > 0 else "")]
-		s += "%s\n[color=#6a4a2a]Lohn: %s · Ort: %s[/color]\n\n" % [j.desc, j.pay, { "castle": "Schloss", "annex": "Schloss (innen)", "grounds": "Ländereien" }.get(j.area, "?")]
 	return s
 
 func _misc_text() -> String:
@@ -276,3 +259,261 @@ func _misc_text() -> String:
 		s += "\n[b]Sammelkarten „Berühmte Squibs“ (%d/%d):[/b]\n%s\n" % [cards.count("???") * -1 + cards.size(), cards.size(), ", ".join(cards)]
 		s += "\n[i]Illegales (Gestohlenes, Verbotenes) nehmen Lehrer Filch ab, wenn sie es bei ihm finden. In der Schublade ist es sicher – solange keiner einbricht. Tarnumhang: Taste T.[/i]\n"
 	return s
+
+# ---------------- Aufgaben: links die Liste nach Ort sortiert, rechts die Einzelheiten; „Verfolgen“ zeigt den Weg mit einem Pfeil ----------------
+const BRAUN := Color(0.3, 0.18, 0.08)
+const GRUPPEN := [["haupt", "Hauptsache"], ["rettung", "Mrs. Norris retten"], ["castle", "Korridor und Hof"], ["annex", "Treppenhaus und Räume"], ["grounds", "Ländereien"], ["zu", "Gerade nicht möglich"], ["fertig", "Heute erledigt"]]
+var _text: ScrollContainer
+var _aufg: HBoxContainer
+var _liste: VBoxContainer
+var _titel: Label
+var _status: Label
+var _info: RichTextLabel
+var _folge: Button
+var _wahl := "haupt"
+var _alle: Array = []          # { id, title, desc, pay, gruppe, fertig, ort }
+var verfolgt := ""
+var _pfeil = null
+
+func _aufgaben_bauen(v: VBoxContainer) -> void:
+	_aufg = HBoxContainer.new()
+	_aufg.add_theme_constant_override("separation", 18)
+	_aufg.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(_aufg)
+	var sc := ScrollContainer.new()
+	sc.custom_minimum_size = Vector2(440, 500)
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.follow_focus = true
+	_aufg.add_child(sc)
+	_liste = VBoxContainer.new()
+	_liste.add_theme_constant_override("separation", 3)
+	_liste.custom_minimum_size = Vector2(424, 0)
+	sc.add_child(_liste)
+	var pc := PanelContainer.new()
+	var sb := ui.parchment(1.0)
+	sb.bg_color = Color(0.985, 0.95, 0.86)
+	sb.shadow_size = 0
+	pc.add_theme_stylebox_override("panel", sb)
+	pc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_aufg.add_child(pc)
+	var r := VBoxContainer.new()
+	r.add_theme_constant_override("separation", 8)
+	pc.add_child(r)
+	_titel = ui.lbl(25, BRAUN, ui.font_b)
+	_titel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r.add_child(_titel)
+	_status = ui.lbl(16, Color(0.48, 0.33, 0.12), ui.font_b)
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	r.add_child(_status)
+	var s2 := ScrollContainer.new()
+	s2.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	s2.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	r.add_child(s2)
+	_info = ui.rich(19, Color(0.22, 0.14, 0.07))
+	_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	s2.add_child(_info)
+	_folge = ui.button("Verfolgen", "")
+	_folge.custom_minimum_size = Vector2(260, 46)
+	_folge.add_theme_font_size_override("font_size", 21)
+	_folge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_folge.pressed.connect(func():
+		verfolgen("" if verfolgt == _wahl else _wahl)
+		_aufgaben_zeigen())
+	r.add_child(_folge)
+
+func _sammeln() -> void:
+	_alle.clear()
+	_alle.append({ "id": "haupt", "title": _haupt_titel(), "gruppe": "haupt", "fertig": false, "ort": null, "desc": "", "pay": "" })
+	if g.freeroam == null:
+		return
+	if int(g.chapter) < 5:
+		_alle.append_array(_rettung())
+	for j in g.freeroam.jobs():
+		var fertig: bool = j.status == "done" or (j.id in ["pokale", "ruestung"] and g.freeroam.job_done_today(j.id) > 0)
+		_alle.append({ "id": j.id, "title": j.title, "desc": j.desc, "pay": j.pay, "gruppe": "fertig" if fertig else ("zu" if j.status == "zu" else j.area), "fertig": fertig, "ort": _ort(j.id) })
+
+func _haupt_titel() -> String:
+	if JAHRE.has(int(g.chapter)):
+		return JAHRE[int(g.chapter)][0]
+	return "Rettet Mrs. Norris!" if g.freeroam != null else "Jetzt gerade"
+
+# Wege, die Katze zu retten (Jahr 1): jeder ein eigener Eintrag
+func _rettung() -> Array:
+	var r: Ruf = g.ruf
+	var w: Dictionary = r.wege
+	var tisch := Vector3(-1.0, Annex.Y0, -62.8)
+	var p := int(w.get("petition", -1))
+	var tr := int(g.items.get("trank_schulrat", 0))
+	var a: Array = [
+		["r_trank", "Tränke für den Schulrat (%d von 3)" % tr, tr >= 3, "viel", "Am Kessel im Büro brauen. Welche Zutaten noch fehlen, steht bei der Hauptsache.", Vector3(2.0, Annex.Y0, -65.0)],
+		["r_brief", "Briefe an den Schulrat (%d von 6)" % int(w.get("letters", 0)), int(w.get("letters", 0)) >= 6, "wenig, aber leicht", "Am Schreibtisch im Büro schreiben.", tisch],
+		["r_ratten", "Die Rattenplage beweisen", int(w.get("rats", 0)) > 0, "mittel", "Ratten gibt es am Bootshaus. Im Schloss ausgesetzt, darf Mrs. Norris sie vor Zeugen fangen.", Vector3(60.0, Grounds.Y, 70.0)],
+		["r_petition", "Petition der Schüler" + (" (%d von %d)" % [p, PETITION_GOAL] if p >= 0 and p <= PETITION_GOAL else ""), p > PETITION_GOAL, "mittel", "Am Schreibtisch aufsetzen, sobald dich die Schüler halbwegs leiden können (Ruf 50). Dann im Schloss Unterschriften sammeln.", tisch],
+		["r_hagrid", "Gutachten von Hagrid" + (" (er will Drachenblut)" if int(w.get("hagrid", 0)) == 1 else ""), int(w.get("hagrid", 0)) >= 2, "mittel", "Hagrid ist Fachmann für Tiere. Findet Hagrid. Klopf an seine Hütte.", Grounds.HUT_DOOR + Vector3(-0.4, 0, -1.8)],
+		["r_akte", "Den Schulrat erpressen" + (" (Akte ist da)" if r.has_thing("akte") else ""), bool(w.get("erpressung", false)), "viel, oder viel Ärger", "Peeves verkauft eine Akte, wenn dir die Unterwelt vertraut (Ruf 40). Der Rest passiert am Schreibtisch.", tisch],
+		["r_kampagne", "Kampagne „Rettet die Katze“", bool(w.get("kampagne", false)), "viel", "Am Schreibtisch starten, sobald dich die Schüler richtig mögen (Ruf 75).", tisch],
+	]
+	return a.map(func(e): return { "id": e[0], "title": e[1], "desc": e[4], "pay": "Rettungspunkte: " + e[3], "gruppe": "fertig" if e[2] else "rettung", "fertig": e[2], "ort": e[5] })
+
+# Wo die Aufgabe beginnt (null = selber suchen, das gehört dazu)
+func _ort(id: String):
+	var G := Grounds.Y
+	var Y := Annex.Y0
+	var fr: FreeRoam = g.freeroam
+	match id:
+		"ruestung": return _naechste("Rüstung ölen", Vector3(0, 0, -32))
+		"muell": return _naechste("Müll", Vector3(0, 0, -8))
+		"vorfall", "maeuse", "matsch": return Vector3(0, 0, -36)
+		"wunsch": return Vector3(-3.0, 0, -38.1)
+		"kueche": return Kueche.VORM_BILD
+		"nachsitzen": return Nachsitzen.TAFEL
+		"hausordnung": return Hausordnung.ORT
+		"sprechtag": return Sprechtag.TAFEL
+		"turnier": return HmTurnier.TISCH
+		"fall": return fr.ko.fall.get("wo") if fr.ko and not fr.ko.fall.is_empty() else null
+		"krummbein": return fr.kb.kat.global_position if fr.kb and is_instance_valid(fr.kb.kat) else null
+		"sterne", "aufsicht": return Sternwarte.ORT + Vector3(0, 0, -2.0)
+		"schach": return Schach.PROBE if int(g.chapter) == 4 else Verboten.FALLTUER
+		"tuev": return Vector3(BesenTuev.STAND.x, G, BesenTuev.STAND.z + 1.0)
+		"rohr": return Vector3(Rohrbruch.STAND.x, Y, Rohrbruch.STAND.z)
+		"tor": return Torwache.T
+		"baum": return Weide.ORT + Vector3(-11.0, 0, 0)
+		"fuehrung": return Fuehrung.TREFF
+		"chor": return Chor.PULT
+		"angeln": return Vector3(64.0, G, 74.6)
+		"kwik": return Vector3(-1.0, Y, -62.8)
+		"haeuser": return Haeuser.HAUS.g.vor
+		"pokale": return Klassen.VITRINEN[0] + Vector3(0, Y, 0.95)
+		"duell": return Vector3(37.3, Y + 5.0, 12.5)
+		"tribuene": return Grounds.PITCH_GATE
+		"wald": return Grounds.FOREST_GATE
+	return null
+
+func _naechste(anfang: String, sonst: Vector3) -> Vector3:
+	var best := 1e9
+	var p := sonst
+	for it in g.interactables:
+		if it.label is String and (it.label as String).begins_with(anfang):
+			var q: Vector3 = it.pos.call() if it.pos is Callable else it.pos
+			var d: float = q.distance_to(g.active.global_position)
+			if d < best:
+				best = d
+				p = q
+	return p
+
+func _eintrag(id: String) -> Dictionary:
+	for e in _alle:
+		if e.id == id:
+			return e
+	return {}
+
+func _aufgaben_zeigen() -> void:
+	_sammeln()
+	if _eintrag(_wahl).is_empty():
+		_wahl = "haupt"
+	for c in _liste.get_children():
+		_liste.remove_child(c)
+		c.queue_free()
+	for gr in GRUPPEN:
+		var teil: Array = _alle.filter(func(e): return e.gruppe == gr[0])
+		if teil.is_empty():
+			continue
+		var k := ui.lbl(16, Color(0.52, 0.36, 0.14), ui.font_b)
+		k.text = String(gr[1]).to_upper() + ("" if gr[0] == "haupt" else "  ·  %d" % teil.size())
+		_liste.add_child(k)
+		for e in teil:
+			_liste.add_child(_zeile(e))
+		var luft := Control.new()
+		luft.custom_minimum_size = Vector2(0, 7)
+		_liste.add_child(luft)
+	_einzelheit()
+
+func _zeile(e: Dictionary) -> Button:
+	var b := Button.new()
+	b.text = ("✓  " if e.fertig else ("➤  " if e.id == verfolgt else "•  ")) + String(e.title)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.clip_text = true
+	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.custom_minimum_size = Vector2(420, 34)
+	b.add_theme_font_override("font", ui.font_b if e.id == "haupt" or e.id == verfolgt else ui.font_r)
+	b.add_theme_font_size_override("font_size", 19)
+	var farbe := Color(0.24, 0.45, 0.18) if e.fertig else BRAUN
+	for z in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(z, farbe)
+	for z in [["normal", 0.0], ["hover", 0.55], ["focus", 0.0], ["pressed", 1.0]]:
+		var st := StyleBoxFlat.new()
+		var an: bool = e.id == _wahl
+		st.bg_color = Color(0.86, 0.72, 0.42, 0.75) if an else Color(1.0, 0.94, 0.78, float(z[1]))
+		st.set_corner_radius_all(5)
+		st.content_margin_left = 10
+		st.content_margin_right = 8
+		if z[0] == "focus":
+			st.draw_center = false
+			st.set_border_width_all(2)
+			st.border_color = Color(0.6, 0.4, 0.12)
+		b.add_theme_stylebox_override(z[0], st)
+	b.set_meta("id", e.id)
+	b.pressed.connect(func():
+		_wahl = e.id
+		g.audio.play("paper", -14.0, 1.3)
+		_aufgaben_zeigen.call_deferred())
+	if e.id == _wahl:
+		b.ready.connect(func(): if is_open and page == "quest": b.grab_focus(), CONNECT_ONE_SHOT)
+	return b
+
+func _einzelheit() -> void:
+	var e := _eintrag(_wahl)
+	_titel.text = String(e.title)
+	_folge.visible = e.ort != null and not e.fertig
+	_folge.text = "Nicht mehr verfolgen" if verfolgt == _wahl else "Verfolgen"
+	if e.id == "haupt":
+		_status.visible = false
+		_info.text = _quest_text().substr(_quest_text().find("\n") + 1)
+		return
+	_status.visible = true
+	_status.text = "Heute erledigt" if e.fertig else ("Lohn: " + String(e.pay)) if not String(e.id).begins_with("r_") else String(e.pay)
+	_info.text = String(e.desc) + "\n\n[color=#6a4a2a][b]Ort:[/b] %s[/color]" % _ortsname(e)
+
+func _ortsname(e: Dictionary) -> String:
+	if e.ort == null:
+		return "Das musst du selbst herausfinden."
+	var an = g.freeroam.annex
+	var z: String = an.zone_of(e.ort) if an else ""
+	if z == "":
+		return "Innenhof" if e.ort.z > -20.0 else "Korridor"
+	if z == "gelaende":
+		return "Ländereien"
+	return "Astronomieturm" if z == "turm" else String(Annex.ROOMS[z].title)
+
+# ---------------- Verfolgen ----------------
+func verfolgen(id: String) -> void:
+	if _pfeil != null:
+		g.remove_marker(_pfeil)
+		_pfeil = null
+	verfolgt = id
+	if id == "" or g.freeroam == null:
+		return
+	_ziel_t = 0.0
+	_pfeil = g.add_marker(_weg, 2.2)
+
+var _ziel = null
+var _ziel_t := 0.0
+func _weg() -> Vector3:
+	var hier: Vector3 = g.active.global_position
+	if g.t >= _ziel_t or _ziel == null:            # Ziel zweimal pro Sekunde neu bestimmen
+		_ziel_t = g.t + 0.5
+		_ziel = null
+		var an = g.freeroam.annex if g.freeroam else null
+		_sammeln()
+		var e := _eintrag(verfolgt)
+		if e.is_empty() or e.fertig or e.ort == null or an == null:
+			verfolgen.call_deferred("")
+			return Vector3(0, -999, 0)
+		var z: String = an.zone_of(hier)
+		var zz: String = an.zone_of(e.ort)
+		if z == zz:
+			_ziel = e.ort
+		else:
+			var d = an.door_toward(z, zz)
+			_ziel = d.at if d != null and not d.is_empty() else e.ort
+	return _ziel

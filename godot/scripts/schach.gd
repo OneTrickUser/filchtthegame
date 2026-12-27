@@ -4,6 +4,7 @@ class_name Schach
 extends Node3D
 
 const TUER := Verboten.FALLTUER + Vector3(-1.1, 0.02, 0)
+const PROBE := Vector3(282.0, Annex.Y0, -2.0)            # Jahr 1: vor der Tür „Verwandlung“ im Klassenflur
 const Q := 1.3                                        # Feldbreite
 const TOP := 0.10
 const STAND := Vector3(-3.2, 0.12, Q * 4 + 1.15)      # da steht Filch während der Partie
@@ -86,11 +87,15 @@ func setup(game, f) -> void:
 		return
 	var R: Rect2 = Annex.ROOMS.schach.r
 	M0 = Vector3(R.get_center().x, Annex.Y0, R.get_center().y)
+	if int(g.chapter) == 4:       # Jahr 1: unter der Falltür hat Filch nichts verloren, aber im Klassenzimmer für Verwandlung steht das Probestück
+		g.add_interact({ "pos": PROBE, "r": 1.5, "who": "filch", "label": "Klassenzimmer Verwandlung (Riesenschach)", "sound": "door", "immer": true, "extra": true,
+			"cond": func(): return da(), "on_done": func(): await _hinein() })
+		return
 	g.add_interact({ "pos": Verboten.FALLTUER, "r": 1.9, "who": "filch", "label": "Durch die Falltür (Riesenschach)", "sound": "clank", "immer": true, "extra": true,
 		"cond": func(): return da(), "on_done": func(): await _hinein() })
 
 func da() -> bool:
-	return int(g.chapter) >= 5 and g.story_done
+	return int(g.chapter) >= 4 and g.frei()
 
 func buch() -> Dictionary:
 	if not g.ruf.wege.has("schach"):
@@ -103,7 +108,7 @@ func liste() -> Array:
 	var b := buch()
 	var s := int(b.stufe)
 	return [{ "id": "schach", "title": "Zauberschach", "area": "annex", "status": "done" if s >= GEGNER.size() and g.day_done.has("schach") else "open", "pay": "8–28 Sickel je neuem Gegner", "spawn": Callable(),
-		"desc": "Dritter Stock, hinter „Betreten verboten“, unter der Falltür: Professor McGonagalls Riesenschach. Abstauben. Und gewinnen.\n" + ("Alle sechs geschlagen. Revanche jederzeit." if s >= GEGNER.size() else "Nächster Gegner: %s (%d von %d)." % [GEGNER[s].name, s + 1, GEGNER.size()]) }]
+		"desc": ("Im Klassenflur hinter der Tür „Verwandlung“ steht das Probestück von Professor McGonagalls Riesenschach. Abstauben. Und gewinnen.\n" if int(g.chapter) == 4 else "Dritter Stock, hinter „Betreten verboten“, unter der Falltür: Professor McGonagalls Riesenschach. Abstauben. Und gewinnen.\n") + ("Alle sechs geschlagen. Revanche jederzeit." if s >= GEGNER.size() else "Nächster Gegner: %s (%d von %d)." % [GEGNER[s].name, s + 1, GEGNER.size()]) }]
 
 # ---------------- Saal ----------------
 func _quader(p: Vector3, s: Vector3, m: Material, o: Node3D = null) -> MeshInstance3D:
@@ -196,7 +201,7 @@ func _bauen() -> void:
 	add_child(HdProps.make("Falltuer", Vector3(0, h - 0.06, 10.9), 0.0))
 	_stellen()
 	g.add_interact({ "pos": M0 + Vector3(0, 0, 10.9), "r": 1.5, "who": "filch", "immer": true, "extra": true, "label": "Die Leiter hinauf", "cond": func(): return not spiel,
-		"on_done": func(): await an.travel(TUER, -PI / 2) })
+		"on_done": func(): await an.travel(PROBE if int(g.chapter) == 4 else TUER, -PI / 2) })
 	g.add_interact({ "pos": M0 + Vector3(0, 0, Q * 4 + 1.3), "r": 1.9, "who": "filch", "immer": true, "label": func(): return "Eine Partie Zauberschach", "cond": func(): return not spiel,
 		"on_done": func(): await _auswahl() })
 	g.add_interact({ "pos": M0 + Vector3(-6.4, 0, 2.0), "r": 1.6, "who": "filch", "hold": 2.0, "extra": true, "label": "Figuren abstauben", "cond": func(): return not spiel and not g.day_done.has("schach_staub"), "on_done": func():
@@ -213,7 +218,7 @@ func _hinein() -> void:
 		b["da"] = true
 		await _bild_holen("koenig")
 		await g.say([
-			["filch", "So. Hier unten hab ich seit der Sache mit dem Stein nicht mehr gewischt."],
+			["filch", "Professor McGonagalls Probestück. Abstauben, hat sie gesagt. Das echte steht irgendwo, wo ich nicht hindarf." if int(g.chapter) == 4 else "So. Hier unten hab ich seit der Sache mit dem Stein nicht mehr gewischt."],
 			["koenig", "ENDLICH! Der HAUSMEISTER! Bringt Er die Politur?"],
 			["filch", "Das Schachbrett SPRICHT."],
 			["koenig", "Das Schachbrett schweigt. ICH spreche. Seit Jahren steht mein Heer herum und setzt Staub an!"],

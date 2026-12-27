@@ -89,6 +89,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	sw = Sternwarte.new()
 	g.lnode(sw)
 	sw.setup(g, self)
+	bp = Baumpflege.new()
+	g.lnode(bp)
+	bp.setup(g, self)
 	fg = Fuehrung.new()
 	g.lnode(fg)
 	fg.setup(g, self)
@@ -194,13 +197,14 @@ var ro: Rohrbruch
 var sa: Schach
 var ch: Chor
 var fg: Fuehrung
+var bp: Baumpflege
 var sw: Sternwarte
 var wg: Wagen
 var gs: Geister
 var st: Sprechtag
 var kw: Kwikkurs
 func jobs() -> Array:
-	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (ku.liste() if ku else []) + (kb.liste() if kb else []) + (ko.liste() if ko else []) + (ns.liste() if ns else []) + (ho.liste() if ho else []) + (st.liste() if st else []) + (an_see.liste() if an_see else []) + (bt.liste() if bt else []) + (wg.liste() if wg else []) + (to.liste() if to else []) + (ro.liste() if ro else []) + (sa.liste() if sa else []) + (ch.liste() if ch else []) + (fg.liste() if fg else []) + (sw.liste() if sw else []) + (ht.liste() if ht else []) + (sc.liste() if sc else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + (hs.liste() if hs else []) + [
+	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (bp.liste() if bp else []) + (ku.liste() if ku else []) + (kb.liste() if kb else []) + (ko.liste() if ko else []) + (ns.liste() if ns else []) + (ho.liste() if ho else []) + (st.liste() if st else []) + (an_see.liste() if an_see else []) + (bt.liste() if bt else []) + (wg.liste() if wg else []) + (to.liste() if to else []) + (ro.liste() if ro else []) + (sa.liste() if sa else []) + (ch.liste() if ch else []) + (fg.liste() if fg else []) + (sw.liste() if sw else []) + (ht.liste() if ht else []) + (sc.liste() if sc else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + (hs.liste() if hs else []) + [
 		{ "id": "ruestung", "title": "Rüstungen ölen", "area": "castle", "status": "open", "pay": "2 Sickel je Rüstung (täglich)",
 			"desc": "Quietschende Rüstungen im Korridor ölen. Dann petzen sie nachts nicht mehr, wo du langgehst.", "spawn": _spawn_armor },
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
@@ -253,6 +257,8 @@ func refresh_day() -> void:
 		annex._chef_setzen()
 	if wt:
 		wt.spawn()
+	if bp:
+		bp.spawn()
 	if vf:
 		vf.spawn()
 	if jagd:
@@ -655,7 +661,7 @@ func _cat_board() -> void:
 
 func _board() -> void:
 	g.add_interact({ "pos": Vector3(2.3, Annex.Y0, -59.9), "r": 1.2, "label": "Schwarzes Brett lesen", "extra": true, "on_done": _board })
-	g.journal.open("jobs")
+	g.journal.open("quest")
 
 func _sleep() -> void:
 	_bett_punkt()

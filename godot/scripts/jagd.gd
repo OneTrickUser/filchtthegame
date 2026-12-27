@@ -34,7 +34,7 @@ func anwenden() -> void:
 
 func spawn() -> void:
 	_weg()
-	if int(g.chapter) < 4 or not g.story_done or g.dark_level or g.castle == null or (fr.vf and fr.vf.art == "flut"):
+	if int(g.chapter) < 4 or not g.frei() or g.dark_level or g.castle == null or (fr.vf and fr.vf.art == "flut"):
 		return
 	heute = 3 - int(g.day_done.get("maeuse", 0))
 	for i in heute:

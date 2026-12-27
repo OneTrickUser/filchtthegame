@@ -50,7 +50,7 @@ func setup(game, f) -> void:
 func heute() -> int:
 	if g.dev_mode != "" and OS.has_environment("FALL"):
 		return int(OS.get_environment("FALL"))
-	if int(g.chapter) < 5 or not g.story_done or g.dark_level or g.crowd == null or g.day_done.has("fall"):
+	if int(g.chapter) < 4 or not g.frei() or g.dark_level or g.crowd == null or g.day_done.has("fall"):
 		return -1
 	if fr.vf != null and fr.vf.art != "":
 		return -1

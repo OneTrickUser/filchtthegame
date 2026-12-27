@@ -3,7 +3,7 @@
 class_name Chapter4
 extends Chapter3
 
-const SCHRITTE := ["Ruhe bitte!", "Spickzettel", "Der verbotene Korridor", "Das Urteil", "Der letzte Zug", "Sommerferien"]
+const SCHRITTE := ["Ruhe bitte!", "Spickzettel", "Der verbotene Korridor", "Das Urteil", "Der letzte Zug", "Sommerferien", "Freies Frühjahr"]
 const PRUEFLINGE := ["s0", "g_ron", "s1", "g_hermine", "s2", "g_neville", "g_harry", "s3", "g_draco", "s4", "fred", "s5", "george", "g_cho", "s6", "g_cedric", "s7", "g_luna", "percy", "g_ginny"]
 
 var hall: GreatHall
@@ -16,10 +16,55 @@ func run(start := 0) -> void:
 	_welt()
 	g.ui.set_money(g.sickel, true)
 	var steps := [step_ruhe, step_spicken, step_fluffy, step_urteil, step_zug, step_ferien]
+	if start >= FRUEHLING:           # zwischen Weihnachten und den Prüfungen: das freie Herzstück von Jahr 1
+		g.write_save(4, FRUEHLING)
+		await step_fruehling()
+		g.ui.set_objective("")
+		start = 0
 	for i in range(start, steps.size()):
 		g.write_save(4, i)
 		await steps[i].call(i == start)
 		g.ui.set_objective("")
+
+const FRUEHLING := 6
+# ================================================================ Freies Frühjahr: Schloss erkunden, Nebenjobs, Rettung vorbereiten
+func step_fruehling() -> void:
+	var ui: GameUI = g.ui
+	if g.dev_mode != "" and not OS.has_environment("FRUEHLING"):
+		return
+	_day()
+	g.control_lock = true
+	ui.show_hud(false)
+	await ui.fade(1.0, 0.01)
+	fresh_place(Vector3(0.6, Y0, -62.2), PI)
+	g.frei_phase = true
+	g.freeroam.refresh_day()
+	if not w.get("fruehling", false):
+		ui.show_hud(false)
+		await ui.fade(1.0, 0.01)
+		await ui.show_card("Kapitel 4", "Ein langes Frühjahr", "März. Der Schnee ist weg, die Prüfungen sind weit, und das Schloss hat tausend Winkel.\nFilch hat zu allen den Schlüssel. Fast.", 4.2)
+		ui.hide_card()
+		ui.fade(0.0, 1.0)
+		ui.show_hud(true)
+		await g.say([
+			["filch", "Im Juni ist die Verhandlung, meine Süße. Bis dahin brauchen wir Tränke, Beweise und Leute, die uns mögen."],
+			["norris", "Mrau."],
+			["filch", "Ja. Das mit den Leuten wird schwer."],
+			["filch", "Und das Schloss wird auch nicht von allein sauber. Ich hab mir alles aufgeschrieben."]])
+		w["fruehling"] = true
+		g.autosave()
+		ui.tip("Du hast jetzt [b]freie Zeit[/b]. Alle Aufgaben stehen im Notizbuch ([b]%s[/b]): eine anklicken und [b]Verfolgen[/b] wählen, dann zeigt dir ein Pfeil den Weg." % g.settings.name_von("journal"), 10.0)
+	ui.show_hud(true)
+	g.control_lock = false
+	var los := { "v": false }
+	var it: Dictionary = g.add_interact({ "pos": Vector3(-1.0, Y0, -62.8), "r": 1.3, "who": "filch", "label": "Kalender umblättern (weiter zu den Prüfungen)", "extra": true, "immer": true, "on_done": func():
+		var c: int = await g.choose("Bis Juni vorblättern?", ["Ja, die Prüfungen können kommen", "Nein, ich habe noch zu tun"], "Danach geht die Geschichte weiter.\n[b]Rettungspunkte:[/b] %d von %d   ·   [b]Tränke für den Schulrat:[/b] %d von 3" % [int(g.ruf.rettung), Ruf.RESCUE_GOAL, int(g.items.get("trank_schulrat", 0))], true)
+		if c == 0:
+			los.v = true })
+	await g.wait_until(func(): return los.v)
+	g.remove_interact(it)
+	g.frei_phase = false
+	g.freeroam.refresh_day()
 
 # Schloss, Annex, Ländereien (ohne Schnee), offene Welt
 var winter := false           # freies Spiel im echten Winter: Schnee
@@ -124,7 +169,7 @@ func step_ruhe(_fresh: bool) -> void:
 	g.set_camera_behind(g.filch)
 	g.update_camera(1.0)
 	annex._update_zone()
-	await ui.show_card("Kapitel 4", "Prüfungen", "Juni. Die Sonne scheint, der See glitzert, und niemand darf raus.\nDer schönste Monat des Jahres.", 3.8)
+	await ui.show_card("" if w.get("fruehling", false) else "Kapitel 4", "Prüfungen", "Juni. Die Sonne scheint, der See glitzert, und niemand darf raus.\nDer schönste Monat des Jahres.", 3.8)
 	ui.fade(0.0, 1.2)
 	ui.show_hud(true)
 	await g.say([

@@ -61,7 +61,7 @@ func punkte() -> Array:
 	return _w("p", [0, 0, 0])
 
 func da() -> bool:
-	return int(g.chapter) >= 7 and int(g.chapter) <= 9 and g.story_done and not g.dark_level and g.castle != null
+	return int(g.chapter) >= 7 and int(g.chapter) <= 9 and g.frei() and not g.dark_level and g.castle != null
 
 func liste() -> Array:
 	if not da():

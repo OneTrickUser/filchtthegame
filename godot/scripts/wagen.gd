@@ -90,7 +90,7 @@ func setup(game, f) -> void:
 	spawn()
 
 func da() -> bool:
-	return g.grounds != null and g.story_done and int(g.chapter) >= 6 and not g.dark_level
+	return g.grounds != null and g.frei() and int(g.chapter) >= 6 and not g.dark_level
 
 func buch() -> Dictionary:
 	if not g.ruf.wege.has("auto"):
@@ -98,7 +98,7 @@ func buch() -> Dictionary:
 	return g.ruf.wege["auto"]
 
 func liste() -> Array:
-	if g == null or auto == null or not g.story_done:
+	if g == null or auto == null or not g.frei():
 		return []
 	var b := buch()
 	if int(b.zahm) < 3:
