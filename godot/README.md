@@ -46,6 +46,9 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Einkaufstag** (Hauptmenü → Bonus): 31. August 1993, Filch allein in der Winkelgasse. Fahrender Ritter (A/D gegen die Kurven stemmen, E beim Bremsen festhalten),
   Gringotts samt Karrenfahrt (A/D lehnen, Schleichen-Taste duckt), feilschen mit vier Händlern, fünf Monsterbücher, die Zwillinge beschatten, Ollivander und Kwikzauber.
   Neues Level `scripts/gasse.gd`, Ablauf `scripts/einkaufstag.gd`, Fahrten `scripts/ritt.gd`, Modelle `tools/build_gasse.py`.
+- **Platzwart** (Hauptmenü → Bonus): 25. August 1994, Quidditch-Weltmeisterschaft. Das Ministerium leiht sich Filch als Zeltplatzwart aus: Plätze vergeben
+  (Knobelei am Lageplan), Zauberei verstecken, bevor der Muggel Mr. Roberts sie sieht, Klodienst mit fünf Häuschen, Wette und Koboldgold, und dann die Nacht mit den
+  Vermummten: Kinder in den Wald bringen, den Zug auf die Sickergrube locken. Level `scripts/zeltplatz.gd`, Ablauf `scripts/platzwart.gd`, Modelle `tools/build_zelt.py`.
 - **Der erste Tag** (Hauptmenü → Bonus): 1. September 1973. Ein junger Filch mit Mütze tritt seine Probeschicht beim alten Hausmeister
   Pringle an: wischen, Fackeln anzünden, zum ersten Mal Peeves verjagen, die heimlich mitgebrachte Mrs. Norris im Regen wiederfinden –
   und vier Drittklässler erwischen, die danach dringend eine Karte brauchen.
@@ -70,7 +73,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Feiertage:** An echten Feiertagen (Weihnachten, 1. April, Halloween …) liegt im freien Spiel ein Päckchen im Büro.
 - **Vorfälle** im freien Spiel nach jedem Schuljahr (ab Jahr 2): ein Niffler mit Filchs Schlüsselbund, eine Krötenplage, eine Überschwemmung, Cornwall-Wichtel (mit Laterne anlocken, Käfig zuschlagen) und bissige Monsterbücher (von hinten streicheln)
 - **Dienstpost** ab Jahr 2 (Schreibtisch im Büro): täglich ein Beschwerdebrief, drei Tonlagen, Antwort am nächsten Morgen
-- **Plaketten:** 85 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
+- **Plaketten:** 94 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
 - **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–10 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),
