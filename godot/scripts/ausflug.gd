@@ -810,7 +810,7 @@ func _fachfrage() -> void:
 	v.add_child(t)
 	for i in 3:
 		var a: Label = ui.lbl(21, Color(0.20, 0.13, 0.07), ui.font_r)
-		a.text = "[%d]  %s" % [i + 1, FACH[frage][1][_reihe[i]]]
+		a.text = "[%s]  %s" % [Pad.ziffer_name(i), FACH[frage][1][_reihe[i]]]
 		v.add_child(a)
 
 func _frage_weg() -> void:
@@ -825,7 +825,7 @@ func _frage_zeit(dt: float) -> void:
 	_f_zeit -= dt
 	var w := -1
 	for i in 3:
-		if Input.is_physical_key_pressed(KEY_1 + i) or Input.is_physical_key_pressed(KEY_KP_1 + i):
+		if Pad.ziffer(i):
 			w = i
 	if auto and _f_zeit < 6.5:
 		w = _reihe.find(0) if randf() > fehler else randi() % 3

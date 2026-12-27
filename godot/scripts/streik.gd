@@ -268,7 +268,7 @@ func _posten() -> void:
 		for e in liste.duplicate():
 			_kommt_zeit(e, dt)
 		for i in 3:
-			var d := Input.is_physical_key_pressed(KEY_1 + i) or Input.is_physical_key_pressed(KEY_KP_1 + i)
+			var d := Pad.ziffer(i)
 			if d and not _alt.get(i, false):
 				_mittel(i)
 			_alt[i] = d
@@ -357,7 +357,7 @@ func _tasten() -> void:
 		var k := PanelContainer.new()
 		k.add_theme_stylebox_override("panel", ui.dark(0.78))
 		var l: Label = ui.lbl(22, [Color(0.75, 0.88, 1.0), Color(1.0, 0.80, 0.50), Color(0.94, 0.90, 0.78)][i], ui.font_b)
-		l.text = "[%d] %s" % [i + 1, MITTEL[i]]
+		l.text = "[%s] %s" % [Pad.ziffer_name(i), MITTEL[i]]
 		k.add_child(l)
 		h.add_child(k)
 

@@ -731,7 +731,7 @@ func _hud_bauen() -> void:
 		hud_k.append(p)
 		hud_b.append(b)
 	var hi: Label = ui.lbl(18, Color(0.96, 0.90, 0.74), ui.font_i)
-	hi.text = "Maus halten: schrubben   ·   Rechte Maustaste oder %s: ausspülen   ·   1, 2, 3: Werkzeug" % taste("jump")
+	hi.text = ("L-Stick: zielen   ·   X halten: schrubben   ·   A: ausspülen   ·   Y: Werkzeug") if Pad.an else "Maus halten: schrubben   ·   Rechte Maustaste oder %s: ausspülen   ·   1, 2, 3: Werkzeug" % taste("jump")
 	hi.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	ui.place(hi, Control.PRESET_CENTER_BOTTOM, -500, -134, 500, -108)
 	hud.add_child(hi)

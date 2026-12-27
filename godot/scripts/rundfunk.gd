@@ -416,8 +416,8 @@ func _hud_an(titel: String) -> void:
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		c.add_child(l)
 		return l
-	_k1 = kart.call("[1]  Frisch gewischt!", Color(0.66, 0.84, 0.95))
-	_k2 = kart.call("[2]  Schmutz gemeldet!", Color(0.80, 0.66, 0.42))
+	_k1 = kart.call("[%s]  Frisch gewischt!" % Pad.ziffer_name(0), Color(0.66, 0.84, 0.95))
+	_k2 = kart.call("[%s]  Schmutz gemeldet!" % Pad.ziffer_name(1), Color(0.80, 0.66, 0.42))
 	var li := PanelContainer.new()
 	li.add_theme_stylebox_override("panel", ui.dark(0.80))
 	li.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -453,7 +453,7 @@ func _hud_an(titel: String) -> void:
 	var tl: Label = ui.lbl(17, Color(0.94, 0.88, 0.74), ui.font_i)
 	tl.add_theme_constant_override("outline_size", 7)
 	tl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	tl.text = "%s/%s/%s/%s: Ort wählen   ·   1, 2: durchsagen\n%s halten: kurbeln   ·   %s: alles AUS / an" % [taste("move_f"), taste("move_l"), taste("move_b"), taste("move_r"), taste("interact"), taste("jump")]
+	tl.text = "%s/%s/%s/%s: Ort wählen   ·   %s, %s: durchsagen\n%s halten: kurbeln   ·   %s: alles AUS / an" % [taste("move_f"), taste("move_l"), taste("move_b"), taste("move_r"), Pad.ziffer_name(0), Pad.ziffer_name(1), taste("interact"), taste("jump")]
 	ui.place(tl, Control.PRESET_BOTTOM_LEFT, 24, -76, 750, -20)
 	tl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_hud.add_child(tl)
@@ -664,9 +664,9 @@ func _eingabe(dt: float) -> void:
 	for e in [["f", "move_f", Vector2(0, -1)], ["b", "move_b", Vector2(0, 1)], ["l", "move_l", Vector2(-1, 0)], ["r", "move_r", Vector2(1, 0)]]:
 		if _flanke(e[0], Input.is_action_pressed(e[1])):
 			_waehle(e[2])
-	if _flanke("1", Input.is_physical_key_pressed(KEY_1) or Input.is_physical_key_pressed(KEY_KP_1)):
+	if _flanke("1", Pad.ziffer(0)):
 		_durchsage(1, wahl)
-	if _flanke("2", Input.is_physical_key_pressed(KEY_2) or Input.is_physical_key_pressed(KEY_KP_2)):
+	if _flanke("2", Pad.ziffer(1)):
 		_durchsage(2, wahl)
 	if _flanke("sp", Input.is_action_pressed("jump")):
 		_schalten()

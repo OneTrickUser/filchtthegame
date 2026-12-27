@@ -992,7 +992,7 @@ func _fluestern(f: Array) -> void:
 		t -= dt
 		_takt(dt)
 		for k in 3:
-			if Input.is_physical_key_pressed(KEY_1 + k) or Input.is_physical_key_pressed(KEY_KP_1 + k):
+			if Pad.ziffer(k):
 				w = k
 		if antwort >= 0:
 			w = antwort
@@ -1024,7 +1024,7 @@ func _fluester_zeigen(o: Array) -> void:
 	ui.place(_fluester, Control.PRESET_CENTER_BOTTOM, -430, -330, 430, -178)
 	var r: RichTextLabel = ui.rich(22, Color(0.2, 0.14, 0.08))
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r.text = "[color=#7a1c10][b]Flüstern:[/b][/color]\n" + "\n".join([0, 1, 2].map(func(i): return "[b][%d][/b]  „%s“" % [i + 1, o[i][0]]))
+	r.text = "[color=#7a1c10][b]Flüstern:[/b][/color]\n" + "\n".join([0, 1, 2].map(func(i): return "[b][%s][/b]  „%s“" % [Pad.ziffer_name(i), o[i][0]]))
 	_fluester.add_child(r)
 	ui.full.add_child(_fluester)
 

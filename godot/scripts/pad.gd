@@ -50,6 +50,19 @@ static func ereignis(aktion: String) -> InputEvent:
 	a.device = -1
 	return a
 
+# Antworten 1/2/3 in Minispielen: Zifferntasten, am Pad Steuerkreuz links/oben/rechts. Solange danach gefragt wird, gehört das Kreuz dem Minispiel.
+const KREUZ := [JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_RIGHT]
+static var _zif := -1000
+
+static func ziffer(i: int) -> bool:
+	_zif = Time.get_ticks_msec()
+	if Input.is_physical_key_pressed(KEY_1 + i) or Input.is_physical_key_pressed(KEY_KP_1 + i):
+		return true
+	return an and i < 3 and [0, 1, 2, 3].any(func(d): return Input.is_joy_button_pressed(d, KREUZ[i]))
+
+static func ziffer_name(i: int) -> String:
+	return "Kreuz %s" % ["←", "↑", "→"][i] if an and i < 3 else str(i + 1)
+
 static func label(aktion: String) -> String:
 	return PLAN[aktion][0] if PLAN.has(aktion) else "?"
 
@@ -79,7 +92,9 @@ func _input(e: InputEvent) -> void:
 		_setze(false)
 	if not (e is InputEventJoypadButton) or not e.pressed:
 		return
-	if e.button_index == JOY_BUTTON_B and _zurueck():
+	if e.button_index in KREUZ and Time.get_ticks_msec() - _zif < 200:
+		get_viewport().set_input_as_handled()
+	elif e.button_index == JOY_BUTTON_B and _zurueck():
 		get_viewport().set_input_as_handled()
 	elif e.button_index in [JOY_BUTTON_LEFT_SHOULDER, JOY_BUTTON_RIGHT_SHOULDER] and g.journal.is_open:
 		g.journal.blaettern(-1 if e.button_index == JOY_BUTTON_LEFT_SHOULDER else 1)

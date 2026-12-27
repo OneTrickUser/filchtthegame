@@ -686,7 +686,7 @@ func _zaubertraenke() -> void:
 		g.audio.play("whoosh", -12.0, 1.4)
 		sn.rig.idle_type = "arms"
 		karten.modulate.a = 1.0
-		_hinweis("Jetzt brauen: Zutaten mit 1 bis 5 in den Kessel, in der richtigen Reihenfolge.", 3.0)
+		_hinweis("Jetzt brauen, in der richtigen Reihenfolge: Zutaten mit %s." % ("L-Stick wählen, X nimmt" if Pad.an else "1 bis 5 in den Kessel"), 3.0)
 		var wt := 2.0
 		var i := 0
 		var ok := true
