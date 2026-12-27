@@ -134,6 +134,28 @@ func _platte(p: Vector3, yaw: float, w: float, h: float, farbe: Color) -> void:
 	mi.position = _w(p)
 	mi.rotation.y = yaw
 
+# Glasflügeltür von 1974: weißer Rahmen, Drahtglas, Stoßgriffe, grünes Schild
+func _eingang(p: Vector3) -> void:
+	var teil := func(m: Vector3, gr: Vector3, mat: Material) -> void:
+		var mi := MeshInstance3D.new()
+		mi.mesh = HdMat.box(gr, minf(0.008, minf(gr.x, gr.z) * 0.3))
+		mi.material_override = mat
+		annex.add_child(mi)
+		mi.position = _w(p + m)
+	var weiss := HdProps.material("Lack_Creme")
+	var glas := HdMat.surf("plaster", Color(0.50, 0.62, 0.66), { "grime": 0.0, "rough_mul": 0.18 })
+	for x in [-1.0, 1.0]:
+		teil.call(Vector3(x * 0.99, 1.17, -0.05), Vector3(0.12, 2.34, 0.12), weiss)
+		teil.call(Vector3(x * 0.47, 1.12, -0.03), Vector3(0.90, 2.20, 0.03), glas)
+		for y in [0.13, 1.02, 2.18]:
+			teil.call(Vector3(x * 0.47, y, -0.06), Vector3(0.90, 0.22 if y < 0.5 else 0.10, 0.05), weiss)
+		for xx in [0.055, 0.885]:
+			teil.call(Vector3(x * xx, 1.12, -0.06), Vector3(0.09, 2.20, 0.05), weiss)
+		teil.call(Vector3(x * 0.055, 1.12, -0.13), Vector3(0.03, 0.42, 0.03), HdProps.material("Chrom_Matt"))
+	teil.call(Vector3(0, 2.38, -0.05), Vector3(2.10, 0.12, 0.12), weiss)
+	teil.call(Vector3(0, 2.62, -0.05), Vector3(0.80, 0.24, 0.06), HdProps.material("Lack_Mint"))
+	_schrift("AUSGANG", p + Vector3(0, 2.62, -0.085), PI, 0.15, Color(0.95, 0.97, 0.92))
+
 func _halle_bauen() -> void:
 	var a := annex
 	a.shell("museum", HdMat.surf("tile", Color(0.56, 0.58, 0.52), { "scale": 0.8, "rough_mul": 0.5 }), HdMat.surf("plaster", Color(0.62, 0.66, 0.58), { "grime": 0.15 }), HdMat.surf("plaster", Color(0.74, 0.74, 0.70), { "grime": 0.1 }))
@@ -153,7 +175,7 @@ func _halle_bauen() -> void:
 			lichter.append(ol)
 	for r: Rect2 in DECKEN:
 		a.solid(r.position.x, r.end.x, r.position.y, r.end.y, 0.0, 1.1, null)
-	a.door_mesh(Vector3(133.0, 0, HALLE.end.y - 0.06), PI, 1.3, 2.3, "buero")
+	_eingang(Vector3(133.0, 0, HALLE.end.y))
 	a.pr("Kassentresen", Vector3(138.5, 0, -13.9), PI)
 	a.pr("Prospektstaender", Vector3(136.2, 0, -12.7), PI)
 	a.pr("Aschentonne", TONNE)
@@ -345,7 +367,7 @@ func _ankunft() -> void:
 		["filch", "Man sagte: SAUBER und an der LUFT! Hier gibt es einen Händetrockner!"]])
 	g.cine_shot(_w(Vector3(134.6, 1.7, -13.2)), _w(Vector3(132.4, 1.2, -15.8)), 44.0)
 	await _sag([["mcgonagall", "Und die Regeln, Mr. Filch?"], ["filch", "Drinnen ist ein MUGGEL. Also: Keine Zauberstäbe. Keine Verwandlungen. Keine Tränke. Und NICHTS ANFASSEN!"], ["hagrid", "Und wenn’s einen anguckt?"], ["filch", "DANN GUCKT MAN WEG!"], ["quirrell", "D-d-der Turban bleibt a-aber …"], ["filch", "Mützen dürfen."]])
-	g.cine_shot(_w(Vector3(136.6, 1.65, -15.4)), _w(Vector3(138.6, 1.35, -13.1)), 40.0)
+	g.cine_shot(_w(Vector3(139.75, 1.68, -15.5)), _w(Vector3(138.3, 1.32, -13.1)), 40.0)
 	norman.rig.idle_type = "talk"
 	await _sag([["norman", "Besucher! Echte BESUCHER! Und gleich neun! Norman Feudel mein Name, ich bin hier Direktor, Kassierer und Putzkraft."], ["norman", "Schöne Kostüme! Theatergruppe?"], ["filch", "… Ja. Schlimmes Stück. Zehn Akte."], ["norman", "Ein Pfund pro Erwachsener. Kinder die Hälfte."]])
 	g.cine_shot(_w(Vector3(135.4, 1.45, -12.9)), _w(Vector3(137.9, 1.2, -13.4)), 40.0)

@@ -625,6 +625,7 @@ const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
 const ERSTTAG := 95       # Der erste Tag (Bonusgeschichte 1973), ebenso
 const EINKAUF := 94       # Einkaufstag in der Winkelgasse (Bonusgeschichte), ebenso
+const RADIO := 83        # Radio Besenkammer (Bonusgeschichte, Winter 1997/98), ebenso
 const AUSFLUG := 84      # Betriebsausflug (Bonusgeschichte, Mai 1992), ebenso
 const NEUER := 85        # Der Neue (Bonusgeschichte, November 1995), ebenso
 const BUEHNE := 86        # Vorhang auf! (Bonusgeschichte, Valentinstag 1993), ebenso
@@ -707,9 +708,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		start_step = 0
 		await chapter_ref.run()
 		return
-	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER, PROZESS, ALLEIN, PUTZ, BUEHNE, NEUER, AUSFLUG]:
+	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER, PROZESS, ALLEIN, PUTZ, BUEHNE, NEUER, AUSFLUG, RADIO]:
 		load_level("castle")
-		chapter_ref = Ausflug.new(self) if ch == AUSFLUG else Neuer.new(self) if ch == NEUER else Vorhang.new(self) if ch == BUEHNE else Putz.new(self) if ch == PUTZ else AlleinZuHaus.new(self) if ch == ALLEIN else Prozess.new(self) if ch == PROZESS else Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
+		chapter_ref = Rundfunk.new(self) if ch == RADIO else Ausflug.new(self) if ch == AUSFLUG else Neuer.new(self) if ch == NEUER else Vorhang.new(self) if ch == BUEHNE else Putz.new(self) if ch == PUTZ else AlleinZuHaus.new(self) if ch == ALLEIN else Prozess.new(self) if ch == PROZESS else Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -1632,6 +1633,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == ZELT:
 		ui.toast("Überspringen? Das versuchen die Leute an der Kloschlange auch.", 2.0)
+		return false
+	if chapter == RADIO:
+		ui.toast("Überspringen? Wir sind AUF SENDUNG!", 2.0)
 		return false
 	if chapter == AUSFLUG:
 		ui.toast("Überspringen? Wir haben EINTRITT bezahlt! 8,50 Pfund!", 2.0)

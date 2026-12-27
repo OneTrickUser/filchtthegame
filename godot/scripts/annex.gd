@@ -21,6 +21,7 @@ const ROOMS := {
 	"gericht": { "r": Rect2(-82, -52, 20, 20), "h": 9.0, "title": "Zaubereiministerium · Gerichtssaal Zehn" },
 	"rosa": { "r": Rect2(-96, -50, 8, 7), "h": 3.4, "title": "Büro der Großinquisitorin" },
 	"klasse": { "r": Rect2(102, -20, 12, 10), "h": 4.6, "title": "Klassenzimmer der Erstklässler" },
+	"kammer": { "r": Rect2(150, -20, 5.2, 4.2), "h": 2.9, "title": "Eine Besenkammer. Sonst nichts." },
 	"museum": { "r": Rect2(120, -30, 26, 18), "h": 4.2, "title": "Museum für Reinigung und Hygiene, Luton" },
 	"theater": { "r": Rect2(80, -20, 20, 25), "h": 9.0, "title": "Hinter der Bühne" },
 	"gang": { "r": Rect2(62, -60, 7, 41), "h": 4.6, "title": "Der Kreuzgang der Gründer" },
