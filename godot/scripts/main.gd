@@ -1960,7 +1960,7 @@ func it_pos(it: Dictionary) -> Vector3:
 	return it.pos.call() if it.pos is Callable else it.pos
 
 func current_interact():
-	if ui.dialog_active or control_lock or turnier_an or state != "play" or map_view.is_open:
+	if ui.dialog_active or control_lock or malt or turnier_an or state != "play" or map_view.is_open:
 		return null
 	var best = null
 	var bd := 1e9
@@ -2163,6 +2163,7 @@ func cine_wait(sec: float) -> void:
 		await get_tree().process_frame
 
 # ---------------- Porträts für Dialoge ----------------
+var malt := false
 func make_portraits(extra: Array = []) -> void:
 	var list: Array = extra if not extra.is_empty() else [["filch", "res://models/filch.glb", 0.0, 0.22], ["norris", "res://models/cat.glb", 0.0, 0.17], ["krummbein", "", 0.0, 0.19], ["percy", "res://models/percy.glb", 0.1, 0.24],
 		["fred", "res://models/fred.glb", 0.09, 0.24], ["george", "res://models/george.glb", 0.09, 0.24], ["peeves", "res://models/peeves.glb", 0.0, 0.32],
@@ -2172,6 +2173,7 @@ func make_portraits(extra: Array = []) -> void:
 		["lucius", "res://models/g_lucius_malfoy.glb", 0.08, 0.24], ["umbridge", "res://models/g_umbridge.glb", 0.08, 0.24], ["slughorn", "res://models/g_slughorn.glb", 0.08, 0.26],
 		["neville", "res://models/g_neville.glb", 0.09, 0.23], ["harry", "res://models/g_harry.glb", 0.09, 0.23],
 		["ron", "res://models/g_ron.glb", 0.09, 0.23], ["molly", "res://models/e_molly.glb", 0.08, 0.24], ["augusta", "res://models/e_augusta.glb", 0.08, 0.24], ["xeno", "res://models/e_xeno.glb", 0.08, 0.24], ["kind", "res://models/kid1.glb", 0.09, 0.22], ["wirtin", "res://models/b_wirtin.glb", 0.08, 0.24], ["kurt", "res://models/b_kurt.glb", 0.08, 0.24], ["granger", "res://models/e_granger.glb", 0.08, 0.24], ["lockhart", "res://models/g_lockhart.glb", 0.08, 0.24], ["dobby", "res://models/g_dobby.glb", 0.08, 0.24], ["koch", "res://models/g_koch.glb", 0.08, 0.24], ["winky", "res://models/g_winky.glb", 0.08, 0.24], ["lupin", "res://models/g_lupin.glb", 0.08, 0.24], ["moody", "res://models/g_moody.glb", 0.08, 0.24], ["balai", "res://models/g_balai.glb", 0.08, 0.24], ["schrubb", "res://models/g_schrubb.glb", 0.08, 0.24], ["fleur", "res://models/g_fleur.glb", 0.08, 0.24], ["krum", "res://models/g_krum.glb", 0.08, 0.24], ["tonks", "res://models/g_tonks.glb", 0.08, 0.24]]
+	malt = not extra.is_empty()          # solange nichts Neues anfassen, sonst überholt ein zweites Gespräch das erste
 	var vp := SubViewport.new()
 	vp.size = Vector2i(256, 256)
 	vp.own_world_3d = true
@@ -2264,6 +2266,8 @@ func make_portraits(extra: Array = []) -> void:
 	ui.set_char(active == cat and cat != null)
 
 # Porträt für Briefe: Pergament-Umschlag mit grünem Wachssiegel (Schulrat)
+	malt = false
+
 func _letter_icon() -> ImageTexture:
 	var S := 192
 	var img := Image.create(S, S, false, Image.FORMAT_RGBA8)
