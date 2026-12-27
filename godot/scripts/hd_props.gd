@@ -401,7 +401,7 @@ static func material(nm: String) -> Material:
 			"Gasse_Front": m = HdMat.surf("wood_dark", Color(0.16, 0.05, 0.05), {"scale": 1.5, "local_space": true, "rough_mul": 0.55})
 			"Gasse_Rahmen": m = HdMat.surf("wood_dark", Color(0.55, 0.50, 0.40), {"scale": 1.6, "local_space": true, "rough_mul": 0.8})
 			"Gasse_Dunkel": m = _s(Color(0.03, 0.025, 0.02), 1.0)
-			"Laden_Innen": m = _e(Color(0.30, 0.20, 0.12), Color(1.0, 0.66, 0.34), 0.10); m.albedo_texture = HdMat.tex("dark_paneled_wood", "diff"); m.uv1_triplanar = true; m.uv1_scale = Vector3(0.8, 0.8, 0.8)
+			"Laden_Innen": m = _e(Color(0.23, 0.17, 0.12), Color(1.0, 0.72, 0.45), 0.045); m.albedo_texture = HdMat.tex("dark_paneled_wood", "diff"); m.uv1_triplanar = true; m.uv1_scale = Vector3(0.8, 0.8, 0.8)
 			"Gasse_Glas": m = _s(Color(0.05, 0.065, 0.08), 0.08); m.metallic = 0.35; m.metallic_specular = 0.95
 			"Gasse_Glas_An": m = _s(Color(0.07, 0.06, 0.05), 0.08); m.metallic = 0.25; m.emission_enabled = true; m.emission = Color(1.0, 0.62, 0.3); m.emission_energy_multiplier = 0.10
 			"Laden_Licht": m = _e(Color(1.0, 0.85, 0.6), Color(1.0, 0.72, 0.42), 1.8)

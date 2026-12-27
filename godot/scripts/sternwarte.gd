@@ -307,6 +307,7 @@ func _rohr_an() -> void:
 
 # ---------------- Blick durchs Okular (beide Spiele) ----------------
 func _okular(mit_himmel: bool) -> void:
+	g.ui.letterbox(false, 0.05)          # keine Kinobalken im runden Bild
 	var ui: GameUI = g.ui
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -374,6 +375,8 @@ func _esc(i: int) -> void:
 		fertig = true
 
 func _okular_zu() -> void:
+	if g.in_cine:
+		g.ui.letterbox(true, 0.1)
 	if g.ui.choice_made.is_connected(_esc):
 		g.ui.choice_made.disconnect(_esc)
 	g.ui.choice_panel = null

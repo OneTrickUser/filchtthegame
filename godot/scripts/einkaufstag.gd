@@ -237,7 +237,7 @@ func _hof() -> void:
 	var st := { "n": 0, "auf": false }
 	_tafel("Komm durch die [b]Mauer[/b].")
 	_marke("mauer", Vector3(0, 0, 5.3), 2.2)
-	var a := _it({ "pos": Vector3(0, 0, 5.2), "r": 1.6, "who": "filch", "label": func(): return ["Mit dem Finger tippen", "Mit dem Besenstiel tippen", "Die Mauer anschreien"][mini(st.n, 2)], "cond": func(): return st.n < 3, "on_done": func():
+	var a := _it({ "pos": Vector3(0, 0, 5.2), "r": 1.6, "who": "filch", "immer": true, "label": func(): return ["Mit dem Finger tippen", "Mit dem Besenstiel tippen", "Die Mauer anschreien"][mini(st.n, 2)], "cond": func(): return st.n < 3, "on_done": func():
 		g.audio.play("clank", -12.0, 1.6)
 		g.bubble(g.filch, ["Drei hoch, zwei zur Seite. … Nichts. Natürlich nichts.", "Holz ist Holz! … Der Mauer nicht.", "AUFMACHEN! IM NAMEN DER HAUSORDNUNG!"][mini(st.n, 2)], 2.8)
 		st.n += 1 })
@@ -589,18 +589,27 @@ func _buecher_los() -> void:
 	g.set_camera_behind(g.filch)
 	ui.tip("Fang die [b]Monsterbücher[/b]: von hinten heran und den [b]Buchrücken streicheln[/b]. Mrs. Norris kann eins [b]festnageln[/b].", 8.0)
 	for b in _buecher:
-		b.it = _it({ "pos": func(): return b.n.global_position, "r": 1.35, "who": "any", "hold": 0.55, "sound": "paper", "rang": -1.0, "label": func(): return "Rücken streicheln" if g.active == g.filch else "Festnageln", "on_done": func(): _buch_fassen(b) })
-	while _buecher.size() > 0:
+		b.it = _it({ "pos": func(): return b.n.global_position, "r": 1.35, "who": "any", "immer": true, "hold": 0.55, "sound": "paper", "rang": -1.0, "label": func(): return "Rücken streicheln" if g.active == g.filch else "Festnageln", "on_done": func(): _buch_fassen(b) })
+	var bt := 0.0
+	while _buecher.size() > 0 and bt < 150.0:
 		await g.get_tree().process_frame
 		var dt: float = minf(g.get_process_delta_time(), 0.05)
 		if g.state != "play" or g.control_lock or g.get_tree().paused:
 			continue
 		uhr += dt
+		bt += dt
 		_tafel("Bissige Bücher: [b]%d von 5[/b] eingefangen." % buecher)
 		_huepfen(dt)
-	gold += 5
+	for b in _buecher:                    # wer sie nicht kriegt, wird erlöst
+		_weg(b.it)
+		b.n.queue_free()
+	_buecher.clear()
+	gold += buecher
 	g.audio.play("success", -4.0)
-	await g.say([["blotts", "Fünf! Und alle zehn Finger noch dran! Wie haben Sie das GEMACHT?"], ["filch", "Man streichelt den Rücken. Steht das nicht DRIN?"], ["blotts", "Es hat noch nie jemand reingeschaut."], ["erzaehler", "Fünf Galleonen wandern in den Beutel."]])
+	if buecher >= 5:
+		await g.say([["blotts", "Fünf! Und alle zehn Finger noch dran! Wie haben Sie das GEMACHT?"], ["filch", "Man streichelt den Rücken. Steht das nicht DRIN?"], ["blotts", "Es hat noch nie jemand reingeschaut."], ["erzaehler", "Fünf Galleonen wandern in den Beutel."]])
+	else:
+		await g.say([["blotts", "Lassen Sie! Lassen Sie! Den Rest hab ich mit einem Kochbuch angelockt!"], ["filch", "Ich hätte sie GEHABT."], ["erzaehler", "Je Buch eine Galleone. Macht %d." % buecher]])
 
 func _buch_fassen(b: Dictionary) -> void:
 	if g.active == g.cat:
@@ -668,7 +677,7 @@ func _zwillinge_da() -> void:
 	_npc("george", "george", p + Vector3(-0.9, 0, 0.2), PI, "George Weasley")
 	g.ui.toast("Mrs. Norris hat zwei rote Schöpfe gewittert. Vor Gringotts.", 3.0)
 	_marke("zw", p, 2.6)
-	_it({ "pos": func(): return npcs.fred.global_position, "r": 7.0, "who": "filch", "extra": true, "label": "Den Zwillingen folgen", "cond": func(): return zwillinge == 0, "on_done": func(): _beschatten() })
+	_it({ "pos": func(): return npcs.fred.global_position, "r": 7.0, "who": "filch", "extra": true, "immer": true, "label": "Den Zwillingen folgen", "cond": func(): return zwillinge == 0, "on_done": func(): _beschatten() })
 
 func _am_fenster(a: Actor) -> bool:
 	var p := a.global_position
@@ -802,7 +811,7 @@ func _nebenbei() -> void:
 	var tor: Dictionary = gs.laden.tor
 	_it({ "pos": (tor.o as Vector3) + Basis(Vector3.UP, tor.h) * Vector3(0, 0, -2.6), "r": 1.7, "who": "filch", "extra": true, "label": "„Kwikzauber – Hauptsitz“ (Hinterhof)", "cond": func(): return prod < 0, "on_done": func(): await _kwikzauber() })
 	_it({ "pos": func(): return npcs.fortescue.global_position, "r": 1.9, "who": "filch", "extra": true, "label": "Ein Eis bestellen", "cond": func(): return not eis, "on_done": func(): await _eis() })
-	_it({ "pos": func(): return npcs.harry.global_position, "r": 1.6, "who": "filch", "extra": true, "label": "Potter anstarren", "cond": func(): return eis or uhr > 60.0, "on_done": func(): _harry() })
+	_it({ "pos": func(): return npcs.harry.global_position, "r": 1.6, "who": "filch", "extra": true, "immer": true, "label": "Potter anstarren", "cond": func(): return eis or uhr > 60.0, "on_done": func(): _harry() })
 	_it({ "pos": gs.vor("tier", 1.6, 1.3), "r": 1.7, "who": "cat", "extra": true, "label": "Den orangefarbenen Kater anstarren", "cond": func(): return not blick, "on_done": func(): await _blickduell() })
 	_it({ "pos": func(): return npcs.menagerie.global_position, "r": 1.8, "who": "filch", "extra": true, "immer": true, "label": "Nach dem Kater fragen", "on_done": func():
 		await g.say([["menagerie", "Der? Den will keiner. Sitzt schon ewig hier. Frisst nur Ratten, die keine sind."], ["filch", "Was soll das denn heißen?"], ["menagerie", "Weiß ich auch nicht. Das hat ER gesagt. Mehr oder weniger."]]) })
@@ -814,11 +823,13 @@ func _nebenbei() -> void:
 		await g.say([["erzaehler", "„HABEN SIE DIESEN ZAUBERER GESEHEN? Sirius Black. Mit äußerster Vorsicht nähern.“"], ["filch", "Gesehen? Der hat mir '75 den Mopp an die Decke geklebt. Der hängt da HEUTE noch."]]) })
 	var w4: Dictionary = gs.laden.w4
 	var bz := Basis(Vector3.UP, w4.h)
-	gs.box((w4.o as Vector3) + bz * Vector3(0.0, 1.55, 0.13), Vector3(0.02, 0.02, 0.02), HdProps.material("Papier"), false)
-	var pl := HdProps.make("Plakatrahmen", (w4.o as Vector3) + bz * Vector3(0.0, 1.55, 0.12), w4.h, {"size": Vector3(0.6, 0.84, 0.04)})
+	var pp: Vector3 = (w4.o as Vector3) + bz * Vector3(0.0, 1.55, 0.12)
+	var pl := HdProps.make("Plakatrahmen", pp - Vector3.UP * 0.41, w4.h, {"scale": 0.68})
 	gs.root.add_child(pl)
+	var bl := gs.box(pp + bz * Vector3(0, 0, 0.012), Vector3(0.56, 0.80, 0.008), HdMat.paint(Color(0.80, 0.72, 0.54), "painted_plaster_wall", 1.0, 0.9, 0.3), false)
+	bl.rotation.y = w4.h
 	for z in [["HABEN SIE DIESEN ZAUBERER GESEHEN?", 0.30, 0.00055], ["SIRIUS", 0.10, 0.0016], ["BLACK", -0.06, 0.0016], ["Belohnung: 10 000 Galleonen", -0.27, 0.0006]]:
-		var t := gs.label(z[0], pl.position + bz * Vector3(0, z[1], 0.04), 90, Color(0.12, 0.09, 0.07), w4.h)
+		var t := gs.label(z[0], pp + bz * Vector3(0, z[1], 0.024), 90, Color(0.12, 0.09, 0.07), w4.h)
 		t.pixel_size = z[2]
 		t.outline_size = 0
 		t.shaded = true

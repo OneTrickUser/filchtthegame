@@ -63,7 +63,7 @@ func _anzeige(was: String, hilfe: String) -> void:
 	anz.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	g.ui.full.add_child(anz)
 	g.ui.full.move_child(anz, g.ui.hud.get_index() + 1)
-	anz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	anz.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _taste(a: String, alt: String) -> String:
 	return g.ui.settings.name_von(a) if g.ui.settings else alt
@@ -137,6 +137,7 @@ func bus() -> Dictionary:
 			l.omni_range = 7.0
 			n.add_child(l)
 		aussen.append({ "n": n, "s": -1.0 if (i / 2) % 2 else 1.0, "x": 4.2 if i % 4 == 0 else 5.6 + (i % 3) * 1.2, "z": -40.0 + i * 5.0 })
+	_wurzel.append(gs.box(o + Vector3(0, -1.55, 0), Vector3(90, 1.0, 120), HdMat.surf("grass", Color(0.10, 0.14, 0.06)), false))
 	var tasse := HdProps.make("Teetasse", Vector3.ZERO, 0.0, {"scale": 1.25})
 	g.place_actor(f, o + Vector3(0.1, 0.02, -0.9), 0.0)
 	g.place_actor(k, o + Vector3(0.75, 0.02, -2.0), 0.2)

@@ -906,7 +906,7 @@ const SKIES := {
 		"light": Color(1.0, 0.94, 0.83), "le": 2.6, "amb": 1.75, "exp": 1.05, "fog": Color(0.72, 0.79, 0.85), "fd": 0.0011, "fs": 0.04, "vd": 0.0, "va": Color(0.94, 0.95, 0.96), "sat": 1.06 },
 	"gasse": { "gi": 1.0, "top": Color(0.16, 0.34, 0.66), "mid": Color(0.44, 0.60, 0.82), "horizon": Color(0.84, 0.86, 0.86), "ground": Color(0.34, 0.31, 0.28), "energy": 1.0,
 		"dir": Vector3(-0.34, 0.80, 0.50), "disc": Color(1.0, 0.94, 0.80), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.42, "lit": Color(1.0, 0.99, 0.95), "dark": Color(0.60, 0.62, 0.68),
-		"light": Color(1.0, 0.91, 0.76), "le": 2.8, "amb": 1.75, "exp": 1.08, "fog": Color(0.76, 0.74, 0.70), "fd": 0.0022, "fs": 0.05, "vd": 0.006, "va": Color(0.96, 0.92, 0.86), "sat": 1.08 },
+		"light": Color(1.0, 0.91, 0.76), "le": 2.8, "amb": 2.5, "exp": 1.08, "fog": Color(0.76, 0.74, 0.70), "fd": 0.0014, "fs": 0.05, "vd": 0.006, "va": Color(0.96, 0.92, 0.86), "sat": 1.08 },
 	"meerabend": { "gi": 1.2, "top": Color(0.10, 0.18, 0.42), "mid": Color(0.55, 0.42, 0.52), "horizon": Color(1.0, 0.58, 0.30), "ground": Color(0.30, 0.22, 0.22), "energy": 1.0,
 		"dir": Vector3(-0.16, 0.13, -0.97), "disc": Color(1.0, 0.62, 0.30), "halo": 1.6, "moon": 0.0, "stars": 0.12, "cloud": 0.46, "lit": Color(1.0, 0.68, 0.48), "dark": Color(0.36, 0.28, 0.42),
 		"light": Color(1.0, 0.64, 0.38), "le": 2.3, "amb": 0.95, "exp": 1.1, "fog": Color(0.80, 0.50, 0.38), "fd": 0.0010, "fs": 0.06, "vd": 0.0, "va": Color(1.0, 0.82, 0.70), "sat": 1.08 },

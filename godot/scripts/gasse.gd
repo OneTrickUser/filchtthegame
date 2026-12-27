@@ -11,7 +11,7 @@ const BANK := Vector3(0, -40, -90)          # Schalterhalle (Tür im Süden bei 
 const KWIK := Vector3(30, -40, 0)           # Kwikzauber-Büro
 const BUS := Vector3(60, -40, 0)            # Fahrgastraum
 const VERLIES := Vector3(-60, -40, 0)       # Verlies der Hausmeisterei
-const LAND := Vector3(120, -40, 0)          # nächtliche Landstraße
+const LAND := Vector3(220, -40, 0)          # nächtliche Landstraße
 # [Modell, Breite, Farbe der Front, Schild, Aushänger, Schlüssel]
 const WEST := [
 	["Haus_Breit", 6.0, Color(0.20, 0.13, 0.08), "", "", "w0"],
@@ -90,8 +90,7 @@ func _boden() -> void:
 	root.add_child(mi)
 
 func _haus(e: Array, p: Vector3, yaw: float, i: int) -> void:
-	var wand: Material = HdProps.material("Gasse_Wand").duplicate()
-	wand.albedo_color = wand.albedo_color * (PUTZ[i % PUTZ.size()] / PUTZ[0])
+	var wand := hd("plaster_old", PUTZ[i % PUTZ.size()], {"scale": 0.5})
 	var front := HdMat.surf("wood_dark", e[2], {"scale": 1.5, "local_space": true, "rough_mul": 0.55})
 	var h := prop(e[0], p, yaw, {"mat": {"Gasse_Wand": wand, "Gasse_Front": front}})
 	h.extra_cull_margin = 1.0
@@ -174,9 +173,38 @@ func _platz() -> void:
 		box(Vector3(s * 10.0, 3.0, -68.5), Vector3(6.0, 6.0, 0.4), hd("brick", Color(0.26, 0.17, 0.13)))
 		_laterne(Vector3(s * 5.6, 0, -60.8))
 		_laterne(Vector3(s * 6.4, 0, -51.6))
+	_reklame(Vector3(6.55, 5.35, 0), 1.0, ["MRS. SKOWERS", "Allzweck-Magischer-", "Sauerei-Entferner", "Weg mit dem Schmerz,", "weg mit dem Fleck!"], Color(0.12, 0.30, 0.34))
+	_reklame(Vector3(-6.55, 5.35, 0), -1.0, ["KWIKZAUBER", "Magie für Anfänger", "Schämen Sie sich nicht!", "Schreiben Sie uns", "(diskreter Umschlag)"], Color(0.34, 0.12, 0.36))
 	for s in [-1.0, 1.0]:
 		prop("Parkbank", Vector3(s * 7.4, 0, -56.4), s * -PI / 2)
 		add_collider(Vector3(s * 7.4, 0.4, -56.4), Vector3(0.7, 0.8, 1.8))
+
+# Verblasste Werbung auf der Giebelwand des letzten Hauses (schaut nach Gringotts)
+func _reklame(p: Vector3, s: float, zeilen: Array, c: Color) -> void:
+	var l: Dictionary = laden["o9" if s > 0 else "w8"]
+	var zi: float = l.z - (2.3 if s > 0 else 3.0)
+	var n := Node3D.new()
+	n.position = Vector3(mitte(l.z) + s * 6.45, p.y, zi - 0.16)
+	n.rotation.y = PI + (l.h + s * PI / 2.0)
+	root.add_child(n)
+	box(Vector3.ZERO, Vector3(3.7, 3.5, 0.03), hd("plaster_old", c, {"scale": 0.7}), false, n)
+	for q in [[0.0, 1.78, 3.84, 0.09], [0.0, -1.78, 3.84, 0.09], [-1.88, 0.0, 0.09, 3.5], [1.88, 0.0, 0.09, 3.5]]:
+		box(Vector3(q[0], q[1], 0.02), Vector3(q[2], q[3], 0.06), hd("wood_dark", Color(0.42, 0.34, 0.2)), false, n)
+	for i in zeilen.size():
+		var t := Label3D.new()
+		t.text = zeilen[i]
+		t.font = load("res://fonts/IMFellEnglish.woff")
+		t.font_size = 110
+		t.pixel_size = [0.0043, 0.0034, 0.0038, 0.0027, 0.0027][i]
+		var br := t.font.get_string_size(t.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 110).x * t.pixel_size
+		if br > 3.4:
+			t.pixel_size *= 3.4 / br
+		t.modulate = Color(0.86, 0.80, 0.64) if i != 2 else Color(0.90, 0.72, 0.34)
+		t.outline_size = 0
+		t.shaded = true
+		t.double_sided = false
+		t.position = Vector3(0, [1.25, 0.62, 0.10, -0.75, -1.22][i], 0.03)
+		n.add_child(t)
 
 func _laterne(p: Vector3) -> void:
 	prop("Laternenpfahl", p)
@@ -196,7 +224,7 @@ func _im_bogen(x: float, y: float) -> bool:
 	return absf(x) < BOGEN_R and y < BOGEN_H or Vector2(x, y - BOGEN_H).length() < BOGEN_R
 
 func _hof() -> void:
-	var zm := hd("brick", Color(0.34, 0.19, 0.14))
+	var zm := hd("brick", Color(0.32, 0.165, 0.12), {"scale": 1.15})
 	box(Vector3(0, 0.01, 7.6), Vector3(8.0, 0.02, 6.4), hd("flag", Color(0.24, 0.225, 0.205)), false)
 	for s in [-1.0, 1.0]:
 		box(Vector3(s * 4.0, 1.9, 7.7), Vector3(0.4, 3.8, 6.4), zm)
@@ -226,8 +254,8 @@ func _hof() -> void:
 				ziegel_xf.append(t)
 			else:
 				fest.append(t)
-	ziegel = _ziegel(ziegel_xf, rng)
-	_ziegel(fest, rng)
+	ziegel = _ziegel(ziegel_xf)
+	_ziegel(fest)
 	box(Vector3(0, 3.86, MAUER), Vector3(8.4, 0.12, 0.56), hd("trim", Color(0.40, 0.37, 0.32)), false)
 	riegel = add_collider(Vector3(0, 1.9, MAUER), Vector3(2.9, 3.8, 0.42))
 	add_collider(Vector3(0, 3.4, MAUER), Vector3(2.9, 0.8, 0.42))
@@ -241,29 +269,16 @@ func _hof() -> void:
 	add_collider(Vector3(3.1, 0.4, 9.7), Vector3(0.9, 0.8, 0.9))
 	add_collider(Vector3(0, 3.0, 11.0), Vector3(9, 8, 0.6))
 
-func _ziegel(xf: Array, rng: RandomNumberGenerator) -> MultiMeshInstance3D:
+func _ziegel(xf: Array) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = HdMat.box(Vector3(0.224, 0.068, 0.40), 0.005)
+	mm.mesh = HdMat.box(Vector3(0.228, 0.071, 0.40), 0.006)
 	mm.instance_count = xf.size()
 	for i in xf.size():
 		mm.set_instance_transform(i, xf[i])
-		var k := rng.randf_range(0.75, 1.15)
-		mm.set_instance_color(i, Color(0.36 * k, 0.17 * k, 0.12 * k * rng.randf_range(0.8, 1.2)))
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.vertex_color_is_srgb = true
-	m.albedo_texture = HdMat.tex("painted_plaster_wall", "diff")
-	m.albedo_color = Color(1.9, 1.9, 1.9)
-	m.normal_enabled = true
-	m.normal_texture = HdMat.tex("rock_face_03", "nor_gl")
-	m.normal_scale = 0.7
-	m.uv1_triplanar = true
-	m.uv1_scale = Vector3.ONE * 2.2
-	m.roughness = 0.95
+	var m := HdMat.surf("plaster_old", Color(0.36, 0.17, 0.115), {"scale": 1.7, "normal_strength": 1.4})
 	mi.material_override = m
 	mi.custom_aabb = AABB(Vector3(-4, -1, MAUER - 2), Vector3(8, 6, 4))
 	root.add_child(mi)
@@ -395,13 +410,18 @@ func licht(p: Vector3, c: Color, e: float, r: float, schatten := false) -> OmniL
 	root.add_child(l)
 	return l
 
-func _tuer_innen(p: Vector3, yaw: float) -> void:
+func _tuer_innen(p: Vector3, yaw: float, glas := true) -> void:
 	var t := Node3D.new()
 	t.position = p
 	t.rotation.y = yaw
 	root.add_child(t)
 	box(Vector3(0, 1.1, 0), Vector3(1.0, 2.2, 0.07), HdProps.material("Holz_Tuer"), false, t)
-	box(Vector3(0, 1.5, 0.04), Vector3(0.66, 1.0, 0.02), HdProps.material("Glas_Tag"), false, t)
+	if glas:
+		box(Vector3(0, 1.5, 0.04), Vector3(0.66, 1.0, 0.02), HdProps.material("Glas_Tag"), false, t)
+	else:
+		for y in [0.62, 1.55]:
+			box(Vector3(0, y, 0.04), Vector3(0.62, 0.72, 0.03), HdProps.material("Holz_Balken"), false, t)
+		box(Vector3(0.38, 1.05, 0.07), Vector3(0.05, 0.05, 0.08), HdProps.material("Messing"), false, t)
 	for q in [[0.0, 2.27, 1.3, 0.14], [-0.57, 1.12, 0.14, 2.24], [0.57, 1.12, 0.14, 2.24]]:
 		box(Vector3(q[0], q[1], 0.03), Vector3(q[2], q[3], 0.14), HdProps.material("Holz_Balken"), false, t)
 
@@ -458,7 +478,7 @@ func _bank() -> void:
 	prop("Verliestuer", o + Vector3(-3.4, 0.05, -12.85), 0.0)
 	sign_board(o + Vector3(-3.4, 3.1, -12.9), 2.4, 0.4, "Zu den Verliesen", 0.0, Color(0.05, 0.04, 0.03), 80)
 	for k in 3:
-		prop("Kronleuchter", o + Vector3(0, 7.4, -8.0 + k * 8.0), 0.0, {"scale": 1.5})
+		prop("Kronleuchter", o + Vector3(0, 7.4, -8.0 + k * 8.0), 0.0, {"scale": 2.3})
 		licht(o + Vector3(0, 6.0, -8.0 + k * 8.0), Color(1.0, 0.78, 0.5), 3.0, 13.0, k == 1)
 	_tuer_innen(o + Vector3(0, 0, 12.96), PI)
 	licht(o + Vector3(0, 2.4, 11.8), Color(0.8, 0.88, 1.0), 1.2, 6.0)
@@ -479,9 +499,9 @@ func _kwik() -> void:
 	prop("Teetasse", o + Vector3(-0.35, 0.66, -0.62), 0.3)
 	_tuer_innen(o + Vector3(0, 0, 1.68), PI)
 	# Tür nach hinten. Dahinter steht jemand.
-	_tuer_innen(o + Vector3(1.32, 0, -0.2), -PI / 2)
+	_tuer_innen(o + Vector3(1.32, 0, -0.2), -PI / 2, false)
 	sign_board(o + Vector3(0, 2.05, -1.66), 2.2, 0.42, "KWIKZAUBER – Hauptsitz (Welt)", 0.0, Color(0.20, 0.06, 0.26), 80)
-	prop("Haengelampe", o + Vector3(0, 2.48, 0.1), 0.0, {"scale": 0.8})
+	prop("Leselampe", o + Vector3(0.62, 0.64, -0.85), -0.5, {"scale": 0.9})
 	licht(o + Vector3(0, 1.9, 0.2), Color(1.0, 0.75, 0.48), 1.2, 4.5, true)
 
 func _verlies() -> void:
@@ -490,13 +510,14 @@ func _verlies() -> void:
 	_raum(o, Vector3(4.4, 2.9, 5.0), fels, fels, fels)
 	prop("Verliestuer", o + Vector3(0, 0.0, 2.42), PI)
 	prop("Eimer", o + Vector3(0.3, 0, -1.1), 0.4)
-	prop("Muenzhaufen", o + Vector3(0.3, 0.20, -1.1), 0.0, {"scale": 0.34})
+	prop("Muenzhaufen", o + Vector3(0.3, 0.215, -1.1), 0.0, {"scale": 0.36})
 	prop("Muenzstapel", o + Vector3(0.72, 0, -0.9), 0.8, {"scale": 0.8})
 	prop("Mausefalle", o + Vector3(-0.35, 0, -0.75), 0.5)
 	for q in [[-1.7, -1.9, "Tropfstein_C", 0.7], [1.75, -2.0, "Tropfstein_A", 0.6], [1.9, 0.9, "Tropfstein_C", 0.5]]:
 		prop(q[2], o + Vector3(q[0], 0, q[1]), q[0], {"scale": q[3]})
 	prop("Laterne_Arm", o + Vector3(-2.18, 1.9, -0.4), PI / 2)
-	licht(o + Vector3(-1.6, 1.9, -0.4), Color(1.0, 0.72, 0.4), 1.7, 6.5, true)
+	licht(o + Vector3(-1.6, 1.9, -0.4), Color(1.0, 0.72, 0.4), 2.6, 7.0, true)
+	licht(o + Vector3(0.6, 2.2, 1.4), Color(1.0, 0.8, 0.55), 0.7, 5.0)
 
 func _bus() -> void:
 	var o := BUS
@@ -515,10 +536,11 @@ func _landstrasse() -> void:
 	box(o + Vector3(0, 0.0, 0), Vector3(5.4, 0.04, 120), hd("gravel", Color(0.20, 0.19, 0.18)), false)
 	for s in [-1.0, 1.0]:
 		var h: Array = []
-		for k in 20:
-			if s < 0 and absf(-40.0 + k * 4.0) < 4.0:
+		for k in 74:
+			var z := -44.0 + k * 1.22
+			if s < 0 and absf(z) < 4.0:
 				continue
-			h.append(Transform3D(Basis(Vector3.UP, PI / 2 + (PI if k % 2 else 0.0)), o + Vector3(s * 5.4, 0, -40.0 + k * 4.0)))
+			h.append(Transform3D(Basis(Vector3.UP, PI / 2 + (PI if k % 2 else 0.0)).scaled(Vector3(1.0, 1.35 + 0.12 * sin(k * 1.7), 1.0)), o + Vector3(s * 5.4, 0, z)))
 		root.add_child(HdPlants.many("Hecke", h))
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 8
