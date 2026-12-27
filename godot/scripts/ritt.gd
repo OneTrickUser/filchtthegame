@@ -16,7 +16,7 @@ class Waage extends Control:
 	var font: Font
 	var font_b: Font
 	func _draw() -> void:
-		var m := Vector2(size.x / 2.0, size.y - 118.0)
+		var m := Vector2(size.x / 2.0, size.y - 88.0)
 		var w := 260.0
 		draw_rect(Rect2(m.x - w - 8, m.y - 15, w * 2 + 16, 30), Color(0.08, 0.06, 0.05, 0.78))
 		for i in 26:
@@ -26,11 +26,11 @@ class Waage extends Control:
 		var x := m.x + clampf(lage, -1.05, 1.05) * w
 		draw_colored_polygon(PackedVector2Array([Vector2(x, m.y + 6), Vector2(x - 11, m.y - 24), Vector2(x + 11, m.y - 24)]), Color(0.98, 0.90, 0.68))
 		draw_polyline(PackedVector2Array([Vector2(x, m.y + 6), Vector2(x - 11, m.y - 24), Vector2(x + 11, m.y - 24), Vector2(x, m.y + 6)]), Color(0.15, 0.10, 0.06), 2.0, true)
-		draw_rect(Rect2(m.x - 120, m.y + 26, 240, 14), Color(0.08, 0.06, 0.05, 0.78))
-		draw_rect(Rect2(m.x - 117, m.y + 29, 234.0 * clampf(wert / 100.0, 0, 1), 8), Color(0.55, 0.34, 0.20) if was == "Kakao" else Color(0.45, 0.66, 0.35))
-		_text(font, Vector2(m.x - 134, m.y + 39), was, 18, Color(0.95, 0.90, 0.78), 1)
-		_text(font, Vector2(m.x + 130, m.y + 39), "%d %%" % int(wert), 18, Color(0.95, 0.90, 0.78), -1)
-		_text(font, Vector2(m.x, m.y + 74), hilfe, 17, Color(0.85, 0.80, 0.70), 0)
+		draw_rect(Rect2(m.x - 120, m.y + 20, 240, 14), Color(0.08, 0.06, 0.05, 0.78))
+		draw_rect(Rect2(m.x - 117, m.y + 23, 234.0 * clampf(wert / 100.0, 0, 1), 8), Color(0.55, 0.34, 0.20) if was == "Kakao" else Color(0.45, 0.66, 0.35))
+		_text(font, Vector2(m.x - 134, m.y + 33), was, 18, Color(0.95, 0.90, 0.78), 1)
+		_text(font, Vector2(m.x + 130, m.y + 33), "%d %%" % int(wert), 18, Color(0.95, 0.90, 0.78), -1)
+		_text(font, Vector2(m.x, m.y + 62), hilfe, 17, Color(0.85, 0.80, 0.70), 0)
 		if ansage != "":
 			_text(font_b, Vector2(m.x, size.y * 0.24), ansage, 46, Color(1.0, 0.45, 0.30) if rot else Color(1.0, 0.92, 0.70), 0)
 	func _text(f: Font, p: Vector2, t: String, gr: int, c: Color, seite: int) -> void:
@@ -308,6 +308,15 @@ func _kruemmung(d: float) -> float:
 	var b := _rahmen(minf(d + 2.5, gleis_l)).basis.z
 	return wrapf(atan2(b.x, b.z) - atan2(a.x, a.z), -PI, PI) / 5.0
 
+# halbe Breite der Höhle an dieser Stelle und Höhe der Decke über dem Gleis
+func _weite(d: float) -> float:
+	var i := d / 3.0
+	return 4.6 + 2.6 * (0.5 + 0.5 * sin(i * 0.23)) + 1.2 * sin(i * 0.61)
+
+func _decke(d: float, x: float) -> float:
+	var w := _weite(d)
+	return 1.1 + 0.95 * w * sqrt(maxf(0.0, 1.0 - x * x / (w * w)))
+
 func _hoehle_bauen() -> void:
 	_strecke()
 	hoehle = Node3D.new()
@@ -325,7 +334,7 @@ func _hoehle_bauen() -> void:
 		var f := _rahmen(clampf(i * 3.0, 0.0, gleis_l))
 		var x := Vector3(f.basis.x.x, 0, f.basis.x.z).normalized()
 		var ring: Array = []
-		var weit := 4.6 + 2.6 * (0.5 + 0.5 * sin(i * 0.23)) + 1.2 * sin(i * 0.61)
+		var weit := _weite(i * 3.0)
 		for k in N:
 			var a := TAU * k / N
 			var rr := weit * r.randf_range(0.84, 1.16)
@@ -342,7 +351,7 @@ func _hoehle_bauen() -> void:
 	st.generate_normals()
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
-	var fels := HdMat.surf("rock", Color(0.21, 0.185, 0.165), {"local_space": true, "scale": 0.22, "normal_strength": 1.6})
+	var fels := HdMat.surf("rock", Color(0.21, 0.185, 0.165), {"local_space": true, "scale": 0.22, "normal_strength": 1.0, "rough_mul": 1.4})
 	var dop := fels.duplicate() as ShaderMaterial
 	mi.material_override = dop
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -373,10 +382,11 @@ func _hoehle_bauen() -> void:
 	for t in ["Tropfstein_A", "Tropfstein_B", "Tropfstein_C"]:
 		var a: Array = []
 		for k in 46:
-			var f := _rahmen(r.randf_range(8.0, gleis_l - 6.0))
+			var stelle := r.randf_range(8.0, gleis_l - 6.0)
+			var f := _rahmen(stelle)
 			var s := r.randf_range(1.0, 2.1)
 			var sx := (-1.0 if k % 2 else 1.0) * r.randf_range(2.0, 4.4)
-			a.append(Transform3D(Basis(Vector3.RIGHT, PI + r.randf_range(-0.06, 0.06)) * Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * s), f * Vector3(sx, 0, 0) + Vector3.UP * r.randf_range(5.4, 7.0)))
+			a.append(Transform3D(Basis(Vector3.RIGHT, PI + r.randf_range(-0.06, 0.06)) * Basis(Vector3.UP, r.randf() * TAU).scaled(Vector3.ONE * s), f * Vector3(sx, 0, 0) + Vector3.UP * (_decke(stelle, sx) + 0.7)))
 		_menge(t, a)
 	# Laternen am Gleis
 	var l := 6.0
@@ -395,8 +405,8 @@ func _hoehle_bauen() -> void:
 		var ol := OmniLight3D.new()
 		ol.position = p + Vector3.UP * 1.9 - f.basis.x * s * 0.4
 		ol.light_color = Color(1.0, 0.68, 0.36)
-		ol.light_energy = 2.6
-		ol.omni_range = 15.0
+		ol.light_energy = 4.2
+		ol.omni_range = 18.0
 		ol.omni_attenuation = 1.3
 		ol.distance_fade_enabled = true
 		ol.distance_fade_begin = 45.0
@@ -407,7 +417,8 @@ func _hoehle_bauen() -> void:
 	# Hindernisse: tief hängende Steine über dem Gleis
 	for k in DUCK.size() - 1:
 		var f := _rahmen(DUCK[k] * gleis_l)
-		for q in [[-0.7, 1.9, 1.0], [0.0, 1.62, 1.35], [0.75, 1.85, 0.9]]:
+		for q in [[-0.95, 2.0, 0.0], [0.0, 1.62, 0.0], [1.0, 1.9, 0.0]]:
+			q[2] = maxf(1.2, (_decke(DUCK[k] * gleis_l, q[0]) + 0.9 - q[1]) / 2.79)
 			var n := lok(HdProps.make("Tropfstein_B", f * Vector3(q[0], q[1] + 2.79 * q[2], 0.0), 0.0, {"scale": q[2]}))
 			n.rotation.x = PI
 			hoehle.add_child(n)
