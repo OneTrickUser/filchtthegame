@@ -345,7 +345,7 @@ func _tag() -> void:
 		await _bild()
 	await _burg()
 	await _diebstahl()
-	while treffer < 3 or zustand != "zurueck":
+	while treffer < 5 or zustand != "zurueck":
 		await _bild()
 		_jagd()
 	while zustand == "zurueck":
@@ -373,7 +373,7 @@ func _tafel() -> void:
 	if zustand == "ordnung":
 		s = "[b]Erholung: %d %%[/b]\nHandtücher geräumt: %d/%d\nMüll im Korb: %d/%d%s\nLöcher zugeschüttet: %d/%d" % [erh, tuecher, see.liegen.size(), muell, MUELL.size(), "  (in der Hand: %d)" % traegt if traegt > 0 else "", loecher, LOECHER.size()]
 	elif zustand == "jagd":
-		s = "[b]Der Schlüsselbund![/b]\nDie Möwe hat ihn. Anschleichen (%s) und anspringen!\nErwischt: %d/3" % [g.settings.name_von("sneak"), treffer]
+		s = "[b]Der Schlüsselbund![/b]\nDie Möwe hat ihn. Anschleichen (%s) und anspringen!\nErwischt: %d/5" % [g.settings.name_von("sneak"), treffer]
 	elif zustand == "zurueck":
 		s = "Bring Filch seinen [b]Schlüsselbund[/b]. Er wartet auf der Promenade am Eiswagen."
 	if s != meld:
@@ -531,8 +531,8 @@ func _sprung() -> void:
 		tw.tween_property(f, "rotation:y", f.rotation.y + 5.0, 2.0)
 		tw.chain().tween_interval(8.0)
 		tw.chain().tween_callback(f.queue_free)
-	if treffer < 3:
-		g.bubble(admiral, ["KRÄH?! KATZE!", "KIAAAH! Meins! MEINS!"][treffer - 1], 2.4, 0.7)
+	if treffer < 5:
+		g.bubble(admiral, ["KRÄH?! KATZE!", "KIAAAH! Meins! MEINS!", "KIAH! Wo kommt die immer HER?!", "*verliert langsam die Geduld und viele Federn*"][treffer - 1], 2.4, 0.7)
 		_weiter()
 		return
 	# losgelassen: die Schlüssel liegen da, der Admiral gibt auf
