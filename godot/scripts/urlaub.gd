@@ -84,7 +84,8 @@ func _sitz(n: Npc, h: float) -> void:
 
 func erholung(n: int, warum := "") -> void:
 	erh = clampi(erh + n, 0, 100)
-	g.ui.toast("Erholung %+d %%%s" % [n, "  –  " + warum if warum != "" else ""], 2.2)
+	if warum != "":
+		g.ui.toast("Erholung %+d %%%s" % [n, "  –  " + warum if warum != "" else ""], 2.2)
 
 # ---------------- Aufbau eines Urlaubstags ----------------
 func _leeren() -> void:
@@ -195,7 +196,7 @@ func _ordnung() -> void:
 			kind.rig.crouch = 0.0
 			kind.rig.tinker = false
 			g.bubble(kind, KIND_ZU[i], 3.4)
-			erholung(5, "Stolperfalle beseitigt")
+			erholung(5)
 			await g.wait(2.4)
 			if is_instance_valid(kind) and zustand == "ordnung":
 				kind.go([_y(Vector3(-10.6 + cos(i * 2.1) * 1.6, 0, -20.4 + sin(i * 2.1) * 1.6))], 2.2) })
@@ -204,10 +205,10 @@ func _ordnung() -> void:
 	_it({ "pos": npcs.k4.global_position, "r": 1.6, "immer": true, "extra": true, "label": "Eis kaufen", "cond": func(): return zustand == "ordnung", "on_done": func():
 		var c: int = await g.choose("Eiswagen", ["Vanille", "Erdbeer", "Einmal OHNE, bitte"], "Am Eiswagen steht nur ein Kind. Der Eismann ist im Urlaub.")
 		if c == 2:
-			await g.say([["filch", "Einmal ohne."], ["schueler", "Ohne was?"], ["filch", "Ohne Kleckern."]])
+			await g.say([["filch", "Einmal ohne."], ["kind", "Ohne was?"], ["filch", "Ohne Kleckern."]])
 			erholung(1)
 		elif c >= 0:
-			await g.say([["filch", "Das tropft."], ["schueler", "Das ist EIS."], ["filch", "Das ist ein WISCHAUFTRAG in Zeitlupe."]]) })
+			await g.say([["filch", "Das tropft."], ["kind", "Das ist EIS."], ["filch", "Das ist ein WISCHAUFTRAG in Zeitlupe."]]) })
 	_it({ "pos": _y(Vector3(-4.6, 0, -5.4)), "r": 1.3, "immer": true, "extra": true, "label": "Durch das Münzfernrohr sehen (gratis, klemmt)", "on_done": func(): await _fernrohr() })
 	for i in see.liegen.size():
 		var t: Node3D = see.liegen[i]
@@ -257,7 +258,7 @@ func _tuch(t: Node3D) -> void:
 	stapel.add_child(n)
 	g.bubble(g.filch, TUCH_SPRUCH[tuecher], 3.0)
 	tuecher += 1
-	erholung(5, "eine Liege befreit")
+	erholung(5)
 	if tuecher == 3:
 		_kurt()
 
@@ -422,17 +423,17 @@ func _burg() -> void:
 	g.cine_begin()
 	g.cine_shot(Vector3(-7.4, -0.55, -18.0), Vector3(-10.9, -1.35, -20.6), 48.0)
 	g.ui.fade(0.0, 0.5)
-	await g.ui.say([["schueler", "Herr Aufseher? Können Sie unsere Burg angucken?"], ["filch", "Ich bin kein Aufseher. Ich bin im URLAUB."], ["schueler", "Sie haben einen Schlüsselbund mit vierzig Schlüsseln."], ["filch", "… Zeig her."]])
+	await g.ui.say([["kind", "Herr Aufseher? Können Sie unsere Burg angucken?"], ["filch", "Ich bin kein Aufseher. Ich bin im URLAUB."], ["kind", "Sie haben einen Schlüsselbund mit vierzig Schlüsseln."], ["filch", "… Zeig her."]])
 	var c: int = await g.choose("Eine Sandburg", ["„Tadellos. Vier Türme, keine Schüler.“", "„Der Nordturm ist schief.“", "„Und wer fegt das?“"], "Drei Kinder warten auf ein Urteil.", false)
 	match c:
 		0:
-			await g.ui.say([["filch", "Vier Türme. Ein Graben. Zugbrücke fehlt, aber … tadellos. Und das Beste: keine Schüler drin."], ["schueler", "Wollen Sie der König sein?"], ["filch", "Nein. Der Hausmeister. Der König wechselt."]])
+			await g.ui.say([["filch", "Vier Türme. Ein Graben. Zugbrücke fehlt, aber … tadellos. Und das Beste: keine Schüler drin."], ["kind", "Wollen Sie der König sein?"], ["filch", "Nein. Der Hausmeister. Der König wechselt."]])
 			erholung(10, "ein Schloss ohne Schüler")
 		1:
-			await g.ui.say([["filch", "Der Nordturm ist schief."], ["schueler", "Welcher ist der Nordturm?"], ["filch", "Der SCHIEFE. An dem bei uns fehlt auch ein Eimer Mörtel. Seit 1612."], ["schueler", "Bei Ihnen? Wohnen Sie in einem SCHLOSS?"], ["filch", "Ich WISCHE in einem Schloss. Das ist nicht dasselbe. Es ist größer."]])
+			await g.ui.say([["filch", "Der Nordturm ist schief."], ["kind", "Welcher ist der Nordturm?"], ["filch", "Der SCHIEFE. An dem bei uns fehlt auch ein Eimer Mörtel. Seit 1612."], ["kind", "Bei Ihnen? Wohnen Sie in einem SCHLOSS?"], ["filch", "Ich WISCHE in einem Schloss. Das ist nicht dasselbe. Es ist größer."]])
 			erholung(7, "Bauabnahme")
 		_:
-			await g.ui.say([["filch", "Und wer fegt das?"], ["schueler", "Die Flut. Jeden Abend um sechs."], ["filch", "… Jeden Abend? Alles? Von ALLEIN?"], ["filch", "Das Meer … ist der beste Hausmeister, den ich je gesehen habe."]])
+			await g.ui.say([["filch", "Und wer fegt das?"], ["kind", "Die Flut. Jeden Abend um sechs."], ["filch", "… Jeden Abend? Alles? Von ALLEIN?"], ["filch", "Das Meer … ist der beste Hausmeister, den ich je gesehen habe."]])
 			erholung(12, "einen Kollegen gefunden")
 	g.cine_end()
 
@@ -443,7 +444,7 @@ func _schluessel_an(ort: Node3D, p: Vector3) -> void:
 		schluessel.get_parent().remove_child(schluessel)
 	ort.add_child(schluessel)
 	schluessel.position = p
-	schluessel.scale = Vector3.ONE
+	schluessel.scale = Vector3.ONE * 1.6
 
 func _diebstahl() -> void:
 	var ui: GameUI = g.ui
@@ -590,7 +591,7 @@ func _abend() -> void:
 	ui.fade(0.0, 1.2)
 	await g.cine_wait(2.4)
 	await ui.say([["erzaehler", "Um sechs kam die Flut und fegte den Strand. Alles. Von allein."], ["filch", "… Saubere Arbeit."]])
-	g.cine_shot(a + Vector3(-1.9, 1.0, -2.3), a + Vector3(0.35, 0.72, 0.0), 42.0)
+	g.cine_shot(a + Vector3(-1.75, 1.30, -1.75), a + Vector3(0.45, 0.70, 0.15), 50.0)
 	await ui.say([
 		["wirtin", "Na, Mr. Filch? Erholt?"],
 		["filch", "Sagen Sie … fällt Ihnen an mir etwas auf?"],

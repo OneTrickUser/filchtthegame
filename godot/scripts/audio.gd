@@ -147,7 +147,7 @@ func step(cat := false) -> void:
 		play("step%d" % (randi() % 4), -4.0, randf_range(0.9, 1.1))
 
 func voice(who: String) -> void:
-	var k := who if who in ["filch", "peeves", "fred", "george", "percy", "erzaehler", "dumbledore"] else ("kid" if who == "schueler" else "default")
+	var k := who if who in ["filch", "peeves", "fred", "george", "percy", "erzaehler", "dumbledore"] else ("kid" if who in ["schueler", "kind"] else "default")
 	play("v_%s%d" % [k, randi() % 4], -6.0, randf_range(0.95, 1.05), "Stimmen")
 
 # ---- Sprachausgabe: vorab erzeugte Aufnahmen, Schlüssel wie in tools/voice_lines.py ----

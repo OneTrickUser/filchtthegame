@@ -44,6 +44,7 @@ const SPEAKERS := {
 	"molly": ["Mrs. Weasley", Color(0.95, 0.6, 0.35)],
 	"augusta": ["Mrs. Longbottom (Augusta)", Color(0.65, 0.75, 0.55)],
 	"xeno": ["Xenophilius Lovegood", Color(1.0, 0.85, 0.4)],
+	"kind": ["Kind", Color(0.55, 0.75, 0.95)],
 	"wirtin": ["Mrs. Pickering (Pension Möwenblick)", Color(0.9, 0.65, 0.75)],
 	"kurt": ["Mr. Heinz Boggs (Dauergast)", Color(0.95, 0.75, 0.5)],
 	"granger": ["Dr. Granger (Zahnarzt)", Color(0.6, 0.75, 0.95)],
