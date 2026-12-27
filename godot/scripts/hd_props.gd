@@ -374,6 +374,12 @@ static func material(nm: String) -> Material:
 			"Kuerbissaft": m = _s(Color(0.78, 0.33, 0.03), 0.06); m.clearcoat_enabled = true
 			"Schaum": m = _s(Color(0.88, 0.90, 0.92), 0.35); m.rim_enabled = true; m.rim = 0.6
 			"Leinen_K": m = _p(Color(0.62, 0.58, 0.49), "wool_boucle", 6.0, 0.95, 0.5)
+			"Glas_Bernstein_Flasche": m = _s(Color(0.32, 0.15, 0.03), 0.10)
+			"Glas_Gruen_Flasche": m = _s(Color(0.05, 0.17, 0.07), 0.10)
+			"Glas_Blau_Flasche": m = _s(Color(0.04, 0.09, 0.22), 0.10)
+			"Seife_Kern": m = _s(Color(0.74, 0.66, 0.44), 0.55)
+			"Putzlappen": m = _p(Color(0.42, 0.44, 0.48), "wool_boucle", 5.0, 0.98)
+			"Leinen": m = _p(Color(0.66, 0.61, 0.50), "wool_boucle", 5.0, 0.98)
 			"Korken": m = _s(Color(0.42, 0.27, 0.14), 0.95)
 			"Stoff_Kariert": m = _p(Color(0.45, 0.07, 0.06), "poly_wool_herringbone", 9.0, 0.95, 0.6)
 			"Glas_Rot": m = _s(Color(0.40, 0.02, 0.025), 0.05); m.clearcoat_enabled = true; m.metallic_specular = 0.8

@@ -114,11 +114,11 @@ func _besenkammer() -> void:
 	a.leisten("kammer", a.M.trim, a.M.wood_dark)
 	a.raumlicht("kammer", Color(0.36, 0.27, 0.19), 0.7, [[Vector3(154.2, 2.3, -17.0), 0.55, 4.5]])
 	a.door_mesh(Vector3(153.9, 0, BKAMMER.end.y - 0.06), PI, 0.9, 1.9, "besen")
-	a.pr("Arbeitstisch", TISCH)
+	a.pr("Basteltisch", TISCH)
 	a.solid(TISCH.x - 1.39, TISCH.x + 1.39, -20.0, -18.93, 0.0, 0.9, null)
 	a.pr("Besenstaender", Vector3(150.42, 0, -17.7), PI / 2, { "scale": 0.86 })
 	a.solid(150.0, 150.8, -18.9, -16.5, 0.0, 2.0, null)
-	a.pr("Vorratsregal", Vector3(154.86, 0, -18.55), -PI / 2, { "scale": 0.92 })
+	a.pr("Putzregal", Vector3(154.95, 0, -18.55), -PI / 2)
 	a.solid(154.55, 155.2, -19.9, -17.2, 0.0, 2.0, null)
 	a.pr("Eimer", Vector3(151.0, 0, -16.35), 0.3)
 	a.pr("Katzenkorb", Vector3(152.1, 0, -16.3), PI)
@@ -348,8 +348,9 @@ class Putzplan extends Control:
 					draw_circle(p + Vector2(cos(k * 2.4), sin(k * 2.4)) * (5.0 + k * 2.6), 3.6 - k * 0.3, Color(0.25, 0.15, 0.05))
 				draw_arc(p, rad + 4.0, -PI / 2, -PI / 2 + TAU * n2 / 12.0, 32, Color(0.45, 0.25, 0.05), 4.0, true)
 			var nm: String = Rundfunk.ORT[i][0] if i != Rundfunk.ZIEL else "(da ist KEIN Zimmer)"
-			var br := schrift.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
-			draw_string(fett if i == r.wahl else schrift, p + Vector2(-br / 2.0, rad + 18.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, tinte)
+			var br := schrift.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x
+			draw_string_outline(fett if i == r.wahl else schrift, p + Vector2(-br / 2.0, rad + 19.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, 9, Color(0.90, 0.84, 0.70))
+			draw_string(fett if i == r.wahl else schrift, p + Vector2(-br / 2.0, rad + 19.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, 17, tinte)
 		var s := pt(r.wahl)
 		draw_arc(s, 33.0 + sin(t * 5.0) * 2.0, 0.0, TAU, 40, Color(0.62, 0.10, 0.05), 3.5, true)
 		for k in r.kinder:

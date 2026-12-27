@@ -54,4 +54,36 @@ T(KR(12, .007, 0, .012), .0014, "Chrom", 5, True); prop("Klammer")
 o = B(0, 0, 0, .40, .54, .012, "Kork", .004); random.seed(3)
 for x, y, w, h, m, a in ((-.08, .13, .17, .20, "Papier", .06), (.10, .14, .13, .16, "Pergament", -.08), (.06, -.12, .20, .22, "Papier", -.04), (-.12, -.13, .12, .15, "Papier_Lila", .10)): q = B(0, 0, 0, w, h, .002, m, 0); rot(q, z=a); q.location = V(x, y, .008); ei(x, y + h * .44, .012, .007, "Lack_Kirsche", (1, 1, .7), 1)
 prop("Sendeplan")
+# ---- Basteltisch 2,7 × 0,95, Platte bei 0,875: Bretter, Schublade, Kerben, Handfeger und Lappen am Haken
+random.seed(12)
+for i in range(5): B(0, .855 - R(0, .003), -.38 + i * .19, 2.70 - R(0, .03), .040, .184, "Holz", .006)
+for x in (-1.22, 1.22):
+    for z in (-.36, .36): B(x, .417, z, .085, .834, .085, "Holz_Dunkel", .010)
+    B(x, .17, 0, .06, .08, .64, "Holz_Dunkel", .008)
+B(0, .77, .37, 2.40, .13, .03, "Holz_Dunkel", .006); B(0, .77, -.37, 2.40, .13, .03, "Holz_Dunkel", .006); B(0, .17, 0, 2.40, .06, .08, "Holz_Dunkel", .008)
+B(.55, .77, .392, .52, .10, .022, "Holz", .006); B(.55, .77, .414, .05, .02, .03, "Messing", .006)
+prop("Basteltisch")
+# ---- Putzregal 1,75 × 2,05 × 0,42: Flaschen, Kernseife, Lappen, Dosen, Eimer
+W = 1.75
+for x in (-W / 2, W / 2): B(x, 1.02, 0, .045, 2.04, .42, "Holz_Dunkel", .008)
+B(0, 1.02, -.20, W, 2.0, .018, "Holz_Dunkel", .002)
+Yb = (.10, .56, 1.00, 1.42, 1.82)
+for y in Yb: B(0, y, 0, W - .04, .032, .40, "Holz", .006)
+def flasche(x, y, z, h, r, m):
+    lathe("f", (x, y, z), [(r * .94, 0), (r, .012), (r, h * .58), (r * .80, h * .70), (r * .36, h * .80), (r * .33, h * .93), (r * .42, h * .935), (r * .42, h * .96), (0, h * .96)], m, 18)
+    lathe("k", (x, y + h * .95, z), [(r * .28, 0), (r * .30, h * .07), (0, h * .072)], "Korken", 10); B(x, y + h * .30, z + r * .985, r * 1.1, h * .24, .004, "Papier", .001)
+x = -.78
+for i in range(9): h = R(.24, .33); r = R(.040, .055); flasche(x + r, Yb[3] + .016, R(-.03, .06), h, r, ("Glas_Bernstein_Flasche", "Glas_Gruen_Flasche", "Glas_Blau_Flasche")[i % 3]); x += 2 * r + R(.03, .09)
+for i in range(4):                  # Kernseife, gestapelt
+    for j in range(4 - i): B(-.66 + j * .135 + i * .067, Yb[2] + .016 + .032 + i * .064, .04, .122, .060, .082, "Seife_Kern", .010, R(-.08, .08))
+for i in range(6): B(.18, Yb[2] + .016 + .016 + i * .030, .02, .30 - R(0, .02), .028, .24, ("Putzlappen", "Sack", "Leinen")[i % 3], .012, R(-.05, .05))
+for i in range(5): B(.57, Yb[2] + .016 + .015 + i * .028, .02, .26 - R(0, .02), .026, .22, ("Leinen", "Putzlappen")[i % 2], .011, R(-.06, .06))
+for i, (xx, r, h) in enumerate(((-.70, .075, .15), (-.52, .06, .12), (-.36, .085, .17), (.62, .07, .14), (.44, .06, .11))):      # Dosen mit Bohnerwachs
+    lathe("d", (xx, Yb[1] + .016, .03), [(r, 0), (r, h), (r * 1.05, h + .002), (r * 1.05, h + .026), (r * .96, h + .032), (0, h + .032)], "Blech", 24); lathe("e", (xx, Yb[1] + .016 + h * .2, .03), [(r * 1.006, 0), (r * 1.006, h * .55)], ("Papier", "Papier_Lila", "Pergament")[i % 3], 24)
+for xx, h in ((-.05, 0), (.16, 0)):                   # Handbürsten
+    B(xx, Yb[1] + .016 + .052, .02, .17, .024, .062, "Holz", .010); [B(xx - .068 + k * .0195, Yb[1] + .016 + .020, .02 + (j - 1) * .018, .012, .040, .012, "Borsten", 0) for k in range(8) for j in range(3)]
+for xx in (-.50, .02, .54):                   # Eimer unten und oben ein Korb mit Schwämmen
+    lathe("ei", (xx, Yb[0] + .016, .02), [(.115, 0), (.150, .27), (.158, .275), (.158, .29), (.148, .29), (.142, .275), (.108, .012), (0, .012)], "Blech", 28); T([(xx - .152 * C(a), Yb[0] + .016 + .28 - .10 * S(a) * .2 + .0, .02 + .150 * S(a)) for a in [i / 14 * pi for i in range(15)]], .006, "Eisen", 6)
+for i in range(3): B(-.55 + i * .55, Yb[4] + .016 + .10, 0, .42, .20, .30, "Holz_Kiste", .010, R(-.06, .06))
+prop("Putzregal")
 export(OUT)
