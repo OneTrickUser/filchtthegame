@@ -204,6 +204,21 @@ ell((0, 0.055, 0), (0.095, 0.004, 0.065), "Papier", 24, 6); B(0, 0.03, 0, 0.18, 
 for i in range(16): o = B(R(-.06, .06), 0.065 + R(0, .025), R(-.035, .035), 0.012, 0.012, R(.05, .075), "Pommes", 0.002); rot(o, x=R(-.4, .4), y=R(-1.5, 1.5))
 ell((0.01, 0.085, 0.0), (0.075, 0.018, 0.028), "Backfisch", 20, 12, lambda x, y, z: (x, y + 0.004 * noise.noise(Vector((x * 60, y * 60, z * 60))), z)); prop("Fisch_Pommes")
 
+# ---- Buddelloch: unregelmäßiger Aushub ringsum, Mulde in der Mitte (Ursprung = Sandoberfläche)
+bm = bmesh.new(); NR, NA = 26, 56; G = []
+for i in range(NR + 1):
+    r = 1.15 * i / NR; row = []
+    for k in range(NA):
+        a = 2 * pi * k / NA; q = Vector((C(a) * r * 2.2, S(a) * r * 2.2, 3)); rr = r * (1 + 0.16 * noise.noise(Vector((C(a) * 1.4, S(a) * 1.4, 7))))
+        wall = (0.20 + 0.11 * noise.noise(Vector((C(a) * 1.7 + 4, S(a) * 1.7, 1)))) * math.exp(-((r - 0.62) / 0.19) ** 2) + 0.10 * max(0, C(a - 0.9)) ** 3 * math.exp(-((r - 0.72) / 0.17) ** 2)
+        tief = 0.03 * max(0, 1 - r / 0.42); y = wall + 0.030 * noise.noise(q * 2.3) * min(1, r * 2) * (1 - i / NR) + 0.014 * noise.noise(q * 6) * (1 - i / NR) + 0.012 * (1 - i / NR) - tief - (0.05 if i == NR else 0)
+        row.append(bm.verts.new(V(C(a) * rr, max(y, 0.006 if r < 0.42 else -1), S(a) * rr)))
+    G.append(row)
+for i in range(NR):
+    for k in range(NA): f = bm.faces.new((G[i][k], G[i][(k + 1) % NA], G[i + 1][(k + 1) % NA], G[i + 1][k])); f.material_index = 1 if i < 9 else 0
+bmesh.ops.remove_doubles(bm, verts=G[0], dist=0.0001); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = obj("lo", bm, ["Sand_Nass", "Sand_Loch"]); smooth_by_angle(o, 80)
+prop("Buddelloch")
+
 # ---- Eiswagen (Handkarren mit Dach) und Münzfernrohr, Abfallkorb, Ortsschild-Pfosten, Buhne
 B(0, 0.78, 0, 1.5, 0.72, 0.78, "Eiswagen", 0.03); B(0, 1.16, 0, 1.6, 0.05, 0.88, "Holz_Weiss", 0.012); B(0, 0.46, 0.392, 1.42, 0.03, 0.02, "Messing", 0.004); B(0, 1.08, 0.392, 1.42, 0.03, 0.02, "Messing", 0.004)
 for s in (-1, 1):

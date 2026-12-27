@@ -883,10 +883,10 @@ const SKIES := {
 	# Sommertag am Meer und Abend auf der Seebrücke (Bonusgeschichte „Urlaub“)
 	"meer": { "gi": 1.0, "top": Color(0.10, 0.30, 0.66), "mid": Color(0.36, 0.58, 0.84), "horizon": Color(0.76, 0.84, 0.90), "ground": Color(0.30, 0.38, 0.42), "energy": 1.0,
 		"dir": Vector3(-0.55, 0.66, -0.30), "disc": Color(1.0, 0.95, 0.84), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.34, "lit": Color(1.0, 0.99, 0.97), "dark": Color(0.62, 0.67, 0.75),
-		"light": Color(1.0, 0.94, 0.83), "le": 2.7, "amb": 1.15, "exp": 1.05, "fog": Color(0.72, 0.79, 0.85), "fd": 0.0016, "fs": 0.06, "vd": 0.002, "va": Color(0.94, 0.95, 0.96), "sat": 1.06 },
+		"light": Color(1.0, 0.94, 0.83), "le": 2.7, "amb": 1.15, "exp": 1.05, "fog": Color(0.72, 0.79, 0.85), "fd": 0.0011, "fs": 0.04, "vd": 0.0, "va": Color(0.94, 0.95, 0.96), "sat": 1.06 },
 	"meerabend": { "gi": 1.2, "top": Color(0.10, 0.18, 0.42), "mid": Color(0.55, 0.42, 0.52), "horizon": Color(1.0, 0.58, 0.30), "ground": Color(0.30, 0.22, 0.22), "energy": 1.0,
 		"dir": Vector3(-0.16, 0.13, -0.97), "disc": Color(1.0, 0.62, 0.30), "halo": 1.6, "moon": 0.0, "stars": 0.12, "cloud": 0.46, "lit": Color(1.0, 0.68, 0.48), "dark": Color(0.36, 0.28, 0.42),
-		"light": Color(1.0, 0.64, 0.38), "le": 2.3, "amb": 0.95, "exp": 1.1, "fog": Color(0.80, 0.50, 0.38), "fd": 0.0012, "fs": 0.08, "vd": 0.003, "va": Color(1.0, 0.82, 0.70), "sat": 1.08 },
+		"light": Color(1.0, 0.64, 0.38), "le": 2.3, "amb": 0.95, "exp": 1.1, "fog": Color(0.80, 0.50, 0.38), "fd": 0.0010, "fs": 0.06, "vd": 0.0, "va": Color(1.0, 0.82, 0.70), "sat": 1.08 },
 	# Schultag im Schloss und auf den Ländereien: klare Bergluft, nur fern ein Hauch Dunst
 	"tag": { "gi": 1.0, "top": Color(0.22, 0.4, 0.68), "mid": Color(0.5, 0.63, 0.8), "horizon": Color(0.86, 0.87, 0.88), "ground": Color(0.35, 0.34, 0.33), "energy": 1.0,
 		"dir": Vector3(0.7, 0.62, 0.36), "disc": Color(1.0, 0.92, 0.78), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.5, "lit": Color(1.0, 0.98, 0.95), "dark": Color(0.55, 0.58, 0.65),

@@ -20,6 +20,7 @@ const LIEGEN := [Vector3(8.0, 0, -17.0), Vector3(10.6, 0, -17.5), Vector3(13.2, 
 
 var liegen: Array = []         # Handtücher auf den Liegen (Node3D)
 var licht: Array = []          # Laternen, abends an
+var fenster: Array = []        # Scheiben der Pensionen, abends teils erleuchtet
 
 static func strand_y(x: float, z: float) -> float:
 	var y := SPIEGEL + (z - UFER) * GEFAELLE
@@ -183,13 +184,24 @@ func _haeuser() -> void:
 		var wand: Material = HdProps.material("Hauswand").duplicate()
 		wand.albedo_color = wand.albedo_color * (c / Color(0.62, 0.56, 0.44))
 		var tuer := HdMat.surf("wood_dark", FARBEN[(i * 5 + 1) % 6], {"scale": 1.4, "local_space": true, "rough_mul": 0.7})
-		prop("Pension", Vector3(x, 0, 3.4), 0.0, {"mat": {"Hauswand": wand, "Badehaus": tuer}})
+		prop("Pension", Vector3(x, 0, 3.4), 0.0, {"mat": {"Hauswand": wand, "Badehaus": tuer, "Glas_Tag": _scheibe(i)}})
 		sign_board(Vector3(x, 3.05, 3.24), 4.6, 0.46, HAEUSER[i][0], PI, FARBEN[i % 6] * 0.5, 80)
 		for s in [-1.0, 1.0]:
 			add_collider(Vector3(x + s * 2.75, 1.4, 3.0), Vector3(2.2, 2.8, 0.9))
 	for s in [-1.0, 1.0]:                 # dahinter geht die Stadt weiter
 		for k in 3:
-			prop("Pension", Vector3(s * (49.5 + k * 9.6), 0, 3.4 + k * 1.2), 0.0)
+			prop("Pension", Vector3(s * (49.5 + k * 9.6), 0, 3.4 + k * 1.2), 0.0, {"mat": {"Glas_Tag": _scheibe(9 + k)}})
+
+# tagsüber spiegelt sich der Himmel in dunklem Glas, abends brennt in manchen Häusern Licht
+func _scheibe(i: int) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.055, 0.075, 0.09)
+	m.roughness = 0.07
+	m.metallic_specular = 0.95
+	m.metallic = 0.35
+	if i % 3 != 1:
+		fenster.append(m)
+	return m
 
 # ---------------- Strand ----------------
 func auf_sand(name: String, x: float, z: float, yaw := 0.0, o := {}, dy := 0.0) -> MeshInstance3D:
@@ -208,7 +220,7 @@ func _strandkram() -> void:
 		var yaw: float = PI + [0.12, -0.08, 0.2, -0.15, 0.05, 0.1][i]
 		prop("Liegestuhl", p, yaw, {"mat": {"Liegentuch": HdProps.streifen(Color(0.7, 0.66, 0.55), FARBEN[i], 5.0, 0.5)}})
 		add_collider(p + Vector3(0, 0.35, 0), Vector3(0.62, 0.7, 1.1), yaw)
-		liegen.append(prop("Handtuch_Liege", p, yaw, {"mat": {"Handtuch": HdProps.streifen(Color(0.74, 0.7, 0.62), FARBEN[(i + 3) % 6], 1.0, 0.0 if i % 2 else 0.4, 0.05)}}))
+		liegen.append(prop("Handtuch_Liege", p, yaw, {"mat": {"Handtuch": HdProps.streifen(Color(0.74, 0.7, 0.62), FARBEN[(i + 3) % 6] * 1.3, 4.0, 0.55 if i % 2 else 0.8)}}))
 	for q in [[9.3, -18.6, 0], [22.3, -18.4, 1], [-9.0, -16.0, 2], [31.0, -20.0, 3], [-24.0, -19.0, 4]]:
 		var a := HdProps.material("Schirm_A").duplicate() as StandardMaterial3D
 		a.albedo_color = FARBEN[q[2]] * 1.25
@@ -267,7 +279,7 @@ func _promenade() -> void:
 		add_collider(Vector3(x, 0.4, -5.3), Vector3(1.7, 0.8, 0.6))
 	prop("Eiswagen", Vector3(8.6, 0, -2.6), PI + 0.25)
 	add_collider(Vector3(8.6, 0.6, -2.6), Vector3(1.9, 1.2, 0.95), 0.25)
-	sign_board(Vector3(8.72, 1.98, -3.12), 1.3, 0.26, "SPEISEEIS", PI + 0.25, Color(0.3, 0.05, 0.05), 60)
+	sign_board(Vector3(8.72, 0.80, -3.03), 1.15, 0.30, "SPEISEEIS", PI + 0.25, Color(0.3, 0.05, 0.05), 60)
 	for p in KOERBE:
 		var q: Vector3 = p
 		if q.z < MAUER:
@@ -301,6 +313,10 @@ func _leuchtturm() -> void:
 func abend(v: bool) -> void:
 	for l in licht:
 		l.light_energy = 2.6 if v else 0.0
+	for m: StandardMaterial3D in fenster:
+		m.emission_enabled = v
+		m.emission = Color(1.0, 0.68, 0.34)
+		m.emission_energy_multiplier = 0.9
 
 func ground_at(x: float, z: float, y: float) -> float:
 	if absf(x) < 3.05 and z < MAUER and y > -0.6 or (absf(x) < 9.0 and z < BR_ENDE):

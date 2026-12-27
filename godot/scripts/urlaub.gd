@@ -118,6 +118,7 @@ func _aufstellen() -> void:
 	npcs.k4.in_hand(eis, Vector3.ZERO)
 	for i in 3:
 		(npcs["k%d" % (i + 1)] as Npc).rig.crouch = 1.0
+		(npcs["k%d" % (i + 1)] as Npc).rig.tinker = true
 	for e in [[Vector3(-24.0, 5.0, -34.0), 13.0, 0.30], [Vector3(14.0, 7.0, -30.0), 17.0, -0.24], [Vector3(-4.0, 8.0, -62.0), 11.0, 0.34], [Vector3(66.0, 16.0, -58.0), 9.0, 0.4]]:
 		var m := Moewe.new(1.25)
 		m.kreist = true
@@ -142,24 +143,7 @@ func _aufstellen() -> void:
 
 func _loch(p: Vector3) -> Node3D:
 	var n := Node3D.new()
-	var sand := HdProps.material("Sand_Nass")
-	var t := MeshInstance3D.new()
-	var tm := TorusMesh.new()
-	tm.inner_radius = 0.36
-	tm.outer_radius = 0.78
-	t.mesh = tm
-	t.scale.y = 0.6
-	t.material_override = sand
-	n.add_child(t)
-	var d := MeshInstance3D.new()
-	var cm := CylinderMesh.new()
-	cm.top_radius = 0.46
-	cm.bottom_radius = 0.46
-	cm.height = 0.02
-	d.mesh = cm
-	d.position.y = 0.025
-	d.material_override = HdMat.paint(Color(0.10, 0.075, 0.045), "rock_face_03", 2.0)
-	n.add_child(d)
+	n.add_child(HdProps.make("Buddelloch", Vector3.ZERO, p.x * 1.3))
 	var h := HdProps.make("Schaeufelchen", Vector3(0.7, 0.06, 0.55), randf() * TAU)
 	n.add_child(h)
 	g.lnode(n)
@@ -209,6 +193,7 @@ func _ordnung() -> void:
 			loecher += 1
 			g.audio.play("splat", -12.0, 0.7)
 			kind.rig.crouch = 0.0
+			kind.rig.tinker = false
 			g.bubble(kind, KIND_ZU[i], 3.4)
 			erholung(5, "Stolperfalle beseitigt")
 			await g.wait(2.4)
@@ -267,7 +252,7 @@ func _liegen(t: Node3D) -> void:
 func _tuch(t: Node3D) -> void:
 	t.visible = false
 	g.audio.play("whoosh", -14.0, 0.8)
-	var n := HdProps.make("Handtuch_Stapel", Vector3(0, tuecher * 0.12, 0), PI / 2 + randf_range(-0.15, 0.15), { "mat": { "Handtuch": HdProps.streifen(Color(0.74, 0.7, 0.62), Seebad.FARBEN[(tuecher + 3) % 6], 1.0, 0.0 if tuecher % 2 else 0.4, 0.05) } })
+	var n := HdProps.make("Handtuch_Stapel", Vector3(0, tuecher * 0.12, 0), PI / 2 + randf_range(-0.15, 0.15), { "mat": { "Handtuch": HdProps.streifen(Color(0.74, 0.7, 0.62), Seebad.FARBEN[(tuecher + 3) % 6] * 1.3, 4.0, 0.55 if tuecher % 2 else 0.8) } })
 	n.scale.y = 0.9
 	stapel.add_child(n)
 	g.bubble(g.filch, TUCH_SPRUCH[tuecher], 3.0)
@@ -429,6 +414,7 @@ func _burg() -> void:
 		var n: Npc = npcs["k%d" % (i + 1)]
 		n.path = []
 		n.rig.crouch = 0.0
+		n.rig.tinker = false
 		n.global_position = _y(Vector3(-12.0 + i * 1.35, 0, -22.0 + absf(i - 1) * 0.35))
 		n.face_point(Vector3(-10.6, 0, -18.4))
 	g.place_actor(g.filch, _y(Vector3(-10.7, 0, -18.6)) + Vector3.UP * 0.03, PI)

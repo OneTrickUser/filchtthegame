@@ -276,8 +276,9 @@ static func material(nm: String) -> Material:
 				var sm := ShaderMaterial.new()
 				sm.shader = load("res://shaders/sand.gdshader")
 				sm.set_shader_parameter("saum", 0.0)
-				sm.set_shader_parameter("nass", Color(0.47, 0.36, 0.235))
+				sm.set_shader_parameter("nass", Color(0.62, 0.48, 0.32))
 				m = sm
+			"Sand_Loch": m = _p(Color(0.105, 0.075, 0.045), "rock_face_03", 2.0, 0.85, 0.7)
 			"Waffel": m = _p(Color(0.6, 0.36, 0.14), "hessian_230", 14.0, 0.85, 1.4)
 			"Eis_Vanille": m = _p(Color(0.85, 0.76, 0.5), "plastered_stone_wall", 9.0, 0.45, 0.6)
 			"Eis_Erdbeer": m = _p(Color(0.8, 0.36, 0.38), "plastered_stone_wall", 9.0, 0.45, 0.6)
