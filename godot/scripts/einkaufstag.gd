@@ -423,7 +423,7 @@ func _bank() -> void:
 	await ui.say([
 		["filch", "Ähem."], ["kobold", "Formular neun."], ["filch", "Ich hab doch noch gar nichts GESAGT."], ["kobold", "Deshalb Formular neun. „Unaufgefordertes Räuspern“."],
 		["filch", "Ich will Geld abheben. Hogwarts, Hausmeisterei."], ["kobold", "Name?"], ["filch", "Filch. Argus."], ["kobold", "Beruf?"], ["filch", "HAUSMEISTER. Steht doch auf dem Schlüssel!"], ["kobold", "Und Ihr Zauberstab zur Bestätigung?"]])
-	g.cine_shot(o + Vector3(-0.85, 2.75, -12.8), o + Vector3(0.12, 1.5, -8.8), 40.0)
+	g.cine_shot(o + Vector3(-0.85, 2.75, -12.8), o + Vector3(1.45, 1.45, -8.8), 42.0)
 	await ui.say([["filch", "…"], ["filch", "In der Reinigung."]])
 	var c: int = await g.choose("Der Kobold hebt eine Augenbraue.", ["Den Schlüsselbund auf den Tresen legen", "Mrs. Norris auf den Tresen setzen", "Zurückstarren"], "Vierhundertzwölf Schlüssel. Eine Katze. Zwei rote Augen. Was überzeugt einen Kobold?", false)
 	g.control_lock = true
