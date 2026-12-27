@@ -482,6 +482,7 @@ const BONUS := [
 	[BUEHNE, "Vorhang auf!", "Februar 1993. Lockhart spielt sein Leben, Filch macht Donner, Nebel und Licht.", "vorhang", "%d von 100"],
 	[PUTZ, "Frühjahrsputz", "März 1996. Unter tausend Jahren Dreck warten acht Wandbilder und ein Beweis.", "putz", "%d von 100"],
 	[NEUER, "Der Neue", "November 1995. Ein Schluck Vielsafttrank, und Filch ist elf. Erste Stunde: Zauberkunst.", "neuer", "%d von 100"],
+	[RADIO, "Radio Besenkammer", "Winter 1997. Die Carrows hören mit. Und ganz Hogwarts auch.", "radio", "%d von 100"],
 	[ALLEIN, "Filch allein zu Haus", "Heiligabend 1993. Alle haben Filch vergessen. Nur zwei Einbrecher nicht.", "allein", "%d von 100"],
 	[SILVESTER, "Silvester 1999", "Abendessen für fünf, ein Käfer frisst das Jahr, und um Mitternacht muss die Zahl stimmen.", "silvester", "%d von 100"],
 	[URLAUB, "Urlaub", "Dumbledore schickt Filch ans Meer. Er erholt sich, indem er aufräumt.", "urlaub", "%d von 100"],

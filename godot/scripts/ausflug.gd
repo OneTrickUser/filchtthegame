@@ -326,15 +326,15 @@ func _tag() -> void:
 	_lehrer_da()
 	norman = _mensch("norman", "m_norman", Vector3(138.4, 0, -13.1), PI, "Norman Feudel")
 	norman.rig.idle_type = "listen"
-	if nur == "" or nur == "0":
+	if nur == "" or "0" in nur:
 		await _ankunft()
-	if nur == "" or nur == "1":
+	if nur == "" or "1" in nur:
 		await _aufsicht()
-	if nur == "" or nur == "2":
+	if nur == "" or "2" in nur:
 		await _wollmaeuse()
-	if nur == "" or nur == "3":
+	if nur == "" or "3" in nur:
 		await _abzaehlen()
-	if nur == "" or nur == "4":
+	if nur == "" or "4" in nur:
 		await _angebot()
 		await _heim()
 	await _ende()
