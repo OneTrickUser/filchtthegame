@@ -51,6 +51,7 @@ var vorn := 0
 var nerven := 100.0
 var fallenweh := 0.0               # nur durch Fallen (der Mopp zählt nicht für die Wertung)
 var kombi := 0
+var zuege := 0                      # Treffer mit der Leine
 var gesehen := 0
 var wachsam := false
 var blind := false                 # vom Heuler: rennen blind weiter
@@ -120,7 +121,7 @@ func _info(k: String) -> Array:
 
 # ---------------------------------------------------------------- Ablauf
 func _heiligabend() -> void:
-	pk = {}; uhr = 0.0; nerven = 100.0; fallenweh = 0.0; kombi = 0; gesehen = 0; wachsam = false; blind = false; letzte = ""; geklaut = 0; vorn = 0; an = false
+	pk = {}; uhr = 0.0; nerven = 100.0; fallenweh = 0.0; kombi = 0; zuege = 0; gesehen = 0; wachsam = false; blind = false; letzte = ""; geklaut = 0; vorn = 0; an = false
 	g.control_lock = true
 	await _vergessen()
 	await _schlachtplan()
@@ -669,6 +670,7 @@ func _einbruch() -> void:
 					q.weg = true
 					var ab: float = minf(absf(d2[0].u - q.u), absf(d2[1].u - q.u))
 					vorn = 0 if absf(d2[0].u - q.u) < absf(d2[1].u - q.u) else 1
+					zuege += 1
 					await _schnapp(q, 1.25 if ab < 0.45 else 1.0)
 				else:
 					g.ui.toast("Zu spät. Sie sind schon durch.", 1.6)
@@ -1133,9 +1135,10 @@ func _ende() -> void:
 	var ui: GameUI = g.ui
 	g.control_lock = true
 	ui.set_objective("")
-	pk["Fallen"] = clampi(int(round(fallenweh * 0.46)), 0, 45)
+	pk["Fallen"] = clampi(int(round(fallenweh * 0.35)), 0, 35)
 	pk["Silber"] = (5 - geklaut) * 5
-	pk["Kombinationen"] = mini(kombi, 4) * 5
+	pk["Leinen"] = mini(zuege, 3) * 5
+	pk["Kombinationen"] = mini(kombi, 3) * 5
 	pk["Unentdeckt"] = clampi(10 - gesehen * 3, 0, 10)
 	var p := punkte()
 	g.erfolge.gib("allein", true)
