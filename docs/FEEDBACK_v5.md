@@ -3,7 +3,7 @@
 Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledigt und geprüft.
 
 ## A Fehler
-- [ ] A1 Erinnerung (Denkarium, Junge im grünen Pulli am Küchenfenster): hängt nach dem Text, weder Esc noch Klick; Musik und Wind laufen weiter. Hände des Jungen schweben.
+- [x] A1 Erinnerung (Denkarium, Junge im grünen Pulli am Küchenfenster): hängt nach dem Text, weder Esc noch Klick; Musik und Wind laufen weiter. Hände des Jungen schweben.
 - [x] A2 Reihenfolge: nach dem Denkarium Aufgabe „Brief auf dem Schreibtisch, grünes Siegel“, danach Gespräch mit Dumbledore → plötzlich Erinnerung. Unlogisch. Nach N war die Brief-Aufgabe erst richtig da (und Hagrid).
 - [x] A3 Schleichen: Kleidung schwingt dauernd (sogar stärker), auch im Stand. Beine stoßen beim Bewegen durch die Kleidung.
 - [x] A4 Mädchen (gelbe Bluse, Bahnsteig): Hand schwebt neben dem Ärmel.
@@ -92,6 +92,6 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 
 # Neue Ausrichtung (27.12.): Jahr 1 ist das Herzstück
 - Jahre 2–7 bleiben, wie sie sind. Jahr 1 richtig detailliert: schönes Schloss, viel zu erkunden, viele Nebenmissionen.
-- [ ] G1 Alles aus späteren Jahren, was nicht fest an deren Story hängt, schon in Jahr 1 verfügbar machen.
+- [x] G1 Alles aus späteren Jahren, was nicht fest an deren Story hängt, schon in Jahr 1 verfügbar machen.
 - [ ] G2 Peitschende Weide in Jahr 1: andere Sachen einsammeln/reparieren statt Autoteile (das Auto kommt erst in Jahr 2).
 - [ ] G3 Missionsliste (J) besser und übersichtlicher.

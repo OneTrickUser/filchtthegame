@@ -66,10 +66,10 @@ static func bauen(a: Annex) -> void:
 	var licht: Array = []
 	for q in [Vector3(276.4, 3.0, 5.0), Vector3(276.4, 3.0, -12.0), Vector3(288.0, 3.0, -28.4)]:
 		licht.append([q, 1.0, 10.0, Color(0.95, 0.93, 0.85)])
-	for q in [Vector3(280.4, 3.6, 12.0), Vector3(280.4, 3.6, -5.0), Vector3(280.0, 3.6, -22.0), Vector3(292.0, 3.6, -25.0), Vector3(302.5, 3.6, -26.0)]:
+	for q in [Vector3(280.4, 3.6, 12.0), Vector3(280.4, 3.6, -5.0), Vector3(278.0, 3.6, -15.5), Vector3(278.4, 3.6, -23.0), Vector3(292.0, 3.6, -25.0), Vector3(302.5, 3.6, -26.0)]:
 		licht.append([q, 1.25, 9.0, Color(1.0, 0.72, 0.44)])
 	a.raumlicht("klassen", Color(0.40, 0.34, 0.27), 0.9, licht)
-	for q in [[Vector3(282.75, 2.5, 3.0), 1.0], [Vector3(282.75, 2.5, -7.0), 1.0], [Vector3(275.25, 2.5, -4.0), -1.0], [Vector3(282.75, 2.5, 13.0), 1.0], [Vector3(306.75, 2.5, -23.4), 1.0], [Vector3(306.75, 2.5, -28.6), 1.0]]:
+	for q in [[Vector3(282.75, 2.5, 3.0), 1.0], [Vector3(282.75, 2.5, -7.0), 1.0], [Vector3(275.25, 2.5, -4.0), -1.0], [Vector3(275.25, 2.5, -22.0), -1.0], [Vector3(282.75, 2.5, -17.0), 1.0], [Vector3(282.75, 2.5, 13.0), 1.0], [Vector3(306.75, 2.5, -23.4), 1.0], [Vector3(306.75, 2.5, -28.6), 1.0]]:
 		a.torch(q[0], false, q[1])
 	for x in [286.6, 294.2]:
 		a.torch(Vector3(x, 2.5, -22.6), false, 0.0)
@@ -142,7 +142,7 @@ static func _pokale(a: Annex) -> void:
 	a.teppich(Vector3(325.0, 0.012, -15.2), 6.0, 3.0, PI / 2, Color(0.05, 0.09, 0.22), Color(0.40, 0.28, 0.08))
 	a.door_mesh(Vector3(325.0, 0, -11.06), PI, 1.3, 2.3, "pokal")
 	a.pokale = []
-	var gold := HdProps.material("Gold")
+	const SORTEN := ["Pokal_Schnatz", "Pokal_B", "Pokal_C", "Pokal_A"]
 	for i in VITRINEN.size():
 		var p: Vector3 = VITRINEN[i]
 		a.pr("Vitrine", p, 0.0, { "scale": 1.15 })
@@ -150,24 +150,85 @@ static func _pokale(a: Annex) -> void:
 		a.solid(p.x - 0.55, p.x + 0.55, p.z - 0.35, p.z + 0.35, 0.0, 1.7, null)
 		var teile: Array = []
 		for k in 3:
-			var n := "Flummi_Pokal" if (i + k) % 3 != 1 else "Zierteller"
-			var o: MeshInstance3D = a.pr(n, p + Vector3(-0.3 + k * 0.3, 1.03 if n == "Flummi_Pokal" else 1.2, 0.02 * k), 0.3 * k, { "scale": [0.95, 1.05, 0.9][k] })
-			teile.append(o)
+			var n: String = SORTEN[(i + k) % 4]
+			var h: float = HdProps.size(n).y
+			teile.append(a.pr(n, p + Vector3(-0.32 + k * 0.32, 1.03, 0.03 - 0.06 * (k % 2)), 0.25 * (k - 1), { "scale": minf(0.40 / h, 0.74) }))
 		a.pokale.append(teile)
-	# große Pokale auf Sockeln
-	for q in [[Vector3(321.0, 0, -13.3), "Schach_Koenig", 0.34], [Vector3(329.0, 0, -13.3), "Flummi_Pokal", 2.0]]:
-		a.solid(q[0].x - 0.35, q[0].x + 0.35, q[0].z - 0.35, q[0].z + 0.35, 0.0, 0.95, M.trim)
-		a.pr(q[1], q[0] + Vector3(0, 0.95, 0), 0.5, { "scale": q[2] })
-	a.sign_text("Dienst an der Schule:\nTom V. Riddle · 1943", Vector3(329.0, 0.62, -13.66), PI, 11)
-	# Wappenteller und Hausbanner
+	# Stufenregale an den Seitenwänden, voll mit Pokalen; darüber Ehrenschilde
+	for s in [-1.0, 1.0]:
+		var rx: float = 325.0 + s * 5.66
+		var yaw: float = -s * PI / 2
+		a.pr("Pokalregal", Vector3(rx, 0, -16.1), yaw)
+		a.solid(rx - 0.32, rx + 0.32, -17.7, -14.5, 0.0, 2.7, null)
+		var n_ := 0
+		for stufe in [[0.895, 0.21, 6, ["Pokal_B", "Pokal_Schnatz", "Pokal_C"], 0.62], [1.17, 0.05, 6, ["Pokal_C", "Pokal_A", "Pokal_Schnatz"], 0.78], [1.46, -0.16, 5, ["Pokal_A", "Pokal_C", "Pokal_A"], 1.0]]:
+			for k in int(stufe[2]):
+				var z: float = -16.1 + (k - (stufe[2] - 1) / 2.0) * (2.62 / (stufe[2] - 1))
+				var o: MeshInstance3D = a.pr(stufe[3][(k + n_) % 3], Vector3(rx - s * float(stufe[1]), stufe[0], z), yaw + 0.12 * sin(k * 2.3 + s), { "scale": float(stufe[4]) * (0.93 + 0.07 * sin(k * 1.7)) })
+				if (k * 2 + n_) % 5 == 3:
+					o.material_override = HdMat.paint(Color(0.17, 0.14, 0.09), "castle_wall_slates", 3.0, 1.0, 0.4)      # ein paar sind immer angelaufen
+			n_ += 1
+		for k in 3:
+			a.pr("Ehrenschild", Vector3(325.0 + s * 5.95, 2.88, -17.2 + k * 1.1), yaw, { "scale": 1.05 })
+		for z in [-19.1, -12.9]:
+			for y in [1.35, 1.95]:
+				a.pr("Medaille", Vector3(325.0 + s * 5.96, y, z), yaw, { "scale": 1.15 })
+		for z in [-18.45, -13.75]:
+			a.torch(Vector3(325.0 + s * 5.75, 2.3, z), false, s)
+	# Ehrentafeln links und rechts der Tür
+	for s in [-1.0, 1.0]:
+		a.pr("Ehrentafel", Vector3(325.0 + s * 2.95, 0.95, -11.04), PI)
+		a.sign_text(["Vertrauensschüler", "Schulsprecher"][int(s > 0.0)], Vector3(325.0 + s * 2.95, 2.35, -11.115), PI, 13)
+	var namen := [["T. V. Riddle", "1944"], ["L. Evans", "1977"], ["J. Potter", "1977"], ["W. Weasley", "1988"], ["P. Weasley", "1991"]]
+	for i in namen.size():
+		var li: float = 325.0 + 2.95 + (0.49 if i % 2 == 0 else -0.49)
+		a.sign_text("%s · %s" % namen[i], Vector3(li, 0.95 + 1.235 - (1 + i) * 0.125, -11.107), PI, 6)
+	# Sockel in den Ecken
+	for q in [[Vector3(319.95, 0, -11.75), "Schach_Koenig", 0.34], [Vector3(330.05, 0, -11.75), "Pokal_A", 1.25]]:
+		a.solid(q[0].x - 0.32, q[0].x + 0.32, q[0].z - 0.32, q[0].z + 0.32, 0.0, 0.95, M.trim)
+		a.pr(q[1], q[0] + Vector3(0, 0.95, 0), PI, { "scale": q[2] })
+	a.sign_text("Dienst an der Schule:\nTom V. Riddle · 1943", Vector3(330.05, 0.62, -12.09), PI, 9)
+	# der Hauspokal in der Mitte
+	a.pr("Hauspokal", Vector3(325.0, 0, -15.2), 0.0)
+	a.solid(324.6, 325.4, -15.6, -14.8, 0.0, 1.8, null)
+	var sp := SpotLight3D.new()
+	sp.position = Vector3(325.0, Y0 + 4.3, -13.9)
+	sp.rotation = Vector3(-1.18, 0, 0)
+	sp.light_color = Color(1.0, 0.86, 0.62)
+	sp.light_energy = 3.2
+	sp.spot_range = 6.0
+	sp.spot_angle = 24.0
+	sp.spot_angle_attenuation = 0.8
+	a.add_child(sp)
 	for k in 4:
 		a.pr("Hallenbanner_" + "grhs"[k], Vector3(321.2 + k * 2.533, 4.2, -19.92), 0.0, { "scale": 0.5 })
-	for q in [[Vector3(319.25, 2.3, -15.5), -1.0], [Vector3(330.75, 2.3, -15.5), 1.0]]:
-		a.torch(q[0], false, q[1])
-	for k in 5:
-		a.pr("Zierteller", Vector3(330.96, 1.75, -18.8 + k * 0.62), -PI / 2, { "scale": 1.3 })
-		a.pr("Zierteller", Vector3(319.04, 1.75, -18.8 + k * 0.62), PI / 2, { "scale": 1.3 })
+	_filchs_schild(a)
+	a.g.add_interact({ "pos": Vector3(327.95, Y0, -11.9), "r": 1.1, "who": "filch", "label": "Ehrentafel lesen", "immer": true, "on_done": func(): _tafel_lesen(a) })
+	a.g.add_interact({ "pos": Vector3(325.0, Y0, -14.1), "r": 1.0, "who": "filch", "label": "Hauspokal ansehen", "immer": true, "on_done": func():
+		a.g.bubble(a.g.filch, ["Vier Steine, vier Häuser. Für das Hausmeisterhaus war kein Platz mehr.", "Hundertzwanzig Fingerabdrücke. Ich kenne sie alle beim Namen.", "Einmal im Jahr hebt den einer hoch. Dreihundertvierundsechzig Mal heb ICH ihn hoch. Zum Abstauben."].pick_random(), 3.4, 2.25) })
 	stumpf(a, true)
+
+# Nach fünf Tagen Politur schraubt sich Filch sein eigenes Schildchen an die Ehrentafel
+const SCHILD_TAGE := 5
+static func _filchs_schild(a: Annex) -> void:
+	if a.g.ruf and int(a.g.ruf.wege.get("politur", 0)) >= SCHILD_TAGE:
+		a.sign_text("A. Filch · Politur", Vector3(327.46, 0.95 + 1.235 - 8 * 0.125, -11.107), PI, 6)
+
+static func politur(a: Annex) -> void:
+	var w: Dictionary = a.g.ruf.wege
+	w["politur"] = int(w.get("politur", 0)) + 1
+	if int(w.politur) == SCHILD_TAGE:
+		_filchs_schild(a)
+		a.g.ui.toast("[b]Fünfmal poliert![/b] Filch schraubt sein eigenes Schildchen an die Ehrentafel: „A. Filch · Politur“.", 4.0)
+		a.g.add_ansehen(3.0, "Sein Name steht jetzt auf der Ehrentafel. Selbst angeschraubt.")
+
+static func _tafel_lesen(a: Annex) -> void:
+	var n := int(a.g.ruf.wege.get("politur", 0))
+	if n >= SCHILD_TAGE:
+		await a.g.say([["filch", "Riddle. Evans. Potter. Weasley. Weasley. … Und da, ganz unten: „A. Filch · Politur“."], ["filch", "Das Schönste von allen. Und das EINZIGE ohne Fingerabdrücke."]])
+	else:
+		await a.g.say([["filch", "Riddle. Evans. Potter. Weasley. Und NOCH ein Weasley. Und wer hat die alle poliert? Steht nirgends."],
+			["filch", "Ganz unten ist noch ein Schildchen frei. Wenn ich hier noch %s poliere, schraub ich mich selber dran." % ("%d-mal" % (SCHILD_TAGE - n) if SCHILD_TAGE - n > 1 else "einmal")]])
 
 # angelaufen (matt, dunkel) bzw. poliert
 static func stumpf(a: Annex, an: bool, i := -1) -> void:

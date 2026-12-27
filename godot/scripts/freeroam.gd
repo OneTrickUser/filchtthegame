@@ -357,6 +357,7 @@ func _spawn_trophies() -> void:
 					g.bubble(g.filch, ["Jugend von heute. Alles angegrabscht.", "Den hier hab ich 1974 schon mal geputzt.", "Man kann sich drin sehen. Leider."][st_.n - 1], 2.0, 2.25)
 					return
 				_mark("pokale")
+				Klassen.politur(annex)
 				g.bubble(g.filch, "ICH! Als POKALPOLIERER!", 2.0, 2.25)
 				g.add_sickel(5, "Pokale glänzen wieder (bis morgen)") })
 

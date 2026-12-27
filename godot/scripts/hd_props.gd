@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -178,6 +178,8 @@ static func material(nm: String) -> Material:
 			"Perueckenhaar": m = _p(Color(0.5, 0.47, 0.41), "velour_velvet", 6.0, 0.95, 0.6)
 			"Silber_Alt": m = _p(Color(0.42, 0.4, 0.36), "rusty_metal_02", 5.0, 0.42, 0.4); m.metallic = 0.9
 			"Edelstein_Blau": m = _s(Color(0.03, 0.09, 0.5), 0.05); m.emission_enabled = true; m.emission = Color(0.02, 0.08, 0.5); m.emission_energy_multiplier = 0.35; m.clearcoat_enabled = true
+			"Edelstein_Gelb": m = _s(Color(0.62, 0.36, 0.03), 0.05); m.emission_enabled = true; m.emission = Color(0.5, 0.26, 0.01); m.emission_energy_multiplier = 0.35; m.clearcoat_enabled = true
+			"Edelstein_Gruen": m = _s(Color(0.02, 0.36, 0.09), 0.05); m.emission_enabled = true; m.emission = Color(0.01, 0.30, 0.06); m.emission_energy_multiplier = 0.35; m.clearcoat_enabled = true
 			"Glasur_Blau": m = _s(Color(0.07, 0.14, 0.42), 0.15)
 			"Holz_Schwarz": m = _p(Color(0.055, 0.045, 0.04), "dark_wood", 1.4, 0.42, 0.8) if DirAccess.dir_exists_absolute("res://assets/tex/dark_wood") else _s(Color(0.03, 0.025, 0.022), 0.38)
 			"Pergament": m = _p(Color(0.72, 0.6, 0.4), "painted_plaster_wall", 7.0, 0.85, 0.3)
