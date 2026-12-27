@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -73,6 +73,19 @@ static func _load() -> void:
 		for mi in s.find_children("*", "MeshInstance3D", true, false):
 			_mesh[String(mi.name)] = (mi as MeshInstance3D).mesh
 		s.free()
+
+static func _schotten() -> ImageTexture:              # rot-grünes Schottenkaro
+	var n := 64
+	var im := Image.create(n, n, true, Image.FORMAT_RGB8)
+	var f := func(i: int) -> Color:
+		return Color(0.02, 0.09, 0.05) if i < 14 else (Color(0.02, 0.03, 0.10) if i < 22 else (Color(0.80, 0.62, 0.12) if i in [42, 43] else (Color(0.75, 0.72, 0.66) if i == 31 else Color(0.42, 0.025, 0.03))))
+	for y in n:
+		for x in n:
+			var a: Color = f.call(x)
+			var b: Color = f.call(y)
+			im.set_pixel(x, y, a if (x + y) % 4 < 2 else b)
+	im.generate_mipmaps()
+	return ImageTexture.create_from_image(im)
 
 static func material(nm: String) -> Material:
 	if _mat.has(nm):
@@ -468,6 +481,13 @@ static func material(nm: String) -> Material:
 			"Buch_Gruen": m = _p(Color(0.06, 0.13, 0.08), "brown_leather", 3.0, 0.7)
 			"Buch_Blau": m = _p(Color(0.055, 0.075, 0.15), "brown_leather", 3.0, 0.7)
 			"Glas_Blau": m = _s(Color(0.03, 0.09, 0.26), 0.05); m.clearcoat_enabled = true; m.metallic_specular = 0.8
+			"Lack_Gruen": m = _p(Color(0.015, 0.16, 0.05), "painted_plaster_wall", 0.8, 0.4, 0.18); m.clearcoat_enabled = true; m.clearcoat = 0.6
+			"Lack_Gold": m = _p(Color(0.62, 0.36, 0.04), "painted_plaster_wall", 0.8, 0.4, 0.18); m.clearcoat_enabled = true; m.clearcoat = 0.6
+			"Seife_Stueck": m = _s(Color(0.80, 0.72, 0.42), 0.35); m.clearcoat_enabled = true; m.clearcoat = 0.3
+			"Seifenlauge": m = _s(Color(0.62, 0.78, 0.90, 0.72), 0.04); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.rim_enabled = true; m.rim = 0.8; m.metallic_specular = 0.8
+			"Schotten": m = _p(Color(1, 1, 1), "brown_leather", 3.2, 0.95, 0.25); m.albedo_texture = _schotten(); m.uv1_world_triplanar = false
+			"Borsten": m = _s(Color(0.62, 0.54, 0.38), 0.9)
+			"Fell_Braun": m = _p(Color(0.17, 0.10, 0.06), "brown_leather", 5.0, 1.0, 1.4)
 			"Zink": m = _p(Color(0.42, 0.44, 0.45), "rusty_metal_02", 2.6, 0.5, 0.3); m.metallic = 0.8
 			"Seife": m = _s(Color(0.85, 0.9, 0.95, 0.35), 0.05); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.rim_enabled = true; m.rim = 0.9
 			"Gefieder": m = _p(Color(0.42, 0.34, 0.24), "wool_boucle", 8.0, 0.95, 1.0)
