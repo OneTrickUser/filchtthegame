@@ -449,7 +449,7 @@ func _ollivander() -> void:
 		xf.append(Transform3D(Basis(Vector3.UP, PI / 2 + rng.randf_range(-0.2, 0.2)), o + Vector3(-1.5 + (i % 5) * 0.1 + rng.randf_range(-0.02, 0.02), 0.0 + h * 0.055, 2.6 + rng.randf_range(-0.04, 0.04))))
 	HdProps.viele(root, "Stabschachtel", xf)
 	_tuer_innen(o + Vector3(0, 0, 3.96), PI)
-	prop("Haengelampe", o + Vector3(0, 3.55, 0.6))
+	prop("Kronleuchter", o + Vector3(0, 3.55, 0.3))
 	licht(o + Vector3(0, 2.5, 0.8), Color(1.0, 0.74, 0.44), 1.5, 7.0, true)
 	licht(o + Vector3(0.6, 1.5, -1.2), Color(1.0, 0.78, 0.5), 0.8, 3.5)
 	licht(o + Vector3(0, 1.7, 3.4), Color(0.75, 0.85, 1.0), 0.7, 4.0)
@@ -497,6 +497,22 @@ func _kwik() -> void:
 	for i in 5:
 		prop("Kwikzauber", o + Vector3(0.45, 0.66 + i * 0.012, -0.72), 0.2 + i * 0.13, {"scale": 0.8})
 	prop("Teetasse", o + Vector3(-0.35, 0.66, -0.62), 0.3)
+	var rk := RandomNumberGenerator.new()          # Regal voller Kursheftchen (unverkauft) und Ordner
+	rk.seed = 21
+	var hefte: Array = []
+	for f in 4:
+		var y: float = [0.12, 0.72, 1.31, 1.91][f] * 0.8 + 0.004
+		var z := -0.36
+		while z < 0.98:
+			if rk.randf() < 0.3:
+				prop("Buecherstapel", o + Vector3(-1.22, y, z), rk.randf_range(-0.3, 0.3), {"scale": 0.85})
+				z += 0.36
+			else:
+				var hoch := rk.randi_range(5, 17)
+				for k in hoch:
+					hefte.append(Transform3D(Basis(Vector3.UP, PI / 2 + rk.randf_range(-0.13, 0.13)), o + Vector3(-1.2 + rk.randf_range(-0.012, 0.012), y + k * 0.0205, z)))
+				z += 0.23
+	HdProps.viele(root, "Kwikzauber", hefte)
 	_tuer_innen(o + Vector3(0, 0, 1.68), PI)
 	# Tür nach hinten. Dahinter steht jemand.
 	_tuer_innen(o + Vector3(1.32, 0, -0.2), -PI / 2, false)
@@ -510,7 +526,7 @@ func _verlies() -> void:
 	_raum(o, Vector3(4.4, 2.9, 5.0), fels, fels, fels)
 	prop("Verliestuer", o + Vector3(0, 0.0, 2.42), PI)
 	prop("Eimer", o + Vector3(0.3, 0, -1.1), 0.4)
-	prop("Muenzhaufen", o + Vector3(0.3, 0.215, -1.1), 0.0, {"scale": 0.36})
+	prop("Muenzhaufen", o + Vector3(0.3, 0.25, -1.1), 0.0, {"scale": 0.38})
 	prop("Muenzstapel", o + Vector3(0.72, 0, -0.9), 0.8, {"scale": 0.8})
 	prop("Mausefalle", o + Vector3(-0.35, 0, -0.75), 0.5)
 	for q in [[-1.7, -1.9, "Tropfstein_C", 0.7], [1.75, -2.0, "Tropfstein_A", 0.6], [1.9, 0.9, "Tropfstein_C", 0.5]]:
