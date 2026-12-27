@@ -229,6 +229,12 @@ class Person:
         Nv = N0 * 0 + vnorm(P, Tu); Nv = Nv[r[vi]]; mid = (Pv[eu[:, 0]] + Pv[eu[:, 1]]) / 2; h = Pv[eu[:, 1]] - Pv[eu[:, 0]]; mid += (Nv[eu[:, 0]] * (h * Nv[eu[:, 0]]).sum(1, keepdims=True) - Nv[eu[:, 1]] * (h * Nv[eu[:, 1]]).sum(1, keepdims=True)) / 8
         if s.o.get("fein", False):
             m = len(Pv); A, B2, C = T.T; ab, bc, ca = ei[:n] + m, ei[n:2 * n] + m, ei[2 * n:] + m; T = np.concatenate([np.stack(t, 1) for t in ((A, ab, ca), (ab, B2, bc), (ca, bc, C), (ab, bc, ca))]); Pv = np.vstack([Pv, mid]); Wv = np.vstack([Wv, (Wv[eu[:, 0]] + Wv[eu[:, 1]]) / 2]); uv = np.vstack([uv, (uv[eu[:, 0]] + uv[eu[:, 1]]) / 2])
+        if s.o.get("robe", 1) and not s.o.get("nackt"):      # unter der Passe (und darunter Weste, Hemd) hängt alles nur am Rumpf, sonst klafft er beim Senken der Arme von der Stoffbahn weg
+            rumpf = ~s.arm[vi] if len(vi) == len(Pv) else np.concatenate([~s.arm[vi], np.zeros(len(Pv) - len(vi), bool)]); yp = s.yoke - .035 * s.k; f_ = (1 - sst(yp + .045 * s.k, yp + .15 * s.k, Pv[:, 1])) * rumpf; Wv = Wv.copy()
+            for n_ in ("clavicle", "shoulder01", "upperarm01", "upperarm02", "lowerarm01"):
+                for q in (".L", ".R"): j_ = s.BI[n_ + q]; Wv[:, s.BI["spine02"]] += Wv[:, j_] * f_; Wv[:, j_] = Wv[:, j_] * (1 - f_)
+        if s.o.get("robe", 1) and not s.o.get("nackt") and mat != "Robe" and len(vi) == len(Pv):      # unsichtbar unter Passe und Ärmel: weglassen, dann sticht auch nichts durch
+            weg = np.where(s.arm[vi], s.at[vi] < .60, (np.abs(Pv[:, 0]) > .105 * s.k * s.o.get("breit", 1)) & (Pv[:, 1] > s.yoke + .01 * s.k)); T = T[~weg[T].all(1)]
         s.add(Pv, T, uv * 7, Wv, mat) if eins else s.solid(Pv, T, uv * 7, Wv, mat, th, inner); return Pv, T, Wv
     def ring(s, y, sel, c=None, m=72, band=.022):
         a = np.linspace(0, 2 * np.pi, m, endpoint=False); d = np.stack([np.sin(a), np.cos(a)], 1); q = s.P[sel & (np.abs(s.P[:, 1] - y) < band * max(.7, s.k))]; c = (q[:, [0, 2]].max(0) + q[:, [0, 2]].min(0)) / 2 if c is None else c; r = ((q[:, [0, 2]] - c) @ d.T).max(0)

@@ -586,6 +586,7 @@ func _takt(dt: float) -> void:
 		if c.rest <= 0.0:
 			_verpasst(c)
 	_karten_takt()
+	_guck(dt)
 	if auto.is_valid():
 		auto.call(dt)
 	# Filch steht im Rampenlicht
@@ -1059,6 +1060,56 @@ func _hud_bauen() -> void:
 	_karten.add_theme_constant_override("separation", 8)
 	ui.place(_karten, Control.PRESET_TOP_LEFT, 24, 150, 330, 500)
 	_hud.add_child(_karten)
+	_guckloch()
+
+# Livebild der Bühne, vom Saal aus gesehen: hinter der Bühne schaut man sonst nur auf Winden und Wände
+var _loch: SubViewport
+var _loch_t := 0.0
+func _guckloch() -> void:
+	var ui: GameUI = g.ui
+	var ra := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.10, 0.05, 0.03)
+	sb.border_color = Color(0.62, 0.42, 0.14)
+	sb.set_border_width_all(5)
+	sb.set_corner_radius_all(6)
+	sb.shadow_color = Color(0, 0, 0, 0.5)
+	sb.shadow_size = 8
+	ra.add_theme_stylebox_override("panel", sb)
+	ra.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.place(ra, Control.PRESET_TOP_RIGHT, -474, 136, -22, 384)
+	_hud.add_child(ra)
+	var tr := TextureRect.new()
+	tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tr.stretch_mode = TextureRect.STRETCH_SCALE
+	tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ra.add_child(tr)
+	_loch = SubViewport.new()
+	_loch.size = Vector2i(512, 280)
+	_loch.world_3d = g.get_viewport().world_3d
+	_loch.render_target_update_mode = SubViewport.UPDATE_ONCE
+	_loch.positional_shadow_atlas_size = 1024
+	_hud.add_child(_loch)
+	var c := Camera3D.new()
+	c.fov = 40.0
+	c.far = 60.0
+	_loch.add_child(c)
+	c.look_at_from_position(_w(Vector3(90.0, 3.0, 2.2)), _w(Vector3(90.0, 2.95, -11.0)))
+	c.current = true
+	tr.texture = _loch.get_texture()
+	var l: Label = ui.lbl(17, Color(0.96, 0.88, 0.66), ui.font_i)
+	l.text = "Durchs Guckloch"
+	ui.place(l, Control.PRESET_TOP_RIGHT, -466, 386, -26, 410)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_hud.add_child(l)
+
+func _guck(dt: float) -> void:                # rund 20 Bilder je Sekunde reichen
+	if _loch == null or not is_instance_valid(_loch) or g.get_viewport().disable_3d:
+		return
+	_loch_t -= dt
+	if _loch_t <= 0.0:
+		_loch_t = 0.045
+		_loch.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 func _karten_neu() -> void:
 	if _hud == null or not is_instance_valid(_karten):
