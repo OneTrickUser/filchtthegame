@@ -1965,6 +1965,8 @@ func make_portraits(extra: Array = []) -> void:
 			"krummbein": m = Krummbein.bauen()
 			_: m = Leute.make(Leute.key(e[1])) if Leute.has(e[1]) else load(e[1]).instantiate()
 		vp.add_child(m)
+		if e[0] in ["myrte", "nick", "moench"]:
+			Gespenst.an(m, 0.0)
 		m.rotation.y = -0.25 if e[0] == "george" else 0.25
 		for q in 3:                       # erst die Haltung einnehmen lassen, dann den Kopf suchen
 			await get_tree().process_frame

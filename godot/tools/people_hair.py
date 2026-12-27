@@ -27,7 +27,7 @@ class Cards:
 # Stil: Länge (rel. Kopf), Anheben, Schwerkraft, Lagen-Dicke, Karten, Breite, Locken (Weite, Frequenz), Kämmrichtung
 ST = {"mop": ((.06, .115), .22, .13, .013, 1500, .010, (.12, 7), "mop"), "side": ((.05, .10), .10, .20, .008, 1500, .009, (.03, 6), "side"), "slick": ((.09, .15), .05, .15, .004, 1100, .011, (.01, 5), "slick"), "buzz": ((.012, .018), .6, .0, .002, 1100, .007, (0, 1), "ab"),
     "straight": ((.30, .40), .05, .34, .009, 1150, .016, (.015, 4), "part"), "vorhang": ((.17, .22), .05, .34, .008, 1000, .015, (.015, 4), "part"), "wild_lang": ((.24, .36), .45, .15, .034, 1050, .017, (.16, 10), "part"), "bob": ((.15, .19), .08, .32, .010, 850, .016, (.02, 5), "part"), "curly": ((.07, .12), .55, .06, .022, 1050, .014, (.42, 17), "mop"), "locken": ((.26, .42), .6, .12, .055, 1150, .018, (.40, 15), "part"),
-    "wild": ((.08, .15), .7, .05, .034, 850, .013, (.15, 8), "ab"), "zottel": ((.24, .38), .7, .12, .060, 1300, .020, (.28, 11), "part"), "alt_lang": ((.42, .56), .06, .30, .012, 850, .017, (.05, 5), "part"), "thin": ((.05, .09), .15, .15, .005, 420, .011, (.02, 5), "side"), "spiky": ((.05, .09), 1.4, .0, .030, 620, .012, (.05, 7), "ab"), "bun": ((.12, .16), .10, .03, .010, 1000, .014, (.01, 5), "slick"), "dutt": ((.10, .135), .03, .10, .005, 1700, .016, (.02, 5), "part"), "pony": ((.12, .17), .06, .02, .007, 1000, .014, (.01, 5), "slick")}
+    "wild": ((.08, .15), .7, .05, .034, 850, .013, (.15, 8), "ab"), "zottel": ((.24, .38), .7, .12, .060, 1300, .020, (.28, 11), "part"), "alt_lang": ((.42, .56), .06, .30, .012, 850, .017, (.05, 5), "part"), "thin": ((.05, .09), .15, .15, .005, 420, .011, (.02, 5), "side"), "spiky": ((.05, .09), 1.4, .0, .030, 620, .012, (.05, 7), "ab"), "bun": ((.12, .16), .10, .03, .010, 1000, .014, (.01, 5), "slick"), "dutt": ((.10, .135), .03, .10, .005, 1700, .016, (.02, 5), "part"), "pony": ((.12, .17), .06, .02, .007, 1000, .014, (.01, 5), "slick"), "zoepfe": ((.11, .16), .02, .0, .005, 1500, .013, (.01, 5), "zopf")}
 def haare(s, st):
     (l0, l1), lift, grav, thick, n, wid, (ca, cf), comb = ST[st]; hk = s.hk; b = s.hbvh; body = getattr(s, "rbvh", None) or BVHTree.FromPolygons([tuple(p) for p in s.ub[0]], [tuple(int(i) for i in t) for t in s.ub[1]]); C = Cards(); hc = s.hc; ub = getattr(s, "rob", s.ub[0]); part = .02 * hk if st not in ("alt_lang", "vorhang") else 0
     sel = (lambda c: scalp(s, c)) if st != "thin" else (lambda c: scalp(s, c) & ((c[:, 1] < s.ey + .062 * hk) | (c[:, 2] < s.ez - .15 * hk)))
@@ -41,6 +41,7 @@ def haare(s, st):
         if comb == "mop": cb = np.array([s.rng.normal() * .35 + .45, -.35, .75]) if front else np.array([nn[0] * .6, -.55, nn[2] * .5]) + s.rng.normal(size=3) * .25
         elif comb == "side": cb = np.array([(1. if r[0] > -.035 * hk else -1.) * .75, -.1, .35 if front else -.5]) if q[1] > .05 else np.array([0, -.7, -.45])
         elif comb == "slick": cb = np.array([-nn[0] * .3, .12 if front else -.25, -1.])
+        elif comb == "zopf": cb = nz(np.array([sg * .092 * hk, s.ey - .030 * hk, s.ez - .135 * hk]) - r) + np.array([0, .10, -.05]) * (q[1] > .03)
         elif comb == "part": cb = np.array([sg * (.95 if q[1] > .06 else .25), -.15 if q[1] > .06 else -.9, -.55 if front else -.25])
         else: cb = np.array([0, -.35, -.2]) + s.rng.normal(size=3) * .35
         d = nz(nn * lift + nz(cb)); p = r + nn * .001; pts = [p.copy()]; ph = s.rng.random() * 6.28; e1 = nz(np.cross(d, Y + X * .1)); e2 = nz(np.cross(d, e1)); m = max(3, int(L / seg)); face = comb in ("part",)
@@ -61,6 +62,15 @@ def haare(s, st):
             else:
                 o = s.rng.normal(size=2) * .010 * hk; L = s.rng.uniform(.17, .26) * hk; q = np.linspace(0, 1, 11); pts = c + np.stack([o[0] * (1 + 1.6 * q), o[1] * (1 - q) + .02 * hk * np.sin(q * 3) - L * q ** 1.4, -.045 * hk * np.sin(q * 2.2) + .01 * hk * np.sin(q * 9 + i)], 1); w = np.clip(q - .3, 0, .5)[:, None]; C.add(pts, .013 * hk, hb * (1 - w) + nb * w, s.rng.random(), ctr=c + Z * .05, dep0=.7)
         if st == "pony": s.tube([c + np.array([math.cos(a) * .014, math.sin(a) * .014, 0]) * hk for a in np.linspace(0, 6.28, 14, endpoint=False)], .005 * hk, hb, "Futter", 6, True)
+    if st == "zoepfe":      # zwei Rattenschwänze hinter den Ohren
+        for sg in (1., -1.):
+            c = np.array([sg * .092 * hk, s.ey - .030 * hk, s.ez - .135 * hk])
+            for i in range(150):
+                o = s.rng.normal(size=2) * .009 * hk; L = s.rng.uniform(.20, .29) * hk; q = np.linspace(0, 1, 11); aus = .055 * hk * np.sin(np.minimum(q * 2.4, 1.9)) * s.rng.uniform(.8, 1.2)
+                pts = c + np.stack([sg * aus + o[0] * (1 + 1.3 * q), o[1] + .030 * hk * np.sin(q * 2.6) - L * q ** 1.25, -.012 * hk * q + o[1] * .6 + o[0] * q * .8], 1)
+                pts = np.array([push(body, x, .010, np.array([0, x[1], s.HEAD["neck01"][2]])) if x[1] < s.neck + .04 * s.k else x for x in pts])
+                w = np.clip((s.neck + .05 * s.k - pts[:, 1]) / (.10 * s.k), 0, 1)[:, None]; C.add(pts, .013 * hk * s.rng.uniform(.8, 1.2), hb * (1 - w) + nb * w, s.rng.random(), tw=s.rng.normal() * .4, ctr=c - Y * .08 * hk)
+            s.tube([c + np.array([sg * .012, math.sin(a) * .017, math.cos(a) * .017]) * hk for a in np.linspace(0, 6.28, 16, endpoint=False)], .0055 * hk, hb, "Futter", 6, True)
     C.put(s, "Haare")
 def bart(s, st):
     hk = s.hk; C = Cards(); ny = s.ey - .040 * hk; my = s.ey - .072 * hk; hb, nb = s.bone(head=1.), s.bone(spine01=.6, spine02=.4); ch = getattr(s, "rbvh", None); ub = BVHTree.FromPolygons([tuple(p) for p in s.ub[0]], [tuple(int(i) for i in t) for t in s.ub[1]])

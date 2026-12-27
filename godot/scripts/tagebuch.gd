@@ -20,6 +20,7 @@ const TAGE := [
 	["bt_schnatz", ["Den Übungsschnatz gefangen. Ich. ARGUS FILCH. Mit den bloßen Händen. Potter hat zugeschaut, glaub ich. Hoff ich."]],
 	["bt", ["Einen Schulbesen geprüft. Von oben sieht das Schloss fast sauber aus.", "Geflogen. Freiwillig wäre übertrieben. Aber KEINER hat es gesehen, das ist die Hauptsache."]],
 	["tor", ["Torwache. Eine Unterschrift war von „Merlin“. Ich hab trotzdem kurz nachgeschaut, ob er auf der Liste steht.", "Zettel kontrolliert. „DARF NICHT“ ist der schönste Stempel, den wir haben. Ich hab ihn sauber gemacht. Mit der Zahnbürste."]],
+	["rohr", ["Rohrbruch im Mädchenklo. Myrte hat geweint, ich hab gedreht. Am Ende war einer von uns trocken.", "Wieder die Rohre. Wer so etwas baut, hat Rohre GEHASST. Oder Hausmeister."]],
 	["ku_dienst", ["Küchendienst. Zwölf Platten, drei Minuten, ein Geschirrtuch. Sie nennen mich „Sir“. Alle. Ununterbrochen.", "Das Essen oben war heute pünktlich. Rate mal, warum. Es rät ja keiner."]],
 	["ku_fisch", ["Fisch gegessen. Selbst gefangen, fremd gebraten. Mrs. Norris hat mir die Gräten überlassen."]],
 	["an_freund", ["Dem Riesenkraken einen Fisch gegeben. Er hat ihn angenommen. Mit ANSTAND. Bei dem lernt keiner was, der bringt es schon mit."]],

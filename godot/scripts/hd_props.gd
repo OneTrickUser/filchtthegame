@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -134,6 +134,14 @@ static func material(nm: String) -> Material:
 			"Glas_Kutsche": m = _s(Color(0.03, 0.03, 0.04), 0.05); m.emission_enabled = true; m.emission = Color(0.9, 0.5, 0.2); m.emission_energy_multiplier = 0.12
 			"Glas_Fern": m = _e(Color(0.5, 0.35, 0.15), Color(1.0, 0.66, 0.3), 2.6)
 			"Emaille": m = _s(Color(0.86, 0.84, 0.77), 0.28)
+			"Kupfer_Rohr": m = _p(Color(0.78, 0.42, 0.26), "rusty_metal_02", 3.0, 0.34, 0.16); m.metallic = 1.0
+			"Kupfer_Dunkel": m = _p(Color(0.40, 0.22, 0.14), "rusty_metal_02", 3.0, 0.5, 0.3); m.metallic = 0.9
+			"Rost": m = _p(Color(0.30, 0.17, 0.11), "rusty_metal_02", 5.0, 0.95, 1.0); m.metallic = 0.0
+			"Rot_Lack": m = _s(Color(0.52, 0.035, 0.025), 0.22); m.clearcoat_enabled = true
+			"Emaille_Weiss": m = _s(Color(0.88, 0.87, 0.82), 0.16)
+			"Gummi_Rot": m = _s(Color(0.36, 0.06, 0.04), 0.7)
+			"Gummi_Gelb": m = _s(Color(0.95, 0.66, 0.05), 0.32); m.clearcoat_enabled = true; m.clearcoat = 0.4; m.clearcoat_roughness = 0.25
+			"Gummi_Orange": m = _s(Color(0.88, 0.27, 0.03), 0.35)
 			"Gummi": m = _s(Color(0.03, 0.03, 0.03), 0.85)
 			"Papier": m = _s(Color(0.78, 0.7, 0.54), 0.95); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Wachs": m = _s(Color(0.86, 0.79, 0.62), 0.5); m.subsurf_scatter_enabled = true; m.subsurf_scatter_strength = 0.4

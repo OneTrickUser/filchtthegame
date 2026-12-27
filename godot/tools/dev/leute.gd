@@ -53,6 +53,7 @@ func _ready():
 				get_viewport().get_texture().get_image().save_png(OS.get_environment("OUTD")+"/"+ps+"_"+v+".png")
 			pu.model.queue_free(); await get_tree().process_frame; continue
 		var m := Leute.make(ps); add_child(m); var r := RigLeute.new(m, "npc")
+		if OS.get_environment("GEIST") != "": Gespenst.an(m)
 		var inf: Dictionary = m.get_meta("info"); var h: float = inf.h
 		r.idle_type = OS.get_environment("IDLE")
 		if OS.get_environment("SITZ") != "": r.sit = 1.0; r.seat_h = 0.46

@@ -71,3 +71,7 @@ K("p_james", GRY, 1.50, "#1c1410", "mop", iris="#6a4a2a", brille="rund", face={*
 K("p_sirius", GRY, 1.54, "#14100f", "wild_lang", iris="#6a7080", tie=0, haut="#dcae94", face={**duenn, "mouth/mouth-angles-up": .4, "eyebrows/eyebrows-angle-down": .3})
 K("p_remus", GRY, 1.50, "#7a5a38", "side", iris="#7a6a3a", narbe=2, haut="#d8a98e", face={**duenn, "mouth/mouth-angles-up": .2})
 K("p_peter", GRY, 1.38, "#a08458", "side", iris="#6a86a0", we=.8, rot=.5, haut="#e2b49c", face={**rund, "nose/nose-point-up": .6, "chin/chin-prominent-decr": .5})
+# Geister (Farbe nimmt ihnen erst das Spiel weg)
+K("geist_myrte", RAV, 1.46, "#2a1c14", "zoepfe", 1, iris="#5a5a5a", brille="gross", haut="#e0b8a4", face={"cheek/{}-cheek-volume-incr": .45, "mouth/mouth-angles-down": 1., "chin/chin-prominent-decr": .5, "nose/nose-scale-horiz-incr": .3})
+A("geist_nick", 1.86, "#4a4a5a", "#2e2e3a", "#5a4a3a", "wild_lang", age=.62, alt=.3, bart="ziege", stoff="samt", weste="#5a5468", hemd=1, kragen=2., knoepfe=8, rock="kleid", weit=.16, iris="#5a5a5a", haut="#dcb09a", face={**duenn, "nose/nose-scale-vert-incr": .4})
+A("geist_moench", 1.64, "#5a4430", "#3e2e20", "#6a5444", "thin", age=.66, alt=.2, breit=1.26, we=.95, stoff="wolle", weste="#4e3c2a", hemd=0, rock="kleid", kapuze=1, iris="#5a5a5a", haut="#dcae94", face={**rund, "mouth/mouth-angles-up": .8})
