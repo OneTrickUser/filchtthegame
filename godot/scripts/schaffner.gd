@@ -51,6 +51,7 @@ const KOFFER := ["Dreizehn linke Socken. Dobby wäre begeistert.", "Ein Käsebro
 
 var z: Expresszug
 var its: Array = []
+var koffer: Array = []           # { n, p, echt, auf, i, wagen }
 var leute: Array = []            # { g (Eintrag aus GAESTE), n: Npc, fertig }
 var figuren := {}
 var pk := {}
@@ -94,6 +95,7 @@ func run(_start := 0) -> void:
 func _fahrt() -> void:
 	pk = {}; fehler = 0; trevor = 0; treffer = 0; art = {}; uhr = 0.0; ansage = 40.0; ansage_i = 0
 	g.control_lock = true
+	_gepaeck()
 	if nur == "" or nur == "a":
 		await _kontrolle()
 	if nur == "" or nur == "b":
@@ -188,6 +190,9 @@ func _kleidung() -> void:          # Schaffnermütze auf den Kopf, Zange an die 
 	g.filch.lantern.hand.add_child(zange)
 	zange.position = Vector3(0, 0.03, 0.03)
 
+func _stimme(x: Array) -> void:
+	g.audio.speak(x[0], x[1])
+
 func _pfiff(p := 1.0) -> void:
 	g.audio.play("pfiff", -8.0, p)
 
@@ -234,7 +239,7 @@ func _kontrolle() -> void:
 	g.cine_end()
 	ui.show_hud(true)
 	g.control_lock = false
-	g.audio.speak("filch", "Die Fahrkarten, bitte!")
+	_stimme(["filch", "Die Fahrkarten, bitte!"])
 	ui.toast("Geh nach vorn in den ersten Wagen. An jedem besetzten Abteil: „Die Fahrkarten, bitte!“", 5.0)
 	kr = HdProps.make("Kroete", Vector3(-2.35, 0.0, E.wagen_z(3) + 6.9), 0.7, { "scale": 1.6 })
 	g.lnode(kr)
@@ -271,7 +276,7 @@ func _wagen(w: int) -> void:
 
 func _abteil(w: int, a: int) -> void:
 	g.control_lock = true
-	g.audio.speak("filch", "Die Fahrkarten, bitte!")
+	_stimme(["filch", "Die Fahrkarten, bitte!"])
 	var m := E.abteil(w, a)
 	g.place_actor(g.filch, Vector3(E.WAND_X + 0.05, 0.05, m.z), PI / 2)
 	g.cine_begin()
@@ -484,7 +489,7 @@ func _schwarzfahrer() -> void:
 		ui.fade(0.0, 0.2)
 	g.control_lock = true
 	await _sag([["filch", "So. Alle geknipst. Elf Karten."], ["erzaehler", "Mrs. Norris legt den Kopf schief. Sie zählt anders. Nach Herzschlägen."], ["filch", "VIERZEHN? Drei zu viel?!"], ["filch", "SCHWARZFAHRER! In MEINEM Zug!"]])
-	g.audio.speak("filch", "SCHWARZFAHRER!")
+	_stimme(["filch", "SCHWARZFAHRER!"])
 	g.control_lock = false
 	var gef := { "koffer": false, "klo": false, "drilling": false }
 	_koffer(gef)
@@ -499,16 +504,22 @@ func _schwarzfahrer() -> void:
 		_tafel(t)
 	pk["Schwarzfahrer"] = maxi(0, 30 - int(gef.get("fehl", 0)) * 2)
 
-func _koffer(gef: Dictionary) -> void:
-	var pl: Array = z.netze.filter(func(n): return n.wagen == 1)
-	var ko: Array = []
-	var ziel := 3 + randi() % 14
-	for i in pl.size():
-		if i % 3 == 1 and i != ziel:
+func _gepaeck() -> void:           # Koffer in den Netzen aller Wagen
+	for k in koffer:
+		if is_instance_valid(k.n):
+			k.n.queue_free()
+	koffer.clear()
+	for i in z.netze.size():
+		if i % 5 in [1, 4]:
 			continue
-		var k: Node3D = HdProps.make(["Koffer", "Koffer_B"][i % 2], pl[i].p, pl[i].yaw, { "size": Vector3(0.62, 0.24, 0.38) })
+		var e: Dictionary = z.netze[i]
+		var k: Node3D = HdProps.make(["Koffer", "Koffer_B"][i % 2], e.p, e.yaw, { "size": Vector3(0.62, 0.24, 0.38) })
 		g.lnode(k)
-		ko.append({ "n": k, "p": pl[i].p, "echt": i == ziel, "auf": false, "i": i })
+		koffer.append({ "n": k, "p": e.p, "echt": false, "auf": false, "i": i, "wagen": e.wagen })
+
+func _koffer(gef: Dictionary) -> void:
+	var ko: Array = koffer.filter(func(k): return k.wagen == 1)
+	ko[randi() % ko.size()].echt = true
 	gef["ko"] = ko
 	var oeffnen := func(k: Dictionary) -> void:
 		k.auf = true
@@ -728,6 +739,9 @@ func _dach() -> void:
 	_raeumen()
 	phase = "c"
 	z.zeige_dach(true)
+	for k in koffer:
+		if is_instance_valid(k.n):
+			k.n.visible = false
 	z.fahrt = 24.0
 	g._set_sky("dusk")
 	ton.volume_db = -9.0
