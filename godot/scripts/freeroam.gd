@@ -50,6 +50,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	add_child(boss)
 	boss.setup(g, self)
 	g.post = Dienstpost.new(g)
+	var tp := Prophet.new()
+	add_child(tp)
+	tp.setup(g)
 	wt = Wetter.new()
 	add_child(wt)
 	wt.setup(g, self)
@@ -653,6 +656,7 @@ func sleep_through() -> void:
 func set_daytime(day: bool) -> void:
 	if day:
 		Tagebuch.schreiben(g)
+		Prophet.drucken(g)
 		g.day += 1
 		g.day_done = {}
 		g.chapter_ref._day()

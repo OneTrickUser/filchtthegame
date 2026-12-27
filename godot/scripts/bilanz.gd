@@ -17,6 +17,7 @@ static func plus(g, k: String, n := 1.0) -> void:
 	var b: Dictionary = g.ruf.wege.get("bl", {})
 	b[k] = float(b.get(k, 0.0)) + n
 	g.ruf.wege["bl"] = b
+	Prophet.melde(k)
 
 static func wert(g, k: String) -> float:
 	return float(g.ruf.wege.get("bl", {}).get(k, 0.0)) if g.ruf else 0.0

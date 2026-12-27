@@ -40,6 +40,7 @@ const LISTE := [
 	["mister", "Es lebe Mister Norris", "Verbannt – und zehn Minuten später wieder da.", true],
 	["gaenge", "Ich kenn hier jedes Loch", "Alle Geheimgänge gefunden."],
 	["sammler", "Konfisziert & höchst gefährlich", "50 Sachen konfisziert.", false, 50],
+	["prophet", "Alles erlogen", "Siebenmal den Tagespropheten gelesen. Siebenmal aufgeregt.", false, 7],
 	["steh", "Stehaufmännchen", "Zehnmal ohnmächtig geworden. Zehnmal wieder aufgestanden.", false, 10],
 	["reich", "Kopfkissen voller Sickel", "100 Sickel auf einmal besessen."],
 	["monat", "Mitarbeiter des Monats", "Volles Ansehen bei den Lehrern."],
