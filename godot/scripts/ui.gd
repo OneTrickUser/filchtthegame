@@ -58,6 +58,7 @@ const SPEAKERS := {
 	"remus": ["Remus Lupin", Color(0.85, 0.75, 0.55)],
 	"peter": ["Peter Pettigrew", Color(0.8, 0.7, 0.6)],
 	"gryf": ["Godric Gryffindor", Color(0.92, 0.45, 0.32)], "sly": ["Salazar Slytherin", Color(0.55, 0.80, 0.55)], "huff": ["Helga Hufflepuff", Color(0.95, 0.80, 0.35)], "rav": ["Rowena Ravenclaw", Color(0.55, 0.68, 0.98)], "humble": ["Hankerton Humble", Color(0.88, 0.76, 0.58)], "peevesb": ["Peeves (gemalt)", Color(0.95, 0.65, 0.35)],
+	"s3": ["Theo Quirl", Color(0.85, 0.75, 0.55)],
 	"amycus": ["Amycus Carrow", Color(0.85, 0.42, 0.36)],
 	"alecto": ["Alecto Carrow", Color(0.90, 0.45, 0.50)],
 	"funk": ["Aus dem Radio", Color(0.95, 0.80, 0.45)],
