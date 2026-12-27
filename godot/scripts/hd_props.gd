@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -84,6 +84,19 @@ static func material(nm: String) -> Material:
 		m = HdMat.surf(MAT[nm][0], MAT[nm][1], o)
 	else:
 		match nm:
+			"Karton": m = _p(Color(0.52, 0.42, 0.28), "poly_wool_herringbone", 5.0, 0.95, 0.25)
+			"Spiegel": m = _s(Color(0.70, 0.71, 0.70), 0.10); m.metallic = 1.0
+			"Kordel": m = _s(Color(0.40, 0.31, 0.17), 0.95)
+			"Goldborte": m = _p(Color(0.55, 0.38, 0.12), "poly_wool_herringbone", 22.0, 0.5, 0.6); m.metallic = 0.5
+			"Milchglas": m = _e(Color(0.70, 0.74, 0.70), Color(0.9, 0.85, 0.7), 0.12); m.roughness = 0.45
+			"Lampe_Warm": m = _e(Color(0.95, 0.82, 0.58), Color(1.0, 0.68, 0.32), 2.0); m.roughness = 0.3; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Bohne_Rot": m = _s(Color(0.62, 0.05, 0.05), 0.25)
+			"Bohne_Gruen": m = _s(Color(0.16, 0.42, 0.10), 0.25)
+			"Bohne_Blau": m = _s(Color(0.10, 0.18, 0.52), 0.25)
+			"Bohne_Gelb": m = _s(Color(0.80, 0.58, 0.10), 0.25)
+			"Dach_Zug": m = _p(Color(0.10, 0.10, 0.105), "rusty_metal_02", 0.9, 0.62, 0.5); m.metallic = 0.35
+			"Stoff_Schaffner": m = _p(Color(0.045, 0.05, 0.09), "poly_wool_herringbone", 14.0, 0.95, 0.6)
+			"Leder_Schwarz": m = _p(Color(0.035, 0.033, 0.032), "brown_leather", 1.4, 0.7, 0.8); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Lack_Hellblau": m = _p(Color(0.2, 0.46, 0.62), "painted_plaster_wall", 0.8, 0.32, 0.08); m.clearcoat_enabled = true; m.clearcoat = 0.9; m.clearcoat_roughness = 0.1
 			"Lack_Weiss": m = _p(Color(0.72, 0.74, 0.72), "painted_plaster_wall", 0.8, 0.35, 0.08); m.clearcoat_enabled = true; m.clearcoat = 0.8; m.clearcoat_roughness = 0.12
 			"Chrom": m = _s(Color(0.75, 0.76, 0.78), 0.14); m.metallic = 1.0

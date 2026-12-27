@@ -26,6 +26,7 @@ var village: Village
 var seebad: Seebad
 var gasse: Gasse
 var zeltplatz: Zeltplatz
+var zug: Expresszug
 var map_view: MapView
 var has_map := false
 var dark_level := false
@@ -56,6 +57,7 @@ var cat_pinned := false
 var cat_frei := false         # das Kapitel lenkt die Katze selbst (Mrs. Norris auf der Flucht, 1973)
 var solo := false             # Katzennacht: nur Mrs. Norris ist unterwegs, Filch liegt im Bett
 var sneak_on := false
+var ducken_vorrang := false   # Zugdach: Ducken geht auch aus vollem Lauf
 var t := 0.0
 var last_say := -9.0
 var ansehen := 30.0
@@ -470,6 +472,7 @@ func _slot_labels() -> Array:
 # Bonusmodi: eigene Spielstände, die Geschichte bleibt unberührt. [Kapitel, Titel, Text, Schlüssel im Fortschritt, Bestwert-Art]
 const BONUS := [
 	[ERSTTAG, "Der erste Tag", "1973. Ein junger Filch, ein alter Hausmeister und ein Koffer, der miaut.", "erstertag", "%d von 100"],
+	[ZUGFAHRT, "Die Fahrkarten, bitte!", "1992. Filch ist Schaffner im Hogwarts-Express. Elf Karten, drei Schwarzfahrer, ein Dach.", "schaffner", "%d von 100"],
 	[EINKAUF, "Einkaufstag", "Filch in der Winkelgasse, mit vierzig Galleonen und ohne Zauberstab.", "einkaufstag", "%d von 100"],
 	[ZELT, "Platzwart", "Quidditch-Weltmeisterschaft 1994. Hunderttausend Zauberer, fünf Klos, ein Filch.", "platzwart", "%d von 100"],
 	[PROZESS, "Einspruch!", "Mrs. Norris steht vor dem Zaubergamot. Ihr Anwalt hat einen Mopp.", "prozess", "%d von 100"],
@@ -496,31 +499,31 @@ func _bonus() -> void:
 	var gr := GridContainer.new()
 	gr.columns = 3
 	gr.add_theme_constant_override("h_separation", 14)
-	gr.add_theme_constant_override("v_separation", 14)
+	gr.add_theme_constant_override("v_separation", 10)
 	v.add_child(gr)
 	for i in BONUS.size():
 		var e: Array = BONUS[i]
 		var b: Button = ui.button("", "")
-		b.custom_minimum_size = Vector2(486, 176)
+		b.custom_minimum_size = Vector2(486, 134)
 		b.pressed.connect(func(): ui.choice_made.emit(i))
 		gr.add_child(b)
-		var r: RichTextLabel = ui.rich(19, Color(0.2, 0.14, 0.08))
+		var r: RichTextLabel = ui.rich(18, Color(0.2, 0.14, 0.08))
 		r.set_anchors_preset(Control.PRESET_FULL_RECT)
-		r.offset_left = 184; r.offset_right = -12; r.offset_top = 12
+		r.offset_left = 140; r.offset_right = -8; r.offset_top = 6
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var wert = p.get(e[3])
 		if e[3] == "schicht":
 			wert = null if p.get("schicht", []).is_empty() else p.schicht[0].p
-		r.text = "[font_size=27][color=#7a1c10][b]%s[/b][/color][/font_size]\n%s\n[font_size=17][i]%s[/i][/font_size]" % [e[1], e[2], "Noch nicht gespielt" if wert == null else "Bestwert: " + e[4] % int(wert)]
+		r.text = "[font_size=25][color=#7a1c10][b]%s[/b][/color][/font_size]\n%s\n[font_size=16][i]%s[/i][/font_size]" % [e[1], e[2], "Noch nicht gespielt" if wert == null else "Bestwert: " + e[4] % int(wert)]
 		b.add_child(r)
-		var bi := TextureRect.new()       # Bild aus dem Spiel (assets/bilder/bonus.jpg, 3 × 3 Felder)
+		var bi := TextureRect.new()       # Bild aus dem Spiel (assets/bilder/bonus.jpg, drei Spalten zu 256 px)
 		var at := AtlasTexture.new()
 		at.atlas = load("res://assets/bilder/bonus.jpg")
 		at.region = Rect2(i % 3 * 256, i / 3 * 256, 256, 256)
 		bi.texture = at
 		bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bi.position = Vector2(7, 7)
-		bi.size = Vector2(162, 162)
+		bi.size = Vector2(120, 120)
 		bi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(bi)
 		if i == 0:
@@ -615,6 +618,7 @@ const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
 const ERSTTAG := 95       # Der erste Tag (Bonusgeschichte 1973), ebenso
 const EINKAUF := 94       # Einkaufstag in der Winkelgasse (Bonusgeschichte), ebenso
+const ZUGFAHRT := 90      # Die Fahrkarten, bitte! (Bonusgeschichte, Filch als Schaffner), ebenso
 const PROZESS := 91       # Einspruch! (Bonusgeschichte, Mrs. Norris vor Gericht), ebenso
 const SILVESTER := 92     # Silvester 1999 (Bonusgeschichte), ebenso
 const ZELT := 93          # Platzwart bei der Quidditch-Weltmeisterschaft (Bonusgeschichte), ebenso
@@ -624,6 +628,7 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	erfolge.neu()
 	ui.title_menu.visible = false
 	sneak_on = false
+	ducken_vorrang = false
 	cat_unten = false
 	if fresh:
 		ansehen = 30.0; conf = 0; arten = {}; collected = []; has_map = false; perks = {}
@@ -674,6 +679,12 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	if ch == ZELT:
 		load_level("zelt")
 		chapter_ref = Platzwart.new(self)
+		start_step = 0
+		await chapter_ref.run()
+		return
+	if ch == ZUGFAHRT:
+		load_level("express")
+		chapter_ref = Schaffner.new(self)
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -821,6 +832,7 @@ func load_level(which: String) -> void:
 	seebad = null
 	gasse = null
 	zeltplatz = null
+	zug = null
 	cam_roll = 0.0
 	castle = null
 	freeroam = null
@@ -878,6 +890,12 @@ func load_level(which: String) -> void:
 		_set_sky("moor")
 		audio.set_outdoors(true)
 		map_view.set_info(zeltplatz.map_info())
+	elif which == "express":
+		zug = Expresszug.new()
+		station = zug
+		zug.build(level_root)
+		_set_sky("express")
+		audio.set_outdoors(false)
 	elif which == "seebad":
 		seebad = Seebad.new()
 		station = seebad
@@ -975,6 +993,10 @@ const SKIES := {
 	"dusk": { "gi": 1.25, "top": Color(0.16, 0.3, 0.58), "mid": Color(0.5, 0.52, 0.68), "horizon": Color(1.0, 0.7, 0.47), "ground": Color(0.3, 0.24, 0.22), "energy": 1.0,
 		"dir": Vector3(-0.62, 0.42, 0.52), "disc": Color(1.0, 0.72, 0.42), "halo": 1.3, "moon": 0.0, "stars": 0.0, "cloud": 0.45, "lit": Color(1.0, 0.86, 0.72), "dark": Color(0.45, 0.4, 0.52),
 		"light": Color(1.0, 0.8, 0.6), "le": 2.5, "amb": 0.8, "exp": 1.05, "fog": Color(0.72, 0.58, 0.52), "fd": 0.0014, "fs": 0.08, "vd": 0.006, "va": Color(0.95, 0.88, 0.84), "sat": 1.08 },
+	# Nachmittag im Hogwarts-Express: Sonne schräg durch die Fenster
+	"express": { "gi": 1.1, "top": Color(0.18, 0.36, 0.66), "mid": Color(0.46, 0.60, 0.80), "horizon": Color(0.90, 0.84, 0.74), "ground": Color(0.32, 0.31, 0.27), "energy": 1.0,
+		"dir": Vector3(-0.72, 0.44, 0.34), "disc": Color(1.0, 0.90, 0.70), "halo": 0.9, "moon": 0.0, "stars": 0.0, "cloud": 0.46, "lit": Color(1.0, 0.97, 0.90), "dark": Color(0.54, 0.56, 0.62),
+		"light": Color(1.0, 0.89, 0.70), "le": 2.9, "amb": 1.1, "exp": 1.12, "fog": Color(0.76, 0.75, 0.70), "fd": 0.0016, "fs": 0.08, "vd": 0.004, "va": Color(0.96, 0.93, 0.88), "sat": 1.06 },
 	# Bahnhof, tagsüber leicht bewölkt
 	"station": { "gi": 1.0, "top": Color(0.22, 0.4, 0.68), "mid": Color(0.5, 0.63, 0.8), "horizon": Color(0.86, 0.87, 0.88), "ground": Color(0.35, 0.34, 0.33), "energy": 1.0,
 		"dir": Vector3(0.7, 0.62, 0.36), "disc": Color(1.0, 0.92, 0.78), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.62, "lit": Color(1.0, 0.98, 0.95), "dark": Color(0.55, 0.58, 0.65),
@@ -1078,6 +1100,8 @@ func make_npc(file: String, pos: Vector3, y: float, kind := "student") -> Npc:
 		n.ground = seebad.ground_at
 	elif gasse:
 		n.ground = gasse.ground_at
+	elif zug:
+		n.ground = zug.ground_at
 	elif zeltplatz:
 		n.ground = zeltplatz.ground_at
 	_map_name(n, file)
@@ -1278,7 +1302,7 @@ func _process(dt: float) -> void:
 		return
 	active.input_dir = dir
 	var running := can_move and Input.is_action_pressed("run") and dir.length() > 0.1
-	if running:
+	if running and not ducken_vorrang:
 		sneak_on = false
 	# Puste: wer leer ist, muss sich erst etwas erholen
 	if stamina <= 0.02:
@@ -1576,6 +1600,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == ZELT:
 		ui.toast("Überspringen? Das versuchen die Leute an der Kloschlange auch.", 2.0)
+		return false
+	if chapter == ZUGFAHRT:
+		ui.toast("Überspringen? Dieser Zug hält NICHT an allen Stationen. Sie schon.", 2.0)
 		return false
 	if chapter == PROZESS:
 		ui.toast("Einspruch! Hier wird NICHTS übersprungen.", 2.0)

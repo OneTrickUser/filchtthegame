@@ -57,6 +57,8 @@ const SPEAKERS := {
 	"sirius": ["Sirius Black", Color(0.75, 0.75, 0.9)],
 	"remus": ["Remus Lupin", Color(0.85, 0.75, 0.55)],
 	"peter": ["Peter Pettigrew", Color(0.8, 0.7, 0.6)],
+	"colin": ["Colin Creevey", Color(0.95, 0.80, 0.45)], "goyle": ["Gregory Goyle", Color(0.62, 0.72, 0.55)], "luna": ["Luna Lovegood", Color(0.80, 0.86, 1.0)], "ginny": ["Ginny Weasley", Color(1.0, 0.62, 0.35)],
+	"klo": ["Stimme aus dem WC", Color(0.7, 0.8, 0.6)], "gred": ["„Gred“ Weasley", Color(0.95, 0.5, 0.25)], "imbiss": ["Die Dame mit dem Imbisswagen", Color(0.98, 0.70, 0.45)],
 	"kind": ["Kind", Color(0.55, 0.75, 0.95)],
 	"ruestung": ["Die Rüstungen", Color(0.70, 0.76, 0.84)], "bones": ["Amelia Bones (Vorsitz)", Color(0.80, 0.66, 0.78)], "teller": ["Teller Nr. 7", Color(1.0, 0.72, 0.80)],
 	"wirtin": ["Mrs. Pickering (Pension Möwenblick)", Color(0.9, 0.65, 0.75)],

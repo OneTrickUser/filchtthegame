@@ -121,10 +121,10 @@ func _sag(zeilen: Array) -> void:      # im Test nur die erste Zeile
 # ---------------------------------------------------------------- Räume
 func _saal() -> void:
 	var a := annex
-	var stein: Material = HdMat.surf("block", Color(0.17, 0.18, 0.19), { "scale": 0.9 })
+	var stein: Material = HdMat.surf("block", Color(0.24, 0.25, 0.26), { "scale": 0.9 })
 	a.shell("gericht", a.M.wood_dark, stein, a.M.wood_dark)
 	a.leisten("gericht", a.M.trim, a.M.wood_dark)
-	a.raumlicht("gericht", Color(0.38, 0.40, 0.44), 0.9, [[Vector3(-72, 6.0, -46.0), 2.4, 13.0, Color(1.0, 0.86, 0.66)], [Vector3(-72, 5.0, -37.0), 1.5, 12.0], [Vector3(-78, 3.4, -42), 0.9, 6.0], [Vector3(-66, 3.4, -42), 0.9, 6.0]])
+	a.raumlicht("gericht", Color(0.46, 0.45, 0.46), 1.7, [[Vector3(-72, 6.0, -44.6), 5.2, 14.0, Color(1.0, 0.88, 0.70)], [Vector3(-72, 5.0, -37.0), 2.6, 12.0], [Vector3(-78, 3.4, -42), 1.6, 7.0], [Vector3(-66, 3.4, -42), 1.6, 7.0], [Vector3(-72, 2.6, -43.2), 1.5, 5.0, Color(1.0, 0.90, 0.76)], [Vector3(-74.6, 4.4, -47.6), 1.8, 7.0], [Vector3(-69.4, 4.4, -47.6), 1.8, 7.0]])
 	a.door_mesh(Vector3(-72, 0, -32.06), PI, 1.8, 2.8, "buero")
 	a.teppich(Vector3(-72, 0.012, -41.2), 7.4, 3.2, 0.0, Color(0.10, 0.03, 0.10), Color(0.16, 0.12, 0.05))
 	for x in [-81.7, -62.3]:

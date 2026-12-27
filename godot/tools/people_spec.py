@@ -64,6 +64,9 @@ A("g_koch", 1.06, "#cfc8b4", "#a89c82", "#000000", None, age=.84, elf=1, we=.80,
 # ----- Zaubergamot („Einspruch!“): die Vorsitzende
 A("g_bones", 1.72, "#4a1a3c", "#6a3a58", "#a8a49c", "bob", 1, age=.82, breit=1.08, we=.5, alt=.5, stoff="samt", weste="#38142e", kragen=1.8, hemd=0, brosche=1, brille="rund", lippe=.6, iris="#5a6a78", rot=.35, haut="#d8a890", kapuze=0, gang="f", face={"chin/chin-width-incr": .15, "cheek/{}-cheek-bones-incr": .4, "eyes/{}-eye-scale-incr": .3, "mouth/mouth-angles-down": .2, "mouth/mouth-scale-vert-incr": .3})
 
+# ----- Hogwarts-Express („Die Fahrkarten, bitte!“): die Dame mit dem Imbisswagen, seit 1830 im Dienst
+A("x_imbiss", 1.62, "#5a2a34", "#3a1a22", "#c4bcb0", "dutt", 1, age=.92, robe=0, breit=1.10, we=.75, alt=.75, hemd=1, weste="#6a2a34", iris="#7a9a5a", lippe=.8, rot=.9, haut="#dcae98", gang="f", face={**rund, "mouth/mouth-angles-up": .8, "chin/chin-width-incr": .3, "nose/nose-scale-horiz-incr": .3})
+
 # ----- Zeltplatz („Platzwart“, Quidditch-Weltmeisterschaft 1994)
 A("z_roberts", 1.76, "#4a4a34", "#3a3428", "#7a6a56", "side", age=.70, robe=0, hemd=1, tie=0, breit=1.05, we=.55, alt=.45, stoppel=.8, weste="#5a5638", knoepfe=5, iris="#5a6a5a", rot=.7, haut="#cf9a80", hut="topf", gang="m", schaft=.24, face={"nose/nose-scale-horiz-incr": .4, "mouth/mouth-angles-down": .3}, farben={"Hemd": ["leinen", "#8a7a5a"], "Hose": ["wolle", "#3a3a2c"], "Schuh": ["leder", "#1c2a1a"], "Hut": ["filz", "#4a4430"]})
 A("z_archie", 1.70, "#c8b8c4", "#a88a9a", "#e0dcd4", "thin", age=.97, alt=1., we=.35, breit=.96, robe=0, hemd=1, tie=0, bart="walross", rock="kleid", kleidweit=.10, weste="#d8b8c8", iris="#5a86b0", rot=.7, haut="#dcae98", gang="m", face={**hook, "mouth/mouth-angles-up": .4, "ears/{}-ear-scale-incr": .6}, farben={"Hemd": ["leinen", "#e4d4dc"], "Schuh": ["leder", "#5a3a24"]})
