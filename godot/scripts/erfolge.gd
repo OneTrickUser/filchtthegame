@@ -40,6 +40,7 @@ const LISTE := [
 	["mister", "Es lebe Mister Norris", "Verbannt – und zehn Minuten später wieder da.", true],
 	["gaenge", "Ich kenn hier jedes Loch", "Alle Geheimgänge gefunden."],
 	["sammler", "Konfisziert & höchst gefährlich", "50 Sachen konfisziert.", false, 50],
+	["fuehrung", "Fünf von fünf Eulen", "Eine Schlossführung mit 90 von 100 Punkten beendet. Alle Kinder wieder abgegeben.", true],
 	["chor", "Blech kann singen", "Das Mopplied mit 90 % dirigiert. Peeves summt es noch immer.", true],
 	["prophet", "Alles erlogen", "Siebenmal den Tagespropheten gelesen. Siebenmal aufgeregt.", false, 7],
 	["steh", "Stehaufmännchen", "Zehnmal ohnmächtig geworden. Zehnmal wieder aufgestanden.", false, 10],

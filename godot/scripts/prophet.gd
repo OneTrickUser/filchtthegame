@@ -36,6 +36,7 @@ const TITEL := [
 	["bt", "FLIEGENDER HAUSMEISTER GESICHTET", "Augenzeugen dachten zuerst an eine sehr große Fledermaus. Professor Snape bestreitet jede Verwandtschaft."],
 	["tor", "WER KOMMT NOCH REIN?", "Er liest jeden Zettel zweimal und glaubt keinem. Gestern stand am Tor von Hogwarts der strengste Mann des Landes."],
 	["stern", "NEUES STERNBILD ENTDECKT", "Es steht südlich des Drachen und sieht aus wie ein Mopp. Die Astronomische Gesellschaft bittet, das zurückzunehmen."],
+	["fuehrung", "HOGWARTS ZUM ANFASSEN", "Führungen durch das Schloss, geleitet von einem Mann, der Kinder nicht mag. Die Kinder lieben ihn. Experten sind ratlos."],
 	["chor", "BLECH SINGT, HAUSMEISTER WEDELT", "Vier Rüstungen und ein Mann mit Stock. Celestina Warbeck spricht von „ernster Konkurrenz“. Dann lachte sie. Dann nicht mehr."],
 	["schach", "MARMORKÖNIG GIBT AUF", "Er habe „noch nie einen Gegner gehabt, der zwischen den Zügen staubwischt“. Der König nimmt eine Auszeit."],
 	["rohr", "HOGWARTS UNTER WASSER", "Und mittendrin ein Mann mit Rohrzange. „Es tropft nicht“, sagt er. Es tropfte auf unseren Notizblock."],
@@ -155,6 +156,17 @@ func _knips(k: String) -> void:
 	if bw < 1.2:
 		laeuft = false
 		return
+	if g.world_env and g.world_env.environment:      # gleiche Stimmung, aber ohne die teuren Effekte
+		var e: Environment = g.world_env.environment.duplicate()
+		if e.sdfgi_enabled:
+			e.ambient_light_energy *= 0.35       # ohne Rückprall-Licht wären Innenräume sonst zu hell
+		e.sdfgi_enabled = false
+		e.volumetric_fog_enabled = false
+		e.ssil_enabled = false
+		e.ssao_enabled = false
+		e.ssr_enabled = false
+		e.glow_enabled = false
+		cam.environment = e
 	cam.look_at_from_position(best, f + Vector3(0, 1.15, 0))
 	var neu: Array = []
 	for i in BILDER:
