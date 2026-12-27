@@ -83,6 +83,7 @@ const LISTE := [
 	["zwei", "Die Zwei hält still", "Mrs. Norris hat bis Mitternacht nicht einmal gezuckt."],
 	["seifenkiste", "Kiste Zitrone", "Das Seifenkistenrennen nach Hogsmeade zu Ende gefahren."],
 	["seifensieg", "ERSTER! ICH!", "Das Seifenkistenrennen gewonnen. Preis: ein kaputtes Dach."],
+	["seifennacht", "Blind gewonnen", "Das Nachtrennen der Seifenkisten gewonnen."],
 	["seifenglatt", "Glatt wie Seife", "Ein ganzes Seifenkistenrennen ohne Kratzer und ohne Treffer."],
 	["schaffner", "Zurückbleiben, bitte!", "Den Hogwarts-Express als Schaffner nach Hogsmeade gebracht. Fast pünktlich."],
 	["knipser", "Oben rechts gelocht", "Elf Fahrkarten kontrolliert und keinen einzigen Fehler gemacht."],

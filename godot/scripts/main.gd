@@ -904,7 +904,7 @@ func load_level(which: String) -> void:
 		abfahrt = Abfahrt.new()
 		station = abfahrt
 		abfahrt.build(level_root)
-		_set_sky("express")
+		_set_sky("rennen")
 		audio.set_outdoors(true)
 	elif which == "express":
 		zug = Expresszug.new()
@@ -1013,6 +1013,10 @@ const SKIES := {
 	"express": { "gi": 1.1, "top": Color(0.18, 0.36, 0.66), "mid": Color(0.46, 0.60, 0.80), "horizon": Color(0.90, 0.84, 0.74), "ground": Color(0.32, 0.31, 0.27), "energy": 1.0,
 		"dir": Vector3(-0.72, 0.44, 0.34), "disc": Color(1.0, 0.90, 0.70), "halo": 0.9, "moon": 0.0, "stars": 0.0, "cloud": 0.46, "lit": Color(1.0, 0.97, 0.90), "dark": Color(0.54, 0.56, 0.62),
 		"light": Color(1.0, 0.89, 0.70), "le": 2.9, "amb": 1.1, "exp": 1.12, "fog": Color(0.76, 0.75, 0.70), "fd": 0.0016, "fs": 0.08, "vd": 0.004, "va": Color(0.96, 0.93, 0.88), "sat": 1.06 },
+	# Maitag auf der Rennstrecke (Seifenkisten): hohe Sonne, helle Tannen
+	"rennen": { "gi": 1.1, "top": Color(0.14, 0.34, 0.70), "mid": Color(0.42, 0.60, 0.84), "horizon": Color(0.86, 0.88, 0.86), "ground": Color(0.32, 0.33, 0.27), "energy": 1.0,
+		"dir": Vector3(-0.78, 0.62, -0.12), "disc": Color(1.0, 0.94, 0.80), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.44, "lit": Color(1.0, 0.99, 0.95), "dark": Color(0.58, 0.61, 0.68),
+		"light": Color(1.0, 0.93, 0.79), "le": 3.0, "amb": 1.9, "exp": 1.12, "fog": Color(0.74, 0.77, 0.76), "fd": 0.0010, "fs": 0.05, "vd": 0.0, "va": Color(0.96, 0.95, 0.90), "sat": 1.1 },
 	# Bahnhof, tagsüber leicht bewölkt
 	"station": { "gi": 1.0, "top": Color(0.22, 0.4, 0.68), "mid": Color(0.5, 0.63, 0.8), "horizon": Color(0.86, 0.87, 0.88), "ground": Color(0.35, 0.34, 0.33), "energy": 1.0,
 		"dir": Vector3(0.7, 0.62, 0.36), "disc": Color(1.0, 0.92, 0.78), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.62, "lit": Color(1.0, 0.98, 0.95), "dark": Color(0.55, 0.58, 0.65),

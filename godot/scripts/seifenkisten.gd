@@ -304,13 +304,14 @@ func _runde() -> void:
 	_kamera_hinter()
 	ui.fade(0.0, 0.3)
 	var bz := float(pd.get("seifenkiste_zeit", 0.0))
-	var c: int = await g.choose("Seifenkistenrennen", ["Großes Rennen", "Zeitfahren (allein gegen die Uhr)", "Hauptmenü"], ("Bestzeit: [b]%s[/b]\n" % _uhr(bz) if bz > 0.0 else "") + "[b]A/D[/b] lenken · [b]W[/b] kleinmachen (schneller) · [b]S[/b] bremsen\n[b]%s halten[/b] driften, danach gibt es Schub · [b]%s[/b] hüpfen · [b]%s[/b] Fundstück benutzen" % [_taste("run"), _taste("jump"), _taste("interact")], false)
-	if c == 2:
+	var c: int = await g.choose("Seifenkistenrennen", ["Großes Rennen", "Nachtrennen: nur Fackeln, und Fred hat eine ausgepustet", "Zeitfahren (allein gegen die Uhr)", "Hauptmenü"], ("Bestzeit: [b]%s[/b]\n" % _uhr(bz) if bz > 0.0 else "") + "[b]A/D[/b] lenken · [b]W[/b] kleinmachen (schneller) · [b]S[/b] bremsen\n[b]%s halten[/b] driften, danach gibt es Schub · [b]%s[/b] hüpfen · [b]%s[/b] Fundstück benutzen" % [_taste("run"), _taste("jump"), _taste("interact")], false)
+	if c == 3:
 		g.control_lock = true
 		g._restart(false)
 		await g.get_tree().create_timer(30.0).timeout
 		return
-	art = "zeit" if c == 1 else "rennen"
+	art = "zeit" if c == 2 else "rennen"
+	_nacht(c == 1)
 	raeder = maxi(0, await g.choose("Werkstatt: Räder", ["Karrenräder: von allem etwas", "Drahträder: schneller, aber sie rutschen", "Silberscheiben (von Draco „gefunden“): kleben am Boden, etwas langsamer"], "Filch hat drei Sätze Räder. Einer davon gehört sogar ihm.", false))
 	beiwerk = maxi(0, await g.choose("Werkstatt: Beiwerk", ["Mrs. Norris fährt mit: Fundstücke sind besser", "Ein Fass Seifenlauge: füllt sich von selbst nach", "Nachttopf als Helm: Filch trudelt nur halb so lange"], "Für mehr ist kein Platz. Filch hat gemessen.", false))
 	_start_ordnung()
@@ -329,6 +330,25 @@ func _runde() -> void:
 	await _countdown()
 	await _fahren()
 	await _ende()
+
+var _dunkel := false
+var _licht: SpotLight3D
+func _nacht(an: bool) -> void:
+	if an == _dunkel:
+		return
+	_dunkel = an
+	a.nacht(an)
+	g._set_sky("night" if an else "rennen")
+	if _licht == null:                       # Kutschlampen an Filchs Kiste
+		_licht = SpotLight3D.new()
+		_licht.light_color = Color(1.0, 0.80, 0.50)
+		_licht.light_energy = 9.0
+		_licht.spot_range = 34.0
+		_licht.spot_angle = 34.0
+		ich.leib.add_child(_licht)
+		_licht.position = Vector3(0, 0.75, 1.15)
+		_licht.rotation = Vector3(-0.10, PI, 0)
+	_licht.visible = an
 
 func _taste(x: String) -> String:
 	return g.settings.name_von(x)
@@ -1019,6 +1039,8 @@ func _ende() -> void:
 		g.erfolge.gib("seifenkiste", true)
 		if pl == 1:
 			g.erfolge.gib("seifensieg", true)
+			if _dunkel:
+				g.erfolge.gib("seifennacht", true)
 		if kratzer == 0 and treffer == 0:
 			g.erfolge.gib("seifenglatt", true)
 		g._store_progress(pd)

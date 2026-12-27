@@ -481,3 +481,56 @@ func _dreh(dt: float, t: float) -> void:
 		if k.n.visible:
 			k.n.rotation.y = t * 1.3 + k.s
 			k.n.position.y = k.y + 0.12 * sin(t * 2.2 + k.d)
+
+# ---------------- Nachtrennen: Fackeln am Straßenrand ----------------
+var fackeln: Node3D
+func nacht(an: bool) -> void:
+	if fackeln == null and an:
+		fackeln = Node3D.new()
+		root.add_child(fackeln)
+		var stab := CylinderMesh.new()
+		stab.top_radius = 0.045
+		stab.bottom_radius = 0.06
+		stab.height = 1.9
+		stab.radial_segments = 8
+		stab.material = HdProps.material("Holz_Dunkel")
+		var korb := CylinderMesh.new()
+		korb.top_radius = 0.15
+		korb.bottom_radius = 0.07
+		korb.height = 0.24
+		korb.radial_segments = 10
+		korb.material = HdProps.material("Eisen")
+		var pt: Array = []
+		var ph: Array = []
+		var i := 0
+		var s := start + 10
+		while s < ziel + 60:
+			var sd := 1.0 if i % 2 else -1.0
+			if absf(K[s]) > 0.012:                      # in Kurven stehen sie außen
+				sd = -signf(K[s])
+			var p := ort(s, sd * (W[s] + 1.5))
+			if absf(s - bruecke) < 18.0:
+				p = ort(s, sd * (W[s] + 0.1))
+			for e in [[stab, 0.95], [korb, 1.98]]:
+				var m := MeshInstance3D.new()
+				m.mesh = e[0]
+				fackeln.add_child(m)
+				m.position = p + Vector3.UP * float(e[1])
+				m.visibility_range_end = 160.0
+			pt.append(p + Vector3.UP * 2.02)
+			ph.append(_rng.randf() * TAU)
+			var l := OmniLight3D.new()
+			l.light_color = Color(1.0, 0.58, 0.24)
+			l.light_energy = 5.0
+			l.omni_range = 15.0
+			l.omni_attenuation = 1.3
+			l.distance_fade_enabled = true
+			l.distance_fade_begin = 110.0
+			l.distance_fade_length = 30.0
+			fackeln.add_child(l)
+			l.position = p + Vector3.UP * 2.5
+			i += 1
+			s += 24
+		HdProps.flammen(fackeln, pt, 1.5, 0.0, ph, 0.16)
+	if fackeln:
+		fackeln.visible = an
