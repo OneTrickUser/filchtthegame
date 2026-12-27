@@ -597,6 +597,7 @@ func sleep_through() -> void:
 # true = Tag, false = Nacht. Ein neuer Tag erneuert die Nebenjobs.
 func set_daytime(day: bool) -> void:
 	if day:
+		Tagebuch.schreiben(g)
 		g.day += 1
 		g.day_done = {}
 		g.chapter_ref._day()

@@ -29,6 +29,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   Zauberei. Sobald er wegsieht, wird gezaubert, geschwatzt, geschlafen oder abgehauen. Wo Mrs. Norris sitzt, traut sich keiner etwas
 - **Elternsprechtag** (freies Spiel ab Jahr 2, alle vier Tage): Drei Eltern warten im Korridor vor dem Büro, von Mrs. Weasley bis Lucius Malfoy.
   Schleimen, ehrlich sein oder ganz Filch bleiben: Jede Antwort hat Folgen für Sickel, Schüler und Lehrer
+- **Tagebuch** (Notizbuch, Reiter „Tagebuch“): Jeden Abend schreibt Filch auf, was an dem Tag wirklich passiert ist
 - **Kommissar Filch** (freies Spiel ab Jahr 2): kleine Kriminalfälle. Drei Spuren sichern, fünf Verdächtige verhören, Schuhe messen,
   von Mrs. Norris beschnuppern lassen, anklagen. Täter und Spuren sind jedes Mal neu
 - **Katzennacht** (Hauptmenü → Bonus): Filch liegt mit Drachenschnupfen im Bett, Mrs. Norris hütet das Schloss allein.
