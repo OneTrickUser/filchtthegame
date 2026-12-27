@@ -661,6 +661,7 @@ func _nachtwache() -> void:
 	g.place_actor(g.cat, Vector3(0.7, 0, -29.6), PI)
 	_licht.global_position = Vector3(1.6, 1.9, -29.0)
 	_licht.look_at(Vector3(0.1, 1.2, -31.2))
+	_licht.light_energy = 1.6                 # nur fürs Gespräch, danach kommt die Laterne neu
 	g.cine_begin()
 	g.cine_shot(Vector3(2.3, 1.55, -29.6), Vector3(0.1, 1.25, -31.0), 44.0)
 	await ui.fade(0.0, 0.6)
