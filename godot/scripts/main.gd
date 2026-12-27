@@ -1014,6 +1014,7 @@ func bubble(over: Node3D, text: String, sec := 2.6, h := 2.3) -> void:
 	if over.has_meta("blase") and is_instance_valid(over.get_meta("blase")):      # nie zwei Sätze derselben Figur übereinander
 		over.get_meta("blase").queue_free()
 	over.set_meta("blase", b)
+	b.add_to_group("sprechblase")
 	over.add_child(b)
 	if over != cat:
 		audio.speak_at(over, text)
@@ -1025,6 +1026,15 @@ func bubble(over: Node3D, text: String, sec := 2.6, h := 2.3) -> void:
 	tm.process_mode = Node.PROCESS_MODE_PAUSABLE
 	tm.timeout.connect(b.queue_free)
 	b.add_child(tm)
+
+# Spricht jemand direkt vor der Kamera, füllt der Satz sonst den halben Schirm
+func _blasen_groesse() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	for b: Label3D in get_tree().get_nodes_in_group("sprechblase"):
+		if b.visible:
+			b.scale = Vector3.ONE * clampf(b.global_position.distance_to(cam.global_position) / 4.2, 0.05, 1.0)
 
 func screen_pos(v: Vector3):
 	var cam := get_viewport().get_camera_3d()
@@ -1110,6 +1120,7 @@ func _process(dt: float) -> void:
 	t += dt
 	_vitals(dt)
 	Bilanz.tick(self, dt)
+	_blasen_groesse()
 	if map_view.is_open and not map_view.scripted and (ui.dialog_active or control_lock):
 		map_view.close()
 	var can_move := not control_lock and not ui.dialog_active and not map_view.is_open and not journal.is_open

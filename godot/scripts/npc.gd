@@ -88,6 +88,7 @@ func setup(scene_path: String, kind := "student", h := 1.95, fern := false) -> v
 	bubble.position.y = head_h + 0.35
 	bubble.visible = false
 	add_child(bubble)
+	bubble.add_to_group("sprechblase")
 
 # Anbauteil fest am Kopf (Bart, Maske): versatz ab der Mitte zwischen den Augen, x links, y hoch, z nach vorn (Gesichtsseite)
 func am_kopf(o: Node3D, versatz := Vector3.ZERO) -> void:

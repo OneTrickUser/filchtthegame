@@ -8,6 +8,7 @@ const DINGE := [
 	{ "id": "napf", "name": "Silbernapf für Mrs. Norris", "cost": 14, "info": "Steht im Korridor. Einmal trinken: Puste voll. (War mal ein Nachttopf.)" },
 	{ "id": "tonne", "name": "Mülltonne mit Aufschrift", "cost": 16, "info": "Einmal am Tag leeren: 3 Sickel. Was Schüler alles wegwerfen!" },
 	{ "id": "schild", "name": "Verbotsschild für den Hof", "cost": 18, "info": "Lehrer +3. Schüler lesen es sich gegenseitig vor." },
+	{ "id": "grammo", "name": "Grammophon fürs Büro", "cost": 22, "info": "Drei Platten. Und wenn keiner guckt: tanzen. Mit dem Mopp." },
 	{ "id": "banner", "name": "Banner „Hausmeister des Jahres“", "cost": 25, "info": "Ansehen +4. Selbst verliehen, selbst aufgehängt." },
 	{ "id": "denkmal", "name": "Denkmal: Argus Filch, Bronze", "cost": 80, "info": "Lebensgroß. Mit Mopp. Mit Katze. Mitten im Weg." },
 ]
@@ -16,6 +17,8 @@ const TONNE := Vector3(-3.5, 0, -17.4)
 const SCHILD := Vector3(3.2, 0, 17.0)
 const MATTE := Vector3(0, 0, -18.7)
 const NAPF := Vector3(-2.75, 0, -51.4)
+const GRAMMO := Vector3(1.85, Annex.Y0, -59.55)
+const PLATTEN := [["Walzer für einen Mopp", "theme", 1.0], ["Mitternacht im Korridor", "music", 1.0], ["Die Schicksalsschwestern (zu langsam)", "music", 0.72]]
 const SPRUECHE := ["Ist das FILCH? Freiwillig?", "Die Statue guckt mir nach. Die ECHTE Statue.", "Sie hat mehr Zähne als er.", "Mein Vater sagt, Dumbledore hat keine.", "Die Katze sieht gut aus.", "Wer hat das bezahlt?!", "Ich hab ihm Kaugummi an den Mopp geklebt. Pssst."]
 
 var g
@@ -104,8 +107,86 @@ func spawn() -> void:
 			g.stamina = 1.0
 			g.audio.play("schnurren", -4.0)
 			g.ui.toast("Puste voll. Es schmeckt nach Silber.", 1.6) }))
+	if hat("grammo") and is_instance_valid(platte):
+		its.append(g.add_interact({ "pos": GRAMMO + Vector3(-0.2, 0, -0.75), "r": 1.1, "who": "filch", "extra": true, "immer": true, "label": "Grammophon", "on_done": func(): await _grammo() }))
 	if hat("denkmal") and not g.dark_level and not g.day_done.has("sc_eule") and Wetter.wurf("eule%d-%d" % [int(g.chapter), g.day]) < 45 and kopf != Vector3.ZERO:
 		_eule()
+
+# ---------------- Grammophon ----------------
+var platte: AudioStreamPlayer3D
+var teller := false
+
+func _grammo() -> void:
+	var opts: Array = PLATTEN.map(func(p): return p[0])
+	if g.ruf.wege.has("bl") and g._progress().has("urlaub"):
+		opts.append("Meeresrauschen (Souvenir aus Klamm-on-Sea)")
+	var meer: int = 3 if opts.size() > 3 else -1
+	var tanz := -1
+	if platte.playing:
+		tanz = opts.size()
+		opts.append("Tanzen. Mit dem Mopp." if not g.day_done.has("sc_tanz") else "Noch ein Tänzchen")
+		opts.append("Ausmachen")
+	var c: int = await g.choose("Grammophon", opts, "[i]Der Trichter hat eine Beule. Der Klang auch.[/i]")
+	if c < 0:
+		return
+	if c == tanz:
+		await _tanz()
+		return
+	if tanz >= 0 and c == opts.size() - 1:
+		platte.stop()
+		g.audio.play("click", -4.0, 0.7)
+		return
+	g.audio.play("click", -4.0, 0.9)
+	platte.stream = load("res://audio/%s.wav" % ("meer" if c == meer else PLATTEN[c][1]))
+	platte.pitch_scale = 1.0 if c == meer else float(PLATTEN[c][2])
+	platte.play()
+
+# Eine Runde Walzer: Filch, Mopp, Katze
+func _tanz() -> void:
+	var f = g.filch
+	g.control_lock = true
+	g.cat_pinned = true
+	await g.ui.fade(1.0, 0.3)
+	var mitte := Vector3(0.9, Annex.Y0, -61.9)
+	g.place_actor(f, mitte + Vector3(0.45, 0.05, 0), 0.0)
+	g.place_actor(g.cat, Vector3(-0.9, Annex.Y0 + 0.05, -60.7), 2.2)
+	g.cine_begin()
+	g.cine_shot(Vector3(-2.3, Annex.Y0 + 1.75, -59.8), Vector3(0.8, Annex.Y0 + 1.0, -62.0), 52.0)
+	g.ui.fade(0.0, 0.5)
+	f.mopping = true
+	f.set_physics_process(true)
+	var tt := 0.0
+	while tt < 9.0 and not g.cine_skip and is_inside_tree():
+		await g.get_tree().process_frame
+		var d: float = minf(g.get_process_delta_time(), 0.05)
+		tt += d
+		var a := tt * 1.15
+		f.mopping = true
+		f.global_position = Vector3(mitte.x + cos(a) * 0.45, f.global_position.y, mitte.z + sin(a) * 0.45)
+		f.yaw = -tt * 2.3
+		f.model.rotation.y = f.yaw
+	f.mopping = false
+	if not is_inside_tree():
+		return
+	await g.say([["norris", "…"], ["filch", ["Das hast du nicht gesehen.", "Früher hab ich GEFÜHRT. Der Mopp führt besser.", "Eins, zwei, drei … eins, zwei … au. Knie."].pick_random()]])
+	g.cine_end()
+	g.cat_pinned = false
+	g.set_camera_behind(f)
+	if not g.day_done.has("sc_tanz"):
+		g.day_done["sc_tanz"] = 1
+		g.stamina = 1.0
+		g.hp = minf(100.0, g.hp + 10.0)
+		g.ui.toast("Ein bisschen leichter ums Herz. Und der Boden ist gewischt.", 2.6)
+
+# Solange die Platte läuft und man in Hörweite ist, schweigt die übrige Musik
+func _leiser(dt: float) -> void:
+	if platte == null:
+		return
+	var nah: bool = platte.playing and g.active.global_position.distance_to(platte.global_position) < 11.0
+	if nah or teller:
+		var ziel: float = -60.0 if nah else g.audio.music_db
+		g.audio.music.volume_db = move_toward(g.audio.music.volume_db, ziel, dt * 60.0)
+		teller = nah or absf(g.audio.music.volume_db - ziel) > 0.1
 
 func _eule() -> void:
 	klecks = Node3D.new()
@@ -134,6 +215,7 @@ func _eule() -> void:
 		g.add_ansehen(1.0, "Das Denkmal glänzt") }))
 
 func _process(dt: float) -> void:
+	_leiser(dt)
 	cd -= dt
 	if cd > 0.0 or g == null or g.state != "play" or not da.has("denkmal") or g.crowd == null or g.ui.dialog_active or g.turnier_an:
 		return
@@ -229,6 +311,20 @@ func _bauen(id: String) -> void:
 			_text(n, "Rennen · Zaubern · Frisbees mit Zähnen\nWasserbomben · Stinkbomben · Bomben\nLachen (laut) · Lachen (leise) · Grinsen\nauf den Rasen treten · den Rasen ansehen\nKröten ohne Leine · Weasleys (alle)", Vector3(0, 1.46, 0.048), 62, Color(0.08, 0.05, 0.03))
 			_text(n, "Zuwiderhandlung wird mit Freude bestraft.  A. Filch", Vector3(0, 0.98, 0.048), 54, Color(0.08, 0.05, 0.03), 0.00115, true)
 			_fest(SCHILD, Vector3(1.4, 2.1, 0.2))
+		"grammo":
+			n.position = GRAMMO
+			n.add_child(HdProps.make("Nachttisch", Vector3.ZERO, PI))
+			var nh := HdProps.mesh("Nachttisch").get_aabb().end.y
+			n.add_child(HdProps.make("Grammophon", Vector3(0, nh, 0), PI + 0.35, { "scale": 0.95 }))
+			platte = AudioStreamPlayer3D.new()
+			platte.bus = "Musik"
+			platte.unit_size = 5.0
+			platte.max_distance = 16.0
+			platte.attenuation_filter_cutoff_hz = 3200.0
+			platte.volume_db = -4.0
+			platte.position = Vector3(0, nh + 0.3, 0)
+			n.add_child(platte)
+			g.castle.add_box_collider({ "minX": GRAMMO.x - 0.3, "maxX": GRAMMO.x + 0.3, "minZ": GRAMMO.z - 0.3, "maxZ": GRAMMO.z + 0.3, "top": Annex.Y0 + nh + 0.3, "bottom": Annex.Y0 }, true, 5)
 		"banner":
 			n.position = Vector3(0, 4.75, -25.2)
 			_tuch(n)

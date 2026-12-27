@@ -80,7 +80,18 @@ func setup(game, f) -> void:
 	deko.add_child(HdProps.make("Kiste", Vector3(SITZ.x, y + SITZ.y - 0.01, SITZ.z), 0.1, { "scale": 0.62 }))
 	deko.add_child(HdProps.make("Eimer", Vector3(63.35, y + 0.13, 75.5), 0.6))
 	deko.add_child(HdProps.make("Wurmdose", Vector3(63.42, y + 0.13, 75.05), 0.2, { "scale": 1.15 }))
-	if _eis():
+	if not _eis():                          # der See plätschert leise ans Ufer
+		var pl := AudioStreamPlayer3D.new()
+		pl.stream = load("res://audio/meer.wav")
+		pl.bus = "Effekte"
+		pl.pitch_scale = 1.35
+		pl.volume_db = -14.0
+		pl.unit_size = 9.0
+		pl.max_distance = 42.0
+		pl.autoplay = true
+		deko.add_child(pl)
+		pl.position = Vector3(64.0, y, 79.0)
+	else:
 		deko.add_child(HdProps.make("Eisloch", Vector3(64.0, y - 0.085, 78.6), 0.4))
 	spawn()
 

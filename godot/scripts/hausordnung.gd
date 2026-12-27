@@ -58,7 +58,7 @@ func spawn() -> void:
 		return
 	_haengen(regel)
 	if regel == "":
-		it = g.add_interact({ "pos": ORT, "r": 1.4, "who": "filch", "label": "Eigene Regel aufhängen", "rang": 0.5, "on_done": func(): await _waehlen() })
+		it = g.add_interact({ "pos": ORT, "r": 1.4, "who": "filch", "label": "Eigene Regel aufhängen", "rang": 0.5, "cond": func(): return regel == "", "on_done": func(): await _waehlen() })
 
 func _process(_dt: float) -> void:
 	if it == null and regel == "" and zettel == null and Engine.get_process_frames() % 40 == 30 and g.state == "play" and offen():
@@ -117,6 +117,9 @@ func _waehlen() -> void:
 		g.audio.play("clank", -8.0 + i * 2.0, 1.3)
 		await g.wait(0.22)
 	regel = r.id
+	if it != null:                  # inzwischen neu aufgestellt (Tageswechsel, Neuladen)
+		g.remove_interact(it)
+		it = null
 	g.crowd.regel = regel
 	_haengen(regel, true)
 	await g.say([["filch", { "gruss": "„Sir“. Fünfundzwanzig Jahre hab ich darauf gewartet. SIR Filch.", "muell": "So. Und wenn sie's jetzt wieder fallen lassen, war's VORSATZ.", "huepfen": "Hüpfen verboten. Hüpft zwar keiner. Aber SICHER ist sicher.",
