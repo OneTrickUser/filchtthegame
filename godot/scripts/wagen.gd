@@ -105,7 +105,7 @@ func liste() -> Array:
 		return [{ "id": "auto", "title": "Etwas Hellblaues im Wald", "area": "grounds", "status": "done" if g.day_done.has("auto_weg") else "open", "pay": "Man wird sehen", "spawn": Callable(),
 			"desc": "Am Waldrand brummt es, und es ist kein Zentaur. Tagsüber anschleichen, bei Licht stillstehen, und dann: polieren. Es fasst Vertrauen (%d von 3)." % int(b.zahm) }]
 	return [{ "id": "auto", "title": "Das wilde Auto", "area": "grounds", "status": "done" if g.day_done.has("auto_weg") or g.day_done.has("auto") else "open", "pay": "1 Sickel je Teil, Trinkgeld im Taxi", "spawn": Callable(),
-		"desc": "Es steht tagsüber am Weg zu Hagrid. Müllrunde einmal am Tag, Taxi und Spazierfahrt immer. Nicht zu oft anstoßen, sonst wirft es einen hinaus. Bester Fang: %d Teile. Fahrgäste: %d." % [int(b.best), int(b.gaeste)] }]
+		"desc": "Es steht tagsüber am Weg zu Hagrid. Müllrunde einmal am Tag, Taxi, Spazierfahrt und Rennen gegen Hagrid immer. Nicht zu oft anstoßen, sonst wirft es einen hinaus. Bester Fang: %d Teile. Fahrgäste: %d. Siege gegen Hagrid: %d%s." % [int(b.best), int(b.gaeste), int(b.get("siege", 0)), (" (Bestzeit %d:%04.1f)" % [int(b.zeit) / 60, fmod(float(b.zeit), 60.0)]) if b.has("zeit") else ""] }]
 
 # ---------------- Bauen ----------------
 func _bauen() -> void:
@@ -483,9 +483,14 @@ func _wahl() -> void:
 	acts.append("taxi")
 	opts.append("Einfach fahren")
 	acts.append("frei")
+	opts.append("Rennen gegen Hagrid")
+	acts.append("rennen")
 	var c: int = await g.choose("Das wilde Auto", opts, "Es schnurrt. Auf dem Beifahrersitz liegt schon ein Katzenhaar.")
 	if c < 0:
 		return
+	if acts[c] == "rennen" and not buch().has("siege"):
+		buch()["siege"] = 0
+		await g.say([["erzaehler", "Am Zaun lehnt Hagrid. Neben ihm lehnt ein Motorrad. Beide sind zu groß."], ["hagrid", "Na, Argus? Schickes Auto. Hat Arthur auch immer gesagt, bevor's in' Baum geflogen is'."], ["filch", "Das ist ein DIENSTWAGEN."], ["hagrid", "Zwei Runden. Durch die Kürbisse. Wer verliert, mistet bei Seidenschnabel aus."], ["filch", "… Motorräder sind auf dem Gelände VERBOTEN."], ["hagrid", "Autos auch."], ["filch", "Zwei Runden."]])
 	await fahrt(acts[c])
 
 func fahrt(was: String) -> void:
@@ -529,15 +534,25 @@ func fahrt(was: String) -> void:
 		rest = ZEIT
 	elif auftrag == "taxi":
 		_naechster_gast()
+	elif auftrag == "rennen":
+		rennen = Rennen.new()
+		rennen.setup(g, self)
+		g.cam_yaw = yaw + PI
+		_cy = g.cam_yaw
+		_zeigen(0.0)
+		g.update_camera(1.0)
 	g.audio.play("motor", -4.0, 1.1)
 	g.ui.fade(0.0, 0.4)
-	g.ui.show_card("Das wilde Auto", { "muell": "Müllrunde", "taxi": "Taxi Filch", "frei": "Spazierfahrt" }[auftrag], { "muell": "Drüberfahren genügt. Der Kofferraum schnappt selbst.", "taxi": "Drei Fahrgäste. Anhalten, einladen, abliefern.", "frei": "Dienstlich. Rein dienstlich." }[auftrag], 2.0)
+	g.ui.show_card("Das wilde Auto", { "muell": "Müllrunde", "taxi": "Taxi Filch", "frei": "Spazierfahrt", "rennen": "Rennen gegen Hagrid" }[auftrag], { "muell": "Drüberfahren genügt. Der Kofferraum schnappt selbst.", "taxi": "Drei Fahrgäste. Anhalten, einladen, abliefern.", "frei": "Dienstlich. Rein dienstlich.", "rennen": "Zwei Runden. Zwölf Kürbistore. Ein Misthaufen." }[auftrag], 2.0)
 	g.ui.tip("[b]W/S[/b] Gas und Bremse · [b]A/D[/b] lenken · [b]Umschalt[/b] Vollgas · [b]Leertaste[/b] hüpfen · [b]E[/b] aussteigen", 7.0)
 	while not raus and is_inside_tree() and zustand == "faehrt":
 		await g.get_tree().process_frame
 		if auftrag == "muell" and (rest <= 0.0 or teile.is_empty()):
 			break
 		if auftrag == "taxi" and fahrten >= 3:
+			break
+		if rennen != null and rennen.fertig:
+			await g.get_tree().create_timer(1.8).timeout
 			break
 		if not da() or g.downed:
 			break
@@ -587,8 +602,15 @@ func _raus(geworfen: bool) -> void:
 		gast_n.queue_free()
 	gast_n = null
 	gast_da = false
+	var rn := {}
+	if rennen != null:
+		rn = { "fertig": rennen.fertig, "sieg": rennen.gewonnen, "zeit": rennen.zeit }
+		rennen.queue_free()
+		rennen = null
 	g.ui.fade(0.0, 0.4)
 	g.control_lock = false
+	if rn.get("fertig", false):
+		_rennen_ende(rn)
 	await _abrechnen(geworfen)
 
 func _aussteigeplatz() -> Vector3:
@@ -600,6 +622,23 @@ func _aussteigeplatz() -> Vector3:
 	return Vector3(platz.x + 2.5, _boden(platz.x, platz.z), platz.z)
 
 var gesammelt := 0
+var rennen: Rennen = null
+
+func _rennen_ende(rn: Dictionary) -> void:
+	var b := buch()
+	if rn.sieg:
+		b["siege"] = int(b.get("siege", 0)) + 1
+		var rekord: bool = not b.has("zeit") or float(rn.zeit) < float(b.zeit)
+		if rekord:
+			b["zeit"] = snappedf(rn.zeit, 0.1)
+		if not g.day_done.has("rennen"):
+			g.day_done["rennen"] = 1
+			g.add_sickel(8, "Rennen gewonnen")
+		g.ui.toast("Zeit: %d:%04.1f%s" % [int(rn.zeit) / 60, fmod(rn.zeit, 60.0), " · Bestzeit!" if rekord else ""], 3.4)
+		g.erfolge.gib("rennen")
+		g.bubble(g.filch, ["ERSTER! Ich! Seit 1973 zum ersten Mal ERSTER!", "Schaufel ist im Schuppen, Hagrid!", "Dienstwagen, Hagrid. DIENSTWAGEN."][mini(int(b.siege) - 1, 2)], 3.6)
+	else:
+		g.bubble(g.filch, ["Der hat ABGEKÜRZT! Durch die LUFT!", "Der Wagen zog nach links. Und nach rechts.", "Das war ein Aufwärmrennen. Für die Reifen."].pick_random(), 3.6)
 
 func _abrechnen(geworfen: bool) -> void:
 	var b := buch()
@@ -747,6 +786,11 @@ func _fahren(dt: float) -> void:
 	if g.ui.choice_panel != null or g.ui.dialog_active:
 		gas = 0.0
 		kurve = 0.0
+	if rennen != null and not rennen.gang(dt):
+		gas = 0.0
+		kurve = 0.0
+		if not rennen.fertig:
+			v = 0.0
 	var voll := 17.5 if Input.is_action_pressed("run") else 12.0
 	var luft := hoch > 0.02
 	# Antrieb
@@ -840,6 +884,8 @@ func _anstoss(e: int, _vorn: Vector3) -> void:
 	if absf(v) < 0.8:
 		v = 0.8 * (-1.0 if e < 2 else 1.0)
 	quer = 0.0
+	if rennen != null:
+		laune = maxf(laune, 45.0)              # im Rennen ist es Feuer und Flamme
 	if stoss_cd > 0.0 or w < 2.0:
 		return
 	stoss_cd = 0.9
@@ -875,6 +921,8 @@ func _aufgabe(dt: float) -> void:
 		"taxi":
 			_taxi(dt)
 			g.ui.set_objective("[b]Taxi Filch[/b]   Fahrgast %d von 3\n%s\n%s" % [mini(fahrten + 1, 3), ("%s will %s." % [gast[1], gast[4]]) if gast_da else "Hol %s ab. Anhalten genügt." % gast[1], lz])
+		"rennen":
+			pass
 		_:
 			g.ui.set_objective("[b]Spazierfahrt[/b]\n%s\n[b]E[/b]: aussteigen" % lz)
 

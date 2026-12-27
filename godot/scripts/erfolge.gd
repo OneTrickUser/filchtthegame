@@ -75,6 +75,7 @@ const LISTE := [
 	["krake", "Ein fester Händedruck", "Dem Riesenkraken dreimal einen Fisch gebracht. Er hat Danke gesagt. Mit dem Arm."],
 	["auto", "Sieben-neun-neun-null", "Das wilde Auto aus dem Verbotenen Wald gezähmt. Mit Politur."],
 	["muellabfuhr", "Müllabfuhr", "Auf einer einzigen Müllrunde alle sechzehn Teile erwischt."],
+	["rennen", "Kürbisrennen", "Hagrid und Sirius Blacks Motorrad geschlagen. In einem Ford. Mit Moos."],
 	["taxi", "Taxi Filch", "Sieben Fahrgäste abgeliefert. Die meisten am richtigen Ort."],
 	["tuev", "Amtlich geprüft", "Alle zehn Schulbesen geprüft und jeden Mangel erkannt. Einer hatte gar keinen."],
 	["schnatz", "Hundertfünfzig Punkte", "Den Übungsschnatz gefangen, den Madam Hooch seit 1987 sucht."],
