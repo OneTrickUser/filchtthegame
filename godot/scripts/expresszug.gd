@@ -149,7 +149,7 @@ func _wagen(w: int) -> void:
 		if i % 2 == 0:
 			_lampe(Vector3(GANG_X, 2.25, lz), 1.1, 4.6)
 	for i in 4:
-		_lampe(Vector3(1.05, 2.45, z + (1.5 - i) * TEIL), 0.9, 3.4)
+		_lampe(Vector3(1.05, 2.45, z + (1.5 - i) * TEIL), 1.9, 3.9)
 
 func _lampe(p: Vector3, e: float, r: float) -> void:
 	var o := OmniLight3D.new()

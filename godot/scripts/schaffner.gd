@@ -18,7 +18,7 @@ const GAESTE := [
 	{ "w": 1, "a": 2, "s": -1, "p": 0, "m": "g_draco", "wer": "draco", "n": "Draco Malfoy", "falsch": "preis", "karte": { "preis": "Mein Vater.", "vermerk": "Fensterplatz. Immer." },
 		"hallo": [["draco", "Wissen Sie, wer mein Vater ist?"], ["filch", "Steht nicht drauf. Hier steht nur, wer DU bist."], ["draco", "Doch. Steht drauf. Gucken Sie mal unter „Preis“."]],
 		"ertappt": [["filch", "„Preis: Mein Vater.“ Das ist keine WÄHRUNG!"], ["draco", "In unseren Kreisen schon."], ["filch", "Neun Sickel, drei Knuts. Oder dein Vater kommt her und schiebt den Zug."], ["draco", "… Hier. Wehe, das hört jemand."]] },
-	{ "w": 1, "a": 2, "s": 1, "p": 1, "m": "s2", "wer": "goyle", "n": "Gregory Goyle", "falsch": "siegel", "karte": { "siegel": "huhn", "vermerk": "ist echt" },
+	{ "w": 1, "a": 2, "s": 1, "p": 1, "m": "g_goyle", "wer": "goyle", "n": "Gregory Goyle", "falsch": "siegel", "karte": { "siegel": "huhn", "vermerk": "ist echt" },
 		"hallo": [["goyle", "Hab Karte."], ["filch", "Selbst gekauft?"], ["goyle", "Selbst GEMALT."], ["draco", "GOYLE!"], ["goyle", "Gekauft. Gekauft gemalt."]],
 		"ertappt": [["filch", "Das ist ein HUHN."], ["goyle", "Eule ist schwer."], ["filch", "… Das Huhn ist gut. Hat was. Vier Sickel Strafe."], ["goyle", "Echt? Ist gut?"], ["filch", "Klappe, Künstler."]] },
 	{ "w": 2, "a": 0, "s": -1, "p": 1, "m": "percy", "wer": "percy", "n": "Percy Weasley", "falsch": "", "karte": { "rand": "folie", "vermerk": "Vertrauensschüler. Bitte nicht knicken." },
@@ -88,7 +88,11 @@ func run(_start := 0) -> void:
 	g.level_root.tree_exiting.connect(func():
 		if g.get_tree().process_frame.is_connected(_bild_takt):
 			g.get_tree().process_frame.disconnect(_bild_takt))
-	await g.make_portraits([["imbiss", "res://models/x_imbiss.glb", 0.08, 0.24]])
+	var bilder: Array = [["imbiss", "res://models/x_imbiss.glb", 0.08, 0.24]]
+	for e in GAESTE:                          # wer eine Fahrkarte zeigt, bekommt auch ein Bild im Gespräch
+		if not g.ui.portraits.has(e.wer):
+			bilder.append([e.wer, "res://models/%s.glb" % e.m, 0.09, 0.23])
+	await g.make_portraits(bilder)
 	while true:
 		await _fahrt()
 

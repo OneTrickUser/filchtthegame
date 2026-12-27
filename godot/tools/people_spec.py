@@ -14,6 +14,7 @@ K("g_ron", GRY, 1.50, "#a8481c", "mop", iris="#4a7ab0", sommer=1., pulli="#5e141
 K("g_hermine", GRY, 1.42, "#5a3a20", "wild_lang", 1, iris="#6a4a2a", face=suess)
 K("g_neville", GRY, 1.42, "#5a3e26", "side", iris="#5a7a9a", face=rund, we=.75)
 K("g_draco", SLY, 1.44, "#dccf9e", "slick", iris="#8a9098", face={**spitz, **duenn}, haut="#e2b9a4")
+K("g_goyle", SLY, 1.50, "#2a1e16", "buzz", iris="#4a3a2a", we=.95, haut="#d8a88e", face={**rund, "chin/chin-width-incr": .8, "nose/nose-scale-horiz-incr": .5, "eyebrows/eyebrows-angle-down": .4})
 K("g_ginny", GRY, 1.38, "#a03e18", "straight", 1, iris="#6a5030", sommer=.9, face=suess, haut="#e0ae94")
 K("g_luna", RAV, 1.52, "#d8c68a", "straight", 1, iris="#8ab0d0", radieschen=1, face={"eyes/{}-eye-scale-incr": 1.}, haut="#e4bba6")
 K("g_cedric", HUF, 1.80, "#6a4628", "side", iris="#5a6a4a", age=.42, face={"chin/chin-width-incr": .3})

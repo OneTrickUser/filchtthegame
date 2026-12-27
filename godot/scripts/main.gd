@@ -2001,7 +2001,7 @@ func update_markers() -> void:
 	for m in markers:
 		var p = m.pos
 		var v: Vector3 = p.call() if p is Callable else p
-		m.node.visible = an == null or an.zone_of(v) == fz
+		m.node.visible = (an == null or an.zone_of(v) == fz) and not in_cine      # im Film stören sie nur
 		m.node.global_position = v + Vector3.UP * (m.h + sin(t * 3.0) * 0.15)
 		m.node.rotation.y = t * 1.5
 
