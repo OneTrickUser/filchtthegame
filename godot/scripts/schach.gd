@@ -283,6 +283,7 @@ func partie(i: int) -> void:
 	_npc_da()
 	g.cine_begin()
 	g.place_actor(g.filch, M0 + STAND, PI)
+	_lampe(false)
 	g.cine_shot(M0 + Vector3(-2.2, 2.3, 9.6), M0 + Vector3(0.6, 1.1, -5.5), 48.0)
 	await g.ui.fade(0.0, 0.4)
 	await g.ui.say(gegner.hallo)
@@ -309,6 +310,13 @@ func partie(i: int) -> void:
 	am_brett = true
 
 var am_brett := false
+var _lampe_alt := 0
+
+func _lampe(zurueck: bool) -> void:                              # beide Hände frei für Hammer und Magnet
+	if not zurueck:
+		_lampe_alt = g.filch.lantern_mode
+	g.filch.set_lantern_mode(_lampe_alt if zurueck else 2)
+
 
 func _npc_da() -> void:
 	if gegner.datei == "":
@@ -855,6 +863,7 @@ func _aufraeumen() -> bool:
 		return false
 	spiel = true
 	g.control_lock = true
+	_lampe(false)
 	var fertig := 0
 	if c == 0:
 		var sperre := Control.new()
@@ -896,6 +905,7 @@ func _aufraeumen() -> bool:
 	bruch.leeren()
 	for q in fig:
 		(fig[q] as Node3D).visible = true
+	_lampe(true)
 	g.place_actor(g.filch, M0 + Vector3(0, 0.05, Q * 4 + 2.2), PI)
 	g.set_camera_behind(g.filch)
 	g.control_lock = true
@@ -1050,6 +1060,7 @@ func _schluss(wie: String) -> void:
 		_: await g.ui.say([["koenig", "Unentschieden."], ["filch", "Zwei Stunden. Und keiner hat gewonnen. Wie beim Putzen."]])
 	await g.ui.fade(1.0, 0.35)
 	g.cine_end()
+	_lampe(true)
 	g.cat_pinned = false
 	if is_instance_valid(npc):
 		npc.queue_free()

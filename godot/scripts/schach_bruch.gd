@@ -485,7 +485,7 @@ func flicken(f: int) -> Array:
 		var ha: Vector3 = a.global_transform * Vector3(0.12, 1.00, 0.20) - s.M0 - PLATZ
 		_spannen(stange, ha, oben)
 		ring.scale = Vector3.ONE * (1.0 + 0.04 * sin(Time.get_ticks_msec() * 0.006)) * Vector3(1, 0.2, 1)
-		hud.text = ("%s ablegen, wenn das Stück über dem goldenen Ring hängt" if traegt else "%s: Magnet runter    ·    WASD oder Maus bewegt ihn    ·    Gesucht: " + ["", "das Mittelstück", "der Kopf"][mini(nr, 2)] + " vom " + String(WAS[absi(f)]).trim_suffix("n") + "    ·    Esc: lassen") % "Klick / E"
+		hud.text = ("%s ablegen, wenn das Stück über dem goldenen Ring hängt" if traegt else "%s: Magnet runter    ·    WASD oder Maus bewegt ihn    ·    Gesucht: " + ["", "das Mittelstück", "der Kopf"][mini(nr, 2)] + " vom " + WAS[absi(f)] + "    ·    Esc: lassen") % "Klick / E"
 	hud.queue_free()
 	var gut := stapel.size() == 3
 	if gut:
