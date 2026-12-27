@@ -226,7 +226,7 @@ func _bild_holen(id: String) -> void:
 	if g.ui.portraits.has(id):
 		return
 	if id == "koenig":
-		await g.make_portraits([["koenig", "", 0.0, 0.30]])
+		await g.make_portraits([["koenig", "", 0.12, 0.46]])
 
 func _feld_ort(q: int) -> Vector3:
 	return Vector3(((q & 7) - 3.5) * Q, TOP, (3.5 - (q >> 4)) * Q)
@@ -401,22 +401,28 @@ func _ui_bauen() -> void:
 	spruch_box.visible = false
 	knopf_katze = ui.button("Mrs. Norris läuft übers Brett", "")
 	knopf_katze.add_theme_font_size_override("font_size", 19)
+	knopf_katze.custom_minimum_size = Vector2(320, 44)
 	knopf_katze.focus_mode = Control.FOCUS_NONE
 	ui.place(knopf_katze, Control.PRESET_BOTTOM_RIGHT, -346, -86, -26, -38)
 	knopf_katze.pressed.connect(func(): katzenzug())
 	root.add_child(knopf_katze)
 	knopf_flick = ui.button("", "")
 	knopf_flick.add_theme_font_size_override("font_size", 19)
+	knopf_flick.custom_minimum_size = Vector2(320, 44)
 	knopf_flick.focus_mode = Control.FOCUS_NONE
 	ui.place(knopf_flick, Control.PRESET_BOTTOM_RIGHT, -346, -142, -26, -94)
 	knopf_flick.pressed.connect(func(): flickzug())
 	root.add_child(knopf_flick)
-	var hl: Label = ui.lbl(16, Color(0.9, 0.84, 0.7))
+	var hp := PanelContainer.new()
+	hp.add_theme_stylebox_override("panel", ui.dark(0.72))
+	hp.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	ui.place(hp, Control.PRESET_CENTER_BOTTOM, -400, -46, 400, -8)
+	root.add_child(hp)
+	var hl: Label = ui.lbl(17, Color(0.95, 0.89, 0.75))
 	ui.outline(hl, 5)
 	hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hl.text = "Figur anklicken, Feld anklicken   ·   oder Pfeiltasten + Enter   ·   K: Katze   ·   F: Figur flicken   ·   Esc: aufgeben"
-	ui.place(hl, Control.PRESET_CENTER_BOTTOM, -430, -32, 430, -8)
-	root.add_child(hl)
+	hp.add_child(hl)
 
 func _sagt(s: String, wer: String) -> void:
 	if spruch == null:
