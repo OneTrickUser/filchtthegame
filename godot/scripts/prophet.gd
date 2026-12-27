@@ -36,6 +36,7 @@ const TITEL := [
 	["bt", "FLIEGENDER HAUSMEISTER GESICHTET", "Augenzeugen dachten zuerst an eine sehr große Fledermaus. Professor Snape bestreitet jede Verwandtschaft."],
 	["tor", "WER KOMMT NOCH REIN?", "Er liest jeden Zettel zweimal und glaubt keinem. Gestern stand am Tor von Hogwarts der strengste Mann des Landes."],
 	["stern", "NEUES STERNBILD ENTDECKT", "Es steht südlich des Drachen und sieht aus wie ein Mopp. Die Astronomische Gesellschaft bittet, das zurückzunehmen."],
+	["chor", "BLECH SINGT, HAUSMEISTER WEDELT", "Vier Rüstungen und ein Mann mit Stock. Celestina Warbeck spricht von „ernster Konkurrenz“. Dann lachte sie. Dann nicht mehr."],
 	["schach", "MARMORKÖNIG GIBT AUF", "Er habe „noch nie einen Gegner gehabt, der zwischen den Zügen staubwischt“. Der König nimmt eine Auszeit."],
 	["rohr", "HOGWARTS UNTER WASSER", "Und mittendrin ein Mann mit Rohrzange. „Es tropft nicht“, sagt er. Es tropfte auf unseren Notizblock."],
 	["ku_dienst", "HAUSMEISTER IN DER KÜCHE", "Zwölf Platten, drei Minuten, kein einziges Haar. Die Hauselfen sprechen von einem Wunder. Einer weint noch."],

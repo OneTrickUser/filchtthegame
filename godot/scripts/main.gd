@@ -2115,6 +2115,7 @@ func make_portraits(extra: Array = []) -> void:
 				m = Node3D.new()
 				m.add_child(HdProps.make("Schach_Koenig", Vector3.ZERO))
 			"krummbein": m = Krummbein.bauen()
+			"ruestung": m = Armor.make()
 			_: m = Leute.make(Leute.key(e[1])) if Leute.has(e[1]) else load(e[1]).instantiate()
 		vp.add_child(m)
 		if e[0] in ["myrte", "nick", "moench"]:

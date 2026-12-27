@@ -23,6 +23,7 @@ const TAGE := [
 	["tor", ["Torwache. Eine Unterschrift war von „Merlin“. Ich hab trotzdem kurz nachgeschaut, ob er auf der Liste steht.", "Zettel kontrolliert. „DARF NICHT“ ist der schönste Stempel, den wir haben. Ich hab ihn sauber gemacht. Mit der Zahnbürste."]],
 	["stern", ["Auf dem Turm gewesen. Sterne geguckt. Man kann sie nicht wischen. Schade eigentlich.", "Ein Sternbild benannt. Professor Sinistra hat geseufzt. Vor Begeisterung, denke ich."]],
 	["fern", ["Durchs Fernrohr geschaut. Sie fühlen sich unbeobachtet. Das war einmal."]],
+	["chor", ["Chorprobe. Vier Rüstungen, ein Taktstock, keine Schüler. So sollte die ganze Schule sein.", "Dirigiert. Es ist wie Schimpfen, nur mit Applaus."]],
 	["schach", ["Schach gewonnen. Danach zwei Stunden Marmor zusammengekehrt. Es war beides schön.", "Gegen Stein gespielt. Der König redet zu viel. Aber er hört zu, wenn man wischt."]],
 	["rohr", ["Rohrbruch im Mädchenklo. Myrte hat geweint, ich hab gedreht. Am Ende war einer von uns trocken.", "Wieder die Rohre. Wer so etwas baut, hat Rohre GEHASST. Oder Hausmeister."]],
 	["ku_dienst", ["Küchendienst. Zwölf Platten, drei Minuten, ein Geschirrtuch. Sie nennen mich „Sir“. Alle. Ununterbrochen.", "Das Essen oben war heute pünktlich. Rate mal, warum. Es rät ja keiner."]],

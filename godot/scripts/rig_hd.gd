@@ -12,6 +12,9 @@ var besen := 0.0                 # reitet auf einem Besen, beide Hände am Stiel
 var angel := 0.0                 # sitzt und hält die Angelrute mit beiden Händen
 var angel_heb := 0.0             # Rute anheben (0 = Ruhe, 1 = steil)
 var angel_xf := Transform3D()
+var dirigent := false            # beide Arme folgen dirig_l / dirig_r (Modellraum), rechts mit Taktstock
+var dirig_l := Vector3(0.24, 1.15, 0.38)
+var dirig_r := Vector3(-0.24, 1.25, 0.40)
 var _heb := 0.0
 var _w := [0.0, 0.0]
 var _lean := 0.0
@@ -94,6 +97,12 @@ func animate(speed: float, dt: float, t: float) -> void:
 		wl = 1.0; wr = 1.0
 		lean = 0.10 - 0.22 * _heb
 		hp = 0.10
+	elif dirigent:
+		tl = dirig_l
+		tr = dirig_r
+		body.palm = [Vector3(-0.2, -0.45, 1.0).normalized(), Vector3(0.1, 0.1, 1.0).normalized()]
+		wl = 1.0; wr = 1.0
+		lean = 0.04
 	elif tinker:
 		tl = Vector3(0.12 + cos(t * 4.0) * 0.03, 0.98 + sin(t * 5.0) * 0.05, 0.42)
 		tr = Vector3(-0.12, 0.98 + cos(t * 5.0) * 0.06, 0.42 + sin(t * 4.0) * 0.03)
@@ -120,7 +129,7 @@ func animate(speed: float, dt: float, t: float) -> void:
 	if not is_zero_approx(wl): body.hand[0] = tl
 	if not is_zero_approx(wr): body.hand[1] = tr
 	var k := minf(1.0, dt * 9.0)
-	var gr := 1.0 if mopping or angel > 0.5 or (laterne_in_hand and not carrying and not tinker and idle_type != "wand") else 0.0
+	var gr := 1.0 if mopping or dirigent or angel > 0.5 or (laterne_in_hand and not carrying and not tinker and idle_type != "wand") else 0.0
 	body.griff = [lerpf(body.griff[0], 1.0 if mopping or angel > 0.5 else 0.0, k), lerpf(body.griff[1], gr, k)]
 	_w[0] = lerpf(_w[0], wl, k)
 	_w[1] = lerpf(_w[1], wr, k)
