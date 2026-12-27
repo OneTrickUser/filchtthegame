@@ -1,11 +1,12 @@
 # Zauberschach auf McGonagalls Riesenbrett (freies Spiel ab Jahr 2): dritter Stock, durch die Falltür. Echte Regeln, sechs Gegner,
-# geschlagene Figuren gehen wirklich zu Bruch. Einmal je Partie läuft Mrs. Norris übers Brett.
+# geschlagene Figuren gehen wirklich zu Bruch (Hammer, Bruchstücke, Magnet: schach_bruch.gd). Einmal je Partie läuft Mrs. Norris übers Brett.
 class_name Schach
 extends Node3D
 
 const TUER := Verboten.FALLTUER + Vector3(-1.1, 0.02, 0)
 const Q := 1.3                                        # Feldbreite
 const TOP := 0.10
+const STAND := Vector3(-3.2, 0.12, Q * 4 + 1.15)      # da steht Filch während der Partie
 const NAMEN := ["", "Schach_Bauer", "Schach_Springer", "Schach_Laeufer", "Schach_Turm", "Schach_Dame", "Schach_Koenig"]
 const KURZ := ["", "", "S", "L", "T", "D", "K"]
 const GEGNER := [
@@ -72,6 +73,8 @@ var bild_r: TextureRect
 var spruch_t := 0.0
 var knopf_katze: Button
 var rng := RandomNumberGenerator.new()
+var bruch: SchachBruch
+var knopf_flick: Button
 
 func setup(game, f) -> void:
 	g = game
@@ -122,6 +125,8 @@ func _bauen() -> void:
 	an.raumlicht("schach", Color(0.30, 0.30, 0.36), 0.62)
 	brett = Node3D.new()
 	add_child(brett)
+	bruch = SchachBruch.new(self)
+	add_child(bruch)
 	var hell := HdProps.material("Schach")
 	var dunkel := HdProps.material("Schach_Schwarz")
 	for l in 8:
@@ -226,13 +231,17 @@ func _bild_holen(id: String) -> void:
 func _feld_ort(q: int) -> Vector3:
 	return Vector3(((q & 7) - 3.5) * Q, TOP, (3.5 - (q >> 4)) * Q)
 
-func _figur(f: int, q: int) -> Node3D:
+func _figur(f: int, q: int, versatz: Array = []) -> Node3D:
 	var n := Node3D.new()
 	brett.add_child(n)
 	n.position = _feld_ort(q)
+	n.set_meta("f", f)
+	if versatz.size() == 3:                                    # geflickt: Bruchstücke, die der Magnetismus zusammenhält
+		n.set_meta("v", versatz)
+		n.add_child(bruch.ganz(f, versatz))
+		return n
 	var mi := HdProps.make(NAMEN[absi(f)], Vector3.ZERO, PI if f > 0 else 0.0, { "mat": { "Schach": HdProps.material("Schach" if f > 0 else "Schach_Schwarz") } })
 	n.add_child(mi)
-	n.set_meta("f", f)
 	return n
 
 func _stellen() -> void:                                      # Figuren zur aktuellen Stellung aufbauen
@@ -248,6 +257,8 @@ func _stellen() -> void:                                      # Figuren zur aktu
 
 # ---------------- Partie ----------------
 func _auswahl() -> void:
+	if not bruch.haufen.is_empty() and not await _aufraeumen():
+		return
 	var b := buch()
 	var s := int(b.stufe)
 	var opts: Array = []
@@ -266,14 +277,19 @@ func partie(i: int) -> void:
 	g.control_lock = true
 	await _bild_holen("koenig")
 	await g.ui.fade(1.0, 0.35)
+	bruch.neue_partie()
 	r.aufstellen()
 	_stellen()
 	_npc_da()
 	g.cine_begin()
-	g.place_actor(g.filch, M0 + Vector3(-3.2, 0.12, Q * 4 + 1.15), PI)
+	g.place_actor(g.filch, M0 + STAND, PI)
 	g.cine_shot(M0 + Vector3(-2.2, 2.3, 9.6), M0 + Vector3(0.6, 1.1, -5.5), 48.0)
 	await g.ui.fade(0.0, 0.4)
 	await g.ui.say(gegner.hallo)
+	if not buch().has("hammer"):
+		buch()["hammer"] = true
+		await g.ui.say([["filch", "Und wenn wir einen erwischen, dann hauen die den um, ja? Wie bei den Zauberern?"], ["koenig", "Mein Heer SCHLÄGT nur auf Befehl eines ZAUBERERS. Er ist ein … nun. Er hat andere Qualitäten."],
+			["filch", "Einen VORSCHLAGHAMMER hab ich."], ["koenig", "… Das wäre so eine."], ["filch", "Und wer setzt die hinterher wieder zusammen?"], ["koenig", "Zauberer sagen ‚Reparo‘."], ["filch", "Ich hab in jede Figur Eisenplatten geschraubt. Und einen MAGNETEN."], ["koenig", "In JEDE? Auch in … Darum klappere ich beim Rochieren."]])
 	g.ui.letterbox(false, 0.2)
 	_ui_bauen()
 	_kamera(true)
@@ -320,6 +336,9 @@ var kam := 0.0
 
 func _esc(i: int) -> void:
 	if i != -1 or not am_brett:
+		return
+	if bruch.spielt:
+		bruch.abbruch = true
 		return
 	if gewaehlt >= 0:
 		_abwaehlen()
@@ -386,10 +405,16 @@ func _ui_bauen() -> void:
 	ui.place(knopf_katze, Control.PRESET_BOTTOM_RIGHT, -346, -86, -26, -38)
 	knopf_katze.pressed.connect(func(): katzenzug())
 	root.add_child(knopf_katze)
+	knopf_flick = ui.button("", "")
+	knopf_flick.add_theme_font_size_override("font_size", 19)
+	knopf_flick.focus_mode = Control.FOCUS_NONE
+	ui.place(knopf_flick, Control.PRESET_BOTTOM_RIGHT, -346, -142, -26, -94)
+	knopf_flick.pressed.connect(func(): flickzug())
+	root.add_child(knopf_flick)
 	var hl: Label = ui.lbl(16, Color(0.9, 0.84, 0.7))
 	ui.outline(hl, 5)
 	hl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hl.text = "Figur anklicken, Feld anklicken   ·   oder Pfeiltasten + Enter   ·   K: Katze   ·   Esc: aufgeben"
+	hl.text = "Figur anklicken, Feld anklicken   ·   oder Pfeiltasten + Enter   ·   K: Katze   ·   F: Figur flicken   ·   Esc: aufgeben"
 	ui.place(hl, Control.PRESET_CENTER_BOTTOM, -430, -32, 430, -8)
 	root.add_child(hl)
 
@@ -414,6 +439,8 @@ func _zeigen() -> void:
 		tx += "%d.  %s   %s\n" % [i / 2 + 1, protokoll[i], protokoll[i + 1] if i + 1 < protokoll.size() else ""]
 	log_l.text = tx
 	knopf_katze.disabled = not katze_da or r.am_zug != 1 or laeuft_zug
+	knopf_flick.text = "Figur flicken: noch %d×" % bruch.vorrat()
+	knopf_flick.disabled = r.am_zug != 1 or laeuft_zug or s or _flick_wahl().is_empty()
 	_marken()
 
 func _marken() -> void:
@@ -506,8 +533,9 @@ func _zug(z: int) -> void:
 	r.spiele(z)
 	licht_letzt = [von, nach]
 	knopf_katze.disabled = true
+	knopf_flick.disabled = true
 	_marken()
-	if opfer >= 2 and rng.randf() < 0.6:                       # Großaufnahme, wenn eine Offiziersfigur fällt
+	if s == -1 and opfer and rng.randf() < (0.85 if opfer >= 2 else 0.4):                       # Großaufnahme, wenn eine Offiziersfigur fällt
 		var o := _feld_ort(nach)
 		var seite := -1.0 if o.x > 0 else 1.0
 		g.cine_shot(M0 + o + Vector3(seite * 3.4, 1.9, 2.6), M0 + o + Vector3(0, 0.75, 0), 46.0)
@@ -515,8 +543,16 @@ func _zug(z: int) -> void:
 		await _warte(0.25)
 	await _laufen(n, _feld_ort(von), _feld_ort(nach) if opfer == 0 else _feld_ort(nach) + (_feld_ort(von) - _feld_ort(nach)).normalized() * 0.55, f)
 	if opfer:
-		_zerlegen(opfer_q, s)
-		await _warte(0.28)
+		if s == 1:                                               # Filchs Figuren schlagen nicht. Filch schon.
+			await bruch.schlag(opfer_q, n)
+		else:
+			await bruch.angriff(n, _feld_ort(opfer_q), f)
+			_zerlegen(opfer_q, s, (_feld_ort(nach) - _feld_ort(von)).normalized())
+			await _warte(0.2)
+			if is_instance_valid(n):
+				n.basis = Basis.IDENTITY
+		if not is_instance_valid(n):
+			return
 		await _laufen(n, n.position, _feld_ort(nach), 1)
 	if not is_instance_valid(n):
 		return
@@ -592,21 +628,22 @@ func _laufen(n: Node3D, a: Vector3, b: Vector3, f: int) -> void:
 		if f == 2:
 			_staub(b, 0.5)
 
-func _zerlegen(q: int, s: int) -> void:                         # Figur auf Feld q geht zu Bruch
+func _zerlegen(q: int, s: int, vom := Vector3.ZERO) -> void:                         # Figur auf Feld q geht zu Bruch
 	var n: Node3D = fig.get(q)
 	if n == null:
 		return
 	fig.erase(q)
 	var f: int = n.get_meta("f")
 	var p := n.position
+	bruch.zerbrich(f, p, vom if vom != Vector3.ZERO else Vector3(0, 0, -s), n.get_meta("v") if n.has_meta("v") else [])
 	n.queue_free()
 	g.audio.play("splat", -5.0, 0.55)
 	g.audio.play("clank", -1.0, 0.42)
 	_staub(p, 1.3)
 	var mat := HdProps.material("Schach" if f > 0 else "Schach_Schwarz")
 	var hoch: float = [0, 1.1, 1.4, 1.6, 1.4, 1.8, 2.0][absi(f)]
-	for i in 11 + absi(f) * 2:
-		var o := HdProps.make("Schach_Brocken%d" % (i % 6), p + Vector3(rng.randf_range(-0.2, 0.2), rng.randf_range(0.15, hoch), rng.randf_range(-0.2, 0.2)), rng.randf() * TAU, { "scale": rng.randf_range(0.7, 1.9), "mat": { "Schach": mat } })
+	for i in 8 + absi(f):
+		var o := HdProps.make("Schach_Brocken%d" % (i % 6), p + Vector3(rng.randf_range(-0.2, 0.2), rng.randf_range(0.15, hoch), rng.randf_range(-0.2, 0.2)), rng.randf() * TAU, { "scale": rng.randf_range(0.4, 1.1), "mat": { "Schach": mat } })
 		brett.add_child(o)
 		var weg := Vector3(rng.randf_range(-1.3, 1.3), 0, rng.randf_range(-1.0, 1.0) - s * 0.7)
 		var zi := Vector3(p.x + weg.x, TOP + 0.05, p.z + weg.z)
@@ -739,14 +776,139 @@ func katzenzug() -> void:
 	if am_brett:
 		_zeigen()
 
+# Eine verlorene Figur mit dem Magneten zusammensetzen und wieder aufs Startfeld stellen. Kostet einen Zug. Die Dame nicht, die ist beleidigt.
+func _flick_wahl() -> Array:                                    # [Figur, Feld], die wertvollste zuerst
+	if bruch.vorrat() <= 0:
+		return []
+	for f in [4, 3, 2, 1]:
+		if not bruch.haufen.any(func(e): return e.f == f):
+			continue
+		var felder: Array = [16, 17, 18, 19, 20, 21, 22, 23] if f == 1 else { 4: [7, 0], 3: [5, 2], 2: [6, 1] }[f]
+		felder = felder.filter(func(q): return r.b[q] == 0)
+		if f == 1:
+			felder.sort_custom(func(a, b): return absf((a & 7) - 3.4) < absf((b & 7) - 3.4))
+		if not felder.is_empty():
+			return [f, felder[0]]
+	return []
+
+func flickzug() -> void:
+	if not am_brett or laeuft_zug or denkt or r.am_zug != 1 or bruch.spielt:
+		return
+	var w := _flick_wahl()
+	if r.im_schach(1) or w.is_empty():
+		_sagt("Jetzt? JETZT? Rette Er zuerst MICH!" if r.im_schach(1) else ("Es ist nichts zu flicken da." if bruch.vorrat() > 0 else "Erst wieder nach drei Volltreffern mit dem Hammer."), "koenig")
+		return
+	laeuft_zug = true
+	_abwaehlen()
+	root.visible = false
+	var v: Array = await bruch.flicken(w[0])
+	root.visible = true
+	kam = 0.0
+	_kamera(true)
+	laeuft_zug = false
+	if v.is_empty():
+		_zeigen()
+		return
+	bruch.holen(w[0])
+	bruch.geflickt += 1
+	fig[w[1]] = _figur(w[0], w[1], v)
+	_staub(_feld_ort(w[1]), 0.6)
+	g.audio.play("clank", -4.0, 0.5)
+	g.erfolge.gib("schach_magnet")
+	r._setz(w[1], w[0])
+	r.ep = -1
+	r.halb = 0
+	r.am_zug = -1
+	r.stapel.clear()
+	r.gesehen.append(r.schluessel())
+	licht_letzt = [w[1]]
+	var lage := r.lage()
+	protokoll.append(KURZ[w[0]] + "@" + SchachRegeln.name_von(w[1]) + ("#" if lage == "matt" else "+" if r.im_schach(-1) else ""))
+	_sagt({ "ron": "Der war doch TOT! Der war eben noch TOT!", "hermine": "Ist das … MAGNETISMUS? Das ist ja genial! Und verboten!", "mcgonagall": "Eisenplatten, Argus? In MEINEN Figuren?", "hagrid": "Och, da isser ja wieder!", "neville": "Oh, gut. Der tat mir so leid.", "norris": "Mrr?" }.get(gegner.id, "Mrr?"), gegner.id)
+	_zeigen()
+	if lage != "":
+		await _warte(1.0)
+		_schluss("gewonnen" if lage == "matt" else lage)
+	else:
+		_denken()
+
+# Nach der Partie: Was in Stücken liegt, fehlt auf dem Brett
+func _luecken() -> void:
+	for e in bruch.haufen:
+		for q in fig:
+			var n: Node3D = fig[q]
+			if n.visible and int(n.get_meta("f")) == int(e.f):
+				n.visible = false
+				break
+
+func _aufraeumen() -> bool:
+	var n := bruch.haufen.size()
+	var c: int = await g.choose("Das Heer liegt in Stücken", ["Selbst zusammensetzen (%s)" % ("eine Figur" if n == 1 else "%d Figuren, den Rest macht McGonagall" % 3 if n > 3 else "%d Figuren" % n), "Professor McGonagall um ein „Reparo“ bitten"],
+		"[i]%d Figuren sind kaputt.[/i]\nMit dem Magneten zusammengesetzt gibt es je Figur 2 Sickel, einmal am Tag." % n)
+	if c < 0:
+		return false
+	spiel = true
+	g.control_lock = true
+	var fertig := 0
+	if c == 0:
+		var sperre := Control.new()
+		g.ui.full.add_child(sperre)
+		var ab := func(i): if i == -1: bruch.abbruch = true
+		g.ui.choice_panel = sperre
+		g.ui.choice_made.connect(ab)
+		if g.dev_mode == "":
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		g.cine_begin()
+		g.ui.letterbox(false, 0.1)
+		var l := bruch.haufen.duplicate()
+		l.shuffle()
+		for e in l.slice(0, 3):
+			var v: Array = await bruch.flicken(e.f)
+			if v.is_empty():
+				break
+			fertig += 1
+			bruch.holen(e.f)
+			g.erfolge.gib("schach_magnet")
+			for q in fig:
+				if not (fig[q] as Node3D).visible and int(fig[q].get_meta("f")) == int(e.f):
+					fig[q].queue_free()
+					fig[q] = _figur(e.f, q, v)
+					break
+		g.ui.choice_made.disconnect(ab)
+		g.ui.choice_panel = null
+		sperre.queue_free()
+		if g.dev_mode == "":
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+		await g.ui.fade(1.0, 0.3)
+		g.cine_end()
+		if fertig and not g.day_done.has("schach_flick"):
+			g.day_done["schach_flick"] = 1
+			g.add_sickel(fertig * 2, "Figuren geflickt")
+	else:
+		await g.ui.fade(1.0, 0.3)
+	var rest := bruch.haufen.size()
+	bruch.leeren()
+	for q in fig:
+		(fig[q] as Node3D).visible = true
+	g.place_actor(g.filch, M0 + Vector3(0, 0.05, Q * 4 + 2.2), PI)
+	g.set_camera_behind(g.filch)
+	g.control_lock = true
+	await g.ui.fade(0.0, 0.3)
+	if rest:
+		g.audio.play("harfe", -8.0)
+		await g.ui.say([["mcgonagall", "Reparo."], ["filch", "%s. In EINER Sekunde." % ("Eine Figur" if rest == 1 else "%d Figuren" % rest)], ["mcgonagall", "Ihre sind schöner geworden, Argus." if fertig else "Beim nächsten Mal dürfen Sie, Argus."]])
+	g.control_lock = false
+	spiel = false
+	return true
+
 func _input(e: InputEvent) -> void:
-	if not am_brett or g.state != "play":
+	if not am_brett or g.state != "play" or bruch.spielt:
 		return
 	if e is InputEventMouseMotion or (e is InputEventMouseButton and e.pressed and (e as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT):
 		var q := _feld_unter((e as InputEventMouse).position)
 		if q >= 0:
 			zeiger = q
-			if e is InputEventMouseButton and not knopf_katze.get_global_rect().has_point((e as InputEventMouse).position):
+			if e is InputEventMouseButton and not knopf_katze.get_global_rect().has_point((e as InputEventMouse).position) and not knopf_flick.get_global_rect().has_point((e as InputEventMouse).position):
 				feld_klick(q)
 				get_viewport().set_input_as_handled()
 		return
@@ -763,6 +925,9 @@ func _input(e: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif (e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_K) or (e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_Y):
 		katzenzug()
+		get_viewport().set_input_as_handled()
+	elif (e is InputEventKey and e.pressed and not e.echo and (e as InputEventKey).physical_keycode == KEY_F) or (e is InputEventJoypadButton and e.pressed and (e as InputEventJoypadButton).button_index == JOY_BUTTON_X):
+		flickzug()
 		get_viewport().set_input_as_handled()
 
 func _feld_unter(p: Vector2) -> int:
@@ -885,6 +1050,7 @@ func _schluss(wie: String) -> void:
 	npc = null
 	r.aufstellen()
 	_stellen()
+	_luecken()
 	for m in marken:
 		m.queue_free()
 	marken.clear()
@@ -912,6 +1078,10 @@ func _schluss(wie: String) -> void:
 			g.add_sickel(4, "Schachmatt")
 		g.day_done["schach"] = 1
 		g.erfolge.gib("matt")
+		if bruch.volltreffer >= 6:
+			g.erfolge.gib("schach_hammer")
+		if bruch.geflickt > 0:
+			g.erfolge.gib("schach_flick")
 		if gegner.id == "ron":
 			g.erfolge.gib("schach")
 	await g.ui.fade(0.0, 0.4)

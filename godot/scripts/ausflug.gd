@@ -1497,7 +1497,7 @@ func _heim() -> void:
 	var tw: Tween = g.create_tween()
 	tw.tween_property(ton, "volume_db", -15.0, 1.6)
 	dd.visible = false
-	g.cine_shot(o + Vector3(1.5, 1.05, 2.2), o + Vector3(0.2, 0.9, -0.5), 40.0)
+	g.cine_shot(o + Vector3(1.7, 1.25, 2.7), o + Vector3(0.2, 1.0, -0.4), 46.0)
 	await _warte(2.0)
 	await _sag([["filch", "… Wrrr … Er … er BRUMMT?"], ["filch", "Er hat gar keinen Stecker drin. Mrs. Norris. ER HAT GAR KEINEN STECKER DRIN."], ["norris", "Prrrrr."], ["erzaehler", "Er hat nie herausgefunden, warum. Er hat auch niemanden gefragt."]])
 	await ui.fade(1.0, 0.8)

@@ -137,4 +137,60 @@ for n in range(6):
             if e > 0: v.co -= nn * e
         v.co = Vector((v.co.x * .10 * R(.97, 1.03), v.co.y * .085, v.co.z * .075))
     o = obj("br", bm, "Schach"); smooth_by_angle(o, 22); prop("Schach_Brocken%d" % n)
+# ---- Echte Bruchstücke: jede Figur wird an gezackten Flächen durchgeschnitten, in jeder Bruchfläche steckt eine Eisenplatte (für Filchs Magneten)
+# Ursprung = Achse, auf halber Höhe des Stücks. Dieselben Höhen stehen in scripts/schach.gd (TEILE).
+from mathutils import noise
+TEILE = {"Bauer": [0, .30, .74, 1.17], "Springer": [0, .30, .80, 1.62], "Laeufer": [0, .42, .98, 1.75], "Turm": [0, .44, .86, 1.20], "Dame": [0, .50, 1.10, 1.82], "Koenig": [0, .56, 1.12, 2.12]}
+def zack(x, y, n): return noise.noise(Vector((x * 9 + n * 7.3, y * 9 - n * 3.1, n * 2.7))) * .055 + noise.noise(Vector((x * 26 + n, y * 26, 3.3))) * .018
+def schnitt(bm, h, n, oben):      # behält den Teil über (oben) bzw. unter h; Bruchfläche mit eigenem Material (Index mi)
+    for v in bm.verts: v.co.z -= zack(v.co.x, v.co.y, n)
+    r = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-5, plane_co=(0, 0, h), plane_no=(0, 0, 1), clear_outer=not oben, clear_inner=oben)
+    ed = [e for e in r["geom_cut"] if isinstance(e, bmesh.types.BMEdge) and e.is_valid and e.is_boundary]
+    alt = set(bm.faces); bmesh.ops.holes_fill(bm, edges=ed, sides=0); neu = [f for f in bm.faces if f not in alt]
+    t = bmesh.ops.triangulate(bm, faces=neu)["faces"]
+    for _ in range(2):
+        innen = list({e for f in t for e in f.edges if all(q in t for q in e.link_faces)}); vor = set(bm.faces) - set(t)
+        bmesh.ops.subdivide_edges(bm, edges=innen, cuts=1, use_grid_fill=False); t = [f for f in bm.faces if f not in vor]; t = bmesh.ops.triangulate(bm, faces=t)["faces"]
+    for v in bm.verts: v.co.z += zack(v.co.x, v.co.y, n)
+    return t
+def platte(x, y, z, r=.052):
+    lathe("pl", (x, y - .012, z), [(r, 0), (r, .020), (r * .85, .026), (0, .026)], "Schach_Eisen", 20)
+    for a in range(3): ei((x + r * .55 * C(a * 2.09), y + .014, z + r * .55 * S(a * 2.09)), (.009, .006, .009), "Schach_Eisen", 8, 5)
+for nm, hs in TEILE.items():
+    q = bpy.data.objects["Schach_" + nm]
+    for i in range(len(hs) - 1):
+        bm = bmesh.new(); bm.from_mesh(q.data); bm.transform(q.matrix_world)
+        mats = [m.name for m in q.data.materials] + ["Schach_Bruch"]; bi = len(mats) - 1; mitte = (hs[i] + hs[i + 1]) / 2
+        cap = []
+        if i > 0: cap += schnitt(bm, hs[i], hs[i] * 10, True)
+        if i < len(hs) - 2: cap += schnitt(bm, hs[i + 1], hs[i + 1] * 10, False)
+        for f in cap:
+            if f.is_valid: f.material_index = bi; f.smooth = False
+        bmesh.ops.translate(bm, vec=(0, 0, -mitte), verts=bm.verts)
+        o = obj("t", bm, mats)
+        if i > 0: platte(0, hs[i] - mitte + zack(0, 0, hs[i] * 10) - .008, 0)
+        if i < len(hs) - 2: platte(0, hs[i + 1] - mitte + zack(0, 0, hs[i + 1] * 10) + .004, 0)
+        prop("Schach_%s_T%d" % (nm, i))
+# ---- Vorschlaghammer: Stiel entlang +y (Ursprung = Stielende), Kopf quer (z)
+tube("st", [(0, 0, 0), (.004, .30, 0), (-.003, .62, 0), (0, .98, 0)], [.021, .018, .018, .023], "Holz_Dunkel", 14); lathe("kn", (0, 0, 0), [(0, -.012), (.022, -.008), (.028, .01), (.024, .035), (.018, .05)], "Holz_Dunkel", 16)
+for y in (.10, .135, .17, .205): ring_ = [(.0205 * C(a), y + .012 * a / 6.28, .0205 * S(a)) for a in [i / 14 * 2 * pi for i in range(15)]]; tube("bd", ring_, .006, "Leder", 6)
+bm = bmesh.new()
+for z, w in ((-.165, .052), (-.150, .062), (-.105, .062), (-.075, .050), (-.045, .056), (.045, .056), (.075, .050), (.105, .062), (.150, .062), (.165, .052)):
+    for k in range(8): a = (k + .5) / 8 * 2 * pi; bm.verts.new(V(w * 1.08 * C(a), .925 + w * 1.08 * S(a), z))
+bm.verts.ensure_lookup_table()
+for i in range(9):
+    for k in range(8): bm.faces.new((bm.verts[i * 8 + k], bm.verts[i * 8 + (k + 1) % 8], bm.verts[i * 8 + 8 + (k + 1) % 8], bm.verts[i * 8 + 8 + k]))
+bm.faces.new(bm.verts[0:8]); bm.faces.new(bm.verts[72:80]); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); o = obj("ko", bm, "Schach_Eisen"); bevel(o, .004, 2, 25); smooth_by_angle(o, 30)
+prop("Vorschlaghammer")
+# ---- Hufeisenmagnet (Pole nach unten, Ursprung = Polfläche), rot mit blanken Polen, oben Öse
+bg = [(.15 * C(a), .27 + .15 * S(a), 0) for a in [i / 20 * pi for i in range(21)]]
+def eck(P, w, d, m):
+    q = []
+    for i, p in enumerate(P):
+        a = Vector(P[min(i + 1, len(P) - 1)]) - Vector(P[max(i - 1, 0)]); a.normalize(); nx, ny = -a.y, a.x
+        q.append([(p[0] + nx * w * s, p[1] + ny * w * s, d * t) for s, t in ((-1, -.8), (-.8, -1), (.8, -1), (1, -.8), (1, .8), (.8, 1), (-.8, 1), (-1, .8))])
+    return loft(q, m, 40)
+eck([(.15, .10, 0), (.15, .18, 0)] + bg + [(-.15, .18, 0), (-.15, .10, 0)], .045, .045, "Magnet_Rot")
+for s in (-1, 1): B(s * .15, .05, 0, .088, .10, .088, "Schach_Eisen", .006)
+tube("oe", [(.035 * C(a), .495 + .035 * S(a), 0) for a in [i / 24 * 2 * pi for i in range(24)]], .011, "Schach_Eisen", 8, True); prop("Hufeisenmagnet")
 export(OUT)

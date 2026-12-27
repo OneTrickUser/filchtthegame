@@ -315,6 +315,10 @@ static func material(nm: String) -> Material:
 			"Schach": m = _p(Color(0.66, 0.61, 0.51), "marble_01", 0.9, 0.34, 0.25)
 			"Schach_Schwarz": m = _p(Color(0.115, 0.105, 0.115), "marble_01", 0.9, 0.24, 0.25)
 			"Schach_Gold": m = _p(Color(0.80, 0.58, 0.24), "rusty_metal_02", 2.5, 0.32, 0.12); m.metallic = 1.0
+			"Schach_Bruch": m = _p(Color(0.80, 0.76, 0.68), "painted_plaster_wall", 3.0, 0.95, 0.9)
+			"Schach_Bruch_S": m = _p(Color(0.25, 0.23, 0.25), "painted_plaster_wall", 3.0, 0.95, 0.9)
+			"Schach_Eisen": m = _p(Color(0.42, 0.42, 0.44), "rusty_metal_02", 3.0, 0.42, 0.3); m.metallic = 0.85
+			"Magnet_Rot": m = _s(Color(0.62, 0.04, 0.03), 0.38)
 			"Schach_Dunkel": m = _s(Color(0.05, 0.045, 0.045), 0.6)
 			"Grabmarmor": m = _p(Color(0.93, 0.92, 0.89), "marble_01", 0.7, 0.28, 0.3)
 			"Maske_Silber": m = _s(Color(0.62, 0.63, 0.66), 0.34); m.metallic = 0.9
