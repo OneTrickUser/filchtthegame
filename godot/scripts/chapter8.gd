@@ -154,12 +154,12 @@ func step_erlasse(_fresh: bool) -> void:
 		g.set_camera_behind(g.filch)
 		g.cam_yaw -= 0.4 * signf(p.x)      # Kamera zur Gangmitte, sonst steht eine Statue davor
 		g.control_lock = false
-	um.queue_free()
+	g.geht(um)
 	var um2 := npc("g_umbridge", g.filch.global_position + Vector3(-1.6, 0, 1.4), 0.0)
 	um2.face_point(g.filch.global_position)
 	await g.say([["umbridge", "Vorzüglich, Argus. Ich darf doch Argus sagen?"], ["filch", "Sie dürfen ALLES sagen. Steht in Nummer 23."],
 		["umbridge", "Hihihi. Es gibt da Schüler, die sich … heimlich treffen. Finden Sie heraus, wo."]])
-	um2.queue_free()
+	g.geht(um2)
 	g.add_ansehen(4.0 - minf(3.0, aua * 0.4), "Fünf Erlasse, %d Daumen" % aua)
 	g.add_sickel(10, "Hammerzulage")
 
@@ -322,7 +322,7 @@ func _beschatten() -> bool:
 		await g.wait(0.8)
 		await ui.fade(1.0, 0.5)
 	for n in leute:
-		n.queue_free()
+		g.geht(n)
 	if ende.v < 0:
 		ui.fade(0.0, 0.5)
 		g.control_lock = false
@@ -505,7 +505,7 @@ func _ueberfahrt(sumpf: Node3D, floss: Node3D, fahrt: int, rng: RandomNumberGene
 	g.audio.play("pickup")
 	if g.dev_mode != "":
 		print("Fahrt %d: %.0f s, %d× nass" % [fahrt + 1, t, nass])
-	gast.queue_free()
+	g.geht(gast)
 	return lohn
 
 # ================================================================ 3: Das Feuerwerk
@@ -623,7 +623,7 @@ func step_feuerwerk(_fresh: bool) -> void:
 		l.light_energy = 9.0
 		l.create_tween().tween_property(l, "light_energy", 0.0, 0.7)
 		var n: Node3D = best.n
-		g.get_tree().create_timer(1.5).timeout.connect(func(): if is_instance_valid(n): n.queue_free())
+		g.get_tree().create_timer(1.5).timeout.connect(func(): if is_instance_valid(n): g.geht(n))
 		if randf() < 0.45 and st.n < ZIEL - 2:
 			neu.call(p + Vector3(0.8, 0.2, 0))
 			neu.call(p + Vector3(-0.8, 0.2, 0))
@@ -697,7 +697,7 @@ func step_feuerwerk(_fresh: bool) -> void:
 		x.queue_free()
 	for e in liste:
 		if is_instance_valid(e.n):
-			e.n.queue_free()
+			g.geht(e.n)
 	g.add_ansehen(4.0, "Achtzehn Knaller erlegt")
 	g.add_sickel(12, "Gefahrenzulage")
 
@@ -723,7 +723,7 @@ func step_ab(_fresh: bool) -> void:
 	var du := npc("g_dumbledore", Vector3(-1.4, 0, -26.4), 0.4)
 	await g.say([["dumbledore", "Argus. Mir ist aufgefallen, dass die Wände … rosa Meinungen haben."], ["filch", "Ich kann sie abnehmen, Sir. Aber Nummer 29 …"], ["dumbledore", "Auch Nummer 29, Argus."],
 		["filch", "Darf ich sie wenigstens BEHALTEN? Fürs Büro? Überm Bett?"], ["dumbledore", "Wenn Sie alle acht in einer Minute abhaben: ja."], ["filch", "HALTEN SIE MEINE LATERNE."]])
-	du.queue_free()
+	g.geht(du)
 	g.control_lock = false
 	var st := { "n": 0 }
 	var its: Array = []
@@ -774,9 +774,9 @@ func step_ab(_fresh: bool) -> void:
 	await ui.say([["erzaehler", "Hinter der Rüstung hervor kommt Professor McGonagall. Sie hat zwei halbe Kokosnüsse in der Hand."], ["mcgonagall", "Das bleibt unter uns, Argus."], ["filch", "Professor … DAS war die schönste Regelwidrigkeit, die ich je gesehen habe."]])
 	g.control_lock = true
 	await ui.fade(1.0, 1.1)
-	um.queue_free()
+	g.geht(um)
 	for n in rahmen:
-		n.queue_free()
+		g.geht(n)
 	g.cine_end()
 	ui.show_hud(false)
 	g.control_lock = true

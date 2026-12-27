@@ -427,7 +427,7 @@ func still() -> void:
 		tun.setup(m, true)
 		m.grounds = Grounds.new()
 		m.lnode(m.grounds)
-		m.grounds.build(m, true)
+		m.grounds.build(m, OS.get_environment("SOMMER") == "")
 		m.freeroam = FreeRoam.new()
 		m.lnode(m.freeroam)
 		m.freeroam.setup(m, an, m.grounds)

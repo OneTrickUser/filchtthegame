@@ -96,7 +96,7 @@ func _night() -> void:
 	if g.crowd:
 		for n in g.crowd.npcs:
 			if is_instance_valid(n.npc):
-				n.npc.queue_free()
+				g.geht(n.npc)
 		for gr in g.crowd.groups:
 			if gr.it != null:
 				g.remove_interact(gr.it)
@@ -271,7 +271,7 @@ func step_library(fresh: bool) -> void:
 			m.scale.x = -1.0 if side.v < 0.0 else 1.0
 		await g.get_tree().process_frame
 	g.audio.play("clank", -6.0, 0.6)
-	ghost.queue_free()
+	g.geht(ghost)
 	await g.say([
 		["filch", "Weg. Zur Tür raus und weg. Na warte. Irgendwann stolperst du über deinen eigenen Umhang."],
 		["norris", "Mrrrau."],
@@ -585,15 +585,15 @@ func step_detention(fresh: bool) -> void:
 			ui.set_objective(obj % picked.n)
 		for k in kids:
 			if is_instance_valid(k.npc) and k.npc.arrived():
-				k.npc.queue_free()
+				g.geht(k.npc)
 		if is_instance_valid(hag) and hag.arrived():
-			hag.queue_free()
+			g.geht(hag)
 		await g.get_tree().process_frame
 	for k in kids:
 		if is_instance_valid(k.npc):
-			k.npc.queue_free()
+			g.geht(k.npc)
 	if is_instance_valid(hag):
-		hag.queue_free()
+		g.geht(hag)
 	await g.say([
 		["filch", "Drei Stück. Leuchten wie kleine Laternen. Ab in den Kessel damit."],
 		["erzaehler", "Aus dem Wald dringt ein Schrei. Ein ziemlich hoher. Klingt nach einem Malfoy."],

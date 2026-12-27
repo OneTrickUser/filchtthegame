@@ -81,7 +81,7 @@ func _night() -> void:
 	if g.crowd:
 		for n in g.crowd.npcs:
 			if is_instance_valid(n.npc):
-				n.npc.queue_free()
+				g.geht(n.npc)
 		for gr in g.crowd.groups:
 			if gr.it != null:
 				g.remove_interact(gr.it)
@@ -297,7 +297,7 @@ func step_pumpkins(fresh: bool) -> void:
 	await g.say([["filch", "Vier Kürbisse. Gerade. Sauber. Wehe, einer fasst sie an."]])
 	g.add_ansehen(4, "Kürbisse aufgestellt")
 	if is_instance_valid(hagrid):
-		hagrid.queue_free()
+		g.geht(hagrid)
 	pile.queue_free()
 
 # Schale bricht in Stücke, Fruchtfleisch und Kerne spritzen, alles rollt aus. Gibt die liegenden Teile zurück.
@@ -535,7 +535,7 @@ func step_alarm(fresh: bool) -> void:
 			st.n += 1
 			upd.call()
 			g.bubble(g.filch, ["Ab in den Schlafsaal! Sofort!", "Troll-Alarm! Lauf, du Wurm!", "Rein mit dir, aber zackig!",
-				"Runter von meiner Treppe! Schlafsaal!", "Was stehst du hier rum? Troll! LAUF!", "Von der Insel runter und ab ins Bett!"][i], 2.0)
+				"Runter von meiner Treppe! Schlafsaal!", "Was stehst du hier rum? Troll! LAUF!", "Runter vom Absatz und ab ins Bett!"][i], 2.0)
 			await g.wait(0.6)
 			if is_instance_valid(k):
 				g.bubble(k, ["Ja, Mr. Filch!", "Ein TROLL?!", "Mama!", "Die Treppe hat sich gedreht!", "Bin schon weg!", "Ich komm hier nicht runter!"][i], 1.6)
@@ -555,7 +555,7 @@ func step_alarm(fresh: bool) -> void:
 						if is_instance_valid(k):
 							g.audio.play("whoosh", -16.0, 0.7)
 							k.visible = false
-							k.queue_free()
+							g.geht(k)
 				else:
 					var path: Array = castle.find_path(k.global_position, Vector3(0, 0, -50), 0.28)
 					k.go(path if not path.is_empty() else [Vector3(0, 0, -50)], 3.6)
@@ -568,7 +568,7 @@ func step_alarm(fresh: bool) -> void:
 	await g.wait(1.5)
 	for k in kids:
 		if is_instance_valid(k):
-			k.queue_free()
+			g.geht(k)
 	g.interactables = g.interactables.filter(func(it): return not (it.label is String and it.label == "In den Schlafsaal schicken"))
 	await g.say([
 		["filch", "So. Alle weg. Und jetzt sehe ich nach, was dieses Vieh mit meinen Ketten anstellt."],
@@ -583,7 +583,7 @@ func step_alarm(fresh: bool) -> void:
 	g.skip_fn = Callable()
 	g.remove_marker(mk2)
 	if is_instance_valid(quirrell):
-		quirrell.queue_free()
+		g.geht(quirrell)
 
 # ---------------------------------------------------------------- 4: Kerker
 const KAMMER := Rect2(-26.0, -11.8, 2.9, 5.1)    # Filchs Kettenkammer (hinterste Zelle links, ganz am Südende)
@@ -870,7 +870,7 @@ func step_bathroom(fresh: bool) -> void:
 			for n in leavers:
 				if is_instance_valid(n):
 					if n.global_position.x < 7.6:
-						n.queue_free()
+						g.geht(n)
 					else:
 						any = true
 			if not any:
@@ -878,7 +878,7 @@ func step_bathroom(fresh: bool) -> void:
 			await g.get_tree().process_frame
 		for n in leavers:
 			if is_instance_valid(n):
-				n.queue_free()
+				g.geht(n)
 		if not is_instance_valid(door):
 			return
 		var tw2 := door.create_tween()

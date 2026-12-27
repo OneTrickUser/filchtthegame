@@ -159,11 +159,35 @@ func placeholder(at: Vector3, label: String, msg: String) -> void:
 
 # ---------------- Boden ----------------
 # Geländehöhe (0 auf allem Begehbaren, dahinter Hügel; am See eine Mulde unter dem Eis)
+# Hügel in den Wiesen (x, z, Radius, Höhe): begehbar, bewusst abseits der Wege, Türen und Schauplätze
+const HUEGEL := [[-48.0, -6.0, 17.0, 2.7], [-28.0, 74.0, 22.0, 3.2], [-44.0, 103.0, 16.0, 2.5], [-15.0, 97.0, 12.5, 1.6], [71.0, -12.0, 16.0, 2.5], [24.0, -6.0, 9.0, 1.2],
+	[73.0, 37.0, 17.0, 2.8], [28.0, 25.5, 8.0, 0.95], [-12.0, 35.0, 11.5, 1.5], [-51.0, 83.0, 13.0, 1.9], [-8.0, 61.0, 11.0, 1.3]]
+
+func huegel(x: float, z: float) -> float:
+	var h := 0.0
+	for e in HUEGEL:
+		var dx: float = x - e[0]
+		var dz: float = z - e[1]
+		var q := dx * dx + dz * dz
+		if q < e[2] * e[2]:
+			var k := sqrt(q) / float(e[2])
+			var w := 1.0 - k * k
+			h += float(e[3]) * w * w * (1.0 + 0.55 * _nz.get_noise_2d(x * 5.0, z * 5.0) * (1.0 - w * 0.5))
+	return h
+
 func gelaende(x: float, z: float) -> float:
+	if x > -78.0 and x < 96.0 and z > -48.0 and z < 122.0:
+		var i := huegel(x, z)
+		if i > 0.0:
+			return i
 	var dx := maxf(maxf(-134.0 - x, x - 226.0), 0.0)
 	var dz := maxf(maxf(-172.0 - z, z - 236.0), 0.0)
 	var d := sqrt(dx * dx + dz * dz)
 	var h := pow(d / 100.0, 1.25) * 30.0 * (0.55 + 0.9 * _nz.get_noise_2d(x * 0.55, z * 0.55) + 0.35)
+	# dahinter die Berge: Grate aus gefaltetem Rauschen, nach außen immer höher
+	if d > 60.0:
+		var grat := 1.0 - absf(_nz.get_noise_2d(x * 0.26 + 90.0, z * 0.26)) * 1.9
+		h += smoothstep(60.0, 340.0, d) * (30.0 + 92.0 * smoothstep(0.05, 1.05, grat)) * (0.8 + 0.6 * _nz.get_noise_2d(x * 0.16, z * 0.16 + 40.0))
 	if z > 130.0 and x < 12.0:
 		h += (1.0 - exp(-(z - 130.0) / 40.0)) * (3.0 + 5.0 * _nz.get_noise_2d(x * 2.0, z * 2.0)) * smoothstep(3.0, 16.0, absf(x))
 	var u := see(x, z)
@@ -206,7 +230,7 @@ func _achse(a0: float, a1: float, i0: float, i1: float) -> PackedFloat32Array:
 	return r
 
 func _ground() -> void:
-	castle.add_box_collider({ "minX": -78.0, "maxX": 96.0, "minZ": -48.0, "maxZ": 130.0, "top": Y, "bottom": Y - 1.0 }, true, 5)
+	castle.add_box_collider({ "minX": -78.0, "maxX": 96.0, "minZ": -48.0, "maxZ": 176.0, "top": Y, "bottom": Y - 1.0 }, true, 5)
 	_nz.seed = 31
 	_nz.frequency = 0.012
 	_nz.fractal_octaves = 3
@@ -222,6 +246,7 @@ func _ground() -> void:
 	for pts in PATHS:
 		linien.append([Village.spline(pts, 1.0), 1.55])
 	linien.append([Village.spline(Wald.PATH, 1.0), 1.0])
+	linien.append([Village.spline([Vector2(0, 121), Vector2(0, 150), Vector2(1, 185), Vector2(-6, 230)], 1.0), 1.9])
 	for e in [[Vector2(0, -40), 3.6], [Vector2(-34.5, 26.6), 2.4], [Vector2(-36, 23), 1.6], [Vector2(-28.8, -29), 0.8], [Vector2(31, -17), 2.2], [Vector2(43, -17.5), 1.6], [Vector2(64, 60.5), 2.0], [Vector2(-100, 60), 3.0], [Vector2(-54, -31), 1.8], [Vector2(85, 10), 2.4], [Vector2(0, 120), 2.6]]:
 		linien.append([[e[0]], e[1]])
 	for l in linien:
@@ -278,6 +303,28 @@ func _ground() -> void:
 	gp.position.y = Y
 	gp.name = "Boden"
 	add_child(gp)
+	# Hügel zum Drüberlaufen: genau die sichtbaren Dreiecke
+	var tri := PackedVector3Array()
+	for j in nzz - 1:
+		for i in nx - 1:
+			if xs[i] < -78.0 or xs[i + 1] > 96.0 or zs[j] < -48.0 or zs[j + 1] > 122.0:
+				continue
+			var k := j * nx + i
+			if maxf(maxf(pos[k].y, pos[k + 1].y), maxf(pos[k + nx].y, pos[k + nx + 1].y)) > 0.004:
+				for q in [k, k + 1, k + nx, k + 1, k + nx + 1, k + nx]:
+					tri.append(pos[q])
+	var hk := StaticBody3D.new()
+	hk.collision_layer = 5
+	hk.collision_mask = 0
+	var hs := CollisionShape3D.new()
+	var cp := ConcavePolygonShape3D.new()
+	cp.backface_collision = true
+	cp.set_faces(tri)
+	hs.shape = cp
+	hk.add_child(hs)
+	hk.position.y = Y
+	add_child(hk)
+	castle.huegel = huegel
 	# Begrenzung: Schloss (N), Wald (W), Feldzaun (O), Tor (S)
 	wall_line(Vector2(-70, -46), Vector2(92, -46))
 	wall_line(Vector2(-64.7, -46), Vector2(-64.7, 128))      # genau am Waldzaun, damit man sieht, wo Schluss ist
@@ -649,12 +696,55 @@ func _pitch() -> void:
 		"Abgesperrt. „Tribünen fegen nach dem Spiel – Bewerbungen beim Hausmeister.“ Na, das bin ja ich. Später.")
 
 # ---------------- Weg nach Hogsmeade ----------------
+var tor_fluegel: Array = []
+var kutschen: Array = []
+var _tor_box := {}
+var _tor_k := 0.0
+
+func kutsche_ort(i: int) -> Vector3:
+	var x := 3.1
+	var z := 133.0 + i * 8.5
+	return v(x, maxf(0.0, gelaende(x, z)), z)
+
+# Beide Flügel schwingen nach draußen auf (k 0 … 1); offen steht nichts mehr im Weg
+func tor_auf(auf := true, sek := 1.8) -> void:
+	if not auf and _tor_k > 0.0 and not castle.bodies.has(_tor_box):
+		castle.add_box_collider(_tor_box, true, 5)
+	elif auf and castle.bodies.has(_tor_box):
+		castle.bodies[_tor_box].queue_free()
+		castle.bodies.erase(_tor_box)
+		castle.colliders.erase(_tor_box)
+		castle._cells_dirty = true
+	g.audio.play("door", -4.0, 0.62)
+	var setz := func(k: float):
+		_tor_k = k
+		tor_fluegel[0].rotation.y = -1.62 * k
+		tor_fluegel[1].rotation.y = 1.62 * k
+	var ziel := 1.0 if auf else 0.0
+	if sek <= 0.0:
+		setz.call(ziel)
+	else:
+		create_tween().tween_method(setz, _tor_k, ziel, sek).set_trans(Tween.TRANS_SINE)
+
 func _road_gate() -> void:
 	for sd in [-1.0, 1.0]:
 		pr("Torpfeiler", ROAD_GATE + Vector3(sd * 3.25, 0, 0))
-		pr("Torfluegel", ROAD_GATE + Vector3(sd * 2.36, 0, 0.05), 0.0 if sd < 0.0 else PI, {}, false)
+		var fl := Node3D.new()
+		add_child(fl)
+		fl.position = ROAD_GATE + Vector3(sd * 2.36, 0, 0.05)
+		fl.add_child(HdProps.make("Torfluegel", Vector3.ZERO, 0.0 if sd < 0.0 else PI))
+		tor_fluegel.append(fl)
 		castle.add_box_collider({ "minX": sd * 3.25 - 0.85, "maxX": sd * 3.25 + 0.85, "minZ": 121.2, "maxZ": 122.8, "top": Y + 5.0, "bottom": Y }, true, 5)
-	castle.add_box_collider({ "minX": -2.5, "maxX": 2.5, "minZ": 121.9, "maxZ": 122.2, "top": Y + 3.6, "bottom": Y }, true, 5)
+	_tor_box = { "minX": -2.5, "maxX": 2.5, "minZ": 121.9, "maxZ": 122.2, "top": Y + 3.6, "bottom": Y }
+	castle.add_box_collider(_tor_box, true, 5)
+	# draußen: Wegweiser, Laternen und die wartenden Kutschen (gezogen von nichts, was man sehen könnte)
+	put_sign("Bahnhof Hogsmeade", v(3.9, 1.6, 127.5), PI, 26)
+	for p in [Vector2(-3.6, 128), Vector2(3.8, 146), Vector2(-3.8, 164)]:
+		_lamp(p)
+	for i in 3:
+		var kp := kutsche_ort(i)
+		var ku := pr("Kutsche", kp, PI + [0.05, -0.04, 0.03][i])
+		kutschen.append(ku)
 	# Mauer links und rechts vom Tor, bis in den Wald bzw. ans Seeufer
 	for e in [[-4.1, -40.0], [4.1, 17.0]]:
 		solid(minf(e[0], e[1]), maxf(e[0], e[1]), 121.7, 122.3, -0.3, 2.3, M.stone)
@@ -713,9 +803,10 @@ func _details() -> void:
 		if Geometry2D.get_closest_point_to_segment(p, Vector2(37.0, 42.0), Vector2(9.0, 29.0)).distance_to(p) < 5.0:
 			placed += 1
 			continue
-		pr("Fels_" + "ABCD"[placed % 4], v(p.x, -0.1 * r, p.y), dreh, { "scale": r * 1.9 })
+		var hh := huegel(p.x, p.y)
+		pr("Fels_" + "ABCD"[placed % 4], v(p.x, hh - 0.14 * r, p.y), dreh, { "scale": r * 1.9 })
 		if r > 0.8:
-			castle.add_box_collider({ "minX": p.x - r * 0.7, "maxX": p.x + r * 0.7, "minZ": p.y - r * 0.7, "maxZ": p.y + r * 0.7, "top": Y + r * 0.9, "bottom": Y }, true, 5)
+			castle.add_box_collider({ "minX": p.x - r * 0.7, "maxX": p.x + r * 0.7, "minZ": p.y - r * 0.7, "maxZ": p.y + r * 0.7, "top": Y + hh + r * 0.9, "bottom": Y }, true, 5)
 		placed += 1
 	# Büsche vor der Schlossfront
 	for i in 18:
@@ -726,6 +817,7 @@ func _details() -> void:
 			x += 1.9
 		add_child(HdPlants.make("Busch_A" if i % 2 else "Busch_B", v(x, 0.05, -43.2), i * 1.3, rng.randf_range(0.8, 1.0), { "snow": 0.8 } if winter else {}))
 		castle.add_box_collider({ "minX": x - 0.9, "maxX": x + 0.9, "minZ": -44.3, "maxZ": -42.5, "top": Y + 1.3, "bottom": Y }, true, 5)
+	_wiese()
 	# Schneemann (mit Hut und Möhre) und geschmückter Weihnachtsbaum neben dem Portal
 	if winter:
 		var sp := Vector2(9.0, -35.0)
@@ -796,6 +888,32 @@ func _details() -> void:
 		if winter:
 			pr("Parkbank_Schnee", v(c2.x, 0, c2.y), bp[1], {}, false)
 		castle.add_box_collider({ "minX": c2.x - 0.9, "maxX": c2.x + 0.9, "minZ": c2.y - 0.9, "maxZ": c2.y + 0.9, "top": Y + 0.5, "bottom": Y }, true, 5)
+
+# Grasbüschel und Heidekraut auf den Wiesen (im Winter nur wenige Halme, die aus dem Schnee ragen)
+func _wiese() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 41
+	var zellen := {}
+	for i in (5200 if not winter else 900):
+		var x := rng.randf_range(-63.0, 88.0)
+		var z := rng.randf_range(-41.0, 119.0)
+		var dicht := _nz.get_noise_2d(x * 6.0, z * 6.0)
+		if dicht < -0.12 + rng.randf_range(-0.12, 0.12) or see(x, z) > -1.5 or _near_path(Vector2(x, z), 1.9):
+			continue
+		if Vector2(x - HUT.x, z - HUT.z).length() < 6.5 or Vector2(x - PATCH.x, z - PATCH.z).length() < 6.0 or (x > 27.0 and x < 55.0 and z < -17.0) or Vector2(x + 58.0, z + 36.0).length() < 7.5 or (absf(x - 64.0) < 5.5 and absf(z - 66.0) < 5.0) or Vector2(x, z + 40.0).length() < 6.0:
+			continue
+		var s := rng.randf_range(0.75, 1.5) * (0.8 if winter else 1.0)
+		var heide: bool = not winter and _nz.get_noise_2d(x * 3.0 + 70.0, z * 3.0) > 0.18 and rng.randf() < 0.75
+		var key := "%s|%d|%d" % ["h" if heide else "g", floori(x / 24.0), floori(z / 24.0)]
+		if not zellen.has(key):
+			zellen[key] = []
+		zellen[key].append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.55, 1.05), s)), v(x, gelaende(x, z) - 0.02, z)))
+	for key: String in zellen:
+		var n := HdPlants.many("Gras", zellen[key], { "bright": 0.85 } if key.begins_with("g") else { "bright": 0.7, "tint": Color(0.75, 0.42, 0.62) }, false)
+		n.visibility_range_end = 62.0
+		n.visibility_range_end_margin = 14.0
+		n.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		add_child(n)
 
 # ---------------- Karte ----------------
 func map_info() -> Dictionary:

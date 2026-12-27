@@ -240,7 +240,7 @@ func _spawn_cards() -> void:
 			"grounds":
 				if fr.grounds == null:
 					continue
-				p.y += Grounds.Y
+				p.y += Grounds.Y + fr.grounds.huegel(p.x, p.z)
 		p.y = g.ground_at(p.x, p.z, p.y + 1.0) + 0.04 if c[3] == "castle" else p.y + 0.04
 		var node := Node3D.new()
 		g.lnode(node)

@@ -184,7 +184,7 @@ func step_dame(_fresh: bool) -> void:
 		var mk = g.add_marker(p, 0.9)
 		var it: Dictionary = g.add_interact({ "pos": p, "r": 1.2, "who": "any", "label": "Leinwandfetzen aufheben", "sound": "paper", "on_done": func():
 			st.n += 1
-			n.queue_free()
+			g.geht(n)
 			g.remove_marker(mk) })
 		fetzen.append([n, mk, it])
 	g.skip_fn = func(): st.n = 3
@@ -239,8 +239,8 @@ func step_dame(_fresh: bool) -> void:
 				["filch", "Ich näh’s. Ich hab auch den Vorhang in der Bibliothek genäht."],
 				["dame", "Den kenne ich. Der ist scheußlich."], ["filch", "Dann bleiben Sie halt hier und heulen."], ["dame", "…"], ["dame", "Haben Sie Wein?"], ["filch", "Essig."], ["dame", "Reicht."]])
 		g.get_tree().create_timer(60.0).timeout.connect(func(): if is_instance_valid(b): b.queue_free())
-	du.queue_free()
-	mc.queue_free()
+	g.geht(du)
+	g.geht(mc)
 	g.add_ansehen(4.0, "Dame gefunden")
 	g.add_sickel(8, "Finderlohn")
 	w["dame"] = true
@@ -443,7 +443,7 @@ func step_kalt(_fresh: bool) -> void:
 		["filch", "…"], ["filch", "…"], ["filch", "Wie lang hab ich Zeit?"],
 		["lupin", "Nehmen Sie Schokolade. Und bleiben Sie bei Ihrer Katze. Die schnurrt. Das hilft."]])
 	lu.go([Vector3(-0.4, Y, -37.6)], 1.6)
-	g.get_tree().create_timer(5.0).timeout.connect(func(): if is_instance_valid(lu): lu.queue_free())
+	g.get_tree().create_timer(5.0).timeout.connect(func(): if is_instance_valid(lu): g.geht(lu))
 	ui.tip("Es wird [b]kalt[/b], wenn sie nah sind. Wärme: [b]brennende Laternen[/b], [b]Mrs. Norris[/b] dicht bei dir (stehen bleiben – sie schnurrt) und [b]Schokolade[/b].", 11.0)
 	var st := { "n": 0, "kalt": 0.0 }
 	var an: Array = []
@@ -686,7 +686,7 @@ func _karte_zurueck() -> void:
 	await ui.say([["filch", "WELCHE WURST?! Woher weiß ein PAPIER von der —"], ["lupin", "Auf Wiedersehen, Mr. Filch."], ["filch", "Der hat übrigens Kratzer im Gesicht. Hat bestimmt auch der Streuner erwischt. Armer Kerl."], ["norris", "… Mrau."]])
 	g.control_lock = true
 	await ui.fade(1.0, 1.2)
-	lu.queue_free()
+	g.geht(lu)
 	g.cine_end()
 	ui.show_hud(false)
 	g.control_lock = true

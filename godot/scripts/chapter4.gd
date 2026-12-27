@@ -105,7 +105,7 @@ var _mg: Npc
 
 func _mg_weg() -> void:
 	if is_instance_valid(_mg):
-		_mg.queue_free()
+		g.geht(_mg)
 	_mg = null
 
 # ================================================================ 0: Ruhe bitte!
@@ -414,9 +414,9 @@ func _quelle_weg(q: Dictionary) -> void:
 			if n.visible:
 				annex.tuer_rein(_naechste_tuer(n.global_position), n)
 			else:
-				n.queue_free()
+				g.geht(n)
 		else:
-			n.queue_free()
+			g.geht(n)
 
 # ================================================================ 1: Spickzettel
 const SPICK := [
@@ -667,7 +667,7 @@ func step_fluffy(fresh: bool) -> void:
 			"on_progress": func(_p): kammer.laerm(g.get_process_delta_time() * 0.10),
 			"on_done": func():
 				e.weg = true
-				e.n.queue_free()
+				g.geht(e.n)
 				g.audio.play("pickup", -14.0, 0.8) })
 	kammer.start(func(): st.wach = true)
 	var luke_da := false
@@ -792,12 +792,12 @@ func step_urteil(fresh: bool) -> void:
 	ui.set_objective("")
 	g.remove_marker(mk)
 	await _verhandlung()
-	mg.queue_free()
+	g.geht(mg)
 	for n in raeumen:
 		if n is Dictionary:
 			g.remove_interact(n)
 		elif is_instance_valid(n):
-			n.queue_free()
+			g.geht(n)
 
 func _zeugen_text() -> String:
 	var l: Array = w.zeugen.map(func(k): return ZEUGEN.get(k, k))
@@ -836,7 +836,7 @@ func _zeugen_aufstellen() -> Array:
 	weg.append(npc("g_hagrid", hp, 2.4))
 	rede.call("hagrid", hp, 2.2, "Hagrid um eine Aussage bitten", func():
 		await g.say([["filch", "Hagrid. Du musst aussagen. Für die Katze."],
-			["hagrid", "Für Mrs. Norris? Klar, Argus! Is' doch 'n prima Tier! Hat nur … öh … noch keinen gefressen. Das is' doch schon mal was."],
+			["hagrid", "Für Mrs. Norris? Klar, Argus! Is' doch 'n prima Tier! Hat … öh … noch keinen gefressen. Das is' doch schon mal was."],
 			["hagrid", "Sag mal, warst du letzte Nacht im dritten Stock? Fluffy hat heut so 'n sauberen Boden. Er war ganz verwirrt."],
 			["filch", "Wer ist Fluffy?"], ["hagrid", "Das hätt ich jetz' nich' sagen sollen."]])
 		return true)
@@ -975,7 +975,7 @@ func _anklage() -> Array:
 			[true, 2, "Der Schüler war Percy.", [["filch", "Das war Percy. Percy fürchtet sich auch vor Pudding."]]],
 		] },
 		{ "v": [["lucius", "Punkt drei. Es gibt keinerlei Nachweis, dass dieses Geschöpf irgendeinen Wert besitzt."]], "o": [
-			[true, 9, "Sie ist MEINE. Das reicht.", [["filch", "Sie ist MEINE. Mehr Wert hat hier überhaupt nichts. Nicht mal der goldene Vogel."], ["dumbledore", "Hört, hört."]]],
+			[true, 9, "Sie ist MEINE. Das reicht.", [["filch", "Sie ist MEINE. Mehr Wert hat hier überhaupt nichts. Nicht mal Dumbledores Vogel."], ["dumbledore", "Hört, hört."]]],
 			[int(w.get("hagrid", 0)) == 2, 20, "Beweis: Hagrids schriftliches Gutachten", [["filch", "„Geschöpf von großem Wert für die Schule.“ Mit Daumenabdruck!"], ["slughorn", "Das ist ein sehr großer Daumen."]]],
 			["hagrid" in z, 16, "Zeuge: Rubeus Hagrid", [["hagrid", "Die Katze is' in Ordnung. Ich kenn mich aus mit Tieren. Ich hab eins mit drei— öh. Mit drei Beinen."], ["lucius", "Drei Beinen?"], ["hagrid", "Köpfen. BEINEN."]]],
 			[int(w.get("denkarium", 0)) >= 2, 18, "Beweis: eine Erinnerung aus dem Denkarium", [["erzaehler", "Dumbledore kippt ein Fläschchen in die Schale. Man sieht Regen. Ein Bündel. Und einen Mann, der seinen einzigen Mantel auszieht."], ["slughorn", "Ich … habe da was im Auge. Beiden Augen."]]],
@@ -1167,8 +1167,11 @@ func step_zug(fresh: bool) -> void:
 		var n := npc(liste[i], p, 0.0, "student")
 		n.look_target = null
 		schueler.append(n)
-	for n in schueler:
-		n.go([tor + Vector3(n.global_position.x - tor.x, 0, 6.0)], 1.25)
+	# durchs offene Tor zu den Kutschen; wer dort ist, steigt ein
+	g.grounds.tor_auf(true, 0.0)
+	for i in schueler.size():
+		schueler[i].go(_zur_kutsche(tor, schueler[i].global_position.x - tor.x, i), 1.25)
+	_einsteigen(schueler)
 	ui.fade(0.0, 1.0)
 	ui.show_hud(true)
 	g.control_lock = false
@@ -1207,14 +1210,17 @@ func step_zug(fresh: bool) -> void:
 	g.cine_shot(platz + Vector3(0.2, 1.7, -3.4), platz + Vector3(1.0, 1.3, 0.1), 40.0)
 	await ui.say([["fred", "Mr. Filch. Wir haben Ihnen was dagelassen."], ["george", "Im Büro. Mit Schleife."], ["filch", "Explodiert es?"], ["fred", "Nur, wenn man lacht."], ["george", "Also sind Sie sicher."]])
 	g.control_lock = true
-	fr.go([tor + Vector3(-0.6, 0, 7.0)], 1.5)
-	ge.go([tor + Vector3(0.6, 0, 7.0)], 1.5)
+	fr.go(_zur_kutsche(tor, -0.6, 0), 1.5)
+	ge.go(_zur_kutsche(tor, 0.6, 0), 1.5)
 	await g.cine_move(platz + Vector3(2.6, 1.5, -3.2), platz + Vector3(0.1, 1.3, 0), platz + Vector3(-2.2, 2.2, -5.2), tor + Vector3(0, 1.2, 4.0), 5.0, 40.0, 46.0)
 	await ui.say([["filch", "Weg. Alle weg. Zwei Monate keine Kinder."], ["norris", "Mrrr."], ["filch", "Kein Dreck. Kein Krach. Kein … gar nichts."], ["filch", "…"], ["filch", "Der eine hat Tschüss gesagt. Zu MIR. Muss ein Versehen gewesen sein."]])
+	g.audio.play("clank", -8.0, 0.6)
+	g.grounds.tor_auf(false, 2.2)
+	await g.cine_wait(2.0)
 	await ui.fade(1.0, 1.2)
 	for n in schueler + [fr, ge]:
 		if is_instance_valid(n):
-			n.queue_free()
+			g.geht(n)
 	# Abend im Büro
 	_night()
 	g.place_actor(g.filch, Vector3(-0.7, Y0, -62.6), PI)
@@ -1247,6 +1253,19 @@ func step_zug(fresh: bool) -> void:
 	ui.show_hud(true)
 	g.control_lock = false
 	ui.fade(0.0, 0.8)
+
+func _zur_kutsche(tor: Vector3, x: float, i: int) -> Array:
+	var k: Vector3 = g.grounds.kutsche_ort(i % 3)
+	return [tor + Vector3(x, 0, -1.6), tor + Vector3(x, 0, 1.8), Vector3(0.6 + 0.3 * (i % 2), tor.y, k.z - 1.0), Vector3(1.75, k.y, k.z)]
+
+func _einsteigen(leute: Array) -> void:
+	for n in leute:
+		(func():
+			while is_instance_valid(n) and not n.arrived():
+				await g.get_tree().process_frame
+			if is_instance_valid(n):
+				g.audio.play("door", -20.0, 1.4)
+				n.queue_free()).call()
 
 # Sommer: frei weiterspielen oder gleich ins zweite Jahr
 func step_ferien(fresh: bool) -> void:

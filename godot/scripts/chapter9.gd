@@ -90,7 +90,7 @@ func step_detektor(_fresh: bool) -> void:
 		await g.wait(1.0)
 		n.geist = true
 		n.go([Vector3(3.0, 0, -28.0), Vector3(2.6, 0, -44.0)], 2.6)
-		g.get_tree().create_timer(9.0).timeout.connect(func(): if is_instance_valid(n): n.queue_free())
+		g.get_tree().create_timer(9.0).timeout.connect(func(): if is_instance_valid(n): g.geht(n))
 	g.skip_fn = Callable()
 	ui.set_objective("")
 	ui.letterbox(true)
@@ -246,7 +246,7 @@ func step_ohr(_fresh: bool) -> void:
 	ui.set_objective("")
 	g.control_lock = true
 	await ui.fade(1.0, 0.4)
-	dr.queue_free()
+	g.geht(dr)
 	# Slughorns Büro: Ecke des Korridors mit Girlanden
 	g.cine_begin()
 	g.cat_pinned = true

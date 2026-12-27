@@ -12,6 +12,7 @@ uniform float halo = 1.0;
 uniform float moon = 0.0;
 uniform float stars = 0.0;
 uniform float cloud = 0.5;
+uniform float berge = 0.0;    // schottische Berge am Horizont (0 = keine)
 uniform vec3 cloud_lit : source_color = vec3(1.0, 0.9, 0.8);
 uniform vec3 cloud_dark : source_color = vec3(0.4, 0.4, 0.5);
 float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
@@ -20,6 +21,12 @@ float n2(vec2 p) {
 	return mix(mix(hash(vec3(i, 0)), hash(vec3(i + vec2(1, 0), 0)), f.x), mix(hash(vec3(i + vec2(0, 1), 0)), hash(vec3(i + vec2(1, 1), 0)), f.x), f.y);
 }
 float fbm(vec2 p) { float s = 0.0, a = 0.5; mat2 r = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)); for (int i = 0; i < 6; i++) { s += a * n2(p); p = r * p * 2.03 + 7.1; a *= 0.5; } return s; }
+// Höhe eines Bergzugs in Blickrichtung (nahtlos, weil auf dem Kreis abgetastet)
+float grat(vec2 c, float f, float o) {
+	float s = 0.0, a = 0.55; vec2 p = c * f + o;
+	for (int i = 0; i < 5; i++) { float r = 1.0 - abs(2.0 * n2(p) - 1.0); s += a * r * r; p = p * 2.07 + 11.3; a *= 0.47; }
+	return s;
+}
 void sky() {
 	vec3 d = EYEDIR; float h = d.y;
 	vec3 md = normalize(disc_dir); float m = max(dot(d, md), 0.0);
@@ -55,6 +62,30 @@ void sky() {
 			col += disc_col * (smoothstep(0.9993, 0.9997, m) * 12.0 + pow(m, 700.0) * 1.5) * halo;
 		}
 		col = mix(col, cc, cl * 0.92);
+		if (berge > 0.0 && h < 0.34 && h > -0.12) {
+			vec2 c = normalize(d.xz); float hoch = max(h, 0.0);
+			for (int i = 0; i < 3; i++) {
+				float fi = float(i);
+				float f = 2.1 + fi * 1.3, o = 3.7 + fi * 17.0;
+				float g0 = grat(c, f, o);
+				float ho = berge * (0.012 + (0.205 - fi * 0.05) * smoothstep(0.18, 0.95, g0));
+				float kante = smoothstep(ho + 0.0016, ho - 0.0016, h);
+				if (kante > 0.0) {
+					// Licht: Gefälle quer zur Blickrichtung gegen die Sonne, dazu Rinnen im Fels
+					vec2 q = vec2(-c.y, c.x);
+					float g1 = grat(normalize(c + q * 0.012), f, o);
+					float quer = dot(md.xz, q) >= 0.0 ? 1.0 : -1.0;
+					float rinne = n2(vec2(dot(c, q.yx) * 3.0 + atan(c.y, c.x) * 34.0, h * 60.0 + g0 * 9.0));
+					float hell = clamp(0.5 + (g0 - g1) * 7.0 * quer + (rinne - 0.5) * 0.7, 0.05, 1.0);
+					float schnee = smoothstep(0.055, 0.12, hoch * (1.25 - fi * 0.28) + (rinne - 0.5) * 0.07);
+					vec3 fels = mix(mid, ground, 0.62) * mix(0.42, 1.0, hell);
+					vec3 weiss = mix(mid * 0.85, mix(horizon, vec3(1.0), 0.35) * mix(vec3(1.0), disc_col, 0.35), hell) * mix(1.0, 0.75, moon);
+					vec3 berg = mix(fels, weiss, schnee * 0.85);
+					float dunst = clamp(0.66 - fi * 0.17 + 0.34 * (1.0 - smoothstep(0.0, 0.075, hoch)), 0.0, 1.0);
+					col = mix(col, mix(berg, mix(horizon, mid, 0.35), dunst), kante);
+				}
+			}
+		}
 	}
 	COLOR = col * energy;
 }

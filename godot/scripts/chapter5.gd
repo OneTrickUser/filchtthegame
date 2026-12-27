@@ -199,7 +199,7 @@ func step_auto(_fresh: bool) -> void:
 	g.control_lock = true
 	await ui.fade(1.0, 0.6)
 	for n in [harry, ron, sn, auto]:
-		n.queue_free()
+		g.geht(n)
 	g.cine_end()
 	await _schrott()
 
@@ -563,7 +563,7 @@ func step_schrift(fresh: bool) -> void:
 	g.cine_end()
 	for k in leute:
 		if leute[k] is Npc and is_instance_valid(leute[k]):
-			(leute[k] as Npc).queue_free()
+			g.geht(leute[k])
 
 # hängt am Schwanz vom Fackelhalter
 # Im Mädchenklo: die mittleren Waschbecken versinken im Boden, dahinter klafft ein Rohr
@@ -615,7 +615,7 @@ func _becken() -> void:
 	g.place_actor(g.cat, g.cat.global_position, PI)
 	await ui.fade(1.0, 0.18)
 	B_.queue_free()
-	n.queue_free()
+	g.geht(n)
 	for i in 2:
 		paar[i].position.y = hoehe[i]
 	g.cine_end()
@@ -774,7 +774,7 @@ func step_allein(fresh: bool) -> void:
 		["filch", "Brandflecken. Fliehende Spinnen. Eine Riesensocke. Und ein nasser Boden."],
 		["filch", "Das passt alles zusammen. Das kann nur eins bedeuten."],
 		["filch", "PEEVES."],
-		["erzaehler", "Achtmal ist es in dieser Nacht an ihm vorbeigekrochen. Achtmal hat Argus Filch geweint. Er ist der einzige Mensch in Hogwarts, dem Liebeskummer dreimal das Leben gerettet hat. Er wird es nie erfahren."]])
+		["erzaehler", "Achtmal ist es in dieser Nacht an ihm vorbeigekrochen. Achtmal hat Argus Filch geweint. Er ist der einzige Mensch in Hogwarts, dem Liebeskummer achtmal das Leben gerettet hat. Er wird es nie erfahren."]])
 	g.add_ansehen(4.0, "Nachtwache")
 	g.add_sickel(8, "Nachtzuschlag")
 	for l in loecher + [haut]:
@@ -868,7 +868,7 @@ func step_alraunen(_fresh: bool) -> void:
 	g.remove_marker(mk)
 	ui.set_objective("")
 	await g.say([
-		["mcgonagall", "Argus. Professor Sprout liegt im Krankenflügel. Sie hat den Kopfhörer vergessen. Es sind noch sechs Alraunen umzutopfen."],
+		["mcgonagall", "Argus. Professor Sprout liegt im Krankenflügel. Sie hat die Ohrenschützer vergessen. Es sind noch sechs Alraunen umzutopfen."],
 		["filch", "Und damit wird Mrs. Norris wieder gesund?"], ["mcgonagall", "Damit wird Mrs. Norris wieder gesund."], ["filch", "Geben Sie mir die Schaufel."],
 		["lockhart", "Ich zeige Ihnen gern, wie es geht! Ich habe das Kapitel dazu GESCHRIEBEN!"],
 		["neville", "Professor? Sie müssen die Ohren …"], ["lockhart", "Ach was, Ohren!"]])
@@ -880,7 +880,7 @@ func step_alraunen(_fresh: bool) -> void:
 	await ui.fade(1.0, 0.8)
 	for n in [mc, nev, her, lo] + tische:
 		if is_instance_valid(n):
-			n.queue_free()
+			g.geht(n)
 	await _aufgewacht()
 
 func _toepfe(T: Vector3, lo: Npc, nev: Npc) -> void:
@@ -1037,7 +1037,7 @@ func _aufgewacht() -> void:
 		["norris", "Mrrrrrrrrrrrr."], ["filch", "Das ist kein Staub diesmal. Diesmal … ist es kein Staub."]])
 	g.control_lock = true
 	await ui.fade(1.0, 1.0)
-	sn.queue_free()
+	g.geht(sn)
 	# Nachspiel im Korridor: Lucius ohne Socke, Lockhart mit Mopp
 	if _schrift:
 		_schrift.visible = false
@@ -1062,7 +1062,7 @@ func _aufgewacht() -> void:
 	g.control_lock = true
 	await ui.fade(1.0, 1.4)
 	for n in [lu, dob, lo]:
-		n.queue_free()
+		g.geht(n)
 	g.cine_end()
 	ui.show_hud(false)
 	g.control_lock = true

@@ -283,7 +283,7 @@ func step_schlacht(_fresh: bool) -> void:
 		if e != null:
 			_umfallen(e, st, 1.5)
 			g.audio.play("clank", 0.0, 0.8)
-			g.bubble(g.filch, ["NICHT! IN MEINEM! KORRIDOR!", "Das ist für die TREPPE!", "Schuhe AUSZIEHEN!", "SCHLÄFER statt SCHLÄGER! … Egal! ZACK!"].pick_random(), 1.5, 2.1)
+			g.bubble(g.filch, ["NICHT! IN MEINEM! KORRIDOR!", "Das ist für die TREPPE!", "Schuhe AUSZIEHEN!", "Und das ist für die FUGEN! ZACK!"].pick_random(), 1.5, 2.1)
 			return
 		var v := Vector3(sin(g.filch.yaw), 0, cos(g.filch.yaw)) * 0.9
 		var p: Vector3 = g.filch.global_position + v
@@ -340,7 +340,7 @@ func step_schlacht(_fresh: bool) -> void:
 					if n.global_position.z < -55.0:
 						e.st = "tot"
 						st.durch += 1
-						n.queue_free()
+						g.geht(n)
 						feinde.remove_at(i)
 						g.audio.play("alert")
 						ui.toast("[b]Einer ist durch![/b] (%d/3)" % st.durch, 1.8)
@@ -355,7 +355,7 @@ func step_schlacht(_fresh: bool) -> void:
 				await ui.fade(1.0, 0.4)
 				for e in feinde:
 					if is_instance_valid(e.n):
-						e.n.queue_free()
+						g.geht(e.n)
 				feinde.clear()
 				st.durch = 0
 				st.weg = maxi(0, st.weg - 3)
@@ -375,7 +375,7 @@ func step_schlacht(_fresh: bool) -> void:
 	await ui.fade(1.0, 1.6)
 	for e in feinde:
 		if is_instance_valid(e.n):
-			e.n.queue_free()
+			g.geht(e.n)
 	for q in pf:
 		q.n.queue_free()
 	trueb.queue_free()
@@ -510,7 +510,7 @@ func step_epilog(_fresh: bool) -> void:
 	g.filch.yaw = 0.0
 	await g.cine_walk(g.filch, Vector3(0.4, 0, -14.0), 3.0, true)
 	await ui.fade(1.0, 1.4)
-	n.queue_free()
+	g.geht(n)
 	g.cat_pinned = false
 	g.cine_end()
 	ui.show_hud(false)

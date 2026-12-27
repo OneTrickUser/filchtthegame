@@ -140,7 +140,7 @@ func step_gaeste(_fresh: bool) -> void:
 						schlamm.append(n.global_position + Vector3(randf_range(-0.5, 0.5), 0.02, -1.2 - k * 2.0))
 			for n in alle:
 				if is_instance_valid(n) and n.global_position.z < -53.0:
-					n.queue_free()
+					g.geht(n)
 		ui.set_objective("Lass keinen ohne [b]Füßeabtreten[/b] durch: [b]%d/%d[/b]\n[font_size=16]Durchgerutscht: %d[/font_size]" % [st.gut + st.durch, GAESTE.size(), st.durch])
 		await g.get_tree().process_frame
 	g.skip_fn = Callable()
@@ -163,7 +163,7 @@ func step_gaeste(_fresh: bool) -> void:
 	await g.say([["filch", "Vierundzwanzig Schuhe. Ein ganzes Jahr. Das sind … VIELE."]] if st.durch > 0 else [["filch", "Zwölf Gäste, null Flecken. Das ist internationale Zusammenarbeit."]])
 	for n in alle:
 		if is_instance_valid(n):
-			n.queue_free()
+			g.geht(n)
 	matte.queue_free()
 	g.add_ansehen(5.0 - minf(4.0, st.durch * 0.7), "Empfang der Gäste")
 	g.add_sickel(10, "Empfangsdienst")
@@ -221,7 +221,7 @@ func step_kelch(_fresh: bool) -> void:
 	var du := npc("g_dumbledore", H(KELCH + Vector3(2.4, 0, 4.0)), -2.4)
 	await g.say([["dumbledore", "Nur eine Linie, Argus. Kein Minderjähriger wird sie überschreiten."], ["filch", "Eine LINIE. Auf dem BODEN. Und wer wischt die wieder weg?"],
 		["dumbledore", "Halten Sie einfach die Stellung. Es könnte … lustig werden."]])
-	du.queue_free()
+	g.geht(du)
 	ui.tip("Fang jeden ab, der zum Kelch schleicht ([b]%s[/b], nah dran). Wer die [b]Linie[/b] berührt, wird zurückgeschleudert – und hat einen Bart. Den darfst du dann rasieren." % taste("interact"), 9.0)
 	g.control_lock = false
 	var Q := [["s2", Vector3(-6.0, 0, -8.0), "schleicht", "Ich … suche das Klo!"], ["s5", Vector3(7.0, 0, -20.0), "schleicht", "Ich bin siebzehn! Fast! In vier Jahren!"],
@@ -290,7 +290,7 @@ func step_kelch(_fresh: bool) -> void:
 	g.place_actor(g.cat, H(KELCH + Vector3(-4.5, 0.05, 1.6)), 1.2)
 	for e in leute:
 		if is_instance_valid(e.n):
-			e.n.queue_free()
+			g.geht(e.n)
 	var mo: Npc = hall._npc("g_moody", Vector3(3.4, 0, -25.0), PI, "adult")
 	mo.look_target = null
 	mo.go([H(KELCH + Vector3(0.9, 0, 0.5))], 1.5)
@@ -305,7 +305,7 @@ func step_kelch(_fresh: bool) -> void:
 	mo.go([H(Vector3(2.0, 0, -4.0))], 1.6)
 	await ui.fade(1.0, 0.8)
 	await ui.show_card("Am nächsten Abend", "Der Kelch spuckt vier Namen aus", "Krum. Delacour. Diggory.\nUnd: Harry Potter.\n\n[i]Filch, aus der letzten Reihe: „DER HAT KEINEN ZETTEL!“[/i]", 5.0)
-	mo.queue_free()
+	g.geht(mo)
 	g.cine_end()
 	for x in [sockel, kelch, feuer, fl, ring]:
 		x.queue_free()
@@ -315,7 +315,7 @@ func step_kelch(_fresh: bool) -> void:
 
 func _heim(n: Npc, p: Vector3) -> void:
 	n.go([H(p)], 2.6)
-	g.get_tree().create_timer(5.5).timeout.connect(func(): if is_instance_valid(n): n.queue_free())
+	g.get_tree().create_timer(5.5).timeout.connect(func(): if is_instance_valid(n): g.geht(n))
 
 # ================================================================ 2: Feuerwehr
 const NEST := Vector3(113.0, Grounds.Y, 38.0)      # freie Fläche südlich der Tribünentürme
@@ -583,7 +583,7 @@ func step_ball(_fresh: bool) -> void:
 		if st.n < GA.size():
 			st.n = i + 1
 		n.go([H(Vector3(2.0, 0, -14.0))], 1.8)
-		g.get_tree().create_timer(7.0).timeout.connect(func(): if is_instance_valid(n): n.queue_free())
+		g.get_tree().create_timer(7.0).timeout.connect(func(): if is_instance_valid(n): g.geht(n))
 	g.skip_fn = Callable()
 	ui.set_objective("")
 	if st.gift >= 2:
@@ -595,7 +595,7 @@ func step_ball(_fresh: bool) -> void:
 	g.get_tree().process_frame.disconnect(tick)
 	for q in paare:
 		for n in q.n:
-			n.queue_free()
+			g.geht(n)
 	await ui.show_card("Zwei Uhr nachts", "", "Alle sind weg. Das Grammophon spielt noch.", 2.8)
 	var M := H(Vector3(0, 0.02, -26.0))
 	g.place_actor(g.filch, M, PI)
@@ -786,8 +786,8 @@ func step_labyrinth(_fresh: bool) -> void:
 	await g.cine_wait(2.4)
 	await ui.fade(1.0, 0.7)
 	for n in champ:
-		n.queue_free()
-	du.queue_free()
+		g.geht(n)
+	g.geht(du)
 	g.cine_end()
 	g.cat_pinned = false
 	await ui.show_card("Eine Stunde später", "", "Rote Funken über den Hecken. Jemand muss die Leute wieder herausholen. Rate, wer.", 3.0)
@@ -888,7 +888,7 @@ func step_labyrinth(_fresh: bool) -> void:
 			await g.say([["filch", "Leer. Kein Pokal. Kein Potter. Kein Diggory."], ["norris", "…"], ["filch", "Was hast du? Du zitterst ja."]])
 		if n:
 			n.go([zp + Vector3(0, 0, 0.6)], 1.0)
-			g.get_tree().create_timer(3.0).timeout.connect(func(): if is_instance_valid(n): n.queue_free())
+			g.get_tree().create_timer(3.0).timeout.connect(func(): if is_instance_valid(n): g.geht(n))
 	# Ende: kein Witz
 	g.control_lock = true
 	await ui.fade(1.0, 1.2)

@@ -1106,6 +1106,7 @@ func _set_sky(mode: String) -> void:
 	sky_mode = mode
 	for n in ["top", "mid", "horizon", "ground", "energy", "gi", "halo", "moon", "stars", "cloud"]:
 		sky_mat.set_shader_parameter(n, k[n])
+	sky_mat.set_shader_parameter("berge", 0.0 if mode in ["meer", "meerabend", "gasse", "station"] else (0.45 if mode == "moor" else 1.0))
 	sky_mat.set_shader_parameter("disc_dir", k.dir)
 	sky_mat.set_shader_parameter("disc_col", k.disc)
 	sky_mat.set_shader_parameter("cloud_lit", k.lit)
@@ -1190,7 +1191,97 @@ func make_npc(file: String, pos: Vector3, y: float, kind := "student") -> Npc:
 	elif zeltplatz:
 		n.ground = zeltplatz.ground_at
 	_map_name(n, file)
+	kommt.call_deferred(n)
 	return n
+
+# ---------------- Auftritt und Abgang: niemand taucht vor der Kamera aus dem Nichts auf ----------------
+var _kam_alt := Vector3.ZERO     # Kamera im letzten Bild (ein Schnitt zählt nicht als „auftauchen“)
+var _gehend: Array = []
+
+func _im_bild(p: Vector3) -> bool:
+	var c := get_viewport().get_camera_3d()
+	if c == null or ui.fade_rect.color.a > 0.85 or not world_root_sichtbar():
+		return false
+	var q := p + Vector3(0, 1.3, 0)
+	if c.global_position.distance_to(q) > 34.0 or not (c.is_position_in_frustum(q) or c.is_position_in_frustum(p)):
+		return false
+	var r := PhysicsRayQueryParameters3D.create(c.global_position, q, 1)
+	return get_world_3d().direct_space_state.intersect_ray(r).is_empty()
+
+func world_root_sichtbar() -> bool:
+	return state == "play" and castle != null and level_root != null
+
+func _tuer_nahe(p: Vector3) -> Node3D:
+	if freeroam == null or freeroam.annex == null or chapter_ref == null:
+		return null
+	return freeroam.annex.tuer_bei(p, 13.0)
+
+# Wird nach dem Anlegen einer Figur aufgerufen: steht sie mitten im Bild, kommt sie stattdessen durch die nächste Tür oder von außerhalb herein
+func kommt(n: Npc) -> void:
+	if not is_instance_valid(n) or n.is_queued_for_deletion() or n.manual or n.geist or not n.visible or n.rig == null or n.rig.sit or in_cine or not n.is_inside_tree():
+		return
+	for a in _gehend.duplicate():            # dieselbe Person geht gerade noch hinaus: sie bleibt einfach da
+		if not is_instance_valid(a):
+			_gehend.erase(a)
+		elif a.scene_file == n.scene_file and a.scene_file.contains("g_"):
+			a.queue_free()
+			return
+	var c := get_viewport().get_camera_3d()
+	var ziel := n.global_position
+	if c == null or c.global_position.distance_to(_kam_alt) > 1.5 or not _im_bild(ziel):
+		return
+	var yaw := n.yaw
+	var rest: Array = n.path.duplicate()
+	var v: float = maxf(n.move_speed, 1.7)
+	var tuer := _tuer_nahe(ziel)
+	if tuer != null and absf(tuer.global_position.y - ziel.y) < 0.5:
+		n.path.clear()
+		freeroam.annex.tuer_raus(tuer, n, [ziel] + rest, v, float(tuer.get_meta("w")))
+	else:
+		var start := Vector3.INF
+		var sp := get_world_3d().direct_space_state
+		for i in 14:
+			var w := cam_yaw + PI + (i / 2 + 0.5) * 0.36 * (1.0 if i % 2 else -1.0)
+			var p := ziel + Vector3(-sin(w), 0, -cos(w)) * (6.5 + (i % 3) * 2.0)
+			p.y = ground_at(p.x, p.z, ziel.y + 0.4)
+			if absf(p.y - ziel.y) < 0.6 and not _im_bild(p) and Wege.gerade(sp, ziel, p):
+				start = p
+				break
+		if start == Vector3.INF:
+			return
+		n.global_position = start
+		n.go([ziel] + rest, v)
+	for i in 400:
+		if not is_instance_valid(n) or n.global_position.distance_to(ziel) < 0.3:
+			break
+		await get_tree().process_frame
+	if is_instance_valid(n) and rest.is_empty() and n.arrived():
+		n.face(yaw)
+
+# Statt queue_free(): Figuren im Bild gehen zur nächsten Tür hinaus (oder aus dem Bild), alles andere verschwindet sofort
+func geht(n, v := 1.9) -> void:
+	if not is_instance_valid(n) or (n as Node).is_queued_for_deletion() or _gehend.has(n):
+		return
+	if not (n is Npc) or not n.visible or n.manual or n.geist or in_cine or not _im_bild(n.global_position):
+		n.queue_free()
+		return
+	n.look_target = null
+	_gehend = _gehend.filter(func(a): return is_instance_valid(a))
+	_gehend.append(n)
+	var tuer := _tuer_nahe(n.global_position)
+	if tuer != null:
+		freeroam.annex.tuer_rein(tuer, n, v, float(tuer.get_meta("w")))
+	else:
+		var c := get_viewport().get_camera_3d()
+		var weg: Vector3 = n.global_position - c.global_position
+		weg.y = 0.0
+		n.go([n.global_position + weg.normalized().rotated(Vector3.UP, 0.5) * 16.0], v)
+	var t0 := 0.0
+	while is_instance_valid(n) and t0 < 11.0 and (t0 < 0.5 or _im_bild(n.global_position)) and not (tuer == null and n.arrived()):
+		await get_tree().process_frame
+		t0 += get_process_delta_time()
+	if is_instance_valid(n):
+		n.queue_free()
 
 # Namen für die Karte: Story-Figuren deutlich, alle anderen klein mit erfundenen Namen
 const MAP_NAMES := { "fred": "Fred Weasley", "george": "George Weasley", "percy": "Percy Weasley", "bomber": "Schüler mit Stinkbombe", "g_lucius_malfoy": "Lucius Malfoy" }
@@ -1362,6 +1453,9 @@ func _process(dt: float) -> void:
 	if get_tree().paused:
 		return
 	dt = minf(dt, 0.05)
+	var kk := get_viewport().get_camera_3d()
+	if kk:
+		_kam_alt = kk.global_position
 	if state == "title":
 		var a := Time.get_ticks_msec() * 0.00005
 		title_cam.global_position = Vector3(sin(a) * 16, 6 + sin(a * 4.0), cos(a) * 16)

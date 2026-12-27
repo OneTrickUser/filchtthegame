@@ -605,11 +605,15 @@ func set_focus(x: float, z: float, r: float) -> void:
 	near_cols = colliders.filter(func(c): return c.maxX > x - r and c.minX < x + r and c.maxZ > z - r and c.minZ < z + r)
 	near_sight = sight_boxes.filter(func(c): return c.maxX > x - r and c.minX < x + r and c.maxZ > z - r and c.minZ < z + r)
 
+var huegel: Callable          # (x, z) → Höhe der Wiesenhügel auf den Ländereien
+
 func ground_at(x: float, z: float, y: float, use_near := false) -> float:
 	var g := 0.0 if y > -10.0 else -1000.0   # Räume tief unter dem Schloss haben eigene Böden
 	for c in (near_cols if use_near else cands(x, z, 0.0)):
 		if x >= c.minX and x <= c.maxX and z >= c.minZ and z <= c.maxZ and c.top <= y + STEP_H + 0.01 and c.top > g:
 			g = c.top
+	if y < -280.0 and huegel.is_valid() and g > -310.0:
+		g = maxf(g, Grounds.Y + huegel.call(x, z))
 	return g
 
 func sight_blocks(c: Dictionary, y: float, base = null) -> bool:
