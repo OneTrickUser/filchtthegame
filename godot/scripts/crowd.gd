@@ -38,6 +38,7 @@ var t := 0.0
 var sidx := 0
 var wrong_streak := 0    # Ermahnungen hintereinander, die Unschuldige trafen
 var litter: Array = []
+var regel := ""           # Filchs eigene Hausordnung (hausordnung.gd)
 var quote_t := -60.0      # letzter Zitat-Spruch (selten halten)
 var jahr_t := -20.0       # letztes Schülergespräch über das laufende Schuljahr
 var jahr_nr := -1
@@ -235,6 +236,8 @@ func _offer(target: Dictionary) -> void:
 			m.say_t = t + 20.0
 			m.wait = maxf(m.wait, 2.5)
 			m.guilty = -99.0
+		if culprit != null and regel in ["huepfen", "lachen"] and not culprit.get("adult", false) and not culprit.get("teacher", false) and g.freeroam != null and g.freeroam.ho:
+			g.freeroam.ho.bussgeld()
 		if culprit != null:
 			wrong_streak = 0
 			g.add_ansehen(1, "Frechdachs erwischt")
@@ -279,7 +282,7 @@ func _process(dt: float) -> void:
 				g.ruf.wege["dialog_" + gr.einmal] = true
 			_play_lines(gr)
 		# Schüler tuscheln über das laufende Schuljahr (reihum, damit sich nichts wiederholt)
-		elif gr.lines.is_empty() and not gr.no_scold and _tuschelt(gr, A) and t - jahr_t > 55.0 and randf() < dt * 0.35:
+		elif regel != "ruhe" and gr.lines.is_empty() and not gr.no_scold and _tuschelt(gr, A) and t - jahr_t > 55.0 and randf() < dt * 0.35:
 			var alle := Zeit.tuscheln(int(g.chapter))
 			jahr_t = t
 			jahr_nr = (jahr_nr + 1) % alle.size() if jahr_nr >= 0 else randi() % alle.size()
@@ -288,7 +291,7 @@ func _process(dt: float) -> void:
 				zeilen.append([i % 2, alle[jahr_nr][i]])
 			_play_lines({ "lines": zeilen, "members": gr.members, "talker": 0, "next_swap": 0.0 })
 		# ganz selten: zwei Schüler zitieren sich gegenseitig
-		elif gr.lines.is_empty() and not gr.no_scold and gr.members.size() >= 2 and not gr.members[0].adult and not gr.members[0].teacher and t > talk_until and t - quote_t > 150.0 \
+		elif regel != "ruhe" and gr.lines.is_empty() and not gr.no_scold and gr.members.size() >= 2 and not gr.members[0].adult and not gr.members[0].teacher and t > talk_until and t - quote_t > 150.0 \
 				and not g.ui.dialog_active and Vector2(A.x - gr.center.x, A.z - gr.center.z).length() < 6.0 and absf(A.y - gr.center.y) < 3.0 and randf() < dt * 0.04:
 			quote_t = t
 			var qp: Array = QUOTE_PAIRS[randi() % QUOTE_PAIRS.size()]
@@ -306,6 +309,20 @@ func _process(dt: float) -> void:
 			_offer(n)
 		var p := npc.global_position
 		npc.look_target = g.active
+		var kind: bool = not n.adult and not n.teacher
+		var vorfahrt := regel == "katze" and kind and Vector2(g.cat.global_position.x - p.x, g.cat.global_position.z - p.z).length() < 2.8 and absf(g.cat.global_position.y - p.y) < 2.0
+		if vorfahrt:
+			npc.look_target = g.cat
+		if npc.rig:       # § 112: Hüpfen verboten. Also hüpfen sie.
+			if regel == "huepfen" and kind and n.spooked < t and Vector2(F.x - p.x, F.z - p.z).length() < 8.0 and absf(F.y - p.y) < 2.0 and (n.gid * 3 + n.mi + npcs.find(n)) % 5 < 3:
+				if not n.has("huepf"):
+					n.huepf = npc.rig.base_y
+				n.guilty = t + 2.0
+				npc.rig.base_y = n.huepf + absf(sin(t * 6.5 + float(n.mi))) * 0.17
+			elif n.has("huepf"):
+				npc.rig.base_y = move_toward(npc.rig.base_y, n.huepf, dt * 1.2)
+				if is_equal_approx(npc.rig.base_y, n.huepf):
+					n.erase("huepf")
 		if not n.route.is_empty():
 			var blocked_ahead := Vector2(F.x - p.x, F.z - p.z).length() < 1.6 and cos(atan2(F.x - p.x, F.z - p.z) - npc.yaw) > 0.3
 			if n.wait > 0.0:
@@ -319,11 +336,11 @@ func _process(dt: float) -> void:
 				elif paths.has(key):
 					npc.go(paths[key], n.speed)
 					n.walking = true
-			npc.move_speed = 0.0 if (blocked_ahead or n.spooked > t) else n.speed
+			npc.move_speed = 0.0 if (blocked_ahead or vorfahrt or n.spooked > t) else n.speed
 		if n.gid >= 0:
 			npc.rig.idle_type = "talk" if groups[n.gid].talker == n.mi else "listen"
 		# Spruch im Vorbeigehen – nur wer überhaupt reagiert (Lehrer und Eltern immer, Schüler etwa 40 %)
-		var reacts: bool = (n.adult or n.teacher or n.mood != "quiet") and not (g.freeroam != null and g.ruf.cloaked())
+		var reacts: bool = (n.adult or n.teacher or n.mood != "quiet" or regel != "") and not (g.freeroam != null and g.ruf.cloaked())
 		if reacts and t > talk_until and Vector2(A.x - p.x, A.z - p.z).length() < 3.2 and t - n.say_t > 25.0 and randf() < dt * 0.6 and not g.ui.dialog_active:
 			n.say_t = t
 			talk_until = t + 3.0
@@ -332,6 +349,12 @@ func _process(dt: float) -> void:
 				pool = PASS_TEACHER_CAT if is_cat else PASS_TEACHER
 			elif n.adult:
 				pool = PASS_PARENT
+			elif regel != "" and (is_cat if regel == "katze" else not is_cat):
+				pool = Hausordnung.SPRUECHE[regel]
+				if regel == "lachen":
+					n.guilty = t + 30.0
+				elif regel == "gruss":
+					g.ruf.nudge("schueler", -0.2)
 			elif n.mood == "rude" and not is_cat:
 				n.guilty = t + 30.0
 				if randf() < 0.5 and litter.size() < 12:
@@ -342,10 +365,10 @@ func _process(dt: float) -> void:
 			if pool == PASS_FILCH and t - quote_t > 90.0 and randf() < 0.1:
 				pool = QUOTE_KID
 				quote_t = t
-			if g.wetter and g.wetter.art != "klar" and not n.teacher and not n.adult and pool != LITTER_SAY and g.wetter.draussen(p) and randf() < 0.5:
+			if g.wetter and g.wetter.art != "klar" and not n.teacher and not n.adult and pool != LITTER_SAY and regel == "" and g.wetter.draussen(p) and randf() < 0.5:
 				pool = REGEN if g.wetter.art == "regen" else NEBEL
 			_say(npc, pool.pick_random())
-			if is_cat and g.freeroam != null and (n.teacher or n.adult or randf() < 0.3):
+			if is_cat and regel != "katze" and g.freeroam != null and (n.teacher or n.adult or randf() < 0.3):
 				g.ruf.complaint("Jemand hat sich über Mrs. Norris beschwert.")
 
 func _tuschelt(gr: Dictionary, A: Vector3) -> bool:

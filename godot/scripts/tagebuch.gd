@@ -19,6 +19,7 @@ const TAGE := [
 	["peeves_boss", ["Peeves BESIEGT. Mit eigenen Händen. Ich habe danach allein getanzt. Zwei Takte."]],
 	["sprechtag", ["Elternsprechtag. Jetzt weiß ich endlich, WOHER die das haben.", "Drei Eltern hatte ich im Büro. Der Stuhl ist noch warm. Ich fasse ihn nicht an."]],
 	["nachsitzen", ["Vier zum Nachsitzen. Einer hat geweint. Es war NICHT ich. Es war Rührung.", "Nachsitzen beaufsichtigt. Schönste Stunde der Woche. Wie Kino, nur mit Eimern."]],
+	["ho", ["Eine eigene Regel aufgehängt. Sie haben sie GELESEN. Manche sogar laut.", "Neue Regel an der Wand. Der Nagel hält. Die Disziplin nicht."]],
 	["schiri", ["Ich durfte pfeifen. ICH. PFEIFEN. Beim Quidditch! Beide Seiten hassen mich. Gerecht."]],
 	["kwik", ["Kwikzauber geübt. Es hat GERAUCHT. Der Ärmel, aber immerhin.", "Eine Lektion Fernkurs. Die Feder hat sich bewegt. Es zog auch ein bisschen."]],
 	["kb_sieg", ["Mrs. Norris hat es dem orangen Vieh gezeigt. Ich bin so stolz, ich habe es zweimal aufgeschrieben. Mrs. Norris hat es dem orangen Vieh gezeigt."]],

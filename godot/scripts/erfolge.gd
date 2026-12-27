@@ -60,6 +60,7 @@ const LISTE := [
 	["schiri", "Der Unparteiische", "In einem Quidditch-Spiel acht Fouls gepfiffen. Mindestens drei waren echt."],
 	["foto", "Bitte lächeln", "Im Fotomodus ein Bild gemacht. Niemand hat gelächelt."],
 	["sprechtag", "Reizende Idee", "Mit allen Eltern gesprochen. Kein Elternteil wurde geschrubbt."],
+	["hausordnung", "Paragraph 437", "Alle eigenen Regeln mindestens einmal aufgehängt."],
 	["nachsitzen", "Spiegelblank", "Vier Schüler beim Nachsitzen, vier fertige Böden, kein einziger Zauber."],
 	["kommissar", "Elementar, meine Süße", "Fünf Kriminalfälle gelöst. Die Pfeife hat er sich nur geliehen."],
 	["poltergeist", "Die andere Seite", "Als Peeves das ganze Schloss auf den Kopf gestellt. Filch darf das nie erfahren."],
