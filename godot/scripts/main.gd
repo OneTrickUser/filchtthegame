@@ -496,9 +496,9 @@ func _bonus() -> void:
 	var p := _progress()
 	var pa := PanelContainer.new()
 	pa.add_theme_stylebox_override("panel", ui.parchment(0.98))
-	ui.place(pa, Control.PRESET_CENTER, -760, -425, 760, 425)
+	ui.place(pa, Control.PRESET_CENTER, -780, -430, 780, 430)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 8)
+	v.add_theme_constant_override("separation", 6)
 	pa.add_child(v)
 	var ti: Label = ui.lbl(40, Color(0.45, 0.15, 0.08), ui.font_b)
 	ti.text = "Bonusgeschichten und Extras"
@@ -509,20 +509,21 @@ func _bonus() -> void:
 	gr.add_theme_constant_override("h_separation", 10)
 	gr.add_theme_constant_override("v_separation", 8)
 	v.add_child(gr)
+	var heut := Tagesheft.heute(self)
 	for i in BONUS.size():
 		var e: Array = BONUS[i]
 		var b: Button = ui.button("", "")
-		b.custom_minimum_size = Vector2(366, 138)
+		b.custom_minimum_size = Vector2(374, 114)
 		b.pressed.connect(func(): ui.choice_made.emit(i))
 		gr.add_child(b)
-		var r: RichTextLabel = ui.rich(16, Color(0.2, 0.14, 0.08))
+		var r: RichTextLabel = ui.rich(15, Color(0.2, 0.14, 0.08))
 		r.set_anchors_preset(Control.PRESET_FULL_RECT)
-		r.offset_left = 118; r.offset_right = -5; r.offset_top = 4
+		r.offset_left = 100; r.offset_right = -4; r.offset_top = 3
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var wert = p.get(e[3])
 		if e[3] == "schicht":
 			wert = null if p.get("schicht", []).is_empty() else p.schicht[0].p
-		r.text = "[font_size=21][color=#7a1c10][b]%s[/b][/color][/font_size]\n%s\n[font_size=15][i]%s[/i][/font_size]" % [e[1], e[2], "Noch nicht gespielt" if wert == null else "Bestwert: " + e[4] % int(wert)]
+		r.text = "[font_size=20][color=#7a1c10][b]%s[/b][/color][/font_size]\n%s\n[font_size=14][i]%s[/i][/font_size]" % [e[1], e[2], "Noch nicht gespielt" if wert == null else "Bestwert: " + e[4] % int(wert)]
 		b.add_child(r)
 		var bi := TextureRect.new()       # Bild aus dem Spiel (assets/bilder/bonus.jpg, drei Spalten zu 256 px, Reihenfolge wie oben)
 		var at := AtlasTexture.new()
@@ -530,15 +531,25 @@ func _bonus() -> void:
 		at.region = Rect2(i % 3 * 256, i / 3 * 256, 256, 256)
 		bi.texture = at
 		bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		bi.position = Vector2(7, 17)
-		bi.size = Vector2(104, 104)
+		bi.position = Vector2(7, 13)
+		bi.size = Vector2(88, 88)
 		bi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(bi)
+		if e[3] == heut.key:       # Aushang des Tages: Siegel in der Ecke
+			var si: Label = ui.lbl(17, Color(0.98, 0.93, 0.80), ui.font_b)
+			var sb := StyleBoxFlat.new()
+			sb.bg_color = Color(0.16, 0.42, 0.18) if Tagesheft.erledigt(self) else Color(0.62, 0.12, 0.08)
+			sb.set_corner_radius_all(5)
+			sb.content_margin_left = 8; sb.content_margin_right = 8; sb.content_margin_top = 2; sb.content_margin_bottom = 2
+			si.add_theme_stylebox_override("normal", sb)
+			si.text = "GESTEMPELT" if Tagesheft.erledigt(self) else "HEUTE: %d+" % heut.ziel
+			b.add_child(si)
+			si.position = Vector2(3, 3)
 		if i == 0:
 			b.call_deferred("grab_focus")
-	var un: Label = ui.lbl(19, Color(0.3, 0.22, 0.14), ui.font_i)
-	un.text = "Der Spielstand der Geschichte bleibt dabei unberührt."
-	un.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var un: RichTextLabel = ui.rich(19, Color(0.3, 0.22, 0.14))
+	un.fit_content = true
+	un.text = "[center]%s\n[font_size=16][i]Der Spielstand der Geschichte bleibt von allem hier unberührt.[/i][/font_size][/center]" % Tagesheft.zeile(self)
 	v.add_child(un)
 	var zu: Button = ui.button("Zurück", "")
 	zu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

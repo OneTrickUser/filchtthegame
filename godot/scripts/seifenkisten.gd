@@ -1069,6 +1069,7 @@ func _ende() -> void:
 		if kratzer == 0 and treffer == 0:
 			g.erfolge.gib("seifenglatt", true)
 		g._store_progress(pd)
+		Tagesheft.melden(g, "seifenkiste", su)
 		await g.choose("Seifenkistenrennen: %d von 100" % su, ["Weiter"], info, false)
 	else:
 		if g.dev_mode != "":

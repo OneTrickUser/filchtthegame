@@ -626,6 +626,7 @@ func _ergebnis() -> void:
 	var best := maxi(p, int(pd.get("urlaub", 0)))
 	pd["urlaub"] = best
 	g._store_progress(pd)
+	Tagesheft.melden(g, "urlaub", p)
 	if g.dev_mode != "":
 		print("DEV: Urlaub %d Punkte, Erholung %d, verscheucht %d, %d s" % [p, erh, verscheucht, int(uhr)])
 	var info := "Erholung: %d %%   ·   Dauer: %d:%02d Minuten\nMöwe aufgescheucht: %d×\n\nEintrag im Gästebuch: [b]%s[/b] [i]„%s“[/i]\nBester Urlaub bisher: %d von 100" % [erh, int(uhr) / 60, int(uhr) % 60, verscheucht, "%d von 5 Sternen." % mini(5, sterne),

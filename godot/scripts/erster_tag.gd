@@ -881,6 +881,7 @@ func _zeugnis() -> void:
 	var best := maxi(p, int(pd.get("erstertag", 0)))
 	pd["erstertag"] = best
 	g._store_progress(pd)
+	Tagesheft.melden(g, "erstertag", p)
 	if g.dev_mode != "":
 		print("DEV: Erster Tag %d Punkte, verscheucht %d, ausgepustet %d, entwischt %d, %d s" % [p, verscheucht, ausgepustet, entwischt, int(uhr)])
 	var info := "Dauer der Schicht: %d:%02d Minuten\nMrs. Norris verscheucht: %d×   ·   Fackeln ausgepustet: %d×\nDie vier entwischt: %d×\n\nPringles Urteil: [b]„%s“[/b]\nBeste Schicht bisher: %d von 100" % [int(uhr) / 60, int(uhr) % 60, verscheucht, ausgepustet, entwischt, note(p), best]

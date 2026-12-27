@@ -1338,6 +1338,7 @@ func _ende() -> void:
 	var best := maxi(p, int(pd.get("neuer", 0)))
 	pd["neuer"] = best
 	g._store_progress(pd)
+	Tagesheft.melden(g, "neuer", p)
 	if g.dev_mode != "":
 		print("DEV: Neuer %d Punkte %s, Vertrauen %d, Verdacht %.0f, Schlucke übrig %d, gesehen %d, geplatzt %d, entdeckt %s" % [p, pk, vertrauen, verd_max, schlucke, gesehen, geplatzt, entdeckt])
 	var info := ""

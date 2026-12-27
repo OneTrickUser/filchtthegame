@@ -1120,6 +1120,7 @@ func _ende() -> void:
 	var best := maxi(p, int(pd.get("radio", 0)))
 	pd["radio"] = best
 	g._store_progress(pd)
+	Tagesheft.melden(g, "radio", p)
 	if g.dev_mode != "":
 		print("DEV: Radio %d Punkte %s, heim %d, erwischt %d, enttarnt %d, Durchsagen %d" % [p, pk, heim, weg, enttarnt, sendungen])
 	var info := ""

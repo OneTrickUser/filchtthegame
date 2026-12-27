@@ -1252,6 +1252,7 @@ func _ende() -> void:
 	var best := maxi(p, int(pd.get("vorhang", 0)))
 	pd["vorhang"] = best
 	g._store_progress(pd)
+	Tagesheft.melden(g, "vorhang", p)
 	if g.dev_mode != "":
 		print("DEV: Vorhang %d Punkte, Applaus %.0f, Lacher %.0f, Stichwörter %d von %d, %.0f s" % [p, applaus, lacher, treffer, n_stich, uhr])
 	var kritik: String = ("„Eine Sternstunde der Bühnentechnik. Schade um das Stück.“" if a >= l else "„Die beste Komödie seit zweihundert Jahren. War es eine Komödie?“") if p >= 70 else ("„Es gab einen Vorhang. Meistens.“" if p >= 35 else "„Der Baum war gut.“")

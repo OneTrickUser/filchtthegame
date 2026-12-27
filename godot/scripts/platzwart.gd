@@ -1463,6 +1463,7 @@ func _morgen() -> void:
 	var best := maxi(p, int(pd.get("platzwart", 0)))
 	pd["platzwart"] = best
 	g._store_progress(pd)
+	Tagesheft.melden(g, "platzwart", p)
 	if g.dev_mode != "":
 		print("DEV: Platzwart %d Punkte %s, Gold %d, %d s" % [p, pk, gold, int(uhr)])
 	var info := ""

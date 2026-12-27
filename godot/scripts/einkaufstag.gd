@@ -981,6 +981,7 @@ func _ergebnis() -> void:
 	var best := maxi(p, int(pd.get("einkaufstag", 0)))
 	pd["einkaufstag"] = best
 	g._store_progress(pd)
+	Tagesheft.melden(g, "einkaufstag", p)
 	if g.dev_mode != "":
 		print("DEV: Einkaufstag %d Punkte %s, Gold %d, Käufe %s, %d s" % [p, pk, gold, gekauft, int(uhr)])
 	_setz(Vector3(0, 0, 9.0), PI)
