@@ -26,22 +26,22 @@ cyl("mk", (krumm(1.60)[0], 1.60, krumm(1.60)[2]), 0.0185, 0.03, "Messing_Alt", 1
 prop("Schulbesen")
 # ---- Prüfständer: Platz für sechs Besen, Tafel darüber
 for x in (-1.25, 1.25):
-    B(x, 1.12, -0.08, 0.10, 2.24, 0.10, "Holz_Dunkel", 0.012); B(x, 0.045, 0.0, 0.14, 0.09, 0.78, "Holz_Dunkel", 0.012)
-    o = B(0, 0, 0, 0.07, 0.62, 0.06, "Holz_Dunkel", 0.008); rot(o, x=-0.62); o.location = V(x, 0.30, 0.14); B(x, 2.27, -0.08, 0.13, 0.05, 0.13, "Holz_Dunkel", 0.014)
+    B(x, 1.44, -0.08, 0.10, 2.88, 0.10, "Holz_Dunkel", 0.012); B(x, 0.045, 0.0, 0.14, 0.09, 0.78, "Holz_Dunkel", 0.012)
+    o = B(0, 0, 0, 0.07, 0.62, 0.06, "Holz_Dunkel", 0.008); rot(o, x=-0.62); o.location = V(x, 0.30, 0.14); B(x, 2.91, -0.08, 0.13, 0.05, 0.13, "Holz_Dunkel", 0.014)
 B(0, 0.16, 0.10, 2.52, 0.05, 0.26, "Holz_Hell", 0.008); B(0, 0.215, 0.225, 2.52, 0.07, 0.03, "Holz_Dunkel", 0.006)
 B(0, 1.22, -0.03, 2.52, 0.09, 0.05, "Holz_Hell", 0.008)
 for k in range(6):
     x = -1.0 + k * 0.4
     for s in (-1, 1): tube("ga", [(x + s * 0.045, 1.22, -0.01), (x + s * 0.05, 1.22, 0.08), (x + s * 0.038, 1.235, 0.115)], [0.010, 0.0095, 0.007], "Holz_Dunkel", 8)
-B(0, 1.86, -0.055, 2.36, 0.62, 0.035, "Holz_Dunkel", 0.008); B(0, 1.86, -0.034, 2.22, 0.50, 0.012, "Schiefer", 0.003)
-for s in (-1, 1): B(0, 1.86 + s * 0.29, -0.03, 2.42, 0.055, 0.045, "Holz_Hell", 0.009); B(s * 1.18, 1.86, -0.03, 0.055, 0.62, 0.045, "Holz_Hell", 0.009)
-B(0, 1.545, 0.012, 2.3, 0.02, 0.06, "Holz_Hell", 0.004)
-for x, m in ((-0.7, "Kreide"), (-0.55, "Kreide")): cylx("kr", (x, 1.562, 0.015), 0.006, 0.07, m, "x", 8)
+B(0, 2.50, -0.055, 2.36, 0.62, 0.035, "Holz_Dunkel", 0.008); B(0, 2.50, -0.034, 2.22, 0.50, 0.012, "Schiefer", 0.003)
+for s in (-1, 1): B(0, 2.50 + s * 0.29, -0.03, 2.42, 0.055, 0.045, "Holz_Hell", 0.009); B(s * 1.18, 2.50, -0.03, 0.055, 0.62, 0.045, "Holz_Hell", 0.009)
+B(0, 2.185, 0.012, 2.3, 0.02, 0.06, "Holz_Hell", 0.004)
+for x, m in ((-0.7, "Kreide"), (-0.55, "Kreide")): cylx("kr", (x, 2.202, 0.015), 0.006, 0.07, m, "x", 8)
 prop("Besenstaender")
 # ---- Ring: gebogenes Holz mit Messingschellen und Wimpeln; Öffnung entlang z, Mitte im Ursprung
 N = 56; RR = 2.35
 tube("ho", [(C(2 * pi * i / N) * RR, S(2 * pi * i / N) * RR, 0) for i in range(N)], 0.062, "Ring_Holz", 14, True)
-tube("li", [(C(2 * pi * i / N) * (RR - 0.066), S(2 * pi * i / N) * (RR - 0.066), 0) for i in range(N)], 0.014, "Ring_Licht", 8, True)
+tube("li", [(C(2 * pi * i / N) * (RR - 0.074), S(2 * pi * i / N) * (RR - 0.074), 0) for i in range(N)], 0.030, "Ring_Licht", 10, True)
 for k in range(8):
     a = 2 * pi * k / 8 + pi / 8; q = [(C(a + d) * RR, S(a + d) * RR, 0) for d in (-0.028, -0.014, 0, 0.014, 0.028)]; tube("sc", q, [0.069, 0.077, 0.079, 0.077, 0.069], "Messing", 16)
 prop("Pruefring")

@@ -257,7 +257,7 @@ static func material(nm: String) -> Material:
 			"Kreide": m = _s(Color(0.88, 0.87, 0.82), 0.95)
 			"Messing_Alt": m = _p(Color(0.40, 0.28, 0.12), "rusty_metal_02", 3.0, 0.5, 0.3); m.metallic = 0.85
 			"Ring_Holz": m = _p(Color(0.42, 0.24, 0.11), "poly_wool_herringbone", 6.0, 0.6, 0.2)
-			"Ring_Licht": m = _e(Color(1.0, 0.72, 0.30), Color(1.0, 0.62, 0.20), 2.6)
+			"Ring_Licht": m = _e(Color(1.0, 0.72, 0.30), Color(1.0, 0.62, 0.20), 5.0)
 			"Rute_Holz": m = biegsam(3.2, Color(0.30, 0.16, 0.06), 0.28)
 			"Rute_Kork": m = biegsam(3.2, Color(0.50, 0.34, 0.19), 0.85)
 			"Rute_Garn": m = biegsam(3.2, Color(0.30, 0.045, 0.03), 0.5)

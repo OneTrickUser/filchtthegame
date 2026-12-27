@@ -109,9 +109,9 @@ func _stand_bauen() -> void:
 	tafel.shaded = true
 	tafel.double_sided = false
 	tafel.line_spacing = -14.0
-	tafel.position = Vector3(0, 1.86, -0.024)
+	tafel.position = Vector3(0, 2.50, -0.024)
 	stand.add_child(tafel)
-	g.castle.add_box_collider({ "minX": STAND.x - 1.35, "maxX": STAND.x + 1.35, "minZ": STAND.z - 0.42, "maxZ": STAND.z + 0.42, "top": Grounds.Y + 2.2, "bottom": Grounds.Y }, true, 5)
+	g.castle.add_box_collider({ "minX": STAND.x - 1.35, "maxX": STAND.x + 1.35, "minZ": STAND.z - 0.42, "maxZ": STAND.z + 0.42, "top": Grounds.Y + 2.9, "bottom": Grounds.Y }, true, 5)
 
 func spawn() -> void:
 	if g == null or stand == null:
