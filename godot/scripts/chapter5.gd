@@ -4,8 +4,16 @@ class_name Chapter5
 extends Chapter4
 
 const TEILE := ["Auto im Baum", "Kwikzauber", "Die Schrift an der Wand", "Allein", "Alraunen", "Freies Spiel"]
-const WAND := Vector3(-3.66, 2.15, -33.0)            # Schrift im Korridor
-const PFUETZE := Vector3(-1.3, 0.0, -33.0)
+const WAND := Vector3(298.3, Annex.Y0 + 2.15, -29.92)      # Schrift im Klassenflur, vor dem Mädchenklo
+const PFUETZE := Vector3(298.3, Annex.Y0, -27.5)
+
+# Die Szene an der Wand: Ort relativ zur Schrift (x = von der Wand weg, z = quer), auf den Klassenflur gedreht
+static func K(p: Vector3) -> Vector3:
+	return Vector3(298.3 - (p.z + 33.0), Annex.Y0 + p.y, -29.92 + p.x + 3.66)
+
+# Die Nächte allein: Ort im langen Flur (x quer, z längs)
+static func F(p: Vector3) -> Vector3:
+	return Vector3(279.0 + p.x, Annex.Y0 + p.y, p.z * 0.945 + 33.9)
 
 var stein := false
 var _stein_alt: Array = []
@@ -41,6 +49,7 @@ func norris_stein(p: Vector3, yaw: float) -> void:
 		for mi: MeshInstance3D in g.cat.model.find_children("*", "MeshInstance3D", true, false):
 			_stein_alt.append([mi, mi.material_override])
 			mi.material_override = m
+	_cat_starr(true)
 	g.switch_actor(g.filch)
 	g.no_switch = true
 	g.cat_pinned = true
@@ -49,10 +58,16 @@ func norris_stein(p: Vector3, yaw: float) -> void:
 	g.cat.yaw = yaw
 	g.cat.model.rotation = Vector3(0, yaw, 0)
 
+func _cat_starr(v: bool) -> void:
+	if g.cat.cat_anim:
+		g.cat.cat_anim.starr = v
+	g.cat.model.process_mode = Node.PROCESS_MODE_DISABLED if v else Node.PROCESS_MODE_INHERIT
+
 func norris_lebt() -> void:
 	if not stein:
 		return
 	stein = false
+	_cat_starr(false)
 	for e in _stein_alt:
 		if is_instance_valid(e[0]):
 			(e[0] as MeshInstance3D).material_override = e[1]
@@ -73,7 +88,7 @@ func _neuer_abend(p: Vector3, yaw: float) -> void:
 
 func _warte_auf(p: Vector3, r: float, ziel: String, hoch := 2.4) -> void:
 	g.ui.set_objective(ziel)
-	var mk = g.add_marker(p, hoch)
+	var mk = g.add_marker(func(): return Klassen.TOR if annex.zone_of(p) == "klassen" and annex.zone_of(g.active.global_position) == "" else p, hoch)
 	var da := { "v": false }
 	g.skip_fn = func(): da.v = true
 	await g.wait_until(func(): return da.v or (g.active.global_position.distance_to(p) < r))
@@ -201,8 +216,8 @@ func _schrott() -> void:
 	fresh_place(O + Vector3(-13.0, 0, 1.0), PI / 2)
 	g.control_lock = false
 	W_.zahm = false
-	await g.say([["filch", "Fünf Teile. Alle genau da, wo der Baum hinhaut. Natürlich."], ["filch", "Du könntest an den Knoten am Stamm, meine Süße. Du bist klein. Und du hast noch … einige Leben."], ["norris", "MRAU."]])
-	ui.tip("Roter Kreis = da schlägt der Baum hin. [b]Mrs. Norris[/b] ([b]Q[/b]) drückt den [b]Knoten[/b] am Stamm: 16 Sekunden Ruhe.", 9.0)
+	await g.say([["filch", "Fünf Teile. Alle genau da, wo der Baum hinhaut. Natürlich."], ["filch", "Siehst du den dicken Knubbel unten am Stamm, meine Süße? Pomona sagt, wenn man da draufdrückt, hält der Baum still. Du bist klein. Und du hast noch … einige Leben."], ["norris", "MRAU."]])
+	ui.tip("Roter Kreis = da schlägt der Baum hin. Der [b]Knoten[/b] glimmt unten am Stamm: Mrs. Norris ([b]Q[/b]) drückt ihn mit der Pfote, dann ist 16 Sekunden Ruhe.", 9.0)
 	for e in liste:
 		var p: Vector3 = O + e[1]
 		var o := HdProps.make(e[0], p, randf() * TAU, { "scale": 1.0 if e[0] != "Stab_Geknickt" else 1.4 })
@@ -215,10 +230,19 @@ func _schrott() -> void:
 			o.queue_free() })
 		weg.append([o, mk, it])
 	g.skip_fn = func(): st.n = 5
+	var km = null             # Pfeil über dem Knoten, solange man als Mrs. Norris unterwegs ist
 	while st.n < 5:
+		var will: bool = g.active == g.cat and W_.ruhe_t <= 0.0
+		if will and km == null:
+			km = g.add_marker(O + Weide.KNOTEN + Vector3(-0.45, 0, 0), 0.9)
+		elif not will and km != null:
+			g.remove_marker(km)
+			km = null
 		ui.set_objective("Sammle den [b]Schrott[/b] unter der Peitschenden Weide ein: [b]%d/5[/b]%s" % [st.n, "\n[color=#3f7d3a]Der Baum hält still: noch %d s[/color]" % int(ceil(W_.ruhe_t)) if W_.ruhe_t > 0.0 else ""])
 		await g.get_tree().process_frame
 	g.skip_fn = Callable()
+	if km != null:
+		g.remove_marker(km)
 	for e in weg:
 		if is_instance_valid(e[0]) and not (e[0] as Node).is_queued_for_deletion():
 			(e[0] as Node).queue_free()
@@ -276,7 +300,10 @@ func step_kwik(fresh: bool) -> void:
 	ui.set_objective("")
 	g.audio.play("clank", -6.0, 1.4)
 	# Harry steht in der Tür
+	var bt: Node3D = annex.tuer_bei(Vector3(0, Y0, -59.06), 2.0)
 	var hp := npc("g_harry", Vector3(0.3, Y0, -60.3), PI, "student")
+	if bt:
+		annex.tuer_raus(bt, hp, [Vector3(0.3, Y0, -60.4)], 1.5)
 	g.filch.rig.tinker = false
 	g.filch.rig.idle_type = ""
 	g.filch.yaw = 0.0
@@ -301,8 +328,8 @@ func step_kwik(fresh: bool) -> void:
 			await g.say([["harry", "Ich geh ja schon!"], ["filch", "RENN! NEIN! NICHT RENNEN!"], ["erzaehler", "Bis zum Abendessen weiß es die ganze Schule. Aber nicht von Harry. Von den Porträts."]])
 			g.ruf.nudge("schueler", -4.0)
 			w["kwik"] = "raus"
-	g.audio.play("whoosh", -8.0)
-	hp.queue_free()
+	annex.geh_raus(hp, 2.6 if c == 0 else 1.7, bt)
+	await g.wait(1.6)
 	if is_instance_valid(stab):
 		stab.queue_free()
 	heft.queue_free()
@@ -408,14 +435,14 @@ func _schrift_an(sichtbar := true) -> void:
 		_schrift.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		g.lnode(_schrift)
 		_schrift.global_position = WAND
-		_schrift.rotation.y = PI / 2
+		_schrift.rotation.y = 0.0
 		var pf := HdProps.make("Pfuetze_Wasser", PFUETZE + Vector3(0, 0.01, 0), 0.4, { "scale": 1.35 })
 		g.lnode(pf)
-		pf = HdProps.make("Pfuetze_Wasser", PFUETZE + Vector3(1.7, 0.01, 2.0), 2.4, { "scale": 0.8 })
+		pf = HdProps.make("Pfuetze_Wasser", PFUETZE + Vector3(3.4, 0.012, 1.2), 2.4, { "scale": 0.8 })
 		g.lnode(pf)
 	_schrift.visible = sichtbar
 
-const FLUESTER := [[Vector3(2.0, 0.0, -53.0), "… komm …"], [Vector3(-2.2, 0.0, -46.0), "… so hungrig … so lange …"], [Vector3(2.2, 0.0, -40.0), "… zerreißen … (oder war es zerkratzen?)"]]
+const FLUESTER := [[Vector3(281.9, Annex.Y0, 5.4), "… komm …"], [Vector3(281.9, Annex.Y0, -5.6), "… so hungrig … so lange …"], [Vector3(284.6, Annex.Y0, -23.0), "… zerreißen … (oder war es zerkratzen?)"], [Vector3(301.0, Annex.Y0, -23.0), "… ins Wasser … ins Wassssser …"]]
 
 func step_schrift(fresh: bool) -> void:
 	var ui: GameUI = g.ui
@@ -426,7 +453,7 @@ func step_schrift(fresh: bool) -> void:
 	ui.show_hud(false)
 	await ui.show_card("31. Oktober", "Halloween, schon wieder", "Letztes Jahr war es ein Troll. Schlimmer kann es ja nicht werden.", 3.2)
 	g.place_actor(g.filch, Vector3(0.6, Y0, -62.4), PI)
-	g.place_actor(g.cat, Vector3(0.0, 0.0, -56.5), 0.0)
+	g.place_actor(g.cat, Vector3(279.6, Y0, 12.6), PI)
 	g.cat_pinned = true
 	g.switch_actor(g.cat)
 	g.no_switch = true
@@ -437,13 +464,14 @@ func step_schrift(fresh: bool) -> void:
 	ui.show_hud(true)
 	g.control_lock = false
 	await g.say([["erzaehler", "Filch bügelt seinen Mantel. Mrs. Norris macht die Runde allein. Sie macht sie sowieso immer allein. Er läuft nur mit."],
-		["norris", "Mrr?"], ["erzaehler", "Da ist etwas. In der Wand."]])
+		["norris", "Mrr?"], ["erzaehler", "Da ist etwas. In der Wand. Genau da, wo das Kupferrohr läuft."]])
+	annex.sperre = "Mrr. (Erst das Ding in der Wand.)"
 	for f in FLUESTER:
 		var p: Vector3 = f[0]
 		var st := { "v": false }
-		ui.set_objective("[b]Mrs. Norris:[/b] Folge dem [b]Flüstern[/b] in der Wand.")
+		ui.set_objective("[b]Mrs. Norris:[/b] Folge dem [b]Rohr[/b] an der Wand und lausche dem [b]Flüstern[/b].")
 		var mk = g.add_marker(p, 1.2)
-		var it: Dictionary = g.add_interact({ "pos": p, "r": 1.5, "who": "cat", "label": "Lauschen", "hold": 0.8, "sound": "zischen", "on_done": func(): st.v = true })
+		var it: Dictionary = g.add_interact({ "pos": p, "r": 1.5, "who": "cat", "label": "An der Wand lauschen", "hold": 0.8, "sound": "zischen", "on_done": func(): st.v = true })
 		g.skip_fn = func(): st.v = true
 		await g.wait_until(func(): return st.v)
 		g.skip_fn = Callable()
@@ -451,24 +479,27 @@ func step_schrift(fresh: bool) -> void:
 		g.remove_marker(mk)
 		var o := Node3D.new()
 		g.lnode(o)
-		o.global_position = Vector3(3.4 * signf(p.x), 1.2, p.z)
+		o.global_position = Vector3(282.7, p.y + 1.2, p.z) if p.z > -20.0 else Vector3(p.x, p.y + 1.2, -22.3)
 		g.bubble(o, f[1], 2.8, 0.0)
 		g.audio.play("zischen", -2.0, 0.6)
 		g.cam_shake = 0.12
 		g.get_tree().create_timer(4.0).timeout.connect(func(): if is_instance_valid(o): o.queue_free())
-	await _warte_auf(PFUETZE, 1.6, "Da vorn liegt [b]Wasser[/b] auf dem Boden. Und es riecht … alt.", 1.0)
-	# Zwischensequenz: Spiegelbild
+	await _warte_auf(Vector3(305.4, Y0, -26.0), 1.7, "Es kommt aus dem [b]Mädchenklo[/b]. Die Tür steht offen.", 1.6)
+	await _becken()
+	annex.sperre = ""
+	# Zwischensequenz: Spiegelbild in der Pfütze
 	g.cine_begin()
 	var B_ := Basilisk.new()
 	g.lnode(B_)
 	B_.setup(g)
-	g.place_actor(g.cat, PFUETZE + Vector3(0.2, 0, 0.9), PI)
-	g.cine_shot(PFUETZE + Vector3(1.4, 0.32, 2.2), PFUETZE + Vector3(0.0, 0.25, 0.4), 40.0)
+	g.place_actor(g.cat, PFUETZE + Vector3(-0.9, 0, 0.2), PI / 2)
+	ui.fade(0.0, 0.5)
+	g.cine_shot(PFUETZE + Vector3(-2.2, 0.32, 1.4), PFUETZE + Vector3(-0.4, 0.25, 0.0), 40.0)
 	await g.cine_wait(1.4)
 	await ui.say([["norris", "Mrau?"]])
 	g.control_lock = true
-	B_.los([PFUETZE + Vector3(3.4, 0, -21.0), PFUETZE + Vector3(2.0, 0, -13.0), PFUETZE + Vector3(-0.2, 0, -4.2), PFUETZE + Vector3(0.1, 0, -2.2)], 5.2)
-	g.cine_shot(PFUETZE + Vector3(1.1, 0.42, 2.6), PFUETZE + Vector3(-0.05, 0.75, -3.0), 44.0)
+	B_.los([PFUETZE + Vector3(17.0, 0, 1.5), PFUETZE + Vector3(9.0, 0, 1.5), PFUETZE + Vector3(4.4, 0, 0.0), PFUETZE + Vector3(2.2, 0, 0.1)], 5.2)
+	g.cine_shot(PFUETZE + Vector3(-2.6, 0.42, 1.1), PFUETZE + Vector3(3.0, 0.75, -0.05), 44.0)
 	g.audio.play("zischen", 2.0, 0.6)
 	await g.cine_wait(2.6)
 	B_.unterwegs = false
@@ -478,6 +509,7 @@ func step_schrift(fresh: bool) -> void:
 	await ui.fade(1.0, 0.12)
 	ui.fade_rect.color = Color(0, 0, 0, 1)
 	B_.queue_free()
+	annex.swing_door(annex.klassentueren["klo"], 0.0)
 	g.cine_end()
 	g.control_lock = true
 	await g.wait(1.0)
@@ -494,37 +526,37 @@ func step_schrift(fresh: bool) -> void:
 	var leute := {}
 	for e in [["harry", "g_harry", Vector3(0.4, 0, -31.8), -PI / 2], ["ron", "g_ron", Vector3(0.9, 0, -32.8), -PI / 2], ["hermine", "g_hermine", Vector3(0.7, 0, -33.9), -PI / 2],
 			["draco", "g_draco", Vector3(1.6, 0, -30.0), -2.0], ["x0", "s1", Vector3(2.3, 0, -29.0), -2.2], ["x1", "s3", Vector3(2.6, 0, -31.0), -1.8], ["x2", "s5", Vector3(2.4, 0, -34.6), -1.3], ["x3", "s6", Vector3(1.7, 0, -28.2), -2.4]]:
-		var n := npc(e[1], e[2], e[3], "student")
+		var n := npc(e[1], K(e[2]), e[3] - PI / 2, "student")
 		n.look_target = null
 		leute[e[0]] = n
 	ui.tip("Mrs. Norris ist nicht da. [b]Q[/b] geht ins Leere.", 5.0)
-	await _warte_auf(Vector3(0.2, 0, -37.6), 3.0, "Such [b]Mrs. Norris[/b]. Sie ist sicher im [b]Korridor[/b]. Bestimmt.")
+	await _warte_auf(Vector3(293.6, Y0, -26.4), 3.4, "Such [b]Mrs. Norris[/b]. Sie wollte zu den [b]Klassenzimmern[/b] (Tür im Korridor).")
 	leute["filch"] = g.filch
 	leute["norris"] = g.cat
 	g.cine_begin()
-	g.place_actor(g.filch, Vector3(-0.9, 0, -34.9), -0.9)
-	g.cine_shot(Vector3(1.6, 1.7, -36.4), WAND + Vector3(0, -0.3, 0.6), 60.0)
+	g.place_actor(g.filch, K(Vector3(-0.9, 0, -34.9)), -0.9 - PI / 2)
+	g.cine_shot(K(Vector3(3.2, 1.7, -28.0)), WAND + Vector3(0.6, -0.4, 0), 62.0)
 	await g.cine_wait(2.2)
 	await _reden(leute, [["draco", "Feinde des Erben, zittert! Ihr seid die Nächsten!"], ["filch", "Was ist hier los? Wer schmiert hier — das geht doch NIE wieder raus, das ist —"]])
-	g.cine_shot(WAND + Vector3(1.9, -0.5, -2.3), WAND + Vector3(0.1, -0.35, -1.75), 38.0)
+	g.cine_shot(WAND + Vector3(2.3, -0.5, 1.9), WAND + Vector3(1.75, -0.35, 0.1), 38.0)
 	g.audio.play("alert", -6.0, 0.4)
 	await g.cine_wait(1.8)
 	await _reden(leute, [["filch", "… Mrs. Norris?"], ["filch", "Meine Katze. MEINE KATZE! Was habt ihr mit Mrs. Norris gemacht?!"], ["filch", "DU! Du hast sie umgebracht! Du hast mein Heft gesehen und dann — ICH BRING DICH —"]])
-	var du := npc("g_dumbledore", Vector3(0.9, 0, -39.6), 0.0)
-	var mc := npc("g_mcgonagall", Vector3(1.9, 0, -39.2), 0.0)
-	var lo := npc("g_lockhart", Vector3(-0.2, 0, -39.8), 0.0)
+	var du := npc("g_dumbledore", K(Vector3(0.9, 0, -39.6)), -PI / 2)
+	var mc := npc("g_mcgonagall", K(Vector3(1.9, 0, -39.2)), -PI / 2)
+	var lo := npc("g_lockhart", K(Vector3(-0.2, 0, -39.8)), -PI / 2)
 	leute["dumbledore"] = du
 	leute["mcgonagall"] = mc
 	leute["lockhart"] = lo
-	du.go([Vector3(0.2, 0, -36.2)], 1.6)
-	mc.go([Vector3(1.4, 0, -36.4)], 1.6)
-	lo.go([Vector3(-1.9, 0, -36.6)], 1.6)
+	du.go([K(Vector3(0.2, 0, -36.2))], 1.6)
+	mc.go([K(Vector3(1.4, 0, -36.4))], 1.6)
+	lo.go([K(Vector3(-1.9, 0, -36.6))], 1.6)
 	await g.cine_wait(2.2)
 	await _reden(leute, [["dumbledore", "ARGUS."], ["dumbledore", "Sie ist nicht tot, Argus."], ["filch", "Nicht … tot?"], ["dumbledore", "Versteinert. Wodurch, kann ich nicht sagen."],
 		["lockhart", "Ich wusste es sofort! Genau diesen Fluch habe ich in Ouagadougou besiegt. Kapitel elf. Signiert drei Sickel."], ["filch", "Fragen Sie IHN! Er war's! Er weiß, dass ich ein … dass ich ein …"],
 		["filch", "… ein Squib bin."], ["hermine", "…"], ["dumbledore", "Kein Zweitklässler kann das, Argus. Aber Professor Sprout hat junge Alraunen. Sobald sie groß sind, machen wir Mrs. Norris wieder gesund."],
 		["lockhart", "ICH braue den Trank! Ich könnte es im Schlaf!"], ["snape", "Ich glaube, der Zaubertranklehrer hier bin ich."], ["filch", "Wie lange?"], ["dumbledore", "Bis zum Frühling."]])
-	g.cine_shot(Vector3(-0.2, 1.5, -36.2), g.filch.global_position + Vector3(0, 1.5, 0), 30.0)
+	g.cine_shot(K(Vector3(-0.2, 1.5, -36.2)), g.filch.global_position + Vector3(0, 1.5, 0), 30.0)
 	await ui.say([["filch", "Bis zum Frühling."]])
 	g.control_lock = true
 	await ui.fade(1.0, 1.4)
@@ -534,9 +566,65 @@ func step_schrift(fresh: bool) -> void:
 			(leute[k] as Npc).queue_free()
 
 # hängt am Schwanz vom Fackelhalter
+# Im Mädchenklo: die mittleren Waschbecken versinken im Boden, dahinter klafft ein Rohr
+func _becken() -> void:
+	var ui: GameUI = g.ui
+	g.control_lock = true
+	annex.swing_door(annex.klassentueren["klo"], 1.0)
+	await ui.fade(1.0, 0.4)
+	annex.set_bath_door(false)
+	g.place_actor(g.cat, Vector3(22.5, Y0, -17.6), 0.0)
+	annex._update_zone()
+	g.cine_begin()
+	g.cine_shot(Vector3(24.2, Y0 + 1.0, -19.2), Vector3(22.3, Y0 + 0.7, -12.4), 52.0)
+	ui.fade(0.0, 0.5)
+	await g.cine_wait(0.8)
+	await ui.say([["norris", "Mrr?"], ["erzaehler", "Es tropft. Es zischt. Und die Waschbecken … bewegen sich."]])
+	g.control_lock = true
+	var n := Node3D.new()
+	g.lnode(n)
+	n.global_position = Vector3(22.5, Y0, -12.1)
+	n.rotation.y = PI
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(2.3, 1.26)
+	mi.mesh = q
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/secret_hole.gdshader")
+	for e in [["size", q.size], ["bogen", 1.0], ["zacken", 0.05], ["tiefe", 6.0], ["open_k", 1.0], ["stein", HdMat.tex(HdMat.TEX_STEIN, "diff")]]:
+		m.set_shader_parameter(e[0], e[1])
+	mi.material_override = m
+	mi.position = Vector3(0, 0.64, 0.05)
+	n.add_child(mi)
+	var paar: Array = [annex.sinks[1], annex.sinks[2]]
+	var hoehe: Array = paar.map(func(x): return x.position.y)
+	g.audio.play("donner0", -8.0, 0.8)
+	for i in 2:
+		var tw: Tween = paar[i].create_tween()
+		tw.tween_property(paar[i], "position:y", hoehe[i] - 1.3, 2.2).set_trans(Tween.TRANS_SINE)
+	g.cam_shake = 0.35
+	await g.cine_wait(2.3)
+	g.cine_shot(Vector3(22.9, Y0 + 0.55, -18.6), Vector3(22.5, Y0 + 0.6, -12.2), 40.0)
+	var B_ := Basilisk.new()
+	g.lnode(B_)
+	B_.setup(g)
+	B_.los([Vector3(22.5, Y0, 2.0), Vector3(22.5, Y0, -9.0), Vector3(22.4, Y0, -13.2), Vector3(22.2, Y0, -15.0)], 4.4)
+	g.audio.play("zischen", 2.0, 0.6)
+	await g.cine_wait(2.7)
+	g.audio.play("meow", 2.0, 1.3)
+	g.place_actor(g.cat, g.cat.global_position, PI)
+	await ui.fade(1.0, 0.18)
+	B_.queue_free()
+	n.queue_free()
+	for i in 2:
+		paar[i].position.y = hoehe[i]
+	g.cine_end()
+	g.control_lock = true
+	await g.wait(0.5)
+
 func _haengt() -> void:
-	norris_stein(WAND + Vector3(0.25, 0.35, -1.75), 0.0)
-	g.cat.model.rotation = Vector3(PI / 2.0 - 0.12, PI / 2, 0)
+	norris_stein(WAND + Vector3(1.75, 0.35, 0.25), 0.0)
+	g.cat.model.rotation = Vector3(PI / 2.0 - 0.12, 0, 0)
 
 func _reden(leute: Dictionary, zeilen: Array) -> void:
 	for z in zeilen:
@@ -556,12 +644,12 @@ func _reden(leute: Dictionary, zeilen: Array) -> void:
 
 # ================================================================ 3: Allein
 const SPUREN := [
-	[Vector3(1.9, 0.0, -52.5), "Versengten Fleck untersuchen", "Brandflecken. Feuerwerk? Nein. Das hier ist … glatt. Wie von einem heißen Blick. Ha. Blödsinn. Weasleys."],
-	[Vector3(-2.3, 0.0, -44.5), "Spinnen am Fenster ansehen", "Alle Spinnen hauen ab. In einer Reihe. Ordentlicher als jede Klasse, die ich kenne."],
-	[Vector3(2.3, 0.0, -28.5), "Abgestreifte Haut aufheben", "Eine … Socke? Sechs Meter lang. Wer hat denn SOLCHE Füße? Hagrid."],
+	[Vector3(281.4, Annex.Y0, -14.6), "Versengten Fleck untersuchen", "Brandflecken. Feuerwerk? Nein. Das hier ist … glatt. Wie von einem heißen Blick. Ha. Blödsinn. Weasleys."],
+	[Vector3(276.6, Annex.Y0, -8.0), "Spinnen am Fenster ansehen", "Alle Spinnen hauen ab. In einer Reihe. Ordentlicher als jede Klasse, die ich kenne."],
+	[Vector3(281.3, Annex.Y0, 5.0), "Abgestreifte Haut aufheben", "Eine … Socke? Sechs Meter lang. Wer hat denn SOLCHE Füße? Hagrid."],
 	[PFUETZE + Vector3(0.6, 0, 0.6), "Wasser aufwischen", "Wasser aus dem Mädchenklo. Myrte. Immer Myrte. Und warum riecht das nach … Reptil?"]]
-const ROHR_A := Vector3(3.55, 0.0, -56.6)
-const ROHR_B := Vector3(3.55, 0.0, -23.6)
+const ROHR_A := Vector3(282.74, Annex.Y0, -19.6)
+const ROHR_B := Vector3(282.74, Annex.Y0, 11.0)
 
 func step_allein(fresh: bool) -> void:
 	var ui: GameUI = g.ui
@@ -581,7 +669,9 @@ func step_allein(fresh: bool) -> void:
 		["filch", "Ich heul nicht. Das ist Staub. Mir … mir kommt nur dauernd dieser Staub in die Augen."]])
 	g.control_lock = false
 	var fertig := { "n": 0, "erwischt": false }
-	await _warte_auf(Vector3(0.0, 0, -55.0), 7.0, "Geh in den [b]Korridor[/b] und such [b]Spuren[/b].")
+	await _warte_auf(Vector3(279.0, Y0, 11.0), 5.0, "Geh in den [b]Flur mit den Klassenzimmern[/b] und such [b]Spuren[/b].")
+	await g.say([["erzaehler", "Wer einem Basilisken in die Augen sieht, ist tot. Wer ihn nur im Spiegel oder in einer Pfütze sieht, wird zu Stein."],
+		["erzaehler", "Argus Filch weiß nichts von einem Basilisken. Aber jedes Mal, wenn es zischt, muss er an seine Katze denken. Und dann sieht er vor lauter Tränen gar nichts mehr."]])
 	ui.tip("Wenn es [b]zischt[/b], kommen Filch die Tränen: Halt [b]%s[/b] gedrückt ([b]Augen zu[/b]), bis es vorbei ist. Und geh aus dem Weg." % taste("zuhalten"), 11.0)
 	var loecher: Array = [_rohr(ROHR_A), _rohr(ROHR_B)]
 	var B_ := Basilisk.new()
@@ -615,7 +705,7 @@ func step_allein(fresh: bool) -> void:
 		var dt: float = g.get_process_delta_time()
 		if fertig.n >= 4 and its.any(func(x): return not x.ok):       # übersprungen
 			break
-		if g.state == "play" and not g.control_lock and annex.zone_of(g.filch.global_position) == "":
+		if g.state == "play" and not g.control_lock and annex.zone_of(g.filch.global_position) == "klassen":
 			zu = Input.is_action_pressed("zuhalten")
 			_dunkel.color.a = move_toward(_dunkel.color.a, 0.965 if zu else 0.0, dt * 6.0)
 			g.filch.speed_mul = 0.45 if zu else 1.0
@@ -628,7 +718,7 @@ func step_allein(fresh: bool) -> void:
 					warn -= dt
 					if warn <= 0.0:
 						var x := -1.0 if randf() < 0.5 else 1.0
-						var pts: Array = [ROHR_A + Vector3(1.4, 0, 0), ROHR_A + Vector3(-1.0, 0, 0.4), Vector3(x * 1.6, 0, -50.0), Vector3(-x * 1.8, 0, -43.0), Vector3(x * 1.5, 0, -36.0), Vector3(-x * 1.2, 0, -29.5), ROHR_B + Vector3(-1.1, 0, -0.8), ROHR_B + Vector3(1.4, 0, 0)]
+						var pts: Array = [ROHR_A + Vector3(1.4, 0, 0), ROHR_A + Vector3(-1.0, 0, 0.4), F(Vector3(x * 1.6, 0, -50.0)), F(Vector3(-x * 1.8, 0, -43.0)), F(Vector3(x * 1.5, 0, -36.0)), F(Vector3(-x * 1.2, 0, -29.5)), ROHR_B + Vector3(-1.1, 0, -0.8), ROHR_B + Vector3(1.4, 0, 0)]
 						if not hin:
 							pts.reverse()
 						hin = not hin
@@ -664,11 +754,11 @@ func step_allein(fresh: bool) -> void:
 					blick = 0.0
 					warn = 0.0
 					warte = 9.0
-		elif annex.zone_of(g.filch.global_position) != "":
+		elif annex.zone_of(g.filch.global_position) != "klassen":
 			zu = false
 			_dunkel.color.a = move_toward(_dunkel.color.a, 0.0, dt * 6.0)
 			g.filch.speed_mul = 1.0
-		ui.set_objective("Spuren im Korridor: [b]%d/4[/b]%s" % [fertig.n, "\n[color=#c0392b][b]%s halten – Augen zu![/b][/color]" % taste("zuhalten") if (warn > 0.0 or B_.unterwegs) and not zu else ("\n[font_size=16](Es zischt. Bestimmt die Rohre.)[/font_size]" if zu else "")])
+		ui.set_objective("Spuren im Flur: [b]%d/4[/b]%s" % [fertig.n, "\n[color=#c0392b][b]%s halten – Augen zu![/b][/color]" % taste("zuhalten") if (warn > 0.0 or B_.unterwegs) and not zu else ("\n[font_size=16](Es zischt. Bestimmt die Rohre.)[/font_size]" if zu else "")])
 		await g.get_tree().process_frame
 	g.skip_fn = Callable()
 	zu = false
@@ -729,14 +819,14 @@ func _versteinert(B_: Basilisk) -> void:
 	await g.wait(1.5)
 	await g.ui.fade(1.0, 0.6)
 	B_.weg()
-	await g.ui.show_card("Versteinert!", "… im Ernst jetzt?", "Dumbledore dreht an einer sehr kleinen Uhr. „Das zählen wir nicht, Argus.“", 2.8)
+	await g.ui.show_card("Versteinert!", "… im Ernst jetzt?", "Er hat ihn nur durch einen Tränenschleier gesehen. Darum Stein und nicht tot.\nDumbledore dreht an einer sehr kleinen Uhr. „Das zählen wir nicht, Argus.“", 4.0)
 	for e in alt:
 		if is_instance_valid(e[0]):
 			(e[0] as MeshInstance3D).material_override = e[1]
 	g.filch.set_physics_process(true)
 	zu = false
 	_dunkel.color.a = 0.0
-	g.place_actor(g.filch, Vector3(0, 0, -57.4), 0.0)
+	g.place_actor(g.filch, Vector3(279.0, Y0, 13.4), PI)
 	g.set_camera_behind(g.filch)
 	g.update_camera(1.0)
 	g.ui.fade(0.0, 0.6)

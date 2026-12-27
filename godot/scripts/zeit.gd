@@ -75,6 +75,16 @@ const LEHRER := {
 	],
 }
 
+# McGonagall [1] und Flitwick [0] im Korridor, wenn Dumbledore in seinem Büro sitzt
+const KOLLEGEN := [
+	[[0, "Minerva, jemand hat meinen Bücherstapel um ein Buch gekürzt. Ich sehe die Klasse nicht mehr."], [1, "Und die Klasse Sie, Filius?"], [0, "Die hat es noch nicht bemerkt."]],
+	[[1, "Riechen Sie das? Frisch gewischt."], [0, "Riechen? Ich bin eben den halben Korridor hinuntergerutscht. Herrlich!"]],
+	[[0, "Mein Froschchor hat Husten."], [1, "Die Schüler oder die Frösche?"], [0, "Das ist beim Singen schwer zu sagen."]],
+	[[1, "Haben Sie Albus gesehen?"], [0, "In seinem Büro. Er sortiert Bonbons nach Mut."]],
+	[[0, "Heute sind alle Federn geflogen. Alle! Nur nicht die, die sollten."], [1, "Und Mr. Finnigans?"], [0, "Ist jetzt Asche. Fliegende Asche. Ich habe ihm fünf Punkte gegeben."]],
+	[[1, "Zehn Punkte Abzug, weil er im Gang gerannt ist."], [0, "Wovor denn?"], [1, "Vor Argus."], [0, "Dann hätte ich ihm zehn gegeben."]],
+]
+
 # Der Sommer nach Jahr 6: [0] Hagrid, [1] McGonagall
 const TRAUER := [
 	[[0, "Er hätt’ gewollt, dass wir was essen."], [1, "Er hätte gewollt, dass wir PUDDING essen, Hagrid."]],

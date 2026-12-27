@@ -206,7 +206,7 @@ func jobs() -> Array:
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
 			"desc": "Tagsüber werfen freche Schüler Papier und Bonbonpapier weg. Aufheben, einstecken, kassieren.", "spawn": Callable() },
 		{ "id": "pokale", "title": "Pokale polieren", "area": "annex", "status": "open", "pay": "5 Sickel (täglich)",
-			"desc": "Im Pokalzimmer (Treppenhaus, 2. Absatz) wartet eine Vitrine voller angelaufener Pokale.", "spawn": _spawn_trophies },
+			"desc": "Im Pokalzimmer (Treppenhaus, 2. Absatz, Osttür) warten vier Vitrinen voller angelaufener Pokale.", "spawn": _spawn_trophies },
 		{ "id": "duell", "title": "Duellierclub für Squibs", "area": "annex", "status": "open", "pay": "4 Sickel je überholtem Platz, Goldener Flummi",
 			"desc": "Besenkammer am Ostabsatz: Flummi gegen die Wand. Blocken, fangen, zurückwerfen – an der Rangliste der Squibs vorbei. Ab einer guten Combo wird's ein echtes Duell. In Filchs Kopf.", "spawn": _spawn_duel },
 		{ "id": "fund", "title": "Fundsachen (nur Mrs. Norris)", "area": "castle", "status": "open", "pay": "Ansehen bei Schülern oder Lehrern",
@@ -336,11 +336,20 @@ func _spawn_armor() -> void:
 func _spawn_trophies() -> void:
 	if annex == null or g.day_done.has("pokale"):
 		return
-	_add({ "pos": Vector3(37.3, Annex.Y0 + 10.0, 16.5), "r": 1.4, "label": "Pokale polieren", "hold": 3.0, "anim": "tinker", "sound": "clank",
-		"on_done": func():
-			_mark("pokale")
-			g.bubble(g.filch, "ICH! Als POKALPOLIERER!", 2.0, 2.25)
-			g.add_sickel(5, "Pokale glänzen wieder (bis morgen)") })
+	Klassen.stumpf(annex, true)
+	var st_ := { "n": 0 }
+	for i in Klassen.VITRINEN.size():               # vier Vitrinen im Pokalzimmer
+		var i_ := i
+		_add({ "pos": Klassen.VITRINEN[i] + Vector3(0, Annex.Y0, 0.95), "r": 1.0, "who": "filch", "label": func(): return "Pokale polieren (%d/4)" % st_.n, "hold": 1.6, "anim": "tinker", "sound": "clank",
+			"on_done": func():
+				st_.n += 1
+				Klassen.stumpf(annex, false, i_)
+				if st_.n < 4:
+					g.bubble(g.filch, ["Jugend von heute. Alles angegrabscht.", "Den hier hab ich 1974 schon mal geputzt.", "Man kann sich drin sehen. Leider."][st_.n - 1], 2.0, 2.25)
+					return
+				_mark("pokale")
+				g.bubble(g.filch, "ICH! Als POKALPOLIERER!", 2.0, 2.25)
+				g.add_sickel(5, "Pokale glänzen wieder (bis morgen)") })
 
 var duel: Duel
 var trophy: Node3D

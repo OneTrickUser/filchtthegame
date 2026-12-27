@@ -182,13 +182,12 @@ func _tausch() -> void:
 			i += 1
 			if g.day_done.has(key):
 				continue
-			opts.append("%s  →  du gibst: %s  (hast %d)" % [ARTEN[a[0]][0], name_von(a[1], a[2]), g.art_da(a[1])])
+			opts.append({ "gibt": [[a[1], ARTEN[a[1]][0], a[2], g.art_da(a[1])]], "kriegt": [[a[0], ARTEN[a[0]][0], 1]], "geht": g.art_da(a[1]) >= int(a[2]), "text": "Tauschen" if g.art_da(a[1]) >= int(a[2]) else "Zu wenig" })
 			acts.append([a, key])
 		if g.art_da("karte") >= 3 and not g.day_done.has("tausch_karten"):
-			opts.append("Drei Schokofrosch-Karten verkaufen (6 Sickel)"); acts.append("karten")
-		opts.append("Ich habe dich nie gesehen"); acts.append("zu")
-		var c: int = await g.choose("Tauschbörse (inoffiziell)", opts, "[b]Im Regal:[/b] %s\n[i]Getauscht wird, was im Büroregal liegt oder in der Manteltasche steckt.[/i]" % liste(g.arten))
-		if c < 0 or (acts[c] is String and acts[c] == "zu"):
+			opts.append({ "gibt": [["karte", ARTEN.karte[0], 3, g.art_da("karte")]], "kriegt": [["sickel", "Sickel", 6]], "text": "Verkaufen" }); acts.append("karten")
+		var c: int = await g.choose_karten("Tauschbörse (inoffiziell)", "Links gibst du, rechts bekommst du. Es zählt, was im Büroregal liegt oder in der Manteltasche steckt." if not opts.is_empty() else "Für heute ist alles getauscht. Morgen gibt es Neues.", opts, "Ich habe dich nie gesehen")
+		if c < 0:
 			return
 		if acts[c] is String:
 			g.nimm_art("karte", 3)

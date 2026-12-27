@@ -120,6 +120,12 @@ func next_student() -> String:
 func setup(game, defs: Array) -> void:
 	g = game
 	for d in defs:
+		if d.type == "group" and "g_dumbledore" in d.get("files", []) and g.ruf.wege.get("dialog_" + d.einmal, false):
+			d = d.duplicate()           # Dumbledore sitzt sonst in seinem Büro: McGonagall plaudert mit Flitwick
+			d.files = ["g_flitwick", "g_mcgonagall"]
+			d.einmal = "kollegen"
+			d.lines = Zeit.KOLLEGEN[0]
+			d.spaeter = Zeit.KOLLEGEN
 		if d.type == "group":
 			var files: Array = d.get("files", [])
 			if files.is_empty():

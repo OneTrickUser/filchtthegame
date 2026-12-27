@@ -158,8 +158,8 @@ func spawn() -> void:
 	for ph in gr.placeholders:
 		if str(ph.label) == "Verbotener Wald":
 			g.remove_interact(ph)
-	fr._add({ "pos": Grounds.FOREST_GATE + Vector3(2.0, 0, 0), "r": 2.2, "label": "In den Verbotenen Wald", "who": "any", "on_done": func(): _go(true) })
-	fr._add({ "pos": W(INSIDE.x + 0.6, INSIDE.z), "r": 2.7, "label": "Raus aus dem Wald", "who": "any", "on_done": func(): _go(false) })
+	fr._add({ "pos": Grounds.FOREST_GATE + Vector3(1.6, 0, 0), "r": 3.0, "label": "In den Verbotenen Wald", "who": "any", "immer": true, "on_done": func(): _go(true) })
+	fr._add({ "pos": W(INSIDE.x + 0.6, INSIDE.z), "r": 3.4, "label": "Raus aus dem Wald", "who": "any", "immer": true, "on_done": func(): _go(false) })
 	_uni_gone = false
 	unicorn.visible = g.dark_level and not g.day_done.has("einhorn")
 	if unicorn.visible:

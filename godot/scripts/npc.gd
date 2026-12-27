@@ -62,6 +62,7 @@ func setup(scene_path: String, kind := "student", h := 1.95, fern := false) -> v
 			if tm.albedo_texture != null:
 				tm.albedo_color = Color(0.5, 0.5, 0.52)
 				torso.material_override = tm
+	add_to_group("npc")
 	rig = RigHD.new(model, kind) if hd else (RigLeute.new(model, kind) if leute else Rig.new(model, kind))
 	head_h = h
 	body = StaticBody3D.new()

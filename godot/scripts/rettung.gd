@@ -51,10 +51,11 @@ func spawn() -> void:
 		fr._add({ "pos": RAT_SPOT, "r": 1.6, "label": "Ratten freilassen (Rattenplage beweisen)",
 			"cond": func(): return g.ruf.has_thing("ratten") and rats.is_empty(), "on_done": _release_rats })
 		_spawn_petition()
-		# Dumbledore & McGonagall im Korridor: Petition abgeben / gutes Wort
-		fr._add({ "pos": Vector3(2.3, 0, -56.0), "r": 1.8, "label": func(): return "Petition an Dumbledore übergeben" if int(w.get("petition", -1)) >= PETITION_GOAL else "Um ein gutes Wort für Mrs. Norris bitten",
-			"cond": func(): return int(w.get("petition", -1)) >= PETITION_GOAL or (g.ansehen >= 50.0 and g.day - int(w.get("goodword_day", -9)) >= 3),
-			"on_done": _teachers })
+		# McGonagall steht im Korridor (dort um ein gutes Wort bitten); die Petition bekommt Dumbledore in seinem Büro
+		fr._add({ "pos": Vector3(2.3, 0, -56.0), "r": 1.8, "label": "McGonagall um ein gutes Wort für Mrs. Norris bitten",
+			"cond": func(): return g.ansehen >= 50.0 and g.day - int(w.get("goodword_day", -9)) >= 3, "on_done": _teachers })
+		fr._add({ "pos": Vector3(51.0, Annex.Y0 + 0.3, -5.5), "r": 1.7, "label": "Petition an Dumbledore übergeben", "rang": -1.0,
+			"cond": petition_voll, "on_done": petition_ab })
 	# Hagrid
 	if fr.grounds:
 		fr._add({ "pos": Grounds.HUT_DOOR + Vector3(-0.4, 0, -1.8), "r": 1.6, "label": "An Hagrids Tür klopfen", "on_done": _hagrid })
@@ -166,20 +167,23 @@ func _sign(n: Dictionary, key: String) -> void:
 		g.audio.play("paper", -8.0)
 		g.ui.toast("Unterschrift %d von %d" % [int(w.petition), PETITION_GOAL], 1.4)
 		if int(w.petition) >= PETITION_GOAL:
-			g.ui.toast("Genug Unterschriften! Ab zu Dumbledore (Korridor vor dem Büro).", 3.0)
+			g.ui.toast("Genug Unterschriften! Ab zu Dumbledore (Schulleiterbüro, Wasserspeier im Treppenhaus).", 3.0)
 	else:
 		g.bubble(n.npc, SIGN_NO.pick_random(), 2.2, 2.25)
 
+func petition_voll() -> bool:
+	return int(w.get("petition", -1)) >= PETITION_GOAL and int(w.petition) < 999
+
+func petition_ab() -> void:
+	w["petition"] = 999
+	await g.say([
+		["filch", "Professor. Die Schüler … also, einige Schüler … haben da was unterschrieben."],
+		["dumbledore", "Zwölf Unterschriften für Mrs. Norris. Argus, ich gestehe, damit habe ich nicht gerechnet."],
+		["dumbledore", "Ich lege sie dem Schulrat vor. Ganz oben auf den Stapel."],
+	])
+	g.ruf.add_rescue(15, "Schüler-Petition bei Dumbledore abgegeben")
+
 func _teachers() -> void:
-	if int(w.get("petition", -1)) >= PETITION_GOAL:
-		w["petition"] = 999
-		await g.say([
-			["filch", "Professor. Die Schüler … also, einige Schüler … haben da was unterschrieben."],
-			["dumbledore", "Zwölf Unterschriften für Mrs. Norris. Argus, ich gestehe, damit habe ich nicht gerechnet."],
-			["dumbledore", "Ich lege sie dem Schulrat vor. Ganz oben auf den Stapel."],
-		])
-		g.ruf.add_rescue(15, "Schüler-Petition bei Dumbledore abgegeben")
-		return
 	w["goodword_day"] = g.day
 	var p := clampf((g.ansehen - 30.0) / 60.0, 0.1, 0.85)
 	if randf() < p:

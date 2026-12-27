@@ -19,6 +19,9 @@ var beute: Node3D = null      # Werwolf (Kapitel 6): schlägt am liebsten nach i
 var t := 0.0
 var _cd := 1.5
 var _knoten_it = null
+const KNOTEN := Vector3(-1.2, 0.78, 0.0)      # auf der Schlossseite, eine Katzenlänge über den Wurzeln
+var _knolle: MeshInstance3D
+var _knolle_m: StandardMaterial3D
 var _gesagt := false
 
 func setup(game, gr: Grounds) -> void:
@@ -52,6 +55,7 @@ func setup(game, gr: Grounds) -> void:
 		aeste.append({ "a": a, "b": b, "win": w, "phase": "ruhe", "t": 0.0, "ph": i * 1.7, "ring": ring, "ziel": Vector3.ZERO, "yaw": w, "p1": -0.55, "p2": 0.5 })
 	var c: Castle = g.castle
 	c.add_box_collider({ "minX": ORT.x - 0.95, "maxX": ORT.x + 0.95, "minZ": ORT.z - 0.95, "maxZ": ORT.z + 0.95, "top": ORT.y + 6.0, "bottom": ORT.y }, true, 5)
+	_knolle_bauen()
 	gr.put_sign("Nicht anfassen. Ernsthaft.", ORT + Vector3(-10.4, 1.6, 0.0), -PI / 2, 26)
 	_knoten()
 
@@ -67,9 +71,55 @@ static func _ring_tex() -> Texture2D:
 		_tex = ImageTexture.create_from_image(im)
 	return _tex
 
+# Der Knoten selbst: knubbeliger Astansatz mit Wulst, vom vielen Drücken blank gerieben; glimmt schwach, solange er etwas bringt
+func _knolle_bauen() -> void:
+	var rausch := FastNoiseLite.new()
+	rausch.seed = 9
+	rausch.frequency = 2.2
+	var sf := SurfaceTool.new()
+	sf.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var N := 40
+	var M := 24
+	for j in M + 1:
+		for i in N + 1:
+			var a := TAU * i / N
+			var v := float(j) / M                       # 0 = Rand am Stamm, 1 = Mitte vorn
+			var r := lerpf(0.36, 0.0, v)
+			var h := 0.05 + 0.10 * exp(-pow((v - 0.36) / 0.13, 2.0)) + 0.17 * smoothstep(0.52, 0.86, v)
+			h *= smoothstep(0.0, 0.16, v)
+			var d := Vector3(cos(a) * r, sin(a) * r * 1.12, 0)
+			h += 0.022 * rausch.get_noise_3dv(d * 5.0 + Vector3(0, 0, 3)) * (1.0 - 0.7 * smoothstep(0.6, 0.9, v))
+			sf.set_uv(Vector2(i / float(N) * 2.0, v))
+			sf.set_smooth_group(0)
+			sf.add_vertex(d + Vector3(0, 0, h - 0.04))
+	for j in M:
+		for i in N:
+			var p := j * (N + 1) + i
+			for k in [p, p + N + 1, p + 1, p + 1, p + N + 1, p + N + 2]:
+				sf.add_index(k)
+	sf.generate_normals()
+	sf.generate_tangents()
+	_knolle = MeshInstance3D.new()
+	_knolle.mesh = sf.commit()
+	_knolle_m = (HdProps.material("Rinde_Weide") as StandardMaterial3D).duplicate() if HdProps.material("Rinde_Weide") is StandardMaterial3D else StandardMaterial3D.new()
+	_knolle_m.albedo_color = Color(0.42, 0.30, 0.19)
+	_knolle_m.roughness = 0.62
+	_knolle_m.emission_enabled = true
+	_knolle_m.emission = Color(1.0, 0.62, 0.22)
+	_knolle_m.emission_energy_multiplier = 0.0
+	_knolle.material_override = _knolle_m
+	add_child(_knolle)
+	_knolle.position = KNOTEN
+	_knolle.rotation = Vector3(-0.35, -PI / 2, 0)
+
 # Knoten unten am Stamm: nur Mrs. Norris ist klein und schnell genug
 func _knoten() -> void:
-	_knoten_it = g.add_interact({ "pos": ORT + Vector3(-1.5, 0, 0), "r": 1.3, "who": "cat", "label": "Auf den Knoten drücken (Baum hält still)", "extra": true, "on_done": func():
+	_knoten_it = g.add_interact({ "pos": ORT + Vector3(-1.9, 0, 0), "r": 1.6, "who": "cat", "label": "Pfote auf den Knoten (Baum hält still)", "extra": true, "on_done": func():
+		if _knolle:
+			var tw := _knolle.create_tween()
+			tw.tween_property(_knolle, "scale", Vector3(1.05, 1.05, 0.45), 0.12)
+			tw.tween_interval(15.5)
+			tw.tween_property(_knolle, "scale", Vector3.ONE, 0.5)
 		ruhe_t = 16.0
 		g.audio.play("meow", -4.0)
 		g.ui.toast("Der Baum erstarrt. [b]16 Sekunden.[/b] Ungefähr.", 2.4)
@@ -96,6 +146,9 @@ func _process(dt: float) -> void:
 	if absf(cam.y - ORT.y) > 60.0:
 		return
 	ruhe_t = maxf(0.0, ruhe_t - dt)
+	if _knolle_m:
+		var glimm := 0.0 if zahm or ruhe_t > 0.0 else 0.10 + 0.09 * sin(t * 3.2)
+		_knolle_m.emission_energy_multiplier = lerpf(_knolle_m.emission_energy_multiplier, glimm * (3.0 if g.active == g.cat else 1.0), minf(1.0, dt * 4.0))
 	var an: bool = g.state == "play" and not g.control_lock and not g.in_cine and not zahm and ruhe_t <= 0.0
 	if an:
 		_cd -= dt * wut
@@ -118,7 +171,7 @@ func _schlag() -> void:
 		return
 	if not _gesagt and opfer == g.filch:
 		_gesagt = true
-		g.ui.tip("Die [b]Peitschende Weide[/b]! Roter Kreis = da schlägt sie hin. Mrs. Norris ([b]Q[/b]) kann den [b]Knoten[/b] am Stamm drücken.", 7.0)
+		g.ui.tip("Die [b]Peitschende Weide[/b]! Roter Kreis = da schlägt sie hin. Unten am Stamm sitzt ein glimmender [b]Knoten[/b]: Drückt Mrs. Norris ([b]Q[/b]) ihn mit der Pfote, hält der Baum still.", 7.0)
 	# etwas vorhalten – aber nie genau
 	var z := beute.global_position + Vector3(sin(beute.yaw), 0, cos(beute.yaw)) * float(beute.speed) * randf_range(0.0, 1.5) if wolf else opfer.global_position + Vector3(opfer.velocity.x, 0, opfer.velocity.z) * randf_range(0.25, 0.75) + Vector3(randf_range(-0.7, 0.7), 0, randf_range(-0.7, 0.7))
 	var r := Vector2(z.x - ORT.x, z.z - ORT.z)

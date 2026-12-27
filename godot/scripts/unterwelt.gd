@@ -40,7 +40,7 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 
 func _peeves_it() -> void:
 	g.add_interact({ "pos": PEEVES_TALK + Vector3(0, Annex.Y0, 0), "r": 2.2, "label": "Mit Peeves reden", "extra": true, "on_done": _peeves,
-		"cond": func(): return not g.ruf.wege.get("boss_active", false) })
+		"cond": func(): return is_instance_valid(pv) and pv.visible and not g.ruf.wege.get("boss_active", false) })
 
 # ---------------- Peeves ----------------
 func _count(ids: Array) -> int:
@@ -149,6 +149,9 @@ func _sellable() -> Array:
 			out.append([id, n])
 	return out
 
+func _ware(id: String, name_: String, preis: int) -> Dictionary:
+	return { "gibt": [["sickel", "Sickel", preis, g.sickel]], "kriegt": [[id, name_, 1]], "text": "Kaufen" if g.sickel >= preis else "Zu teuer", "geht": g.sickel >= preis }
+
 func _dealer(fr: FreeRoam) -> void:
 	fr._add({ "pos": dealer.global_position + Vector3(0, 0, -1.2), "r": 1.8, "label": "Mit dem Mann am Bootshaus reden", "on_done": func(): _dealer(fr) })
 	var r: Ruf = g.ruf
@@ -173,29 +176,28 @@ func _dealer(fr: FreeRoam) -> void:
 		for s in sell:
 			total += int(Ruf.THINGS[s[0]].wert) * int(s[1])
 		if total > 0:
-			opts.append("Alles verkaufen (%d Sickel)" % total); acts.append(["sellall"])
+			opts.append({ "gibt": sell.slice(0, 5).map(func(x): return [x[0], Ruf.thing_name(x[0]), x[1]]), "kriegt": [["sickel", "Sickel", total]], "text": "Alles verkaufen", "satz": "Alles verkaufen: %d Sachen für %d Sickel" % [sell.reduce(func(m, x): return m + int(x[1]), 0), total] }); acts.append(["sellall"])
 		if not g.perks.has("spuckrohr") and r.unterwelt >= 10.0:
-			opts.append("Kaufen: Spuckrohr (Zauberstab für Arme) – 8 Sickel"); acts.append(["spuck"])
+			opts.append(_ware("spuckrohr", "Spuckrohr (Zauberstab für Arme)", 8)); acts.append(["spuck"])
 		if g.ruf.oil < 95.0:
-			opts.append("Kaufen: Lampenöl (O'Connell's) – 3 Sickel"); acts.append(["oil"])
+			opts.append(_ware("oel", "Lampenöl (O'Connell's)", 3)); acts.append(["oil"])
 		for it in SHOP:
 			if int(g.chapter) >= 5 and it[0] in ["ratten", "briefpapier"]:       # die Katze ist längst gerettet
 				continue
 			if r.unterwelt >= float(it[3]):
-				opts.append("Kaufen: %s – %d Sickel" % [it[1], it[2]]); acts.append(["buy", it])
+				opts.append(_ware(it[0], it[1], int(it[2]))); acts.append(["buy", it])
 		if fr.rt and fr.rt.can_blackmail():
-			opts.append("Die Akte „Schulrat – privat“ … einem Schulrat zeigen lassen (riskant!)"); acts.append(["blackmail"])
-		opts.append("Lieber nicht"); acts.append(["close"])
-		var info := "[b]Ruf in der Unterwelt:[/b] %d\n" % int(r.unterwelt)
+			opts.append({ "gibt": [["akte", "Akte „Schulrat – privat“", 1]], "text": "Einem Schulrat zeigen lassen (riskant!)" }); acts.append(["blackmail"])
+		var info := "Ruf in der Unterwelt: %d  ·  Sickel: %d\n" % [int(r.unterwelt), g.sickel]
 		var locked: Array = []
 		for it in SHOP:
 			if r.unterwelt < float(it[3]) and not (int(g.chapter) >= 5 and it[0] in ["ratten", "briefpapier"]):
 				locked.append("%s (ab %d)" % [it[1], it[3]])
 		if not locked.is_empty():
-			info += "[i]Noch nicht im Angebot: %s[/i]\n" % ", ".join(locked)
+			info += "Noch nicht im Angebot: %s\n" % ", ".join(locked)
 		info += "Er kauft Konfisziertes und Gestohlenes – aus der Tasche und aus dem Aktenschrank."
-		var c: int = await g.choose("Der Mann am Bootshaus", opts, info)
-		if c < 0 or acts[c][0] == "close":
+		var c: int = await g.choose_karten("Der Mann am Bootshaus", info, opts, "Lieber nicht")
+		if c < 0:
 			return
 		match acts[c][0]:
 			"spuck":

@@ -1204,3 +1204,198 @@ func _check(grid: GridContainer, title: String, key: String) -> void:
 	cb.button_pressed = bool(settings.v[key])
 	cb.toggled.connect(func(on: bool): _set_opt(key, on))
 	_row(grid, title, cb)
+
+# ---------------- Messbalken oben in der Mitte (Lärm, Schlaf, Verdacht …), im Stil von Leben und Puste ----------------
+var _messer: PanelContainer
+var _messer_lbl: Label
+var _messer_bar: ProgressBar
+func messer(titel: String, v: float, farbe: Color, breite := 380.0) -> void:
+	if _messer == null:
+		_messer = PanelContainer.new()
+		_messer.add_theme_stylebox_override("panel", dark(0.7))
+		_messer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var z := HBoxContainer.new()
+		z.add_theme_constant_override("separation", 12)
+		_messer.add_child(z)
+		_messer_lbl = lbl(20, Color(0.98, 0.92, 0.78), font_b)
+		z.add_child(_messer_lbl)
+		_messer_bar = bar(farbe, breite, 20)
+		_messer_bar.max_value = 1.0
+		_messer_bar.step = 0.0
+		_messer_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		z.add_child(_messer_bar)
+		full.add_child(_messer)
+		place(_messer, Control.PRESET_CENTER_TOP, 0, 24, 0, 24)
+		_messer.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_messer.visible = true
+	_messer_lbl.text = titel
+	_messer_bar.value = clampf(v, 0.0, 1.0)
+	balken_farbe(_messer_bar, farbe)
+
+func messer_weg() -> void:
+	if _messer:
+		_messer.visible = false
+
+static func ampel(v: float) -> Color:              # 0 gut (grün) … 1 schlecht (rot)
+	return Color(0.42, 0.66, 0.28).lerp(Color(0.86, 0.62, 0.16), clampf(v * 2.0, 0.0, 1.0)).lerp(Color(0.80, 0.20, 0.15), clampf(v * 2.0 - 1.0, 0.0, 1.0))
+
+# ---------------- Tausch und Laden mit Symbolen ----------------
+# karten: [{ "gibt": [[id, Name, Anzahl, vorhanden]], "kriegt": [[id, Name, Anzahl]], "text": String, "geht": bool }]
+# eigenes: [[id, Name, Anzahl]] – klappt auf Knopfdruck auf. Der Name steht beim Drüberfahren und unten in der Zeile.
+var kram_offen := false
+func symbol(id: String, name_: String, n := 1, da := -1, px := 60) -> Control:
+	var c := Control.new()
+	c.custom_minimum_size = Vector2(px, px)
+	c.tooltip_text = name_
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
+	var t := TextureRect.new()
+	t.texture = Icons.bild(id)
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	c.add_child(t)
+	t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if n > 1 or da >= 0:
+		var l := lbl(17, Color(1, 0.97, 0.88), font_b)
+		l.text = "×%d" % n if da < 0 else "%d/%d" % [mini(da, n), n]
+		if da >= 0:
+			l.add_theme_color_override("font_color", Color(0.62, 0.95, 0.5) if da >= n else Color(1.0, 0.55, 0.45))
+		outline(l, 6)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.add_child(l)
+		l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		l.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	return c
+
+func choose_karten(title: String, info: String, karten: Array, eigenes: Array, zu := "Fertig") -> int:
+	choice_panel = PanelContainer.new()
+	choice_panel.add_theme_stylebox_override("panel", parchment(0.97))
+	place(choice_panel, Control.PRESET_CENTER, -300, 0, 300, 0)
+	choice_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	choice_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var quer := HBoxContainer.new()
+	quer.add_theme_constant_override("separation", 22)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 7)
+	quer.add_child(v)
+	var h := lbl(30, Color(0.45, 0.15, 0.08), font_b)
+	h.text = title
+	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(h)
+	if info != "":
+		var inf := lbl(17, Color(0.25, 0.18, 0.11))
+		inf.text = info
+		inf.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		inf.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		inf.custom_minimum_size.x = 560
+		v.add_child(inf)
+	var zeile := lbl(18, Color(0.35, 0.2, 0.08), font_b)
+	zeile.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	zeile.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	zeile.custom_minimum_size = Vector2(560, 50)
+	var px := 58 if karten.size() <= 5 else 44
+	var liste := v
+	if karten.size() > 7:
+		var sc := ScrollContainer.new()
+		sc.custom_minimum_size = Vector2(572, 430)
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.follow_focus = true
+		liste = VBoxContainer.new()
+		liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		sc.add_child(liste)
+		v.add_child(sc)
+	for i in karten.size():
+		var k: Dictionary = karten[i]
+		var b := button("", "")
+		b.custom_minimum_size = Vector2(560, px + 14)
+		b.pressed.connect(func(): choice_made.emit(i))
+		var z := HBoxContainer.new()
+		z.add_theme_constant_override("separation", 8)
+		z.mouse_filter = Control.MOUSE_FILTER_PASS
+		b.add_child(z)
+		z.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		z.offset_left = 14
+		z.offset_right = -14
+		for e in k.get("gibt", []):
+			z.add_child(symbol(e[0], e[1], e[2], e[3] if e.size() > 3 else -1, px))
+		if not k.get("gibt", []).is_empty() and not k.get("kriegt", []).is_empty():
+			var pf := lbl(30, Color(0.55, 0.3, 0.1), font_b)
+			pf.text = "→"
+			pf.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			pf.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			z.add_child(pf)
+		for e in k.get("kriegt", []):
+			z.add_child(symbol(e[0], e[1], e[2], -1, px))
+		var tx := lbl(18, Color(0.3, 0.18, 0.08), font_b)
+		tx.text = k.get("text", "")
+		tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tx.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		tx.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if not (k.get("gibt", []).is_empty() and k.get("kriegt", []).is_empty()) else HORIZONTAL_ALIGNMENT_CENTER
+		tx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z.add_child(tx)
+		if not k.get("geht", true):
+			z.modulate = Color(1, 1, 1, 0.55)
+		var teile := func(l: Array) -> String: return " + ".join(l.map(func(e): return ("%d× " % e[2] if int(e[2]) > 1 else "") + String(e[1])))
+		var satz: String = k.get("satz", "")
+		if satz == "":
+			satz = " → ".join([teile.call(k.get("gibt", [])), teile.call(k.get("kriegt", []))].filter(func(x): return x != ""))
+		b.focus_entered.connect(func(): zeile.text = satz)
+		b.mouse_entered.connect(func(): zeile.text = satz)
+		liste.add_child(b)
+		if i == 0:
+			b.call_deferred("grab_focus")
+	v.add_child(zeile)
+	# eigene Sachen
+	var fach := VBoxContainer.new()
+	fach.visible = kram_offen
+	fach.custom_minimum_size = Vector2(300, 0)
+	var fk := lbl(22, Color(0.45, 0.15, 0.08), font_b)
+	fk.text = "Meine Sachen"
+	fk.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fach.add_child(fk)
+	var gr := GridContainer.new()
+	gr.columns = 4 if eigenes.size() <= 20 else 6
+	for e in eigenes:
+		var sy := symbol(e[0], e[1], e[2], -1, 66)
+		(sy as Control).mouse_filter = Control.MOUSE_FILTER_STOP
+		sy.mouse_entered.connect(func(): zeile.text = "%d× %s" % [e[2], e[1]])
+		if int(e[2]) == 1:
+			pass
+		gr.add_child(sy)
+	if eigenes.is_empty():
+		var l := lbl(18, Color(0.35, 0.25, 0.15))
+		l.text = "Fusseln. Und ein Faden."
+		fach.add_child(l)
+	fach.add_child(gr)
+	quer.add_child(fach)
+	var unten := HBoxContainer.new()
+	unten.alignment = BoxContainer.ALIGNMENT_CENTER
+	unten.add_theme_constant_override("separation", 12)
+	var kn := button("Meine Sachen ▸" if not kram_offen else "◂ Einklappen", "")
+	kn.custom_minimum_size = Vector2(270, 46)
+	kn.add_theme_font_size_override("font_size", 21)
+	kn.pressed.connect(func():
+		kram_offen = not kram_offen
+		fach.visible = kram_offen
+		kn.text = "Meine Sachen ▸" if not kram_offen else "◂ Einklappen"
+		choice_panel.reset_size())
+	unten.add_child(kn)
+	var c := button(zu, "")
+	c.custom_minimum_size = Vector2(270, 46)
+	c.add_theme_font_size_override("font_size", 21)
+	c.pressed.connect(func(): choice_made.emit(-1))
+	unten.add_child(c)
+	v.add_child(unten)
+	if karten.is_empty():
+		c.call_deferred("grab_focus")
+	choice_panel.set_meta("pflicht", false)
+	choice_panel.add_child(quer)
+	full.add_child(choice_panel)
+	choice_panel.resized.connect(_wahl_passend.bind(choice_panel))
+	_wahl_passend(choice_panel)
+	var r: int = await choice_made
+	choice_panel.queue_free()
+	choice_panel = null
+	return r

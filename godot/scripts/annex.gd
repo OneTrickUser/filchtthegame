@@ -30,6 +30,8 @@ const ROOMS := {
 	"haus_r": { "r": Rect2(195, -20, 13, 11), "h": 5.4, "title": "Gemeinschaftsraum · Ravenclaw" },
 	"haus_h": { "r": Rect2(220, -20, 13, 11), "h": 3.5, "title": "Gemeinschaftsraum · Hufflepuff" },
 	"haus_s": { "r": Rect2(245, -20, 13, 11), "h": 4.2, "title": "Gemeinschaftsraum · Slytherin" },
+	"klassen": { "r": Rect2(275, -30, 32, 46), "h": 5.2, "title": "Die Klassenzimmer" },
+	"pokale": { "r": Rect2(319, -20, 12, 9), "h": 4.6, "title": "Das Pokalzimmer" },
 	"verboten": { "r": Rect2(25, 25, 11, 17.5), "h": 4.6, "y": 15.0, "title": "Der verbotene Korridor" },
 }
 
@@ -37,6 +39,9 @@ var g
 var castle: Castle
 var st: Station
 var M := {}
+var klassentueren := {}      # Name -> Tür im Klassenflur (siehe Klassen)
+var klassenruestung: Array = []
+var pokale: Array = []
 var zone := ""
 var doors: Array = []
 var ramps: Array = []     # bewegliche Treppen: { body, yaws, i, t, period, turning, gate, gate_vis, L, rise, swing }
@@ -427,6 +432,8 @@ func door_mesh(p: Vector3, rot_y: float, w := 1.3, h := 2.3, style := "treppen",
 	add_child(n)
 	n.position = p + Vector3(0, Y0, 0)
 	n.rotation.y = rot_y
+	n.set_meta("w", w)
+	tueren_alle.append(n)
 	var fz := depth / 2.0 - 0.1       # Rahmen ragt nach vorne (+z) heraus
 	var front := fz + depth / 2.0     # Vorderkante des Rahmens
 	var leaf := Node3D.new()
@@ -574,7 +581,7 @@ func _offer_door(d: Dictionary) -> void:
 	var use := func():
 		d.it = null
 		if sperre != "":
-			g.bubble(g.filch, sperre, 3.0, 2.25)
+			g.bubble(g.active, sperre, 3.0, 2.25 if g.active == g.filch else 0.9)
 			_offer_door(d)
 			return
 		if d.cond.is_valid() and not d.cond.call():
@@ -604,6 +611,7 @@ func travel(to: Vector3, yaw: float) -> void:
 # Türen im Schloss (Korridor + Büro), mit tiefem Rahmen vor der Holzvertäfelung
 func castle_door_meshes() -> void:
 	var Y := -Y0
+	Klassen.flur_tuer(self)
 	door_mesh(Vector3(0, Y, -61.94), 0.0, 1.8, 2.8, "buero", 0.8)
 	sign_text("Hausmeister", Vector3(0, Y + 3.62, -61.2), 0.0, 30)
 	door_mesh(Vector3(-3.72, Y, -50.0), PI / 2, 1.4, 2.3, "kerker", 0.4)
@@ -613,6 +621,8 @@ func castle_door_meshes() -> void:
 
 # Alle Übergänge. Das Treppenhaus ist immer offen; Kerker und Kerker-Südtür hängen an Bedingungen.
 func make_doors(kerker_open: Callable, kerker_exit_open: Callable) -> void:
+	Klassen.bauen(self)
+	Klassen.tueren(self)
 	# Büro
 	add_door(Vector3(0, 0, -61.3), "Büro betreten", Vector3(0, Y0, -60.1), PI)
 	add_door(Vector3(0, Y0, -59.6), "Zum Korridor", Vector3(0, 0, -60.4), 0.0)
@@ -640,7 +650,8 @@ func make_doors(kerker_open: Callable, kerker_exit_open: Callable) -> void:
 	if int(g.chapter) >= 4:
 		locked.remove_at(2)    # dritter Stock: die Tür legt Kapitel 4 an
 	if int(g.chapter) >= 3:
-		locked.remove_at(1)    # Pokalzimmer: dort gibt es jetzt den Nebenjob „Pokale polieren“
+		locked.remove_at(1)
+		add_door(Vector3(37.3, Y0 + 10.0, 16.5), "Pokalzimmer", Klassen.POKAL_REIN, PI)
 		locked.remove_at(0)    # Besenkammer: jetzt der Duellierclub (Tür legt Duel an)
 	# Bibliothek (1. Stock, Westgalerie) – ab Kapitel 3 offen
 	if has_library:
@@ -1057,11 +1068,14 @@ const RECIPES := {
 	"brauen": [
 		["schleim", "Schleimlöser", { "stinkbombe": 1, "glas": 1 }, "Wischen geht 60 % schneller."],
 		["tee", "Knochentee", { "glas": 1, "quietsch": 1, "karte": 1 }, "Puste hält länger, Stürze tun nur halb so weh."],
+		["wachs", "Sohlenwachs", { "glas": 1, "rakete": 1 }, "Gehen und Rennen 6 % schneller. Hinterlässt Glanz."],
 	],
 	"basteln": [
 		["sohlen", "Filzsohlen", { "schal": 1, "riemen": 1 }, "Beim Schleichen wird Filch langsamer entdeckt."],
 		["guertel", "Werkzeuggürtel", { "riemen": 1, "schachtel": 1 }, "Reparieren geht doppelt so schnell."],
 		["spiegel", "Laternenspiegel", { "spiegel": 1, "zahnrad": 1 }, "Die Laterne leuchtet viel weiter."],
+		["stiefel", "Eingelaufene Stiefel", { "riemen": 2, "schal": 1 }, "Gehen und Rennen 7 % schneller."],
+		["federn", "Sprungfeder-Einlagen", { "zahnrad": 2, "quietsch": 1 }, "Gehen und Rennen 9 % schneller. Es quietscht nur innen."],
 	],
 }
 
@@ -1096,14 +1110,6 @@ func _offer_station(kind: String, at: Vector3, label: String) -> void:
 # Story-Rezept am Kessel (setzt das Kapitel): { "name", "needs": {id: n}, "names": {id: Anzeigename}, "brew": Callable }
 var special_brew := {}
 
-func _inventory_info() -> String:
-	var parts: Array = []
-	var names: Dictionary = special_brew.get("names", {})
-	for id in g.items:
-		parts.append("%s ×%d" % [names.get(id, id), int(g.items[id])])
-	var inv := ", ".join(parts) if not parts.is_empty() else "nichts"
-	return "[b]Dabei:[/b] %s\n[b]Sickel:[/b] %d   ·   [b]Im Regal:[/b] %d konfiszierte Sachen" % [inv, g.sickel, g.stored_conf()]
-
 func _have(id: String) -> int:
 	return g.ruf.has_count(id) if g.get("ruf") else int(g.items.get(id, 0))
 
@@ -1117,12 +1123,6 @@ func _special_missing() -> Array:
 			miss.append("%s (%d/%d)" % [names.get(id, id), have, need])
 	return miss
 
-func _braucht(d: Dictionary) -> String:
-	var t: Array = []
-	for a in d:
-		t.append("%s %d/%d" % [Funde.ARTEN[a][0], mini(g.art_da(a), int(d[a])), int(d[a])])
-	return " + ".join(t)
-
 func _reicht(d: Dictionary) -> bool:
 	for a in d:
 		if g.art_da(a) < int(d[a]):
@@ -1133,21 +1133,15 @@ func _use_station(kind: String, at: Vector3, label: String) -> void:
 	var opts: Array = []
 	var list: Array = RECIPES[kind]
 	var sp := kind == "brauen" and not special_brew.is_empty()
-	var info := ""
 	if sp:
 		var names: Dictionary = special_brew.get("names", {})
-		var zut: Array = []
-		for id in special_brew.needs:
-			zut.append("%s %d/%d" % [names.get(id, id), mini(_have(id), int(special_brew.needs[id])), int(special_brew.needs[id])])
-		opts.append("★ %s – %s" % [special_brew.name, ", ".join(zut)])
-		info = _inventory_info()
+		opts.append({ "gibt": special_brew.needs.keys().map(func(id): return [id, names.get(id, id), int(special_brew.needs[id]), _have(id)]), "kriegt": [["trank_schulrat", special_brew.name, 1]],
+			"text": "★ " + String(special_brew.name), "geht": _special_missing().is_empty() })
 	for r in list:
-		opts.append("%s – %s (%s)" % [r[1], r[3], "schon hergestellt" if g.perks.has(r[0]) else _braucht(r[2])])
-	opts.append("Lieber nicht")
-	var title := "%s · im Regal: %d konfiszierte Sachen" % ["Kessel" if kind == "brauen" else "Werkbank", g.stored_conf()]
-	if sp:
-		title = "Kessel"
-	var i: int = await g.choose(title, opts, info)
+		var da: bool = g.perks.has(r[0])
+		opts.append({ "gibt": [] if da else r[2].keys().map(func(a): return [a, Funde.ARTEN[a][0], int(r[2][a]), g.art_da(a)]), "kriegt": [["laternenspiegel" if r[0] == "spiegel" else r[0], r[1], 1]],
+			"text": String(r[1]) + ("  ✓" if da else ""), "geht": da or _reicht(r[2]), "satz": "%s: %s" % [r[1], r[3]] })
+	var i: int = await g.choose_karten("Kessel" if kind == "brauen" else "Werkbank", "Links die Zutaten (da/nötig), rechts, was daraus wird.", opts, "Lieber nicht")
 	if sp:
 		if i == 0:
 			var miss := _special_missing()
@@ -2013,6 +2007,7 @@ func _process(dt: float) -> void:
 	if g == null:
 		return
 	_update_zone()
+	_tueren_automatik(dt)
 	if zone == "schulleiter" and hm_orb:
 		hm_orb.rotation.y += dt * 1.3
 		hm_orb.rotation.x = sin(g.t * 0.8) * 0.9
@@ -2028,3 +2023,96 @@ func _process(dt: float) -> void:
 			var ni := _ramp_weiter(r)
 			if ni != r.i:
 				_set_ramp(r, ni)
+
+# Türen gehen auf, wenn jemand auf sie zuläuft oder aus ihnen heraustritt, und fallen danach wieder zu
+var tueren_alle: Array = []
+var _tuer_auf := {}            # Tür → Öffnung 0 … 1
+var _tuer_t := 0.0
+var _tuer_soll := {}
+func _tueren_automatik(dt: float) -> void:
+	_tuer_t -= dt
+	if _tuer_t <= 0.0:
+		_tuer_t = 0.08
+		_tuer_soll.clear()
+		var o: Vector3 = g.active.global_position
+		for n: Npc in get_tree().get_nodes_in_group("npc"):
+			if n.speed < 0.1 or n.geist or not n.is_visible_in_tree() or n.global_position.distance_squared_to(o) > 2500.0:
+				continue
+			for d: Node3D in tueren_alle:
+				if not is_instance_valid(d) or d.has_meta("hand") or absf(d.global_position.y - n.global_position.y) > 1.5 or d.global_position.distance_squared_to(n.global_position) > 4.0:
+					continue
+				var l: Vector3 = d.global_transform.basis.inverse() * (n.global_position - d.global_position)
+				var hin := absf(cos(n.yaw - d.global_rotation.y))
+				if absf(l.x) < float(d.get_meta("w")) * 0.5 + 0.25 and l.z < 1.35 and l.z > -0.8 and hin > 0.6:
+					_tuer_soll[d] = true
+					if not _tuer_auf.has(d):
+						_tuer_auf[d] = 0.0
+						g.audio.play("door", -14.0 - 0.6 * o.distance_to(d.global_position), 1.1)
+	for d in _tuer_auf.keys():
+		if not is_instance_valid(d):
+			_tuer_auf.erase(d)
+			continue
+		var k := move_toward(float(_tuer_auf[d]), 1.0 if _tuer_soll.has(d) else 0.0, dt * (3.4 if _tuer_soll.has(d) else 2.0))
+		_tuer_auf[d] = k
+		swing_door(d, smoothstep(0.0, 1.0, k), float(d.get_meta("w")))
+		if k <= 0.0:
+			_tuer_auf.erase(d)
+
+# nächste Tür zu einem Ort (null, wenn keine nah genug ist)
+func tuer_bei(p: Vector3, weit := 14.0) -> Node3D:
+	var best: Node3D = null
+	for d: Node3D in tueren_alle:
+		if is_instance_valid(d) and absf(d.global_position.y - p.y) < 1.5:
+			var e := d.global_position.distance_to(p)
+			if e < weit:
+				weit = e
+				best = d
+	return best
+
+# Person verlässt den Raum durch die nächste Tür (ohne Tür: einfach weg)
+func geh_raus(n: Npc, v := 1.8, tuer: Node3D = null) -> void:
+	if tuer == null:
+		tuer = tuer_bei(n.global_position)
+	if tuer == null:
+		n.queue_free()
+	else:
+		tuer_rein(tuer, n, v, float(tuer.get_meta("w")))
+
+# Jemand kommt durch eine Tür herein (Blatt schwingt auf, Person tritt heraus, Tür fällt zu)
+func tuer_raus(tuer: Node3D, n: Npc, ziel: Array, v := 1.6, w := 1.3) -> void:
+	var vor := Vector3(sin(tuer.rotation.y), 0, cos(tuer.rotation.y))
+	n.global_position = tuer.global_position + vor * 0.1
+	n.face(tuer.rotation.y)
+	n.visible = false
+	tuer.set_meta("hand", true)
+	var tw := tuer.create_tween()
+	tw.tween_method(func(k: float): swing_door(tuer, k, w), 0.0, 1.0, 0.35).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func():
+		if is_instance_valid(n):
+			n.visible = true
+			n.go([tuer.global_position + vor * 1.1] + ziel, v))
+	tw.tween_interval(0.9)
+	tw.tween_method(func(k: float): swing_door(tuer, k, w), 1.0, 0.0, 0.45).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func(): tuer.remove_meta("hand"))
+	g.audio.play("door", -14.0, 1.1)
+
+# … und geht durch eine Tür hinaus (danach ist die Person weg)
+func tuer_rein(tuer: Node3D, n: Npc, v := 1.6, w := 1.3) -> void:
+	var vor := Vector3(sin(tuer.rotation.y), 0, cos(tuer.rotation.y))
+	n.go([tuer.global_position + vor * 0.9], v)
+	var t0 := 0.0
+	while is_instance_valid(n) and not n.arrived() and t0 < 8.0:
+		await g.get_tree().process_frame
+		t0 += g.get_process_delta_time()
+	if not is_instance_valid(n) or not is_instance_valid(tuer):
+		return
+	tuer.set_meta("hand", true)
+	_tuer_auf.erase(tuer)
+	var tw := tuer.create_tween()
+	tw.tween_method(func(k: float): swing_door(tuer, k, w), 0.0, 1.0, 0.35).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func(): if is_instance_valid(n): n.go([tuer.global_position + vor * 0.05], v))
+	tw.tween_interval(0.55)
+	tw.tween_callback(func(): if is_instance_valid(n): n.queue_free())
+	tw.tween_method(func(k: float): swing_door(tuer, k, w), 1.0, 0.0, 0.45).set_trans(Tween.TRANS_SINE)
+	tw.tween_callback(func(): tuer.remove_meta("hand"))
+	g.audio.play("door", -14.0, 1.1)

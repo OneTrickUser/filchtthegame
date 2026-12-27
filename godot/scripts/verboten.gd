@@ -9,8 +9,9 @@ const TUER := Vector3(28.0, Y, 25.9)            # innen vor der Tür
 const AUSSEN := Vector3(28.0, Y, 22.6)
 const HUND := Vector3(30.4, Y, 38.6)
 const HARFE := Vector3(26.6, Y, 34.6)
-const FALLTUER := Vector3(33.6, Y, 34.3)
-const PFUETZEN := [Vector3(29.0, Y, 34.6), Vector3(31.4, Y, 35.0), Vector3(30.2, Y, 32.6), Vector3(33.0, Y, 31.0), Vector3(27.6, Y, 30.6)]
+const FALLTUER := Vector3(30.4, Y, 35.35)      # direkt vor Fluffys Pfoten
+const HARFE_ZEIT := 24.0
+const PFUETZEN := [Vector3(28.6, Y, 35.4), Vector3(32.4, Y, 35.2), Vector3(30.2, Y, 32.6), Vector3(33.0, Y, 31.0), Vector3(27.6, Y, 30.6)]
 
 var g
 var an: Annex
@@ -24,6 +25,11 @@ var spielt := 0.0              # Sekunden, die die Harfe noch von selbst spielt
 var aktiv := false
 var wach := 0.0
 var geweckt := Callable()
+var schnuppert := 0.0          # Sekunden, die er noch schnüffelt (dann nicht bewegen)
+var _schn_in := 9.0
+var _schn_kopf := 0
+var _schn_ernst := 0.0         # kurze Schonfrist, bis das Stehenbleiben zählt
+var blatt: Node3D              # Klappe der Falltür (Angel hinten)
 var t := 0.0
 var _ton := 0.0
 var _schnarch := 1.0
@@ -60,7 +66,7 @@ func setup(game, annex: Annex) -> void:
 	klappe = Node3D.new()
 	add_child(klappe)
 	klappe.position = FALLTUER
-	klappe.add_child(HdProps.make("Falltuer", Vector3.ZERO, 0.0))
+	_falltuer()
 	if int(g.chapter) >= 5:
 		_ausgezogen()
 	else:
@@ -110,22 +116,49 @@ func _ausgezogen() -> void:                   # ab Jahr 2: Fluffy wohnt woanders
 		add_child(HdProps.make(q[0], q[1], q[2], { "scale": q[3] }))
 	an.sign_text("Fluffy macht jetzt Urlaub im Wald.\nNicht füttern.  R. Hagrid", Vector3(28.0, 17.0, 42.36), PI, 24)
 
+# Schacht mit Holzrahmen im Boden; die Klappe steht offen an der Angel
+func _falltuer() -> void:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/secret_hole.gdshader")
+	var q := QuadMesh.new()
+	q.size = Vector2(1.0, 0.95)
+	for e in [["size", q.size], ["bogen", 0.0], ["zacken", 0.0], ["tiefe", 6.0], ["leiter", 0.0], ["open_k", 1.0], ["stein", HdMat.tex(HdMat.TEX_STEIN, "diff")]]:
+		m.set_shader_parameter(e[0], e[1])
+	var loch := MeshInstance3D.new()
+	loch.mesh = q
+	loch.rotation.x = -PI / 2
+	loch.material_override = m
+	loch.position = Vector3(0, 0.012, 0)
+	loch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	klappe.add_child(loch)
+	for e in [[Vector3(0, 0.03, 0.52), Vector3(1.24, 0.06, 0.12)], [Vector3(0, 0.03, -0.52), Vector3(1.24, 0.06, 0.12)], [Vector3(0.56, 0.03, 0), Vector3(0.12, 0.06, 0.94)], [Vector3(-0.56, 0.03, 0), Vector3(0.12, 0.06, 0.94)]]:
+		var b := MeshInstance3D.new()
+		b.mesh = HdMat.box(e[1], 0.01)
+		b.material_override = HdProps.material("Holz_Dunkel")
+		b.position = e[0]
+		klappe.add_child(b)
+	blatt = Node3D.new()
+	klappe.add_child(blatt)
+	blatt.position = Vector3(-0.5, 0.05, 0)          # Angel an der Seite
+	blatt.add_child(HdProps.make("Falltuer", Vector3(0.0, 0.0, 0.0), PI / 2))
+	blatt.rotation.z = 0.0 if int(g.chapter) >= 5 else 1.95
+
 func klappe_zu() -> void:
-	for n in klappe.get_children():
-		n.queue_free()
-	klappe.add_child(HdProps.make("Kiste", Vector3(0, 0.02, 0), 0.3))
-	klappe.add_child(HdProps.make("Kiste", Vector3(0.1, 0.62, 0.05), -0.2, { "scale": 0.7 }))
-	an.solid(FALLTUER.x - 0.5, FALLTUER.x + 0.5, FALLTUER.z - 0.5, FALLTUER.z + 0.5, 15.0, 16.1, null)
+	var tw := blatt.create_tween()
+	tw.tween_property(blatt, "rotation:z", 0.0, 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func(): g.audio.play("clank", -4.0, 0.55))
 
 func start(weck: Callable) -> void:
 	schlaf = 1.0
-	spielt = 11.0
+	spielt = HARFE_ZEIT
 	wach = 0.0
 	aktiv = true
 	geweckt = weck
+	schnuppert = 0.0
+	_schn_in = 9.0
 
 func zupfen() -> void:
-	spielt = 11.0
+	spielt = HARFE_ZEIT
 	schlaf = minf(1.0, schlaf + 0.45)
 	_ton = 0.0
 
@@ -138,9 +171,11 @@ func _process(dt: float) -> void:
 	if g == null or not is_instance_valid(koerper):
 		return
 	var nah: bool = g.filch.global_position.distance_to(HUND) < 24.0 and g.filch.global_position.y > Y - 2.0
-	if not nah and not aktiv:
+	# draußen vor der Tür kann man ihn nicht wecken, und die Harfe wartet
+	var drin: bool = an.zone_of(g.filch.global_position) == "verboten" and g.state == "play" and not g.control_lock and not g.ui.dialog_active
+	if not nah:
 		return
-	if spielt > 0.0:
+	if spielt > 0.0 and (drin or not aktiv):
 		spielt -= dt
 		saiten.scale.x = 1.0 + 0.004 * sin(t * 60.0)
 		_ton -= dt
@@ -149,7 +184,7 @@ func _process(dt: float) -> void:
 			var melodie := [0, 4, 7, 12, 9, 7, 4, 2, 0, 5, 9, 12, 11, 7, 5, 2]
 			var k: int = melodie[int(t / 0.42) % melodie.size()]
 			g.audio.play("harfe", -9.0, pow(2.0, (k - 5) / 12.0))
-	if aktiv and wach <= 0.0:
+	if aktiv and drin and wach <= 0.0:
 		var f: Actor = g.filch
 		var tempo := Vector2(f.velocity.x, f.velocity.z).length()
 		var abstand := f.global_position.distance_to(HUND)
@@ -167,6 +202,25 @@ func _process(dt: float) -> void:
 			l = l * 1.6 + 0.032
 		else:
 			l -= 0.016
+		# Schnüffeln: Kopf hoch, kurze Schonfrist, dann zählt jeder Schritt
+		if schnuppert > 0.0:
+			schnuppert -= dt
+			_schn_ernst -= dt
+			if _schn_ernst <= 0.0 and tempo > 0.25:
+				l += 0.34
+			if schnuppert <= 0.0:
+				_schn_in = randf_range(9.0, 14.0)
+		else:
+			_schn_in -= dt
+			if _schn_in <= 0.0:
+				if abstand < 9.0:
+					schnuppert = 3.4
+					_schn_ernst = 0.9
+					_schn_kopf = randi() % koepfe.size()
+					g.audio.play("schnarchen", -4.0, 1.9)
+					g.bubble(koepfe[_schn_kopf].n, "*schnüff* … *schnüff*", 3.0, 0.9)
+				else:
+					_schn_in = 2.0
 		schlaf = clampf(schlaf - l * nahe * dt if l > 0.0 else schlaf - l * dt, 0.0, 1.0)
 		if schlaf <= 0.0:
 			wach = 0.01
@@ -193,6 +247,14 @@ func _process(dt: float) -> void:
 			var blick := Vector3(-atan2(d.y, Vector2(d.x, d.z).length()) * 0.8, atan2(d.x, d.z) + 0.18 * sin(t * 2.3 + k.ph), 0.28 * sin(t * 1.7 + k.ph * 2.0))
 			blick.y = ziel.y + clampf(wrapf(blick.y - ziel.y, -PI, PI), -0.55, 0.55)     # nicht durch den Nachbarkopf drehen
 			ziel = ziel.lerp(blick, w)
+		var sch: float = k.get("sch", 0.0)
+		sch = move_toward(sch, 1.0 if schnuppert > 0.0 and koepfe[_schn_kopf] == k else 0.0, dt * 2.2)
+		k["sch"] = sch
+		var ss := smoothstep(0.0, 1.0, sch)
+		n.position.y += 0.30 * ss
+		zuck += ss * 0.05 * sin(t * 22.0)
+		ziel.x -= 0.34 * ss
+		ziel.y += 0.25 * ss * sin(t * 1.9)
 		n.rotation = ziel + Vector3(zuck, zuck * 0.6, 0.0)
 		var maul: float = 0.04 + 0.03 * maxf(0.0, sin(t * 1.25 + k.ph)) + w * (0.35 + 0.35 * absf(sin(t * 9.0 + k.ph)))
 		(k.kiefer as Node3D).rotation.x = maul

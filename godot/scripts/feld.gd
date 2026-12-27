@@ -64,8 +64,8 @@ func spawn() -> void:
 	for ph in gr.placeholders:
 		if str(ph.label) == "Zum Quidditch-Feld":
 			g.remove_interact(ph)
-	fr._add({ "pos": Grounds.PITCH_GATE + Vector3(-1.5, 0, 0), "r": 2.2, "label": "Zum Quidditch-Feld", "who": "any", "on_done": func(): _go(true) })
-	fr._add({ "pos": W(IN.x - 1.2, IN.z), "r": 2.0, "label": "Zurück zum Schloss", "who": "any", "on_done": func(): _go(false) })
+	fr._add({ "pos": Grounds.PITCH_GATE + Vector3(-1.5, 0, 0), "r": 2.2, "label": "Zum Quidditch-Feld", "who": "any", "immer": true, "on_done": func(): _go(true) })
+	fr._add({ "pos": W(IN.x - 1.2, IN.z), "r": 2.0, "label": "Zurück zum Schloss", "who": "any", "immer": true, "on_done": func(): _go(false) })
 	left = 0
 	earned = 0
 	_schiri_punkt()

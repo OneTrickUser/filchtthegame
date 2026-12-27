@@ -434,6 +434,27 @@ func choose(title: String, options: Array, info := "", abbrechen := true) -> int
 	control_lock = false
 	return r
 
+# Tausch, Laden, Werkbank: Karten mit Symbolen (siehe GameUI.choose_karten)
+func choose_karten(title: String, info: String, karten: Array, zu := "Fertig") -> int:
+	if ui.choice_panel != null:
+		return -1
+	control_lock = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var r: int = await ui.choose_karten(title, info, karten, Inventar.alles(self), zu)
+	if dev_mode == "" and state == "play":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	control_lock = false
+	return r
+
+# Selbst gebastelt: schneller zu Fuß
+const TEMPO := { "stiefel": 0.07, "wachs": 0.06, "federn": 0.09 }
+func tempo_bonus() -> float:
+	var b := 1.0
+	for k in TEMPO:
+		if perks.has(k):
+			b += TEMPO[k]
+	return b
+
 func write_save(ch: int, step: int) -> void:
 	save = { "chapter": ch, "step": step, "ansehen": ansehen, "conf": conf, "arten": arten.duplicate(), "collected": collected, "map": has_map, "perks": perks, "tunnels": tunnels_found,
 		"sickel": sickel, "items": items, "day": day, "ruf": ruf.to_dict() }
@@ -1367,6 +1388,7 @@ func _process(dt: float) -> void:
 			cat_follow(dt)
 		return
 	active.input_dir = dir
+	filch.tempo_plus = tempo_bonus()
 	var running := can_move and Input.is_action_pressed("run") and dir.length() > 0.1
 	if running and not ducken_vorrang:
 		sneak_on = false

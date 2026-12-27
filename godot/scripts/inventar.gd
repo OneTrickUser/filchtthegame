@@ -16,6 +16,27 @@ static func _kopf(t: String) -> String:
 static func _zutat(n: String, da: int, soll: int) -> String:
 	return "[color=%s]%s %d/%d[/color]" % ["#2a6a2a" if da >= soll else "#a03020", n, mini(da, soll), soll]
 
+# alles, was Filch besitzt (Tasche + Büro): [id, Name, Anzahl]
+static func alles(g) -> Array:
+	var d := {}
+	for id in g.items:
+		d[id] = int(d.get(id, 0)) + int(g.items[id])
+	for id in g.ruf.lager:
+		d[id] = int(d.get(id, 0)) + int(g.ruf.lager[id])
+	for a in g.arten:
+		if Funde.ARTEN.has(a):
+			d[a] = int(d.get(a, 0)) + int(g.arten[a])
+	var out: Array = [["sickel", "Sickel", g.sickel]] if g.sickel > 0 else []
+	for id in d:
+		if d[id] > 0:
+			out.append([id, Funde.ARTEN[id][0] if Funde.ARTEN.has(id) and g.arten.has(id) else name_von(id), d[id]])
+	return out
+
+static func _bilder(l: Array, leer: String) -> String:
+	if l.is_empty():
+		return "[i]%s[/i]\n" % leer
+	return "  ".join(l) + "\n"
+
 static func _spalten(zeilen: Array, leer: String) -> String:
 	if zeilen.is_empty():
 		return "[i]%s[/i]\n" % leer
@@ -50,24 +71,24 @@ static func rezepte(g) -> Array:
 	return out
 
 static func seite(g) -> String:
-	var s := "[b]Sickel:[/b] %d   ·   [b]Lampenöl:[/b] %d %%\n\n" % [g.sickel, int(round(g.ruf.oil))]
+	var s := "[b]Sickel:[/b] %d   ·   [b]Lampenöl:[/b] %d %%   ·   [b]Tempo:[/b] +%d %%\n[i]Maus auf ein Bild: Name.[/i]\n\n" % [g.sickel, int(round(g.ruf.oil)), roundi((g.tempo_bonus() - 1.0) * 100.0)]
 	var dabei: Array = []
 	for id in g.items:
 		if int(g.items[id]) > 0:
-			dabei.append("%d× %s%s" % [int(g.items[id]), name_von(id), " [color=#a02020](verboten!)[/color]" if Ruf.THINGS.has(id) and Ruf.is_illegal(id) else ""])
+			dabei.append(Icons.bb(id, name_von(id) + (" (verboten!)" if Ruf.THINGS.has(id) and Ruf.is_illegal(id) else ""), int(g.items[id])) + ("[color=#a02020]![/color]" if Ruf.THINGS.has(id) and Ruf.is_illegal(id) else ""))
 	for a in g.arten_dabei:
 		if int(g.arten_dabei[a]) > 0:
-			dabei.append("%d× %s" % [int(g.arten_dabei[a]), Funde.ARTEN[a][0 if int(g.arten_dabei[a]) == 1 else 1]])
-	s += _kopf("In den Manteltaschen") + _spalten(dabei, "Fusseln. Und ein Faden.") + "\n"
+			dabei.append(Icons.bb(a, Funde.ARTEN[a][0], int(g.arten_dabei[a])))
+	s += _kopf("In den Manteltaschen") + _bilder(dabei, "Fusseln. Und ein Faden.") + "\n"
 	var regal: Array = []
 	for a in g.arten:
 		var n: int = int(g.arten[a]) - int(g.arten_dabei.get(a, 0))
 		if n > 0 and Funde.ARTEN.has(a):
-			regal.append("%d× %s" % [n, Funde.ARTEN[a][0 if n == 1 else 1]])
+			regal.append(Icons.bb(a, Funde.ARTEN[a][0], n))
 	for id in g.ruf.lager:
 		if int(g.ruf.lager[id]) > 0:
-			regal.append("%d× %s" % [int(g.ruf.lager[id]), name_von(id)])
-	s += _kopf("Im Büro (Regal und Schublade)") + _spalten(regal, "Leer. Kein Zustand für ein Hausmeisterbüro.") + "\n"
+			regal.append(Icons.bb(id, name_von(id), int(g.ruf.lager[id])))
+	s += _kopf("Im Büro (Regal und Schublade)") + _bilder(regal, "Leer. Kein Zustand für ein Hausmeisterbüro.") + "\n"
 	s += _kopf("Was sich daraus machen lässt")
 	for r in rezepte(g):
 		var stand := "[color=#2a6a2a][b]hergestellt[/b][/color]" if r.da else ("[color=#2a6a2a][b]Reicht! → %s im Büro[/b][/color]" % r.ort if r.ok else String(r.ort))
