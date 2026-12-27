@@ -266,6 +266,19 @@ func _hud_an() -> void:
 	v.add_child(_l_schluck)
 	_hud_neu()
 
+func _hinweis(t: String, sec: float) -> void:      # unten, damit die Tafel lesbar bleibt
+	var l: Label = g.ui.lbl(23, Color(1.0, 0.94, 0.78), g.ui.font_b)
+	l.text = t
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.75))
+	g.ui.place(l, Control.PRESET_CENTER_BOTTOM, -640, -172, 640, -138)
+	_hud.add_child(l)
+	var tw := l.create_tween()
+	tw.tween_interval(sec)
+	tw.tween_property(l, "modulate:a", 0.0, 0.4)
+	tw.tween_callback(l.queue_free)
+
 func _hud_neu() -> void:
 	if _hud == null or not is_instance_valid(_hud):
 		return
@@ -461,6 +474,7 @@ func _zauberkunst() -> void:
 	var fw := _setzen("flitwick", "g_flitwick", "Professor Flitwick", Vector3(104.0, 0.80, -15.0))
 	for i in 4:
 		_ding(HdProps.make("Buecherstapel", Vector3.ZERO, i * 0.7, { "scale": 1.7 - i * 0.12 }), _w(Vector3(104.0, 0.16 + 0.0 + i * 0.16, -15.0)))
+	tafel3.position.x = -0.78
 	tafel3.text = "WINGARDIUM LEVIOSA\n\nHandgelenk locker!\nNicht: „LeviosAAA“"
 	for e in [["ich", PULT.x, PULT.z]] + BANK:
 		var fe := _ding(HdProps.make("Feder_Weiss", Vector3.ZERO, 0.6, { "scale": 1.7 }), _auf(e))
@@ -487,7 +501,7 @@ func _zauberkunst() -> void:
 	ui.letterbox(false, 0.1)
 	_hud_an()
 	var bar := _hoehe_bauen()
-	ui.subtitle("", "%s oder linke Maustaste: am Faden ziehen. Bleib auf Flitwicks Höhe. Wenn er HERSCHAUT: loslassen!" % taste("interact"), 6.0)
+	_hinweis("%s oder linke Maustaste: am Faden ziehen. Bleib auf Flitwicks Höhe. Wenn er HERSCHAUT: loslassen!" % taste("interact"), 6.0)
 	schaut = func(): return "Flitwick" if _blick == 2 else ""
 	laeuft = true
 	var h := 0.0
@@ -659,8 +673,9 @@ func _zaubertraenke() -> void:
 		for i in n:
 			s += "%d. %s\n" % [i + 1, ZUTAT[rez[i]][0]]
 		tafel3.text = s
+		tafel3.position.x = 0.15      # Snape steht links
 		g.audio.play("ink", -10.0, 1.2)
-		ui.toast("Merken! Snape schreibt, also schaut er nicht her.", 2.4)
+		_hinweis("Merken! Snape schreibt, also schaut er nicht her.", 2.6)
 		karten.modulate.a = 0.35
 		var t: float = (2.6 + n * 0.85) * g.schwer(1.45, 0.75)
 		while t > 0.0:
@@ -671,7 +686,7 @@ func _zaubertraenke() -> void:
 		g.audio.play("whoosh", -12.0, 1.4)
 		sn.rig.idle_type = "arms"
 		karten.modulate.a = 1.0
-		ui.toast("Jetzt brauen: Zutaten mit 1 bis 5 in den Kessel, in der richtigen Reihenfolge.", 3.0)
+		_hinweis("Jetzt brauen: Zutaten mit 1 bis 5 in den Kessel, in der richtigen Reihenfolge.", 3.0)
 		var wt := 2.0
 		var i := 0
 		var ok := true
@@ -714,7 +729,7 @@ func _zaubertraenke() -> void:
 	(ok2[2] as StandardMaterial3D).emission = Color(0.15, 0.5, 0.05)
 	g.cine_shot(_w(Vector3(108.6, 1.75, -16.7)), _w(Vector3(106.2, 0.95, -18.2)), 44.0)
 	g.audio.play("zischen", -6.0)
-	var lache := _lache(Color(0.25, 0.62, 0.12), _w(Vector3(106.9, 0.012, -17.5)), 0.7)
+	var lache := _lache(Color(0.07, 0.17, 0.035), _w(Vector3(106.9, 0.012, -17.5)), 0.7)
 	await _sag([["oskar", "Äh. Meins … meins WÄCHST."], ["erzaehler", "Giftgrüner Schaum läuft über das Pult. Über die Kante. Auf den BODEN."], ["snape", "Kesselflick. Wie immer. Niemand bewegt sich. Das macht der Hausmeister."], ["gus", "(Der Hausmeister ist KRANK.)"]])
 	var c: int = await g.choose("Auf dem Boden breitet sich eine Pfütze aus.", ["Aufspringen und wischen", "Sitzen bleiben. Ganz ruhig. Sitzen bleiben."], "Ein normaler Junge würde sitzen bleiben.", false)
 	g.control_lock = true
