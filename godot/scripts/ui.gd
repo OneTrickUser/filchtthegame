@@ -17,6 +17,7 @@ const SPEAKERS := {
 	"mutter": ["Mrs. Filch", Color(0.8, 0.6, 0.55)],
 	"junge": ["Ein Junge mit Brille", Color(0.9, 0.6, 0.45)],
 	"erzaehler": ["", Color(0.9, 0.88, 0.8)],
+	"sinistra": ["Professor Sinistra", Color(0.62, 0.70, 0.95)],
 	"koenig": ["Der weiße König", Color(0.93, 0.88, 0.74)],
 	"myrte": ["Maulende Myrte", Color(0.66, 0.82, 0.95)],
 	"nick": ["Der Fast Kopflose Nick", Color(0.66, 0.82, 0.95)],

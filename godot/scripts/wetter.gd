@@ -70,7 +70,7 @@ func liste() -> Array:
 		"desc": "Es regnet. Hundert Schüler, zweihundert Schuhe, eine Fußmatte. Sieben Matschspuren im Korridor, alle für dich.", "spawn": Callable() }]
 
 func draussen(p: Vector3) -> bool:     # wie im Shader
-	return p.y < -250.0 or (p.y > -3.0 and p.y < 90.0 and p.z > -20.6)
+	return p.y < -200.0 or (p.y > -3.0 and p.y < 90.0 and p.z > -20.6)
 
 func _bauen() -> void:
 	if regen:

@@ -32,6 +32,7 @@ var lamps: Array = []
 var placeholders: Array = []
 var smoke: GPUParticles3D
 var weide: Weide
+var fahne: Node3D              # Wetterkatze auf dem Astronomieturm
 var W := 0.0                   # Schneemenge auf Bauteilen (Winter 0.9, sonst 0)
 
 func build(game, is_winter := true) -> void:
@@ -248,6 +249,17 @@ func _castle_front() -> void:
 	# Modelle aus tools/build_land.py (stehen schon in Weltkoordinaten); hier nur Kollision und Licht
 	for n in ["Schloss_Mitte", "Schloss_Tor_Turm", "Schloss_Portal", "Schloss_Fluegel", "Schloss_Ecktuerme", "Schloss_Hinten", "Schloss_Fels"]:
 		pr(n, v(0, 0, 0))
+	pr("Astro_Turm", v(40, 66, -86))                       # begehbar: scripts/sternwarte.gd
+	pr("Astro_Treppenkopf", v(40, 66, -90.6))
+	fahne = pr("Astro_Fahne", v(40, 71.95, -90.6), 0.7, {}, false)
+	pr("Tuer_120_220", v(40, 66, -89.70), 0.0, {}, false)
+	pr("Rahmen_120_220", v(40, 66, -89.74), 0.0, {}, false)
+	castle.add_box_collider({ "minX": 33.0, "maxX": 47.0, "minZ": -93.0, "maxZ": -79.0, "top": Y + 66.0, "bottom": Y + 65.0 }, true, 5)
+	castle.add_box_collider({ "minX": 38.65, "maxX": 41.35, "minZ": -91.6, "maxZ": -89.65, "top": Y + 69.0, "bottom": Y + 66.0 }, true, 5)
+	for i in 32:                                            # Brüstung, höher als sie aussieht: hier springt keiner
+		var a := TAU * (i + 0.5) / 32.0
+		var bp := Vector2(40.0 + sin(a) * 6.62, -86.0 + cos(a) * 6.62)
+		castle.add_box_collider({ "minX": bp.x - 0.62, "maxX": bp.x + 0.62, "minZ": bp.y - 0.62, "maxZ": bp.y + 0.62, "top": Y + 71.0, "bottom": Y + 66.0 }, true, 5)
 	pr("Schloss_Zeiger", v(0, 0, 0), 0.0, {}, false)
 	solid(-42, 42, -60, -46, 0, 24, null)
 	solid(-75, -42, -64, -50, 0, 18, null)
@@ -663,5 +675,8 @@ func map_info() -> Dictionary:
 	return { "title": "Die Ländereien", "bounds": Rect2(-72, -50, 166, 180), "shapes": shapes, "ylo": Y - 5.0, "yhi": Y + 30.0 }
 
 func _process(_dt: float) -> void:
+	if fahne:
+		var zt := Time.get_ticks_msec() * 0.001
+		fahne.rotation.y = 0.7 + 0.35 * sin(zt * 0.31) + 0.14 * sin(zt * 1.13)
 	if smoke:
 		smoke.emitting = g != null and g.active != null and g.active.global_position.y < -200.0

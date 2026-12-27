@@ -600,6 +600,8 @@ func make_doors(kerker_open: Callable, kerker_exit_open: Callable) -> void:
 		[Vector3(28.0, Y0 + 15.0, 23.3), "Dritter Stock", "„Betreten verboten – auf Anordnung des Schulleiters.“ Sogar für den Hausmeister. Unerhört."],
 		[Vector3(34.0, Y0 + 15.0, 23.3), "Astronomieturm", "Abgeschlossen. Nachts nur für den Unterricht. Und für Pärchen, die ich gleich erwische."],
 	]
+	if int(g.chapter) >= 5:
+		locked.remove_at(3)    # Astronomieturm: die Tür legt Sternwarte an
 	if int(g.chapter) >= 4:
 		locked.remove_at(2)    # dritter Stock: die Tür legt Kapitel 4 an
 	if int(g.chapter) >= 3:
@@ -1772,7 +1774,7 @@ func zone_of(p: Vector3) -> String:
 	if p.y > -20.0:
 		return ""
 	if p.y < -200.0:
-		return "gelaende"
+		return "turm" if p.y > Grounds.Y + 55.0 else "gelaende"
 	for k in ROOMS:
 		if (ROOMS[k].r as Rect2).grow(0.5).has_point(Vector2(p.x, p.z)):
 			return k
@@ -1801,6 +1803,8 @@ func door_toward(from: String, to: String):
 func zone_title(z: String) -> String:
 	if z == "gelaende":
 		return "Ländereien"
+	if z == "turm":
+		return "Astronomieturm"
 	return "Schloss" if z == "" else String(ROOMS[z].title)
 
 func _update_zone() -> void:
@@ -1810,10 +1814,10 @@ func _update_zone() -> void:
 		return
 	zone = z
 	g.map_view.set_info(castle.map_info() if z == "" else map_info(z))
-	g.audio.set_outdoors(z == "gelaende" or (z == "" and wer.z > -21.5))
+	g.audio.set_outdoors(z in ["gelaende", "turm"] or (z == "" and wer.z > -21.5))
 
 func map_info(room: String) -> Dictionary:
-	if room == "gelaende":
+	if room in ["gelaende", "turm"]:
 		return g.grounds.map_info() if g.grounds else {}
 	var R: Rect2 = ROOMS[room].r
 	var base: float = ROOMS[room].get("y", 0.0)

@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -44,6 +44,7 @@ const MAT := {
 	"Stoff_Violett": ["velvet", Color(0.16, 0.05, 0.2), {"scale": 1.6}],
 	"Schloss_Wand": ["block", Color(0.35, 0.33, 0.3), {"scale": 0.27, "normal_strength": 1.3}],
 	"Schloss_Trim": ["trim", Color(0.42, 0.4, 0.36), {"scale": 0.5}],
+	"Turmboden": ["flag", Color(0.36, 0.34, 0.31), {"scale": 0.5}],
 	"Schloss_Dach": ["roof", Color(0.15, 0.17, 0.23), {"scale": 0.3, "normal_strength": 1.4}],
 	"Fels_Gross": ["rock", Color(0.26, 0.25, 0.25), {"scale": 0.12, "normal_strength": 1.6}],
 	"Rinde_Kiefer": ["bark_pine", Color(0.25, 0.19, 0.14), {}],
@@ -226,6 +227,8 @@ static func material(nm: String) -> Material:
 			"Raketenpapier": m = _p(Color(0.55, 0.05, 0.10), "painted_plaster_wall", 4.0, 0.6, 0.3)
 			"Schachtel_Lila": m = _s(Color(0.32, 0.08, 0.42), 0.4)
 			"Plueschrosa": m = _p(Color(0.72, 0.24, 0.40), "velour_velvet", 2.0, 0.95, 0.7); m.rim_enabled = true; m.rim = 0.4
+			"Sternkarte": m = _s(Color(1, 1, 1), 0.75); m.albedo_texture = load("res://assets/bilder/sternkarte.jpg"); m.uv1_scale = Vector3(1.0 / 1.36, -1.0 / 0.93, 1); m.uv1_offset = Vector3(0.5, 1.0, 0)
+			"Fernrohr_Lack": m = _p(Color(0.035, 0.075, 0.065), "painted_plaster_wall", 3.0, 0.28, 0.15); m.clearcoat_enabled = true; m.clearcoat = 0.7
 			"Schach": m = _p(Color(0.66, 0.61, 0.51), "marble_01", 0.9, 0.34, 0.25)
 			"Schach_Schwarz": m = _p(Color(0.115, 0.105, 0.115), "marble_01", 0.9, 0.24, 0.25)
 			"Schach_Gold": m = _p(Color(0.80, 0.58, 0.24), "rusty_metal_02", 2.5, 0.32, 0.12); m.metallic = 1.0
