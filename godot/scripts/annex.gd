@@ -1024,6 +1024,13 @@ func _build_workshop() -> void:
 	pr("Kessel", Vector3(2.0, 0, -65.9))
 	pr("Kessel_Gebraeu", Vector3(2.0, 0, -65.9))
 	pr("Feuerstelle", Vector3(2.0, 0, -65.9))
+	HdProps.holzfeuer(self, Vector3(2.0, Y0 + 0.08, -65.9), Vector2(0.24, 0.24), 0.36, 26)
+	var fl := OmniLight3D.new()
+	fl.position = Vector3(2.0, Y0 + 0.22, -65.35)
+	fl.light_color = Color(1.0, 0.55, 0.22)
+	fl.light_energy = 0.7
+	fl.omni_range = 1.9
+	add_child(fl)
 	var gl := OmniLight3D.new()
 	gl.position = Vector3(2.0, Y0 + 1.0, -65.9)
 	gl.light_color = Color(0.5, 1.0, 0.45)

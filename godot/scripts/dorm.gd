@@ -73,6 +73,13 @@ func _build() -> void:
 	an.pr("Hallenbanner_g", Vector3(19.4, Y + 3.2, 25.12), 0.0, { "scale": 0.55 })
 	an.solid(23.3, 24.0, 29.0, 30.4, Y, Y + 1.4, null)
 	an.pr("Kamin", Vector3(24.0, Y, 29.7), -PI / 2)
+	HdProps.holzfeuer(an, Vector3(23.72, Annex.Y0 + Y + 0.16, 29.7), Vector2(0.12, 0.30), 0.55, 34)
+	var fl := OmniLight3D.new()
+	fl.position = Vector3(23.1, Annex.Y0 + Y + 0.55, 29.7)
+	fl.light_color = Color(1.0, 0.56, 0.24)
+	fl.light_energy = 1.1
+	fl.omni_range = 4.5
+	an.add_child(fl)
 	set_night(g.dark_level)
 
 func _trunk_pos(i: int) -> Vector3:

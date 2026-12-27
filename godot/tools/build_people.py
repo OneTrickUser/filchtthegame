@@ -198,7 +198,7 @@ class Person:
     def koerper(s):
         if s.o.get("nackt"):      # Troll: grobe, knubbelige Haut
             d = textures.fbm(s.P * 5.5, 3) * .030 + np.maximum(0, .22 - textures.cells(s.P, 7.)) * .16; q = np.abs(s.P[:, 1] - s.ey) < .10 * s.hk; d[q & s.head_] *= .25; d[s.hand] *= .4; s.P = s.P + s.N * d[:, None]; s.N = vnorm(s.P, BT)
-        vis = USED if s.o.get("nackt") or s.o.get("elf") else (s.head_ & (s.P[:, 1] > s.neck - .06 * s.k) & ((np.abs(s.P[:, 0]) < .085 * s.k) | (s.P[:, 1] > s.kinn))) | s.hand; vi, uv, T = split(BODY); keep = vis[vi][T].any(1); T = T[keep]; u = np.unique(T); r = np.full(len(vi), -1); r[u] = np.arange(len(u)); s.add(s.P[vi[u]], r[T], uv[u], s.W[vi[u]], "Haut", 0, s.N[vi[u]])
+        vis = USED if s.o.get("nackt") or (s.o.get("elf") and not s.o.get("kobold")) else (s.head_ & (s.P[:, 1] > s.neck - .06 * s.k) & ((np.abs(s.P[:, 0]) < .085 * s.k) | (s.P[:, 1] > s.kinn))) | s.hand; vi, uv, T = split(BODY); keep = vis[vi][T].any(1); T = T[keep]; u = np.unique(T); r = np.full(len(vi), -1); r[u] = np.arange(len(u)); s.add(s.P[vi[u]], r[T], uv[u], s.W[vi[u]], "Haut", 0, s.N[vi[u]])
         Pe, PT, PF, _, _ = mh.fit_proxy(mh.MH + "/eyes/high-poly/high-poly.mhclo", s.Vraw); Pe = s.m(Pe); key, vl, tl = {}, [], []
         for vs, ts in tri([(v, t) for _, v, t in PF]):
             t = []
@@ -244,16 +244,16 @@ class Person:
         for n in ("upperleg01", "upperleg02", "lowerleg01", "lowerleg02", "foot", "toe1-1"): T_[:, [s.BI[n + ".L"], s.BI[n + ".R"]]] = 0
         return T_ * (1 - L)[:, None] + leg * L[:, None]
     # ---------- Stoffbahn um den Körper (Robe, Kleid, Rock) ----------
-    def bahn(s, mat, y0, y1, off, flare, gap=0., folds=13, amp=.02, sim=True, inner=None, m=88, n=26, th=.004, dirt=.18, pleat=0.):
+    def bahn(s, mat, y0, y1, off, flare, gap=0., folds=13, amp=.02, sim=True, inner=None, m=88, n=26, th=.004, dirt=.18, pleat=0., vorn=0.):
         tr = USED & ~s.arm & ~s.head_ & ~s.hand & ~s.foot; yb = np.linspace(y0, max(y1, s.hip - .1 * s.k), 7); c, r = s.ring(y0, tr & (s.P[:, 1] < s.yoke + .02)); r = np.maximum(r, s.ring(y0 - .02 * s.k, tr & (np.abs(s.P[:, 0]) < .24 * s.k * s.o.get("breit", 1)), c)[1])
         ky = np.vstack(s.kol) if s.kol and gap else None
         def mitstoff(y, q):      # schon angezogene Röcke/Kleider zählen zum Umfang
             if ky is None: return q
             e = ky[np.abs(ky[:, 1] - y) < .03 * s.k]; g_ = np.linspace(0, 2 * np.pi, 72, endpoint=False)
             return np.maximum(q, ((e[:, [0, 2]] - c) @ np.stack([np.sin(g_), np.cos(g_)])).max(0)) if len(e) else q
-        rs = [r] + [mitstoff(y, np.maximum(s.ring(y, tr, c)[1], .5 * r)) for y in yb[1:]]; run = np.maximum.accumulate(np.array(rs), 0) if y0 > s.waist else np.array(rs); a0 = np.linspace(0, 2 * np.pi, 73); ang = np.linspace(gap, 2 * np.pi - gap, m) if gap else np.linspace(0, 2 * np.pi, m, endpoint=False); V = np.zeros((n, m, 3)); ys = np.linspace(y0, y1, n)
+        rs = [r] + [mitstoff(y, np.maximum(s.ring(y, tr, c)[1], .5 * r)) for y in yb[1:]]; run = np.maximum.accumulate(np.array(rs), 0) if y0 > s.waist else np.array(rs); a0 = np.linspace(0, 2 * np.pi, 73); ang = np.linspace(-vorn, vorn, m) if vorn else np.linspace(gap, 2 * np.pi - gap, m) if gap else np.linspace(0, 2 * np.pi, m, endpoint=False); V = np.zeros((n, m, 3)); ys = np.linspace(y0, y1, n)
         for i, y in enumerate(ys):
-            t = i / (n - 1); base = np.array([np.interp(y, yb[::-1], [np.interp(a, a0, np.append(q, q[0])) for q in run][::-1]) for a in ang]) if y > yb[-1] else np.interp(ang, a0, np.append(run[-1], run[-1][0]))
+            t = i / (n - 1); base = np.array([np.interp(y, yb[::-1], [np.interp(a % (2 * np.pi), a0, np.append(q, q[0])) for q in run][::-1]) for a in ang]) if y > yb[-1] else np.interp(ang % (2 * np.pi), a0, np.append(run[-1], run[-1][0]))
             R_ = base + off + flare * t ** 1.15 + amp * min(1, t * 4 + .25) * (np.sin(ang * folds + .8 * np.sin(ang * 2 + 1)) + .35 * np.sin(ang * (folds * 2 + 1) + 2)) * (.45 + .55 * t)
             if pleat: R_ = base + off + flare * t + pleat * (.3 + .7 * t) * ((ang * folds / np.pi) % 1 - .5)
             V[i] = np.stack([c[0] + np.sin(ang) * R_, np.full(m, y), c[1] + np.cos(ang) * R_], 1)
@@ -378,7 +378,8 @@ def make(name):
     H1 = None
     if o.get("nackt"):
         s.ub = (s.P, BT); w = s.waist + .02 * k; s.bahn("Kleid", w, s.knee + .06 * k, .012 * k, .05 * k, 0, 9, .02 * k, True, None, 72, 12, .02, .6); c, r = s.ring(w, USED & ~s.arm & ~s.hand & ~s.head_); g = np.linspace(0, 2 * np.pi, 72, endpoint=False); P_ = np.stack([c[0] + np.sin(g) * (r + .02 * k), np.full(72, w), c[1] + np.cos(g) * (r + .02 * k)], 1); s.tube(P_, .010 * k, s.near(np.vstack([P_, P_[:2]])), "Schuh", 8, True, b=.028 * k, up=[[0, 1., 0]]); people_hair.extras(s, o); fertig(s, o); return
-    if o.get("elf"):      # Kissenbezug: ärmelloses Hemd bis über die Knie, Strick um den Bauch
+    if o.get("kobold"): s.ohren()
+    if o.get("elf") and not o.get("kobold"):      # Kissenbezug: ärmelloses Hemd bis über die Knie, Strick um den Bauch
         s.ohren(); s.ub = s.oberteil("Weste", .014 * k, s.waist - .02 * k, .10, .02 * k, None, None, 14, .006 * k, neck=-.004); s.bahn("Weste", s.waist + .03 * k, s.knee - .02 * k, .020 * k, o.get("elfweit", .05) * k, 0, 9, .02 * k, True, None, 80, 18, .010, .5)
         w = s.waist + .012 * k; c, r = s.ring(w, USED & ~s.arm & ~s.hand & ~s.head_); g = np.linspace(0, 2 * np.pi, 60, endpoint=False); r = np.interp(g, np.linspace(0, 2 * np.pi, 73), np.append(r, r[0])); P_ = np.stack([c[0] + np.sin(g) * (r + .030 * k), w + .008 * k * np.sin(g * 2 + 1), c[1] + np.cos(g) * (r + .030 * k)], 1); s.tube(P_, .011 * k, s.near(np.vstack([P_, P_[:2]])), "Hose", 8, True)
         a = P_[7]; [s.tube([a, a + np.array([.012 * q, -.03, .02]) * k * 1.6, a + np.array([.03 * q, -.11 - .02 * q, .012]) * k * 1.6], .009 * k, np.repeat(s.near(a[None]), 3, 0), "Hose", 7) for q in (-1, 1)]
@@ -393,6 +394,9 @@ def make(name):
     elif rock == "kleid": s.bahn("Kleid", s.waist + .02 * k, .085 * k, .010 * k, o.get("kleidweit", .07) * k, 0, 11, .008 * k, False, None, 96, 22); s.beine("Strumpf", .003, s.ank + .15 * k)
     else: s.beine("Hose", .004, s.waist)
     s.schuhe("Schuh", o.get("schaft", 0.))
+    if o.get("schuerze"):
+        s.bahn("Schuerze", s.waist + .03 * k, s.knee - .07 * k, .020 * k, .035 * k, .01, 5, .010 * k, True, None, 48, 18, .003, .3, 0., 1.45); s.bahn("Schuerze", s.waist + .27 * k, s.waist + .02 * k, .014 * k, .004 * k, .01, 3, .002 * k, False, None, 26, 10, .003, 0, 0., .60)
+        c, r = s.ring(s.waist + .03 * k, USED & ~s.arm & ~s.hand & ~s.head_); g = np.linspace(0, 2 * np.pi, 60, endpoint=False); r = np.interp(g, np.linspace(0, 2 * np.pi, 73), np.append(r, r[0])) + .022 * k; P_ = np.stack([c[0] + np.sin(g) * r, np.full(60, s.waist + .03 * k), c[1] + np.cos(g) * r], 1); s.tube(P_, .005 * k, s.near(np.vstack([P_, P_[:2]])), "Schuerze", 8, True, b=.016 * k, up=[[0, 1., 0]] * 60)
     if o.get("robe", 1): s.robe(o)
     if o.get("hemd", 1) or o.get("kragen"): s.kragen("Hemd" if o.get("hemd", 1) else unten, o.get("kragen", 1.), "Krawatte" if o.get("tie") else None)
     elif not o.get("kapuze_zu"):      # Strickbund am Hals
