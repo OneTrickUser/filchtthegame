@@ -125,6 +125,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 		ku = Kueche.new()
 		g.lnode(ku)
 		ku.setup(g, self)
+	kl = Kollegin.new()
+	g.lnode(kl)
+	kl.setup(g, self)
 	jj = Jahresjob.new()
 	add_child(jj)
 	jj.setup(g, self)
@@ -161,6 +164,7 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 
 # ---------------- Jobs ----------------
 var jj: Jahresjob
+var kl: Kollegin
 var wt: Wetter
 var vf: Vorfall
 var jagd: Jagd
@@ -268,6 +272,8 @@ func refresh_day() -> void:
 		ro.spawn()
 	if gs:
 		gs.spawn()
+	if kl:
+		kl.spawn()
 	if wr:
 		wr.spawn()
 	if ku:

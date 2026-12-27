@@ -169,6 +169,11 @@ func _bewerbungen() -> void:
 	g.cat.visible = true
 	var mg := _mann("mcgonagall", "g_mcgonagall", BEWERBER, 0.0, "Professor McGonagall")
 	mg.rig.idle_type = "talk"
+	var fuell := OmniLight3D.new()            # etwas Licht ins Gesicht der Bewerber
+	fuell.light_color = Color(1.0, 0.84, 0.62)
+	fuell.light_energy = 0.55
+	fuell.omni_range = 2.6
+	_ding(fuell, Vector3(-0.1, Y0 + 1.85, -64.2))
 	g.cine_begin()
 	_blick_tisch()
 	await ui.fade(0.0, 0.6)
@@ -186,6 +191,8 @@ func _bewerbungen() -> void:
 	pk["Menschenkenntnis"] = clampi(richtig * 5, 0, 30)
 	await ui.fade(1.0, 0.5)
 	_fort("tillyg")
+	dinge.erase(fuell)
+	fuell.queue_free()
 	a.aufstehen()
 	g.cine_end()
 
@@ -193,7 +200,7 @@ func _blick_tisch() -> void:
 	g.cine_shot(Vector3(0.55, Y0 + 1.72, -61.55), Vector3(-0.15, Y0 + 1.12, -65.3), 48.0)
 
 func _bart(p: Peeves) -> Node3D:
-	var b := HdProps.make("Falscher_Bart", Vector3.ZERO, 0.0, { "scale": 1.0 })
+	var b := HdProps.make("Falscher_Bart", Vector3.ZERO, 0.0, { "scale": 0.6 })
 	var sk: Skeleton3D = p.hd.sk if p.hd else null
 	if sk == null or sk.find_bone("head") < 0:
 		p.model.add_child(b)
@@ -211,13 +218,15 @@ func _bart(p: Peeves) -> Node3D:
 	ba.bone_name = "head"
 	sk.add_child(ba)
 	ba.add_child(b)
-	b.transform = (zu * sk.get_bone_global_rest(sk.find_bone("head"))).affine_inverse() * Transform3D(b.transform.basis, c + Vector3(0, -0.065, 0.045))
+	b.transform = (zu * sk.get_bone_global_rest(sk.find_bone("head"))).affine_inverse() * Transform3D(b.transform.basis, c + Vector3(0, -0.075, 0.012))
 	return b
 
 func _gespraech(b: Dictionary, nr: int) -> void:
 	var ui: GameUI = g.ui
 	var n: Node3D
 	var kopf := 1.55
+	var hoch := 0.0
+	var hocker: Node3D = null
 	if b.f == "":
 		var p := Peeves.new()
 		_ding(p, BEWERBER + Vector3(0, 0.22, 0))
@@ -227,9 +236,14 @@ func _gespraech(b: Dictionary, nr: int) -> void:
 		kopf = 1.35
 	else:
 		var m := _mann(b.id, b.f, BEWERBER, 0.0, b.nm)
+		if b.id == "winky":                      # sonst sieht man hinter dem Tisch nur die Ohren
+			hoch = 0.46
+			hocker = _ding(HdProps.make("Hocker", Vector3.ZERO, 0.2, { "scale": hoch / HdProps.size("Hocker").y }), BEWERBER)
+			m.ground = func(_x, _z, _y, _n = false): return Y0 + hoch
+			m.global_position.y = Y0 + hoch
 		m.rig.idle_type = "listen"
 		n = m
-		kopf = m.head_h * 0.90
+		kopf = m.head_h * 0.90 + hoch
 	g.place_actor(g.cat, BEWERBER + Vector3(2.2, 0, 1.2), -1.8)
 	_blick_tisch()
 	if ui.fade_rect.color.a > 0.5:
@@ -289,6 +303,8 @@ func _gespraech(b: Dictionary, nr: int) -> void:
 	if n is Peeves:
 		g.audio.play("lachen1", -4.0, 1.3)
 	await ui.fade(1.0, 0.25)
+	if hocker:
+		sachen.append(hocker)
 	for s in sachen:
 		dinge.erase(s)
 		s.queue_free()
@@ -309,7 +325,7 @@ func _nah(w: int, kopf: float) -> void:
 		1: g.cine_shot(Vector3(0.25, Y0 + kopf * 0.95, -63.85), B + Vector3(0, kopf * 0.66, 0.15), 40.0)
 		2: g.cine_shot(Vector3(-0.45, Y0 + 1.42, -63.30), Vector3(-0.74, Y0 + 0.84, -64.14), 50.0)
 		3: g.cine_shot(Vector3(-0.35, Y0 + kopf + 0.04, -63.9), B + Vector3(0, kopf * 0.97, 0.05), 32.0)
-		4: g.cine_shot(Vector3(1.15, Y0 + 0.75, -63.9), B + Vector3(0.38, 0.42, 0.2), 44.0)
+		4: g.cine_shot(Vector3(1.75, Y0 + 0.80, -64.55), B + Vector3(0.42, 0.40, 0.25), 44.0)
 
 # ---------------------------------------------------------------- 2. Der Schlüsselbund
 func _schluessel() -> void:

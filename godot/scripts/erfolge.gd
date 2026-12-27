@@ -81,6 +81,7 @@ const LISTE := [
 	["silvester", "Jahr-2000-fest", "Silvester 1999 überstanden. Das Schloss weiß, welches Jahr es ist. Ungefähr."],
 	["loewe", "Dieselbe Prozedur", "Vier Gänge, sechzehn Gläser und nicht ein einziges Mal über den Löwen gestolpert."],
 	["zwei", "Die Zwei hält still", "Mrs. Norris hat bis Mitternacht nicht einmal gezuckt."],
+	["wettwischen", "Vorsprung", "Tilly Butterblum im Wettwischen besiegt (freies Spiel nach dem Finale)."],
 	["nachfolger", "Ruhestand", "In Rente gegangen. Sieben Stunden lang."],
 	["nachfolger_punkte", "Goldene Mopp-Nadel", "Mindestens 85 Punkte in „Der Nachfolger“."],
 	["nachfolger_nase", "Gute Nase", "Alle sechs Bewerber richtig beurteilt."],
