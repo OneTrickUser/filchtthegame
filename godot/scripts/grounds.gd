@@ -106,10 +106,17 @@ func form_koerper(mi: MeshInstance3D, melden := true) -> void:
 # Oberkante eines Modells an der Stelle x/z (NAN: daneben)
 static func oben_auf(mi: MeshInstance3D, x: float, z: float) -> float:
 	var inv := mi.global_transform.affine_inverse()
-	var tm := mi.mesh.generate_triangle_mesh()
-	var hoch := mi.global_position.y + 30.0
-	var r: Dictionary = tm.intersect_segment(inv * Vector3(x, hoch, z), inv * Vector3(x, mi.global_position.y - 2.0, z))
-	return NAN if r.is_empty() else (mi.global_transform * (r.position as Vector3)).y
+	var von := inv * Vector3(x, mi.global_position.y + 30.0, z)
+	var bis := inv * Vector3(x, mi.global_position.y - 2.0, z)
+	var best := NAN
+	var F := mi.mesh.get_faces()
+	for k in range(0, F.size(), 3):
+		var t = Geometry3D.segment_intersects_triangle(von, bis, F[k], F[k + 1], F[k + 2])
+		if t != null:
+			var y: float = (mi.global_transform * (t as Vector3)).y
+			if is_nan(best) or y > best:
+				best = y
+	return best
 
 func wall_line(a: Vector2, b: Vector2, h := 3.0) -> void:
 	# unsichtbare Begrenzung (z. B. Seeufer, Waldrand)
@@ -323,6 +330,25 @@ func _castle_front() -> void:
 
 # ---------------- Laternen ----------------
 func _lamp(p: Vector2) -> void:
+	# an den Wegrand rücken, nie auf den Weg (Wege sind 3,1 m breit)
+	for runde in 4:
+		var nah := 9e9
+		var fuss := p
+		var quer := Vector2.ZERO
+		for pts in PATHS:
+			var l: Array = Array(Village.spline(pts, 1.0))
+			for i in l.size() - 1:
+				var a: Vector2 = l[i]
+				var b: Vector2 = l[i + 1]
+				var q := a + (b - a) * clampf((p - a).dot(b - a) / maxf((b - a).length_squared(), 0.0001), 0.0, 1.0)
+				if p.distance_to(q) < nah:
+					nah = p.distance_to(q)
+					fuss = q
+					quer = (b - a).normalized().orthogonal()
+		if nah >= 2.15 and nah < 2.6 or nah > 20.0:
+			break
+		var weg := (p - fuss).normalized() if nah > 0.1 else quer
+		p = fuss + weg * 2.3
 	lamps.append(p)
 	pr("Laternenpfahl", v(p.x, 0, p.y), sin(p.x * 3.0 + p.y) * 1.5)
 	licht(v(p.x, 3.0, p.y), Color(1.0, 0.75, 0.45), 2.8, 11.0)

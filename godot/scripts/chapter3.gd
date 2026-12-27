@@ -635,7 +635,18 @@ func _mushroom_spots() -> Array:
 		ho.position = Vector3(k * 2.722, 0.45, 0)
 		ho.rotation.y = k * PI / 2
 		stamm.add_child(ho)
-	gr.form_koerper(stamm)
+	# Trefferfläche: runder Stamm (ohne Aststummel, daran bliebe man nur hängen)
+	var sb := StaticBody3D.new()
+	sb.collision_layer = 5
+	var sc := CollisionShape3D.new()
+	var zy := CylinderShape3D.new()
+	zy.radius = 0.44
+	zy.height = 5.4
+	sc.shape = zy
+	sc.rotation.z = PI / 2
+	sc.position.y = 0.45
+	sb.add_child(sc)
+	stamm.add_child(sb)
 	var a := Vector3(-56.6, Yg, 42.15)
 	# 2) Felsnische: drei Brocken, Öffnung zum Wald hin
 	for r in [[-59.6, 75.4, 1.4, 1.6], [-57.4, 73.4, 1.2, 1.3], [-59.9, 71.2, 1.1, 1.5]]:

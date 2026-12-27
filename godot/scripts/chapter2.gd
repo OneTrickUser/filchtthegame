@@ -676,7 +676,9 @@ func step_kerker(fresh: bool) -> void:
 	break_kerker_door(true)
 	await g.cine_wait(0.9)
 	if not g.cine_skip:
-		await troll.walk_to(Vector3(-21.0, Y0, -15.5))
+		troll.create_tween().tween_property(troll, "duck", 1.0, 0.7).set_trans(Tween.TRANS_SINE)
+		await g.cine_wait(0.45)
+		await troll.walk_to(Vector3(-21.0, Y0, -17.6))
 	troll.visible = false
 	g.cine_end()
 	troll_left = true

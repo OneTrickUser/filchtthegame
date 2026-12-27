@@ -6,10 +6,12 @@ uniform sampler2D figuren : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D grund : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D leinwand : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec4 augen[16];          // linkes Auge xy, rechtes Auge zw (Bildanteil)
+uniform sampler2D szenen : source_color, filter_linear_mipmap, repeat_disable;   // gemalte Landschaften, 4×4
 uniform float schlaf = 0.0;      // 1 = schläft fest (Schulleiter)
 varying flat vec4 w;             // Zufallswerte dieses Bildes
 varying flat vec2 w2;
 varying vec2 st;
+varying flat vec2 art;            // x: 1 = Landschaft/Szene statt Porträt, y: 1 = Querformat (Rahmen um 90° gedreht)
 
 float h1(float n) { return fract(sin(n * 91.3458) * 47453.5453); }
 
@@ -19,6 +21,9 @@ void vertex() {
 	w = vec4(h1(s), h1(s + 1.7), h1(s + 5.1), h1(s + 9.3));
 	w2 = vec2(h1(s + 13.9), h1(s + 21.2));
 	st = vec2(VERTEX.x / 0.8 + 0.5, 0.5 - VERTEX.y / 1.1);
+	art.y = abs(MODEL_MATRIX[0].y) > 0.5 * length(MODEL_MATRIX[0].xyz) ? 1.0 : 0.0;
+	if (art.y > 0.5) st = vec2(0.5 - VERTEX.y / 1.1, 0.5 - VERTEX.x / 0.8);
+	art.x = schlaf < 0.5 && (art.y > 0.5 || h1(s + 33.3) < 0.42) ? 1.0 : 0.0;
 }
 
 vec2 zelle(vec2 p, float nr, vec2 n) {
@@ -84,6 +89,15 @@ void fragment() {
 		vec4 c = lod > 1.0 ? textureLod(figuren, zelle(f, wer, vec2(4.0)), lod) * step(0.0, f.x) * step(f.x, 1.0) * step(0.0, f.y) : figur(f, wer, zu);
 		col *= 1.0 - 0.35 * textureLod(figuren, zelle(f + vec2(0.03, -0.015), wer, vec2(4.0)), 3.0).a * step(0.0, f.x) * step(f.x, 1.0);   // Schlagschatten
 		col = mix(col, c.rgb, c.a);
+	}
+	if (art.x > 0.5) {
+		// Landschaft: hochkant nur der mittlere Ausschnitt; Wolken und Laub leben ein wenig
+		vec2 q = art.y > 0.5 ? st : vec2(0.5 + (st.x - 0.5) * 0.53 + 0.16 * (w2.x - 0.5), st.y);
+		float wind = smoothstep(0.55, 0.1, q.y);
+		q.x += wind * 0.012 * sin(t * 0.21 + q.y * 5.0);
+		q += 0.0016 * vec2(sin(t * 1.1 + q.y * 38.0), sin(t * 0.9 + q.x * 31.0)) * smoothstep(0.35, 0.8, q.y);
+		if (w.w > 0.5) q.x = 1.0 - q.x;
+		col = textureLod(szenen, zelle(q, floor(w.x * 15.999), vec2(4.0)), lod).rgb;
 	}
 	// Firnis: dunkler Rand, leicht andere Farbstimmung je Bild
 	vec2 r = st - 0.5;

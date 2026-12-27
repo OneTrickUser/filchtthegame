@@ -154,15 +154,18 @@ func _limb(p: Node3D, at: Vector3, length: float, r: float, mat: Material) -> No
 	fist.name = "Faust"
 	return j
 
+var duck := 0.0                  # 0 aufrecht … 1 zieht unter dem Mauerloch den Kopf ein
 func _hd_pose() -> void:
 	if hd == null:
 		return
 	var l := leg_l.rotation.x
 	var r := leg_r.rotation.x
-	hd.model.position.y = body.position.y
+	hd.model.position.y = body.position.y - 0.30 * duck
+	l -= 0.55 * duck                 # tief in die Knie, Rücken krumm, Kopf eingezogen
+	r -= 0.55 * duck
 	var al := arm_l.rotation.x
 	var ar := arm_r.rotation.x
-	hd.pose(body.rotation + Vector3(0.10, 0, 0), head.rotation, [Vector3(al, 0, 0), Vector3(ar, 0, 0)], [Vector3(l, 0, 0), Vector3(r, 0, 0)],
+	hd.pose(body.rotation + Vector3(0.10 + 0.62 * duck, 0, 0), head.rotation - Vector3(0.45 * duck, 0, 0), [Vector3(al, 0, 0), Vector3(ar, 0, 0)], [Vector3(l, 0, 0), Vector3(r, 0, 0)],
 		[-0.30 + minf(0.0, al) * 0.15, -0.35 + minf(0.0, ar) * 0.10], [0.12 + maxf(0.0, -l) * 0.7 + maxf(0.0, l) * 0.9, 0.12 + maxf(0.0, -r) * 0.7 + maxf(0.0, r) * 0.9])
 
 func face(y: float) -> void:

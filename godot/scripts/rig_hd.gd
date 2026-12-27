@@ -21,6 +21,8 @@ var _heb := 0.0
 var _w := [0.0, 0.0]
 var _lean := 0.0
 var _land := false
+var stoff: CoatSim
+var stoff_da := false
 
 func _init(m: Node3D, k: String) -> void:
 	super(m, k)
@@ -34,6 +36,12 @@ func land() -> void:
 func animate(speed: float, dt: float, t: float) -> void:
 	var tt := t + idle_ph
 	anim.update(dt, speed, air, crouch, vy, climb_ref)
+	if stoff == null and not stoff_da:
+		stoff_da = true
+		var l := model.find_children("*", "CoatSim", true, false)
+		stoff = l[0] if not l.is_empty() else null
+	if stoff:
+		stoff.geduckt = crouch
 	var bob := 0.0
 	if limp and speed > 0.05:
 		bob = -0.022 * maxf(0.0, sin(tt * 5.5))

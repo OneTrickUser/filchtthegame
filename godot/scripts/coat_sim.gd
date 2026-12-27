@@ -16,6 +16,9 @@ var len_h := PackedFloat32Array()
 var leg_rest: Array[Transform3D] = []
 var gw := PackedVector4Array()         # Formvorgabe: x = Bein-Anteil, y = Oberschenkel-Anteil, z = links-Anteil
 var last := Vector3.INF
+var bein_alt := PackedVector3Array()
+var wach := 1.0
+var geduckt := 0.0          # 0 aufrecht … 1 schleicht: schwerer, ruhiger Fall
 var rad_dir := PackedVector3Array()
 var goal0 := PackedVector3Array()
 var L0 := PackedVector3Array()
@@ -81,6 +84,7 @@ func step(dt: float) -> void:
 	goal.resize(n)
 	for i in n:
 		var g := gw[i]
+		g.y = lerpf(g.y, 1.0 - (1.0 - g.y) * 0.45, geduckt)      # geduckt hängt der Schoß an den Oberschenkeln, nicht an den Waden
 		var gl := (LT[0] * rest[i]) * g.y + (LT[1] * rest[i]) * (1.0 - g.y)
 		var gr := (LT[3] * rest[i]) * g.y + (LT[4] * rest[i]) * (1.0 - g.y)
 		goal[i] = (rt * rest[i]).lerp(gr.lerp(gl, g.z), g.x)
@@ -97,7 +101,20 @@ func step(dt: float) -> void:
 		goal0 = goal.duplicate(); L0 = L.duplicate()
 	var goal1 := goal
 	var L1 := L
-	var ruhe := pow(0.90, h * 90.0)
+	# Beine in Ruhe (vor allem geduckt, wo Knie und Schwerkraft gegeneinander drücken): Stoff kommt zum Liegen statt zu wackeln
+	var tempo := 0.0
+	for i in L.size():
+		tempo += (gt.affine_inverse() * L[i]).distance_to(bein_alt[i] if bein_alt.size() == L.size() else gt.affine_inverse() * L[i]) / dt / L.size()
+	bein_alt.resize(L.size())
+	for i in L.size():
+		bein_alt[i] = gt.affine_inverse() * L[i]
+	wach = lerpf(wach, smoothstep(0.03, 0.5, tempo), 1.0 - exp(-dt * (12.0 if tempo > 0.2 else 4.0)))
+	var ruhe := pow(lerpf(0.30, lerpf(0.90, 0.62, geduckt), wach), h * 90.0)
+	# gebeugte Knie: Hosenbein braucht mehr Platz im Schoß
+	var knie := 0.0
+	for s in 2:
+		knie = maxf(knie, (L[s * 3 + 1] - L[s * 3]).angle_to(L[s * 3 + 2] - L[s * 3 + 1]))
+	var dick := 0.020 * smoothstep(0.5, 1.2, knie)
 	var zug := h * 90.0
 	for teil in teile:
 		var u := float(teil + 1) / teile             # Ziel und Beine gleiten zwischen den Bildern mit
@@ -128,18 +145,27 @@ func step(dt: float) -> void:
 				if i % NR == 0:
 					continue
 				for s in 2:
-					_collide(i, L[s * 3], L[s * 3 + 1], 0.088 if i % NR == 1 else 0.100, aussen[i])
-					_collide(i, L[s * 3 + 1], L[s * 3 + 2], 0.088, aussen[i])
+					_collide(i, L[s * 3], L[s * 3 + 1], (0.088 if i % NR == 1 else 0.100) + dick, aussen[i])
+					_collide(i, L[s * 3 + 1], L[s * 3 + 2], 0.088 + dick, aussen[i])
 	goal0 = goal1
 	L0 = L1
 	# Ausgabe im Beckenraum leicht glätten: nimmt das letzte Zittern, der Schwung bleibt
 	var inv := rt.affine_inverse()
-	var f := 1.0 - exp(-dt * 26.0)
+	var f := 1.0 - exp(-dt * lerpf(5.0, lerpf(26.0, 13.0, geduckt), wach))
 	if aus.size() != n:
 		aus.resize(n)
 		f = 1.0
 	for i in n:
 		aus[i] = aus[i].lerp(inv * pos[i], 1.0 if i % NR == 0 else f)
+	# das Glätten darf den Stoff nicht wieder ins Bein ziehen
+	var Li := PackedVector3Array()
+	for q in L1:
+		Li.append(inv * q)
+	for i in n:
+		if i % NR > 0:
+			for s in 2:
+				aus[i] += (_raus(aus[i], Li[s * 3], Li[s * 3 + 1], 0.086 + dick, rad_dir[i]) - aus[i]).limit_length(0.025)
+				aus[i] += (_raus(aus[i], Li[s * 3 + 1], Li[s * 3 + 2], 0.080 + dick, rad_dir[i]) - aus[i]).limit_length(0.025)
 
 func _link(a: int, b: int, l: float, wa: float, stiff: float) -> void:
 	var d := pos[b] - pos[a]

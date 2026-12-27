@@ -892,12 +892,23 @@ func build_library() -> void:
 func _build_head_office() -> void:
 	# Eingang im Treppenhaus: Tür am Ostabsatz mit Wasserspeier daneben
 	door_mesh(Vector3(37.94, 5.0, -8.0), -PI / 2, 1.2, 2.4, "schulleiter")
-	sign_text("Schulleiter", Vector3(37.8, 7.98, -8.0), -PI / 2, 26)
-	var gz := Node3D.new()
-	add_child(gz)
-	gz.position = Vector3(37.35, Y0 + 5.0, -9.35)
-	gz.rotation.y = -PI / 2
-	fest(pr("Wasserspeier", Vector3.ZERO, 0.0, { "scale": 0.95 }, gz), 0.08)
+	# Prunkportal: Spitzbogen mit goldenem Phönix, zwei Wasserspeier als Wächter, roter Läufer
+	pr("Schulleiter_Portal", Vector3(37.99, 5.0, -8.0), -PI / 2)
+	sign_text("Schulleiter", Vector3(37.72, 7.86, -8.0), -PI / 2, 24)
+	for sd in [-1.0, 1.0]:
+		var gz := Node3D.new()
+		add_child(gz)
+		gz.position = Vector3(37.22, Y0 + 5.0, -8.0 + sd * 1.42)
+		gz.rotation.y = -PI / 2 + sd * 0.12
+		fest(pr("Wasserspeier", Vector3.ZERO, 0.0, { "scale": 0.86 }, gz), 0.08)
+		solid(37.55, 38.0, -8.0 + sd * 1.56 - 0.5, -8.0 + sd * 1.56 + 0.42, 5.0, 8.4, null)
+	teppich(Vector3(36.55, 5.012, -8.0), 2.7, 1.25, PI / 2)
+	var pl := OmniLight3D.new()      # warmes Licht auf Bogenfeld und Phönix
+	pl.position = Vector3(36.6, Y0 + 8.4, -8.0)
+	pl.light_color = Color(1.0, 0.74, 0.4)
+	pl.light_energy = 1.4
+	pl.omni_range = 4.6
+	add_child(pl)
 	var R: Rect2 = ROOMS.schulleiter.r
 	shell("schulleiter", M.wood, M.stone, M.wood_dark)
 	leisten("schulleiter", M.trim, M.wood_dark)
@@ -1387,7 +1398,7 @@ func _build_stairs() -> void:
 	rng.seed = 1693
 	bilder_treppen.clear()
 	var zu := { "w": [Rect2(13.9, 0, 2.2, 3.5), Rect2(9.4, 1.6, 1.2, 2.4), Rect2(4.6, 10, 2.8, 3.4), Rect2(-5.4, 10, 2.8, 3.7), Rect2(0.4, 11.6, 1.2, 2.4), Rect2(13.4, 11.6, 1.2, 2.4)],
-		"o": [Rect2(-6.6, 1.6, 1.2, 2.4), Rect2(-6.6, 6.6, 1.2, 2.4), Rect2(15.2, 5, 1.6, 2.9), Rect2(15.4, 10, 2.2, 3.4), Rect2(20.6, 14.8, 3.0, 3.4)],
+		"o": [Rect2(-10.0, 5, 4.6, 6.0), Rect2(-6.6, 1.6, 1.2, 2.4), Rect2(-6.6, 6.6, 1.2, 2.4), Rect2(15.2, 5, 1.6, 2.9), Rect2(15.4, 10, 2.2, 3.4), Rect2(20.6, 14.8, 3.0, 3.4)],
 		"n": [Rect2(26.6, 15, 2.8, 4.4), Rect2(32.8, 15, 2.4, 3.4), Rect2(19.4, 16.6, 1.2, 2.4), Rect2(29.4, 16.6, 1.2, 2.4)],
 		"s": [Rect2(8.0, -3, 7.6, 5.2), Rect2(24.4, 3.1, 1.2, 2.4)] }
 	for z in [-8.7, -4.4, 0.0, 4.4, 8.8, 13.2, 17.6, 22.0]:
@@ -1405,7 +1416,7 @@ func _build_stairs() -> void:
 		_haenge(rng, fl, zu[fl[0]])
 	viele("Portraet_0", bilder_treppen)
 	_rail_flush()
-	for p in [Vector3(8.25, 2.5, 10.0), Vector3(37.75, 2.5, -6.0), Vector3(37.75, 7.5, -6.0), Vector3(8.25, 12.5, 1.0), Vector3(8.25, 12.5, 14.0),
+	for p in [Vector3(8.25, 2.5, 10.0), Vector3(37.75, 2.5, -6.0), Vector3(37.75, 7.5, -5.2), Vector3(8.25, 12.5, 1.0), Vector3(8.25, 12.5, 14.0),
 			Vector3(20.0, 17.5, 23.75), Vector3(30.0, 17.5, 23.75), Vector3(14.0, 1.5, -9.75), Vector3(25.0, 4.0, -9.75)]:
 		torch(p, false, 1.0 if p.x > 30.0 else (-1.0 if p.x < 9.0 else 0.0))
 	# bewegliche Treppen – jede liegt in JEDER Stellung an einem Absatz an (wie im Film), wohin es als Nächstes geht, weiß keiner:
@@ -1435,6 +1446,11 @@ func _haenge(rng: RandomNumberGenerator, fl: Array, zu: Array) -> void:
 			var quer: float = rng.randf_range(0.92, 1.12)
 			var w: float = 1.0 * gr * quer
 			var h: float = 1.36 * gr / quer
+			var liegend := rng.randf() < 0.45          # Querformat: Landschaft
+			if liegend:
+				var tausch := w
+				w = h
+				h = tausch
 			if w > fl[2] - fl[1] or h > fl[4] - fl[3]:
 				break
 			var r := Rect2(rng.randf_range(fl[1], fl[2] - w), rng.randf_range(fl[3], fl[4] - h), w, h)
@@ -1451,7 +1467,7 @@ func _haenge(rng: RandomNumberGenerator, fl: Array, zu: Array) -> void:
 			var u := r.position.x + w / 2.0
 			var y := r.position.y + h * 0.48
 			var wand: Array = { "w": [Vector3(8.0, y, u), PI / 2], "o": [Vector3(38.0, y, u), -PI / 2], "n": [Vector3(u, y, 24.0), PI], "s": [Vector3(u, y, -10.0), 0.0] }[fl[0]]
-			var bas := Basis(Vector3.UP, wand[1]) * Basis(Vector3.BACK, rng.randfn(0.0, 0.012)) * Basis.from_scale(Vector3(gr * quer, gr / quer, gr))
+			var bas := Basis(Vector3.UP, wand[1]) * Basis(Vector3.BACK, rng.randfn(0.0, 0.012) + (PI / 2 if liegend else 0.0)) * Basis.from_scale(Vector3(gr * quer, gr / quer, gr))
 			bilder_treppen.append(Transform3D(bas, wand[0]))
 
 # Trittstufe mit vorstehender Kante, Steinkante um eine Galerie
