@@ -18,6 +18,25 @@ func _ready():
 			for i in 4: await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(OS.get_environment("OUTD")+"/katze_oben.png"); km.queue_free(); continue
+		if ps in ["filch", "filch_jung", "kaetzchen"]:
+			var fm2 := HD.norris() if ps == "kaetzchen" else HD.filch(); add_child(fm2)
+			if ps == "filch_jung": HD.jung(fm2)
+			if ps == "kaetzchen": HD.kaetzchen(fm2); fm2.scale = Vector3.ONE * .45
+			var rr = RigHD.new(fm2, "npc") if ps != "kaetzchen" else null
+			for i in 30:
+				if rr: rr.animate(0.0, 1.0/30.0, i / 30.0)
+				await get_tree().process_frame
+			var ey2 := 1.72
+			for v in OS.get_environment("ANS").split(","):
+				match v:
+					"ganz": cam.fov = 22; cam.look_at_from_position(Vector3(.9, 1.1, 5.0), Vector3(0,.92,0))
+					"kopf": cam.fov = 14; cam.look_at_from_position(Vector3(.55, ey2+.05, 1.9), Vector3(0,ey2-.02,0.03))
+					"profil": cam.fov = 14; cam.look_at_from_position(Vector3(1.9, ey2+.1, .35), Vector3(0,ey2-.02,-.02))
+				if ps == "kaetzchen": cam.fov = 16; cam.look_at_from_position(Vector3(.35,.32,1.1), Vector3(0.0,.11,0))
+				for i in 3: await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png(OS.get_environment("OUTD")+"/"+ps+"_"+v+".png")
+			fm2.queue_free(); await get_tree().process_frame; continue
 		if ps in ["troll", "peeves"]:
 			var pu := Puppe.new(ps); add_child(pu.model); var hh: float = pu.model.get_meta("info").h
 			if ps == "troll": pu.pose(Vector3(.1,0,0), Vector3.ZERO, [Vector3(.2,0,0), Vector3(-.25,0,0)], [Vector3(-.3,0,0), Vector3(.3,0,0)], [-.3,-.35], [.35,.4])

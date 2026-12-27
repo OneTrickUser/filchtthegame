@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -150,7 +150,7 @@ static func material(nm: String) -> Material:
 			"Tuerholz": m = material("Holz_Tuer")
 			"Tuerstein": m = material("Stein_Dunkel")
 			"Knochen": m = _p(Color(0.6, 0.54, 0.4), "painted_plaster_wall", 5.0, 0.6, 0.6)
-			"Schleim": m = _s(Color(0.1, 0.24, 0.05), 0.12); m.emission_enabled = true; m.emission = Color(0.08, 0.24, 0.03); m.emission_energy_multiplier = 0.3; m.clearcoat_enabled = true
+			"Schleim": m = _s(Color(0.09, 0.15, 0.045), 0.12); m.emission_enabled = true; m.emission = Color(0.08, 0.24, 0.03); m.emission_energy_multiplier = 0.05; m.clearcoat_enabled = true
 			"Tropfen": m = _s(Color(0.16, 0.36, 0.55), 0.05); m.clearcoat_enabled = true; m.emission_enabled = true; m.emission = Color(0.05, 0.14, 0.25); m.emission_energy_multiplier = 0.5
 			"Wappen_r": m = _p(Color(0.42, 0.03, 0.035), "painted_plaster_wall", 4.0, 0.4, 0.3)
 			"Wappen_s": m = _p(Color(0.04, 0.24, 0.1), "painted_plaster_wall", 4.0, 0.4, 0.3)
@@ -284,6 +284,11 @@ static func material(nm: String) -> Material:
 			"Wurst_Pelle": m = _p(Color(0.30, 0.075, 0.04), "brown_leather", 6.0, 0.32, 0.7); m.clearcoat_enabled = true; m.clearcoat = 0.3
 			"Tuch_Haus": m = _p(Color(0.36, 0.03, 0.04), "poly_wool_herringbone", 3.0, 0.95, 0.6); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Tuch_Kante": m = _p(Color(0.72, 0.5, 0.16), "poly_wool_herringbone", 6.0, 0.6, 0.5)
+			"Tweed": m = _p(Color(0.22, 0.18, 0.135), "poly_wool_herringbone", 3.6, 1.0, 1.8)
+			"Tweed_Naht": m = _s(Color(0.12, 0.095, 0.07), 0.95)
+			"Pappe": m = _p(Color(0.42, 0.29, 0.17), "wool_boucle", 2.0, 0.95, 0.35)
+			"Wolle_Karo": m = _p(Color(0.24, 0.30, 0.22), "poly_wool_herringbone", 5.0, 1.0, 1.4)
+			"Siegellack": m = _s(Color(0.50, 0.03, 0.03), 0.25)
 			"Wolle_Lila": m = _p(Color(0.28, 0.10, 0.34), "wool_boucle", 7.0, 1.0, 1.4)
 			"Wolle_Gelb": m = _p(Color(0.78, 0.54, 0.12), "wool_boucle", 7.0, 1.0, 1.4)
 			"Reisig": m = _p(Color(0.30, 0.20, 0.10), "hessian_230", 5.0, 0.9)

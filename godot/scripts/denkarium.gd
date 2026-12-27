@@ -244,6 +244,7 @@ func _buendel() -> void:
 	_pr("Karren", Vector3(3.4, 0, -1.8), 0.7)
 	var kz := _katze(Vector3(0.45, 0.02, -0.7), 0.4, 0.45)
 	var f := _wer("filch", Vector3(-5.2, 0, 1.4), PI / 2)
+	HD.jung(f.model)
 	_regen()
 	_auf()
 	f.go([O + Vector3(-0.8, 0, 0.35)], 1.5)
@@ -299,6 +300,7 @@ func _gespraech() -> void:
 	var dd := _wer("g_dumbledore", Vector3(2.5, 0, 0), -PI / 2)
 	dd.rig.idle_type = "talk"
 	var f := _wer("filch", Vector3(-1.1, 0, 0.1), PI / 2)
+	HD.jung(f.model)
 	var kz := _katze(Vector3(-1.35, 0.02, 0.75), 1.3, 0.75)
 	_auf()
 	await _fahrt(Vector3(-3.6, 2.0, 3.8), Vector3(0.6, 1.1, 0), Vector3(-2.2, 1.7, 2.6), Vector3(1.0, 1.2, 0), 4.0)
@@ -323,8 +325,9 @@ func _karte() -> void:
 	_pr("Portraet_0", Vector3(0.0, 2.2, -2.3), 0.0)
 	_licht(Vector3(0.0, 2.7, -0.6), Color(1.0, 0.7, 0.4), 2.6, 7.0)
 	var f := _wer("filch", Vector3(-1.3, 0, 0.6), PI / 2)
+	HD.jung(f.model)
 	var jungs: Array = []
-	for e in [["g_harry", 1.1, 0.0], ["s0", 1.7, 0.75], ["g_neville", 1.9, -0.55], ["s4", 2.5, 0.2]]:
+	for e in [["p_james", 1.1, 0.0], ["p_sirius", 1.7, 0.75], ["p_peter", 1.9, -0.55], ["p_remus", 2.5, 0.2]]:
 		var k := _wer(e[0], Vector3(e[1], 0, e[2]), -PI / 2, "student", 1.0)
 		k.look_target = f
 		jungs.append(k)
@@ -360,4 +363,4 @@ func _karte() -> void:
 		(jungs[i] as Npc).look_target = null
 		(jungs[i] as Npc).go([O + Vector3(9.0, 0, 1.6 - i * 0.9)], 4.0)
 	await _fahrt(Vector3(-2.6, 1.9, 2.4), Vector3(1.4, 1.1, 0), Vector3(-3.2, 2.2, 3.2), Vector3(2.2, 1.0, 0), 2.8)
-	await _say([["filch", "Konfisziert! Und zwar in die Schublade „Höchst gefährlich“!"], ["erzaehler", "Dort lag es siebzehn Jahre. Zwischen einem Fangzahn-Frisbee und Filchs Steuererklärung."]])
+	await _say([["filch", "Konfisziert! Und zwar in die Schublade „Höchst gefährlich“!"], ["erzaehler", "Dort lag es, bis zwei Rothaarige kamen. Zwischen einem Fangzahn-Frisbee und Filchs Steuererklärung."]])

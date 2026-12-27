@@ -50,6 +50,7 @@ var control_lock := false
 var settings := Settings.new()
 var no_switch := false
 var cat_pinned := false
+var cat_frei := false         # das Kapitel lenkt die Katze selbst (Mrs. Norris auf der Flucht, 1973)
 var solo := false             # Katzennacht: nur Mrs. Norris ist unterwegs, Filch liegt im Bett
 var sneak_on := false
 var t := 0.0
@@ -471,13 +472,14 @@ func _bonus() -> void:
 	var info := "[b]Katzennacht:[/b] Filch liegt krank im Bett. Mrs. Norris hütet das Schloss allein.%s\n" % ("" if not p.has("katzennacht") else " Bestwert: [b]%d von 100[/b]" % int(p.katzennacht))
 	info += "[b]Poltergeist:[/b] Du bist Peeves. Fünf Minuten Chaos, und Filch jagt dich.%s\n" % ("" if not p.has("poltergeist") else " Bestwert: [b]%d[/b]" % int(p.poltergeist))
 	info += "[b]Urlaub:[/b] Dumbledore schickt Filch ans Meer. Er erholt sich, indem er aufräumt.%s\n" % ("" if not p.has("urlaub") else " Bestwert: [b]%d von 100[/b]" % int(p.urlaub))
+	info += "[b]Der erste Tag:[/b] 1973. Ein junger Filch, ein alter Hausmeister und ein Koffer, der miaut.%s\n" % ("" if not p.has("erstertag") else " Bestwert: [b]%d von 100[/b]" % int(p.erstertag))
 	info += "[b]Nachtschicht:[/b] Endlosmodus. Erwischen, wischen, durchhalten.%s\n" % ("" if schicht.is_empty() else " Bestwert: [b]%d[/b]" % int(schicht[0].p))
 	info += "Der Spielstand der Geschichte bleibt dabei unberührt."
-	var c: int = await choose("Bonus", ["Katzennacht", "Poltergeist", "Urlaub", "Nachtschicht"], info)
-	if c < 0 or c > 3:
+	var c: int = await choose("Bonus", ["Der erste Tag", "Katzennacht", "Poltergeist", "Urlaub", "Nachtschicht"], info)
+	if c < 0 or c > 4:
 		ui.title_menu.visible = true
 		return
-	start_game([KATZE, SPUK, URLAUB, SCHICHT][c], 0, true)
+	start_game([ERSTTAG, KATZE, SPUK, URLAUB, SCHICHT][c], 0, true)
 
 func save_to_slot() -> void:
 	ui.pause_menu.visible = false
@@ -548,6 +550,7 @@ func resume() -> void:
 const SCHICHT := 99       # Nachtschicht (Endlosmodus), kein Kapitel der Geschichte
 const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
+const ERSTTAG := 95       # Der erste Tag (Bonusgeschichte 1973), ebenso
 const SPUK := 97          # Poltergeist (Bonusmodus mit Peeves), ebenso
 
 func start_game(ch: int, step: int, fresh: bool) -> void:
@@ -595,9 +598,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		start_step = 0
 		await chapter_ref.run()
 		return
-	if ch in [SCHICHT, KATZE, SPUK]:
+	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG]:
 		load_level("castle")
-		chapter_ref = Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
+		chapter_ref = ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -1165,7 +1168,7 @@ func _process(dt: float) -> void:
 	if solo:
 		cat.sneaking = sneak_on and can_move and chapter == KATZE
 	var other := cat if active == filch else filch
-	if not solo:                 # sonst führt das Bonuskapitel den anderen
+	if not solo and not cat_frei:                 # sonst führt das Bonuskapitel den anderen
 		other.want_run = false
 		other.sneaking = false
 	if other == cat and not cat_pinned:
@@ -1176,7 +1179,7 @@ func _process(dt: float) -> void:
 			cat_follow(dt)
 	else:
 		koop.hide()
-		if not solo:
+		if not solo and not cat_frei:
 			other.input_dir = Vector3.ZERO
 	# Schritte
 	if active.speed > 0.3 and active.is_on_floor():
@@ -1430,6 +1433,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == URLAUB:
 		ui.toast("Einen Urlaub überspringt man nicht. Man hält ihn aus.", 2.0)
+		return false
+	if chapter == ERSTTAG:
+		ui.toast("Überspringen? Am ERSTEN Tag?! Pringle guckt schon.", 2.0)
 		return false
 	if chapter == SCHICHT:
 		ui.toast("Überspringen? Das ist eine SCHICHT. Da wird nichts übersprungen.", 2.0)
@@ -1890,8 +1896,8 @@ func cine_wait(sec: float) -> void:
 		await get_tree().process_frame
 
 # ---------------- Porträts für Dialoge ----------------
-func make_portraits() -> void:
-	var list := [["filch", "res://models/filch.glb", 0.0, 0.22], ["norris", "res://models/cat.glb", 0.0, 0.17], ["krummbein", "", 0.0, 0.19], ["percy", "res://models/percy.glb", 0.1, 0.24],
+func make_portraits(extra: Array = []) -> void:
+	var list: Array = extra if not extra.is_empty() else [["filch", "res://models/filch.glb", 0.0, 0.22], ["norris", "res://models/cat.glb", 0.0, 0.17], ["krummbein", "", 0.0, 0.19], ["percy", "res://models/percy.glb", 0.1, 0.24],
 		["fred", "res://models/fred.glb", 0.09, 0.24], ["george", "res://models/george.glb", 0.09, 0.24], ["peeves", "res://models/peeves.glb", 0.0, 0.32],
 		["schueler", "res://models/bomber.glb", 0.09, 0.22], ["hagrid", "res://models/g_hagrid.glb", 0.1, 0.3], ["quirrell", "res://models/g_quirrell.glb", 0.08, 0.24],
 		["mcgonagall", "res://models/g_mcgonagall.glb", 0.08, 0.24], ["snape", "res://models/g_snape.glb", 0.08, 0.24], ["hermine", "res://models/g_hermine.glb", 0.09, 0.23],
@@ -1952,6 +1958,9 @@ func make_portraits() -> void:
 		var m: Node3D
 		match e[0]:
 			"filch": m = HD.filch()
+			"filch_jung":
+				m = HD.filch()
+				HD.jung(m)
 			"norris": m = HD.norris()
 			"krummbein": m = Krummbein.bauen()
 			_: m = Leute.make(Leute.key(e[1])) if Leute.has(e[1]) else load(e[1]).instantiate()
@@ -1963,7 +1972,7 @@ func make_portraits() -> void:
 		if m.has_meta("skel"):
 			hp.y += 0.0 if e[0] != "hagrid" else 0.06
 			e[3] = 0.2 if e[0] != "hagrid" else 0.3
-			hp.y -= {"mcgonagall": 0.0, "dumbledore": 0.02, "quirrell": 0.02, "peeves": 0.03, "norris": 0.07, "krummbein": 0.07, "filch": 0.085, "hagrid": 0.02}.get(e[0], 0.055)
+			hp.y -= {"mcgonagall": 0.0, "dumbledore": 0.02, "quirrell": 0.02, "peeves": 0.03, "norris": 0.07, "krummbein": 0.07, "filch": 0.085, "filch_jung": 0.045, "hagrid": 0.02}.get(e[0], 0.055)
 		else:
 			hp.y += e[2]
 		var dist: float = e[3] / tan(deg_to_rad(cam.fov / 2.0))

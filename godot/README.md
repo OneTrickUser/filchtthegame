@@ -38,6 +38,9 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   Die Schüler halten sich dran. Auf ihre Art. Wer dagegen verstößt, zahlt Bußgeld
 - **Kommissar Filch** (freies Spiel ab Jahr 2): kleine Kriminalfälle. Drei Spuren sichern, fünf Verdächtige verhören, Schuhe messen,
   von Mrs. Norris beschnuppern lassen, anklagen. Täter und Spuren sind jedes Mal neu
+- **Der erste Tag** (Hauptmenü → Bonus): 1. September 1973. Ein junger Filch mit Mütze tritt seine Probeschicht beim alten Hausmeister
+  Pringle an: wischen, Fackeln anzünden, zum ersten Mal Peeves verjagen, die heimlich mitgebrachte Mrs. Norris im Regen wiederfinden –
+  und vier Drittklässler erwischen, die danach dringend eine Karte brauchen.
 - **Katzennacht** (Hauptmenü → Bonus): Filch liegt mit Drachenschnupfen im Bett, Mrs. Norris hütet das Schloss allein.
   Schüler ins Bett starren, Snapes Trank stibitzen, Peeves anspringen – und Filch darf nicht aufwachen. Mit Note
 - **Urlaub** (Hauptmenü → Bonus): Dumbledore schickt Filch ans Meer, unter lauter Muggel. Er erholt sich nur beim Aufräumen: Handtücher von
@@ -59,7 +62,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Feiertage:** An echten Feiertagen (Weihnachten, 1. April, Halloween …) liegt im freien Spiel ein Päckchen im Büro.
 - **Vorfälle** im freien Spiel nach jedem Schuljahr (ab Jahr 2): ein Niffler mit Filchs Schlüsselbund, eine Krötenplage, eine Überschwemmung, Cornwall-Wichtel (mit Laterne anlocken, Käfig zuschlagen) und bissige Monsterbücher (von hinten streicheln)
 - **Dienstpost** ab Jahr 2 (Schreibtisch im Büro): täglich ein Beschwerdebrief, drei Tonlagen, Antwort am nächsten Morgen
-- **Plaketten:** 72 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
+- **Plaketten:** 73 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
 - **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–10 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),

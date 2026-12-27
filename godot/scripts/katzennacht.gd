@@ -577,7 +577,7 @@ func _rausgetragen() -> void:
 	await g.say([
 		["snape", ["Filchs Fellknäuel. In MEINEM Kerker.", "Schon wieder. Hat dieses Tier kein Zuhause?", "Ich könnte einen Schal gebrauchen. Einen grauen."][mini(erwischt - 1, 2)]],
 		["snape", "Und das bleibt hier." if hat_trank else "Hinaus."],
-		["katze", ["Er trägt mich am Nackenfell. Das hat seit 1971 niemand mehr gewagt.", "Er hat kalte Finger. Notiert.", "Ein Schal. Sehr witzig, Severus."][mini(erwischt - 1, 2)]]])
+		["katze", ["Er trägt mich am Nackenfell. Das hat seit 1973 niemand mehr gewagt.", "Er hat kalte Finger. Notiert.", "Ein Schal. Sehr witzig, Severus."][mini(erwischt - 1, 2)]]])
 	g.control_lock = true
 	if hat_trank:
 		_trank_hin()

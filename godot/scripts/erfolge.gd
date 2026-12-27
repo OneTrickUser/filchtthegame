@@ -64,6 +64,7 @@ const LISTE := [
 	["nachsitzen", "Spiegelblank", "Vier Schüler beim Nachsitzen, vier fertige Böden, kein einziger Zauber."],
 	["kommissar", "Elementar, meine Süße", "Fünf Kriminalfälle gelöst. Die Pfeife hat er sich nur geliehen."],
 	["poltergeist", "Die andere Seite", "Als Peeves das ganze Schloss auf den Kopf gestellt. Filch darf das nie erfahren."],
+	["ersttag", "Eine Schicht auf Probe", "Der erste Tag: 1973 angefangen und nie wieder gegangen."],
 	["katze", "Wer hier wirklich arbeitet", "Katzennacht: Mrs. Norris hat das Schloss allein durch die Nacht gebracht."],
 	["urlaub", "Kurgast", "Einen ganzen Tag Urlaub gemacht. Der Strand war danach sauberer als die Pension."],
 	["fangbuch", "Petri Unheil", "Alles aus dem Schwarzen See geholt, was Schüler je hineingeworfen haben."],

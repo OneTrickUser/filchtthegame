@@ -498,8 +498,15 @@ func add_torch(pos: Vector3, shadow := false, side := 0.0) -> void:
 	sp.draw_pass_1 = em
 	sp.position = pos + Vector3(0, 0.2, 0)
 	add_child(sp)
-	torches.append({ "fl": fl, "light": l, "ph": randf() * 10.0 })
+	torches.append({ "fl": fl, "light": l, "ph": randf() * 10.0, "pos": pos, "rest": [gl, sp] })
 	_torch_holder(pos, side)
+
+# Fackel löschen oder anzünden (Bonusgeschichte 1973)
+func fackel(i: int, an: bool) -> void:
+	var o: Dictionary = torches[i]
+	o.aus = not an
+	for n: Node3D in [o.fl, o.light] + o.rest:
+		n.visible = an
 
 # Fackelhalter: sucht sich nach dem Aufbau selbst die nächste Wand
 static var torch_check: Array = []     # Fackeln ohne Wand (Sinn-Check im Testmodus)
