@@ -32,6 +32,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Tagebuch** (Notizbuch, Reiter „Tagebuch“): Jeden Abend schreibt Filch auf, was an dem Tag wirklich passiert ist
 - **Angeln am Schwarzen See** (freies Spiel, sobald die Geschichte des Jahres durch ist): Hinterm Bootshaus auf dem Steg. E halten zum Ausholen, loslassen zum Werfen, warten, bis der Schwimmer GANZ weg ist, dann kurbeln und die Schnur im grünen Bereich halten. Sechs Würmer am Tag, 18 verschiedene Fänge, und Fisch im Eimer lohnt sich.
 - **Schlossküche** (freies Spiel ab Jahr 2): Unten im Treppenhaus, neben der Kerkertür, hängt ein Obstbild. Die Birne ist kitzlig. Dahinter kochen die Hauselfen: Proviant, gebratener Fisch aus dem See, Gespräche mit Tilly, Dobby und Winky (ab Jahr 4). **Küchendienst:** in drei Minuten zwölf Platten auf die vier Anrichten tragen, die genau unter den Haustischen stehen. Pasteten und Torten müssen in den Ofen und dürfen nicht verbrennen
+- **Torwache** (freies Spiel ab Jahr 3, einmal am Tag, Tisch vor dem Schlosstor): zwölf Schüler wollen nach Hogsmeade. Zettel mit Liste, Regeln und Krawatte vergleichen, den Fehler anklicken und stempeln (Tasten 1, 2, 3 oder Maus). Jede geschaffte Schicht bringt eine neue Regel: Haus, Siegel, Nachsitzer, Ausgangssperre
 - **Besen-Hauptuntersuchung** (freies Spiel ab Jahr 2, tagsüber, Ständer beim Feldtor): Madam Hooch lässt zehn Schulbesen prüfen, einen am Tag. Durch zwanzig Ringe über See, Quidditch-Feld, Schloss und Hagrids Schornstein fliegen, merken, was dem Besen fehlt (Schluckauf, Höhenangst, Heimweh …), dann den Mängelbericht ausfüllen. Ab drei geprüften Besen gibt es **Freiflüge** über die ganzen Ländereien, samt entlaufenem Schnatz. Steuerung: Laufen fliegt in Blickrichtung, Springen höher, Schleichen tiefer, Rennen schneller
 - **Eigene Hausordnung** (freies Spiel ab Jahr 2): Jeden Tag darf Filch vor dem Büro EINE eigene Regel aufhängen, zum Beispiel „Hüpfen verboten“.
   Die Schüler halten sich dran. Auf ihre Art. Wer dagegen verstößt, zahlt Bußgeld
@@ -58,7 +59,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
 - **Feiertage:** An echten Feiertagen (Weihnachten, 1. April, Halloween …) liegt im freien Spiel ein Päckchen im Büro.
 - **Vorfälle** im freien Spiel nach jedem Schuljahr (ab Jahr 2): ein Niffler mit Filchs Schlüsselbund, eine Krötenplage, eine Überschwemmung, Cornwall-Wichtel (mit Laterne anlocken, Käfig zuschlagen) und bissige Monsterbücher (von hinten streicheln)
 - **Dienstpost** ab Jahr 2 (Schreibtisch im Büro): täglich ein Beschwerdebrief, drei Tonlagen, Antwort am nächsten Morgen
-- **Plaketten:** 70 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
+- **Plaketten:** 72 selbst verliehene Auszeichnungen (Notizbuch, Reiter „Plaketten“) · **Abspann** nach dem Epilog
 - **Levelauswahl:** jeder Speicherpunkt aus Prolog und Kapitel 1–10 direkt startbar. Normalerweise schaltet man sie durchs
   Spielen frei; zum Testen sind gerade alle offen (`UNLOCK_ALL` in `scripts/main.gd`)
 - Prolog: Absperrung (BONK), Sprung über die Koffer, Klettern auf den Gepäckberg zur Truhe, Schlüssel mit Mrs. Norris, Anschleichen an den Stinkbomben-Schüler (mit Sichtkegel),

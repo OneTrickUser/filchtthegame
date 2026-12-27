@@ -93,7 +93,7 @@ func run(main, mode: String) -> void:
 		castle_mode()
 		var c := Chapter1.new(m)
 		c.castle = m.castle
-		c.armor = m.castle.make_armor(true)
+		c.armor = m.castle.make_armor()
 		m.lnode(c.armor)
 		c.armor.global_position = m.castle.spots.brokenArmor + Vector3(0, 0.15, 0)
 		c.armor.rotation.y = PI / 2

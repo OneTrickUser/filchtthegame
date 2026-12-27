@@ -64,7 +64,7 @@ func _build(d: Dictionary) -> void:
 			hole = _hole(n, Vector3(0, 1.0, -float(d.wand)), Vector2(1.05, 2.0), dark)
 			if d.id == "treppen":        # steinerne Ritterrüstung
 				mover.add_child(HdProps.make("Statue_Sockel", Vector3.ZERO))
-				var kn: Node3D = load("res://assets/env/ruestung_teile.glb").instantiate()
+				var kn: Node3D = load("res://assets/env/ruestung_lose.glb").instantiate()
 				for mi in kn.find_children("*", "MeshInstance3D", true, false):
 					(mi as MeshInstance3D).material_override = HdProps.material("Skulptur")
 				kn.position = Vector3(0, 0.7, 0.3)

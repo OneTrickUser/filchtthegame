@@ -10,7 +10,7 @@ const M0 := Vector3(-40.5, Y0, -12.0)              # Mitte der Nordwand (Herd), 
 const BR := 8.5                                    # halbe Breite
 const L := 22.0
 const REIN := Vector3(-40.5, Y0, 8.4)
-const BILD := Vector3(14.93, Y0 - 2.6 + 1.33, -8.45)      # Mitte des Gemäldes, blickt nach -x
+const BILD := Vector3(14.93, Y0 - 2.6 + 1.33, -8.40)      # Mitte des Gemäldes, blickt nach -x
 const VORM_BILD := Vector3(13.7, Y0 - 2.6, -8.45)
 const ZEIT := 180.0
 const MENGE := 12
@@ -113,7 +113,7 @@ static func gemaelde(a: Annex) -> Node3D:
 	n.position = BILD + Vector3(0, 0, -0.71)               # Angel an der (vom Betrachter) linken Kante
 	n.rotation.y = -PI / 2
 	var v := Node3D.new()                                  # Bildmitte
-	v.position = Vector3(-0.71, 0, 0)
+	v.position = Vector3(0.71, 0, 0)
 	n.add_child(v)
 	v.add_child(HdProps.make("Obstbild_Rahmen", Vector3.ZERO))
 	var lw := func(tex: String, gr: Vector2, ort: Vector3, alpha: bool) -> MeshInstance3D:
@@ -150,6 +150,25 @@ static func gemaelde(a: Annex) -> Node3D:
 	v.add_child(k)
 	n.set_meta("birne", b)
 	n.set_meta("knauf", k)
+	var loch := MeshInstance3D.new()                       # Durchgang dahinter: dunkel, unten warmes Küchenlicht
+	var lq := QuadMesh.new()
+	lq.size = Vector2(1.30, 1.68)
+	loch.mesh = lq
+	var gt := GradientTexture2D.new()
+	gt.gradient = Gradient.new()
+	gt.gradient.set_color(0, Color(0.012, 0.008, 0.006))
+	gt.gradient.set_color(1, Color(0.85, 0.40, 0.12))
+	gt.fill_from = Vector2(0.5, 0.15)
+	gt.fill_to = Vector2(0.5, 1.15)
+	var lm := StandardMaterial3D.new()
+	lm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lm.albedo_texture = gt
+	loch.material_override = lm
+	loch.position = BILD + Vector3(0.045, 0, 0)
+	loch.rotation.y = -PI / 2
+	loch.visible = false
+	a.add_child(loch)
+	n.set_meta("loch", loch)
 	var ol := OmniLight3D.new()                            # Bilderlicht
 	ol.light_color = Color(1.0, 0.82, 0.58)
 	ol.light_energy = 0.9
@@ -175,6 +194,7 @@ func _gekitzelt() -> void:
 	_bauen()
 	await g.get_tree().create_timer(0.5).timeout
 	g.audio.play("clank", -14.0, 0.6)
+	(blatt.get_meta("loch") as Node3D).visible = true
 	var tw := blatt.create_tween()
 	tw.tween_property(blatt, "rotation:y", -PI / 2 - 1.75, 0.9).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await g.get_tree().create_timer(0.75).timeout
@@ -185,6 +205,7 @@ func _zu() -> void:
 	blatt.rotation.y = -PI / 2
 	birne.visible = true
 	knauf.visible = false
+	(blatt.get_meta("loch") as Node3D).visible = false
 
 func _hinein() -> void:
 	_elfen()
@@ -251,10 +272,10 @@ func _bauen() -> void:
 	_pr("Kessel", Vector3(0, 0.24, 0.66), 0.3)
 	_pr("Kessel_Gebraeu", Vector3(0, 0.24, 0.66), 0.3, { "mat": { "Gebraeu": HdProps.material("Eintopf"), "Brauwasser": HdProps.material("Eintopf") } })
 	var ff: Array = []
-	for k in 7:
-		ff.append(Vector3(sin(k * 2.4) * 0.34, 0.24 + 0.05 * (k % 3), 0.66 + cos(k * 2.4) * 0.22))
-	HdProps.flammen(self, ff, 0.62, 0.0, [], 0.16)
-	herdlicht = _licht(Vector3(0, 0.9, 1.55), Color(1.0, 0.52, 0.20), 2.6, 7.5, true)
+	for k in 16:
+		ff.append(Vector3(sin(k * 2.4) * (0.22 + 0.03 * k), 0.26 + 0.06 * (k % 3), 0.68 + cos(k * 2.4) * 0.26))
+	HdProps.flammen(self, ff, 1.05, 0.0, [], 0.22)
+	herdlicht = _licht(Vector3(0, 1.0, 2.05), Color(1.0, 0.52, 0.20), 2.6, 7.5, true)
 	_block(-2.3, 2.3, 0, 1.25, 2.3)
 	# Backöfen an der Westwand
 	for i in 2:
@@ -291,7 +312,7 @@ func _bauen() -> void:
 		_block(p.x - 1.2, p.x + 1.2, p.z - 0.47, p.z + 0.47, 0.88)
 	# Ecken: Fässer, Kisten, Kürbisse
 	for q in [["Fass", Vector3(7.75, 0, 0.8), 0.3, {}], ["Fass", Vector3(7.7, 0, 1.75), 1.3, {}], ["Kiste", Vector3(-7.7, 0, 0.8), 0.1, {}], ["Kiste", Vector3(-7.65, 0.62, 0.8), 0.5, { "scale": 0.8 }], ["Kiste", Vector3(-7.75, 0, 1.9), -0.2, {}],
-			["Kuerbis_A", Vector3(7.7, 0, 10.2), 0.4, { "scale": 0.9 }], ["Kuerbis_B", Vector3(7.1, 0, 10.0), 1.4, { "scale": 0.7 }], ["Fass", Vector3(-7.75, 0, 16.6), 0.6, {}], ["Kiste", Vector3(-7.7, 0, 17.9), 0.2, {}]]:
+			["Kuerbis_A", Vector3(7.95, -0.02, 10.0), 0.4, { "scale": 0.44 }], ["Kuerbis_B", Vector3(7.25, -0.02, 10.35), 1.4, { "scale": 0.3 }], ["Kuerbis_A", Vector3(7.2, -0.02, 9.65), 2.4, { "scale": 0.24 }], ["Fass", Vector3(-7.75, 0, 16.6), 0.6, {}], ["Kiste", Vector3(-7.7, 0, 17.9), 0.2, {}]]:
 		_pr(q[0], q[1], q[2], q[3])
 	_block(7.2, BR, 0.3, 2.3, 1.0)
 	_block(-BR, -7.1, 0.3, 2.5, 1.0)
@@ -315,9 +336,7 @@ func _bauen() -> void:
 		_licht(p, Color(1.0, 0.72, 0.44), 1.5, 7.5, p.z > 18.0)
 	for z in [3.4, 11.0, 19.6]:                            # Fackeln
 		for s in [-1.0, 1.0]:
-			if s < 0 and z < 5.0:
-				continue
-			g.castle.add_torch(w(s * (BR - 0.22), z, 2.4), false, s)
+			g.castle.add_torch(w(s * (BR - 0.22), 2.9 if s < 0 and z < 5.0 else z, 2.4), false, s)      # links vorne neben dem Ofen
 	an.labels.append_array([["Herd", Vector2(M0.x, M0.z + 1.6), 12, 0.0, "kueche"], ["Gryffindor", Vector2(M0.x - 3.3, M0.z + 11.4), 10, 0.0, "kueche"], ["Hufflepuff", Vector2(M0.x + 3.3, M0.z + 11.4), 10, 0.0, "kueche"],
 		["Ravenclaw", Vector2(M0.x - 3.3, M0.z + 15.8), 10, 0.0, "kueche"], ["Slytherin", Vector2(M0.x + 3.3, M0.z + 15.8), 10, 0.0, "kueche"], ["Backöfen", Vector2(M0.x - 6.0, M0.z + 7.0), 10, -PI / 2, "kueche"], ["Saft", Vector2(M0.x + 6.4, M0.z + 6.8), 10, PI / 2, "kueche"]])
 	_angebote()

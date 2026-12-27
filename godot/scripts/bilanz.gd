@@ -87,4 +87,11 @@ static func seite(g) -> String:
 	s += z.call("Schüler ermahnt", _zahl(w.call("erm")), "Gebessert: null. Statistisch gesehen eine Eins.")
 	s += z.call("Verdiente Sickel", _zahl(w.call("sickel")), "Ausgegeben für Katzenfutter: ja.")
 	s += z.call("Im Bett aufgewacht, ohne ins Bett gegangen zu sein", "%s-mal" % _zahl(w.call("ko")), "Madam Pomfrey führt eine eigene Schublade für ihn." if w.call("ko") >= 3.0 else "Madam Pomfrey hat ihm schon mal eine Tasse hingestellt.")
+	var neben := PackedStringArray()                # Nebenberufe: nur, was er wirklich schon gemacht hat
+	for e in [["fisch", "Fisch", "Fische"], ["besen", "Besen geprüft", "Besen geprüft"], ["platten", "Platte serviert", "Platten serviert"], ["zettel", "Zettel geprüft", "Zettel geprüft"]]:
+		var n := int(w.call(e[0]))
+		if n > 0:
+			neben.append("%d %s" % [n, e[1] if n == 1 else e[2]])
+	if neben.size() > 0:
+		s += z.call("Nebenberuflich", ", ".join(neben), "Steht alles nicht im Vertrag. Der Vertrag ist von 1973.")
 	return s

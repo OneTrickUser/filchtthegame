@@ -77,6 +77,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	an_see = Angeln.new()
 	g.lnode(an_see)
 	an_see.setup(g, self)
+	to = Torwache.new()
+	g.lnode(to)
+	to.setup(g, self)
 	bt = BesenTuev.new()
 	g.lnode(bt)
 	bt.setup(g, self)
@@ -146,10 +149,11 @@ var ns: Nachsitzen
 var ho: Hausordnung
 var an_see: Angeln
 var bt: BesenTuev
+var to: Torwache
 var st: Sprechtag
 var kw: Kwikkurs
 func jobs() -> Array:
-	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (ku.liste() if ku else []) + (kb.liste() if kb else []) + (ko.liste() if ko else []) + (ns.liste() if ns else []) + (ho.liste() if ho else []) + (st.liste() if st else []) + (an_see.liste() if an_see else []) + (bt.liste() if bt else []) + (ht.liste() if ht else []) + (sc.liste() if sc else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
+	return (vf.liste() if vf else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (ku.liste() if ku else []) + (kb.liste() if kb else []) + (ko.liste() if ko else []) + (ns.liste() if ns else []) + (ho.liste() if ho else []) + (st.liste() if st else []) + (an_see.liste() if an_see else []) + (bt.liste() if bt else []) + (to.liste() if to else []) + (ht.liste() if ht else []) + (sc.liste() if sc else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + [
 		{ "id": "ruestung", "title": "Rüstungen ölen", "area": "castle", "status": "open", "pay": "2 Sickel je Rüstung (täglich)",
 			"desc": "Quietschende Rüstungen im Korridor ölen. Dann petzen sie nachts nicht mehr, wo du langgehst.", "spawn": _spawn_armor },
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
@@ -224,6 +228,8 @@ func refresh_day() -> void:
 		sc.spawn()
 	if bt:
 		bt.spawn()
+	if to:
+		to.spawn()
 	if wr:
 		wr.spawn()
 	if ku:

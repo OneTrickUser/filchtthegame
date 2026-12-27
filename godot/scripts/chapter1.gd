@@ -26,7 +26,7 @@ func run(start := 0) -> void:
 	g.lnode(tun)
 	tun.setup(g, true)
 	# Ritterrüstung im Korridor (wird gleich auseinanderfallen)
-	armor = castle.make_armor(true)
+	armor = castle.make_armor()
 	g.lnode(armor)
 	armor.global_position = castle.spots.brokenArmor + Vector3(0, 0.15, 0)
 	armor.rotation.y = PI / 2

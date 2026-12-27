@@ -46,13 +46,13 @@ func build() -> void:
 		add_box_collider({ "minX": a.p[0] - 0.5, "maxX": a.p[0] + 0.5, "minZ": a.p[2] - 0.5, "maxZ": a.p[2] + 0.5, "top": 2.2, "bottom": 0.0 })
 
 # Plattenrüstung; Teile „helm“, „chest“, „shield“ sind einzeln (fallen in Kapitel 1 herunter)
-# lose = auch Arme und Schwert einzeln (nur für die Rüstung, die auseinanderfällt)
-func make_armor(lose := false) -> Node3D:
-	return Armor.make("res://assets/env/ruestung_%s.glb" % ("lose" if lose else "teile"))
+# auch Arme und Schwert sind einzeln (für die Rüstung, die auseinanderfällt)
+func make_armor() -> Node3D:
+	return Armor.make()
 
 # Die Rüstung, die in Kapitel 1 zerfällt: ab Kapitel 3 wieder zusammengesteckt, aber etwas schief
 func geflickte_ruestung(g) -> void:
-	var a := make_armor(true)
+	var a := make_armor()
 	g.lnode(a)
 	a.global_position = spots.brokenArmor + Vector3(0, 0.15, 0)
 	a.rotation.y = PI / 2

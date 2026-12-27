@@ -359,7 +359,7 @@ func _streiche() -> void:
 	# Rüstung zerlegen
 	helfer = Chapter1.new(g)
 	helfer.castle = castle
-	helfer.armor = castle.make_armor(true)
+	helfer.armor = castle.make_armor()
 	_dazu(helfer.armor, castle.spots.brokenArmor + Vector3(0, 0.15, 0), PI / 2)
 	_streich("ruestung", "Rüstung zerlegen", castle.spots.brokenArmor + Vector3(1.1, 0, 0), 1.8, func(): helfer.collapse_armor(true))
 	# Kreide

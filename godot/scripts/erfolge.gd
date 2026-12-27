@@ -71,6 +71,8 @@ const LISTE := [
 	["tuev", "Amtlich geprüft", "Alle zehn Schulbesen geprüft und jeden Mangel erkannt. Einer hatte gar keinen."],
 	["schnatz", "Hundertfünfzig Punkte", "Den Übungsschnatz gefangen, den Madam Hooch seit 1987 sucht."],
 	["kueche", "Kitzlige Birne", "Die Schlossküche gefunden. Nach fünfundzwanzig Jahren Staubwischen davor."],
+	["torwache", "Zettel, Liste, Stempel", "Eine ganze Torwache ohne Beschwerde. McGonagall hat genickt. Einmal."],
+	["zettel60", "Der Herr der Zettel", "60 Erlaubniszettel richtig beurteilt. Er träumt jetzt in Spalten."],
 	["festessen", "Zwölf goldene Platten", "Ein ganzes Festessen aufgetragen. Oben haben sie geklatscht. Für die Platten."],
 	["socke", "Ein Paar", "Eine zweite Socke zu der einen gelegt."],
 	["serie", "Im Fluss", "Nachtschicht: eine Serie von ×5 geschafft."],
@@ -194,7 +196,7 @@ func _zeigen() -> void:
 		r.text = "[color=#d9a640][font_size=15]PLAKETTE  %d/%d[/font_size][/color]\n[font_size=23][b]%s[/b][/font_size]\n[font_size=16]%s[/font_size]" % [hat.size(), LISTE.size(), e[1], e[2]]
 		h.add_child(r)
 		ui.full.add_child(box)
-		ui.place(box, Control.PRESET_BOTTOM_RIGHT, 30, -230, 480, -120)
+		ui.place(box, Control.PRESET_BOTTOM_RIGHT, 30, -410, 480, -300)      # über dem Textfeld
 		box.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		g.audio.play("clank", -10.0, 1.5)
 		g.audio.play("pickup", -6.0, 0.8)

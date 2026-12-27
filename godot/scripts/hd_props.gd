@@ -370,7 +370,7 @@ static func material(nm: String) -> Material:
 				bg.set_shader_parameter("warm", 1.0 if nm == "Bleiglas" else 0.0)
 				m = bg
 			"Zifferblatt": m = _e(Color(0.85, 0.78, 0.6), Color(1.0, 0.8, 0.5), 0.9); m.roughness = 0.5
-			"Kuerbis": m = _p(Color(0.78, 0.3, 0.035), "painted_plaster_wall", 1.6, 0.42, 0.5); m.clearcoat_enabled = true; m.clearcoat = 0.3; m.clearcoat_roughness = 0.4
+			"Kuerbis": m = _p(Color(0.70, 0.34, 0.06), "painted_plaster_wall", 1.6, 0.62, 0.7)
 			"Stiel": m = _p(Color(0.3, 0.3, 0.12), "pine_bark", 3.0, 0.95)
 			"Schnee": m = HdMat.surf("snow", Color(0.6, 0.62, 0.68), {"local_space": true})
 			"Filz_Schwarz": m = _p(Color(0.03, 0.03, 0.035), "hessian_230", 6.0, 0.95, 0.8)
