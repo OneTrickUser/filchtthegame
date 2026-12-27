@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["nachfolger", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -380,6 +380,22 @@ static func material(nm: String) -> Material:
 			"Seife_Kern": m = _s(Color(0.74, 0.66, 0.44), 0.55)
 			"Putzlappen": m = _p(Color(0.42, 0.44, 0.48), "wool_boucle", 5.0, 0.98)
 			"Leinen": m = _p(Color(0.66, 0.61, 0.50), "wool_boucle", 5.0, 0.98)
+			"Schl_Rost": m = _p(Color(0.34, 0.15, 0.07), "rusty_metal_02", 14.0, 0.95, 1.2)
+			"Schl_Gruen": m = _p(Color(0.24, 0.42, 0.28), "rusty_metal_02", 12.0, 0.6, 0.8); m.metallic = 0.45
+			"Schl_Ranke": m = _s(Color(0.16, 0.36, 0.07), 0.6)
+			"Schl_Birne": m = _s(Color(0.62, 0.60, 0.13), 0.35)
+			"Schl_Silber": m = _p(Color(0.62, 0.68, 0.80), "rusty_metal_02", 8.0, 0.3, 0.1); m.metallic = 0.9
+			"Schl_Stern": m = _e(Color(0.9, 0.85, 0.55), Color(1.0, 0.85, 0.45), 1.3)
+			"Schl_Nass": m = _p(Color(0.20, 0.32, 0.38), "rusty_metal_02", 8.0, 0.16, 0.25); m.metallic = 0.6
+			"Schl_Tropfen": m = _s(Color(0.30, 0.62, 0.78, 0.62), 0.03); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			"Schl_Schwarz": m = _p(Color(0.045, 0.035, 0.05), "rusty_metal_02", 9.0, 0.5, 0.5); m.metallic = 0.5
+			"Schl_Auge": m = _e(Color(0.75, 0.45, 0.05), Color(0.9, 0.45, 0.02), 0.6)
+			"Schl_Rubin": m = _s(Color(0.48, 0.02, 0.03), 0.18)
+			"Schl_Flasche": m = _s(Color(0.16, 0.30, 0.12), 0.08)
+			"Schl_Wolle": m = _p(Color(0.42, 0.10, 0.30), "wool_boucle", 9.0, 1.0, 1.4)
+			"Schl_Lappen": m = _p(Color(0.55, 0.54, 0.46), "poly_wool_herringbone", 9.0, 1.0, 0.8)
+			"Schl_Apfel": m = _s(Color(0.52, 0.09, 0.04), 0.25)
+			"Schl_Drops": m = _s(Color(0.95, 0.80, 0.12), 0.2)
 			"Tonne_Rost": m = _p(Color(0.20, 0.095, 0.05), "rusty_metal_02", 2.0, 0.85)
 			"Kohle_Streik": m = _e(Color(0.05, 0.03, 0.02), Color(1.0, 0.25, 0.04), 0.7)
 			"Ziegel_Streik": m = _p(Color(0.36, 0.14, 0.09), "painted_plaster_wall", 5.0, 0.95)

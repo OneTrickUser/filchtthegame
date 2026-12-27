@@ -63,7 +63,7 @@ const SPEAKERS := {
 	"alecto": ["Alecto Carrow", Color(0.90, 0.45, 0.50)],
 	"funk": ["Aus dem Radio", Color(0.95, 0.80, 0.45)],
 	"norman": ["Norman Feudel", Color(0.62, 0.78, 0.74)],
-	"gus": ["Gus Besen", Color(0.98, 0.84, 0.42)], "gusalt": ["Gus Besen", Color(0.98, 0.84, 0.42)], "tilly": ["Tilly Butterblum", Color(1.0, 0.86, 0.55)], "oskar": ["Oskar Kesselflick", Color(0.86, 0.72, 0.56)], "bea": ["Bea Mohnfeld", Color(0.96, 0.66, 0.52)], "flitwick": ["Professor Flitwick", Color(0.60, 0.72, 1.0)], "hut": ["Der Sprechende Hut", Color(0.80, 0.66, 0.46)],
+	"gus": ["Gus Besen", Color(0.98, 0.84, 0.42)], "gusalt": ["Gus Besen", Color(0.98, 0.84, 0.42)], "tilly": ["Tilly Butterblum", Color(1.0, 0.86, 0.55)], "tillyg": ["Tilly Butterblum", Color(1.0, 0.86, 0.55)], "oskar": ["Oskar Kesselflick", Color(0.86, 0.72, 0.56)], "bea": ["Bea Mohnfeld", Color(0.96, 0.66, 0.52)], "flitwick": ["Professor Flitwick", Color(0.60, 0.72, 1.0)], "hut": ["Der Sprechende Hut", Color(0.80, 0.66, 0.46)],
 	"dung": ["Mundungus Fletcher", Color(0.86, 0.60, 0.40)], "willy": ["Willy Widdershins", Color(0.66, 0.74, 0.84)],
 	"colin": ["Colin Creevey", Color(0.95, 0.80, 0.45)], "goyle": ["Gregory Goyle", Color(0.62, 0.72, 0.55)], "luna": ["Luna Lovegood", Color(0.80, 0.86, 1.0)], "ginny": ["Ginny Weasley", Color(1.0, 0.62, 0.35)],
 	"klo": ["Stimme aus dem WC", Color(0.7, 0.8, 0.6)], "gred": ["„Gred“ Weasley", Color(0.95, 0.5, 0.25)], "imbiss": ["Die Dame mit dem Imbisswagen", Color(0.98, 0.70, 0.45)],
