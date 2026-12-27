@@ -386,7 +386,7 @@ def make(name):
         if o.get("socken"): s.schuhe("Schuh", 0.)
         people_hair.extras(s, o); fertig(s, o); s.PR = [q for q in s.PR if q["m"] not in ("Knopf", "Glas", "Stab")]; return fertig(s, o, True)
     if o.get("hemd", 1): H1 = s.oberteil("Hemd", .004 * k, s.neck - .19 * k, .02, cut=lambda c, n: (n[2] < -.3 and c[1] < s.neck - .02 * k) or abs(c[0]) > (.078 if c[1] < s.neck - .02 * k else .09) * k, neck=.03, eins=True)
-    s.ub = s.oberteil(unten, .010 * k, bot if o.get("robe", 1) or not o.get("jacke") else bot, .985, .004 * k, vcut if o.get("hemd", 1) else None, None, 5 if o.get("robe", 1) else 14, .004 * k, neck=.026, eins=bool(o.get("robe", 1)), vlinie=(vy, vs) if o.get("hemd", 1) else None)
+    s.ub = s.oberteil(unten, .010 * k, bot if o.get("robe", 1) or not o.get("jacke") else bot, .985, .004 * k, vcut if o.get("hemd", 1) else None, None, 5 if o.get("robe", 1) else 14, .004 * k, neck=o.get("halsloch", .026), eins=bool(o.get("robe", 1)), vlinie=(vy, vs) if o.get("hemd", 1) else None)
     U0 = s.ub
     if H1: s.ub = (np.vstack([H1[0], s.ub[0]]), np.vstack([H1[1], s.ub[1] + len(H1[0])]))
     if o.get("hemd", 1): s.vrand(vy, vs, unten, o)
