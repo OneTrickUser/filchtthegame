@@ -23,6 +23,7 @@ var castle: Castle
 var gallery: Gallery
 var crowd: Crowd
 var village: Village
+var seebad: Seebad
 var map_view: MapView
 var has_map := false
 var dark_level := false
@@ -469,13 +470,14 @@ func _bonus() -> void:
 	var schicht: Array = p.get("schicht", [])
 	var info := "[b]Katzennacht:[/b] Filch liegt krank im Bett. Mrs. Norris hütet das Schloss allein.%s\n" % ("" if not p.has("katzennacht") else " Bestwert: [b]%d von 100[/b]" % int(p.katzennacht))
 	info += "[b]Poltergeist:[/b] Du bist Peeves. Fünf Minuten Chaos, und Filch jagt dich.%s\n" % ("" if not p.has("poltergeist") else " Bestwert: [b]%d[/b]" % int(p.poltergeist))
+	info += "[b]Urlaub:[/b] Dumbledore schickt Filch ans Meer. Er erholt sich, indem er aufräumt.%s\n" % ("" if not p.has("urlaub") else " Bestwert: [b]%d von 100[/b]" % int(p.urlaub))
 	info += "[b]Nachtschicht:[/b] Endlosmodus. Erwischen, wischen, durchhalten.%s\n" % ("" if schicht.is_empty() else " Bestwert: [b]%d[/b]" % int(schicht[0].p))
 	info += "Der Spielstand der Geschichte bleibt dabei unberührt."
-	var c: int = await choose("Bonus", ["Katzennacht", "Poltergeist", "Nachtschicht"], info)
-	if c < 0 or c > 2:
+	var c: int = await choose("Bonus", ["Katzennacht", "Poltergeist", "Urlaub", "Nachtschicht"], info)
+	if c < 0 or c > 3:
 		ui.title_menu.visible = true
 		return
-	start_game([KATZE, SPUK, SCHICHT][c], 0, true)
+	start_game([KATZE, SPUK, URLAUB, SCHICHT][c], 0, true)
 
 func save_to_slot() -> void:
 	ui.pause_menu.visible = false
@@ -545,6 +547,7 @@ func resume() -> void:
 
 const SCHICHT := 99       # Nachtschicht (Endlosmodus), kein Kapitel der Geschichte
 const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
+const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
 const SPUK := 97          # Poltergeist (Bonusmodus mit Peeves), ebenso
 
 func start_game(ch: int, step: int, fresh: bool) -> void:
@@ -586,6 +589,12 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 	audio.start()
 	if dev_mode == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if ch == URLAUB:
+		load_level("seebad")
+		chapter_ref = Urlaub.new(self)
+		start_step = 0
+		await chapter_ref.run()
+		return
 	if ch in [SCHICHT, KATZE, SPUK]:
 		load_level("castle")
 		chapter_ref = Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
@@ -727,6 +736,7 @@ func load_level(which: String) -> void:
 		level_root.queue_free()
 	station = null
 	village = null
+	seebad = null
 	castle = null
 	freeroam = null
 	grounds = null
@@ -769,6 +779,13 @@ func load_level(which: String) -> void:
 		level_root.add_child(crowd)
 		crowd.setup(self, Crowd.village_defs())
 		map_view.set_info(village.map_info())
+	elif which == "seebad":
+		seebad = Seebad.new()
+		station = seebad
+		seebad.build(level_root)
+		_set_sky("meer")
+		audio.set_outdoors(true)
+		map_view.set_info(seebad.map_info())
 	else:
 		castle = Castle.new()
 		level_root.add_child(castle)
@@ -863,6 +880,13 @@ const SKIES := {
 	"station": { "gi": 1.0, "top": Color(0.22, 0.4, 0.68), "mid": Color(0.5, 0.63, 0.8), "horizon": Color(0.86, 0.87, 0.88), "ground": Color(0.35, 0.34, 0.33), "energy": 1.0,
 		"dir": Vector3(0.7, 0.62, 0.36), "disc": Color(1.0, 0.92, 0.78), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.62, "lit": Color(1.0, 0.98, 0.95), "dark": Color(0.55, 0.58, 0.65),
 		"light": Color(1.0, 0.92, 0.8), "le": 2.5, "amb": 1.35, "exp": 1.12, "fog": Color(0.72, 0.74, 0.78), "fd": 0.003, "fs": 0.1, "vd": 0.012, "va": Color(0.92, 0.92, 0.94), "sat": 1.06 },
+	# Sommertag am Meer und Abend auf der Seebrücke (Bonusgeschichte „Urlaub“)
+	"meer": { "gi": 1.0, "top": Color(0.10, 0.30, 0.66), "mid": Color(0.36, 0.58, 0.84), "horizon": Color(0.76, 0.84, 0.90), "ground": Color(0.30, 0.38, 0.42), "energy": 1.0,
+		"dir": Vector3(-0.55, 0.66, -0.30), "disc": Color(1.0, 0.95, 0.84), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.34, "lit": Color(1.0, 0.99, 0.97), "dark": Color(0.62, 0.67, 0.75),
+		"light": Color(1.0, 0.94, 0.83), "le": 2.7, "amb": 1.15, "exp": 1.05, "fog": Color(0.72, 0.79, 0.85), "fd": 0.0016, "fs": 0.06, "vd": 0.002, "va": Color(0.94, 0.95, 0.96), "sat": 1.06 },
+	"meerabend": { "gi": 1.2, "top": Color(0.10, 0.18, 0.42), "mid": Color(0.55, 0.42, 0.52), "horizon": Color(1.0, 0.58, 0.30), "ground": Color(0.30, 0.22, 0.22), "energy": 1.0,
+		"dir": Vector3(-0.16, 0.13, -0.97), "disc": Color(1.0, 0.62, 0.30), "halo": 1.6, "moon": 0.0, "stars": 0.12, "cloud": 0.46, "lit": Color(1.0, 0.68, 0.48), "dark": Color(0.36, 0.28, 0.42),
+		"light": Color(1.0, 0.64, 0.38), "le": 2.3, "amb": 0.95, "exp": 1.1, "fog": Color(0.80, 0.50, 0.38), "fd": 0.0012, "fs": 0.08, "vd": 0.003, "va": Color(1.0, 0.82, 0.70), "sat": 1.08 },
 	# Schultag im Schloss und auf den Ländereien: klare Bergluft, nur fern ein Hauch Dunst
 	"tag": { "gi": 1.0, "top": Color(0.22, 0.4, 0.68), "mid": Color(0.5, 0.63, 0.8), "horizon": Color(0.86, 0.87, 0.88), "ground": Color(0.35, 0.34, 0.33), "energy": 1.0,
 		"dir": Vector3(0.7, 0.62, 0.36), "disc": Color(1.0, 0.92, 0.78), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.5, "lit": Color(1.0, 0.98, 0.95), "dark": Color(0.55, 0.58, 0.65),
@@ -944,6 +968,8 @@ func make_npc(file: String, pos: Vector3, y: float, kind := "student") -> Npc:
 		n.ground = castle.ground_at
 	elif village:
 		n.ground = village.ground_at
+	elif seebad:
+		n.ground = seebad.ground_at
 	_map_name(n, file)
 	return n
 
@@ -1390,6 +1416,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == KATZE:
 		ui.toast("Eine Katze überspringt nichts. Sie springt.", 2.0)
+		return false
+	if chapter == URLAUB:
+		ui.toast("Einen Urlaub überspringt man nicht. Man hält ihn aus.", 2.0)
 		return false
 	if chapter == SCHICHT:
 		ui.toast("Überspringen? Das ist eine SCHICHT. Da wird nichts übersprungen.", 2.0)
@@ -1858,7 +1887,7 @@ func make_portraits() -> void:
 		["dumbledore", "res://models/g_dumbledore.glb", 0.08, 0.26], ["draco", "res://models/g_draco.glb", 0.09, 0.23],
 		["lucius", "res://models/g_lucius_malfoy.glb", 0.08, 0.24], ["umbridge", "res://models/g_umbridge.glb", 0.08, 0.24], ["slughorn", "res://models/g_slughorn.glb", 0.08, 0.26],
 		["neville", "res://models/g_neville.glb", 0.09, 0.23], ["harry", "res://models/g_harry.glb", 0.09, 0.23],
-		["ron", "res://models/g_ron.glb", 0.09, 0.23], ["molly", "res://models/e_molly.glb", 0.08, 0.24], ["augusta", "res://models/e_augusta.glb", 0.08, 0.24], ["xeno", "res://models/e_xeno.glb", 0.08, 0.24], ["granger", "res://models/e_granger.glb", 0.08, 0.24], ["lockhart", "res://models/g_lockhart.glb", 0.08, 0.24], ["dobby", "res://models/g_dobby.glb", 0.08, 0.24], ["lupin", "res://models/g_lupin.glb", 0.08, 0.24], ["moody", "res://models/g_moody.glb", 0.08, 0.24], ["balai", "res://models/g_balai.glb", 0.08, 0.24], ["schrubb", "res://models/g_schrubb.glb", 0.08, 0.24], ["fleur", "res://models/g_fleur.glb", 0.08, 0.24], ["krum", "res://models/g_krum.glb", 0.08, 0.24], ["tonks", "res://models/g_tonks.glb", 0.08, 0.24]]
+		["ron", "res://models/g_ron.glb", 0.09, 0.23], ["molly", "res://models/e_molly.glb", 0.08, 0.24], ["augusta", "res://models/e_augusta.glb", 0.08, 0.24], ["xeno", "res://models/e_xeno.glb", 0.08, 0.24], ["wirtin", "res://models/b_wirtin.glb", 0.08, 0.24], ["kurt", "res://models/b_kurt.glb", 0.08, 0.24], ["granger", "res://models/e_granger.glb", 0.08, 0.24], ["lockhart", "res://models/g_lockhart.glb", 0.08, 0.24], ["dobby", "res://models/g_dobby.glb", 0.08, 0.24], ["lupin", "res://models/g_lupin.glb", 0.08, 0.24], ["moody", "res://models/g_moody.glb", 0.08, 0.24], ["balai", "res://models/g_balai.glb", 0.08, 0.24], ["schrubb", "res://models/g_schrubb.glb", 0.08, 0.24], ["fleur", "res://models/g_fleur.glb", 0.08, 0.24], ["krum", "res://models/g_krum.glb", 0.08, 0.24], ["tonks", "res://models/g_tonks.glb", 0.08, 0.24]]
 	var vp := SubViewport.new()
 	vp.size = Vector2i(256, 256)
 	vp.own_world_3d = true

@@ -65,6 +65,7 @@ const LISTE := [
 	["kommissar", "Elementar, meine Süße", "Fünf Kriminalfälle gelöst. Die Pfeife hat er sich nur geliehen."],
 	["poltergeist", "Die andere Seite", "Als Peeves das ganze Schloss auf den Kopf gestellt. Filch darf das nie erfahren."],
 	["katze", "Wer hier wirklich arbeitet", "Katzennacht: Mrs. Norris hat das Schloss allein durch die Nacht gebracht."],
+	["urlaub", "Kurgast", "Einen ganzen Tag Urlaub gemacht. Der Strand war danach sauberer als die Pension."],
 	["serie", "Im Fluss", "Nachtschicht: eine Serie von ×5 geschafft."],
 	["keller", "Mitarbeiter des Monats (Keller)", "Ansehen: null. Das muss man erst mal schaffen.", true],
 	["bad", "Wasserscheu", "Mrs. Norris in den Brunnen fallen lassen. Sie merkt sich das.", true],

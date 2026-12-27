@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -252,6 +252,40 @@ static func material(nm: String) -> Material:
 			"Spinnenleib": m = _p(Color(0.075, 0.055, 0.042), "wool_boucle", 2.4, 0.8, 1.2)
 			"Borste": m = _s(Color(0.12, 0.085, 0.06), 0.7); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Spinnfaden": m = _s(Color(0.85, 0.87, 0.92, 0.55), 0.35); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Handtuch": m = streifen(Color(0.72, 0.68, 0.6), Color(0.55, 0.1, 0.09), 5.0, 0.4, 0.05)
+			"Liegentuch": m = streifen(Color(0.7, 0.66, 0.55), Color(0.08, 0.2, 0.34), 5.0, 0.55)
+			"Schirm_A": m = _p(Color(0.55, 0.085, 0.06), "poly_wool_herringbone", 4.0, 0.95, 0.4); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.3, 0.04, 0.03)
+			"Schirm_B": m = _p(Color(0.74, 0.7, 0.6), "poly_wool_herringbone", 4.0, 0.95, 0.4); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.35, 0.32, 0.26)
+			"Badehaus", "Eiswagen": m = HdMat.surf("wood_dark", Color(0.16, 0.36, 0.42), {"scale": 1.4, "local_space": true, "rough_mul": 0.75})
+			"Badehaus_Dach": m = HdMat.surf("wood_dark", Color(0.42, 0.4, 0.36), {"scale": 1.0, "local_space": true})
+			"Hauswand": m = _p(Color(0.62, 0.56, 0.44), "plastered_stone_wall", 0.45, 0.95, 0.5)
+			"Eisen_Weiss": m = _p(Color(0.68, 0.68, 0.64), "painted_plaster_wall", 2.2, 0.5, 0.35)
+			"Muschelbewuchs": m = _p(Color(0.09, 0.1, 0.075), "rock_face_03", 3.0, 0.8, 1.4)
+			"Pavillondach": m = _p(Color(0.17, 0.36, 0.31), "rusty_metal_02", 0.9, 0.7, 0.35)
+			"Turm_Rot": m = _p(Color(0.45, 0.06, 0.05), "plastered_stone_wall", 0.35, 0.8, 0.5)
+			"Turm_Weiss": m = _p(Color(0.72, 0.7, 0.66), "plastered_stone_wall", 0.35, 0.85, 0.5)
+			"Leuchtglas": m = _e(Color(0.9, 0.85, 0.7), Color(1.0, 0.85, 0.55), 2.2); m.roughness = 0.1
+			"Moewe_Weiss": m = _p(Color(0.8, 0.8, 0.78), "wool_boucle", 7.0, 0.9, 0.35)
+			"Moewe_Grau": m = _p(Color(0.4, 0.42, 0.45), "wool_boucle", 7.0, 0.9, 0.3)
+			"Moewe_Schwarz": m = _s(Color(0.03, 0.03, 0.035), 0.8)
+			"Moewe_Iris": m = _s(Color(0.8, 0.68, 0.25), 0.15)
+			"Moewe_Bein": m = _s(Color(0.72, 0.42, 0.36), 0.55); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Schnabel_Gelb": m = _s(Color(0.82, 0.55, 0.08), 0.4)
+			"Schnabel_Fleck": m = _s(Color(0.6, 0.06, 0.03), 0.4)
+			"Sand_Nass":
+				var sm := ShaderMaterial.new()
+				sm.shader = load("res://shaders/sand.gdshader")
+				sm.set_shader_parameter("saum", 0.0)
+				sm.set_shader_parameter("nass", Color(0.47, 0.36, 0.235))
+				m = sm
+			"Waffel": m = _p(Color(0.6, 0.36, 0.14), "hessian_230", 14.0, 0.85, 1.4)
+			"Eis_Vanille": m = _p(Color(0.85, 0.76, 0.5), "plastered_stone_wall", 9.0, 0.45, 0.6)
+			"Eis_Erdbeer": m = _p(Color(0.8, 0.36, 0.38), "plastered_stone_wall", 9.0, 0.45, 0.6)
+			"Muschel": m = _s(Color(0.74, 0.55, 0.45), 0.35); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Zeitungspapier": m = _p(Color(0.62, 0.59, 0.52), "painted_plaster_wall", 5.0, 0.95, 0.4)
+			"Pommes": m = _s(Color(0.78, 0.5, 0.13), 0.55)
+			"Backfisch": m = _p(Color(0.62, 0.33, 0.08), "rock_face_03", 9.0, 0.6, 1.2)
+			"Schwarzgriff": m = _s(Color(0.02, 0.02, 0.022), 0.35)
 			"Rattenfell": m = _p(Color(0.17, 0.13, 0.105), "wool_boucle", 12.0, 0.9, 1.0)
 			"Haut_Rosa": m = _s(Color(0.62, 0.36, 0.33), 0.55)
 			"Krautblatt": m = _e(Color(0.12, 0.32, 0.17), Color(0.1, 0.5, 0.25), 0.25); m.roughness = 0.6; m.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -376,6 +410,12 @@ static func material(nm: String) -> Material:
 static func _p(c: Color, tex: String, sc: float, rough := 1.0, nstr := 1.0) -> StandardMaterial3D:
 	var m := HdMat.paint(c, tex, sc, rough, nstr)
 	m.uv1_world_triplanar = false
+	return m
+static func streifen(a: Color, b: Color, zahl := 5.0, breite := 0.5, kante := 0.0) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/streifen.gdshader")
+	for e in [["a", a], ["b", b], ["zahl", zahl], ["breite", breite], ["kante", kante]]:
+		m.set_shader_parameter(e[0], e[1])
 	return m
 static func _s(c: Color, rough: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()

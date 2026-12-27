@@ -26,6 +26,7 @@ var sneaking := false
 var climb := {}
 var carried: Node3D = null
 var frozen := false
+var sitzt := false             # auf Stuhl, Liege …: keine Physik, nur die Haltung
 var t := 0.0
 var last_safe := Vector3.ZERO
 var mop: Node3D
@@ -81,8 +82,32 @@ func set_lantern_mode(mode: int) -> void:
 func forward() -> Vector3:
 	return Vector3(sin(yaw), 0, cos(yaw))
 
+# Hinsetzen (p = Fußpunkt unter der Sitzfläche, h = Sitzhöhe) und wieder aufstehen (danach place_actor)
+func setzen(p: Vector3, y: float, h: float) -> void:
+	sitzt = true
+	frozen = true
+	input_dir = Vector3.ZERO
+	velocity = Vector3.ZERO
+	climb = {}
+	global_position = p
+	yaw = y
+	model.rotation.y = y
+	rig.sit = 1.0
+	rig.seat_h = h
+
+func aufstehen() -> void:
+	sitzt = false
+	frozen = false
+	rig.sit = 0.0
+	rig.seat_h = -1.0
+
 func _physics_process(dt: float) -> void:
 	t += dt
+	if sitzt:
+		velocity = Vector3.ZERO
+		speed = 0.0
+		_animate(dt)
+		return
 	if not climb.is_empty():
 		_update_climb(dt)
 		_animate(dt)
@@ -165,7 +190,7 @@ func _try_step(hv: Vector3, dt: float) -> void:
 			velocity.y = 0.0
 
 func _animate(dt: float) -> void:
-	var air := not is_on_floor() and climb.is_empty()
+	var air := not is_on_floor() and climb.is_empty() and not sitzt
 	if rig:
 		rig.air = air
 		rig.vy = velocity.y

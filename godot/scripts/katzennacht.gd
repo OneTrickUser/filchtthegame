@@ -98,6 +98,27 @@ func _filch_hinlegen() -> void:
 	f.global_position = BETT_MITTE + Vector3(0.86, 0.02, 0.0)
 	f.yaw = PI / 2
 	f.model.rotation = Vector3(-PI / 2, PI / 2, 0)
+	_zugedeckt(true)
+
+# Unter der Decke braucht es keine Stiefel: alles unterhalb der Brust ausblenden, sonst schaut es durch den Stoff
+func _zugedeckt(v: bool) -> void:
+	var mi := g.filch.model.find_child("FilchMesh", true, false) as MeshInstance3D
+	if mi == null:
+		return
+	var leer: StandardMaterial3D = null
+	if v:
+		leer = StandardMaterial3D.new()
+		leer.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		leer.albedo_color = Color(0, 0, 0, 0)
+	for i in mi.mesh.get_surface_count():
+		var m := mi.mesh.surface_get_material(i)
+		if m and m.resource_name in ["Leder", "Messing", "Eisen", "Naht", "Flicken", "Hose", "Stiefel", "Sohle"]:
+			if v:
+				mi.set_meta("alt_%d" % i, mi.get_surface_override_material(i))
+				mi.set_surface_override_material(i, leer)
+			elif mi.has_meta("alt_%d" % i):
+				mi.set_surface_override_material(i, mi.get_meta("alt_%d" % i))
+				mi.remove_meta("alt_%d" % i)
 
 func _nacht() -> void:
 	var ui: GameUI = g.ui

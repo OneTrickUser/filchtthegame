@@ -44,6 +44,8 @@ const SPEAKERS := {
 	"molly": ["Mrs. Weasley", Color(0.95, 0.6, 0.35)],
 	"augusta": ["Mrs. Longbottom (Augusta)", Color(0.65, 0.75, 0.55)],
 	"xeno": ["Xenophilius Lovegood", Color(1.0, 0.85, 0.4)],
+	"wirtin": ["Mrs. Pickering (Pension Möwenblick)", Color(0.9, 0.65, 0.75)],
+	"kurt": ["Mr. Heinz Boggs (Dauergast)", Color(0.95, 0.75, 0.5)],
 	"granger": ["Dr. Granger (Zahnarzt)", Color(0.6, 0.75, 0.95)],
 	"rosmerta": ["Madam Rosmerta", Color(0.95, 0.7, 0.5)],
 }
@@ -730,8 +732,8 @@ func set_bonus(art: String) -> void:
 	bonus = art
 	for n in [hp_bar.get_parent(), ans_bar.get_parent(), sch_row, conf_lbl, money_lbl]:
 		n.visible = false
-	stam_bar.get_parent().visible = art == "katze"
-	set_char(true)
+	stam_bar.get_parent().visible = art in ["katze", "urlaub"]
+	set_char(art != "urlaub")
 	if art == "spuk":
 		char_name.text = "Peeves"
 		char_pt.texture = portraits.get("peeves", portraits.get("norris"))

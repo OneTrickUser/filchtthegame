@@ -198,11 +198,7 @@ func _beginn() -> void:
 	await g.ui.say([["filch", "Elternsprechtag. „Reizende Idee“, hat er gesagt. „Sie können doch so gut mit Menschen“, hat er gesagt."], ["norris", "Mrrr."], ["filch", "Eben. Der ERSTE bitte!"]])
 	await g.ui.fade(1.0, 0.4)
 	g.cine_begin()
-	g.filch.set_physics_process(false)
-	g.filch.global_position = STUHL + Vector3(0, Annex.Y0, -0.02)
-	g.filch.yaw = PI
-	g.filch.rig.sit = 1.0
-	g.filch.rig.seat_h = 0.46
+	g.filch.setzen(STUHL + Vector3(0, Annex.Y0, -0.02), PI, 0.46)
 	g.place_actor(g.cat, Vector3(0.75, Annex.Y0, -63.3), PI)
 	var liste_ := gaeste()
 	for i in liste_.size():
@@ -235,9 +231,7 @@ func _beginn() -> void:
 		g.ruf.wege["st_" + E.id] = 1
 		await g.ui.fade(1.0, 0.3)
 		n.queue_free()
-	g.filch.rig.sit = 0.0
-	g.filch.rig.seat_h = -1.0
-	g.filch.set_physics_process(true)
+	g.filch.aufstehen()
 	g.cine_end()
 	g.place_actor(g.cat, alt_kat, 0.0)
 	g.place_actor(g.filch, alt, 0.0)
