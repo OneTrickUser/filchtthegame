@@ -231,7 +231,7 @@ func _kasten_bauen() -> void:
 	titel = ui.lbl(24, Color(0.3, 0.16, 0.07), ui.font_b)
 	titel.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	titel.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	titel.custom_minimum_size = Vector2(440, 0)
+	titel.custom_minimum_size = Vector2(560, 0)
 	v.add_child(titel)
 	balken = ui.bar(Color(0.80, 0.30, 0.16), 440, 20)
 	balken.max_value = 1.0
