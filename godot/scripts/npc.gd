@@ -80,7 +80,7 @@ func setup(scene_path: String, kind := "student", h := 1.95, fern := false) -> v
 	bubble.pixel_size = 0.0045
 	bubble.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	bubble.no_depth_test = true
-	bubble.outline_size = 10
+	bubble.outline_size = 16
 	bubble.outline_modulate = Color(0.1, 0.07, 0.05)
 	bubble.modulate = Color(1, 0.97, 0.88)
 	bubble.width = 600

@@ -55,6 +55,7 @@ var sitz := {}                     # Kind → { n, u, s (0…3), z }
 var _b_a: ProgressBar
 var _b_c: ProgressBar
 var _z: Label
+var _kreide: Label                 # die Zeile, die gerade an die Tafel kommt, groß zum Mitlesen
 var fakt := 0
 
 func run(_start := 0) -> void:
@@ -122,7 +123,7 @@ func _vorn() -> void:
 	g.cat.visible = true
 
 func _von_hinten() -> void:
-	g.cine_shot(_w(Vector3(113.3, 2.35, -15.0)), _w(Vector3(103.5, 1.25, -15.05)), 46.0)
+	g.cine_shot(_w(Vector3(113.75, 2.75, -15.0)), _w(Vector3(105.0, 0.95, -15.03)), 57.0)
 
 # ---------------------------------------------------------------- Hagrids Kuchen
 func _kuchen() -> void:
@@ -136,7 +137,7 @@ func _kuchen() -> void:
 	mg.set_solid(false)
 	mg.rig.idle_type = "talk"
 	g.cine_begin()
-	g.cine_shot(_w(Vector3(106.0, 1.75, -12.0)), _w(Vector3(103.4, 1.35, -14.0)), 44.0)
+	g.cine_shot(_w(Vector3(106.0, 1.7, -15.9)), _w(Vector3(103.65, 1.32, -13.85)), 44.0)
 	await ui.fade(0.0, 0.6)
 	await _sag([["mcgonagall", "Elf Kollegen liegen im Krankenflügel, Mr. Filch. Der Kuchen enthielt Rosinen."], ["filch", "Rosinen sind doch nicht giftig."], ["mcgonagall", "Es waren keine Rosinen."], ["filch", "… Ich ess seit 1973 nichts, was Hagrid backt."], ["mcgonagall", "Genau deshalb stehen Sie hier als Einziger."]])
 	g.cine_shot(_w(Vector3(104.7, 1.65, -14.9)), _w(Vector3(103.0, 1.5, -14.3)), 36.0)
@@ -194,6 +195,11 @@ func _tafelstunde() -> void:
 	_von_hinten()
 	await ui.fade(0.0, 0.5)
 	_anzeige("Tafel", Color(0.55, 0.78, 0.50), "Lärm", Color(0.92, 0.42, 0.20))
+	_kreide = ui.lbl(44, Color(0.93, 0.92, 0.86), load("res://fonts/Caveat-Bold.woff"))
+	_kreide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui.outline(_kreide, 9)
+	ui.place(_kreide, Control.PRESET_CENTER_TOP, -600, 128, 600, 190)
+	_hud.add_child(_kreide)
 	_hinweis("%s halten: schreiben   ·   %s: blitzschnell umdrehen, wenn hinten was läuft" % [taste("interact"), taste("jump")], 6.0)
 	g.control_lock = false
 	uhr = 0.0
@@ -240,6 +246,9 @@ func _tafelstunde() -> void:
 			var sp_n := zeile.length() - zeile.rfind("\n")
 			g.filch.global_position.z = lerpf(g.filch.global_position.z, _w(Vector3(0, 0, -13.75 - minf(28.0, sp_n) * 0.075)).z, minf(1.0, dt * 3.0))
 			tafel3.text = zeile
+			_kreide.text = zeile.get_slice("
+", zeile.count("
+"))
 		for k in sitz:
 			_unfug_zeit(k, dt, um > 0.0)
 		laerm = maxf(0.0, laerm - dt * 1.2)
@@ -608,7 +617,7 @@ func _schluss() -> void:
 	mg.ground = Callable()
 	mg.set_solid(false)
 	mg.rig.idle_type = "talk"
-	g.cine_shot(_w(Vector3(105.9, 1.75, -12.2)), _w(Vector3(103.5, 1.35, -14.0)), 42.0)
+	g.cine_shot(_w(Vector3(106.0, 1.7, -16.1)), _w(Vector3(103.75, 1.32, -13.95)), 44.0)
 	await ui.show_card("Am nächsten Morgen", "Hausaufgaben", "Thema: Was ich gestern gelernt habe.", 2.8 if not schnell else 0.1)
 	await ui.fade(0.0, 0.4)
 	await _sag([["mcgonagall", "Ich habe hier sechs Aufsätze, Mr. Filch. ‚Was ich gestern gelernt habe.‘ Darf ich?"], ["mcgonagall", "‚Essig löst Kalk. Freundlichkeit löst nichts, aber man kann es ja mal versuchen. Tilly B.‘"], ["mcgonagall", "‚Professor Filch hat uns angebrüllt, aber immer erst, NACHDEM er gewartet hat, bis wir fertig waren mit Weinen. Ben K.‘"],
