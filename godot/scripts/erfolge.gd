@@ -68,6 +68,8 @@ const LISTE := [
 	["urlaub", "Kurgast", "Einen ganzen Tag Urlaub gemacht. Der Strand war danach sauberer als die Pension."],
 	["fangbuch", "Petri Unheil", "Alles aus dem Schwarzen See geholt, was Schüler je hineingeworfen haben."],
 	["krake", "Ein fester Händedruck", "Dem Riesenkraken dreimal einen Fisch gebracht. Er hat Danke gesagt. Mit dem Arm."],
+	["tuev", "Amtlich geprüft", "Alle zehn Schulbesen geprüft und jeden Mangel erkannt. Einer hatte gar keinen."],
+	["schnatz", "Hundertfünfzig Punkte", "Den Übungsschnatz gefangen, den Madam Hooch seit 1987 sucht."],
 	["serie", "Im Fluss", "Nachtschicht: eine Serie von ×5 geschafft."],
 	["keller", "Mitarbeiter des Monats (Keller)", "Ansehen: null. Das muss man erst mal schaffen.", true],
 	["bad", "Wasserscheu", "Mrs. Norris in den Brunnen fallen lassen. Sie merkt sich das.", true],

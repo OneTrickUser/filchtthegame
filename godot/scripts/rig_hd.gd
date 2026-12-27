@@ -8,6 +8,7 @@ var vy := 0.0
 var climb_ref := {}
 var mop_xf := Transform3D()      # Mopp im Modellraum; die Hände greifen per IK an den Stiel
 var laterne_in_hand := false
+var besen := 0.0                 # reitet auf einem Besen, beide Hände am Stiel
 var angel := 0.0                 # sitzt und hält die Angelrute mit beiden Händen
 var angel_heb := 0.0             # Rute anheben (0 = Ruhe, 1 = steil)
 var angel_xf := Transform3D()
@@ -67,6 +68,17 @@ func animate(speed: float, dt: float, t: float) -> void:
 		lean = 0.30
 		tw = w * 0.22
 		hp = 0.25
+	elif besen > 0.5:
+		# Stiel liegt waagerecht auf y = 0.80 zwischen den Beinen; vorn übergebeugt festhalten
+		var frb := Vector3(0.45, -0.80, 0.40).normalized()
+		var flb := Vector3(-0.45, -0.80, 0.40).normalized()
+		tr = Vector3(0, 0.815, 0.40) - frb * 0.085
+		tl = Vector3(0, 0.815, 0.56) - flb * 0.085
+		body.palm = [flb, frb]
+		body.achse = [Vector3(0, 0, -1), Vector3(0, 0, 1)]
+		wl = 1.0; wr = 1.0
+		lean = 0.42 + sin(t * 1.4) * 0.02
+		hp = -0.30
 	elif angel > 0.5:
 		_heb = lerpf(_heb, angel_heb, minf(1.0, dt * 8.0))
 		var e := lerpf(0.42, 1.12, _heb) + sin(t * 0.9) * 0.012
