@@ -537,15 +537,15 @@ func _bonus() -> void:
 		bi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(bi)
 		if e[3] == heut.key:       # Aushang des Tages: Siegel in der Ecke
-			var si: Label = ui.lbl(17, Color(0.98, 0.93, 0.80), ui.font_b)
+			var si: Label = ui.lbl(14, Color(0.98, 0.93, 0.80), ui.font_b)
 			var sb := StyleBoxFlat.new()
 			sb.bg_color = Color(0.16, 0.42, 0.18) if Tagesheft.erledigt(self) else Color(0.62, 0.12, 0.08)
 			sb.set_corner_radius_all(5)
-			sb.content_margin_left = 8; sb.content_margin_right = 8; sb.content_margin_top = 2; sb.content_margin_bottom = 2
+			sb.content_margin_left = 6; sb.content_margin_right = 6; sb.content_margin_top = 1; sb.content_margin_bottom = 1
 			si.add_theme_stylebox_override("normal", sb)
-			si.text = "GESTEMPELT" if Tagesheft.erledigt(self) else "HEUTE: %d+" % heut.ziel
+			si.text = "ERLEDIGT" if Tagesheft.erledigt(self) else "HEUTE %d+" % heut.ziel
 			b.add_child(si)
-			si.position = Vector2(3, 3)
+			si.position = Vector2(5, 80)
 		if i == 0:
 			b.call_deferred("grab_focus")
 	var un: RichTextLabel = ui.rich(19, Color(0.3, 0.22, 0.14))
