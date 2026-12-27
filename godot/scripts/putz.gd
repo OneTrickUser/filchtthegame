@@ -399,6 +399,7 @@ func _putzen(i: int) -> void:
 		if _mess <= 0.0:
 			_mess = 0.35
 			_messen(T)
+			T.mat.set_shader_parameter("zeige", clampf((sauber - 0.86) * 20.0, 0.0, 1.0))
 		_hud_neu()
 	# der Rest geht von allein
 	moppn.visible = false
@@ -416,7 +417,7 @@ func _putzen(i: int) -> void:
 	_hochladen(T)
 	T.fertig = true
 	fertig_n += 1
-	var pkt := int(round(clampf(lerpf(9.0, 4.0, (zeit * g.schwer(0.8, 1.15) - PAR[i]) / PAR[i]), 4.0, 9.0)))
+	var pkt := int(round(clampf(lerpf(9.0, 4.0, (zeit * g.schwer(0.8, 1.15) - PAR[i]) / PAR[i] / 1.5), 4.0, 9.0)))
 	if i == 7:
 		pkt = int(round(pkt * 2.0))
 	pk["Bild %d" % (i + 1)] = pkt

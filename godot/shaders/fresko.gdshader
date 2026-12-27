@@ -16,6 +16,8 @@ float feld(vec2 uv, float k) {
 	return texture(maske, vec2(uv.x, y / 512.0)).r;
 }
 
+uniform float zeige = 0.0;           // letzte Reste leuchten sanft auf
+
 void fragment() {
 	vec2 uv = UV;
 	float n1 = texture(korn, UV * vec2(1.5, 1.0)).r;
@@ -51,4 +53,5 @@ void fragment() {
 	NORMAL_MAP_DEPTH = 0.55 + dicke;
 	float band = UV.x + UV.y * 0.35 - glanz * 1.7 + 0.2;
 	EMISSION = c * (0.10 * wach) + vec3(1.0, 0.86, 0.52) * exp(-band * band * 90.0) * step(0.001, glanz) * step(glanz, 0.999) * 0.8;
+	EMISSION += vec3(1.0, 0.62, 0.22) * zeige * (0.10 + 0.08 * sin(TIME * 5.0)) * max(smoothstep(0.12, 0.3, m.r), max(kruste, fleck));
 }
