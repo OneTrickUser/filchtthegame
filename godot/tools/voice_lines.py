@@ -6,7 +6,7 @@ import hashlib, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SPEAKERS = {"trolley", "filch", "peeves", "percy", "fred", "george", "schueler", "erzaehler", "hagrid", "quirrell",
-            "mcgonagall", "snape", "hermine", "dumbledore", "brief", "g_mcgonagall", "g_snape", "g_quirrell", ""}
+            "mcgonagall", "snape", "hermine", "dumbledore", "bones", "umbridge", "brief", "g_mcgonagall", "g_snape", "g_quirrell", ""}
 # Konstanten-Listen mit Sprüchen → Stimme
 CONSTS = {
     "SCOLD": "filch", "CAUGHT_FILCH": "filch",
@@ -69,6 +69,7 @@ def collect():
 # Gesprochen werden NUR direkte Zitate (Fan-Synchro-Anspielungen) + die zwei Wand-/Dumbledore-Sätze.
 # (wer, Text genau wie im Skript, Stimme). wer = "bubble" für Sprechblasen, sonst die Sprecher-ID im Dialog.
 QUOTES = [
+    ("filch", "EINSPRUCH!", "filch!"), ("bones", "FREISPRUCH! In allen neun Leben!", "mcgonagall"), ("umbridge", "Das war … mein MAGEN.", "trolley"),
     ("bubble", "Hagrid? Ist das nicht dieser hässliche, haarige Kerl?", "mcgonagall"),
     ("bubble", "Sie haben „fett“ vergessen.", "dumbledore"),
     ("bubble", "Ich hasse Dumbledore.", "murmur"),
@@ -133,7 +134,7 @@ QUOTES = [
     ("bubble", "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!", "filch"),
 ]
 # Aussprache-Hilfen für die Sprachsynthese (Text im Spiel bleibt gleich)
-SAY = {"ICH. HAB. ALLES. GESEHEN.": "Ich, hab, alles, gesehen!", "ARGUS.": "Argus!", "MEINE KATZE": "Meine Katze", "FREI!": "frei!", "SCHÜLER NICHT IM BETT! SCHÜLER AUF DEM KORRIDOR!": "Schüler, nicht im Bett! Schüler, auf dem Korridor!", "jetz' nich'": "jetz nich", "Hagrid?": "Haagried?", "WOAS ZUM NOASCHEN": "woas zum Noaschen", "HALLO": "hallo", "PRIMA": "prima", "ICH WILL FLEISCH!": "ich will Fleisch!", "GEB DIR FLEISCH!": "geb dir Fleisch!", "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!": "Stempeln, stempeln! Du Scheiß Formular, ich stempel dich tot!", "Gryffindor": "Griffindor", "10": "zehn",
+SAY = {"EINSPRUCH!": "Einspruch!", "FREISPRUCH!": "Freispruch!", "MAGEN": "Magen", "ICH. HAB. ALLES. GESEHEN.": "Ich, hab, alles, gesehen!", "ARGUS.": "Argus!", "MEINE KATZE": "Meine Katze", "FREI!": "frei!", "SCHÜLER NICHT IM BETT! SCHÜLER AUF DEM KORRIDOR!": "Schüler, nicht im Bett! Schüler, auf dem Korridor!", "jetz' nich'": "jetz nich", "Hagrid?": "Haagried?", "WOAS ZUM NOASCHEN": "woas zum Noaschen", "HALLO": "hallo", "PRIMA": "prima", "ICH WILL FLEISCH!": "ich will Fleisch!", "GEB DIR FLEISCH!": "geb dir Fleisch!", "STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!": "Stempeln, stempeln! Du Scheiß Formular, ich stempel dich tot!", "Gryffindor": "Griffindor", "10": "zehn",
        "„fett“": ", fett,", "Dumbledore.": "Dumbledor.", "Geleebanane": "Gelee-Banane", "Malfoy": "Malfoi", "Tag Amanda": "Tag, Amanda", "nen Frei": "'nen Frei", "NUR NUSS": "nur Nuss", "Giiirl": "Görl", "ICH!": "Ich!", "POKALPOLIERER": "Pokalpolierer", "UNSICHTBARER HAUSMEISTER": "unsichtbarer Hausmeister", "ne Pepsi": "'ne Pepsi", "ne Cola": "'ne Cola"}
 
 def spoken():

@@ -149,7 +149,7 @@ func _speisezimmer() -> void:
 	var a := annex
 	a.shell("speise", a.M.wood, a.M.stone, a.M.wood_dark)
 	a.leisten("speise", a.M.trim, a.M.wood_dark)
-	a.raumlicht("speise", Color(0.46, 0.35, 0.25), 0.85, [[Vector3(67.4, 2.7, -5.0), 1.5, 8.0], [Vector3(63.6, 2.4, -1.0), 0.7, 5.0]])
+	a.raumlicht("speise", Color(0.46, 0.35, 0.25), 0.85, [[Vector3(67.4, 2.7, -5.0), 1.5, 8.0], [Vector3(63.6, 2.4, -1.0), 0.7, 5.0], [Vector3(64.4, 2.2, -5.6), 1.1, 4.5]])
 	a.door_mesh(Vector3(66.5, 0, SPEISE.end.y - 0.06), PI, 1.3, 2.3, "schulleiter")
 	a.teppich(Vector3(67.4, 0.012, -5.0), 6.6, 3.9, 0.0, Color(0.26, 0.05, 0.05), Color(0.12, 0.09, 0.05))
 	a.solid(TAFEL.x - 0.60, TAFEL.x + 0.60, TAFEL.z - 1.80, TAFEL.z + 1.80, 0.0, 0.78, null)

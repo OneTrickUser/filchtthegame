@@ -12,7 +12,7 @@ random.seed(1999); R = random.uniform; pi = math.pi; C = math.cos; S = math.sin
 T = lambda P, r, m, k=8, zu=False: tube("t", P, r, m, k, zu)
 
 # ---- Tafel für fünf (1,25 × 3,7 m): weißes Tuch mit Faltenwurf, gedrechselte Beine
-B(0, .735, 0, 1.2, .045, 3.65, "Holz_Dunkel", .012)
+B(0, .735, 0, 1.02, .045, 3.35, "Holz_Dunkel", .012)
 for sx in (-1, 1):
     for sz in (-1, 0, 1): lathe("be", (sx * .48, 0, sz * 1.62), [(.035, 0), (.05, .03), (.028, .08), (.045, .22), (.03, .32), (.05, .5), (.06, .56), (.06, .72)], "Holz_Dunkel", 14)
 def tafel(u, v):          # u rundum, v von oben nach unten

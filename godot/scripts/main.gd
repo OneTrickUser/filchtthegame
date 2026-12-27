@@ -467,25 +467,72 @@ func _slot_labels() -> Array:
 		a.append(_slot_label(i))
 	return a
 
-# Bonusmodi: eigene Spielstände, die Geschichte bleibt unberührt
+# Bonusmodi: eigene Spielstände, die Geschichte bleibt unberührt. [Kapitel, Titel, Text, Schlüssel im Fortschritt, Bestwert-Art]
+const BONUS := [
+	[ERSTTAG, "Der erste Tag", "1973. Ein junger Filch, ein alter Hausmeister und ein Koffer, der miaut.", "erstertag", "%d von 100"],
+	[EINKAUF, "Einkaufstag", "Filch in der Winkelgasse, mit vierzig Galleonen und ohne Zauberstab.", "einkaufstag", "%d von 100"],
+	[ZELT, "Platzwart", "Quidditch-Weltmeisterschaft 1994. Hunderttausend Zauberer, fünf Klos, ein Filch.", "platzwart", "%d von 100"],
+	[PROZESS, "Einspruch!", "Mrs. Norris steht vor dem Zaubergamot. Ihr Anwalt hat einen Mopp.", "prozess", "%d von 100"],
+	[SILVESTER, "Silvester 1999", "Abendessen für fünf, ein Käfer frisst das Jahr, und um Mitternacht muss die Zahl stimmen.", "silvester", "%d von 100"],
+	[URLAUB, "Urlaub", "Dumbledore schickt Filch ans Meer. Er erholt sich, indem er aufräumt.", "urlaub", "%d von 100"],
+	[KATZE, "Katzennacht", "Filch liegt krank im Bett. Mrs. Norris hütet das Schloss allein.", "katzennacht", "%d"],
+	[SPUK, "Poltergeist", "Du bist Peeves. Fünf Minuten Chaos, und Filch jagt dich.", "poltergeist", "%d"],
+	[SCHICHT, "Nachtschicht", "Endlosmodus. Erwischen, wischen, durchhalten.", "schicht", "%d"],
+]
+
 func _bonus() -> void:
 	ui.title_menu.visible = false
 	var p := _progress()
-	var schicht: Array = p.get("schicht", [])
-	var info := "[b]Katzennacht:[/b] Filch liegt krank im Bett. Mrs. Norris hütet das Schloss allein.%s\n" % ("" if not p.has("katzennacht") else " Bestwert: [b]%d von 100[/b]" % int(p.katzennacht))
-	info += "[b]Poltergeist:[/b] Du bist Peeves. Fünf Minuten Chaos, und Filch jagt dich.%s\n" % ("" if not p.has("poltergeist") else " Bestwert: [b]%d[/b]" % int(p.poltergeist))
-	info += "[b]Urlaub:[/b] Dumbledore schickt Filch ans Meer. Er erholt sich, indem er aufräumt.%s\n" % ("" if not p.has("urlaub") else " Bestwert: [b]%d von 100[/b]" % int(p.urlaub))
-	info += "[b]Einkaufstag:[/b] Filch in der Winkelgasse, mit vierzig Galleonen und ohne Zauberstab.%s\n" % ("" if not p.has("einkaufstag") else " Bestwert: [b]%d von 100[/b]" % int(p.einkaufstag))
-	info += "[b]Platzwart:[/b] Quidditch-Weltmeisterschaft 1994. Hunderttausend Zauberer, fünf Klos, ein Filch.%s\n" % ("" if not p.has("platzwart") else " Bestwert: [b]%d von 100[/b]" % int(p.platzwart))
-	info += "[b]Silvester 1999:[/b] Abendessen für fünf, ein Käfer frisst das Jahr, und um Mitternacht muss die Zahl stimmen.%s\n" % ("" if not p.has("silvester") else " Bestwert: [b]%d von 100[/b]" % int(p.silvester))
-	info += "[b]Der erste Tag:[/b] 1973. Ein junger Filch, ein alter Hausmeister und ein Koffer, der miaut.%s\n" % ("" if not p.has("erstertag") else " Bestwert: [b]%d von 100[/b]" % int(p.erstertag))
-	info += "[b]Nachtschicht:[/b] Endlosmodus. Erwischen, wischen, durchhalten.%s\n" % ("" if schicht.is_empty() else " Bestwert: [b]%d[/b]" % int(schicht[0].p))
-	info += "Der Spielstand der Geschichte bleibt dabei unberührt."
-	var c: int = await choose("Bonus", ["Der erste Tag", "Einkaufstag", "Platzwart", "Silvester 1999", "Katzennacht", "Poltergeist", "Urlaub", "Nachtschicht"], info)
-	if c < 0 or c > 7:
+	var pa := PanelContainer.new()
+	pa.add_theme_stylebox_override("panel", ui.parchment(0.98))
+	ui.place(pa, Control.PRESET_CENTER, -760, -385, 760, 385)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 12)
+	pa.add_child(v)
+	var ti: Label = ui.lbl(40, Color(0.45, 0.15, 0.08), ui.font_b)
+	ti.text = "Bonusgeschichten und Extras"
+	ti.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(ti)
+	var gr := GridContainer.new()
+	gr.columns = 3
+	gr.add_theme_constant_override("h_separation", 14)
+	gr.add_theme_constant_override("v_separation", 14)
+	v.add_child(gr)
+	for i in BONUS.size():
+		var e: Array = BONUS[i]
+		var b: Button = ui.button("", "")
+		b.custom_minimum_size = Vector2(486, 176)
+		b.pressed.connect(func(): ui.choice_made.emit(i))
+		gr.add_child(b)
+		var r: RichTextLabel = ui.rich(20, Color(0.2, 0.14, 0.08))
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.offset_left = 20; r.offset_right = -16; r.offset_top = 14
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var wert = p.get(e[3])
+		if e[3] == "schicht":
+			wert = null if p.get("schicht", []).is_empty() else p.schicht[0].p
+		r.text = "[font_size=27][color=#7a1c10][b]%s[/b][/color][/font_size]\n%s\n[font_size=17][i]%s[/i][/font_size]" % [e[1], e[2], "Noch nicht gespielt" if wert == null else "Bestwert: " + e[4] % int(wert)]
+		b.add_child(r)
+		if i == 0:
+			b.call_deferred("grab_focus")
+	var un: Label = ui.lbl(19, Color(0.3, 0.22, 0.14), ui.font_i)
+	un.text = "Der Spielstand der Geschichte bleibt dabei unberührt."
+	un.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	v.add_child(un)
+	var zu: Button = ui.button("Zurück", "")
+	zu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	zu.pressed.connect(func(): ui.choice_made.emit(-1))
+	v.add_child(zu)
+	ui.full.add_child(pa)
+	ui.choice_panel = pa
+	pa.set_meta("pflicht", false)
+	var c: int = await ui.choice_made
+	pa.queue_free()
+	ui.choice_panel = null
+	if c < 0:
 		ui.title_menu.visible = true
 		return
-	start_game([ERSTTAG, EINKAUF, ZELT, SILVESTER, KATZE, SPUK, URLAUB, SCHICHT][c], 0, true)
+	start_game(BONUS[c][0], 0, true)
 
 func save_to_slot() -> void:
 	ui.pause_menu.visible = false
@@ -558,6 +605,7 @@ const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
 const ERSTTAG := 95       # Der erste Tag (Bonusgeschichte 1973), ebenso
 const EINKAUF := 94       # Einkaufstag in der Winkelgasse (Bonusgeschichte), ebenso
+const PROZESS := 91       # Einspruch! (Bonusgeschichte, Mrs. Norris vor Gericht), ebenso
 const SILVESTER := 92     # Silvester 1999 (Bonusgeschichte), ebenso
 const ZELT := 93          # Platzwart bei der Quidditch-Weltmeisterschaft (Bonusgeschichte), ebenso
 const SPUK := 97          # Poltergeist (Bonusmodus mit Peeves), ebenso
@@ -619,9 +667,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		start_step = 0
 		await chapter_ref.run()
 		return
-	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER]:
+	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER, PROZESS]:
 		load_level("castle")
-		chapter_ref = Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
+		chapter_ref = Prozess.new(self) if ch == PROZESS else Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -1518,6 +1566,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == ZELT:
 		ui.toast("Überspringen? Das versuchen die Leute an der Kloschlange auch.", 2.0)
+		return false
+	if chapter == PROZESS:
+		ui.toast("Einspruch! Hier wird NICHTS übersprungen.", 2.0)
 		return false
 	if chapter == SILVESTER:
 		ui.toast("Das Jahrtausend überspringen? Der Käfer hätte nichts dagegen.", 2.0)

@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -90,6 +90,14 @@ static func material(nm: String) -> Material:
 			"Autolampe": m = _e(Color(0.9, 0.88, 0.8), Color(1.0, 0.9, 0.65), 1.6); m.roughness = 0.1
 			"Glas_Wagen": m = _s(Color(0.55, 0.62, 0.62, 0.10), 0.08); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.4; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Laub_Braun": m = _s(Color(0.23, 0.12, 0.05), 0.85); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Karton_Rosa": m = _p(Color(0.80, 0.36, 0.50), "poly_wool_herringbone", 5.0, 0.8, 0.3)
+			"Seide_Rosa": m = _s(Color(0.88, 0.62, 0.70), 0.35); m.rim_enabled = true; m.rim = 0.4; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Lack_Creme": m = _s(Color(0.78, 0.68, 0.60), 0.3); m.clearcoat_enabled = true; m.clearcoat = 0.4
+			"Spitze_Weiss": m = _p(Color(0.86, 0.83, 0.78), "poly_wool_herringbone", 14.0, 1.0, 0.8); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Halm_Trocken": m = _s(Color(0.42, 0.34, 0.16), 0.95)
+			"Bluete_Alt": m = _s(Color(0.55, 0.22, 0.28), 0.95)
+			"Bluete_Alt_2": m = _s(Color(0.62, 0.42, 0.40), 0.95)
+			"Gips": m = _s(Color(0.80, 0.78, 0.73), 0.95)
 			"Tafeltuch": m = _p(Color(0.74, 0.72, 0.67), "poly_wool_herringbone", 6.0, 1.0, 0.4); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Haustein": m = _p(Color(0.40, 0.375, 0.325), "rock_face_03", 0.55, 0.85, 0.55)
 			"Uhrblatt": m = _e(Color(0.62, 0.55, 0.40), Color(1.0, 0.74, 0.40), 0.28); m.roughness = 0.6
