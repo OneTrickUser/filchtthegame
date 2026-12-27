@@ -134,13 +134,13 @@ func _klasse() -> void:
 	tafel3 = Label3D.new()
 	tafel3.font = load("res://fonts/Caveat-Bold.woff")
 	tafel3.font_size = 110
-	tafel3.pixel_size = 0.0024
+	tafel3.pixel_size = 0.0020
 	tafel3.outline_size = 0
 	tafel3.line_spacing = -20
 	tafel3.shaded = true
 	tafel3.modulate = Color(0.93, 0.93, 0.88)
 	ra.add_child(tafel3)
-	tafel3.position.z = 0.052
+	tafel3.position = Vector3(-0.78, 0.0, 0.052)      # links, rechts steht der Lehrer davor
 	# Podest, Lehrerpult, Bänke
 	a.solid(102.0, 104.9, -17.4, -12.6, 0.0, 0.16, HdProps.material("Holz_Dunkel"))
 	for b in [[PULT.x, PULT.z]] + BANK.map(func(e): return [e[1], e[2]]):
@@ -326,6 +326,10 @@ func _verwandlung() -> void:
 	g.cat.visible = true
 	g.cat.frozen = true
 	var fl := _ding(HdProps.make("Phiole_Blut", Vector3.ZERO, 0.0, { "scale": 1.5 }), _w(Vector3(-0.35, 0.825, -63.72)))
+	var mb: BaseMaterial3D = HdProps.material("Drachenblut").duplicate()      # Vielsafttrank ist nicht rot, sondern Schlamm
+	mb.albedo_color = Color(0.17, 0.15, 0.05)
+	for q in ([fl] if fl is MeshInstance3D else []) + fl.find_children("*", "MeshInstance3D", true, false):
+		(q as MeshInstance3D).set_surface_override_material(0, mb)
 	fl.rotation.y = 0.4
 	await ui.show_card("Bonusgeschichte", "Der Neue", "November 1995. Montag, kurz vor acht.", 3.6 if not schnell else 0.1)
 	g.cine_begin()
@@ -483,7 +487,7 @@ func _zauberkunst() -> void:
 	ui.letterbox(false, 0.1)
 	_hud_an()
 	var bar := _hoehe_bauen()
-	ui.toast("%s oder linke Maustaste: am Faden ziehen. Bleib auf Flitwicks Höhe. Wenn er HERSCHAUT: loslassen!" % taste("interact"), 6.0)
+	ui.subtitle("", "%s oder linke Maustaste: am Faden ziehen. Bleib auf Flitwicks Höhe. Wenn er HERSCHAUT: loslassen!" % taste("interact"), 6.0)
 	schaut = func(): return "Flitwick" if _blick == 2 else ""
 	laeuft = true
 	var h := 0.0

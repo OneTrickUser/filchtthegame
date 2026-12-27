@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -97,6 +97,19 @@ static func material(nm: String) -> Material:
 		m = HdMat.surf(MAT[nm][0], MAT[nm][1], o)
 	else:
 		match nm:
+			"Lack_Mint": m = _s(Color(0.30, 0.52, 0.44), 0.25); m.clearcoat_enabled = true; m.clearcoat = 0.9; m.clearcoat_roughness = 0.08
+			"Lack_Kirsche": m = _p(Color(0.42, 0.03, 0.035), "painted_plaster_wall", 0.8, 0.35, 0.10); m.clearcoat_enabled = true; m.clearcoat = 0.8; m.clearcoat_roughness = 0.12
+			"Lack_Grau": m = _s(Color(0.34, 0.35, 0.36), 0.4)
+			"Lack_Blau": m = _s(Color(0.06, 0.17, 0.38), 0.32); m.clearcoat_enabled = true; m.clearcoat = 0.6
+			"Schlauch": m = _p(Color(0.10, 0.085, 0.07), "poly_wool_herringbone", 9.0, 0.75, 0.9)
+			"Chrom_Matt": m = _s(Color(0.60, 0.61, 0.62), 0.36); m.metallic = 1.0; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Tuch_Rot", "Tuch_Blau", "Tuch_Gelb": m = _p({ "Tuch_Rot": Color(0.55, 0.05, 0.05), "Tuch_Blau": Color(0.08, 0.16, 0.40), "Tuch_Gelb": Color(0.75, 0.55, 0.10) }[nm], "poly_wool_herringbone", 9.0, 0.95, 0.6); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Stoff_Blau": m = _p(Color(0.05, 0.08, 0.20), "velour_velvet", 2.0, 0.95, 0.5)
+			"Linol_Rot": m = _s(Color(0.30, 0.05, 0.045), 0.45)
+			"Neonroehre": m = _e(Color(0.95, 0.98, 1.0), Color(0.86, 0.95, 1.0), 3.0)
+			"Anzeige": m = _e(Color(0.02, 0.05, 0.02), Color(0.2, 0.9, 0.35), 0.5)
+			"Fluse", "Fluse_Hell": m = _p(Color(0.27, 0.255, 0.25) if nm == "Fluse" else Color(0.44, 0.42, 0.41), "wool_boucle", 9.0, 1.0, 1.0); m.rim_enabled = true; m.rim = 0.5; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Bluete_Gelb", "Bluete_Hellblau": m = _s(Color(0.86, 0.68, 0.16) if nm == "Bluete_Gelb" else Color(0.36, 0.58, 0.80), 0.85); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Karton": m = _p(Color(0.52, 0.42, 0.28), "poly_wool_herringbone", 5.0, 0.95, 0.25)
 			"Spiegel": m = _s(Color(0.70, 0.71, 0.70), 0.10); m.metallic = 1.0
 			"Kordel": m = _s(Color(0.40, 0.31, 0.17), 0.95)
