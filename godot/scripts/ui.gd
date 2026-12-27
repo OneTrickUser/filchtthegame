@@ -59,6 +59,8 @@ const SPEAKERS := {
 	"peter": ["Peter Pettigrew", Color(0.8, 0.7, 0.6)],
 	"kind": ["Kind", Color(0.55, 0.75, 0.95)],
 	"wirtin": ["Mrs. Pickering (Pension Möwenblick)", Color(0.9, 0.65, 0.75)],
+	"roberts": ["Mr. Roberts", Color(0.80, 0.72, 0.52)], "arthur": ["Arthur Weasley", Color(0.86, 0.60, 0.34)], "bagman": ["Ludo Bagman", Color(0.95, 0.80, 0.30)], "crouch": ["Bartemius Crouch", Color(0.72, 0.74, 0.78)],
+	"archie": ["Archie", Color(0.90, 0.66, 0.74)], "ire": ["Mr. Finnigan", Color(0.45, 0.80, 0.42)], "bulgare": ["Bulgare", Color(0.86, 0.36, 0.32)], "cedric": ["Cedric Diggory", Color(0.92, 0.82, 0.45)], "fawcett": ["Mrs. Fawcett", Color(0.72, 0.70, 0.86)], "maske": ["Vermummter", Color(0.70, 0.72, 0.76)],
 	"ollivander": ["Mr. Ollivander", Color(0.80, 0.82, 0.90)],
 	"grip": ["Griphook", Color(0.70, 0.78, 0.62)],
 	"kobold": ["Kobold am Hauptschalter", Color(0.78, 0.74, 0.60)],

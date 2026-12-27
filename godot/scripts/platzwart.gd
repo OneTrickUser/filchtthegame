@@ -154,15 +154,15 @@ func _anreise() -> void:
 	g._set_sky("moor")
 	zp.nacht(0.7)
 	var o := Vector3(0, 0, 36.6)
-	var ro := _npc("roberts", "z_roberts", Zeltplatz.HUETTE + Vector3(2.9, 0, 2.6), 0.6, "Mr. Roberts")
-	var cr := _npc("crouch", "z_crouch", o + Vector3(1.9, 0, -1.4), PI - 0.6, "Bartemius Crouch")
+	var ro := _npc("roberts", "z_roberts", Zeltplatz.HUETTE + Vector3(1.7, 0, 2.7), 0.6, "Mr. Roberts")
+	var cr := _npc("crouch", "z_crouch", o + Vector3(1.9, 0, -1.4), -0.94, "Bartemius Crouch")
 	_setz(o, PI, Vector3(1.0, 0, 0.7))
 	g.filch.visible = false
 	g.cat.visible = false
 	g.cine_begin()
 	g.cine_shot(o + Vector3(-3.4, 1.5, -4.6), o + Vector3(0.7, 1.1, 0.0), 50.0)
 	await ui.fade(0.0, 0.8)
-	ui.show_card("Bonusgeschichte", "Platzwart", "25. August 1994, sieben Uhr früh. Ein Acker in Dartmoor. Heute Abend: das Endspiel. Hunderttausend Zauberer, und alle müssen mal.", 4.6)
+	ui.show_card("Bonusgeschichte", "Platzwart", "25. August 1994, sieben Uhr früh. Heute Abend ist Endspiel. Hunderttausend Zauberer, und alle müssen mal.", 4.6)
 	await g.cine_wait(5.0)
 	# Portschlüssel: ein alter Stiefel, und dann zwei, die daran hängen
 	g.audio.play("whoosh", 0.0, 0.8)
@@ -328,34 +328,35 @@ func _plan() -> void:
 	# rechts der Plan: Wald oben, Iren links, Bulgaren rechts, Querweg, vordere Reihe, Tor unten
 	var plan := Control.new()
 	plan.custom_minimum_size = Vector2(740, 580)
+	plan.clip_contents = true
 	reihe.add_child(plan)
 	plan.draw.connect(func():
 		plan.draw_rect(Rect2(0, 0, 740, 580), Color(0.80, 0.82, 0.58))
 		plan.draw_rect(Rect2(0, 0, 740, 92), Color(0.42, 0.52, 0.30))
 		var w := Color(0.86, 0.76, 0.56)
-		plan.draw_rect(Rect2(296, 40, 26, 540), w)
+		plan.draw_rect(Rect2(464, 40, 26, 540), w)
 		plan.draw_rect(Rect2(0, 262, 740, 26), w)
 		for i in 23:
 			var c := Vector2(16 + i * 32.6, 30 + 14 * sin(i * 2.3))
 			plan.draw_circle(c, 17, Color(0.27, 0.38, 0.20))
 			plan.draw_arc(c, 17, 0, TAU, 18, Color(0.14, 0.2, 0.1), 1.6)
-		plan.draw_circle(Vector2(200, 330), 15, Color(0.85, 0.42, 0.12))
-		plan.draw_circle(Vector2(200, 330), 7, Color(1.0, 0.8, 0.3))
-		plan.draw_circle(Vector2(700, 318), 11, Color(0.25, 0.45, 0.62))
+		plan.draw_circle(Vector2(261, 334), 15, Color(0.85, 0.42, 0.12))
+		plan.draw_circle(Vector2(261, 334), 7, Color(1.0, 0.8, 0.3))
+		plan.draw_circle(Vector2(716, 303), 9, Color(0.25, 0.45, 0.62))
 		for i in 5:
 			plan.draw_rect(Rect2(610 + i * 25, 528, 19, 26), Color(0.42, 0.28, 0.15))
 		plan.draw_rect(Rect2(0, 0, 740, 580), Color(0.4, 0.28, 0.15), false, 3.0))
-	for e in [["WALD  ·  ZUM STADION", Vector2(250, 60), 20], ["IREN", Vector2(8, 232), 20], ["BULGAREN", Vector2(612, 232), 20], ["Tor", Vector2(290, 552), 18], ["Feuer", Vector2(176, 292), 16], ["Wasser", Vector2(630, 292), 16], ["Örtlichkeiten", Vector2(494, 540), 16]]:
+	for e in [["WALD  ·  ZUM STADION", Vector2(370, 60), 20], ["IREN", Vector2(8, 232), 20], ["BULGAREN", Vector2(612, 232), 20], ["Tor", Vector2(424, 550), 18], ["Feuer", Vector2(284, 322), 16], ["Wasser", Vector2(630, 292), 16], ["Örtlichkeiten", Vector2(494, 540), 16]]:
 		var l: Label = ui.lbl(e[2], Color(0.22, 0.15, 0.08), ui.font_b)
 		l.text = e[0]
 		l.position = e[1]
 		plan.add_child(l)
-	var orte := [Vector2(14, 100), Vector2(258, 100), Vector2(500, 100), Vector2(20, 356), Vector2(500, 426), Vector2(500, 312)]
+	var orte := [Vector2(6, 100), Vector2(232, 100), Vector2(504, 100), Vector2(150, 356), Vector2(504, 426), Vector2(504, 318)]
 	for i in 6:
 		var b: Button = ui.button("", "")
 		b.position = orte[i]
-		b.custom_minimum_size = Vector2(228, 122 if i < 3 else 100)
-		b.size = b.custom_minimum_size
+		b.custom_minimum_size = Vector2(222, 122 if i < 3 else 98)
+		b.set_deferred("size", b.custom_minimum_size)
 		b.add_theme_font_size_override("font_size", 20)
 		plan.add_child(b)
 		felder.append(b)
@@ -548,7 +549,7 @@ func _unauffaellig() -> void:
 		elif ro.arrived():
 			if pi_ >= RUNDE.size():
 				break
-			ro.go([RUNDE[pi_]], 1.25)
+			ro.go([RUNDE[pi_]], 1.6)
 			pi_ += 1
 		else:
 			for f in faelle:
@@ -700,12 +701,12 @@ func _klodienst() -> void:
 			continue
 		neu -= dt
 		if neu <= 0.0 and nr < KUNDEN.size() and schlange.size() < 7:
-			neu = lerpf(6.5, 3.6, float(nr) / KUNDEN.size())
+			neu = lerpf(4.0, 1.7, float(nr) / KUNDEN.size())
 			var n: Npc = g.make_npc(KUNDEN[nr], Vector3(-1.0 + rng.randf() * 2.0, 0, 26.0 + rng.randf()), PI / 2, "student" if KUNDEN[nr].begins_with("kid") else "adult")
 			n.set_map("Gast", false)
 			n.set_solid(false)
 			n.look_target = null
-			var q := { "n": n, "geduld": 30.0, "st": "wartet", "kab": -1, "nr": nr }
+			var q := { "n": n, "geduld": 17.0, "st": "wartet", "kab": -1, "nr": nr }
 			npcs["kunde%d" % nr] = n
 			schlange.append(q)
 			alle.append(q)
@@ -718,7 +719,7 @@ func _klodienst() -> void:
 				(q.n as Npc).go([ziel], 2.6)
 			elif q.n.arrived():
 				q.n.face_point(K + Vector3(5, 0, -1))
-				q.n.rig.crouch = 0.12 * (0.5 + 0.5 * sin(g.t * 7.0 + i)) if q.geduld < 14.0 else 0.0
+				q.n.rig.crouch = 0.12 * (0.5 + 0.5 * sin(g.t * 7.0 + i)) if q.geduld < 11.0 else 0.0
 			q.geduld -= dt
 			if q.geduld < 9.0 and not q.has("ruf"):
 				q["ruf"] = true
@@ -749,7 +750,7 @@ func _klodienst() -> void:
 				var k: Dictionary = kab[q.kab]
 				q.n.visible = false
 				g.audio.play("clank", -10.0, 1.2)
-				if rng.randf() < 0.42:
+				if rng.randf() < 0.5:
 					k.st = "papier"
 					g.bubble(q.n, "", 0.1)
 				else:
@@ -773,7 +774,7 @@ func _klodienst() -> void:
 					if rng.randf() < 0.35:
 						g.bubble(q.n, ["Ah.", "Ein neuer Mensch.", "Da drin wohnt was.", "Fünf Sterne.", "Ich würde da jetzt nicht rein."][rng.randi() % 5], 2.0)
 					var r := rng.randf()
-					k.st = "verstopft" if r < 0.34 else ("dreckig" if r < 0.66 else "frei")
+					k.st = "verstopft" if r < 0.42 else ("dreckig" if r < 0.80 else "frei")
 					k.wer = null
 			elif k.st == "papier":
 				k.t -= dt

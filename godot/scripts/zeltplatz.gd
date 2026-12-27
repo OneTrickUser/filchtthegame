@@ -118,7 +118,7 @@ func _boden() -> void:
 			continue
 		var s := rng.randf_range(0.45, 1.0)
 		gr.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.6, 1.0), s)), Vector3(x, 0, z)))
-	root.add_child(HdPlants.many("Gras", gr, {}, false))
+	root.add_child(HdPlants.many("Gras", gr, {"bright": 0.55}, false))
 
 func _wald() -> void:
 	var rng := RandomNumberGenerator.new()
