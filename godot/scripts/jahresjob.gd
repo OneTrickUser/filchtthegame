@@ -1,9 +1,10 @@
-# Nebenjob des Schuljahrs: jedes Jahr hat seinen eigenen Ärger (Lockharts Autogramme, Dementoren, Anstecker, Nasch-Schachteln, Liebestränke, Gedenkstein).
+# Nebenjob des Schuljahrs: jedes Jahr hat seinen eigenen Ärger (Knoblauch, Lockharts Autogramme, Dementoren, Anstecker, Nasch-Schachteln, Liebestränke, Gedenkstein).
 class_name Jahresjob
 extends Node
 
 # Kapitel: [id, Titel, Lohn, Beschreibung, Anzahl]
 const JOBS := {
+	4: ["knoblauch", "Quirrells Knoblauch abhängen", "5 Sickel (täglich)", "Professor Quirrell hat Angst vor Vampiren und hängt Knoblauchzöpfe in den Korridor. Sechs Stück, jeden Tag neue. Es stinkt bis ins Büro.", 6],
 	5: ["autogramme", "Lockharts Autogramme abkratzen", "6 Sickel (täglich)", "Professor Lockhart hat den Korridor mit signierten Bildern von sich selbst tapeziert. Sie winken. Runter damit.", 6],
 	6: ["schokolade", "Schokolade gegen Dementoren", "5 Sickel (täglich), Schüler mögen es", "Fünf Schüler zittern im Hof, weil vor dem Tor Dementoren stehen. Schokolade hilft. Filch verteilt sie. Unter Protest.", 5],
 	7: ["anstecker", "„Potter stinkt“-Anstecker einziehen", "1 Sickel je Anstecker", "Halb Slytherin trägt blinkende Anstecker. Inhaltlich hat Filch nichts dagegen. Aber sie BLINKEN.", 6],
@@ -28,6 +29,8 @@ func setup(game, f) -> void:
 func eintrag() -> Array:
 	if int(g.chapter) == 10 and not g.ruf.wege.get("jahr7", false):
 		return []            # der Stein steht erst nach dem Epilog
+	if int(g.chapter) == 4 and (g.story_done or not g.frei()):
+		return []            # Quirrell gibt es nur bis zum Sommer
 	return JOBS.get(int(g.chapter), [])
 
 # Zeile fürs Notizbuch
@@ -51,6 +54,9 @@ func spawn() -> void:
 		"autogramme":
 			for i in 6:
 				_autogramm(i)
+		"knoblauch":
+			for i in 6:
+				_knoblauch(i)
 		"schokolade", "anstecker":
 			var orte := HOF.duplicate()
 			var r := RandomNumberGenerator.new()
@@ -88,6 +94,57 @@ func _text(eltern: Node3D, t: String, p: Vector3, gr: int, col: Color, schrift :
 	l.double_sided = false
 	l.position = p
 	eltern.add_child(l)
+
+# ---------------- Jahr 1: Knoblauchzöpfe
+func _knoblauch(i: int) -> void:
+	var p: Vector3 = WAND[i]
+	var n := Node3D.new()
+	_knoten(n, p + Vector3(-signf(p.x) * 0.02, 0.25, 0))
+	var schale := StandardMaterial3D.new()
+	schale.albedo_color = Color(0.86, 0.81, 0.72)
+	schale.roughness = 0.55
+	var kraut := StandardMaterial3D.new()
+	kraut.albedo_color = Color(0.52, 0.43, 0.24)
+	kraut.roughness = 0.95
+	var zopf := MeshInstance3D.new()
+	var z := CylinderMesh.new()
+	z.top_radius = 0.028
+	z.bottom_radius = 0.018
+	z.height = 0.86
+	z.radial_segments = 10
+	zopf.mesh = z
+	zopf.material_override = kraut
+	zopf.position = Vector3(-signf(p.x) * 0.05, -0.36, 0)
+	n.add_child(zopf)
+	var kn := SphereMesh.new()
+	kn.radius = 0.062
+	kn.height = 0.105
+	kn.radial_segments = 14
+	kn.rings = 8
+	var sp := CylinderMesh.new()
+	sp.top_radius = 0.006
+	sp.bottom_radius = 0.026
+	sp.height = 0.07
+	sp.radial_segments = 8
+	for k in 11:
+		var a := k * 2.4
+		var hin := Vector3(-signf(p.x) * (0.075 + 0.035 * absf(cos(a))), -0.06 - k * 0.066, 0.075 * sin(a))
+		var kopf := MeshInstance3D.new()
+		kopf.mesh = kn
+		kopf.material_override = schale
+		kopf.scale = Vector3.ONE * (0.92 + 0.16 * absf(sin(k * 3.7)))
+		kopf.position = hin
+		kopf.rotation = Vector3(0.5 * sin(a), 0, -signf(p.x) * -0.4)
+		n.add_child(kopf)
+		var st := MeshInstance3D.new()
+		st.mesh = sp
+		st.material_override = schale
+		st.position = Vector3(0, 0.07, 0)
+		kopf.add_child(st)
+	fr._add({ "pos": Vector3(signf(p.x) * 2.75, 0, p.z), "r": 1.3, "who": "filch", "hold": 0.9, "anim": "tinker", "sound": "pickup", "label": "Knoblauch abhängen", "on_done": func():
+		_weg(n)
+		g.bubble(g.filch, ["Vampire. In MEINEM Korridor. Die sollen sich erst mal die Schuhe abtreten.", "Hering UND Knoblauch. Heute gibt es ein Festmahl.", "Mrs. Norris hat geniest. Das war's, Professor.", "Der Mann riecht unter dem Turban noch schlimmer."].pick_random(), 2.8, 2.2)
+		_zaehlen(6, "knoblauch", 5, "Knoblauch abgehängt", "[i]P-p-professor Quirrell bestellt schon den nächsten Zopf.[/i]") })
 
 # ---------------- Jahr 2: signierte Bilder
 func _autogramm(i: int) -> void:

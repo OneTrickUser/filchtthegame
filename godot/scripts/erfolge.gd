@@ -17,6 +17,7 @@ const LISTE := [
 	["kap8", "Erlasslage: feucht", "Jahr 5 überstanden, inklusive Sumpf."],
 	["kap9", "Der weiße Morgen", "Jahr 6 überstanden."],
 	["kap10", "Sieben Jahre", "Die ganze Geschichte zu Ende gefegt."],
+	["orte", "Jeder Winkel", "Alle Orte in und um Hogwarts entdeckt."],
 	["ruestung", "Plattenbauer", "Eine Ritterrüstung wieder zusammengesetzt. Fast gerade."],
 	["patrouille", "Kein Auge zu", "Die Nachtpatrouille ohne Überspringen geschafft."],
 	["klo", "Goldene Klobürste", "Das Mädchenklo geputzt. NACH dem Troll."],

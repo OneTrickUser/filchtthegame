@@ -40,7 +40,7 @@ func build(game) -> void:
 	tabs = HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 8)
 	v.add_child(tabs)
-	for t in [["quest", "Aufgaben"], ["katze", "Ruf & Katze"], ["inventar", "Inventar"], ["misc", "Kram"], ["kartei", "Strafkartei"], ["buch", "Tagebuch"], ["bilanz", "Bilanz"], ["plak", "Plaketten"]]:
+	for t in [["quest", "Aufgaben"], ["orte", "Orte"], ["katze", "Ruf & Katze"], ["inventar", "Inventar"], ["misc", "Kram"], ["kartei", "Strafkartei"], ["buch", "Tagebuch"], ["bilanz", "Bilanz"], ["plak", "Plaketten"]]:
 		var b := Button.new()
 		b.text = t[1]
 		b.add_theme_font_override("font", ui.font_b)
@@ -83,7 +83,7 @@ func close() -> void:
 	if g.state == "play" and g.dev_mode == "":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
-const SEITEN := ["quest", "katze", "inventar", "misc", "kartei", "buch", "bilanz", "plak"]
+const SEITEN := ["quest", "orte", "katze", "inventar", "misc", "kartei", "buch", "bilanz", "plak"]
 func blaettern(r: int) -> void:
 	show_page(SEITEN[posmod(SEITEN.find(page) + r, SEITEN.size())])
 	g.audio.play("paper", -10.0)
@@ -101,6 +101,8 @@ func show_page(pg: String) -> void:
 		return
 	var s := ""
 	match pg:
+		"orte":
+			s = Orte.seite(g)
 		"katze":
 			s = _cat_text()
 		"kartei":
@@ -363,7 +365,7 @@ func _ort(id: String):
 	match id:
 		"ruestung": return _naechste("Rüstung ölen", Vector3(0, 0, -32))
 		"muell": return _naechste("Müll", Vector3(0, 0, -8))
-		"vorfall", "maeuse", "matsch": return Vector3(0, 0, -36)
+		"vorfall", "maeuse", "matsch", "knoblauch", "autogramme": return Vector3(0, 0, -36)
 		"wunsch": return Vector3(-3.0, 0, -38.1)
 		"kueche": return Kueche.VORM_BILD
 		"nachsitzen": return Nachsitzen.TAFEL
