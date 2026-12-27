@@ -66,6 +66,7 @@ var spaet := 0
 var _b_a: ProgressBar
 var _z: Label
 var _alt := {}
+var _ruf: Label                    # was der Nächste will, groß zum Mitlesen
 var _dunkel: ColorRect
 var _haufen: Array = []
 var _vp: PanelContainer
@@ -172,7 +173,7 @@ func _schild_hand(an: bool) -> void:
 		a.rig.dirig_r = Vector3(0.03, 1.26, 0.34)
 		if schild.get_parent() != a.model:
 			schild.reparent(a.model, false)
-		schild.position = Vector3(0.04, 0.16, 0.35)
+		schild.position = Vector3(0.04, 0.50, 0.35)
 		schild.rotation = Vector3(-0.06, 0, 0)
 	else:
 		if schild.get_parent() == a.model:
@@ -208,13 +209,13 @@ func _anlass() -> void:
 	schildtext = clampi(schildtext, 0, 2)
 	g.control_lock = true
 	(schild.get_node("Text") as Label3D).text = ZEILE[schildtext]
-	(schild.get_node("Text") as Label3D).pixel_size = [0.00145, 0.00100, 0.00092][schildtext]
+	(schild.get_node("Text") as Label3D).pixel_size = [0.00128, 0.00092, 0.00074][schildtext]
 	_schild_hand(true)
 	g.filch.yaw = -0.35
 	mg.queue_free()
 	leute.erase("mcgonagall")
 	g.audio.play("ink", -6.0)
-	g.cine_shot(Vector3(-0.9, 1.55, -12.6), Vector3(0.45, 1.45, -15.6), 42.0)
+	g.cine_shot(Vector3(-1.1, 1.45, -10.9), Vector3(0.55, 2.45, -17.0), 54.0)
 	await _warte(1.4)
 	await _sag([["filch", ["Kurz. Und STIMMT.", "Reimt sich nicht. SOLL sich nicht reimen.", "Hab ich von einem Muggel. Der hatte Räder statt Mopp."][schildtext]], ["filch", "Keiner kommt rein, der Dreck macht. Und keiner kommt rein, der ihn WEGMACHT. Sonst merkt ja keiner, dass ich fehle!"]])
 	await ui.fade(1.0, 0.4)
@@ -277,6 +278,8 @@ func _posten() -> void:
 			if a_t <= 0.0:
 				a_t = 0.5
 		_b_a.value = kalt
+		var na = _ziel(11.0)
+		_ruf.text = "" if na == null else "%s: „%s“" % [na.k[1], na.satz]
 		_z.text = "Suppe: %d   ·   abgewehrt: %d   ·   durchgekommen: %d" % [kellen, gestoppt, durch]
 	pk["Streikposten"] = clampi(int(round(40.0 * gestoppt / maxf(1.0, gesamt))), 0, 40)
 	g.control_lock = true
@@ -345,6 +348,11 @@ func _tasten() -> void:
 	h.add_theme_constant_override("separation", 14)
 	ui.place(h, Control.PRESET_CENTER_BOTTOM, -400, -104, 400, -56)
 	_hud.add_child(h)
+	_ruf = ui.lbl(25, Color(1.0, 0.95, 0.82), ui.font_b)
+	_ruf.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ui.outline(_ruf, 8)
+	ui.place(_ruf, Control.PRESET_CENTER_BOTTOM, -640, -140, 640, -106)
+	_hud.add_child(_ruf)
 	for i in 3:
 		var k := PanelContainer.new()
 		k.add_theme_stylebox_override("panel", ui.dark(0.78))
@@ -359,10 +367,16 @@ func _kommt(i: int) -> void:
 	var n := _mann("k_%d" % gesamt, k[0], Vector3(x * 1.5, 0, 7.5), PI, k[1])
 	n.look_target = g.filch
 	gesamt += 1
-	var e := { "n": n, "k": k, "z": "kommt", "x": x, "t": 0.0, "sperre": 0.0, "v": randf_range(1.45, 1.75), "gesagt": 0 }
+	var e := { "n": n, "k": k, "z": "kommt", "x": x, "t": 0.0, "sperre": 0.0, "v": randf_range(1.45, 1.75), "gesagt": 0, "satz": "" }
 	n.go([Vector3(x, 0, -8.0), Vector3(x * 0.6, 0, PORTAL)], e.v)
-	n.say_bubble(k[3][randi() % k[3].size()], 5.5)
+	n.bubble.pixel_size = 0.0095
+	n.bubble.width = 460
+	_ruft(e)
 	liste.append(e)
+
+func _ruft(e: Dictionary) -> void:
+	e.satz = e.k[3][randi() % e.k[3].size()]
+	(e.n as Npc).say_bubble(e.satz, 6.5)
 
 func _kommt_zeit(e: Dictionary, dt: float) -> void:
 	var n: Npc = e.n
@@ -372,7 +386,8 @@ func _kommt_zeit(e: Dictionary, dt: float) -> void:
 		"kommt":
 			if e.gesagt == 0 and n.global_position.z < -5.0:
 				e.gesagt = 1
-				n.say_bubble(e.k[3][randi() % e.k[3].size()], 5.5)
+				n.bubble.pixel_size = 0.0065
+				_ruft(e)
 			if n.global_position.z < PORTAL + 0.7 or (n.arrived() and n.global_position.z < PORTAL + 2.0):
 				durch += 1
 				g.audio.play("mop" if e.k[2] != PFEIFE else "lachen%d" % (randi() % 3), -6.0)
