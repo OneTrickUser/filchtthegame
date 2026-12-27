@@ -20,7 +20,7 @@ func _dazu(n: Node) -> void:
 		neu.append([n, Time.get_ticks_msec() + 350])
 
 static func bereich(y: float) -> int:
-	return 0 if y < -150.0 else (1 if y < -13.5 else (2 if y < 100.0 else (3 if y < 300.0 else 4)))
+	return 0 if y < -150.0 else (1 if y < -5.5 else (2 if y < 100.0 else (3 if y < 300.0 else 4)))
 
 func faktor() -> float:
 	return [90.0, 130.0, 170.0][int(g.settings.v.quality)] if g.settings else 170.0

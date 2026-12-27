@@ -129,7 +129,7 @@ func step_zettel(_fresh: bool) -> void:
 	g.add_sickel(8, "Torwache")
 
 # ================================================================ 1: Die fette Dame
-const RAHMEN := Vector3(19.6, Y0 + 16.75, 23.86)
+const RAHMEN := Vector3(23.0, Y0 + 21.33, -9.98)      # Südgalerie, vor dem Gryffindor-Turm
 const VERSTECKE := [
 	[Vector3(-3.70, 1.95, -46.0), PI / 2, "im langen [b]Korridor[/b], zwischen lauter Ritterrüstungen", "Huuuh! Er war es! Mit dem MESSER! … Ist der Korridor sicher? NEIN! Hier zieht’s!"],
 	[Vector3(-16.06, Y0 + 1.95, 3.1), -PI / 2, "im [b]Kerker[/b]. Da sucht sie keiner. Und da ist der Wein", "Nicht näher! Ich bin noch nicht frisiert! … Der Mann riecht ja nach HERING!"],
@@ -158,14 +158,17 @@ func step_dame(_fresh: bool) -> void:
 	g.control_lock = true
 	await ui.fade(1.0, 0.3)
 	_night()
-	var bild := _bild(RAHMEN, PI, "dame_riss", 1.5)
-	fresh_place(Vector3(20.6, Y0 + 15.0, 20.9), 0.2)
+	var bild := _bild(RAHMEN, 0.0, "dame_riss", 1.9)
+	var heil: Node3D = g.freeroam.hs.bild if g.freeroam and g.freeroam.hs else null      # das heile Bild hängt sonst hier
+	if heil:
+		heil.visible = false
+	fresh_place(Vector3(23.0, Y0 + 20.0, -6.9), PI)
 	g.control_lock = true
 	ui.show_hud(false)
 	await ui.show_card("31. Oktober", "Immer an Halloween", "Jemand hat ein Gemälde zerfetzt. Und niemand hat vorher den Boden abgedeckt.", 3.2)
 	ui.show_hud(true)
-	var du := npc("g_dumbledore", Vector3(17.6, Y0 + 15.0, 21.6), 0.6)
-	var mc := npc("g_mcgonagall", Vector3(22.4, Y0 + 15.0, 21.6), -0.6)
+	var du := npc("g_dumbledore", Vector3(20.8, Y0 + 20.0, -7.9), PI - 0.6)
+	var mc := npc("g_mcgonagall", Vector3(25.4, Y0 + 20.0, -7.9), PI + 0.6)
 	var fetzen: Array = []
 	await g.say([
 		["filch", "Mein BODEN! Überall Leinwand! Wer macht denn so was?!"],
@@ -174,7 +177,7 @@ func step_dame(_fresh: bool) -> void:
 		["dumbledore", "Geflohen. Von Bild zu Bild. Finden Sie sie. Seien Sie … behutsam."],
 		["filch", "Behutsam. Ich."], ["mcgonagall", "Vielleicht lassen Sie die Katze reden."]])
 	var st := { "n": 0 }
-	var P := [Vector3(18.6, Y0 + 15.03, 22.3), Vector3(20.4, Y0 + 15.03, 21.9), Vector3(21.3, Y0 + 15.03, 22.9)]
+	var P := [Vector3(22.0, Y0 + 20.03, -8.3), Vector3(24.1, Y0 + 20.03, -7.9), Vector3(24.8, Y0 + 20.03, -8.9)]
 	for p: Vector3 in P:
 		var n := HdProps.make("Papierknaeuel", p, p.x * 7.0, { "scale": 1.6 })
 		g.lnode(n)
@@ -241,6 +244,9 @@ func step_dame(_fresh: bool) -> void:
 	g.add_ansehen(4.0, "Dame gefunden")
 	g.add_sickel(8, "Finderlohn")
 	w["dame"] = true
+	if heil:
+		bild.queue_free()
+		heil.visible = true
 
 # ================================================================ 2: Der Streuner
 const KOEDER := [Vector3(1.4, 0.0, -50.0), Vector3(-1.6, 0.0, -41.0), Vector3(1.2, 0.0, -30.0)]

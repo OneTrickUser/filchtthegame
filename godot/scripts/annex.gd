@@ -9,7 +9,7 @@ const Y0 := -40.0
 const ROOMS := {
 	"buero": { "r": Rect2(-4, -67, 8, 8), "h": 3.2, "title": "Büro des Hausmeisters" },
 	"kerker": { "r": Rect2(-26, -14, 10, 38), "h": 4.8, "title": "Die Kerker" },
-	"treppen": { "r": Rect2(8, -10, 30, 34), "h": 20.0, "title": "Großes Treppenhaus" },
+	"treppen": { "r": Rect2(8, -10, 30, 34), "h": 32.0, "title": "Großes Treppenhaus" },
 	"stock1": { "r": Rect2(8, -25, 22, 13), "h": 4.2, "title": "Erster Stock · Mädchentoilette" },
 	"schulleiter": { "r": Rect2(44, -11, 11, 11), "h": 5.5, "title": "Büro des Schulleiters" },
 	"bibliothek": { "r": Rect2(-8, -12, 15.6, 16), "h": 6.0, "y": 10.0, "title": "Bibliothek" },
@@ -26,6 +26,10 @@ const ROOMS := {
 	"theater": { "r": Rect2(80, -20, 20, 25), "h": 9.0, "title": "Hinter der Bühne" },
 	"gang": { "r": Rect2(62, -60, 7, 41), "h": 4.6, "title": "Der Kreuzgang der Gründer" },
 	"speise": { "r": Rect2(62, -12, 9, 14), "h": 4.2, "title": "Das kleine Speisezimmer" },
+	"haus_g": { "r": Rect2(170, -20, 13, 11), "h": 4.6, "title": "Gemeinschaftsraum · Gryffindor" },
+	"haus_r": { "r": Rect2(195, -20, 13, 11), "h": 5.4, "title": "Gemeinschaftsraum · Ravenclaw" },
+	"haus_h": { "r": Rect2(220, -20, 13, 11), "h": 3.5, "title": "Gemeinschaftsraum · Hufflepuff" },
+	"haus_s": { "r": Rect2(245, -20, 13, 11), "h": 4.2, "title": "Gemeinschaftsraum · Slytherin" },
 	"verboten": { "r": Rect2(25, 25, 11, 17.5), "h": 4.6, "y": 15.0, "title": "Der verbotene Korridor" },
 }
 
@@ -1346,8 +1350,10 @@ func _build_stairs() -> void:
 	raumlicht("treppen", Color(0.44, 0.35, 0.26), 1.15, [[Vector3(18.0, 3.4, 16.0), 3.0, 17.0], [Vector3(29.0, 3.4, 4.0), 2.6, 16.0], [Vector3(18.0, 9.0, -4.0), 3.0, 17.0], [Vector3(29.5, 9.5, 14.0), 2.8, 16.0],
 		[Vector3(18.0, 16.0, 4.0), 3.6, 20.0], [Vector3(30.0, 16.5, 8.0), 3.2, 19.0]])
 	# zwei schwere Kronleuchter hoch über dem Schacht
-	for p in [Vector3(18.0, H - 0.4, -1.5), Vector3(29.5, H - 0.4, -1.5)]:
+	for p in [Vector3(18.0, 19.6, -1.5), Vector3(29.5, 19.6, -1.5), Vector3(15.5, 30.4, 14.0), Vector3(27.5, 30.4, 14.5)]:
 		pr("Kronleuchter", p, 0.0, { "scale": 3.2 })
+		if H - p.y > 1.0:
+			_haengekette(p + Vector3(0, -0.1, 0), H)
 		var kf: Array = []
 		for k in 6:
 			var a := TAU * k / 6.0
@@ -1375,7 +1381,8 @@ func _build_stairs() -> void:
 				else:
 					_rail_z(c.z + (2.0 if sd == 2 else -2.0), c.x + h[0], c.x + h[1], c.y)
 	_rail_x(13.5, -10.0, 5.2, 10.0); _rail_x(13.5, 10.0, 12.0, 10.0); _rail_x(13.5, 14.5, 19.5, 10.0)
-	_rail_z(19.5, 13.5, 21.6, 15.0); _rail_z(19.5, 24.9, 38.0, 15.0); _rail_x(13.5, 19.5, 24.0, 15.0)
+	_rail_z(19.5, 10.5, 21.6, 15.0); _rail_z(19.5, 24.9, 27.9, 15.0); _rail_z(19.5, 30.1, 38.0, 15.0)
+	_turm()
 	# Türen: Korridor (unten West), Besenkammer (Ostabsatz), Pokalzimmer (Ostbalkon), Mädchenklo + Bibliothek (Westgalerie),
 	# Verbotener Korridor + Astronomieturm (Nordgalerie)
 	door_mesh(Vector3(8.06, 0, 15.0), PI / 2, 1.3, 2.3, "korridor")
@@ -1414,6 +1421,9 @@ func _build_stairs() -> void:
 	for fl in [["w", -2.6, 23.6, 1.15, 9.3], ["w", -9.6, -2.6, 2.4, 9.3], ["w", -9.6, 23.6, 11.2, 16.6], ["o", -9.0, 23.6, 1.15, 4.3], ["o", -9.6, 23.6, 6.2, 9.3], ["o", -9.6, 23.6, 11.2, 16.6],
 			["n", 8.4, 37.6, 1.15, 14.2], ["n", 8.4, 37.6, 16.2, 18.2], ["s", 8.4, 37.6, 2.4, 9.3], ["s", 14.0, 32.6, 9.3, 16.6]]:
 		_haenge(rng, fl, zu[fl[0]])
+	_turm_sperren(zu)
+	for fl in [["w", -9.6, 23.6, 17.0, 30.2], ["o", -9.6, 23.6, 17.0, 30.2], ["n", 8.4, 37.6, 19.4, 30.2], ["s", 8.4, 37.6, 17.0, 30.2]]:
+		_haenge(rng, fl, zu[fl[0]], 0.7)
 	viele("Portraet_0", bilder_treppen)
 	_rail_flush()
 	for p in [Vector3(8.25, 2.5, 10.0), Vector3(37.75, 2.5, -6.0), Vector3(37.75, 7.5, -5.2), Vector3(8.25, 12.5, 1.0), Vector3(8.25, 12.5, 14.0),
@@ -1429,16 +1439,110 @@ func _build_stairs() -> void:
 	_make_ramp(Vector3(13.2, 10.0, 8.5), [A + Vector3(-1.7, 0, 0), B + Vector3(-1.7, 0, 0), C + Vector3(-0.3, 0, 1.7)], 9.5, 3.0, 2.6)
 	_make_ramp(Vector3(23.25, 15.0, 19.8), [Vector3(13.1, 10.0, 13.2), Vector3(33.4, 10.0, 13.2), A + Vector3(0, 0, 1.7)], 11.0, 6.0, 3.0)
 	_make_ramp(D + Vector3(-1.7, 0, 0), [C + Vector3(1.7, 0, 0), A + Vector3(0, 0, -1.7)], 8.5, 2.0, 2.6)
+	_make_ramp(Vector3(24.5, 20.0, -6.3), [INSEL_F + Vector3(0, 0, -1.7), INSEL_E + Vector3(0, 0, -1.7)], 9.0, 1.0, 2.6)
+	_make_ramp(Vector3(29.0, 15.0, 19.8), [INSEL_E + Vector3(0, 0, 1.7), INSEL_F + Vector3(0, 0, 1.7)], 10.0, 4.0, 2.8)
+	_make_ramp(Vector3(33.3, 25.0, 14.0), [INSEL_E + Vector3(1.7, 0, 0), INSEL_F + Vector3(0, 0, 1.7)], 9.5, 7.0, 2.8)
+
+# ---- Turmgeschoss: Südgalerie (y 20, Gryffindor) und Turmgalerie (y 25, Ravenclaw), zwei Hängeinseln, drei weitere wandernde Treppen.
+# Feste Wege gibt es überallhin; wer abkürzen will, nimmt die wandernden Treppen oder (nur Hausmeister) den Lastenaufzug.
+const INSEL_E := Vector3(20, 22.8, 5)
+const INSEL_F := Vector3(29, 19.4, 4.5)
+func _turm() -> void:
+	solid(8.0, 38.0, -10.0, -6.0, 19.6, 20.0, M.slab)
+	solid(8.0, 10.5, -6.0, 5.5, 19.6, 20.0, M.slab)
+	solid(33.0, 38.0, 8.0, 24.0, 24.6, 25.0, M.slab)
+	for k in 14:          # Westwand: Nordgalerie (15) → Südgalerie (20) · Ostwand: Südgalerie (20) → Turmgalerie (25)
+		var t := 5.0 * (k + 1) / 14.0
+		solid(8.0, 10.5, 18.5 - k, 19.5 - k, 15.0 + t - 0.62, 15.0 + t, M.slab)
+		_stufe(8.0, 10.54, 18.5 - k, 19.54 - k, 15.0 + t)
+		solid(35.5, 38.0, -6.0 + k, -5.0 + k, 20.0 + t - 0.62, 20.0 + t, M.slab)
+		_stufe(35.46, 38.0, -6.04 + k, -5.0 + k, 20.0 + t)
+		for q in [[10.5, 19.0 - k, 15.0 + t], [35.5, -5.5 + k, 20.0 + t]]:          # Geländer steigt Stufe für Stufe mit
+			castle.add_box_collider({ "minX": q[0] - 0.06, "maxX": q[0] + 0.06, "minZ": q[1] - 0.5, "maxZ": q[1] + 0.5, "top": Y0 + q[2] + 1.1, "bottom": Y0 + q[2] - 0.6 }, true, 5)
+	_rail_schraeg(Vector3(10.5, 15.0, 19.5), Vector3(10.5, 20.0, 5.5))
+	_rail_schraeg(Vector3(35.5, 20.0, -6.0), Vector3(35.5, 25.0, 8.0))
+	_kante(8.0, 38.0, -10.0, -6.0, 20.0)
+	_kante(8.0, 10.5, -6.0, 5.5, 20.0)
+	_kante(33.0, 38.0, 8.0, 24.0, 25.0)
+	for x in [10.0, 14.6, 19.2, 23.8, 28.4, 33.0, 36.8]:
+		deco(Vector3(x, 19.45, -8.0), Vector3(0.34, 0.3, 3.9), M.wood_dark)
+		pr("Konsole", Vector3(x, 18.5, -10.0), 0.0)
+	for z in [-3.0, 1.0, 5.0]:
+		deco(Vector3(9.25, 19.45, z), Vector3(2.4, 0.3, 0.34), M.wood_dark)
+		pr("Konsole", Vector3(8.0, 18.5, z), PI / 2)
+	for z in [9.2, 13.2, 17.6, 22.0]:
+		deco(Vector3(35.5, 24.45, z), Vector3(4.9, 0.3, 0.34), M.wood_dark)
+		pr("Konsole", Vector3(38.0, 23.5, z), -PI / 2)
+	# Geländer
+	_rail_z(-6.0, 10.5, 23.4, 20.0); _rail_z(-6.0, 25.6, 35.5, 20.0); _rail_x(10.5, -6.0, 5.5, 20.0)
+	_rail_x(33.0, 8.0, 12.9, 25.0); _rail_x(33.0, 15.1, 24.0, 25.0); _rail_z(8.0, 33.0, 35.5, 25.0)
+	# Hängeinseln an Ketten
+	for ins in [[INSEL_E, [true, false, true, true]], [INSEL_F, [false, false, true, true]]]:
+		var c: Vector3 = ins[0]
+		solid(c.x - 2.0, c.x + 2.0, c.z - 2.0, c.z + 2.0, c.y - 0.4, c.y, M.slab)
+		_kante(c.x - 2.0, c.x + 2.0, c.z - 2.0, c.z + 2.0, c.y)
+		for ex in [-1.88, 1.88]:
+			for ez in [-1.88, 1.88]:
+				_haengekette(c + Vector3(ex, -0.1, ez), float(ROOMS.treppen.h))
+		for sd in 4:
+			for h in ([[-2.0, -1.1], [1.1, 2.0]] if ins[1][sd] else [[-2.0, 2.0]]):
+				if sd < 2:
+					_rail_x(c.x + (2.0 if sd == 0 else -2.0), c.z + h[0], c.z + h[1], c.y)
+				else:
+					_rail_z(c.z + (2.0 if sd == 2 else -2.0), c.x + h[0], c.x + h[1], c.y)
+	for p in [Vector3(8.25, 22.5, -2.0), Vector3(18.0, 22.5, -9.75), Vector3(28.0, 22.5, -9.75), Vector3(37.75, 27.5, 12.0), Vector3(37.75, 27.5, 20.0)]:
+		torch(p, false, 1.0 if p.x > 30.0 and p.z > 0.0 else (-1.0 if p.x < 9.0 else 0.0))
+	for f in [[Vector3(18.0, 25.0, -2.0), 3.0, 18.0], [Vector3(30.0, 27.5, 12.0), 3.0, 18.0], [Vector3(17.0, 25.0, 14.0), 2.4, 17.0]]:
+		var ol := OmniLight3D.new()
+		ol.position = (f[0] as Vector3) + Vector3(0, Y0, 0)
+		ol.light_color = Color(1.0, 0.74, 0.46)
+		ol.light_energy = f[1]
+		ol.omni_range = f[2]
+		ol.light_specular = 0.15
+		add_child(ol)
+
+func _turm_sperren(zu: Dictionary) -> void:
+	zu.s.append(Rect2(8.0, 18.2, 30.0, 2.9)); zu.s.append(Rect2(21.2, 20.0, 3.6, 4.4)); zu.s.append(Rect2(17.4, 21.6, 1.2, 2.4)); zu.s.append(Rect2(27.4, 21.6, 1.2, 2.4))
+	zu.w.append(Rect2(-10.0, 18.2, 15.7, 2.9)); zu.w.append(Rect2(-2.6, 21.6, 1.2, 2.4))
+	zu.o.append(Rect2(-10.0, 19.3, 4.2, 1.8)); zu.o.append(Rect2(7.6, 23.2, 16.4, 2.9)); zu.o.append(Rect2(11.4, 26.6, 1.2, 2.4)); zu.o.append(Rect2(19.4, 26.6, 1.2, 2.4)); zu.o.append(Rect2(14.4, 25.0, 3.2, 4.0))
+	zu.n.append(Rect2(32.6, 24.2, 5.4, 1.9)); zu.n.append(Rect2(35.0, 25.0, 2.6, 3.6))
+	for y in [0.0, 5.0, 15.0]:                                   # Türen des Lastenaufzugs
+		zu.n.append(Rect2(35.0, y, 2.6, 3.4))
+	for k in 14:
+		var t := 5.0 * (k + 1) / 14.0
+		zu.w.append(Rect2(18.5 - k, 14.2 + t, 1.0, 2.0)); zu.o.append(Rect2(-6.0 + k, 19.2 + t, 1.0, 2.0))
+
+# Kette von der Decke (oben = Deckenhöhe) bis zum Punkt p
+func _haengekette(p: Vector3, oben: float) -> void:
+	var n := int((oben - p.y) / 0.22)
+	for k in n:
+		_kett.append(Transform3D(Basis(Vector3.UP, PI / 2 if k % 2 else 0.0) * Basis(Vector3.BACK, PI / 2) * Basis.from_scale(Vector3.ONE * 2.2), p + Vector3(0, 0.22 * k + 0.1, 0)))
+
+var _kett: Array = []
+
+# schräges Geländer an einer Treppe (Stäbe senkrecht); Kollision macht die Treppe selbst
+func _rail_schraeg(a: Vector3, b: Vector3) -> void:
+	var d := b - a
+	var l := d.length()
+	var eben := Vector2(d.x, d.z).length()
+	var bas := Basis(Vector3.UP, -atan2(d.z, d.x)) * Basis(Vector3.BACK, atan2(d.y, eben))
+	_lauf.append(Transform3D(bas * Basis.from_scale(Vector3(l, 1.0, 1.0)), (a + b) / 2.0 + Vector3(0, 1.15, 0)))
+	var gerade := Basis(Vector3.UP, -atan2(d.z, d.x))
+	for k in 5:
+		_pfo.append(Transform3D(gerade, a + d * clampf(k / 4.0, 0.02, 0.98) + Vector3(0, 0.17, 0)))
+	for k in range(1, 56):
+		if k % 14 != 0:
+			_bal.append(Transform3D(gerade, a + d * (k / 56.0) + Vector3(0, 0.2, 0)))
 
 const INSELN := [Vector3(24, 7.5, 4), Vector3(24, 6.3, 13), Vector3(19.5, 11.6, -4.6), Vector3(29, 8.8, -4.6)]
 const INSEL_LUECKEN := [[true, true, true, true], [true, true, false, false], [true, false, true, false], [false, true, true, false]]
 
 var bilder_treppen: Array = []      # Transform3D aller Bilder im Treppenhaus
-func _haenge(rng: RandomNumberGenerator, fl: Array, zu: Array) -> void:
+func _haenge(rng: RandomNumberGenerator, fl: Array, zu: Array, dicht := 1.0) -> void:
 	var fertig: Array = []
 	var flaeche: float = (fl[2] - fl[1]) * (fl[4] - fl[3])
 	for stufe in [[1.75, 0.035], [1.3, 0.09], [0.95, 0.22], [0.68, 0.35], [0.5, 0.4]]:
-		var soll := int(ceilf(flaeche * float(stufe[1]) * 0.75))
+		var soll := int(ceilf(flaeche * float(stufe[1]) * 0.75 * dicht))
 		for versuch in soll * 7:
 			if soll <= 0:
 				break
@@ -1507,6 +1611,8 @@ func _rail_flush() -> void:
 	viele("Baluster", _bal)
 	viele("Gelaenderpfosten", _pfo)
 	viele("Handlauf", _lauf)
+	viele("Kettenglied", _kett)
+	_kett = []
 	_bal = []; _pfo = []; _lauf = []
 
 func _rail_x(x: float, za: float, zb: float, y: float) -> void:
@@ -1827,7 +1933,7 @@ func sink_k(i: int, k: float) -> void:
 
 # ---------------- Zonen + Karte ----------------
 func zone_of(p: Vector3) -> String:
-	if p.y > -20.0:
+	if p.y > -5.0:
 		return ""
 	if p.y < -200.0:
 		return "turm" if p.y > Grounds.Y + 55.0 else "gelaende"
