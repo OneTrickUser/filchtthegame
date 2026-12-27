@@ -108,9 +108,10 @@ func _kreuzgang() -> void:
 	var fu: Array = []
 	for i in 5:
 		fu.append([Vector3(65.5, 3.7, -23.0 - i * 8.0), 1.5, 8.0, Color(1.0, 0.86, 0.66)])
+	fu.append([Vector3(66.4, 2.9, -21.6), 2.2, 6.0, Color(1.0, 0.88, 0.70)])
 	fu.append([Vector3(65.5, 3.4, -56.0), 2.4, 7.0, Color(1.0, 0.90, 0.74)])
 	a.raumlicht("gang", Color(0.42, 0.37, 0.31), 1.25, fu)
-	a.door_mesh(Vector3(65.5, 0, RAUM.end.y - 0.06), PI, 1.3, 2.3, "buero")
+	a.door_mesh(Vector3(65.5, 0, RAUM.end.y - 0.06), PI, 1.3, 2.3, "bibliothek")
 	a.teppich(Vector3(65.5, 0.012, -39.0), 34.0, 1.7, 0.0, Color(0.16, 0.05, 0.04), Color(0.13, 0.09, 0.05))
 	for z in [-22.4, -27.2, -31.7, -36.2, -40.8, -45.2, -49.7, -54.6]:
 		for x in [62.16, 68.84]:
@@ -199,7 +200,7 @@ func _tafel_bauen(i: int) -> void:
 		l.position = s[0]
 	var li := SpotLight3D.new()              # Streiflicht aufs Bild
 	li.light_color = Color(1.0, 0.92, 0.78)
-	li.light_energy = 2.6
+	li.light_energy = 2.0
 	li.spot_range = 7.0
 	li.spot_angle = 52.0
 	li.spot_attenuation = 0.7
@@ -232,6 +233,7 @@ func _verdrecken(i: int) -> void:
 	T.r = R
 	T.fertig = false
 	T.neu = true
+	_hochladen.call_deferred(T)
 	T.mat.set_shader_parameter("wach", 0.0)
 	match ORTE[i][3]:
 		"schlamm":
@@ -327,12 +329,14 @@ func _erlass() -> void:
 	um.set_solid(false)
 	await ui.show_card("Bonusgeschichte", "Frühjahrsputz", "März 1996. Hinter dem Wandteppich im dritten Stock.", 3.6 if not schnell else 0.1)
 	g.cine_begin()
-	g.cine_shot(Vector3(67.4, Y0 + 1.6, -23.4), Vector3(65.5, Y0 + 1.25, -20.8), 46.0)
+	g.cine_shot(Vector3(68.5, Y0 + 1.62, -21.5), Vector3(65.5, Y0 + 1.28, -20.95), 44.0)
 	ui.fade(0.0, 0.6)
 	await _sag([["umbridge", "Chrm, chrm. Erlass Nummer siebenundsiebzig, Argus: An dieser Schule arbeiten ab morgen nur noch Hexen und Zauberer."], ["filch", "Aber … ich bin seit dreiundzwanzig Jahren …"], ["umbridge", "Ein SQUIB. Ich weiß. So etwas hat es hier nie gegeben und wird es nie wieder geben."],
 		["filch", "Es gab IMMER Hausmeister!"], ["umbridge", "Mit Zauberstab, mein Lieber. Beweisen Sie mir bis heute Abend das Gegenteil. Sonst packen Sie Ihren kleinen Koffer. Hihi."]])
 	um.go([Vector3(65.5, Y0, -19.4)], 1.4)
-	g.cine_shot(Vector3(64.2, Y0 + 1.7, -24.6), Vector3(65.0, Y0 + 1.35, -20.6), 44.0)
+	g.filch.yaw = -2.5
+	g.place_actor(g.cat, Vector3(62.75, Y0 + 0.05, -23.6), -2.3)
+	g.cine_shot(Vector3(63.7, Y0 + 1.62, -24.2), Vector3(65.1, Y0 + 1.42, -21.7), 42.0)
 	await _sag([["filch", "Beweisen. Womit denn? Hier ist seit tausend Jahren keiner …"], ["norris", "Miau!"], ["filch", "Was kratzt du da an der Wand, meine Süße? Das ist nur Dreck. Alles hier ist nur …"]])
 	g.cine_shot(Vector3(65.6, Y0 + 1.9, -23.4), Vector3(62.1, Y0 + 2.0, -25.2), 50.0)
 	await _sag([["filch", "… Da ist was DRUNTER."], ["filch", "Mrs. Norris. Hol den Mopp. Nein, bleib. ICH hol den Mopp."]])
@@ -352,7 +356,7 @@ func _hin(i: int) -> void:
 	_tafel("[b]Der Kreuzgang der Gründer[/b]\nBild %d von 8" % (i + 1))
 	_marke("bild", ziel + Vector3.UP * Y0, 2.4)
 	var it := _it({ "pos": ziel + Vector3.UP * Y0, "r": 1.9, "immer": true, "label": "Bild %d putzen" % (i + 1), "on_done": func(): z.da = true })
-	if schnell:
+	if schnell or auto:
 		z.da = true
 	while not z.da:
 		await _bild()

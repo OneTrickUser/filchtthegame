@@ -35,7 +35,7 @@ void fragment() {
 	float staub = smoothstep(0.02, 0.85, m.r + (n1 - 0.5) * 0.5 * step(0.01, m.r) + (n2 - 0.5) * 0.22 * step(0.01, m.r));
 	float kruste = smoothstep(0.30, 0.52, m.g + (n2 - 0.5) * 0.30 * step(0.02, m.g));
 	float fleck = smoothstep(0.28, 0.46, m.a + (n2 - 0.5) * 0.16 * step(0.02, m.a));
-	vec3 russ = mix(vec3(0.050, 0.040, 0.030), vec3(0.135, 0.110, 0.080), n1);
+	vec3 russ = mix(vec3(0.022, 0.017, 0.013), vec3(0.075, 0.058, 0.040), n1);
 	vec3 dreck = mix(vec3(0.060, 0.036, 0.020), vec3(0.165, 0.105, 0.058), n2);
 	c = mix(c, c * 0.55 + russ * 0.4, min(1.0, staub * 1.3));
 	c = mix(c, russ, staub * 0.93);

@@ -25,7 +25,7 @@ class Cards:
     def put(s, p, mat):
         if s.P: p.add(np.concatenate(s.P), np.concatenate(s.T), np.concatenate(s.U), np.concatenate(s.W), mat, nrm=np.concatenate(s.N), ao=False, col=np.concatenate(s.C))
 # Stil: Länge (rel. Kopf), Anheben, Schwerkraft, Lagen-Dicke, Karten, Breite, Locken (Weite, Frequenz), Kämmrichtung
-ST = {"mop": ((.06, .115), .22, .13, .013, 1500, .010, (.12, 7), "mop"), "side": ((.05, .10), .10, .20, .008, 1500, .009, (.03, 6), "side"), "slick": ((.09, .15), .05, .15, .004, 1100, .011, (.01, 5), "slick"), "buzz": ((.012, .018), .6, .0, .002, 1100, .007, (0, 1), "ab"),
+ST = {"welle": ((.13, .20), .42, .10, .020, 1700, .012, (.20, 9), "slick"), "mop": ((.06, .115), .22, .13, .013, 1500, .010, (.12, 7), "mop"), "side": ((.05, .10), .10, .20, .008, 1500, .009, (.03, 6), "side"), "slick": ((.09, .15), .05, .15, .004, 1100, .011, (.01, 5), "slick"), "buzz": ((.012, .018), .6, .0, .002, 1100, .007, (0, 1), "ab"),
     "straight": ((.30, .40), .05, .34, .009, 1150, .016, (.015, 4), "part"), "vorhang": ((.17, .22), .05, .34, .008, 1000, .015, (.015, 4), "part"), "wild_lang": ((.24, .36), .45, .15, .034, 1050, .017, (.16, 10), "part"), "bob": ((.15, .19), .08, .32, .010, 850, .016, (.02, 5), "part"), "curly": ((.07, .12), .55, .06, .022, 1050, .014, (.42, 17), "mop"), "locken": ((.26, .42), .6, .12, .055, 1150, .018, (.40, 15), "part"),
     "wild": ((.08, .15), .7, .05, .034, 850, .013, (.15, 8), "ab"), "zottel": ((.24, .38), .7, .12, .060, 1300, .020, (.28, 11), "part"), "alt_lang": ((.42, .56), .06, .30, .012, 850, .017, (.05, 5), "part"), "thin": ((.05, .09), .15, .15, .005, 420, .011, (.02, 5), "side"), "spiky": ((.05, .09), 1.4, .0, .030, 620, .012, (.05, 7), "ab"), "bun": ((.12, .16), .10, .03, .010, 1000, .014, (.01, 5), "slick"), "dutt": ((.10, .135), .03, .10, .005, 1700, .016, (.02, 5), "part"), "pony": ((.12, .17), .06, .02, .007, 1000, .014, (.01, 5), "slick"), "zoepfe": ((.11, .16), .02, .0, .005, 1500, .013, (.01, 5), "zopf")}
 def haare(s, st):
@@ -44,7 +44,7 @@ def haare(s, st):
         elif comb == "zopf": cb = nz(np.array([sg * .092 * hk, s.ey - .030 * hk, s.ez - .135 * hk]) - r) + np.array([0, .10, -.05]) * (q[1] > .03)
         elif comb == "part": cb = np.array([sg * (.95 if q[1] > .06 else .25), -.15 if q[1] > .06 else -.9, -.55 if front else -.25])
         else: cb = np.array([0, -.35, -.2]) + s.rng.normal(size=3) * .35
-        d = nz(nn * lift + nz(cb)); p = r + nn * .001; pts = [p.copy()]; ph = s.rng.random() * 6.28; e1 = nz(np.cross(d, Y + X * .1)); e2 = nz(np.cross(d, e1)); m = max(3, int(L / seg)); face = comb in ("part",)
+        d = nz(nn * lift + nz(cb)); p = r + nn * .001; pts = [p.copy()]; ph = s.rng.random() * 6.28 if st != "welle" else q[0] * 14 + s.rng.normal() * .35; e1 = nz(np.cross(d, Y + X * .1)); e2 = nz(np.cross(d, e1)); m = max(3, int(L / seg)); face = comb in ("part",)
         for k in range(m):
             t = k * seg / hk; d = d * 1. + np.array([0, -grav, 0]) + (nz(cb) * .12 if k < 6 else 0) + (e1 * math.cos(ph + t * cf * 6.28) + e2 * math.sin(ph + t * cf * 6.28)) * ca + s.rng.normal(size=3) * .02; d = nz(d); p = p + d * seg; mg = (.004 + lay * thick * min(1, k / 4)) * hk
             if p[1] > s.ey - .16 * hk: p = push(b, p, mg, hc)

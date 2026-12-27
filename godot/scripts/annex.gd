@@ -20,6 +20,7 @@ const ROOMS := {
 	"schach": { "r": Rect2(-78, -12, 22, 24), "h": 9.0, "title": "Unter der Falltür · Riesenschach" },
 	"gericht": { "r": Rect2(-82, -52, 20, 20), "h": 9.0, "title": "Zaubereiministerium · Gerichtssaal Zehn" },
 	"rosa": { "r": Rect2(-96, -50, 8, 7), "h": 3.4, "title": "Büro der Großinquisitorin" },
+	"theater": { "r": Rect2(80, -20, 20, 25), "h": 9.0, "title": "Hinter der Bühne" },
 	"gang": { "r": Rect2(62, -60, 7, 41), "h": 4.6, "title": "Der Kreuzgang der Gründer" },
 	"speise": { "r": Rect2(62, -12, 9, 14), "h": 4.2, "title": "Das kleine Speisezimmer" },
 	"verboten": { "r": Rect2(25, 25, 11, 17.5), "h": 4.6, "y": 15.0, "title": "Der verbotene Korridor" },

@@ -478,6 +478,7 @@ const BONUS := [
 	[KISTEN, "Seifenkistenrennen", "1995. Bergab nach Hogsmeade gegen Hagrid, Draco und eine Badewanne mit Raketen.", "seifenkiste", "%d von 100"],
 	[ZELT, "Platzwart", "Quidditch-Weltmeisterschaft 1994. Hunderttausend Zauberer, fünf Klos, ein Filch.", "platzwart", "%d von 100"],
 	[PROZESS, "Einspruch!", "Mrs. Norris steht vor dem Zaubergamot. Ihr Anwalt hat einen Mopp.", "prozess", "%d von 100"],
+	[BUEHNE, "Vorhang auf!", "Februar 1993. Lockhart spielt sein Leben, Filch macht Donner, Nebel und Licht.", "vorhang", "%d von 100"],
 	[PUTZ, "Frühjahrsputz", "März 1996. Unter tausend Jahren Dreck warten acht Wandbilder und ein Beweis.", "putz", "%d von 100"],
 	[ALLEIN, "Filch allein zu Haus", "Heiligabend 1993. Alle haben Filch vergessen. Nur zwei Einbrecher nicht.", "allein", "%d von 100"],
 	[SILVESTER, "Silvester 1999", "Abendessen für fünf, ein Käfer frisst das Jahr, und um Mitternacht muss die Zahl stimmen.", "silvester", "%d von 100"],
@@ -492,9 +493,9 @@ func _bonus() -> void:
 	var p := _progress()
 	var pa := PanelContainer.new()
 	pa.add_theme_stylebox_override("panel", ui.parchment(0.98))
-	ui.place(pa, Control.PRESET_CENTER, -760, -385, 760, 385)
+	ui.place(pa, Control.PRESET_CENTER, -760, -425, 760, 425)
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 12)
+	v.add_theme_constant_override("separation", 8)
 	pa.add_child(v)
 	var ti: Label = ui.lbl(40, Color(0.45, 0.15, 0.08), ui.font_b)
 	ti.text = "Bonusgeschichten und Extras"
@@ -503,22 +504,22 @@ func _bonus() -> void:
 	var gr := GridContainer.new()
 	gr.columns = 3
 	gr.add_theme_constant_override("h_separation", 14)
-	gr.add_theme_constant_override("v_separation", 10)
+	gr.add_theme_constant_override("v_separation", 8)
 	v.add_child(gr)
 	for i in BONUS.size():
 		var e: Array = BONUS[i]
 		var b: Button = ui.button("", "")
-		b.custom_minimum_size = Vector2(486, 134)
+		b.custom_minimum_size = Vector2(486, 118)
 		b.pressed.connect(func(): ui.choice_made.emit(i))
 		gr.add_child(b)
-		var r: RichTextLabel = ui.rich(18, Color(0.2, 0.14, 0.08))
+		var r: RichTextLabel = ui.rich(17, Color(0.2, 0.14, 0.08))
 		r.set_anchors_preset(Control.PRESET_FULL_RECT)
-		r.offset_left = 140; r.offset_right = -8; r.offset_top = 6
+		r.offset_left = 122; r.offset_right = -6; r.offset_top = 4
 		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		var wert = p.get(e[3])
 		if e[3] == "schicht":
 			wert = null if p.get("schicht", []).is_empty() else p.schicht[0].p
-		r.text = "[font_size=25][color=#7a1c10][b]%s[/b][/color][/font_size]\n%s\n[font_size=16][i]%s[/i][/font_size]" % [e[1], e[2], "Noch nicht gespielt" if wert == null else "Bestwert: " + e[4] % int(wert)]
+		r.text = "[font_size=23][color=#7a1c10][b]%s[/b][/color][/font_size]\n%s\n[font_size=15][i]%s[/i][/font_size]" % [e[1], e[2], "Noch nicht gespielt" if wert == null else "Bestwert: " + e[4] % int(wert)]
 		b.add_child(r)
 		var bi := TextureRect.new()       # Bild aus dem Spiel (assets/bilder/bonus.jpg, drei Spalten zu 256 px)
 		var at := AtlasTexture.new()
@@ -527,7 +528,7 @@ func _bonus() -> void:
 		bi.texture = at
 		bi.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		bi.position = Vector2(7, 7)
-		bi.size = Vector2(120, 120)
+		bi.size = Vector2(104, 104)
 		bi.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(bi)
 		if i == 0:
@@ -622,6 +623,7 @@ const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
 const ERSTTAG := 95       # Der erste Tag (Bonusgeschichte 1973), ebenso
 const EINKAUF := 94       # Einkaufstag in der Winkelgasse (Bonusgeschichte), ebenso
+const BUEHNE := 86        # Vorhang auf! (Bonusgeschichte, Valentinstag 1993), ebenso
 const PUTZ := 87          # Frühjahrsputz (Bonusgeschichte, März 1996), ebenso
 const ALLEIN := 88        # Filch allein zu Haus (Bonusgeschichte, Heiligabend 1993), ebenso
 const KISTEN := 89        # Seifenkistenrennen (Bonusspiel), ebenso
@@ -701,9 +703,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		start_step = 0
 		await chapter_ref.run()
 		return
-	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER, PROZESS, ALLEIN, PUTZ]:
+	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER, PROZESS, ALLEIN, PUTZ, BUEHNE]:
 		load_level("castle")
-		chapter_ref = Putz.new(self) if ch == PUTZ else AlleinZuHaus.new(self) if ch == ALLEIN else Prozess.new(self) if ch == PROZESS else Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
+		chapter_ref = Vorhang.new(self) if ch == BUEHNE else Putz.new(self) if ch == PUTZ else AlleinZuHaus.new(self) if ch == ALLEIN else Prozess.new(self) if ch == PROZESS else Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -1626,6 +1628,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == ZELT:
 		ui.toast("Überspringen? Das versuchen die Leute an der Kloschlange auch.", 2.0)
+		return false
+	if chapter == BUEHNE:
+		ui.toast("Überspringen? Die Vorstellung läuft! PSST!", 2.0)
 		return false
 	if chapter == PUTZ:
 		ui.toast("Überspringen? Dreck überspringt man nicht. Dreck macht man WEG.", 2.0)

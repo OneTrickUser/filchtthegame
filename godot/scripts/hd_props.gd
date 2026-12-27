@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -488,6 +488,9 @@ static func material(nm: String) -> Material:
 			"Schotten": m = _p(Color(1, 1, 1), "brown_leather", 3.2, 0.95, 0.25); m.albedo_texture = _schotten(); m.uv1_world_triplanar = false
 			"Borsten": m = _s(Color(0.62, 0.54, 0.38), 0.9)
 			"Fell_Braun": m = _p(Color(0.17, 0.10, 0.06), "brown_leather", 5.0, 1.0, 1.4)
+			"Pappe_Braun", "Pappe_Gruen", "Pappe_Hellgruen", "Pappe_Rot", "Pappe_Weiss", "Pappe_Grau", "Pappe_Gelb", "Pappe_Ocker":
+				m = _p({ "Pappe_Braun": Color(0.24, 0.13, 0.06), "Pappe_Gruen": Color(0.08, 0.24, 0.07), "Pappe_Hellgruen": Color(0.26, 0.48, 0.14), "Pappe_Rot": Color(0.60, 0.05, 0.03), "Pappe_Weiss": Color(0.80, 0.79, 0.74), "Pappe_Grau": Color(0.52, 0.55, 0.60), "Pappe_Gelb": Color(0.88, 0.72, 0.28), "Pappe_Ocker": Color(0.62, 0.45, 0.14) }[nm], "painted_plaster_wall", 1.6, 0.9, 0.5)
+			"Glas_Hell": m = _p(Color(1.0, 0.93, 0.78), "painted_plaster_wall", 1.0, 0.15, 0.0); m.emission_enabled = true; m.emission = Color(1.0, 0.86, 0.6); m.emission_energy_multiplier = 1.4
 			"Zink": m = _p(Color(0.42, 0.44, 0.45), "rusty_metal_02", 2.6, 0.5, 0.3); m.metallic = 0.8
 			"Seife": m = _s(Color(0.85, 0.9, 0.95, 0.35), 0.05); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.rim_enabled = true; m.rim = 0.9
 			"Gefieder": m = _p(Color(0.42, 0.34, 0.24), "wool_boucle", 8.0, 0.95, 1.0)
