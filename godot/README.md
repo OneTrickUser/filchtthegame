@@ -31,6 +31,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   Schleimen, ehrlich sein oder ganz Filch bleiben: Jede Antwort hat Folgen für Sickel, Schüler und Lehrer
 - **Tagebuch** (Notizbuch, Reiter „Tagebuch“): Jeden Abend schreibt Filch auf, was an dem Tag wirklich passiert ist
 - **Angeln am Schwarzen See** (freies Spiel, sobald die Geschichte des Jahres durch ist): Hinterm Bootshaus auf dem Steg. E halten zum Ausholen, loslassen zum Werfen, warten, bis der Schwimmer GANZ weg ist, dann kurbeln und die Schnur im grünen Bereich halten. Sechs Würmer am Tag, 18 verschiedene Fänge, und Fisch im Eimer lohnt sich.
+- **Besen-Hauptuntersuchung** (freies Spiel ab Jahr 2, tagsüber, Ständer beim Feldtor): Madam Hooch lässt zehn Schulbesen prüfen, einen am Tag. Durch zwanzig Ringe über See, Quidditch-Feld, Schloss und Hagrids Schornstein fliegen, merken, was dem Besen fehlt (Schluckauf, Höhenangst, Heimweh …), dann den Mängelbericht ausfüllen. Ab drei geprüften Besen gibt es **Freiflüge** über die ganzen Ländereien, samt entlaufenem Schnatz. Steuerung: Laufen fliegt in Blickrichtung, Springen höher, Schleichen tiefer, Rennen schneller
 - **Eigene Hausordnung** (freies Spiel ab Jahr 2): Jeden Tag darf Filch vor dem Büro EINE eigene Regel aufhängen, zum Beispiel „Hüpfen verboten“.
   Die Schüler halten sich dran. Auf ihre Art. Wer dagegen verstößt, zahlt Bußgeld
 - **Kommissar Filch** (freies Spiel ab Jahr 2): kleine Kriminalfälle. Drei Spuren sichern, fünf Verdächtige verhören, Schuhe messen,

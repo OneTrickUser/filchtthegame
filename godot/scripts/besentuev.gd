@@ -247,6 +247,7 @@ func freiflug() -> void:
 	g.ui.tip("Freiflug! " + ("Irgendwo hier fliegt der [b]Übungsschnatz[/b] herum, den Madam Hooch seit 1987 sucht. " if jagd else "") + "Landen mit [b]%s[/b]." % g.settings.name_von("interact"), 7.0)
 	var ab := false
 	var warte := 1.0
+	var vorher := true
 	while not ab and not g.downed and is_inside_tree():
 		var dt: float = minf(g.get_process_delta_time(), 0.05)
 		if g.state == "play":
@@ -260,8 +261,10 @@ func freiflug() -> void:
 				if d < 1.9:
 					_gefangen()
 			g.ui.set_objective(txt)
-			if warte <= 0.0 and (Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("skip")):
+			var taste := Input.is_action_pressed("interact") or Input.is_action_pressed("skip")
+			if warte <= 0.0 and taste and not vorher:
 				ab = true
+			vorher = taste
 		await g.get_tree().process_frame
 	if not is_inside_tree():
 		return

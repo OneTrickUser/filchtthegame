@@ -17,6 +17,8 @@ const TAGE := [
 	["fall", ["Einen Fall gelöst. Sie nennen mich jetzt Kommissar. Also: ICH nenne mich jetzt Kommissar.", "Heute jemanden ÜBERFÜHRT. Mit Lupe. Und mit Katze. Vor allem mit Katze."]],
 	["ht", ["Turnier! Monsieur Balai hat meinen Mopp „rustikal“ genannt. Ich habe seinen Schnurrbart „vorübergehend“ genannt."]],
 	["peeves_boss", ["Peeves BESIEGT. Mit eigenen Händen. Ich habe danach allein getanzt. Zwei Takte."]],
+	["bt_schnatz", ["Den Übungsschnatz gefangen. Ich. ARGUS FILCH. Mit den bloßen Händen. Potter hat zugeschaut, glaub ich. Hoff ich."]],
+	["bt", ["Einen Schulbesen geprüft. Von oben sieht das Schloss fast sauber aus.", "Geflogen. Freiwillig wäre übertrieben. Aber KEINER hat es gesehen, das ist die Hauptsache."]],
 	["an_freund", ["Dem Riesenkraken einen Fisch gegeben. Er hat ihn angenommen. Mit ANSTAND. Bei dem lernt keiner was, der bringt es schon mit."]],
 	["an_n", ["Am See gesessen. Rute, Kiste, Mrs. Norris. Zwanzig Minuten lang hat keiner meinen Namen gerufen.", "Geangelt. Der See ist voll. Nicht mit Fisch."]],
 	["sprechtag", ["Elternsprechtag. Jetzt weiß ich endlich, WOHER die das haben.", "Drei Eltern hatte ich im Büro. Der Stuhl ist noch warm. Ich fasse ihn nicht an."]],
