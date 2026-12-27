@@ -37,6 +37,8 @@ const SPEAKERS := {
 	"krum": ["Viktor Krum", Color(0.85, 0.4, 0.35)],
 	"dame": ["Die fette Dame", Color(0.95, 0.6, 0.75)],
 	"dobby": ["Dobby", Color(0.7, 0.8, 0.6)],
+	"koch": ["Tilly, Küchenchef", Color(0.85, 0.75, 0.55)],
+	"winky": ["Winky", Color(0.75, 0.8, 0.95)],
 	"neville": ["Neville Longbottom", Color(0.75, 0.6, 0.45)],
 	"tonks": ["Nymphadora Tonks", Color(0.95, 0.5, 0.8)],
 	"umbridge": ["Dolores Umbridge (Schulrat)", Color(1.0, 0.65, 0.78)],

@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -252,6 +252,40 @@ static func material(nm: String) -> Material:
 			"Spinnenleib": m = _p(Color(0.075, 0.055, 0.042), "wool_boucle", 2.4, 0.8, 1.2)
 			"Borste": m = _s(Color(0.12, 0.085, 0.06), 0.7); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Spinnfaden": m = _s(Color(0.85, 0.87, 0.92, 0.55), 0.35); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Putz_Rauch": m = _p(Color(0.56, 0.50, 0.42), "plastered_stone_wall", 0.45, 0.95, 1.2)
+			"Zinn": m = _p(Color(0.46, 0.46, 0.45), "rusty_metal_02", 2.4, 0.45, 0.2); m.metallic = 0.9
+			"Klinge": m = _s(Color(0.7, 0.71, 0.73), 0.22); m.metallic = 1.0
+			"Keramik_Blau": m = _s(Color(0.10, 0.19, 0.34), 0.16); m.clearcoat_enabled = true; m.clearcoat = 0.6; m.clearcoat_roughness = 0.08
+			"Keramik_Braun": m = _s(Color(0.25, 0.11, 0.045), 0.2); m.clearcoat_enabled = true; m.clearcoat = 0.6; m.clearcoat_roughness = 0.1
+			"Keramik_Weiss": m = _s(Color(0.80, 0.77, 0.70), 0.18); m.clearcoat_enabled = true; m.clearcoat = 0.5; m.clearcoat_roughness = 0.08
+			"Stein_Hell_K": m = _p(Color(0.52, 0.49, 0.43), "rock_face_03", 0.6, 0.85, 0.5)
+			"Fliesen_K": m = _s(Color(0.70, 0.70, 0.64), 0.14); m.clearcoat_enabled = true; m.clearcoat = 0.4
+			"Fliesen_Blau": m = _s(Color(0.12, 0.22, 0.42), 0.12); m.clearcoat_enabled = true; m.clearcoat = 0.4
+			"Moertel_K": m = _s(Color(0.34, 0.31, 0.27), 0.95)
+			"Rinde": m = _p(Color(0.24, 0.17, 0.11), "bark_brown_02", 2.0, 1.0, 1.4)
+			"Zwiebel": m = _p(Color(0.52, 0.25, 0.07), "painted_plaster_wall", 5.0, 0.38, 0.3)
+			"Mehl": m = _s(Color(0.86, 0.83, 0.76), 1.0)
+			"Teig": m = _p(Color(0.78, 0.66, 0.46), "painted_plaster_wall", 5.0, 0.75, 0.25); m.rim_enabled = true; m.rim = 0.2
+			"Ei": m = _s(Color(0.72, 0.52, 0.36), 0.55)
+			"Eintopf": m = _p(Color(0.33, 0.13, 0.035), "painted_plaster_wall", 8.0, 0.16, 0.8)
+			"Sirup": m = _s(Color(0.50, 0.17, 0.02), 0.07); m.clearcoat_enabled = true
+			"Kuerbissaft": m = _s(Color(0.78, 0.33, 0.03), 0.06); m.clearcoat_enabled = true
+			"Schaum": m = _s(Color(0.88, 0.90, 0.92), 0.35); m.rim_enabled = true; m.rim = 0.6
+			"Leinen_K": m = _p(Color(0.62, 0.58, 0.49), "wool_boucle", 6.0, 0.95, 0.5)
+			"Korken": m = _s(Color(0.42, 0.27, 0.14), 0.95)
+			"Stoff_Kariert": m = _p(Color(0.45, 0.07, 0.06), "poly_wool_herringbone", 9.0, 0.95, 0.6)
+			"Glas_Rot": m = _s(Color(0.40, 0.02, 0.025), 0.05); m.clearcoat_enabled = true; m.metallic_specular = 0.8
+			"Glas_Gelb": m = _s(Color(0.70, 0.40, 0.04), 0.05); m.clearcoat_enabled = true; m.metallic_specular = 0.8
+			"Glas_Gruen": m = _s(Color(0.16, 0.24, 0.05), 0.05); m.clearcoat_enabled = true; m.metallic_specular = 0.8
+			"Glas_Braun": m = _s(Color(0.17, 0.07, 0.02), 0.05); m.clearcoat_enabled = true; m.metallic_specular = 0.8
+			"Kaeserinde": m = _p(Color(0.62, 0.38, 0.10), "painted_plaster_wall", 4.0, 0.55, 0.6)
+			"Kaese": m = _s(Color(0.80, 0.56, 0.17), 0.45)
+			"Kohl": m = _p(Color(0.24, 0.38, 0.12), "brown_leather", 5.0, 0.5, 0.8)
+			"Wurst_Pelle": m = _p(Color(0.30, 0.075, 0.04), "brown_leather", 6.0, 0.32, 0.7); m.clearcoat_enabled = true; m.clearcoat = 0.3
+			"Tuch_Haus": m = _p(Color(0.36, 0.03, 0.04), "poly_wool_herringbone", 3.0, 0.95, 0.6); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Tuch_Kante": m = _p(Color(0.72, 0.5, 0.16), "poly_wool_herringbone", 6.0, 0.6, 0.5)
+			"Wolle_Lila": m = _p(Color(0.28, 0.10, 0.34), "wool_boucle", 7.0, 1.0, 1.4)
+			"Wolle_Gelb": m = _p(Color(0.78, 0.54, 0.12), "wool_boucle", 7.0, 1.0, 1.4)
 			"Reisig": m = _p(Color(0.30, 0.20, 0.10), "hessian_230", 5.0, 0.9)
 			"Schiefer": m = _p(Color(0.055, 0.065, 0.06), "rock_face_03", 0.9, 0.85, 0.25)
 			"Kreide": m = _s(Color(0.88, 0.87, 0.82), 0.95)

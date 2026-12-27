@@ -6,3 +6,4 @@ export/
 export-real/
 export-hd/
 godot/tools/.cache/
+__pycache__/

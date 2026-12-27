@@ -16,6 +16,7 @@ const ROOMS := {
 	"duell": { "r": Rect2(44, 9, 6, 14), "h": 3.6, "y": 5.0, "title": "Besenkammer · Duellierclub für Squibs" },
 	"schlafsaal": { "r": Rect2(12, 25, 12, 9), "h": 3.6, "y": 15.0, "title": "Schlafsaal der Erstklässler" },
 	"wuensche": { "r": Rect2(-49, 30, 18, 28), "h": 13.0, "title": "Der Raum der Wünsche" },
+	"kueche": { "r": Rect2(-49, -12, 17, 22), "h": 5.7, "title": "Die Schlossküche" },
 	"verboten": { "r": Rect2(25, 25, 11, 17.5), "h": 4.6, "y": 15.0, "title": "Der verbotene Korridor" },
 }
 
@@ -115,6 +116,7 @@ const BRUCH_X := -21.0
 const BRUCH_B := 1.75        # halbe Breite
 const BRUCH_H := 4.0
 var bruch_stueck: MeshInstance3D
+var obstbild: Node3D          # Gemälde neben der Kerkertür, dahinter liegt die Küche
 
 # Brocken aus der Wand schlagen: Tür samt Rahmen weg, gezackter Rand aus Bruchsteinen, Schutt am Boden.
 # mitte = Boden unter der Tür, raus = Richtung, in die die Steine fliegen
@@ -1254,6 +1256,7 @@ func _build_stairs() -> void:
 	_rail_x(PIT.end.x - 0.05, PIT.position.y, PIT.end.y, 0.0)
 	treppen_kerker_door = door_mesh(Vector3(11.5, -PIT_D, -9.94), 0.0, 1.8, 2.6, "kerker")
 	sign_text("Kerker", Vector3(11.5, -PIT_D + 4.1, -9.85), 0.0, 30)
+	obstbild = Kueche.gemaelde(self)
 	# feste Treppe an der Südwand: vom Boden (x 19) hinauf zum Ostabsatz (x 33, y 5)
 	for k in 14:
 		solid(19.0 + k, 20.0 + k, -10.0, -7.5, 0.0, 5.0 * (k + 1) / 14.0, M.slab)

@@ -76,6 +76,15 @@ def cloth(P, Q, pin, cP, cT, frames=36, bend=.9):
         e = o.evaluated_get(bpy.context.evaluated_depsgraph_get()); me = e.to_mesh(); return np.array([[v.co.x, v.co.z, -v.co.y] for v in me.vertices])
     return cached("robe", (P, Q, pin, cP, frames, bend, "v3"), go)
 
+def hautfleck(P, uv, s):      # gleichmäßig helle Stelle der Hauttextur, weit weg vom Rand der UV-Inseln
+    from PIL import Image
+    b = np.asarray(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets/leute/haut_farbe.jpg")).convert("L").resize((512, 512))).astype(float); best = (-1e9, None)
+    for i in np.where((P[:, 1] < s.waist) & (P[:, 1] > s.knee))[0][::7]:
+        x, y = uv[i] * 511; x, y = int(x), int(y)
+        for yy, f in ((y, 0), (511 - y, 1)):
+            if f == FLIPV and 14 < x < 497 and 14 < yy < 497: q = b[yy - 14:yy + 15, x - 14:x + 15]; w = q.min() - q.std() * 2; best = max(best, (w, i))
+    return uv[best[1]]
+FLIPV = 0
 class Person:
     def __init__(s, name, o):
         s.name, s.o = name, o; s.rng = np.random.default_rng(int(hashlib.md5(name.encode()).hexdigest()[:6], 16)); s.PR = []
@@ -111,10 +120,46 @@ class Person:
         for j, i in enumerate(ui): s.kd.insert(tuple(s.P[i]), j)
         s.kd.balance()
     def elf(s, V):
-        d = json.load(open(mh.MH + "/rigs/default.mhskel"))["joints"]; W = mh.weights(["head"], len(V))
-        for sx in (1, -1):      # riesige Ohren
-            e = V[USED & (np.sign(V[:, 0]) == sx)]; hy = V[d["head____head"]].mean(0)[1]; top = V[USED][:, 1].max(); hh = top - hy; q = USED & (V[:, 0] * sx > .47 * hh) & (V[:, 1] > hy + .02 * hh) & (V[:, 1] < hy + .55 * hh)
-            if q.any(): b = V[q]; x0 = (b[:, 0] * sx).min(); t = b[:, 0] * sx - x0; V[q] = np.stack([sx * (x0 + t * 6.5), b[:, 1] + t * 1.6, b[:, 2] - t * 1.2], 1)
+        # Hauself: großer Kopf auf dünnem Hals, riesige Augen, lange Nase, große Hände und Füße. Die Ohren kommen später eigens (ohren()).
+        o = s.o; bones, order = mh.skeleton(V); W = mh.weights(order, len(V)); J = lambda n: np.array(bones[n]["head"], float)
+        def zweig(n):
+            r = np.zeros(len(V))
+            for i, b in enumerate(order):
+                q = b
+                while q and q != n: q = bones[q]["parent"]
+                if q == n: r += W[:, i]
+            return np.clip(r, 0, 1)
+        for n, f in (("wrist.L", 1.35), ("wrist.R", 1.35), ("foot.L", 1.25), ("foot.R", 1.25)): c = J(n); V += zweig(n)[:, None] * (f - 1) * (V - c)
+        wk = zweig("head"); wn = np.clip(zweig("neck01") - wk, 0, 1); c = J("head"); K_ = o.get("elfkopf", 1.62); V += (wk[:, None] * (K_ - 1)) * (V - c)
+        ax = V * [0, 1, 0] + c * [1, 0, 1]; V += wn[:, None] * .30 * (ax - V)      # Hals dünner
+        bones, _ = mh.skeleton(V); hh = V[USED][:, 1].max() - c[1]; e = [np.array(bones["eye." + q]["head"], float) for q in "LR"]; ab = abs(e[0][0])
+        kopf = wk > .5
+        ohr = kopf & (np.abs(V[:, 0]) > .43 * hh) & (np.abs(V[:, 1] - e[0][1]) < .32 * hh)      # eigene Ohren anlegen: flach an den Kopf
+        V[ohr, 0] = np.sign(V[ohr, 0]) * (.43 * hh + (np.abs(V[ohr, 0]) - .43 * hh) * .25)
+        for q in e:      # Augen samt Lidern radial vergrößern
+            q = q + [np.sign(q[0]) * .02 * hh, 0, 0]; d = V - q; r = np.linalg.norm(d * [1, 1, .8], axis=1) / (ab * 1.30); w = np.clip(1 - r ** 3, 0, 1) ** 1.2 * wk; V += d * (w * o.get("elfauge", .85))[:, None]
+            d = V - q; r = np.linalg.norm(d * [.8, 1, .8], axis=1) / (ab * 1.25); w = np.clip(1 - r ** 2, 0, 1) ** .8 * wk * USED; V[:, 1] += d[:, 1] * w * o.get("elflid", 1.5)      # Lider weit auf (der Augapfel bleibt)
+        for sx in (1, -1):      # Sorgenfalten: innere Brauen hoch, äußere hinunter
+            for bx, h_ in ((.35, 1.), (1.75, -.6)): c_ = np.array([sx * ab * bx, e[0][1] + ab * .75, V[kopf][:, 2].max() - .12 * hh]); w = np.clip(1 - (np.linalg.norm((V - c_) * [1, 1, .6], axis=1) / (ab * .9)) ** 2, 0, 1) * wk * USED; V[:, 1] += w * h_ * o.get("elfsorge", .06) * hh
+        nz = kopf & (np.abs(V[:, 0]) < .03 * hh) & (V[:, 1] < e[0][1]) & (V[:, 1] > e[0][1] - .42 * hh); tip = V[nz][np.argmax(V[nz][:, 2])].copy(); d = V - tip; r = np.linalg.norm(d * [1.15, .8, .5], axis=1) / (.17 * hh); w = np.clip(1 - r ** 2, 0, 1) ** 1.5 * wk; lang, dick, tief = o.get("elfnase", (.22, 0., -.05)); V += w[:, None] * np.array([0, tief * hh, lang * hh]) + d * (w * dick)[:, None] * [1, 1, .7]
+    def ohren(s):
+        uvn = s.PR[0]["uv"]; P0 = s.PR[0]["P"]; u0 = hautfleck(P0, uvn, s); k = s.hk; L, B_, hang = s.o.get("elfohr", (.17, .058, .02))
+        q = USED & s.head_ & (np.abs(s.P[:, 1] - s.ey) < .03 * k); hw = np.percentile(np.abs(s.P[q][:, 0]), 99); zm = np.percentile(s.P[q][:, 2], 42)
+        for sx in (1, -1):
+            nT, nV = 22, 13; P = []; U = []
+            for a in range(nT):
+                t = a / (nT - 1); b = B_ * k * (.42 + .58 * np.sin(np.pi * min(1, t * 1.25 + .10)) if t < .45 else .985 * (1 - ((t - .45) / .55) ** 1.7) ** .85) + .0012; mx = hw - .014 * k + L * k * t; my = s.ey + .012 * k + .075 * k * t ** 1.2 - hang * k * t ** 3 * 2; mz = zm - .055 * k * t - .02 * k * t * t
+                for c in range(nV):
+                    v = -1 + 2 * c / (nV - 1); mu = .030 * k * (1 - t * .6) * (v * v - .35); rand = .008 * k * np.exp(-((abs(v) - .86) / .12) ** 2) * (1 - t); fal = .004 * k * np.sin(v * 7 + t * 3) * np.sin(np.pi * t)      # Muschel, Rand, Falten
+                    P.append([sx * (mx - .10 * k * mu), my + b * v + .012 * k * t, mz + mu + rand + fal]); U.append(u0 + np.array([.006 * v, .012 * t]))
+            P = np.array(P); T = []
+            for a in range(nT - 1):
+                for c in range(nV - 1): e = a * nV + c; T += [[e, e + 1, e + nV + 1], [e, e + nV + 1, e + nV]]
+            T = np.array(T); T = T if sx < 0 else T[:, ::-1]
+            if vnorm(P, T)[:, 2].mean() < 0: T = T[:, ::-1]
+            s.solid(P, T, np.array(U), np.repeat(s.bone(head=1.)[None], len(P), 0), "Haut", .0055 * k)
+        for q in s.PR[1:]:
+            if q["m"] == "Haut": q["ao"] = False; q["wear"][:] = 0; q["dirt"][:] = 0
     def near(s, P, k=5):
         W = np.zeros((len(P), len(s.order)), np.float32)
         for j, p in enumerate(P):
@@ -153,7 +198,7 @@ class Person:
     def koerper(s):
         if s.o.get("nackt"):      # Troll: grobe, knubbelige Haut
             d = textures.fbm(s.P * 5.5, 3) * .030 + np.maximum(0, .22 - textures.cells(s.P, 7.)) * .16; q = np.abs(s.P[:, 1] - s.ey) < .10 * s.hk; d[q & s.head_] *= .25; d[s.hand] *= .4; s.P = s.P + s.N * d[:, None]; s.N = vnorm(s.P, BT)
-        vis = USED if s.o.get("nackt") else (s.head_ & (s.P[:, 1] > s.neck - .06 * s.k) & ((np.abs(s.P[:, 0]) < .085 * s.k) | (s.P[:, 1] > s.kinn))) | s.hand; vi, uv, T = split(BODY); keep = vis[vi][T].any(1); T = T[keep]; u = np.unique(T); r = np.full(len(vi), -1); r[u] = np.arange(len(u)); s.add(s.P[vi[u]], r[T], uv[u], s.W[vi[u]], "Haut", 0, s.N[vi[u]])
+        vis = USED if s.o.get("nackt") or s.o.get("elf") else (s.head_ & (s.P[:, 1] > s.neck - .06 * s.k) & ((np.abs(s.P[:, 0]) < .085 * s.k) | (s.P[:, 1] > s.kinn))) | s.hand; vi, uv, T = split(BODY); keep = vis[vi][T].any(1); T = T[keep]; u = np.unique(T); r = np.full(len(vi), -1); r[u] = np.arange(len(u)); s.add(s.P[vi[u]], r[T], uv[u], s.W[vi[u]], "Haut", 0, s.N[vi[u]])
         Pe, PT, PF, _, _ = mh.fit_proxy(mh.MH + "/eyes/high-poly/high-poly.mhclo", s.Vraw); Pe = s.m(Pe); key, vl, tl = {}, [], []
         for vs, ts in tri([(v, t) for _, v, t in PF]):
             t = []
@@ -166,7 +211,7 @@ class Person:
     # ---------- Oberteil aus dem Körpernetz ----------
     def oberteil(s, mat, off, y0, sleeves=1.0, bell=0., cut=None, inner=None, smooth=6, fold=.004, th=.003, neck=.012, eins=False, vlinie=None):
         sel = USED & ~s.head_ & ~s.hand & ~s.foot & ((s.P[:, 1] > y0) | s.arm) & (~s.arm | (s.at < sleeves - .01)) & ~np.array([n.startswith(("upperleg", "lowerleg")) for n in s.DOM])
-        sel |= USED & s.head_ & ((s.P[:, 1] < s.neck + neck * s.k) | ((np.abs(s.P[:, 0]) > .062 * s.k) & (s.P[:, 1] < s.neck + .05 * s.k)))
+        sel |= USED & (s.DOM == "neck01") & (s.P[:, 1] < s.neck + .012 * s.k) if s.o.get("elf") else USED & s.head_ & ((s.P[:, 1] < s.neck + neck * s.k) | ((np.abs(s.P[:, 0]) > .062 * s.k) & (s.P[:, 1] < s.neck + .05 * s.k)))
         fc = [(vs, ts) for vs, ts in BODY if all(sel[v] for v in vs)]
         if cut: fc = [(vs, ts) for vs, ts in fc if not cut(s.P[vs].mean(0), s.N[vs].mean(0))]
         vi, uv, T = split(fc); u = np.unique(vi); r = np.zeros(len(s.P), int); r[u] = np.arange(len(u)); Tu = r[vi][T]; P0 = s.P[u]; N0 = s.N[u]; at = s.at[u]; arm = s.arm[u]; b = bell * at ** 1.7 * arm
@@ -333,6 +378,12 @@ def make(name):
     H1 = None
     if o.get("nackt"):
         s.ub = (s.P, BT); w = s.waist + .02 * k; s.bahn("Kleid", w, s.knee + .06 * k, .012 * k, .05 * k, 0, 9, .02 * k, True, None, 72, 12, .02, .6); c, r = s.ring(w, USED & ~s.arm & ~s.hand & ~s.head_); g = np.linspace(0, 2 * np.pi, 72, endpoint=False); P_ = np.stack([c[0] + np.sin(g) * (r + .02 * k), np.full(72, w), c[1] + np.cos(g) * (r + .02 * k)], 1); s.tube(P_, .010 * k, s.near(np.vstack([P_, P_[:2]])), "Schuh", 8, True, b=.028 * k, up=[[0, 1., 0]]); people_hair.extras(s, o); fertig(s, o); return
+    if o.get("elf"):      # Kissenbezug: ärmelloses Hemd bis über die Knie, Strick um den Bauch
+        s.ohren(); s.ub = s.oberteil("Weste", .014 * k, s.waist - .02 * k, .10, .02 * k, None, None, 14, .006 * k, neck=-.004); s.bahn("Weste", s.waist + .03 * k, s.knee - .02 * k, .020 * k, o.get("elfweit", .05) * k, 0, 9, .02 * k, True, None, 80, 18, .010, .5)
+        w = s.waist + .012 * k; c, r = s.ring(w, USED & ~s.arm & ~s.hand & ~s.head_); g = np.linspace(0, 2 * np.pi, 60, endpoint=False); r = np.interp(g, np.linspace(0, 2 * np.pi, 73), np.append(r, r[0])); P_ = np.stack([c[0] + np.sin(g) * (r + .030 * k), w + .008 * k * np.sin(g * 2 + 1), c[1] + np.cos(g) * (r + .030 * k)], 1); s.tube(P_, .011 * k, s.near(np.vstack([P_, P_[:2]])), "Hose", 8, True)
+        a = P_[7]; [s.tube([a, a + np.array([.012 * q, -.03, .02]) * k * 1.6, a + np.array([.03 * q, -.11 - .02 * q, .012]) * k * 1.6], .009 * k, np.repeat(s.near(a[None]), 3, 0), "Hose", 7) for q in (-1, 1)]
+        if o.get("socken"): s.schuhe("Schuh", 0.)
+        people_hair.extras(s, o); fertig(s, o); s.PR = [q for q in s.PR if q["m"] not in ("Knopf", "Glas", "Stab")]; return fertig(s, o, True)
     if o.get("hemd", 1): H1 = s.oberteil("Hemd", .004 * k, s.neck - .19 * k, .02, cut=lambda c, n: (n[2] < -.3 and c[1] < s.neck - .02 * k) or abs(c[0]) > (.078 if c[1] < s.neck - .02 * k else .09) * k, neck=.03, eins=True)
     s.ub = s.oberteil(unten, .010 * k, bot if o.get("robe", 1) or not o.get("jacke") else bot, .985, .004 * k, vcut if o.get("hemd", 1) else None, None, 5 if o.get("robe", 1) else 14, .004 * k, neck=.026, eins=bool(o.get("robe", 1)), vlinie=(vy, vs) if o.get("hemd", 1) else None)
     U0 = s.ub
