@@ -271,10 +271,7 @@ func _bauen() -> void:
 	_pr("Feuerstelle", Vector3(0, 0.18, 0.66), 0.4, { "scale": 1.15 })
 	_pr("Kessel", Vector3(0, 0.24, 0.66), 0.3)
 	_pr("Kessel_Gebraeu", Vector3(0, 0.24, 0.66), 0.3, { "mat": { "Gebraeu": HdProps.material("Eintopf"), "Brauwasser": HdProps.material("Eintopf") } })
-	var ff: Array = []
-	for k in 16:
-		ff.append(Vector3(sin(k * 2.4) * (0.22 + 0.03 * k), 0.26 + 0.06 * (k % 3), 0.68 + cos(k * 2.4) * 0.26))
-	HdProps.flammen(self, ff, 1.05, 0.0, [], 0.22)
+	HdProps.holzfeuer(self, Vector3(0, 0.30, 0.72), Vector2(0.62, 0.26), 0.75, 46)
 	herdlicht = _licht(Vector3(0, 1.0, 2.05), Color(1.0, 0.52, 0.20), 2.6, 7.5, true)
 	_block(-2.3, 2.3, 0, 1.25, 2.3)
 	# Backöfen an der Westwand

@@ -600,6 +600,46 @@ static func _portraet(nm: String) -> ShaderMaterial:
 	m.set_shader_parameter("schlaf", 1.0 if nm == "Portraet_Schlaf" else 0.0)
 	return m
 
+# Holzfeuer (Herd, Kamin): lodernde Flammenfetzen aus feuer.gdshader. halb = halbe Breite/Tiefe des Betts
+static func holzfeuer(parent: Node3D, p: Vector3, halb := Vector2(0.35, 0.2), hoehe := 0.8, menge := 34) -> GPUParticles3D:
+	var s := GPUParticles3D.new()
+	s.amount = menge
+	s.lifetime = 0.85
+	s.preprocess = 1.0
+	s.fixed_fps = 30
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var pm := ParticleProcessMaterial.new()
+	pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	pm.emission_box_extents = Vector3(halb.x, 0.03, halb.y)
+	pm.direction = Vector3.UP
+	pm.spread = 9.0
+	pm.initial_velocity_min = hoehe * 0.55
+	pm.initial_velocity_max = hoehe * 1.15
+	pm.gravity = Vector3(0, hoehe * 0.35, 0)
+	pm.angle_min = -180.0
+	pm.angle_max = 180.0
+	pm.scale_min = 0.75
+	pm.scale_max = 1.2
+	var k := Curve.new()
+	k.add_point(Vector2(0.0, 0.55))
+	k.add_point(Vector2(0.25, 1.0))
+	k.add_point(Vector2(1.0, 0.25))
+	var kt := CurveTexture.new()
+	kt.curve = k
+	pm.scale_curve = kt
+	s.process_material = pm
+	var q := QuadMesh.new()
+	q.size = Vector2.ONE * hoehe * 0.52
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/feuer.gdshader")
+	m.set_shader_parameter("rausch", Drache._rauschen())
+	q.material = m
+	s.draw_pass_1 = q
+	s.visibility_aabb = AABB(Vector3(-halb.x - 0.5, -0.4, -halb.y - 0.5), Vector3(halb.x * 2 + 1.0, hoehe * 2.2 + 0.5, halb.y * 2 + 1.0))
+	parent.add_child(s)
+	s.position = p
+	return s
+
 # Kerzenflammen (Punkte = Dochtspitzen); bob: Phasen für schwebende Kerzen
 static func flammen(parent: Node3D, punkte: Array, groesse := 0.3, bob := 0.0, phasen: Array = [], hof := 0.10) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()

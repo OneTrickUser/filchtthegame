@@ -279,6 +279,7 @@ func vorbereiten() -> void:
 	for q in gaeste:
 		var z2 := { "file": q.file, "name": q.name, "klasse": q.klasse, "haus": q.haus, "datum": q.get("datum", datum), "vormund": q.get("u", q.vormund), "siegel": stufe >= 3, "fehler": q.get("fehler", ""), "bombe": false, "sagt": q.sagt, "gast": q }
 		if sperre >= 0 and z2.haus == sperre:
+			z2.auch = z2.fehler                              # beide Gründe zählen
 			z2.fehler = "sperre"
 		if q.file != "":
 			liste_e.append({ "name": q.name, "klasse": q.klasse, "haus": q.haus, "vormund": q.vormund, "strich": false })
@@ -682,7 +683,7 @@ func _stempeln(durch: bool) -> void:
 		k.disabled = true
 	var ok: bool = durch == soll_durch() if not (jetzt.bombe and jetzt.fehler == "") else not durch
 	var feld := { "nachsitzen": "liste", "sperre": "haus" }
-	var begr: bool = not durch and ok and jetzt.fehler != "" and marke == feld.get(jetzt.fehler, jetzt.fehler)
+	var begr: bool = not durch and ok and jetzt.fehler != "" and marke != "" and marke in [feld.get(jetzt.fehler, jetzt.fehler), jetzt.get("auch", "")]
 	g.audio.play("stempel", 0.0, 1.0 if durch else 0.8)
 	stempel = Label.new()
 	stempel.text = "DARF" if durch else "DARF NICHT"
