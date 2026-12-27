@@ -515,7 +515,7 @@ func _dreck() -> void:
 	_dunkel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_dunkel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.show_hud(true)
-	_tafel("[b]Zum Büro des Direktors![/b]\nMöglichst weit weg vom Dreck. %s halten: Augen zu." % taste("interact"))
+	_tafel("[b]Ans andere Ende des Korridors![/b]\nAbstand halten vom Dreck. %s halten: Augen zu." % taste("interact"))
 	_anzeige2("Putzreflex", Color(0.92, 0.42, 0.20))
 	_hud.add_child(_dunkel)
 	_hud.move_child(_dunkel, 0)
