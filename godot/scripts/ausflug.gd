@@ -921,13 +921,14 @@ func _wollmaeuse() -> void:
 		L[k].ort = ""
 		i += 1
 	var hg: Npc = L.hagrid.n
-	hg.global_position = _w(Vector3(139.0, 0, -28.1))
+	hg.global_position = _w(Vector3(137.3, 0, -28.4))
+	hg.yaw = PI / 2 + 0.4
 	norman.path = []
 	norman.global_position = _w(Vector3(136.6, 0, -26.6))
 	norman.yaw = 1.0
 	g.place_actor(g.filch, _w(Vector3(140.6, 0.05, -26.8)), PI + 0.6)
 	g.cine_begin()
-	g.cine_shot(_w(Vector3(136.8, 1.7, -25.6)), _w(Vector3(139.2, 1.25, -28.6)), 46.0)
+	g.cine_shot(_w(Vector3(139.3, 1.75, -24.4)), _w(Vector3(138.9, 1.2, -28.6)), 52.0)
 	await ui.fade(0.0, 0.5)
 	await _sag([["norman", "Und das ist mein ganzer Stolz: Staub aus elf Jahrhunderten. 1066! 1348! Den hat noch nie jemand aufgemacht."], ["hagrid", "Och. Die sin ja EINGESPERRT."], ["filch", "Hagrid. NEIN."], ["hagrid", "Nur kurz lüften!"]])
 	g.audio.play("clank", 0.0)
@@ -946,7 +947,7 @@ func _wollmaeuse() -> void:
 	await _sag([["erzaehler", "Elf Jahrhunderte Staub, und in der Luft hing noch ein Rest von Professor Flitwicks Schwebezauber. Es war eine Frage der Zeit."], ["hagrid", "Schaut mal! Die ham OHREN!"], ["norman", "Mein … mein STAUB. Er … HÜPFT."]])
 	g.cine_shot(_w(Vector3(133.2, 1.7, -16.6)), _w(Vector3(133.0, 1.25, -13.4)), 52.0)
 	await _sag([["mcgonagall", "Zauberstäbe, Kollegen! Auf drei!"], ["dumbledore", "Nein, Minerva. Hier ist ein Muggel, und es gilt das Geheimhaltungsabkommen. KEINE Zauberei."], ["snape", "Und wer, wenn ich fragen darf, soll das dann WEGMACHEN?"], ["erzaehler", "Acht Köpfe drehten sich langsam zu Filch."]])
-	g.place_actor(g.filch, _w(Vector3(142.9, 0.05, -19.9)), PI / 2)
+	g.place_actor(g.filch, _w(Vector3(143.1, 0.05, -21.3)), 0.75)
 	g.cine_shot(_w(Vector3(141.4, 1.5, -18.4)), _w(Vector3(144.2, 0.75, -19.9)), 44.0)
 	await _sag([["filch", "… Norman. Funktioniert der hier noch?"], ["norman", "Der Sturmvogel? 1956! Der hat noch nie jemanden im Stich gelassen."], ["filch", "Was braucht der? Einen Zauberspruch?"], ["norman", "Eine Steckdose."]])
 	for m in bg:
