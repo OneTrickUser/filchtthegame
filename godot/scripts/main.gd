@@ -478,6 +478,7 @@ const BONUS := [
 	[KISTEN, "Seifenkistenrennen", "1995. Bergab nach Hogsmeade gegen Hagrid, Draco und eine Badewanne mit Raketen.", "seifenkiste", "%d von 100"],
 	[ZELT, "Platzwart", "Quidditch-Weltmeisterschaft 1994. Hunderttausend Zauberer, fünf Klos, ein Filch.", "platzwart", "%d von 100"],
 	[PROZESS, "Einspruch!", "Mrs. Norris steht vor dem Zaubergamot. Ihr Anwalt hat einen Mopp.", "prozess", "%d von 100"],
+	[PUTZ, "Frühjahrsputz", "März 1996. Unter tausend Jahren Dreck warten acht Wandbilder und ein Beweis.", "putz", "%d von 100"],
 	[ALLEIN, "Filch allein zu Haus", "Heiligabend 1993. Alle haben Filch vergessen. Nur zwei Einbrecher nicht.", "allein", "%d von 100"],
 	[SILVESTER, "Silvester 1999", "Abendessen für fünf, ein Käfer frisst das Jahr, und um Mitternacht muss die Zahl stimmen.", "silvester", "%d von 100"],
 	[URLAUB, "Urlaub", "Dumbledore schickt Filch ans Meer. Er erholt sich, indem er aufräumt.", "urlaub", "%d von 100"],
@@ -621,6 +622,7 @@ const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
 const ERSTTAG := 95       # Der erste Tag (Bonusgeschichte 1973), ebenso
 const EINKAUF := 94       # Einkaufstag in der Winkelgasse (Bonusgeschichte), ebenso
+const PUTZ := 87          # Frühjahrsputz (Bonusgeschichte, März 1996), ebenso
 const ALLEIN := 88        # Filch allein zu Haus (Bonusgeschichte, Heiligabend 1993), ebenso
 const KISTEN := 89        # Seifenkistenrennen (Bonusspiel), ebenso
 const ZUGFAHRT := 90      # Die Fahrkarten, bitte! (Bonusgeschichte, Filch als Schaffner), ebenso
@@ -699,9 +701,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		start_step = 0
 		await chapter_ref.run()
 		return
-	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER, PROZESS, ALLEIN]:
+	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER, PROZESS, ALLEIN, PUTZ]:
 		load_level("castle")
-		chapter_ref = AlleinZuHaus.new(self) if ch == ALLEIN else Prozess.new(self) if ch == PROZESS else Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
+		chapter_ref = Putz.new(self) if ch == PUTZ else AlleinZuHaus.new(self) if ch == ALLEIN else Prozess.new(self) if ch == PROZESS else Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -1624,6 +1626,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == ZELT:
 		ui.toast("Überspringen? Das versuchen die Leute an der Kloschlange auch.", 2.0)
+		return false
+	if chapter == PUTZ:
+		ui.toast("Überspringen? Dreck überspringt man nicht. Dreck macht man WEG.", 2.0)
 		return false
 	if chapter == ALLEIN:
 		ui.toast("Überspringen? Die zwei da draußen überspringen gerade die Mauer.", 2.0)

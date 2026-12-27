@@ -163,12 +163,13 @@ func _vergessen() -> void:
 	laterne.light_energy = 2.4
 	laterne.omni_range = 7.0
 	d2[1].n.add_child(laterne)
-	laterne.position = Vector3(-0.3, 1.0, 0.4)
+	laterne.position = Vector3(-0.35, 1.55, 0.9)
 	for i in 2:
 		var p := START + Vector3(-1.0 + i * 1.9, 0, 0.4)
 		d2[i].n.global_position = p
 		d2[i].yaw = PI
 		_stelle_hin(d2[i], p, 0.0, 0.0)
+	_leben(true)
 	g.cine_shot(Vector3(1.6, 1.5, 12.6), Vector3(-0.8, 1.35, 18.0), 46.0)
 	await _sag([["willy", "Hogwarts. Leer. An Heiligabend. Und das FESTSILBER steht auf dem Tisch."], ["dung", "Und wenn doch einer da is’?"], ["willy", "Dung. Wer verbringt denn Weihnachten freiwillig HIER?"],
 		["dung", "Wir sind die KLOBANDITEN!"], ["willy", "Nenn uns NICHT so. Um neun gehen wir rein."]])
@@ -386,6 +387,9 @@ func _aufbauen() -> void:
 		if stellen[i].falle != "":
 			_falle_hin(stellen[i])
 	g.cine_begin()
+	for e in d2:
+		e.n.visible = false
+	g.filch.set_lantern_mode(0)
 	ui.fade(0.0, 0.3)
 	var bilder := 0
 	for q in stellen:                     # Montage: Filch bei der Arbeit
@@ -401,6 +405,7 @@ func _aufbauen() -> void:
 			break
 		await g.get_tree().create_timer(1.15).timeout
 	g.filch.rig.tinker = false
+	g.filch.set_lantern_mode(2)
 	g.cine_shot(Vector3(0.6, 1.6, -52.6), Vector3(0, 1.6, -54.9), 32.0)
 	g.place_actor(g.filch, Vector3(0, 0.05, -55.0), 0.0)
 	await _sag([["filch", "Mein Schloss. Meine Regeln. Meine MAUSEFALLEN."], ["norris", "Miau!"], ["filch", "Du bleibst beim Silber, meine Süße. Das hier wird schmutzig."]])
@@ -548,6 +553,13 @@ func _anzeige() -> void:
 			break
 	_tafel("[b]Nerven der Einbrecher:[/b] %d von 100\nNächste Falle: %s\nSilber: %d von 5" % [maxi(0, int(nerven)), naechste if naechste != "" else "keine mehr", 5 - geklaut])
 
+# In Zwischenszenen atmen und schauen die beiden von selbst, im Spiel führt sie _takt
+func _leben(ja: bool) -> void:
+	for e in d2:
+		e.n.ground = Callable()
+		e.n.base_yaw = e.yaw
+		e.n.set_process(ja)
+
 func _stelle_hin(e: Dictionary, p: Vector3, kipp: float, hoch: float) -> void:
 	var n: Npc = e.n
 	n.global_position = p + Vector3.UP * hoch
@@ -619,7 +631,10 @@ func _einbruch() -> void:
 	g.place_actor(g.filch, wo, 0.0)
 	g.place_actor(g.cat, SILBER + Vector3(1.4, 0.05, 0.6), PI)
 	g.set_camera_behind(g.filch)
+	_leben(false)
 	for i in 2:
+		d2[i].n.visible = true
+		d2[i].yaw = PI
 		d2[i].u = 0.0 if i == 0 else -1.2
 		_stelle_hin(d2[i], START + Vector3(-0.9 + i * 1.8, 0, 0.3), 0.0, 3.6)
 	ui.fade(0.0, 0.3)
@@ -636,7 +651,9 @@ func _einbruch() -> void:
 	await g.get_tree().create_timer(0.7 if not schnell else 0.05).timeout
 	for i in 2:
 		_stelle_hin(d2[i], START + Vector3(-0.9 + i * 1.8, 0, 0.3), 0.0, 0.0)
+	_leben(true)
 	await _sag([["willy", "Lautlos wie ein Schatten."], ["dung", "Ich bin auf ’n Kuchen gefall’n. Den hatt ich in der Tasche."]])
+	_leben(false)
 	g.cine_end()
 	g.set_camera_behind(g.filch)
 	ui.show_hud(true)
@@ -1106,6 +1123,7 @@ func _heimkehr() -> void:
 		e.yaw = PI
 		e.n.rig.animate(0.0, 0.1, e.n.t)
 		_stelle_hin(e, Vector3(-3.75 + i * 0.85, 0, 11.7), 0.0, 0.42)          # Hagrid hält sie am Kragen
+	_leben(true)
 	g.place_actor(g.filch, Vector3(0.0, 0.05, 6.2), 0.0)
 	g.place_actor(g.cat, Vector3(1.0, 0.05, 6.4), 0.0)
 	mg.global_position = Vector3(-0.4, 0, 8.6)
