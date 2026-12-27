@@ -760,8 +760,8 @@ func _build_office() -> void:
 	for p in [Vector3(1.6, 3.0, -65.5), Vector3(2.4, 3.0, -65.0), Vector3(-2.2, 3.0, -60.2)]:
 		pr("Deckenkette", p, p.x)
 	pr("Katzenkorb", Vector3(1.4, 0, -61.0), PI)
-	pr("Eimer_Wasser", Vector3(3.0, 0, -59.7))
-	pr("Eimer", Vector3(3.0, 0, -59.7))
+	pr("Eimer_Wasser", Vector3(2.75, 0, -59.62))
+	pr("Eimer", Vector3(2.75, 0, -59.62))
 	torch(Vector3(0.0, 2.1, -66.75), true)
 	_build_workshop()
 	_build_bett()

@@ -17,7 +17,7 @@ const TONNE := Vector3(-3.5, 0, -17.4)
 const SCHILD := Vector3(3.2, 0, 17.0)
 const MATTE := Vector3(0, 0, -18.7)
 const NAPF := Vector3(-2.75, 0, -51.4)
-const GRAMMO := Vector3(1.85, Annex.Y0, -59.55)
+const GRAMMO := Vector3(3.58, Annex.Y0, -59.72)
 const PLATTEN := [["Walzer für einen Mopp", "theme", 1.0], ["Mitternacht im Korridor", "music", 1.0], ["Die Schicksalsschwestern (zu langsam)", "music", 0.72]]
 const SPRUECHE := ["Ist das FILCH? Freiwillig?", "Die Statue guckt mir nach. Die ECHTE Statue.", "Sie hat mehr Zähne als er.", "Mein Vater sagt, Dumbledore hat keine.", "Die Katze sieht gut aus.", "Wer hat das bezahlt?!", "Ich hab ihm Kaugummi an den Mopp geklebt. Pssst."]
 
@@ -108,7 +108,7 @@ func spawn() -> void:
 			g.audio.play("schnurren", -4.0)
 			g.ui.toast("Puste voll. Es schmeckt nach Silber.", 1.6) }))
 	if hat("grammo") and is_instance_valid(platte):
-		its.append(g.add_interact({ "pos": GRAMMO + Vector3(-0.2, 0, -0.75), "r": 1.1, "who": "filch", "extra": true, "immer": true, "label": "Grammophon", "on_done": func(): await _grammo() }))
+		its.append(g.add_interact({ "pos": GRAMMO + Vector3(-0.6, 0, -0.55), "r": 1.1, "who": "filch", "extra": true, "immer": true, "label": "Grammophon", "on_done": func(): await _grammo() }))
 	if hat("denkmal") and not g.dark_level and not g.day_done.has("sc_eule") and Wetter.wurf("eule%d-%d" % [int(g.chapter), g.day]) < 45 and kopf != Vector3.ZERO:
 		_eule()
 
@@ -313,9 +313,9 @@ func _bauen(id: String) -> void:
 			_fest(SCHILD, Vector3(1.4, 2.1, 0.2))
 		"grammo":
 			n.position = GRAMMO
-			n.add_child(HdProps.make("Nachttisch", Vector3.ZERO, PI))
+			n.add_child(HdProps.make("Nachttisch", Vector3.ZERO, PI + 0.7))
 			var nh := HdProps.mesh("Nachttisch").get_aabb().end.y
-			n.add_child(HdProps.make("Grammophon", Vector3(0, nh, 0), PI + 0.35, { "scale": 0.95 }))
+			n.add_child(HdProps.make("Grammophon", Vector3(0, nh, 0), PI + 0.9, { "scale": 0.95 }))
 			platte = AudioStreamPlayer3D.new()
 			platte.bus = "Musik"
 			platte.unit_size = 5.0
