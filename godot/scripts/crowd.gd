@@ -151,6 +151,7 @@ func setup(game, defs: Array) -> void:
 			var n := _make(d.get("file", next_student()), d.at, false)
 			n.base_yaw = d.get("yaw", 0.0)
 			n.npc.face(n.base_yaw)
+	_schmuggel()
 	for gr in groups:
 		if not gr.no_scold:
 			_offer(gr)
@@ -159,6 +160,38 @@ func setup(game, defs: Array) -> void:
 	for n in npcs:
 		if n.gid < 0:
 			_offer(n)
+
+# Ein, zwei von zehn Schülern spazieren mit Verbotenem in der Hand herum. Filch darf es einkassieren.
+const VERBOTEN := ["frisbee", "jojo", "rakete", "quietsch", "schachtel", "stinkbombe"]
+const HER := ["Her damit! Das steht auf der LISTE.", "Was haben wir denn DA?! Konfisziert!", "Verboten seit 1973. Von MIR. Gib her.", "Das kommt in die Schublade. Und du gleich hinterher."]
+const WEG := ["Hey! Das war TEUER!", "Das ist gar nicht meins!", "Mein Onkel arbeitet im Ministerium!", "Och nö …", "Das hab ich GEFUNDEN!", "Kriege ich das am Schuljahresende wieder?"]
+
+func _schmuggel() -> void:
+	if g.castle == null:
+		return
+	var kinder: Array = npcs.filter(func(n): return not n.adult and not n.teacher and n.npc.model.find_child("Skeleton3D", true, false) != null)
+	kinder.shuffle()
+	for n in kinder.slice(0, maxi(1, roundi(kinder.size() * randf_range(0.1, 0.2)))):
+		var art: String = VERBOTEN.pick_random()
+		var o := HdProps.make(Funde.ARTEN[art][2], Vector3.ZERO, 0.0, { "scale": float(Funde.ARTEN[art][3]) * 0.8 })
+		n.npc.in_hand(o)
+		n["art"] = art
+		n["ding"] = o
+
+func _traeger(target: Dictionary):
+	for m in (target.members if target.has("center") else [target]):
+		if m.get("art", "") != "":
+			return m
+	return null
+
+func _abnehmen(m: Dictionary) -> void:
+	var art: String = m.art
+	m.art = ""
+	if is_instance_valid(m.ding):
+		m.ding.queue_free()
+	g.add_conf(1, art)
+	g.audio.play("pickup", -8.0, 0.8)
+	g.ui.toast("Abgenommen: [b]%s[/b]" % Funde.ARTEN[art][0], 1.8)
 
 # Offene Welt: Mrs. Norris kann in den Schultaschen einer Gruppe wühlen (einmal am Tag je Gruppe)
 func _offer_bags(gr: Dictionary) -> void:
@@ -214,7 +247,8 @@ func _offer(target: Dictionary) -> void:
 	var done := func():
 		target.it = null
 		target.cool = t + 35.0
-		_say(g.filch, SCOLD.pick_random(), 2.2)
+		var traeger = _traeger(target)
+		_say(g.filch, HER.pick_random() if traeger != null else SCOLD.pick_random(), 2.2)
 		Zeugnis.plus(g, "erm")
 		var list: Array = target.members if is_group else [target]
 		# Wer gerade frech war oder Müll fallen ließ, ist „schuldig“
@@ -222,6 +256,9 @@ func _offer(target: Dictionary) -> void:
 		for m in list:
 			if m.guilty > t:
 				culprit = m
+		if traeger != null:
+			culprit = traeger
+			_abnehmen(traeger)
 		var who: Dictionary = culprit if culprit != null else list.pick_random()
 		var reply := func():
 			await g.wait(0.9)
@@ -229,6 +266,8 @@ func _offer(target: Dictionary) -> void:
 				var pool: Array = ["Wie bitte?!", "Ich bin hier nur zu Besuch!", "Na hören Sie mal!"] if who.get("adult", false) else REPLY
 				if culprit == null and not who.get("adult", false):
 					pool = ["Was?! Ich hab doch gar nichts gemacht!", "Ich steh hier nur!", "Hä? Wieso ich?", "Der spinnt doch …"]
+				if traeger != null:
+					pool = WEG
 				_say(who.npc, pool.pick_random())
 		reply.call()
 		for m in list:
@@ -245,7 +284,7 @@ func _offer(target: Dictionary) -> void:
 				g.kartei.neu(0.7)
 			if g.freeroam != null:
 				g.ruf.nudge("schueler", -0.5)
-				if not culprit.get("adult", false):
+				if not culprit.get("adult", false) and traeger == null:
 					g.ruf.confiscate_from()
 		else:
 			wrong_streak += 1
@@ -254,7 +293,10 @@ func _offer(target: Dictionary) -> void:
 			if wrong_streak >= 5:
 				wrong_streak = 0
 				g.add_ansehen(-3, "Die Schüler beschweren sich über den Hausmeister, der grundlos herumschreit.")
-	target.it = g.add_interact({ "pos": posf, "r": 2.3 if is_group else 1.7, "who": "filch", "label": "Ermahnen", "extra": true,
+	target.it = g.add_interact({ "pos": posf, "r": 2.3 if is_group else 1.7, "who": "filch", "extra": true,
+		"label": func():
+			var m = _traeger(target)
+			return "Ermahnen" if m == null else "%s abnehmen" % Funde.ARTEN[m.art][0],
 		"cond": func(): return t > target.cool, "on_done": done })
 
 func _process(dt: float) -> void:
