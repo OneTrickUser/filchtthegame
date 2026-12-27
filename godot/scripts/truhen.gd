@@ -6,7 +6,7 @@ extends Node3D
 const Y0 := Annex.Y0
 const ORTE := [
 	[Vector3(-25.69, Y0, 5.75), PI / 2, "Kerker"], [Vector3(-25.69, Y0, -13.25), PI / 2, "Kerker"], [Vector3(14.75, Y0, 23.69), PI, "Treppenhaus"], [Vector3(37.69, Y0 + 5, 20.25), -PI / 2, "Treppenhaus"],
-	[Vector3(8.31, Y0 + 10, 14.25), PI / 2, "Treppenhaus"], [Vector3(20.25, Y0 + 15, 23.69), PI, "Treppenhaus"], [Vector3(10.75, Y0, -24.69), 0.0, "Erster Stock"], [Vector3(-6.75, Y0 + 10, -11.69), 0.0, "Bibliothek"],
+	[Vector3(8.31, Y0 + 10, 17.75), PI / 2, "Treppenhaus"], [Vector3(20.25, Y0 + 15, 23.69), PI, "Treppenhaus"], [Vector3(10.75, Y0, -24.69), 0.0, "Erster Stock"], [Vector3(-6.75, Y0 + 10, -11.69), 0.0, "Bibliothek"],
 ]
 const JE_TAG := 3
 const LEER := ["Leer. Bis auf eine Socke. Eine EINZELNE.", "Eine Truhe voller Luft. Alte Luft.", "Nur ein Zettel: „Ätsch.“ Peeves.", "Eine Motte. Sie wirkt enttäuscht."]

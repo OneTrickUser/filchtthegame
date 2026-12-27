@@ -2313,7 +2313,7 @@ var malt := false
 func make_portraits(extra: Array = []) -> void:
 	var list: Array = extra if not extra.is_empty() else [["filch", "res://models/filch.glb", 0.0, 0.22], ["norris", "res://models/cat.glb", 0.0, 0.17], ["krummbein", "", 0.0, 0.19], ["percy", "res://models/percy.glb", 0.1, 0.24],
 		["fred", "res://models/fred.glb", 0.09, 0.24], ["george", "res://models/george.glb", 0.09, 0.24], ["peeves", "res://models/peeves.glb", 0.0, 0.32],
-		["schueler", "res://models/bomber.glb", 0.09, 0.22], ["hagrid", "res://models/g_hagrid.glb", 0.1, 0.3], ["quirrell", "res://models/g_quirrell.glb", 0.08, 0.24],
+		["schueler", "res://models/bomber.glb", 0.09, 0.22], ["hagrid", "res://models/g_hagrid.glb", 0.1, 0.3], ["pomfrey", "res://models/g_pomfrey.glb", 0.08, 0.24], ["quirrell", "res://models/g_quirrell.glb", 0.08, 0.24],
 		["mcgonagall", "res://models/g_mcgonagall.glb", 0.08, 0.24], ["snape", "res://models/g_snape.glb", 0.08, 0.24], ["hermine", "res://models/g_hermine.glb", 0.09, 0.23],
 		["dumbledore", "res://models/g_dumbledore.glb", 0.08, 0.26], ["draco", "res://models/g_draco.glb", 0.09, 0.23],
 		["lucius", "res://models/g_lucius_malfoy.glb", 0.08, 0.24], ["umbridge", "res://models/g_umbridge.glb", 0.08, 0.24], ["slughorn", "res://models/g_slughorn.glb", 0.08, 0.26],

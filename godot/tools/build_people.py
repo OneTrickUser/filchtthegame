@@ -250,6 +250,22 @@ class Person:
         for n in ("upperleg01", "upperleg02", "lowerleg01", "lowerleg02", "foot", "toe1-1"): T_[:, [s.BI[n + ".L"], s.BI[n + ".R"]]] = 0
         return T_ * (1 - L)[:, None] + leg * L[:, None]
     # ---------- Stoffbahn um den Körper (Robe, Kleid, Rock) ----------
+    def latz(s, k):          # Schürzenlatz: liegt auf der Brust auf, Träger laufen über die Schultern nach hinten zum Bund
+        bvh = BVHTree.FromPolygons([tuple(p) for p in s.ub[0]], [tuple(int(i) for i in t) for t in s.ub[1]]); y0, y1, w = s.waist + .275 * k, s.waist + .025 * k, .100 * k; xs = np.linspace(-1, 1, 25); ys = np.linspace(y0, y1, 22)
+        def vorne(x, y):
+            h = bvh.ray_cast((float(x), float(y), 1.), (0, 0, -1)); return h[0].z if h[0] else np.nan
+        Z_ = np.array([[vorne(x * w * (1 + .12 * i / 21), y) for x in xs] for i, y in enumerate(ys)]); Z_ = np.where(np.isnan(Z_), np.nanmin(Z_), Z_)
+        for _ in range(6):   # Stoff spannt sich über Mulden
+            Z_[:, 1:-1] = np.maximum(Z_[:, 1:-1], (Z_[:, :-2] + Z_[:, 2:]) / 2); Z_[1:-1] = np.maximum(Z_[1:-1], (Z_[:-2] + Z_[2:]) / 2)
+        F = np.array([[[x * w * (1 + .12 * i / 21), y, Z_[i, j] + .0085 * k] for j, x in enumerate(xs)] for i, y in enumerate(ys)]); B_ = F - [0, 0, .005 * k]; R = np.concatenate([F, B_[:, ::-1]], 1); s.loft(R, s.near(R.reshape(-1, 3)).reshape(len(ys), 50, -1), "Schuerze", caps=(0, 0))
+        for q in (-1, 1):
+            x = q * w * .86; c = np.array([x, s.waist + .24 * k, float(Z_[4, 12]) - .11 * k]); P_ = []
+            for a in np.linspace(.12, np.pi + .75, 40):
+                d = np.array([0, np.sin(a), np.cos(a)]); h = bvh.ray_cast(tuple(c + d * .9), tuple(-d)); 
+                if h[0] and (np.array(h[0][:]) - c) @ d > 0: P_.append(np.array(h[0][:]) + d * .006 * k)
+            P_ = np.array(P_)
+            for _ in range(4): P_[1:-1] = (P_[:-2] + 2 * P_[1:-1] + P_[2:]) / 4
+            t = np.gradient(P_, axis=0); up = np.cross(t, [1., 0, 0]); up /= np.maximum(np.linalg.norm(up, axis=1, keepdims=True), 1e-9); s.tube(P_, .015 * k, s.near(P_), "Schuerze", 8, b=.0032 * k, up=up)
     def bahn(s, mat, y0, y1, off, flare, gap=0., folds=13, amp=.02, sim=True, inner=None, m=88, n=26, th=.004, dirt=.18, pleat=0., vorn=0.):
         tr = USED & ~s.arm & ~s.head_ & ~s.hand & ~s.foot; yb = np.linspace(y0, max(y1, s.hip - .1 * s.k), 7); c, r = s.ring(y0, tr & (s.P[:, 1] < s.yoke + .02)); r = np.maximum(r, s.ring(y0 - .02 * s.k, tr & (np.abs(s.P[:, 0]) < .24 * s.k * s.o.get("breit", 1)), c)[1])
         ky = np.vstack(s.kol) if s.kol and gap else None
@@ -411,7 +427,7 @@ def make(name):
     if not o.get("robe", 1): s.buendchen(unten, bot, unten == "Pullover", rock)
     s.schuhe("Schuh", o.get("schaft", 0.))
     if o.get("schuerze"):
-        s.bahn("Schuerze", s.waist + .03 * k, s.knee - .07 * k, .020 * k, .035 * k, .01, 5, .010 * k, True, None, 48, 18, .003, .3, 0., 1.45); s.bahn("Schuerze", s.waist + .27 * k, s.waist + .02 * k, .014 * k, .004 * k, .01, 3, .002 * k, False, None, 26, 10, .003, 0, 0., .60)
+        s.bahn("Schuerze", s.waist + .03 * k, s.knee - .07 * k, .020 * k, .035 * k, .01, 5, .010 * k, True, None, 48, 18, .003, .3, 0., 1.45); s.latz(k)
         c, r = s.ring(s.waist + .03 * k, USED & ~s.arm & ~s.hand & ~s.head_); g = np.linspace(0, 2 * np.pi, 60, endpoint=False); r = np.interp(g, np.linspace(0, 2 * np.pi, 73), np.append(r, r[0])) + .022 * k; P_ = np.stack([c[0] + np.sin(g) * r, np.full(60, s.waist + .03 * k), c[1] + np.cos(g) * r], 1); s.tube(P_, .005 * k, s.near(np.vstack([P_, P_[:2]])), "Schuerze", 8, True, b=.016 * k, up=[[0, 1., 0]] * 60)
     if o.get("robe", 1): s.robe(o)
     if o.get("hemd", 1) or o.get("kragen"): s.kragen("Hemd" if o.get("hemd", 1) else unten, o.get("kragen", 1.), "Krawatte" if o.get("tie") else None)

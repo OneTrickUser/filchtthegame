@@ -18,6 +18,7 @@ const LISTE := [
 	["kap9", "Der weiße Morgen", "Jahr 6 überstanden."],
 	["kap10", "Sieben Jahre", "Die ganze Geschichte zu Ende gefegt."],
 	["spiegel", "Lumos", "Dreimal in den Spiegel gesehen und einmal wieder weg."],
+	["visite", "Sanfte Hände", "Vier verhexte Kinder verarztet. Freiwillig."],
 	["norbert", "Mami", "Einen betrunkenen Drachen nach Hause getragen."],
 	["turmnacht", "Hundertfünfzig Punkte", "Um Mitternacht vor dem Turm drei Schüler auf einmal erwischt."],
 	["orte", "Jeder Winkel", "Alle Orte in und um Hogwarts entdeckt."],

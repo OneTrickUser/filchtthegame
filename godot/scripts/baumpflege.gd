@@ -34,9 +34,11 @@ func setup(game, f) -> void:
 		var k := Node3D.new()
 		add_child(k)
 		k.position = Vector3(sin(a + PI / 2) * 0.0 + cos(a) * ZR, 0.0, sin(a) * ZR)
-		k.rotation.y = PI / 2 - a
+		k.rotation.y = -a                    # Latten längs zum Kreis, x zeigt nach außen
 		var z := HdProps.make("Zaunfeld", Vector3.ZERO)
 		k.add_child(z)
+		for s in [-1.13, 1.13]:
+			k.add_child(HdProps.make("Zaunpfosten", Vector3(0, 0, s)))
 		felder.append({ "n": k, "liegt": false })
 
 func da() -> bool:
@@ -69,7 +71,7 @@ func spawn() -> void:
 	var heute: bool = da() and not g.day_done.has("baum")
 	for f in felder:
 		f.liegt = heute
-		(f.n as Node3D).rotation.x = -1.42 if heute else 0.0
+		(f.n as Node3D).rotation.z = -1.42 if heute else 0.0
 		(f.n as Node3D).position.y = 0.06 if heute else 0.0
 	if not heute:
 		return
@@ -114,7 +116,7 @@ func _feld(i: int) -> void:
 		felder[i].liegt = false
 		var tw := k.create_tween()
 		tw.set_parallel(true)
-		tw.tween_property(k, "rotation:x", 0.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_property(k, "rotation:z", 0.0, 0.5).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_property(k, "position:y", 0.0, 0.5)
 		g.audio.play("clank", -4.0, 0.9)
 		n_zaun += 1
@@ -132,28 +134,51 @@ func _wunde(i: int) -> void:
 		_stand("Verbände", n_wunden, 2),
 		"cond": func(): return g.grounds.weide.ruhe_t > 0.3 })
 
-# Leinenbinde schräg um den Stamm, mit hängendem Ende
+# Leinenbinde schräg um den Stamm: tastet die Rinde ab und liegt an, drei Lagen übereinander, Ende hängt herunter
+var _rinde: TriangleMesh
+func _tast(a: float, y: float) -> float:
+	if _rinde == null:
+		_rinde = HdProps.mesh("Weide_Stamm").generate_triangle_mesh()
+	var ri := Vector3(sin(a - 0.6), 0, cos(a - 0.6))              # der Stamm steht um 0,6 gedreht
+	var h: Dictionary = _rinde.intersect_ray(ri * 3.0 + Vector3(0, y, 0), -ri)
+	return Vector2(h.position.x, h.position.z).length() if not h.is_empty() else 0.9
+
 func _verband(p: Vector3) -> void:
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.86, 0.82, 0.72)
-	m.roughness = 0.95
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var im := ImmediateMesh.new()
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, m)
-	var N := 96
-	for k in N + 1:
-		var u := float(k) / N
-		var a := u * TAU * 3.0
-		var rad := 0.93 + 0.02 * sin(a * 5.0) + 0.012 * u
-		var y := p.y - 0.16 + 0.32 * u + 0.05 * sin(a)
-		var nn := Vector3(sin(a), 0, cos(a))
-		im.surface_set_normal(nn)
-		im.surface_add_vertex(nn * rad + Vector3(0, y + 0.075, 0))
-		im.surface_set_normal(nn)
-		im.surface_add_vertex(nn * rad + Vector3(0, y - 0.075, 0))
-	im.surface_end()
+	const N := 72
+	const LAGEN := [[-0.17, 0.05, 0.03], [0.17, -0.05, 0.035], [0.0, 0.07, 0.055]]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for l in LAGEN:
+		var r: Array = []
+		for q in 5:                                                # Querschnitt: 5 Punkte über die Breite
+			var z: Array = []
+			for k in N:
+				var a := float(k) / N * TAU
+				z.append(_tast(a, p.y + l[0] + l[1] * sin(a + l[0] * 9.0) + (q - 2) * 0.045))
+			for _d in 3:                                           # straff: über Rillen gespannt
+				var z2 := z.duplicate()
+				for k in N:
+					z2[k] = maxf(z[k], (z[(k + N - 1) % N] + z[(k + 1) % N]) * 0.5)
+				z = z2
+			r.append(z)
+		for k in N + 1:
+			for q in 5:
+				var a := float(k) / N * TAU
+				var rad: float = r[q][k % N] + l[2] - (0.018 if q in [0, 4] else 0.0)
+				st.set_uv(Vector2(a, q * 0.045) * 1.0)
+				st.add_vertex(Vector3(sin(a) * rad, p.y + l[0] + l[1] * sin(a + l[0] * 9.0) + (q - 2) * 0.045, cos(a) * rad))
+	var b := 0
+	for l in LAGEN:
+		for k in N:
+			for q in 4:
+				var i := b + k * 5 + q
+				for w in [i, i + 1, i + 5, i + 1, i + 6, i + 5]:
+					st.add_index(w)
+		b += (N + 1) * 5
+	st.generate_normals()
 	var mi := MeshInstance3D.new()
-	mi.mesh = im
+	mi.mesh = st.commit()
+	mi.material_override = HdProps.material("Laken_Weiss")
 	add_child(mi)
 	kram.append(mi)
 
@@ -167,6 +192,7 @@ func _stand(was: String, n: int, von: int) -> void:
 	g.audio.play("success")
 	g.add_sickel(10, "Baumpflege")
 	g.add_ansehen(1.5, "Professor Sprout ist gerührt. Der Baum nicht")
+	await g.wait(2.8)                       # erst Filchs Bemerkung ausreden lassen
 	if mal == 1:
 		g.ui.toast("Professor Sprout (von weitem): „Er MAG Sie, Argus! Er hat gar nicht richtig ausgeholt!“", 4.0)
 	elif mal == 5:

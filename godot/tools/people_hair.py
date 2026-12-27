@@ -117,6 +117,8 @@ def hut(s, art):
         s.loft([el(.108, -.02), el(.122, .0), el(.13, .04), el(.12, .08), el(.085, .11), el(.03, .125)], hb, "Hut", caps=(0, 1))
         for k in range(9): a = k * .7; t = np.linspace(0, 2 * np.pi, 40, endpoint=False); nx, nn = nz([math.sin(a) * .5, 1, math.cos(a) * .35]), None; u = nz(np.cross(nx, Z)); v = np.cross(nx, u); P = c + Y * (.02 + .010 * k) * hk + (np.outer(np.cos(t), u) * .121 + np.outer(np.sin(t), v) * .132) * hk * (1 - .035 * k); s.tube(P, .021 * hk, hb, "Hut", 10, True, b=.010 * hk, up=P - c)
         P = np.array([[-.05, .02, -.12], [-.055, -.05, -.13], [-.05, -.13, -.12], [-.045, -.2, -.10]]) * hk + c; s.tube(P, np.array([.02, .028, .032, .03]) * hk, s.bone(head=.5, spine01=.5), "Hut", 10, b=.006 * hk, up=[[0, 0, 1.]])
+    elif art == "haube":            # Schwesternhaube: umgeschlagene Krempe, weiche Falten, nach hinten gerafft
+        s.loft([el(.112, -.004, wob=.002), el(.121, .004, wob=.002), el(.124, .030, wob=.003), el(.116, .034, wob=.002), el(.113, .020), el(.114, .045, -.0, wob=.004), el(.118, .066, -.012, -.0, wob=.006), el(.100, .092, -.020, 0, wob=.007), el(.060, .108, -.024, 0, wob=.005), el(.008, .112, -.026)], hb, "Hut", caps=(0, 1))
     elif art in ("barett", "topf"):
         R = [el(.108, -.01), el(.112, .01), el(.125, .03, .02), el(.12, .055, .03), el(.07, .07, .035), el(.01, .075, .035)] if art == "barett" else [el(.13, -.012), el(.135, -.008), el(.115, .002), el(.113, .03), el(.105, .07), el(.07, .09), el(.01, .095)]; s.loft(R, hb, "Hut", caps=(0, 1)); s.loft([el(.1115, .008), el(.115, .012), el(.114, .028), el(.112, .03)], hb, "Futter")
     elif art == "schelle":

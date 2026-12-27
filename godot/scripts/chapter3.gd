@@ -614,7 +614,7 @@ func _call_back(k: Dictionary) -> void:
 	if is_instance_valid(n):
 		n.say_bubble("Ja, ja, schon gut …", 2.0)
 		n.global_position = g.filch.global_position + Vector3(-sin(g.filch.yaw), 0, -cos(g.filch.yaw)) * 2.0 if n.global_position.distance_to(g.filch.global_position) > 30.0 else n.global_position
-	g.audio.play("whistle" if ResourceLoader.exists("res://audio/whistle.wav") else "alert", -8.0, 1.6)
+	g.audio.play("pfiff", -10.0, 1.1)
 
 # Baut die drei Fundorte und gibt die Pilzpositionen zurück
 func _mushroom_spots() -> Array:

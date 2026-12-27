@@ -386,6 +386,7 @@ func _ort(id: String):
 		"kwik": return Vector3(-1.0, Y, -62.8)
 		"haeuser": return Haeuser.HAUS.g.vor
 		"norbert": return g.freeroam.nb.ziel()
+		"visite": return Kranken.POMF
 		"spiegel": return Nerhegeb.DAVOR
 		"pokale": return Klassen.VITRINEN[0] + Vector3(0, Y, 0.95)
 		"duell": return Vector3(37.3, Y + 5.0, 12.5)
