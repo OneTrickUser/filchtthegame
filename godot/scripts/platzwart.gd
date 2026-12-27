@@ -1448,7 +1448,10 @@ func _morgen() -> void:
 		await ui.say([["filch", "Egal. Ich bin reich. %d Galleonen. Da, in der … in der Tasche …" % gold], ["erzaehler", "Koboldgold. Nach ein paar Stunden ist es weg. In der Tasche ist nur noch ein bisschen Glitzer und ein Knopf."], ["filch", "…"], ["filch", "Die KÜNDIGUNG! Die Eule! Mrs. Norris, wo ist der BRIEF?!"]])
 	else:
 		await ui.say([["filch", "Kein Gold. Kein Danke. Und der Brief … Mrs. Norris, wo ist der BRIEF?!"]])
-	g.cine_shot(Vector3(-0.2, 0.75, 35.9), Vector3(-0.9, 0.3, 34.4), 40.0)
+	g.place_actor(g.cat, Vector3(-1.15, 0.05, 35.3), -0.9)
+	var bf := HdProps.make("Brief", Vector3(-1.42, 0.02, 35.48), 0.5)
+	_ding(bf)
+	g.cine_shot(Vector3(-2.35, 0.62, 36.3), Vector3(-1.12, 0.24, 35.25), 40.0)
 	g.audio.play("meow", -4.0, 0.9)
 	await ui.say([["erzaehler", "Mrs. Norris hebt eine Pfote. Darunter liegt der Umschlag, sehr platt und sehr feucht. Sie hat die ganze Nacht darauf gesessen."], ["norris", "Mrr."], ["filch", "… Kluges Mädchen."], ["filch", "Komm. Wir gehen nach Hause. Da ist BESTIMMT keiner auf dem Klo gewesen."]])
 	g.cine_end()
