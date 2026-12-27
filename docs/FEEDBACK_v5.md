@@ -55,10 +55,10 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 
 ## D Fehler
 - [x] D1 Wald: am Zaun/Gatter kein Hinweis zum Rausgehen, kommt nicht nah genug ran.
-- [ ] D2 Prüfungsruhe: „nebenan“ ist unklar → Flur mit mehreren Unterrichtszimmern. Störer spawnen direkt nach dem Text einfach im Gang.
+- [x] D2 Prüfungsruhe: „nebenan“ ist unklar → Flur mit mehreren Unterrichtszimmern. Störer spawnen direkt nach dem Text einfach im Gang.
 - [ ] D3 Lärm: steigt zu schnell; soll NICHT langsam sinken, sondern fester Wert je laufender Lärmquelle. Anzeige im Stil der Leben-/Puste-Balken (darf größer sein). Zu schwer, nur mit Glück zu schaffen.
 - [ ] D4 Spicker: alle fünf wirklich findbar? User fand 3. Sätze eindeutiger. **Frage des Users: Welche 5 Sätze verraten sie? → beantworten, bis er es hat.**
-- [ ] D5 Pokale polieren: steht vor der Tür und poliert. Muss im Zimmer an der Vitrine sein.
+- [x] D5 Pokale polieren: steht vor der Tür und poliert. Muss im Zimmer an der Vitrine sein.
 - [ ] D6 Fluffy näher am Film: Falltür direkt vor ihm (Pfote liegt halb drauf, darf weg sein, Klappe offen), man muss ganz nah ran; wenn er schnuppert, kurz nicht bewegen.
 - [ ] D7 Harfe verstummt: bleibt sie aus? User war draußen und wurde trotzdem „erwischt“. Prüfen.
 - [ ] D8 „Falltür schließen“, obwohl sie schon zu war, Kisten drauf – unklar.
@@ -75,7 +75,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 
 ## E Aussehen, Ausbau
 - [ ] E1 Tauschbörse/Laden/Inventar mit Symbolen (Name beim Drüberfahren); eigenes Inventar per Knopfdruck einblenden, nicht immer als Text.
-- [ ] E2 Draußen alles flach → Hügel, Berge, Wellen (Autoszene, Ländereien).
+- [x] E2 Draußen alles flach → Hügel, Berge, Wellen (Autoszene, Ländereien).
 - [ ] E3 Wand belauschen (Jahr 2): nicht mitten im Gang; Spur führt zum Mädchenklo (Waschbecken gehen auf wie im Film) oder Rohr dort. Weitläufiger.
 - [ ] E4 Blutschrift: anderer Ort als der eine Korridor, weitläufiger.
 - [ ] E5 Schlange taucht zwischendurch auf: warum wird Filch nicht versteinert/getötet? Logik klären.
@@ -93,5 +93,5 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 # Neue Ausrichtung (27.12.): Jahr 1 ist das Herzstück
 - Jahre 2–7 bleiben, wie sie sind. Jahr 1 richtig detailliert: schönes Schloss, viel zu erkunden, viele Nebenmissionen.
 - [x] G1 Alles aus späteren Jahren, was nicht fest an deren Story hängt, schon in Jahr 1 verfügbar machen.
-- [ ] G2 Peitschende Weide in Jahr 1: andere Sachen einsammeln/reparieren statt Autoteile (das Auto kommt erst in Jahr 2).
-- [ ] G3 Missionsliste (J) besser und übersichtlicher.
+- [x] G2 Peitschende Weide in Jahr 1: andere Sachen einsammeln/reparieren statt Autoteile (das Auto kommt erst in Jahr 2).
+- [x] G3 Missionsliste (J) besser und übersichtlicher.

@@ -36,7 +36,7 @@ polster(0, .49, -.74, .70, .17, .40, LA, .02, 26, 3.2)
 def decke(u, v, hub=0.0, z0=-.46, z1=.95, a=.0):              # liegt auf, fällt an den Seiten herunter, straff mit Falten
     u = u * 2 - 1; x = u * .62; ax = abs(x); kn = W / 2 - .015; oben = min(ax, kn); fall = max(0, ax - kn); z = z0 + (z1 - z0) * v
     y = .525 + a - .10 * max(0, oben / kn - .86) ** 2 * 10 + .010 * noise.noise(Vector((x * 5, z * 4, 3))) + .006 * S(z * 13 + x * 5)
-    X = math.copysign(min(oben + .012 + .010 * S(z * 16) * min(1, fall * 8) if fall else oben, 9), x)
+    X = math.copysign(min(oben + a * 1.1 * (1 if fall else 0) + .012 + .010 * S(z * 16) * min(1, fall * 8) if fall else oben, 9), x)
     return (X, y - fall * 1.45, z)
 tuch(lambda u, v: decke(u, v, z0=-.60, z1=.96), 90, 60, LA, 80)
 tuch(lambda u, v: decke(u, v, z0=-.40, z1=.955, a=.013), 90, 60, "Wolldecke_Blau", 80)
