@@ -1075,6 +1075,10 @@ func choose(title: String, options: Array, info := "", abbrechen := true) -> int
 	var h := lbl(32, Color(0.45, 0.15, 0.08), font_b)
 	h.text = title
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if title.length() > 44:            # ganze Sätze als Frage: kleiner und umbrechen, sonst läuft das Feld aus dem Bild
+		h.add_theme_font_size_override("font_size", 25)
+		h.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		h.custom_minimum_size.x = 640
 	v.add_child(h)
 	if info != "":
 		var inf := RichTextLabel.new()

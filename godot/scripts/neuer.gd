@@ -242,7 +242,7 @@ func _hud_an() -> void:
 	var kopf := PanelContainer.new()
 	kopf.add_theme_stylebox_override("panel", ui.dark(0.78))
 	kopf.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	ui.place(kopf, Control.PRESET_TOP_RIGHT, -372, 20, -22, 128)
+	ui.place(kopf, Control.PRESET_TOP_LEFT, 24, 128, 374, 236)      # rechts oben steht die Aufgabe
 	_hud.add_child(kopf)
 	var v := VBoxContainer.new()
 	kopf.add_child(v)
