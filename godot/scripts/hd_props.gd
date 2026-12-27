@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -380,6 +380,15 @@ static func material(nm: String) -> Material:
 			"Seife_Kern": m = _s(Color(0.74, 0.66, 0.44), 0.55)
 			"Putzlappen": m = _p(Color(0.42, 0.44, 0.48), "wool_boucle", 5.0, 0.98)
 			"Leinen": m = _p(Color(0.66, 0.61, 0.50), "wool_boucle", 5.0, 0.98)
+			"Tonne_Rost": m = _p(Color(0.20, 0.095, 0.05), "rusty_metal_02", 2.0, 0.85)
+			"Kohle_Streik": m = _e(Color(0.05, 0.03, 0.02), Color(1.0, 0.25, 0.04), 0.7)
+			"Ziegel_Streik": m = _p(Color(0.36, 0.14, 0.09), "painted_plaster_wall", 5.0, 0.95)
+			"Suppe_Streik": m = _s(Color(0.50, 0.26, 0.06), 0.18)
+			"Kartoffel_Streik": m = _s(Color(0.72, 0.58, 0.28), 0.6)
+			"Laken_Streik": m = _p(Color(0.70, 0.66, 0.57), "poly_wool_herringbone", 6.0, 1.0, 0.4); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Kehricht": m = _p(Color(0.17, 0.13, 0.09), "wool_boucle", 7.0, 1.0)
+			"Laub_Streik": m = _s(Color(0.30, 0.15, 0.05), 0.9)
+			"Apfel_Streik": m = _s(Color(0.58, 0.42, 0.18), 0.6)
 			"Korken": m = _s(Color(0.42, 0.27, 0.14), 0.95)
 			"Stoff_Kariert": m = _p(Color(0.45, 0.07, 0.06), "poly_wool_herringbone", 9.0, 0.95, 0.6)
 			"Glas_Rot": m = _s(Color(0.40, 0.02, 0.025), 0.05); m.clearcoat_enabled = true; m.metallic_specular = 0.8

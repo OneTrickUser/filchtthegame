@@ -478,6 +478,7 @@ const BONUS := [
 	[EINKAUF, "Einkaufstag", "Filch in der Winkelgasse, mit vierzig Galleonen und ohne Zauberstab.", "einkaufstag", "%d von 100"],
 	[KISTEN, "Seifenkistenrennen", "1995. Bergab nach Hogsmeade gegen Hagrid, Draco und eine Badewanne mit Raketen.", "seifenkiste", "%d von 100"],
 	[ZELT, "Platzwart", "Quidditch-Weltmeisterschaft 1994. Hunderttausend Zauberer, fünf Klos, ein Filch.", "platzwart", "%d von 100"],
+	[STREIK, "Streik!", "Februar 1995. Kein Geld für Essig, kein Filch. Der Hausmeister legt den Mopp nieder.", "streik", "%d von 100"],
 	[PROZESS, "Einspruch!", "Mrs. Norris steht vor dem Zaubergamot. Ihr Anwalt hat einen Mopp.", "prozess", "%d von 100"],
 	[BUEHNE, "Vorhang auf!", "Februar 1993. Lockhart spielt sein Leben, Filch macht Donner, Nebel und Licht.", "vorhang", "%d von 100"],
 	[PUTZ, "Frühjahrsputz", "März 1996. Unter tausend Jahren Dreck warten acht Wandbilder und ein Beweis.", "putz", "%d von 100"],
@@ -638,6 +639,7 @@ const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
 const ERSTTAG := 95       # Der erste Tag (Bonusgeschichte 1973), ebenso
 const EINKAUF := 94       # Einkaufstag in der Winkelgasse (Bonusgeschichte), ebenso
+const STREIK := 81       # Streik! (Bonusgeschichte, Februar 1995), ebenso
 const VERTRETUNG := 82   # Vertretungsstunde (Bonusgeschichte, Januar 1996), ebenso
 const RADIO := 83        # Radio Besenkammer (Bonusgeschichte, Winter 1997/98), ebenso
 const AUSFLUG := 84      # Betriebsausflug (Bonusgeschichte, Mai 1992), ebenso
@@ -722,9 +724,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		start_step = 0
 		await chapter_ref.run()
 		return
-	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER, PROZESS, ALLEIN, PUTZ, BUEHNE, NEUER, AUSFLUG, RADIO, VERTRETUNG]:
+	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER, PROZESS, ALLEIN, PUTZ, BUEHNE, NEUER, AUSFLUG, RADIO, VERTRETUNG, STREIK]:
 		load_level("castle")
-		chapter_ref = Vertretung.new(self) if ch == VERTRETUNG else Rundfunk.new(self) if ch == RADIO else Ausflug.new(self) if ch == AUSFLUG else Neuer.new(self) if ch == NEUER else Vorhang.new(self) if ch == BUEHNE else Putz.new(self) if ch == PUTZ else AlleinZuHaus.new(self) if ch == ALLEIN else Prozess.new(self) if ch == PROZESS else Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
+		chapter_ref = Streik.new(self) if ch == STREIK else Vertretung.new(self) if ch == VERTRETUNG else Rundfunk.new(self) if ch == RADIO else Ausflug.new(self) if ch == AUSFLUG else Neuer.new(self) if ch == NEUER else Vorhang.new(self) if ch == BUEHNE else Putz.new(self) if ch == PUTZ else AlleinZuHaus.new(self) if ch == ALLEIN else Prozess.new(self) if ch == PROZESS else Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -1647,6 +1649,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == ZELT:
 		ui.toast("Überspringen? Das versuchen die Leute an der Kloschlange auch.", 2.0)
+		return false
+	if chapter == STREIK:
+		ui.toast("Überspringen? Ein Streikbrecher in den eigenen Reihen!", 2.0)
 		return false
 	if chapter == VERTRETUNG:
 		ui.toast("Schwänzen? In MEINEM Unterricht?!", 2.0)
