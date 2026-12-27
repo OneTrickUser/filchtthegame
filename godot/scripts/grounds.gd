@@ -890,7 +890,16 @@ func _details() -> void:
 		castle.add_box_collider({ "minX": c2.x - 0.9, "maxX": c2.x + 0.9, "minZ": c2.y - 0.9, "maxZ": c2.y + 0.9, "top": Y + 0.5, "bottom": Y }, true, 5)
 
 # Grasbüschel und Heidekraut auf den Wiesen (im Winter nur wenige Halme, die aus dem Schnee ragen)
+var wiese: Wiese
 func _wiese() -> void:
+	if not winter:                     # Frühling bis Herbst: dichte Wiese aus echten Halmen, dazu Tiere
+		wiese = Wiese.new()
+		add_child(wiese)
+		wiese.setup(self)
+		var wt := Wildtiere.new()
+		add_child(wt)
+		wt.setup(self, wiese)
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 41
 	var zellen := {}

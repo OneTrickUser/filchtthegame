@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -610,6 +610,8 @@ static func material(nm: String) -> Material:
 			"Feder_Gold": m = _e(Color(0.85, 0.45, 0.08), Color(1.0, 0.4, 0.05), 0.35); m.rim_enabled = true; m.rim = 0.5
 			"Porzellan": m = _s(Color(0.8, 0.79, 0.75), 0.12); m.clearcoat_enabled = true; m.clearcoat = 0.6; m.clearcoat_roughness = 0.05
 			"Spiegelglas": m = _s(Color(0.55, 0.58, 0.6), 0.06); m.metallic = 0.95
+			"Wiese", "Falter", "Fell_Hase", "Fell_Fuchs": m = _s(Color(0.3, 0.35, 0.15), 0.9)
+			"Tierauge": m = _s(Color(0.012, 0.008, 0.006), 0.06); m.metallic_specular = 0.9
 			"Laken_Weiss": m = _p(Color(0.60, 0.59, 0.55), "poly_wool_herringbone", 6.0, 0.95, 0.35); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Wolldecke_Blau": m = _p(Color(0.11, 0.17, 0.27), "poly_wool_herringbone", 3.0, 1.0, 0.9); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Matratze": m = _p(Color(0.62, 0.58, 0.49), "hessian_230", 4.0, 1.0, 0.5)

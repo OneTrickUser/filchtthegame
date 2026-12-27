@@ -11,7 +11,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] A6 „Steig in den Zug ein“: Pfeil zeigt auf Fenster, dort ist keine Tür. Zugtür überhaupt schlecht.
 - [ ] A7 McGonagall sagt im Zug, die Katze liege auf ihrem Umhang; tut sie nicht.
 - [x] A8 Porträt oben links: Filch sitzt zu tief. Mrs. Norris soll ganz zu sehen sein. Helle eckige Ränder weg (alle Porträts prüfen).
-- [ ] A9 Häuser am Wegesrand (Dorf): man kann hineinlaufen.
+- [x] A9 Häuser am Wegesrand (Dorf): man kann hineinlaufen.
 - [ ] A10 Stinkbomben (und anderes) stecken im Boden und im Regal.
 - [x] A11 Hagrid und Kürbisse tauchen erst auf, wenn man durchs Tor geht.
 - [x] A12 Pokalzimmer: E bewirkt nichts (während „Kinder in die Schlafsäle“).
@@ -95,3 +95,4 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] G1 Alles aus späteren Jahren, was nicht fest an deren Story hängt, schon in Jahr 1 verfügbar machen.
 - [x] G2 Peitschende Weide in Jahr 1: andere Sachen einsammeln/reparieren statt Autoteile (das Auto kommt erst in Jahr 2).
 - [x] G3 Missionsliste (J) besser und übersichtlicher.
+- [ ] G4 Ländereien lebendiger (Bild: fast kahle Wiese): mehr 3D-Gras, Blumen, Büsche; ab und zu Fledermäuse (Nacht), Schmetterlinge (Tag), Hase, Fuchs.

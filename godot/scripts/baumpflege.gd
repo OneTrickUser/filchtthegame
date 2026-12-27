@@ -135,13 +135,41 @@ func _wunde(i: int) -> void:
 		"cond": func(): return g.grounds.weide.ruhe_t > 0.3 })
 
 # Leinenbinde schräg um den Stamm: tastet die Rinde ab und liegt an, drei Lagen übereinander, Ende hängt herunter
-var _rinde: TriangleMesh
+const RY := 0.06                  # Höhenschritt der Abtastung
+const RN := 72
+static var _rinde: Array = []      # je Höhe: Außenradius des Stamms in 72 Richtungen
+func _abtasten() -> void:
+	for i in 60:
+		var z := PackedFloat32Array()
+		z.resize(RN)
+		_rinde.append(z)
+	var me := HdProps.mesh("Weide_Stamm")
+	for f in me.get_surface_count():
+		for v: Vector3 in me.surface_get_arrays(f)[Mesh.ARRAY_VERTEX]:
+			var r := Vector2(v.x, v.z).length()
+			var y := int(v.y / RY)
+			if y < 0 or y >= 60 or r > 2.4:
+				continue
+			var k := int(fposmod(atan2(v.x, v.z) + 0.6, TAU) / TAU * RN) % RN        # der Stamm steht um 0,6 gedreht
+			_rinde[y][k] = maxf(_rinde[y][k], r)
+	for y in 60:                                          # Lücken: Nachbarn weiterreichen
+		for _d in RN:
+			var voll := true
+			var alt: PackedFloat32Array = _rinde[y].duplicate()
+			for k in RN:
+				if alt[k] <= 0.0:
+					_rinde[y][k] = maxf(alt[(k + 1) % RN], alt[(k + RN - 1) % RN])
+					voll = false
+			if voll:
+				break
+
 func _tast(a: float, y: float) -> float:
-	if _rinde == null:
-		_rinde = HdProps.mesh("Weide_Stamm").generate_triangle_mesh()
-	var ri := Vector3(sin(a - 0.6), 0, cos(a - 0.6))              # der Stamm steht um 0,6 gedreht
-	var h: Dictionary = _rinde.intersect_ray(ri * 3.0 + Vector3(0, y, 0), -ri)
-	return Vector2(h.position.x, h.position.z).length() if not h.is_empty() else 0.9
+	if _rinde.is_empty():
+		_abtasten()
+	var k := int(fposmod(a, TAU) / TAU * RN) % RN
+	var yy := clampi(int(y / RY), 0, 58)
+	var r := maxf(_rinde[yy][k], _rinde[yy + 1][k])
+	return r if r > 0.2 else 0.9
 
 func _verband(p: Vector3) -> void:
 	const N := 72
