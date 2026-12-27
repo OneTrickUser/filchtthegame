@@ -1148,7 +1148,7 @@ func _sehen(zug: Array, sg: Dictionary, dt: float, f: Vector3, flueche: Array, k
 	var sieht := d.length() < weite and absf(wrapf(atan2(d.x, d.y) - sg.yaw, -PI, PI)) < 1.15 and _sicht(sg.pos, f)
 	if g.dev_mode != "" and sieht and sg.zorn < 0.6 and sg.zorn + dt * 0.8 >= 0.6:
 		print("DEV: entdeckt auf %.1f m von %s" % [d.length(), "Zug" if zug.size() > 1 else "Nachzügler"])
-	sg.zorn = clampf(sg.zorn + dt * (0.8 if sieht else -0.35), 0.0, 1.5)
+	sg.zorn = clampf(sg.zorn + dt * (0.8 * g.entdeckt_mul() if sieht else -0.35), 0.0, 1.5)
 	if sg.zorn < 0.6:
 		return
 	for e in zug:

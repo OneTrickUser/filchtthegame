@@ -653,7 +653,7 @@ func step_allein(fresh: bool) -> void:
 				var hin_: Vector3 = B_.kopf.global_position - auge
 				var schaut: bool = absf(wrapf(atan2(hin_.x, hin_.z) - g.filch.yaw, -PI, PI)) < 1.8      # wer ihm den Rücken zudreht, sieht nichts
 				if not zu and _dunkel.color.a < 0.5 and schaut and B_.sieht(auge, 19.0):
-					blick += dt
+					blick += dt * g.entdeckt_mul()
 					g.eye_strain = 1.0
 				else:
 					blick = maxf(0.0, blick - dt * 0.6)

@@ -716,7 +716,7 @@ func _beschatten() -> void:
 				pt = 0.0
 				g.bubble([fr, ge][i % 2], ["Hast du das gehört?", "Riecht es hier nach Bohnerwachs?", "Dreh dich mal unauffällig um.", "Eine Sekunde. Mein Nacken juckt.", "Letzter Blick zurück."][i % 5], 2.4)
 			if ab < 3.0:
-				arg += dt * 0.45
+				arg += dt * 0.45 * g.entdeckt_mul()
 				grund = "Zu nah!"
 			else:
 				arg -= dt * 0.05
@@ -730,7 +730,7 @@ func _beschatten() -> void:
 				g.audio.play("alert", -12.0, 1.2)
 		elif phase == "guck":
 			if not _am_fenster(a) and ab < 17.0:
-				arg += dt * (0.62 if ab > 6.0 else 1.0)
+				arg += dt * (0.62 if ab > 6.0 else 1.0) * g.entdeckt_mul()
 				grund = "Sie sehen dich! Schaufenster!"
 			else:
 				grund = "Schöne Auslage. Sehr schön."

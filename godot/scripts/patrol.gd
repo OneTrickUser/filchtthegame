@@ -208,7 +208,7 @@ func _sees_filch(npc: Npc) -> bool:
 	var f: Vector3 = g.filch.global_position
 	var p := npc.global_position
 	var d := Vector2(f.x - p.x, f.z - p.z)
-	var rng := (8.0 if g.filch.lantern_mode == 0 else 4.5) * sicht
+	var rng: float = (8.0 if g.filch.lantern_mode == 0 else 4.5) * sicht * g.schwer(0.8, 1.2)
 	if g.filch.sneaking:
 		rng *= 0.65
 	if d.length() > rng or absf(f.y - p.y) > 2.0:

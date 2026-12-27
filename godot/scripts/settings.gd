@@ -4,6 +4,7 @@ extends RefCounted
 
 const PATH := "user://einstellungen.cfg"
 const QUALITY_NAMES := ["Niedrig", "Mittel", "Hoch"]
+const SCHWER_NAMES := ["Gemütlich", "Normal", "Streng"]
 # Tastenbelegung: Aktion -> [Anzeigename, Standardtaste, feste Zusatztasten]
 const BINDS := [
 	["move_f", "Vorwärts", KEY_W, [KEY_UP]], ["move_b", "Rückwärts", KEY_S, [KEY_DOWN]],
@@ -22,6 +23,7 @@ var v := {
 	"mouse_sens": 1.0, "invert_y": false, "fov": 62.0,
 	"fullscreen": false, "vsync": true, "show_fps": false,
 	"text_size": 1.0, "keys": {}, "speech": true, "koop": false, "kalender": true, "auto_aufl": true,
+	"schwer": 1,                       # 0 gemütlich, 1 normal, 2 streng
 }
 
 var auto := AutoAufl.new()

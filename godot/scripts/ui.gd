@@ -951,6 +951,13 @@ func _build_settings() -> void:
 	grid.add_theme_constant_override("v_separation", 8)
 	sc.add_child(grid)
 	outer.add_child(sc)
+	_section(grid, "Spiel")
+	var sw := OptionButton.new()
+	for n in Settings.SCHWER_NAMES:
+		sw.add_item(n)
+	sw.selected = clampi(int(settings.v.schwer), 0, 2)
+	sw.item_selected.connect(func(i): _set_opt("schwer", i))
+	_row(grid, "Schwierigkeit", sw, "Schaden, Puste, Entdeckung. Jederzeit änderbar")
 	_section(grid, "Grafik")
 	var ob := OptionButton.new()
 	for n in Settings.QUALITY_NAMES:

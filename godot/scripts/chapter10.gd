@@ -93,7 +93,7 @@ func step_schluessel(_fresh: bool) -> void:
 			var d := Vector2(f.x - c.x, f.z - c.z)
 			var sieht := d.length() < 15.0 and absf(wrapf(atan2(d.x, d.y) - carrow.yaw, -PI, PI)) < 0.85
 			if (tut_was and (sieht or d.length() < 3.0)) or st.laut > 0.96:
-				verdacht += dt * (1.2 if sieht else 0.8)
+				verdacht += dt * (1.2 if sieht else 0.8) * g.entdeckt_mul()
 			else:
 				verdacht = maxf(0.0, verdacht - dt * 0.10)
 			if carrow.arrived():

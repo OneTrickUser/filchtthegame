@@ -1195,7 +1195,7 @@ func _process(dt: float) -> void:
 	if exhausted and stamina > 0.3:
 		exhausted = false
 	if active == filch and running and not exhausted:
-		stamina = maxf(0.0, stamina - dt * 0.012 * stamina_mul * (0.6 if perks.has("tee") else 1.0) * (freeroam.kk.drain_mul() if freeroam != null and freeroam.kk != null else 1.0))   # ~80 s Dauersprint
+		stamina = maxf(0.0, stamina - dt * 0.012 * stamina_mul * schwer(0.6, 1.3) * (0.6 if perks.has("tee") else 1.0) * (freeroam.kk.drain_mul() if freeroam != null and freeroam.kk != null else 1.0))   # ~80 s Dauersprint
 	else:
 		if active == filch:
 			running = false
@@ -1586,6 +1586,7 @@ func _vitals(dt: float) -> void:
 func hurt(amount: float, why := "") -> void:
 	if downed or state != "play" or amount <= 0.0:
 		return
+	amount *= schwer(0.5, 1.4)
 	hp = maxf(0.0, hp - amount)
 	if pad:
 		pad.ruettel(clampf(amount / 14.0, 0.25, 1.0), 0.18 + minf(0.3, amount * 0.015))
@@ -1607,9 +1608,18 @@ func work_mul(it: Dictionary) -> float:
 		return 2.0
 	return 1.0
 
+# Schwierigkeit aus den Einstellungen: [gemütlich, normal, streng]; „normal“ ist immer 1
+func schwer(leicht: float, streng: float) -> float:
+	var s: int = int(settings.v.schwer) if settings else 1
+	return leicht if s == 0 else (streng if s == 2 else 1.0)
+
+# wie schnell Filch entdeckt wird
+func entdeckt_mul() -> float:
+	return schwer(0.6, 1.3)
+
 # Entdeckungs-Tempo beim Schleichen (Filzsohlen)
 func sneak_mul() -> float:
-	return 0.65 if perks.has("sohlen") and filch.sneaking else 1.0
+	return entdeckt_mul() * (0.65 if perks.has("sohlen") and filch.sneaking else 1.0)
 
 func stored_conf() -> int:
 	return conf - conf_carried

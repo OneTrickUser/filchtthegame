@@ -290,7 +290,7 @@ func step_sneak(fresh: bool) -> void:
 							break
 				var heard: bool = not g.filch.sneaking and g.filch.speed > 0.5 and dist < 5.0
 				if seen or heard:
-					K.meter += dt * (1.6 if heard else 1.1)
+					K.meter += dt * (1.6 if heard else 1.1) * g.entdeckt_mul()
 				else:
 					K.meter = maxf(0.0, K.meter - dt * 0.5)
 				ui.detect(g.screen_pos(bp + Vector3.UP * 2.3) if K.meter > 0.02 else null, minf(1.0, K.meter))

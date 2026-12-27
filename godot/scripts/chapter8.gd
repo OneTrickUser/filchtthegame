@@ -285,7 +285,7 @@ func _beschatten() -> bool:
 				for n: Npc in leute:
 					n.face_point(c if d < 12.0 else kopf.global_position + Vector3(sin(kopf.yaw + dt * 3.0), 0, cos(kopf.yaw + dt * 3.0)))
 				if bewegt and d < 11.0:
-					verdacht += dt * 0.75
+					verdacht += dt * 0.75 * g.entdeckt_mul()
 				if halt <= 0.0:
 					bis_dreh = randf_range(4.0, 7.5)
 					for j in 3:
@@ -293,7 +293,7 @@ func _beschatten() -> bool:
 			else:
 				# vor der Wand laufen sie dreimal hin und her, der Katze also entgegen: dort zählt nur echtes Vor-die-Füße-Laufen
 				if d < (2.4 if k < 7 else 1.3):
-					verdacht += dt * (0.6 if bewegt else 0.05)
+					verdacht += dt * (0.6 if bewegt else 0.05) * g.entdeckt_mul()
 				if kopf.arrived():
 					k += 1
 					if k >= W_.size():
