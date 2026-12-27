@@ -948,14 +948,14 @@ func _durchsuchung() -> void:
 	var al := _mensch("alecto", "c_alecto", Vector3(154.15, 0, -16.75), -2.4, "Alecto Carrow")
 	am.rig.idle_type = "look"
 	al.rig.idle_type = "arms"
-	g.place_actor(g.filch, _w(Vector3(152.3, 0.03, -18.35)), 0.75)
-	g.place_actor(g.cat, _w(Vector3(151.75, 0.02, -17.7)), 0.9)
-	g.cine_shot(_w(Vector3(151.25, 1.72, -19.0)), _w(Vector3(153.75, 1.35, -16.9)), 52.0)
+	g.place_actor(g.filch, _w(Vector3(151.85, 0.03, -17.35)), 1.33)
+	g.place_actor(g.cat, _w(Vector3(152.45, 0.02, -17.75)), 1.0)
+	g.cine_shot(_w(Vector3(152.7, 1.62, -19.65)), _w(Vector3(153.0, 1.28, -17.0)), 60.0)
 	await _sag([["amycus", "KONTROLLE! Keiner bewegt sich! Auch die Katze!"], ["norris", "Fffff."], ["alecto", "Irgendwer in diesem Schloss redet jeden Abend dummes Zeug über Bodenpflege, Filch."], ["filch", "Das ist kein … ich meine: SCHLIMM. Ganz schlimm. Wer macht so was."]])
 	var gut := 0
 	for f in FRAGEN:
 		var getarnt: bool = fertig.has(f[2])
-		g.cine_shot(_w(Vector3(152.0, 1.62, -18.9)), _w(Vector3(153.6, 1.42, -17.0) if f[0] == "amycus" else Vector3(154.15, 1.35, -16.8)), 32.0)
+		g.cine_shot(_w(Vector3(152.5, 1.58, -18.7) if f[0] == "amycus" else Vector3(153.85, 1.5, -18.7)), _w(Vector3(153.55, 1.45, -17.0) if f[0] == "amycus" else Vector3(154.15, 1.38, -16.75)), 36.0)
 		await _sag([[f[0], f[1]]])
 		var reih := [0, 1, 2]
 		reih.shuffle()
@@ -971,7 +971,7 @@ func _durchsuchung() -> void:
 		gut += p + (2 if getarnt and p > 0 else 0)
 		await _sag([["filch", f[3][w].trim_prefix("„").trim_suffix("“")], [f[0], f[4][w]]])
 	pk["Ausreden"] = gut
-	g.cine_shot(_w(Vector3(151.25, 1.72, -19.0)), _w(Vector3(153.75, 1.35, -16.9)), 52.0)
+	g.cine_shot(_w(Vector3(152.7, 1.62, -19.65)), _w(Vector3(153.0, 1.28, -17.0)), 60.0)
 	if gut >= 9:
 		await _sag([["alecto", "Hier ist nichts. Nur ein alter Mann, eine Katze und Socken."], ["filch", "Und Essig."], ["amycus", "Und Käse. Leider ohne Käse."]])
 	else:
@@ -1066,7 +1066,7 @@ func _letzte() -> void:
 	sn.rig.idle_type = "listen"
 	var vor := Vector3(sin(sn.yaw), 0, cos(sn.yaw))
 	var seit := Vector3(vor.z, 0, -vor.x)
-	var rd2 := _ding(HdProps.make("Dampfradio", Vector3.ZERO, sn.yaw + PI - 0.5), _w(hp + vor * 0.95 + seit * 0.45 + Vector3.UP * _tischhoehe(hp + vor * 0.95 + seit * 0.45)))
+	var rd2 := _ding(HdProps.make("Dampfradio", Vector3.ZERO, sn.yaw + PI - 0.5), _w(hp + vor * 0.95 - seit * 0.80 + Vector3.UP * _tischhoehe(hp + vor * 0.95 - seit * 0.80)))
 	g.cine_shot(_w(hp + vor * 3.1 + seit * 1.5 + Vector3.UP * 1.75), _w(hp + Vector3.UP * 1.05), 38.0)
 	await ui.fade(0.0, 0.8)
 	await _warte(1.6)
