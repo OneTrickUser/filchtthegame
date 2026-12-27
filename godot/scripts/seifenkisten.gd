@@ -359,7 +359,7 @@ func _uhr(t: float) -> String:
 var _hut: Node3D
 func _topf(an: bool) -> void:
 	if _hut == null:
-		_hut = HdProps.make("Eimer", Vector3.ZERO, 0.0, { "size": Vector3(0.27, 0.22, 0.27) })
+		_hut = HdProps.make("Nachttopf", Vector3.ZERO, 0.0, { "size": Vector3(0.30, 0.19, 0.30) })
 		var ba := BoneAttachment3D.new()
 		var sk := g.filch.model.find_child("Skeleton3D", true, false) as Skeleton3D
 		if sk == null:

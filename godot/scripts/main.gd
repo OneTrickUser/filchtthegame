@@ -478,6 +478,7 @@ const BONUS := [
 	[KISTEN, "Seifenkistenrennen", "1995. Bergab nach Hogsmeade gegen Hagrid, Draco und eine Badewanne mit Raketen.", "seifenkiste", "%d von 100"],
 	[ZELT, "Platzwart", "Quidditch-Weltmeisterschaft 1994. Hunderttausend Zauberer, fünf Klos, ein Filch.", "platzwart", "%d von 100"],
 	[PROZESS, "Einspruch!", "Mrs. Norris steht vor dem Zaubergamot. Ihr Anwalt hat einen Mopp.", "prozess", "%d von 100"],
+	[ALLEIN, "Filch allein zu Haus", "Heiligabend 1993. Alle haben Filch vergessen. Nur zwei Einbrecher nicht.", "allein", "%d von 100"],
 	[SILVESTER, "Silvester 1999", "Abendessen für fünf, ein Käfer frisst das Jahr, und um Mitternacht muss die Zahl stimmen.", "silvester", "%d von 100"],
 	[URLAUB, "Urlaub", "Dumbledore schickt Filch ans Meer. Er erholt sich, indem er aufräumt.", "urlaub", "%d von 100"],
 	[KATZE, "Katzennacht", "Filch liegt krank im Bett. Mrs. Norris hütet das Schloss allein.", "katzennacht", "%d"],
@@ -620,6 +621,7 @@ const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
 const ERSTTAG := 95       # Der erste Tag (Bonusgeschichte 1973), ebenso
 const EINKAUF := 94       # Einkaufstag in der Winkelgasse (Bonusgeschichte), ebenso
+const ALLEIN := 88        # Filch allein zu Haus (Bonusgeschichte, Heiligabend 1993), ebenso
 const KISTEN := 89        # Seifenkistenrennen (Bonusspiel), ebenso
 const ZUGFAHRT := 90      # Die Fahrkarten, bitte! (Bonusgeschichte, Filch als Schaffner), ebenso
 const PROZESS := 91       # Einspruch! (Bonusgeschichte, Mrs. Norris vor Gericht), ebenso
@@ -697,9 +699,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		start_step = 0
 		await chapter_ref.run()
 		return
-	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER, PROZESS]:
+	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER, PROZESS, ALLEIN]:
 		load_level("castle")
-		chapter_ref = Prozess.new(self) if ch == PROZESS else Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
+		chapter_ref = AlleinZuHaus.new(self) if ch == ALLEIN else Prozess.new(self) if ch == PROZESS else Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -1016,7 +1018,7 @@ const SKIES := {
 	# Maitag auf der Rennstrecke (Seifenkisten): hohe Sonne, helle Tannen
 	"rennen": { "gi": 1.1, "top": Color(0.14, 0.34, 0.70), "mid": Color(0.42, 0.60, 0.84), "horizon": Color(0.86, 0.88, 0.86), "ground": Color(0.32, 0.33, 0.27), "energy": 1.0,
 		"dir": Vector3(-0.78, 0.62, -0.12), "disc": Color(1.0, 0.94, 0.80), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.44, "lit": Color(1.0, 0.99, 0.95), "dark": Color(0.58, 0.61, 0.68),
-		"light": Color(1.0, 0.93, 0.79), "le": 3.0, "amb": 1.9, "exp": 1.12, "fog": Color(0.74, 0.77, 0.76), "fd": 0.0010, "fs": 0.05, "vd": 0.0, "va": Color(0.96, 0.95, 0.90), "sat": 1.1 },
+		"light": Color(1.0, 0.93, 0.79), "le": 2.9, "amb": 2.9, "exp": 1.12, "fog": Color(0.74, 0.77, 0.76), "fd": 0.0010, "fs": 0.05, "vd": 0.0, "va": Color(0.96, 0.95, 0.90), "sat": 1.1 },
 	# Bahnhof, tagsüber leicht bewölkt
 	"station": { "gi": 1.0, "top": Color(0.22, 0.4, 0.68), "mid": Color(0.5, 0.63, 0.8), "horizon": Color(0.86, 0.87, 0.88), "ground": Color(0.35, 0.34, 0.33), "energy": 1.0,
 		"dir": Vector3(0.7, 0.62, 0.36), "disc": Color(1.0, 0.92, 0.78), "halo": 0.8, "moon": 0.0, "stars": 0.0, "cloud": 0.62, "lit": Color(1.0, 0.98, 0.95), "dark": Color(0.55, 0.58, 0.65),
@@ -1622,6 +1624,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == ZELT:
 		ui.toast("Überspringen? Das versuchen die Leute an der Kloschlange auch.", 2.0)
+		return false
+	if chapter == ALLEIN:
+		ui.toast("Überspringen? Die zwei da draußen überspringen gerade die Mauer.", 2.0)
 		return false
 	if chapter == KISTEN:
 		ui.toast("Überspringen kann man hier nur die Kuppen. Mit Anlauf.", 2.0)
