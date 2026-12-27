@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -252,6 +252,31 @@ static func material(nm: String) -> Material:
 			"Spinnenleib": m = _p(Color(0.075, 0.055, 0.042), "wool_boucle", 2.4, 0.8, 1.2)
 			"Borste": m = _s(Color(0.12, 0.085, 0.06), 0.7); m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Spinnfaden": m = _s(Color(0.85, 0.87, 0.92, 0.55), 0.35); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Rute_Holz": m = biegsam(3.2, Color(0.30, 0.16, 0.06), 0.28)
+			"Rute_Kork": m = biegsam(3.2, Color(0.50, 0.34, 0.19), 0.85)
+			"Rute_Garn": m = biegsam(3.2, Color(0.30, 0.045, 0.03), 0.5)
+			"Rute_Metall": m = biegsam(3.2, Color(0.50, 0.42, 0.24), 0.3)
+			"Krake_Haut": m = biegsam(7.0, Color(0.36, 0.10, 0.085), 0.3, true)
+			"Krake_Napf": m = biegsam(7.0, Color(0.56, 0.36, 0.29), 0.3)
+			"Fisch_Silber": m = fischhaut(Color(0.10, 0.15, 0.12), Color(0.52, 0.55, 0.50), Color(0.78, 0.74, 0.62), 0.0)
+			"Fisch_Hecht": m = fischhaut(Color(0.05, 0.075, 0.03), Color(0.17, 0.21, 0.08), Color(0.66, 0.62, 0.44), 0.9)
+			"Fisch_Aal": m = fischhaut(Color(0.025, 0.03, 0.02), Color(0.07, 0.075, 0.045), Color(0.42, 0.38, 0.24), 0.0); m.set_shader_parameter("schuppen", Vector2(90, 160))
+			"Flosse_Rot": m = _p(Color(0.50, 0.12, 0.05), "hessian_230", 3.0, 0.4, 0.8); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.4, 0.1, 0.05)
+			"Flosse_Hecht": m = _p(Color(0.26, 0.19, 0.07), "hessian_230", 3.0, 0.4, 0.8); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.25, 0.16, 0.05)
+			"Fisch_Auge": m = _s(Color(0.72, 0.56, 0.20), 0.05); m.metallic = 0.5; m.clearcoat_enabled = true
+			"Fisch_Kieme": m = _s(Color(0.10, 0.09, 0.07), 0.5)
+			"Wurm": m = _s(Color(0.45, 0.16, 0.13), 0.22); m.clearcoat_enabled = true
+			"Ware_Weiss": m = _s(Color(0.82, 0.80, 0.74), 0.3)
+			"Blech_Alt": m = _p(Color(0.36, 0.33, 0.30), "painted_plaster_wall", 4.0, 0.45, 0.6); m.metallic = 0.8
+			"Leder_Alt": m = _p(Color(0.115, 0.07, 0.042), "brown_leather", 5.0, 0.42, 1.3); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.clearcoat_enabled = true; m.clearcoat = 0.4
+			"Alge": m = _s(Color(0.05, 0.13, 0.03), 0.18); m.clearcoat_enabled = true
+			"Zahn_Gelb": m = _p(Color(0.66, 0.56, 0.32), "painted_plaster_wall", 5.0, 0.45, 0.4)
+			"Erinner_Glas": m = _s(Color(0.85, 0.9, 0.95, 0.22), 0.02); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.9; m.clearcoat_enabled = true
+			"Erinner_Rauch": m = _s(Color(0.42, 0.02, 0.02), 0.9)
+			"Grindeloh": m = _p(Color(0.24, 0.34, 0.17), "rock_face_03", 5.0, 0.36, 1.1); m.clearcoat_enabled = true; m.clearcoat = 0.45; m.rim_enabled = true; m.rim = 0.3
+			"Loch_Wasser": m = _s(Color(0.006, 0.014, 0.02), 0.03); m.metallic_specular = 0.8
+			"Eis_Rand": m = _p(Color(0.72, 0.82, 0.90), "painted_plaster_wall", 2.0, 0.35, 0.8); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Eis_Block": m = _p(Color(0.55, 0.72, 0.84), "painted_plaster_wall", 3.0, 0.12, 0.5); m.metallic_specular = 0.8; m.rim_enabled = true; m.rim = 0.4
 			"Handtuch": m = streifen(Color(0.72, 0.68, 0.6), Color(0.55, 0.1, 0.09), 5.0, 0.4, 0.05)
 			"Liegentuch": m = streifen(Color(0.7, 0.66, 0.55), Color(0.08, 0.2, 0.34), 5.0, 0.55)
 			"Schirm_A": m = _p(Color(0.55, 0.085, 0.06), "poly_wool_herringbone", 4.0, 0.95, 0.4); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.3, 0.04, 0.03)
@@ -416,6 +441,22 @@ static func streifen(a: Color, b: Color, zahl := 5.0, breite := 0.5, kante := 0.
 	var m := ShaderMaterial.new()
 	m.shader = load("res://shaders/streifen.gdshader")
 	for e in [["a", a], ["b", b], ["zahl", zahl], ["breite", breite], ["kante", kante]]:
+		m.set_shader_parameter(e[0], e[1])
+	return m
+static func biegsam(l: float, c: Color, rau: float, haut := false) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/biegen.gdshader")
+	for e in [["laenge", l], ["farbe", c], ["farbe2", c.darkened(0.55)], ["rau", rau]]:
+		m.set_shader_parameter(e[0], e[1])
+	if haut:
+		m.set_shader_parameter("haut", 1.0)
+		m.set_shader_parameter("narbe", HdMat.tex("brown_leather", "nor_gl"))
+		m.set_shader_parameter("fleck", HdMat.tex("painted_plaster_wall", "diff"))
+	return m
+static func fischhaut(r: Color, sei: Color, b: Color, flecken: float) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://shaders/fisch.gdshader")
+	for e in [["ruecken", r], ["seite", sei], ["bauch", b], ["flecken", flecken]]:
 		m.set_shader_parameter(e[0], e[1])
 	return m
 static func _s(c: Color, rough: float) -> StandardMaterial3D:

@@ -205,7 +205,7 @@ func _animate(dt: float) -> void:
 			if mopping:
 				mop.transform = (rig as RigHD).mop_xf
 		if lantern:
-			lantern.at_hip = mopping or carried != null or rig.tinker or not climb.is_empty() or rig.idle_type == "wand"
+			lantern.at_hip = mopping or carried != null or rig.tinker or not climb.is_empty() or rig.idle_type == "wand" or rig.angel > 0.5
 			rig.laterne_in_hand = lantern.visible and not lantern.at_hip
 	elif cat_anim:
 		cat_anim.air = air

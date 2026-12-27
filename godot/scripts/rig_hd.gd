@@ -8,6 +8,10 @@ var vy := 0.0
 var climb_ref := {}
 var mop_xf := Transform3D()      # Mopp im Modellraum; die Hände greifen per IK an den Stiel
 var laterne_in_hand := false
+var angel := 0.0                 # sitzt und hält die Angelrute mit beiden Händen
+var angel_heb := 0.0             # Rute anheben (0 = Ruhe, 1 = steil)
+var angel_xf := Transform3D()
+var _heb := 0.0
 var _w := [0.0, 0.0]
 var _lean := 0.0
 var _land := false
@@ -63,6 +67,21 @@ func animate(speed: float, dt: float, t: float) -> void:
 		lean = 0.30
 		tw = w * 0.22
 		hp = 0.25
+	elif angel > 0.5:
+		_heb = lerpf(_heb, angel_heb, minf(1.0, dt * 8.0))
+		var e := lerpf(0.42, 1.12, _heb) + sin(t * 0.9) * 0.012
+		var ho := Vector3(0, sin(e), cos(e))
+		var fuss := Vector3(-0.03, lerpf(0.93, 0.98, _heb), lerpf(0.20, 0.16, _heb))
+		angel_xf = Transform3D(Basis(Vector3(1, 0, 0), ho, Vector3(0, -cos(e), sin(e))), fuss)
+		var fr2 := Vector3(0.62, -0.30, 0.72).normalized()
+		var fl2 := Vector3(-0.62, -0.30, 0.72).normalized()
+		tr = fuss + ho * 0.10 - fr2 * 0.085 + Vector3(-0.012, 0.02, 0)
+		tl = fuss + ho * 0.30 - fl2 * 0.085 + Vector3(0.012, 0.02, 0)
+		body.palm = [fl2, fr2]
+		body.achse = [-ho, ho]
+		wl = 1.0; wr = 1.0
+		lean = 0.10 - 0.22 * _heb
+		hp = 0.10
 	elif tinker:
 		tl = Vector3(0.12 + cos(t * 4.0) * 0.03, 0.98 + sin(t * 5.0) * 0.05, 0.42)
 		tr = Vector3(-0.12, 0.98 + cos(t * 5.0) * 0.06, 0.42 + sin(t * 4.0) * 0.03)
@@ -89,8 +108,8 @@ func animate(speed: float, dt: float, t: float) -> void:
 	if not is_zero_approx(wl): body.hand[0] = tl
 	if not is_zero_approx(wr): body.hand[1] = tr
 	var k := minf(1.0, dt * 9.0)
-	var gr := 1.0 if mopping or (laterne_in_hand and not carrying and not tinker and idle_type != "wand") else 0.0
-	body.griff = [lerpf(body.griff[0], 1.0 if mopping else 0.0, k), lerpf(body.griff[1], gr, k)]
+	var gr := 1.0 if mopping or angel > 0.5 or (laterne_in_hand and not carrying and not tinker and idle_type != "wand") else 0.0
+	body.griff = [lerpf(body.griff[0], 1.0 if mopping or angel > 0.5 else 0.0, k), lerpf(body.griff[1], gr, k)]
 	_w[0] = lerpf(_w[0], wl, k)
 	_w[1] = lerpf(_w[1], wr, k)
 	_lean = lerpf(_lean, lean, k)

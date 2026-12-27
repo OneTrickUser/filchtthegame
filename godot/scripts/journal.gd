@@ -237,6 +237,7 @@ func _misc_text() -> String:
 	s += "[b]Tag:[/b] %d (%s)\n" % [g.day, "Nacht" if g.dark_level else "Tag"]
 	if Zeugnis.liste(g) != "":
 		s += "[b]Zeugnisse:[/b]\n%s" % Zeugnis.liste(g)
+	s += Angeln.seite(g)
 	s += "[b]Geheimgänge gefunden:[/b] %d von %d\n" % [g.tunnels_found.size(), Tunnels.DEFS.size()]
 	var pk: Array = []
 	for r in Annex.RECIPES.brauen + Annex.RECIPES.basteln:
@@ -259,7 +260,7 @@ func _misc_text() -> String:
 			for i in range(r.einbrueche.size() - 1, maxi(-1, r.einbrueche.size() - 6), -1):
 				s += "Tag %d: %s\n" % [int(r.einbrueche[i].day), r.einbrueche[i].text]
 		var kk_items: Array = []
-		for id in [["bohne", "Allerlei-Bohnen"], ["waldkraut", "Waldkräuter"], ["muntermacher", "Muntermacher"], ["kuerbis", "Kürbis"], ["kuerbissaft", "Kürbissaft"], ["stolperdraht", "Stolperdraht (konfisziert)"]]:
+		for id in [["bohne", "Allerlei-Bohnen"], ["waldkraut", "Waldkräuter"], ["muntermacher", "Muntermacher"], ["kuerbis", "Kürbis"], ["kuerbissaft", "Kürbissaft"], ["fisch", "Fisch (im Eimer, riecht)"], ["stolperdraht", "Stolperdraht (konfisziert)"]]:
 			if int(g.items.get(id[0], 0)) > 0:
 				kk_items.append("%d× %s" % [int(g.items[id[0]]), id[1]])
 		if not kk_items.is_empty():
