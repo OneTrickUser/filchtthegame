@@ -471,7 +471,7 @@ func _bonus() -> void:
 	info += "[b]Poltergeist:[/b] Du bist Peeves. Fünf Minuten Chaos, und Filch jagt dich.%s\n" % ("" if not p.has("poltergeist") else " Bestwert: [b]%d[/b]" % int(p.poltergeist))
 	info += "[b]Nachtschicht:[/b] Endlosmodus. Erwischen, wischen, durchhalten.%s\n" % ("" if schicht.is_empty() else " Bestwert: [b]%d[/b]" % int(schicht[0].p))
 	info += "Der Spielstand der Geschichte bleibt dabei unberührt."
-	var c: int = await choose("Bonus", ["Katzennacht", "Poltergeist", "Nachtschicht", "Zurück"], info)
+	var c: int = await choose("Bonus", ["Katzennacht", "Poltergeist", "Nachtschicht"], info)
 	if c < 0 or c > 2:
 		ui.title_menu.visible = true
 		return
@@ -480,7 +480,6 @@ func _bonus() -> void:
 func save_to_slot() -> void:
 	ui.pause_menu.visible = false
 	var opts := _slot_labels()
-	opts.append("Zurück")
 	var c: int = await choose("Spiel speichern", opts, "Gespeichert wird der Stand ab dem letzten Checkpoint – mit Tag, Sickeln, Ruf und Sachen.")
 	if c >= 0 and c < SLOTS:
 		autosave()
@@ -498,7 +497,6 @@ func save_to_slot() -> void:
 func load_from_slot() -> void:
 	ui.title_menu.visible = false
 	var opts := _slot_labels()
-	opts.append("Zurück")
 	var c: int = await choose("Spielstand laden", opts)
 	if c >= 0 and c < SLOTS:
 		var d := _slot_data(c + 1)
@@ -1189,7 +1187,12 @@ func _brunnen(dt: float) -> void:
 		audio.play("meow", -4.0, 1.25)
 		bubble(cat, "FAUCH!", 1.4, 0.9)
 		erfolge.gib("bad")
-		place_actor(cat, _katze_trocken + Vector3.UP * 0.05)
+		var ziel := _katze_trocken
+		var v := Vector2((ziel.x - Castle.BRUNNEN.x) / 2.6, (ziel.z - Castle.BRUNNEN.z) / 1.9)
+		if v.length() < 1.45:          # stand auf dem Beckenrand: nach außen aufs Pflaster, sonst rutscht sie endlos wieder hinein
+			v = (Vector2(minf(v.x, -0.12), v.y).normalized()) * 1.5
+			ziel = Vector3(Castle.BRUNNEN.x + v.x * 2.6, 0.0, Castle.BRUNNEN.z + v.y * 1.9)
+		place_actor(cat, ziel + Vector3.UP * 0.05)
 		cat.velocity = Vector3.UP * 3.0
 	elif cat.is_on_floor():
 		_katze_trocken = cat.global_position
