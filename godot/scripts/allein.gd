@@ -196,7 +196,7 @@ func _schlachtplan() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var pa := PanelContainer.new()
 	pa.add_theme_stylebox_override("panel", ui.parchment(1.0))
-	ui.place(pa, Control.PRESET_CENTER, -760, -415, 760, 415)
+	ui.place(pa, Control.PRESET_CENTER, -755, -362, 755, 362)
 	ui.full.add_child(pa)
 	pa.set_meta("pflicht", true)
 	ui.choice_panel = pa
@@ -223,7 +223,7 @@ func _schlachtplan() -> void:
 	var gruppe := ButtonGroup.new()
 	for i in FALLEN.size():
 		var b: Button = ui.button("", "")
-		b.custom_minimum_size = Vector2(520, 61)
+		b.custom_minimum_size = Vector2(500, 61)
 		b.toggle_mode = true
 		b.button_group = gruppe
 		b.button_pressed = i == 0
@@ -261,10 +261,11 @@ func _schlachtplan() -> void:
 	fuss.add_theme_constant_override("separation", 14)
 	re.add_child(fuss)
 	var tipp: RichTextLabel = ui.rich(18, Color(0.35, 0.16, 0.08))
-	tipp.custom_minimum_size = Vector2(600, 74)
+	tipp.custom_minimum_size = Vector2(590, 74)
 	fuss.add_child(tipp)
 	var los: Button = ui.button("Um neun kann es losgehen", "")
 	los.custom_minimum_size = Vector2(310, 62)
+	los.add_theme_font_size_override("font_size", 21)
 	fuss.add_child(los)
 	pa.set_meta("los", los)
 	var neu := func() -> void:
@@ -374,8 +375,8 @@ func _karte(c: Control, auf: Callable) -> void:
 		c.draw_line(si, si + Vector2.from_angle(j * TAU / 8.0) * 20.0, Color(0.85, 0.62, 0.12), 4.0)
 	var f: Font = g.ui.font_i
 	c.draw_string(f, Vector2(50, 470), "HOF (mein Hof!)", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, braun)
-	c.draw_string(f, Vector2(560, 330), "KORRIDOR (frisch gewischt!)", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, braun)
-	c.draw_string(f, Vector2(772, 175), "DAS SILBER", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.6, 0.42, 0.06))
+	c.draw_string(f, Vector2(560, 372), "KORRIDOR (frisch gewischt!)", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, braun)
+	c.draw_string(f, Vector2(790, 150), "DAS SILBER", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(0.6, 0.42, 0.06))
 
 # ---------------------------------------------------------------- Fallen aufstellen
 func _aufbauen() -> void:
