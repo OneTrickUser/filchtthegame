@@ -77,7 +77,7 @@ func setup(game, f) -> void:
 	deko = Node3D.new()
 	add_child(deko)
 	var y := Grounds.Y
-	deko.add_child(HdProps.make("Kiste", Vector3(SITZ.x, y + SITZ.y - 0.01, SITZ.z), 0.1, { "scale": 0.62 }))
+	deko.add_child(HdProps.make("Kiste", Vector3(SITZ.x, y + SITZ.y - 0.01, SITZ.z), 0.1, { "size": Vector3(0.62, 0.42, 0.44) }))
 	deko.add_child(HdProps.make("Eimer", Vector3(63.35, y + 0.13, 75.5), 0.6))
 	deko.add_child(HdProps.make("Wurmdose", Vector3(63.42, y + 0.13, 75.05), 0.2, { "scale": 1.15 }))
 	if not _eis():                          # der See plätschert leise ans Ufer
@@ -167,7 +167,7 @@ func _aufbau() -> void:
 	var y := Grounds.Y
 	var f = g.filch
 	alt_katze = g.cat.global_position
-	f.setzen(Vector3(SITZ.x, y + SITZ.y, SITZ.z), 0.0, 0.36)
+	f.setzen(Vector3(SITZ.x, y + SITZ.y, SITZ.z + 0.05), 0.0, 0.43)
 	f.rig.angel = 1.0
 	if f.lantern:
 		f.lantern.at_hip = true
@@ -296,7 +296,7 @@ func _ausholen() -> bool:
 	while _haelt() and is_inside_tree():
 		rt += await _tick()
 		k = 0.5 - 0.5 * cos(rt * 2.6)
-		_zeige("Loslassen!", k, "schwach          weit")
+		_zeige("Loslassen!", k, "schwach                                             weit")
 		g.filch.rig.angel_heb = 0.35 + 0.65 * k
 	g.audio.play("whoosh", -2.0, 1.3)
 	var weit := 0.0 if _eis() else k
@@ -788,9 +788,9 @@ func _kam_soll(sofort := false) -> void:
 	var fov := 52.0
 	match phase:
 		"fang":
-			pos = Vector3(62.1, y + 1.75, 77.9)
-			blick = Vector3(64.15, y + 1.35, 76.4)
-			fov = 44.0
+			pos = Vector3(61.5, y + 1.7, 79.0)
+			blick = Vector3(64.0, y + 1.42, 76.5)
+			fov = 50.0
 		"krake":
 			pos = Vector3(60.9, y + 1.7, 72.2)
 			blick = Vector3(65.2, y + 2.3, 79.6)
@@ -830,6 +830,7 @@ func _process(dt: float) -> void:
 	var bis := pose.global_position + Vector3(0, 0.16 * 1.7, 0)
 	if is_instance_valid(haken):
 		var oben := sp + Vector3(0, -0.55, 0)
+		oben.y = minf(oben.y, Grounds.Y + 2.05)          # auf Augenhöhe, nicht über dem Bildrand
 		var unten := Vector3(64.0, Grounds.Y - 0.5, 77.8)
 		haken.global_position = unten.lerp(oben, haken_h) + Vector3(sin(t * 2.2) * 0.05, 0, cos(t * 1.7) * 0.03) * haken_h
 		haken.rotation = Vector3(0, -0.75 + sin(t * 0.8) * 0.5, sin(t * 2.2) * 0.07)

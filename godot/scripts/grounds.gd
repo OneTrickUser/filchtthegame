@@ -463,7 +463,7 @@ func _lake() -> void:
 	wall_line(Vector2(68.7, 70), Vector2(68.7, 70.9), 1.4)
 	wall_line(Vector2(68.7, 70), Vector2(92, 70), 1.4)
 	solid(63.0, 65.0, 69.2, 76.2, -0.4, 0.13, null)
-	solid(63.7, 64.3, 75.1, 75.6, 0.1, 0.5, null)      # Sitzkiste
+	solid(63.7, 64.3, 75.12, 75.58, 0.1, 0.54, null)      # Sitzkiste
 	wall_line(Vector2(15, 70), Vector2(15, 126), 1.4)
 	put_sign("Der Schwarze See" + (" (zugefroren)" if winter else ""), v(36, 1.6, 66), PI, 30)
 

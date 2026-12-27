@@ -388,6 +388,8 @@ func step_arrival(_fresh: bool) -> void:
 	await ui.fade(1.0, 0.3)
 	ui.show_hud(false)
 	ui.set_objective("")
+	g.filch.frozen = true          # im Zugabteil gibt es keinen Boden für die beiden: nicht fallen lassen
+	g.cat.frozen = true
 	# Zugfahrt (Zwischensequenz, überspringbar)
 	if not OS.has_environment("SKIP_RIDE"):
 		g.load_level("ride")
@@ -398,6 +400,7 @@ func step_arrival(_fresh: bool) -> void:
 		await ui.fade(1.0, 0.8)
 		g.cine_end()
 		ui.show_hud(false)
+		g.control_lock = true
 	await ui.show_card("Stunden später", "Hogsmeade", "Der Zug hält. Draußen ist es längst dunkel geworden.", 3.2)
 	if g.village == null:
 		g.load_level("village")
@@ -405,6 +408,8 @@ func step_arrival(_fresh: bool) -> void:
 	_make_percy()
 	var V: Village = g.village
 	place_percy(Vector3(1.0, 0, -26.5), -PI / 2)
+	g.filch.frozen = false
+	g.cat.frozen = false
 	g.place_actor(g.filch, S.exit_train + Vector3(0, 0.4, 0), PI / 2)
 	g.place_actor(g.cat, S.exit_train + Vector3(0.6, 0.4, 1.0), PI / 2)
 	g.set_camera_behind(g.filch)
