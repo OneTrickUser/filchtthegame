@@ -132,7 +132,7 @@ func spawn() -> void:
 	t.text = "HOGSMEADE\nZettel BEREITHALTEN. Mund ZU."
 	t.font = load("res://fonts/Caveat-Bold.woff")
 	t.font_size = 72
-	t.pixel_size = 0.0016
+	t.pixel_size = 0.00115
 	t.outline_size = 0
 	t.shaded = true
 	t.line_spacing = -12
@@ -583,7 +583,7 @@ func beginn() -> void:
 	g.ui.letterbox(false, 0.01)
 	g.place_actor(g.filch, T + Vector3(0.75, 0.05, 0.25), -PI / 2)
 	g.place_actor(g.cat, T + Vector3(-0.75, 0.05, 1.9), PI)
-	g.cine_shot(T + Vector3(1.55, 1.78, 1.55), T + Vector3(-1.45, 0.98, -0.15), 44.0)
+	g.cine_shot(T + Vector3(1.05, 1.72, 1.45), T + Vector3(-1.75, 0.80, -0.32), 44.0)
 	_ui_bauen()
 	b["alt%d" % stufe] = true
 	g.ui.choice_panel = root                                  # Maus frei, Gamepad wählt Knöpfe, Esc kommt als -1 an
@@ -627,7 +627,7 @@ func _naechster() -> void:
 			bis += g.get_process_delta_time()
 		if fertig or not is_instance_valid(npc):
 			return
-		npc.face_point(g.filch.global_position)
+		npc.face_point(T + Vector3(1.0, 0, 1.1))                # zu Filch, aber so, dass man die Krawatte sieht
 	else:
 		for i in 4:
 			g.audio.play("step%d" % i, -8.0)
