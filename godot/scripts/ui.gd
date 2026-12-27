@@ -93,13 +93,13 @@ const SPEAKERS := {
 const CONTROLS := [
 	["@move", "Laufen"], ["Maus", "Kamera (Klick ins Bild fängt die Maus)"], ["@run", "Rennen (kostet Puste)"],
 	["@sneak", "Schleichen an/aus"], ["@map", "Karte auf-/zuklappen"], ["@jump", "Springen / an Kanten hochziehen"], ["@interact", "Benutzen / Wischen / Aufheben (halten)"],
-	["@switch", "Wechsel Filch ↔ Mrs. Norris"], ["Leertaste / E / Klick", "Dialog weiter"], ["@lantern", "Laterne an / aus / wegstecken"], ["@journal", "Notizbuch (Hauptsache, Nebenjobs, Sickel)"],
+	["@switch", "Wechsel Filch ↔ Mrs. Norris"], ["Leertaste / E / Klick", "Dialog weiter"], ["@lantern", "Laterne an / aus / an den Gürtel hängen"], ["@journal", "Notizbuch (Hauptsache, Nebenjobs, Sickel)"], ["@inventar", "Inventar: was habe ich, reicht es zum Brauen/Basteln?"],
 	["@skip", "Aufgabe sofort erledigen"], ["Mausrad", "Kamera-Abstand"], ["Esc", "Pause (dort auch Einstellungen, Tastenbelegung)"],
 ]
 const CONTROLS_PAD := [
 	["@move", "Laufen"], ["R-Stick", "Kamera"], ["@run", "Rennen (kostet Puste)"], ["@sneak", "Schleichen an/aus · im Menü: zurück"],
 	["@jump", "Springen / an Kanten hochziehen · im Menü: wählen"], ["@interact", "Benutzen / Wischen / Aufheben (halten)"], ["@switch", "Wechsel Filch ↔ Mrs. Norris"],
-	["@lantern", "Laterne an / aus / wegstecken"], ["@spit", "Spuckrohr"], ["@zuhalten", "Augen / Ohren zuhalten"], ["@map", "Karte auf-/zuklappen"],
+	["@lantern", "Laterne an / aus / an den Gürtel hängen"], ["@spit", "Spuckrohr"], ["@zuhalten", "Augen / Ohren zuhalten"], ["@map", "Karte auf-/zuklappen"],
 	["@journal", "Notizbuch (LB / RB blättern)"], ["@cloak", "Tarnumhang"], ["@skip", "Aufgabe sofort erledigen"], ["Kreuz ↑", "Kamera-Abstand"], ["@pause", "Pause"],
 ]
 var text_scale := 1.0:

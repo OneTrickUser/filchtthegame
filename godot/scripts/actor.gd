@@ -34,7 +34,7 @@ var lantern: HdLantern
 var lantern_light: OmniLight3D
 var mopping := false
 var grab_cd := 0.0
-var lantern_mode := 0   # 0 an, 1 aus, 2 weggesteckt
+var lantern_mode := 0   # 0 an, 1 aus, 2 weggesteckt (hängt aus am Gürtel), 3 nicht dabei
 var step_h := 0.5
 var air_peak := 0.0          # höchster Punkt im aktuellen Flug (für Fallschaden)
 signal landed(drop: float)
@@ -76,7 +76,7 @@ func setup(k: String, scene_path: String) -> void:
 func set_lantern_mode(mode: int) -> void:
 	lantern_mode = mode
 	if lantern:
-		lantern.visible = mode != 2
+		lantern.visible = mode != 3
 		lantern.set_on(mode == 0)
 
 func forward() -> Vector3:
@@ -252,7 +252,7 @@ func _animate(dt: float) -> void:
 			if mopping:
 				mop.transform = (rig as RigHD).mop_xf
 		if lantern:
-			lantern.at_hip = mopping or carried != null or rig.tinker or not climb.is_empty() or rig.idle_type == "wand" or rig.angel > 0.5
+			lantern.at_hip = lantern_mode == 2 or mopping or carried != null or rig.tinker or not climb.is_empty() or rig.idle_type == "wand" or rig.angel > 0.5
 			rig.laterne_in_hand = lantern.visible and not lantern.at_hip
 	elif cat_anim:
 		cat_anim.air = air
@@ -290,16 +290,21 @@ func find_ledge(lmin := -1.0, lmax := -1.0, vault := false) -> bool:
 	var f := forward()
 	# 1) Wand vor uns?
 	var wy := maxf(0.1, lmin * 0.6)
-	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * wy, p + Vector3.UP * wy + f * (radius + 0.55), 1)
+	var anlauf := 0.6 if kind == "filch" and want_run and is_on_floor() and speed > walk_speed else 0.0      # im Lauf darf man etwas früher abspringen
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * wy, p + Vector3.UP * wy + f * (radius + 0.55 + anlauf), 1)
 	q.exclude = [get_rid()]
 	var wall := space.intersect_ray(q)
 	if wall.is_empty():
 		return false
-	# 2) Oberkante suchen
-	var probe := Vector3(wall.position.x, p.y, wall.position.z) + f * 0.3
-	q = PhysicsRayQueryParameters3D.create(probe + Vector3.UP * (lmax + 0.3), probe + Vector3.UP * (lmin - 0.05), 1)
-	q.exclude = [get_rid()]
-	var top := space.intersect_ray(q)
+	# 2) Oberkante suchen (Zäune sind nur eine Handbreit dick)
+	var top := {}
+	for tiefe in ([0.3, 0.06] if kind == "filch" else [0.3]):
+		var probe := Vector3(wall.position.x, p.y, wall.position.z) + f * float(tiefe)
+		q = PhysicsRayQueryParameters3D.create(probe + Vector3.UP * (lmax + 0.3), probe + Vector3.UP * (lmin - 0.05), 1)
+		q.exclude = [get_rid()]
+		top = space.intersect_ray(q)
+		if not top.is_empty():
+			break
 	if top.is_empty() or top.normal.y < 0.7:
 		return false
 	var h: float = top.position.y - p.y
@@ -339,13 +344,75 @@ func find_ledge(lmin := -1.0, lmax := -1.0, vault := false) -> bool:
 			break
 	if dest == Vector3.INF:
 		return false
+	if kind == "filch":
+		return _kletterart(p, f, h, Vector3(wall.position.x, p.y, wall.position.z), top.position, dest)
 	climb = { "start": p, "up": Vector3(p.x, top.position.y, p.z) - f * 0.02, "dest": dest, "k": 0.0, "T1": 0.6 if kind == "filch" else 0.28, "T2": 0.35 if kind == "filch" else 0.18 }
 	velocity = Vector3.ZERO
 	return true
 
+# Filch klettert je nach Höhe anders: aufsteigen (bis 0,8 m), mit Schwung über Zäune (Flanke), hochstemmen (bis 1,35 m), hochziehen (Mauer)
+func _kletterart(p: Vector3, f: Vector3, h: float, wand: Vector3, oben: Vector3, dest: Vector3) -> bool:
+	var lauf := Vector2(velocity.x, velocity.z).length()
+	velocity = Vector3.ZERO
+	if h > 0.5 and h < 1.4 and input_dir.length() > 0.3 and input_dir.normalized().dot(f) > 0.6:
+		var ziel := _dahinter(p, f, wand, oben)
+		if ziel != Vector3.INF:
+			var tempo := maxf(lauf, walk_speed)
+			climb = { "start": p, "up": Vector3(p.x, oben.y, p.z), "dest": ziel, "k": 0.0, "T1": clampf(p.distance_to(ziel) / (tempo * 0.75), 0.48, 0.72), "T2": 0.0, "clip": "flanke", "tempo": tempo }
+			return true
+	if p.distance_to(wand) > radius + 0.56:
+		velocity = Vector3(f.x * lauf, 0, f.z * lauf)
+		return false
+	var art: Array = [0.26, 0.30, "steigen"] if h < 0.8 else ([0.44, 0.32, "climb"] if h < 1.35 else [0.68, 0.38, "climb"])
+	climb = { "start": p, "up": Vector3(p.x, oben.y, p.z) - f * 0.02, "dest": dest, "k": 0.0, "T1": art[0], "T2": art[1], "clip": art[2], "tempo": minf(lauf, walk_speed) if h < 0.8 else 0.0 }
+	return true
+
+# Ist das Hindernis dünn (Zaun, niedrige Mauer) und dahinter freier Boden auf etwa gleicher Höhe? → Landeplatz
+func _dahinter(p: Vector3, f: Vector3, wand: Vector3, oben: Vector3) -> Vector3:
+	var space := get_world_3d().direct_space_state
+	var kap := CapsuleShape3D.new()
+	kap.radius = radius * 0.95
+	kap.height = maxf(height - 0.06, kap.radius * 2.0 + 0.01)
+	var pq := PhysicsShapeQueryParameters3D.new()
+	pq.shape = kap
+	pq.collision_mask = 1
+	pq.exclude = [get_rid()]
+	for dicke in [0.2, 0.35, 0.5, 0.65]:
+		var hin: Vector3 = wand + f * (dicke + radius + 0.12)
+		var q := PhysicsRayQueryParameters3D.create(Vector3(hin.x, oben.y + 0.3, hin.z), Vector3(hin.x, p.y - 0.7, hin.z), 1)
+		q.exclude = [get_rid()]
+		var boden := space.intersect_ray(q)
+		if boden.is_empty() or boden.normal.y < 0.75 or absf(boden.position.y - p.y) > 0.6 or oben.y - boden.position.y < 0.45:
+			continue
+		pq.transform = Transform3D(Basis(), boden.position + Vector3.UP * (kap.height * 0.5 + 0.06))
+		if not space.intersect_shape(pq, 1).is_empty():
+			continue
+		# über dem Hindernis muss Platz für den gebückten Körper sein
+		var frei := PhysicsRayQueryParameters3D.create(p + Vector3.UP * (oben.y - p.y + 0.75), Vector3(hin.x, oben.y + 0.75, hin.z), 1)
+		frei.exclude = [get_rid()]
+		if space.intersect_ray(frei).is_empty():
+			return boden.position
+	return Vector3.INF
+
 func _update_climb(dt: float) -> void:
 	var c := climb
 	c.k += dt
+	if c.get("clip", "") == "flanke":
+		var a: Vector3 = c.start
+		var b: Vector3 = c.dest
+		var x := clampf(c.k / c.T1, 0.0, 1.0)
+		var e := lerpf(x, smoothstep(0.0, 1.0, x), 0.35)
+		var hoch: float = c.up.y - 0.34                      # Beine sind angezogen: die Füße streifen knapp über die Kante
+		var bogen: float = maxf(0.0, hoch - lerpf(a.y, b.y, 0.5)) * 4.0 * e * (1.0 - e)
+		global_position = a.lerp(b, e) + Vector3.UP * bogen
+		if rig: rig.climb_k = minf(1.0, rig.climb_k + dt * 10.0)
+		speed = c.tempo
+		if x >= 1.0:
+			climb = {}
+			air_peak = global_position.y
+			velocity = forward() * float(c.tempo)
+			if rig: rig.climb_k = 0.0
+		return
 	var T1: float = c.T1
 	var T2: float = c.T2
 	if c.k < T1:
@@ -359,6 +426,7 @@ func _update_climb(dt: float) -> void:
 		if c.k >= T1 + T2:
 			climb = {}
 			air_peak = global_position.y
+			velocity = forward() * float(c.get("tempo", 0.0)) if input_dir.length() > 0.3 else Vector3.ZERO
 			if rig: rig.climb_k = 0.0
 	speed = 0.0
 

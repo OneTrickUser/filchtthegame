@@ -4,7 +4,7 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gltf, anims
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, "..", "assets", "char", "filch.glb")
+OUT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "assets", "char", "filch.glb")
 sk = json.load(open(os.path.join(HERE, "filch_skel.json")))
 order = sk["order"]; PAR = sk["par"]
 HEAD = {n: np.array(v) for n, v in sk["head"].items()}; TAIL = {n: np.array(v) for n, v in sk["tail"].items()}

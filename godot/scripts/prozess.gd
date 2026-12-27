@@ -485,7 +485,7 @@ func _gericht_aufbau() -> void:
 		g.no_switch = false
 		g.switch_actor(g.filch)
 	g.no_switch = true
-	g.filch.set_lantern_mode(2)
+	g.filch.set_lantern_mode(3)
 	g.place_actor(g.filch, Vector3(-78.15, Y0 + 0.02, -42.0), PI / 2)
 	_angeklagte()
 	var ri := _wer("bones", "g_bones", Vector3(-72, Y0 + 1.56, -50.35), 0.0, "Amelia Bones")

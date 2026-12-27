@@ -16,6 +16,7 @@ var jump_t := 0.0
 var climb_k := 0.0
 var lean := 0.0
 var has := {}
+var climb_clip: AnimationNodeAnimation
 
 func setup(inst: Node, kind: String, anim_meta := {}) -> void:
 	ap = inst.find_child("AnimationPlayer", true, false) as AnimationPlayer
@@ -59,7 +60,8 @@ func setup(inst: Node, kind: String, anim_meta := {}) -> void:
 	bt.add_node("land_clip", _clip("jump_land" if has.has("jump_land") else "idle"))
 	bt.add_node("land_seek", AnimationNodeTimeSeek.new())
 	bt.add_node("land", AnimationNodeBlend2.new())
-	bt.add_node("climb_clip", _clip("climb" if has.has("climb") else "idle"))
+	climb_clip = _clip("climb" if has.has("climb") else "idle")
+	bt.add_node("climb_clip", climb_clip)
 	bt.add_node("climb_seek", AnimationNodeTimeSeek.new())
 	bt.add_node("climb", AnimationNodeBlend2.new())
 	bt.connect_node("ts_loco", 0, "loco")
@@ -131,8 +133,11 @@ func update(dt: float, speed: float, air: bool, crouch: float, vy: float, climb:
 		var tot: float = climb.T1 + climb.T2
 		climb_k = move_toward(climb_k, 1.0, dt * 10.0)
 		var dur := 1.0
-		if has.has("climb"):
-			dur = ap.get_animation("climb").length
+		var clip: String = climb.get("clip", "climb")
+		if has.has(clip):
+			if climb_clip.animation != StringName(clip):
+				climb_clip.animation = clip
+			dur = ap.get_animation(clip).length
 		tree.set("parameters/climb_seek/seek_request", clampf(climb.k / tot, 0.0, 1.0) * dur)
 	else:
 		climb_k = move_toward(climb_k, 0.0, dt * 6.0)

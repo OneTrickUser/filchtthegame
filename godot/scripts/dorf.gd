@@ -378,7 +378,7 @@ func _shop(nm: String) -> void:
 				else:
 					g.ruf.oil = 100.0
 			elif c == 1 and _pay(15):
-				g.ruf.schloss = 2
+				g.ruf.schloss_setzen(2)
 				g.ui.toast("Zauberschloss! Einbrecher beißen sich daran die Zähne aus. Wörtlich.", 2.6)
 
 func _pay(n: int) -> bool:

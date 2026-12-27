@@ -1759,6 +1759,7 @@ func _build_stock1() -> void:
 	# Fliesenboden in der Toilette
 	deco(Vector3(23.0, 0.005, -18.5), Vector3(13.8, 0.01, 12.8), M.tile)
 	# Waschbecken an der Nordwand
+	var glas: Array = []
 	for x in [19.5, 21.5, 23.5, 25.5]:
 		var n := Node3D.new()
 		add_child(n)
@@ -1767,7 +1768,8 @@ func _build_stock1() -> void:
 		solid(x - 0.36, x + 0.36, -12.85, -12.0, 0.0, 0.95, null)
 		sinks.append(n)
 		# Spiegel hängt fest an der Wand (fällt nicht mit um)
-		pr("Spiegel", Vector3(x, 1.3, -12.05), PI)
+		glas.append(pr("Spiegel", Vector3(x, 1.3, -12.05), PI))
+	Spiegel.bauen(self, glas)
 	# Wandfliesen halbhoch mit Abschlussleiste
 	for q in [[Vector3(23.1, 0, -12.02), Vector3(13.8, 0, 0.04)], [Vector3(23.1, 0, -24.98), Vector3(13.8, 0, 0.04)], [Vector3(29.98, 0, -18.5), Vector3(0.04, 0, 12.96)],
 			[Vector3(16.22, 0, -22.1), Vector3(0.04, 0, 5.8)], [Vector3(16.22, 0, -14.4), Vector3(0.04, 0, 4.8)]]:

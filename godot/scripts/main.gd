@@ -205,6 +205,7 @@ func setup_input() -> void:
 	add_key("lantern", [KEY_L])
 	add_key("map", [KEY_M])
 	add_key("journal", [KEY_J])
+	add_key("inventar", [KEY_I])
 	add_key("cloak", [KEY_T])
 	add_key("spit", [KEY_G])
 	add_key("zuhalten", [KEY_R])
@@ -217,9 +218,11 @@ func _unhandled_input(e: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if journal.is_open:
-		if e.is_action_pressed("pause") or e.is_action_pressed("journal"):
+		if e.is_action_pressed("pause") or e.is_action_pressed("journal") or (e.is_action_pressed("inventar") and journal.page == "inventar"):
 			journal.close()
 			get_viewport().set_input_as_handled()
+		elif e.is_action_pressed("inventar"):
+			journal.show_page("inventar")
 		return
 	if e.is_action_pressed("pause"):
 		if state == "play" and map_view.is_open:
@@ -239,6 +242,9 @@ func _unhandled_input(e: InputEvent) -> void:
 		return
 	if e.is_action_pressed("journal") and not map_view.is_open and not ui.dialog_active and not in_cine:
 		journal.open()
+		return
+	if e.is_action_pressed("inventar") and not map_view.is_open and not ui.dialog_active and not in_cine:
+		journal.open("inventar")
 		return
 	if map_view.is_open:
 		return
@@ -264,8 +270,8 @@ func _unhandled_input(e: InputEvent) -> void:
 		if chapter_ref is Katzennacht:
 			chapter_ref.witterung()
 	elif e.is_action_pressed("lantern"):
-		filch.set_lantern_mode((filch.lantern_mode + 1) % 3)
-		ui.toast(["Laterne an", "Laterne aus", "Laterne weggesteckt"][filch.lantern_mode], 1.0)
+		filch.set_lantern_mode(0 if filch.lantern_mode == 3 else (filch.lantern_mode + 1) % 3)
+		ui.toast(["Laterne an", "Laterne aus", "Laterne aus, hängt am Gürtel"][filch.lantern_mode], 1.0)
 	if e.is_action_pressed("interact"):
 		var it = current_interact()
 		if it and it.hold <= 0.0:

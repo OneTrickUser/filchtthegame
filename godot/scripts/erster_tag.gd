@@ -139,7 +139,7 @@ func _ankunft() -> void:
 	ui.show_hud(false)
 	await ui.fade(1.0, 0.2)
 	g.place_actor(g.filch, Vector3(0, 0, 16.5), PI)
-	g.filch.set_lantern_mode(2)
+	g.filch.set_lantern_mode(3)
 	koffer = HdProps.make("Koffer", Vector3.ZERO)
 	g.lnode(koffer)
 	g.filch.carry(koffer, Vector3(0, 0.92, 0.40))

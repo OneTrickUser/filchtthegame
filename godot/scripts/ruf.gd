@@ -67,6 +67,7 @@ var rescue_log: Array = []      # { day, text, pts } – woher die Rettungspunkt
 var hobble := 0.0               # Humpeln: >0 = aktiv (bis Schlafen)
 var lager := {}                 # Schublade „Konfisziert & höchst gefährlich“ im Büro: id -> Anzahl
 var schloss := 0                # Bürotür: 0 nichts, 1 Vorhängeschloss, 2 Zauberschloss
+var schloss_bis := 0            # letzter Tag, an dem Flitwicks Zauber noch wirkt
 var einbrueche: Array = []      # { day, text }
 var cloak_t := 0.0              # Tarnumhang aktiv (Sekunden)
 var fund: Dictionary = {}       # Fundsache, die Mrs. Norris gerade im Maul trägt
@@ -87,12 +88,12 @@ func reset() -> void:
 	schueler = 40.0; peeves = 0.0; unterwelt = 0.0; rettung = 0
 	berichte = []; beschwerden = 0; cat_time = 0.0; geruechte = 0.0; gute_taten = 0
 	next_check = 6; checks = 0; rescue_log = []; hobble = 0.0
-	lager = {}; schloss = 0; einbrueche = []; cloak_t = 0.0; fund = {}; wege = {}
+	lager = {}; schloss = 0; schloss_bis = 0; einbrueche = []; cloak_t = 0.0; fund = {}; wege = {}
 
 func to_dict() -> Dictionary:
 	return { "schueler": schueler, "peeves": peeves, "unterwelt": unterwelt, "rettung": rettung, "berichte": berichte,
 		"beschwerden": beschwerden, "cat_time": cat_time, "geruechte": geruechte, "gute_taten": gute_taten,
-		"next_check": next_check, "checks": checks, "rescue_log": rescue_log, "lager": lager, "schloss": schloss, "einbrueche": einbrueche, "wege": wege, "oil": oil }
+		"next_check": next_check, "checks": checks, "rescue_log": rescue_log, "lager": lager, "schloss": schloss, "schloss_bis": schloss_bis, "einbrueche": einbrueche, "wege": wege, "oil": oil }
 
 func from_dict(d: Dictionary) -> void:
 	reset()
@@ -100,7 +101,7 @@ func from_dict(d: Dictionary) -> void:
 	rettung = int(d.get("rettung", 0)); berichte = d.get("berichte", []); beschwerden = int(d.get("beschwerden", 0))
 	cat_time = float(d.get("cat_time", 0.0)); geruechte = float(d.get("geruechte", 0.0)); gute_taten = int(d.get("gute_taten", 0))
 	next_check = int(d.get("next_check", 6)); checks = int(d.get("checks", 0)); rescue_log = d.get("rescue_log", [])
-	lager = d.get("lager", {}); schloss = int(d.get("schloss", 0)); einbrueche = d.get("einbrueche", []); wege = d.get("wege", {}); oil = float(d.get("oil", 100.0))
+	lager = d.get("lager", {}); schloss = int(d.get("schloss", 0)); schloss_bis = int(d.get("schloss_bis", 0)); einbrueche = d.get("einbrueche", []); wege = d.get("wege", {}); oil = float(d.get("oil", 100.0))
 
 # ---------------- Werte ändern ----------------
 func add(axis: String, v: float, why := "") -> void:
@@ -444,6 +445,7 @@ func heal() -> void:
 func on_new_day() -> void:
 	heal()
 	peeves = maxf(0.0, peeves - 2.0)      # Peeves vergisst schnell
+	_schloss_alt()
 	await _break_in()
 	await g.post.zustellen()
 	# Wochenbudget (Satire): zweckgebunden für Kerzen, die es nicht gibt – Filch gibt's für was anderes aus
@@ -460,6 +462,25 @@ func on_new_day() -> void:
 		g.ui.toast("Morgen ist die Anhörung des Schulrats. Rettungspunkte: %d von %d." % [rettung, RESCUE_GOAL], 3.0)
 	if not verdict_done() and g.day >= hearing_day():
 		await hearing()
+
+# Neues Schloss am Aktenschrank. Der Zauber von Flitwick hält eine Woche, dann ist es nur noch ein gutes Vorhängeschloss.
+func schloss_setzen(stufe: int) -> void:
+	schloss = stufe
+	if stufe >= 2:
+		schloss_bis = g.day + KleinEinbruch.ZAUBER_TAGE
+
+func _schloss_alt() -> void:
+	if schloss < 2:
+		return
+	if schloss_bis <= 0:                # alter Spielstand
+		schloss_bis = g.day + KleinEinbruch.ZAUBER_TAGE
+	if g.day > schloss_bis:
+		schloss = 1
+		if g.freeroam and g.freeroam.annex:
+			g.freeroam.annex.schrank_verriegeln(1)
+		g.ui.toast("Flitwicks Zauber am Aktenschrank ist verflogen. Jetzt ist es nur noch ein Schloss.", 3.0)
+	elif g.day == schloss_bis:
+		g.ui.toast("Flitwicks Zauberschloss knistert nur noch leise. Morgen ist der Zauber weg.", 2.6)
 
 # Niedriges Ansehen bei Schülern: nachts bricht jemand ins Büro ein
 func _break_in() -> void:

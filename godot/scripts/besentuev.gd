@@ -350,7 +350,7 @@ func _start(m: String, titel: String, unter: String) -> void:
 	g.cat_unten = true
 	g.place_actor(g.cat, Vector3(STAND.x + 2.2, Grounds.Y + 0.05, STAND.z + 1.4), 0.3)
 	_lampe = f.lantern_mode
-	f.set_lantern_mode(2)
+	f.set_lantern_mode(3)
 	f.set_physics_process(false)
 	p = Vector3(STAND.x, Grounds.Y + 1.6, STAND.z + 5.5)
 	f.rig.sit = 1.0

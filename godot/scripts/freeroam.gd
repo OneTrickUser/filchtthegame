@@ -394,6 +394,9 @@ func _office_props() -> void:
 	g.add_interact({ "pos": Vector3(-2.6, Y, -63.2), "r": 1.2, "label": "Aktenschrank & Fundkiste", "extra": true, "who": "any", "on_done": _drawer })
 	annex.schrank_verriegeln(g.ruf.schloss)
 	_bett_punkt()
+	var ke := KleinEinbruch.new()
+	add_child(ke)
+	ke.setup(g, self)
 
 # Klappbett: erst herunterklappen, dann schlafen. Geht Filch weg, klappt er es wieder hoch.
 const BETT_VOR := Vector3(-0.35, Annex.Y0, -65.25)
@@ -571,10 +574,10 @@ func _drawer() -> void:
 		if r.schloss == 0:
 			opts.append("Riegel und Vorhängeschloss an den Schrank basteln (12 Sickel) – hält meistens"); acts.append("lock1")
 		if r.schloss <= 1:
-			opts.append("Zauberschloss von Flitwick (30 Sickel) – hält immer"); acts.append("lock2")
+			opts.append("Zauberschloss von Flitwick (30 Sickel) – hält JEDEN ab, aber nur %d Tage" % KleinEinbruch.ZAUBER_TAGE); acts.append("lock2")
 		opts.append("Fertig"); acts.append("close")
 		var info := "[b]In der Schublade:[/b]\n" + r.lager_text()
-		info += "\n\n[b]Schloss am Schrank:[/b] " + ["keins", "Vorhängeschloss", "Zauberschloss"][r.schloss]
+		info += "\n\n[b]Schloss am Schrank:[/b] " + ["keins", "Vorhängeschloss", "Zauberschloss (noch %d Tage)" % maxi(0, r.schloss_bis - g.day)][r.schloss]
 		if int(g.items.get("tarnumhang", 0)) > 0:
 			info += "\n[b]Tarnumhang:[/b] noch %d Mal (Taste T)" % int(g.items.tarnumhang)
 		var c: int = await g.choose("Aktenschrank „Konfisziert & höchst gefährlich“", opts, info)
@@ -606,7 +609,7 @@ func _drawer() -> void:
 					g.ui.toast("Zu wenig Sickel.", 1.5)
 				else:
 					g.add_sickel(-cost, "Schrankschloss")
-					r.schloss = 1 if acts[c] == "lock1" else 2
+					r.schloss_setzen(1 if acts[c] == "lock1" else 2)
 					await _schloss_basteln(r.schloss)
 					return
 

@@ -303,7 +303,7 @@ func _schultag() -> void:
 	g.no_switch = true
 	g.cat_pinned = true
 	g.filch.no_jump = true
-	g.filch.set_lantern_mode(2)
+	g.filch.set_lantern_mode(3)
 	g.control_lock = true
 	await g.ui.fade(1.0, 0.3)
 	g.ui.show_hud(false)

@@ -312,7 +312,7 @@ func _tag() -> void:
 	g.dark_level = false
 	g.control_lock = true
 	g.filch.no_jump = true
-	g.filch.set_lantern_mode(2)
+	g.filch.set_lantern_mode(3)
 	g.cat.frozen = true
 	g.place_actor(g.filch, _w(Vector3(133.0, 0.05, -13.6)), PI)
 	g.place_actor(g.cat, _w(Vector3(132.1, 0.02, -13.4)), PI)

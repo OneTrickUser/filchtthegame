@@ -241,7 +241,7 @@ func starten(i: int) -> void:
 	var rg = g.filch.rig
 	rg.dirigent = true
 	lampe = g.filch.lantern_mode
-	g.filch.set_lantern_mode(2)
+	g.filch.set_lantern_mode(3)
 	g.cine_shot(Vector3(0.0, 2.9, -51.2), Vector3(0.0, 0.05, -58.4), 47.0)
 	_ui_bauen()
 	musik_alt = g.audio.music.volume_db

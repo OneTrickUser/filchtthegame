@@ -92,7 +92,7 @@ func _filch_hinlegen() -> void:
 	var f: Actor = g.filch
 	f.frozen = true
 	f.input_dir = Vector3.ZERO
-	f.set_lantern_mode(2)
+	f.set_lantern_mode(3)
 	f.set_physics_process(false)
 	f.collision_layer = 0
 	f.global_position = BETT_MITTE + Vector3(0.86, 0.02, 0.0)

@@ -121,7 +121,7 @@ func _tag() -> void:
 	g.cat_pinned = true
 	g.cat.frozen = true
 	g.filch.no_jump = true
-	g.filch.set_lantern_mode(2)
+	g.filch.set_lantern_mode(3)
 	g.control_lock = true
 	await g.ui.fade(1.0, 0.3)
 	g.ui.show_hud(false)
@@ -1102,7 +1102,7 @@ func _rente() -> void:
 	await ui.fade(0.0, 0.8)
 	await _sag([["erzaehler", "Tilly bekam den Tag. Er behielt die Nacht. Als Titel schlug man ihr ‚Stellvertretende Hausmeisterin‘ vor, aber die Stelle war schon besetzt. Von einer Katze."], ["erzaehler", "Aus den paar Wochen wurden elf Jahre. Gezählt hat sie niemand. Außer McGonagall."], ["filch", "So, Süße. Mal sehen, wer heute nicht im Bett ist."], ["norris", "Mrau."]])
 	await ui.fade(1.0, 0.9)
-	g.filch.set_lantern_mode(2)
+	g.filch.set_lantern_mode(3)
 	g.cine_end()
 	g._set_sky("day")
 

@@ -434,6 +434,31 @@ def clip_climb(c, base):
     off = np.zeros((n, 3)); off[:, 2] = -0.12 * reach
     return {"local": local, "root_off": off, "dt": T / (n - 1), "n": n}
 
+def _haltung(c, base, T, K):
+    # Schlüsselhaltungen → Clip. Werte: Hüfte L/R (vor), Knie L/R, Fuß L/R, Oberkörper vor, Arm vor L/R, Arm seitlich L/R, Ellbogen L/R, Kippen (um z), Drehen (um y), Höhe
+    n = int(T * 30) + 1; t = np.linspace(0, T, n); K = np.array(K, float); W = np.stack([np.interp(t, K[:, 0] * T, K[:, i]) for i in range(1, K.shape[1])], 1)
+    for _ in range(3):
+        W[1:-1] = W[:-2] * .25 + W[1:-1] * .5 + W[2:] * .25
+    local = {k: np.repeat(R[None], n, 0) for k, R in base.items()}; X = [1, 0, 0]; rot = lambda ax, x: np.stack([axis_angle(ax, v) for v in x])
+    for i, side in enumerate("LR"):
+        s = 1.0 if side == "L" else -1.0
+        add_rot(local, "upperleg01." + side, rot(X, -W[:, i])); add_rot(local, "lowerleg01." + side, rot(X, W[:, 2 + i])); add_rot(local, "foot." + side, rot(X, W[:, 4 + i]))
+        add_rot(local, "upperarm01." + side, np.einsum("fij,fjk->fik", rot([0, 0, 1], s * W[:, 9 + i]), rot(X, -W[:, 7 + i]))); add_rot(local, "lowerarm01." + side, rot(X, -W[:, 11 + i]))
+    add_rot(local, "spine04", rot(X, W[:, 6])); add_rot(local, "neck01", rot(X, -W[:, 6] * .8))
+    add_rot(local, "root", np.einsum("fij,fjk->fik", rot([0, 1, 0], W[:, 14]), rot([0, 0, 1], W[:, 13])))
+    off = np.zeros((n, 3)); off[:, 1] = W[:, 15]
+    return {"local": local, "root_off": off, "dt": T / (n - 1), "n": n}
+
+def clip_steigen(c, base):
+    # niedrige Kante (Kiste, Podest): Knie hoch, Fuß drauf, Hände aufs Knie, hochdrücken
+    return _haltung(c, base, 0.6, [(0, .0, .0, .0, .0, .0, .0, .05, .0, .0, .1, .1, .2, .2, 0, 0, 0), (.25, -.10, 1.45, .25, 1.60, .2, -.05, .42, .55, .75, .12, .10, .7, .6, 0, 0, -.02),
+        (.55, -.35, 1.05, .45, 1.15, .5, -.1, .55, .70, .80, .10, .08, .9, .7, 0, 0, -.03), (.80, .75, .35, 1.25, .40, .2, .0, .25, .25, .30, .12, .12, .5, .4, 0, 0, -.01), (1, .0, .0, .0, .0, .0, .0, .0, .0, .0, .0, .0, .0, .0, 0, 0, 0)])
+
+def clip_flanke(c, base):
+    # Zaun, niedrige Mauer: linke Hand aufs Hindernis, Beine angezogen seitlich darüber schwingen, weiterlaufen
+    return _haltung(c, base, 0.7, [(0, .30, -.25, .50, .30, .1, .5, .12, .45, -.2, .10, .15, .4, .6, 0, 0, 0), (.22, .55, .85, .70, 1.10, .5, .3, .40, .95, .10, .10, .45, .25, .6, .10, -.10, .0),
+        (.50, 1.25, 1.45, 1.15, 1.25, .3, .3, .45, .55, .15, .25, .95, .10, .5, .42, -.30, .05), (.75, 1.00, .70, .60, .75, .0, .1, .30, -.10, .30, .35, .60, .3, .6, .20, -.12, .02), (1, .45, -.15, .35, .35, -.1, .1, .15, -.25, .35, .10, .10, .5, .6, 0, 0, 0)])
+
 def build(G, jnodes, order, BI, HEAD, TAIL, parents=None):
     if parents is None:
         import json, mh
@@ -459,7 +484,8 @@ def build(G, jnodes, order, BI, HEAD, TAIL, parents=None):
     sneak_idle = crouchify(c, idle, 1.0, 0.32)
     for nm, cl in (("idle", idle), ("walk", walk), ("run", run), ("sneak", sneak), ("sneak_idle", sneak_idle),
                    ("jump_air", clip_jump(c, base, "air")),
-                   ("jump_land", clip_jump(c, base, "land")), ("climb", clip_climb(c, base))):
+                   ("jump_land", clip_jump(c, base, "land")), ("climb", clip_climb(c, base)),
+                   ("steigen", clip_steigen(c, base)), ("flanke", clip_flanke(c, base))):
         emit(G, c, jnodes, nm, cl)
     print("Doppelschritt gehen %.2f m, rennen %.2f m, schleichen %.2f m, Skala %.2f" % (walk["speed"], run["speed"], sneak["speed"], sc))
     return {"walk": float(walk["speed"]), "run": float(run["speed"]), "sneak": float(sneak["speed"])}
