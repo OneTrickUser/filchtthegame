@@ -40,6 +40,7 @@ var cam_yaw := PI
 var cam_pitch := -0.25
 var cam_dist := 4.4
 var cam_shake := 0.0
+var cam_roll := 0.0         # Schräglage (Filch hat angestoßen)
 var world_env: WorldEnvironment
 var sun: DirectionalLight3D
 var state := "title"
@@ -476,14 +477,15 @@ func _bonus() -> void:
 	info += "[b]Urlaub:[/b] Dumbledore schickt Filch ans Meer. Er erholt sich, indem er aufräumt.%s\n" % ("" if not p.has("urlaub") else " Bestwert: [b]%d von 100[/b]" % int(p.urlaub))
 	info += "[b]Einkaufstag:[/b] Filch in der Winkelgasse, mit vierzig Galleonen und ohne Zauberstab.%s\n" % ("" if not p.has("einkaufstag") else " Bestwert: [b]%d von 100[/b]" % int(p.einkaufstag))
 	info += "[b]Platzwart:[/b] Quidditch-Weltmeisterschaft 1994. Hunderttausend Zauberer, fünf Klos, ein Filch.%s\n" % ("" if not p.has("platzwart") else " Bestwert: [b]%d von 100[/b]" % int(p.platzwart))
+	info += "[b]Silvester 1999:[/b] Abendessen für fünf, ein Käfer frisst das Jahr, und um Mitternacht muss die Zahl stimmen.%s\n" % ("" if not p.has("silvester") else " Bestwert: [b]%d von 100[/b]" % int(p.silvester))
 	info += "[b]Der erste Tag:[/b] 1973. Ein junger Filch, ein alter Hausmeister und ein Koffer, der miaut.%s\n" % ("" if not p.has("erstertag") else " Bestwert: [b]%d von 100[/b]" % int(p.erstertag))
 	info += "[b]Nachtschicht:[/b] Endlosmodus. Erwischen, wischen, durchhalten.%s\n" % ("" if schicht.is_empty() else " Bestwert: [b]%d[/b]" % int(schicht[0].p))
 	info += "Der Spielstand der Geschichte bleibt dabei unberührt."
-	var c: int = await choose("Bonus", ["Der erste Tag", "Einkaufstag", "Platzwart", "Katzennacht", "Poltergeist", "Urlaub", "Nachtschicht"], info)
-	if c < 0 or c > 6:
+	var c: int = await choose("Bonus", ["Der erste Tag", "Einkaufstag", "Platzwart", "Silvester 1999", "Katzennacht", "Poltergeist", "Urlaub", "Nachtschicht"], info)
+	if c < 0 or c > 7:
 		ui.title_menu.visible = true
 		return
-	start_game([ERSTTAG, EINKAUF, ZELT, KATZE, SPUK, URLAUB, SCHICHT][c], 0, true)
+	start_game([ERSTTAG, EINKAUF, ZELT, SILVESTER, KATZE, SPUK, URLAUB, SCHICHT][c], 0, true)
 
 func save_to_slot() -> void:
 	ui.pause_menu.visible = false
@@ -556,6 +558,7 @@ const KATZE := 98         # Katzennacht (Bonusgeschichte), ebenso
 const URLAUB := 96        # Urlaub (Bonusgeschichte am Meer), ebenso
 const ERSTTAG := 95       # Der erste Tag (Bonusgeschichte 1973), ebenso
 const EINKAUF := 94       # Einkaufstag in der Winkelgasse (Bonusgeschichte), ebenso
+const SILVESTER := 92     # Silvester 1999 (Bonusgeschichte), ebenso
 const ZELT := 93          # Platzwart bei der Quidditch-Weltmeisterschaft (Bonusgeschichte), ebenso
 const SPUK := 97          # Poltergeist (Bonusmodus mit Peeves), ebenso
 
@@ -616,9 +619,9 @@ func start_game(ch: int, step: int, fresh: bool) -> void:
 		start_step = 0
 		await chapter_ref.run()
 		return
-	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG]:
+	if ch in [SCHICHT, KATZE, SPUK, ERSTTAG, SILVESTER]:
 		load_level("castle")
-		chapter_ref = ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
+		chapter_ref = Silvester.new(self) if ch == SILVESTER else ErsterTag.new(self) if ch == ERSTTAG else Nachtschicht.new(self) if ch == SCHICHT else (Katzennacht.new(self) if ch == KATZE else Poltergeist.new(self))
 		start_step = 0
 		await chapter_ref.run()
 		return
@@ -760,6 +763,7 @@ func load_level(which: String) -> void:
 	seebad = null
 	gasse = null
 	zeltplatz = null
+	cam_roll = 0.0
 	castle = null
 	freeroam = null
 	grounds = null
@@ -1041,6 +1045,35 @@ func _map_name(n: Npc, file: String) -> void:
 	_name_i += 1
 
 # Sprechblase über beliebigem Objekt
+# Sprechblasen verschiedener Figuren weichen einander nach oben aus (die nächste bleibt, wo sie ist)
+func _blasen_ordnen(dt: float) -> void:
+	var alle := get_tree().get_nodes_in_group("sprechblase")
+	if alle.size() < 2:
+		return
+	var c := get_viewport().get_camera_3d()
+	if c == null:
+		return
+	var pxm := get_viewport().get_visible_rect().size.y / (2.0 * tan(deg_to_rad(c.fov) / 2.0))
+	var l: Array = []
+	for b in alle:
+		if b is Label3D and not b.is_queued_for_deletion() and b.is_visible_in_tree() and not c.is_position_behind(b.global_position):
+			l.append([c.global_position.distance_to(b.global_position), b])
+	l.sort_custom(func(x, y): return x[0] < y[0])
+	var belegt: Array = []
+	for e in l:
+		var b: Label3D = e[1]
+		var k: float = pxm / maxf(0.5, e[0])
+		var g3: Vector3 = b.get_aabb().size * k
+		var m := c.unproject_position(b.global_position)
+		var hoch := 0.0
+		for r: Rect2 in belegt:
+			var hier := Rect2(m.x - g3.x / 2.0, m.y - hoch - g3.y / 2.0, g3.x, g3.y)
+			if hier.intersects(r):
+				hoch = m.y + g3.y / 2.0 - r.position.y + 4.0
+		belegt.append(Rect2(m.x - g3.x / 2.0, m.y - hoch - g3.y / 2.0, g3.x, g3.y))
+		belegt.sort_custom(func(x, y): return x.position.y > y.position.y)
+		b.offset.y = lerpf(b.offset.y, hoch / k / b.pixel_size, minf(1.0, dt * 12.0))
+
 func bubble(over: Node3D, text: String, sec := 2.6, h := 2.3) -> void:
 	if not is_instance_valid(over):
 		return
@@ -1142,7 +1175,7 @@ func update_camera(dt: float) -> void:
 	if cam_shake > 0.0:
 		cam_shake -= dt
 		sk = Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * 0.04 * cam_shake / 0.4
-	cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, 0) + sk
+	cam_pivot.rotation = Vector3(cam_pitch, cam_yaw, cam_roll) + sk
 	var want := (cam_dist if active == filch else cam_dist * (0.68 if chapter != SPUK else 1.05)) + koop_extra
 	spring.spring_length = lerpf(spring.spring_length, want, minf(1.0, dt * 6.0))
 	# Wand im Rücken: steht die Kamera fast in der Figur, wird diese ausgeblendet (Ebene 19 zeichnet keine Kamera)
@@ -1234,6 +1267,7 @@ func _process(dt: float) -> void:
 			if not filch.sneaking:
 				audio.step(active == cat)
 	update_camera(dt)
+	_blasen_ordnen(dt)
 	update_interact(dt)
 	update_markers()
 	update_pickups(dt)
@@ -1484,6 +1518,9 @@ func skip_task() -> bool:
 		return false
 	if chapter == ZELT:
 		ui.toast("Überspringen? Das versuchen die Leute an der Kloschlange auch.", 2.0)
+		return false
+	if chapter == SILVESTER:
+		ui.toast("Das Jahrtausend überspringen? Der Käfer hätte nichts dagegen.", 2.0)
 		return false
 	if chapter == ERSTTAG:
 		ui.toast("Überspringen? Am ERSTEN Tag?! Pringle guckt schon.", 2.0)

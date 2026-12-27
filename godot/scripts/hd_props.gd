@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -90,6 +90,23 @@ static func material(nm: String) -> Material:
 			"Autolampe": m = _e(Color(0.9, 0.88, 0.8), Color(1.0, 0.9, 0.65), 1.6); m.roughness = 0.1
 			"Glas_Wagen": m = _s(Color(0.55, 0.62, 0.62, 0.10), 0.08); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.metallic_specular = 0.4; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Laub_Braun": m = _s(Color(0.23, 0.12, 0.05), 0.85); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Tafeltuch": m = _p(Color(0.74, 0.72, 0.67), "poly_wool_herringbone", 6.0, 1.0, 0.4); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Haustein": m = _p(Color(0.40, 0.375, 0.325), "rock_face_03", 0.55, 0.85, 0.55)
+			"Uhrblatt": m = _e(Color(0.62, 0.55, 0.40), Color(1.0, 0.74, 0.40), 0.28); m.roughness = 0.6
+			"Samt_Rot": m = _p(Color(0.30, 0.018, 0.024), "velour_velvet", 1.6, 0.9, 0.6); m.rim_enabled = true; m.rim = 0.5; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Fell_Loewe": m = _p(Color(0.34, 0.205, 0.085), "wool_boucle", 7.0, 0.95, 1.0); m.rim_enabled = true; m.rim = 0.35
+			"Fell_Loewe_Hell": m = _p(Color(0.60, 0.46, 0.28), "wool_boucle", 7.0, 0.85, 0.6)
+			"Maehne_Loewe", "Maehne_Loewe_2": m = _p(Color(0.21, 0.095, 0.03) if nm == "Maehne_Loewe" else Color(0.34, 0.17, 0.055), "wool_boucle", 12.0, 0.6, 0.4); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.rim_enabled = true; m.rim = 0.4
+			"Nase_Schwarz": m = _s(Color(0.03, 0.022, 0.02), 0.3)
+			"Messing_Dunkel": m = _p(Color(0.36, 0.23, 0.09), "rusty_metal_02", 3.0, 0.5, 0.35); m.metallic = 1.0
+			"Kaefer_Panzer": m = _p(Color(0.36, 0.10, 0.035), "rusty_metal_02", 5.0, 0.22, 0.15); m.metallic = 0.85; m.clearcoat_enabled = true; m.clearcoat = 0.8; m.rim_enabled = true; m.rim = 0.4
+			"Kaefer_Fluegel": m = _s(Color(0.95, 0.78, 0.42, 0.34), 0.12); m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.emission_enabled = true; m.emission = Color(0.6, 0.4, 0.12); m.emission_energy_multiplier = 0.25
+			"Auge_Rot": m = _e(Color(0.5, 0.02, 0.01), Color(1.0, 0.12, 0.04), 2.2)
+			"Eisen_Zeiger": m = _p(Color(0.05, 0.05, 0.06), "rusty_metal_02", 3.0, 0.45, 0.3); m.metallic = 0.7
+			"Wein_Rot": m = _e(Color(0.20, 0.008, 0.02), Color(0.35, 0.01, 0.03), 0.25); m.roughness = 0.25; m.metallic_specular = 0.25
+			"Teig_Braun": m = _p(Color(0.46, 0.23, 0.08), "painted_plaster_wall", 5.0, 0.6, 0.3); m.rim_enabled = true; m.rim = 0.25
+			"Zuckerguss": m = _s(Color(0.82, 0.45, 0.56), 0.18); m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.clearcoat_enabled = true
+			"Blei_Fluessig": m = _s(Color(0.55, 0.56, 0.58), 0.18); m.metallic = 1.0
 			"Zeltstoff": m = _zelt(Color(0.52, 0.45, 0.30))
 			"Zeltstoff_2": m = _zelt(Color(0.62, 0.58, 0.48))
 			"Fahnenstoff": m = _zelt(Color(0.1, 0.4, 0.15), 0.5)
