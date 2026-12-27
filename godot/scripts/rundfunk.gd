@@ -197,6 +197,7 @@ func _winter() -> void:
 	g.dark_level = false
 	g.control_lock = true
 	g.filch.no_jump = true
+	g.filch.set_lantern_mode(2)
 	g.cat.frozen = true
 	_aufbau()
 	_licht_an(false)

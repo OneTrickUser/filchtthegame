@@ -160,14 +160,14 @@ func _halle_bauen() -> void:
 	var a := annex
 	a.shell("museum", HdMat.surf("tile", Color(0.56, 0.58, 0.52), { "scale": 0.8, "rough_mul": 0.5 }), HdMat.surf("plaster", Color(0.62, 0.66, 0.58), { "grime": 0.15 }), HdMat.surf("plaster", Color(0.74, 0.74, 0.70), { "grime": 0.1 }))
 	a.leisten("museum", HdProps.material("Lack_Creme"), HdProps.material("Lack_Creme"))
-	a.raumlicht("museum", Color(0.60, 0.64, 0.62), 0.85, [])
+	a.raumlicht("museum", Color(0.66, 0.70, 0.68), 1.15, [])
 	for x in [124.4, 133.0, 141.6]:
 		for z in [-26.0, -16.5]:
 			a.pr("Neonlampe", Vector3(x, 4.2, z), 0.0)
 			var ol := OmniLight3D.new()
 			ol.position = _w(Vector3(x, 3.5, z))
 			ol.light_color = Color(0.90, 0.97, 1.0)
-			ol.light_energy = 1.9
+			ol.light_energy = 3.0
 			ol.omni_range = 9.5
 			ol.light_specular = 0.3
 			ol.shadow_enabled = x == 133.0
@@ -283,7 +283,7 @@ func _mensch(key: String, datei: String, p: Vector3, yaw: float, nm: String) -> 
 
 func _licht(v: bool) -> void:
 	for l in lichter:
-		(l as OmniLight3D).light_energy = 1.9 if v else 0.12
+		(l as OmniLight3D).light_energy = 3.0 if v else 0.12
 
 func _lehrer_da() -> void:
 	var i := 0
@@ -312,6 +312,7 @@ func _tag() -> void:
 	g.dark_level = false
 	g.control_lock = true
 	g.filch.no_jump = true
+	g.filch.set_lantern_mode(2)
 	g.cat.frozen = true
 	g.place_actor(g.filch, _w(Vector3(133.0, 0.05, -13.6)), PI)
 	g.place_actor(g.cat, _w(Vector3(132.1, 0.02, -13.4)), PI)
