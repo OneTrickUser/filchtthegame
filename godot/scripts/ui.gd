@@ -985,18 +985,32 @@ func _start_rebind(action: String) -> void:
 	rebinding = action
 	_refresh_keys()
 
+func _eng(b: Button) -> void:
+	b.custom_minimum_size.y = 42
+	b.add_theme_font_size_override("font_size", 20)
+	for z in ["normal", "hover", "focus", "pressed", "disabled"]:
+		var st: StyleBox = b.get_theme_stylebox(z).duplicate()
+		st.content_margin_top = 5
+		st.content_margin_bottom = 5
+		b.add_theme_stylebox_override(z, st)
+
+# Ist das Fenster trotzdem höher als der Schirm, wird es im Ganzen verkleinert
+func _wahl_passend(p: Control) -> void:
+	p.pivot_offset = p.size * 0.5
+	p.scale = Vector2.ONE * minf(1.0, (full.size.y - 30.0) / maxf(p.size.y, 1.0))
+
 # Auswahlliste (z. B. Geheimgang-Ziel). Liefert den Index oder -1 (Abbrechen / Esc).
 signal choice_made(i: int)
 var choice_panel: Control
 func choose(title: String, options: Array, info := "", abbrechen := true) -> int:
 	choice_panel = PanelContainer.new()
 	choice_panel.add_theme_stylebox_override("panel", parchment(0.97))
-	var extra := 0 if info == "" else 40 + info.count("\n") * 14
-	place(choice_panel, Control.PRESET_CENTER, -260, -60 - options.size() * 36 - extra, 260, 80 + options.size() * 36 + extra)
+	place(choice_panel, Control.PRESET_CENTER, -260, 0, 260, 0)      # Höhe ergibt sich aus dem Inhalt
 	choice_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	choice_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	var eng := options.size() + int(abbrechen) > 6      # lange Listen enger setzen, damit sie auf den Schirm passen
+	v.add_theme_constant_override("separation", 5 if eng else 10)
 	var h := lbl(32, Color(0.45, 0.15, 0.08), font_b)
 	h.text = title
 	h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1021,6 +1035,8 @@ func choose(title: String, options: Array, info := "", abbrechen := true) -> int
 		b.custom_minimum_size = Vector2(440, 50)
 		b.add_theme_font_size_override("font_size", 22)
 		b.pressed.connect(func(): choice_made.emit(i))
+		if eng:
+			_eng(b)
 		v.add_child(b)
 		if i == 0:
 			b.call_deferred("grab_focus")
@@ -1028,10 +1044,14 @@ func choose(title: String, options: Array, info := "", abbrechen := true) -> int
 		var c := button("Abbrechen", "")
 		c.custom_minimum_size = Vector2(440, 46)
 		c.pressed.connect(func(): choice_made.emit(-1))
+		if eng:
+			_eng(c)
 		v.add_child(c)
 	choice_panel.set_meta("pflicht", not abbrechen)
 	choice_panel.add_child(v)
 	full.add_child(choice_panel)
+	choice_panel.resized.connect(_wahl_passend.bind(choice_panel))
+	_wahl_passend(choice_panel)
 	var r: int = await choice_made
 	choice_panel.queue_free()
 	choice_panel = null
