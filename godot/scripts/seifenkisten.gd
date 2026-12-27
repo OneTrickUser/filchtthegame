@@ -213,8 +213,20 @@ func _funken() -> GPUParticles3D:
 	m.color_ramp = gt
 	pa.process_material = m
 	var q := QuadMesh.new()
-	q.size = Vector2(0.09, 0.09)
+	q.size = Vector2(0.10, 0.10)
 	var sm := StandardMaterial3D.new()
+	var rg := Gradient.new()
+	rg.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.35), Color(1, 1, 1, 0)])
+	rg.offsets = PackedFloat32Array([0.0, 0.35, 1.0])
+	var rt := GradientTexture2D.new()
+	rt.gradient = rg
+	rt.width = 32
+	rt.height = 32
+	rt.fill = GradientTexture2D.FILL_RADIAL
+	rt.fill_from = Vector2(0.5, 0.5)
+	rt.fill_to = Vector2(0.5, 0.0)
+	sm.albedo_texture = rt
+	sm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.vertex_color_use_as_albedo = true
 	sm.albedo_color = Color(2.2, 2.0, 1.6)
@@ -241,6 +253,9 @@ func _publikum() -> void:
 func _start_ordnung() -> void:
 	var pl := [5, 3, 0, 1, 4, 2]
 	for q in k:
+		q.leib.visible = true
+		for w in q.raeder:
+			w[0].visible = true
 		var j: int = pl[q.i]
 		if art == "zeit":
 			j = 0
@@ -881,6 +896,15 @@ func _zeigen(q: Kiste, dt: float) -> void:
 	for w in q.raeder:
 		w[0].rotation.y = q.lenk * 0.42 if w[2] else 0.0
 		w[1].rotation.x = wrapf(q.rolle, -PI, PI)
+	# Wer hinter Filch direkt vor der Kamera fährt, wird kurz ausgeblendet
+	var weg := q != ich and rennt and dt > 0.0 and q.n.global_position.distance_to(g.camera.global_position) < 2.9 * q.gr
+	if q.n.visible and q.leib.visible == weg:
+		q.leib.visible = not weg
+		for w in q.raeder:
+			w[0].visible = not weg
+		for l in q.leute:
+			if l[0] is Npc:
+				l[0].visible = not weg
 	q.schild_n.visible = q.schild > 0.0 and (q.schild > 2.0 or fmod(q.schild, 0.3) > 0.15)
 	q.funken.emitting = q.schub > 0.0 or q.drift > 0.55
 	# Leute sitzen drin
@@ -955,6 +979,7 @@ func _anzeige() -> void:
 		ding_p.add_child(ding_lbl)
 	leiste.visible = true
 	ding_p.visible = false
+	g.ui.help.text = "[A/D] Lenken · [W] Kleinmachen · [S] Bremsen · [%s] Driften · [%s] Hüpfen · [%s] Fundstück · [%s] Pause" % [_taste("run"), _taste("jump"), _taste("interact"), "Esc"]
 
 func _zeichnen() -> void:
 	var h := 380.0

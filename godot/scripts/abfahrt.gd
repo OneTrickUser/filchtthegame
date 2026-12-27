@@ -318,6 +318,8 @@ func _banner(bo: Node3D, text: String, c: Color) -> void:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = c
 		m.roughness = 0.95
+		m.emission_enabled = true               # Stoff im Gegenlicht
+		m.emission = c * 0.45
 		m.normal_enabled = true
 		m.normal_texture = HdMat.tex("wool_boucle", "nor_gl")
 		m.uv1_scale = Vector3(9, 1, 1)
