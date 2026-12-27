@@ -279,7 +279,7 @@ func _unhandled_input(e: InputEvent) -> void:
 			chapter_ref.witterung()
 	elif e.is_action_pressed("lantern"):
 		filch.set_lantern_mode(0 if filch.lantern_mode == 3 else (filch.lantern_mode + 1) % 3)
-		ui.toast(["Laterne an", "Laterne aus", "Laterne aus, hängt am Gürtel"][filch.lantern_mode], 1.0)
+		ui.toast((["„Lumos!“", "„Nox.“", "Laterne aus, hängt am Gürtel"] if perks.has("lumos") else ["Laterne an", "Laterne aus", "Laterne aus, hängt am Gürtel"])[filch.lantern_mode], 1.0)
 	if e.is_action_pressed("interact"):
 		var it = current_interact()
 		if it and it.hold <= 0.0:

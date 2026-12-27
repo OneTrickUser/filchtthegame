@@ -385,6 +385,8 @@ func _ort(id: String):
 		"angeln": return Vector3(64.0, G, 74.6)
 		"kwik": return Vector3(-1.0, Y, -62.8)
 		"haeuser": return Haeuser.HAUS.g.vor
+		"norbert": return g.freeroam.nb.ziel()
+		"spiegel": return Nerhegeb.DAVOR
 		"pokale": return Klassen.VITRINEN[0] + Vector3(0, Y, 0.95)
 		"duell": return Vector3(37.3, Y + 5.0, 12.5)
 		"tribuene": return Grounds.PITCH_GATE

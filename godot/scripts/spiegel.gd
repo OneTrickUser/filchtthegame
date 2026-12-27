@@ -9,6 +9,8 @@ var mat: ShaderMaterial
 var fenster: Rect2          # Streifen in Weltkoordinaten (x, y)
 var ebene := 0.0            # z der Glasfläche, Blickseite ist −z
 var nah := 7.5
+var versatz := Vector3.ZERO   # Nerhegeb: die zweite Kamera schaut auf eine Bühne an anderer Stelle
+var eigen: Environment        # … mit eigener Stimmung
 
 # glas = Spiegel-Modelle, die alle in derselben Wand hängen (Blick nach −z)
 static func bauen(eltern: Node3D, glas: Array) -> Spiegel:
@@ -54,9 +56,9 @@ func _process(_dt: float) -> void:
 	mat.set_shader_parameter("an", 1.0 if laeuft else 0.0)
 	if not laeuft:
 		return
-	cam.environment = _umgebung(haupt)
+	cam.environment = eigen if eigen else _umgebung(haupt)
 	cam.cull_mask = haupt.cull_mask
-	cam.global_transform = Transform3D(Basis(), Vector3(e.x, e.y, ebene + tief))
+	cam.global_transform = Transform3D(Basis(), Vector3(e.x, e.y, ebene + tief) + versatz)
 	cam.set_frustum(fenster.size.y, Vector2(c.x - e.x, c.y - e.y), maxf(0.06, tief + 0.02), 40.0)
 
 # dieselbe Stimmung wie im Raum, aber ohne die teuren Zutaten

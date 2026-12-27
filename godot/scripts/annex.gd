@@ -32,6 +32,7 @@ const ROOMS := {
 	"haus_s": { "r": Rect2(245, -20, 13, 11), "h": 4.2, "title": "Gemeinschaftsraum · Slytherin" },
 	"klassen": { "r": Rect2(275, -30, 32, 46), "h": 5.2, "title": "Die Klassenzimmer" },
 	"pokale": { "r": Rect2(319, -20, 12, 9), "h": 4.6, "title": "Das Pokalzimmer" },
+	"leer": { "r": Rect2(338, -20, 11, 12), "h": 4.8, "title": "Ein unbenutztes Klassenzimmer" },
 	"verboten": { "r": Rect2(25, 25, 11, 17.5), "h": 4.6, "y": 15.0, "title": "Der verbotene Korridor" },
 }
 

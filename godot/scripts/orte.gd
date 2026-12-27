@@ -13,6 +13,7 @@ const LISTE := [
 	["klassen", "Schloss", "Die Klassenzimmer", "Wo gelernt wird. Angeblich.", "Sechs Türen, und hinter jeder tut jemand so, als hätte er gelesen.", "klassen", Vector3.ZERO, 0.0],
 	["myrte", "Schloss", "Die Mädchentoilette", "Außer Betrieb. Seit 1943.", "Hier weint immer jemand. Meistens das Mädchen. Manchmal das Rohr.", "stock1", Vector3.ZERO, 0.0],
 	["pokale", "Schloss", "Das Pokalzimmer", "Es glänzt. Wenn einer putzt.", "Ein Pokal für „besondere Verdienste um die Schule“. Ich such meinen Namen noch.", "pokale", Vector3.ZERO, 0.0],
+	["leer", "Schloss", "Das unbenutzte Klassenzimmer", "Eine Tür im Klassenflur, die immer klemmt.", "Pulte auf Pulten. Ein Papierkorb auf dem Kopf. Und irgendwer war hier.", "leer", Vector3.ZERO, 0.0],
 	["bibliothek", "Schloss", "Die Bibliothek", "Psst.", "Madam Pince und ich, wir verstehen uns. Wir reden nie.", "bibliothek", Vector3.ZERO, 0.0],
 	["duell", "Schloss", "Duellierclub für Squibs", "Eine Besenkammer mit Mitgliedsliste.", "Ein Mitglied. Hundert Prozent Anwesenheit.", "duell", Vector3.ZERO, 0.0],
 	["chef", "Schloss", "Büro des Schulleiters", "Man muss einem Vogel aus Stein etwas Süßes sagen.", "Hundert Geräte, die ticken. Und keines davon ist ein Staubwedel.", "schulleiter", Vector3.ZERO, 0.0],

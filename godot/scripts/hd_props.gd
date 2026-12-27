@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -338,6 +338,7 @@ static func material(nm: String) -> Material:
 			"Rachen": m = _s(Color(0.05, 0.012, 0.012), 0.4)
 			"Zunge": m = _p(Color(0.5, 0.14, 0.13), "painted_plaster_wall", 7.0, 0.3, 0.6); m.clearcoat_enabled = true; m.clearcoat = 0.6
 			"Auge_Bernstein": m = _e(Color(0.7, 0.33, 0.04), Color(1.0, 0.45, 0.05), 0.35); m.roughness = 0.05; m.clearcoat_enabled = true
+			"Drachenei": m = _p(Color(0.018, 0.017, 0.022), "brown_leather", 3.0, 0.22, 1.0); m.clearcoat_enabled = true; m.clearcoat = 0.7; m.rim_enabled = true; m.rim = 0.4
 			"Gold_Alt": m = _p(Color(0.75, 0.5, 0.18), "painted_plaster_wall", 6.0, 0.35, 0.3); m.metallic = 0.92
 			"Holz_Harfe": m = _p(Color(0.24, 0.1, 0.045), "painted_plaster_wall", 6.0, 0.25, 0.1); m.clearcoat_enabled = true; m.clearcoat = 0.7; m.clearcoat_roughness = 0.12
 			"Saite": m = _e(Color(0.95, 0.85, 0.6), Color(1.0, 0.8, 0.45), 0.7); m.metallic = 0.6; m.roughness = 0.25
@@ -609,7 +610,8 @@ static func material(nm: String) -> Material:
 			"Feder_Gold": m = _e(Color(0.85, 0.45, 0.08), Color(1.0, 0.4, 0.05), 0.35); m.rim_enabled = true; m.rim = 0.5
 			"Porzellan": m = _s(Color(0.8, 0.79, 0.75), 0.12); m.clearcoat_enabled = true; m.clearcoat = 0.6; m.clearcoat_roughness = 0.05
 			"Spiegelglas": m = _s(Color(0.55, 0.58, 0.6), 0.06); m.metallic = 0.95
-			"Laken": m = _p(Color(0.72, 0.68, 0.6), "poly_wool_herringbone", 6.0, 1.0, 0.4)
+			"Laken": m = _p(Color(0.52, 0.49, 0.43), "poly_wool_herringbone", 6.0, 1.0, 0.4); m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Norbert_Horn": m = _p(Color(0.17, 0.10, 0.06), "painted_plaster_wall", 9.0, 0.4, 0.6)
 			"Portraet0", "Portraet1", "Portraet2", "Portraet3", "Portraet4", "Portraet5", "Portraet6", "Portraet7", "Portraet_Schlaf":
 				m = _portraet(nm)
 			"Bild_Katze":

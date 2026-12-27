@@ -102,7 +102,7 @@ func _process(dt: float) -> void:
 	_oil_toast_t -= dt
 	# nur im freien Spiel (keine laufende Story-Aufgabe), damit die Laterne bei Aufgaben nie ausgeht
 	if g.filch.lantern_mode == 0 and not g.ui.obj_panel.visible:
-		r.oil = maxf(0.0, r.oil - dt * OIL_PER_SEC * (0.3 if g.perks.has("erbstueck") else 1.0) * (0.5 if int(g.ruf.wege.get("kwik_l", 0)) >= Kwikkurs.LEKTIONEN.size() else 1.0))
+		r.oil = maxf(0.0, r.oil - dt * OIL_PER_SEC * (0.3 if g.perks.has("erbstueck") else 1.0) * (0.5 if g.perks.has("lumos") else 1.0) * (0.5 if int(g.ruf.wege.get("kwik_l", 0)) >= Kwikkurs.LEKTIONEN.size() else 1.0))
 		if r.oil < 15.0 and not _oil_warned:
 			_oil_warned = true
 			g.ui.toast("Die Laterne flackert. Kaum noch Öl. Danke, Dumbledore.", 2.4)
