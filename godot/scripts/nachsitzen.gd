@@ -110,6 +110,8 @@ func _beginn() -> void:
 		return
 	laeuft = true
 	ansagen = 0
+	if g.dev_mode != "":
+		print("DEV: Nachsitzen beginnt, Filch bei ", g.filch.global_position)
 	rest = DAUER
 	naechst = 7.0
 	g.control_lock = true

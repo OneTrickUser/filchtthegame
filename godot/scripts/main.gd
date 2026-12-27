@@ -1399,6 +1399,9 @@ func skip_task() -> bool:
 		f.call()
 		ui.toast("Aufgabe übersprungen", 1.2)
 		return true
+	if story_done:          # freies Spiel: hier ist nichts Pflicht (sonst liefen alle Aktionen im ganzen Schloss auf einmal los)
+		ui.toast("Freizeit überspringen? Filch hatte seit 1973 keine.", 2.0)
+		return false
 	var n := 0
 	for k in 40:
 		var it = null
