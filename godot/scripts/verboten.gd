@@ -61,7 +61,27 @@ func setup(game, annex: Annex) -> void:
 	add_child(klappe)
 	klappe.position = FALLTUER
 	klappe.add_child(HdProps.make("Falltuer", Vector3.ZERO, 0.0))
-	# Fluffy
+	if int(g.chapter) >= 5:
+		_ausgezogen()
+	else:
+		_fluffy()
+	# Harfe
+	harfe = Node3D.new()
+	add_child(harfe)
+	harfe.position = HARFE
+	harfe.rotation.y = 0.7
+	harfe.add_child(HdProps.make("Harfe", Vector3.ZERO))
+	saiten = HdProps.make("Harfe_Saiten", Vector3.ZERO)
+	harfe.add_child(saiten)
+	an.solid(HARFE.x - 0.4, HARFE.x + 0.4, HARFE.z - 0.4, HARFE.z + 0.4, 15.0, 16.8, null)
+	var hl := OmniLight3D.new()
+	hl.position = HARFE + Vector3(0, 1.5, 0)
+	hl.light_color = Color(1.0, 0.85, 0.5)
+	hl.light_energy = 0.9
+	hl.omni_range = 3.4
+	add_child(hl)
+
+func _fluffy() -> void:
 	koerper = HdProps.make("Fluffy_Koerper", HUND, PI)
 	add_child(koerper)
 	for i in 3:
@@ -84,21 +104,11 @@ func setup(game, annex: Annex) -> void:
 		koepfe.append({ "n": n, "kiefer": kf, "lider": li, "augen": au, "ruhe": ruhe, "pos": n.position, "ph": i * 2.1 })
 	an.solid(HUND.x - 1.5, HUND.x + 1.5, HUND.z - 1.9, HUND.z + 3.8, 15.0, 17.0, null)
 	an.solid(HUND.x - 1.9, HUND.x + 1.9, HUND.z - 2.6, HUND.z - 1.9, 15.0, 16.0, null)
-	# Harfe
-	harfe = Node3D.new()
-	add_child(harfe)
-	harfe.position = HARFE
-	harfe.rotation.y = 0.7
-	harfe.add_child(HdProps.make("Harfe", Vector3.ZERO))
-	saiten = HdProps.make("Harfe_Saiten", Vector3.ZERO)
-	harfe.add_child(saiten)
-	an.solid(HARFE.x - 0.4, HARFE.x + 0.4, HARFE.z - 0.4, HARFE.z + 0.4, 15.0, 16.8, null)
-	var hl := OmniLight3D.new()
-	hl.position = HARFE + Vector3(0, 1.5, 0)
-	hl.light_color = Color(1.0, 0.85, 0.5)
-	hl.light_energy = 0.9
-	hl.omni_range = 3.4
-	add_child(hl)
+
+func _ausgezogen() -> void:                   # ab Jahr 2: Fluffy wohnt woanders, geblieben sind Napf, Knochen und ein Zettel
+	for q in [["Stroh_Flach", HUND + Vector3(0, 0, 0.4), 0.3, 1.9], ["Stroh_Flach", HUND + Vector3(0.9, 0, -0.8), 1.8, 1.5], ["Strohhaufen", HUND + Vector3(-1.2, 0, 1.6), 2.2, 1.3], ["Kiste", HUND + Vector3(3.6, 0, 1.6), 0.3, 1.0]]:
+		add_child(HdProps.make(q[0], q[1], q[2], { "scale": q[3] }))
+	an.sign_text("Fluffy macht jetzt Urlaub im Wald.\nNicht füttern.  R. Hagrid", Vector3(28.0, 17.0, 42.36), PI, 24)
 
 func klappe_zu() -> void:
 	for n in klappe.get_children():

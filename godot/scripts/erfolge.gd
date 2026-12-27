@@ -74,6 +74,8 @@ const LISTE := [
 	["kueche", "Kitzlige Birne", "Die Schlossküche gefunden. Nach fünfundzwanzig Jahren Staubwischen davor."],
 	["torwache", "Zettel, Liste, Stempel", "Eine ganze Torwache ohne Beschwerde. McGonagall hat genickt. Einmal."],
 	["zettel60", "Der Herr der Zettel", "60 Erlaubniszettel richtig beurteilt. Er träumt jetzt in Spalten."],
+	["matt", "Schachmatt", "Die erste Partie Zauberschach gewonnen. Der König hat applaudiert. Mit Steinhänden."],
+	["schach", "Der Hausmeister ist unser König", "Ron Weasley im Schach geschlagen. Er verlangt seitdem Revanche."],
 	["myrte", "Kabinengespräche", "Myrte siebenmal zugehört. Mehr als alle anderen in fünfzig Jahren zusammen."],
 	["ente", "Quietsch", "Alle fünf Rohrbrüche abgedichtet und dafür eine Ente bekommen. Sie ist gelb."],
 	["geister", "Spukstunde", "Mit jedem Schlossgeist geplaudert. Keiner konnte den Mopp halten."],

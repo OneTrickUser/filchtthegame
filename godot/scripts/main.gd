@@ -1962,6 +1962,9 @@ func make_portraits(extra: Array = []) -> void:
 				m = HD.filch()
 				HD.jung(m)
 			"norris": m = HD.norris()
+			"koenig":
+				m = Node3D.new()
+				m.add_child(HdProps.make("Schach_Koenig", Vector3.ZERO))
 			"krummbein": m = Krummbein.bauen()
 			_: m = Leute.make(Leute.key(e[1])) if Leute.has(e[1]) else load(e[1]).instantiate()
 		vp.add_child(m)
@@ -1974,7 +1977,7 @@ func make_portraits(extra: Array = []) -> void:
 		if m.has_meta("skel"):
 			hp.y += 0.0 if e[0] != "hagrid" else 0.06
 			e[3] = 0.2 if e[0] != "hagrid" else 0.3
-			hp.y -= {"mcgonagall": 0.0, "dumbledore": 0.02, "quirrell": 0.02, "peeves": 0.03, "norris": 0.07, "krummbein": 0.07, "filch": 0.085, "filch_jung": 0.045, "hagrid": 0.02}.get(e[0], 0.055)
+			hp.y -= {"mcgonagall": 0.0, "dumbledore": 0.02, "quirrell": 0.02, "peeves": 0.03, "norris": 0.07, "krummbein": 0.07, "filch": 0.085, "filch_jung": 0.085, "hagrid": 0.02}.get(e[0], 0.055)
 		else:
 			hp.y += e[2]
 		var dist: float = e[3] / tan(deg_to_rad(cam.fov / 2.0))

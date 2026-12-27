@@ -88,7 +88,7 @@ static func seite(g) -> String:
 	s += z.call("Verdiente Sickel", _zahl(w.call("sickel")), "Ausgegeben für Katzenfutter: ja.")
 	s += z.call("Im Bett aufgewacht, ohne ins Bett gegangen zu sein", "%s-mal" % _zahl(w.call("ko")), "Madam Pomfrey führt eine eigene Schublade für ihn." if w.call("ko") >= 3.0 else "Madam Pomfrey hat ihm schon mal eine Tasse hingestellt.")
 	var neben := PackedStringArray()                # Nebenberufe: nur, was er wirklich schon gemacht hat
-	for e in [["fisch", "Fisch", "Fische"], ["besen", "Besen geprüft", "Besen geprüft"], ["platten", "Platte serviert", "Platten serviert"], ["zettel", "Zettel geprüft", "Zettel geprüft"], ["rohr", "Rohrbruch geflickt", "Rohrbrüche geflickt"]]:
+	for e in [["fisch", "Fisch", "Fische"], ["besen", "Besen geprüft", "Besen geprüft"], ["platten", "Platte serviert", "Platten serviert"], ["zettel", "Zettel geprüft", "Zettel geprüft"], ["rohr", "Rohrbruch geflickt", "Rohrbrüche geflickt"], ["schach", "Schachpartie gewonnen", "Schachpartien gewonnen"]]:
 		var n := int(w.call(e[0]))
 		if n > 0:
 			neben.append("%d %s" % [n, e[1] if n == 1 else e[2]])

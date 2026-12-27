@@ -17,6 +17,7 @@ const ROOMS := {
 	"schlafsaal": { "r": Rect2(12, 25, 12, 9), "h": 3.6, "y": 15.0, "title": "Schlafsaal der Erstklässler" },
 	"wuensche": { "r": Rect2(-49, 30, 18, 28), "h": 13.0, "title": "Der Raum der Wünsche" },
 	"kueche": { "r": Rect2(-49, -12, 17, 22), "h": 5.7, "title": "Die Schlossküche" },
+	"schach": { "r": Rect2(-78, -12, 22, 24), "h": 9.0, "title": "Unter der Falltür · Riesenschach" },
 	"verboten": { "r": Rect2(25, 25, 11, 17.5), "h": 4.6, "y": 15.0, "title": "Der verbotene Korridor" },
 }
 

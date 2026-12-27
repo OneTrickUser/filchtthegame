@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre"]
+const LIBS := ["moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -226,6 +226,10 @@ static func material(nm: String) -> Material:
 			"Raketenpapier": m = _p(Color(0.55, 0.05, 0.10), "painted_plaster_wall", 4.0, 0.6, 0.3)
 			"Schachtel_Lila": m = _s(Color(0.32, 0.08, 0.42), 0.4)
 			"Plueschrosa": m = _p(Color(0.72, 0.24, 0.40), "velour_velvet", 2.0, 0.95, 0.7); m.rim_enabled = true; m.rim = 0.4
+			"Schach": m = _p(Color(0.66, 0.61, 0.51), "marble_01", 0.9, 0.34, 0.25)
+			"Schach_Schwarz": m = _p(Color(0.115, 0.105, 0.115), "marble_01", 0.9, 0.24, 0.25)
+			"Schach_Gold": m = _p(Color(0.80, 0.58, 0.24), "rusty_metal_02", 2.5, 0.32, 0.12); m.metallic = 1.0
+			"Schach_Dunkel": m = _s(Color(0.05, 0.045, 0.045), 0.6)
 			"Grabmarmor": m = _p(Color(0.93, 0.92, 0.89), "marble_01", 0.7, 0.28, 0.3)
 			"Maske_Silber": m = _s(Color(0.62, 0.63, 0.66), 0.34); m.metallic = 0.9
 			"Maske_Schwarz": m = _s(Color(0.01, 0.01, 0.012), 0.9)

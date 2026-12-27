@@ -40,8 +40,8 @@ func _welt() -> void:
 	kammer = Verboten.new()
 	g.lnode(kammer)
 	kammer.setup(g, annex)
-	tuer3 = annex.add_door(Vector3(28.0, Y0 + 15.0, 23.0), "Dritter Stock (verboten)", Verboten.TUER + Vector3(0, 0, 0.6), 0.0, func(): return kammer_offen)
-	tuer3.locked_msg = "„Betreten verboten – auf Anordnung des Schulleiters.“ Dahinter schnarcht etwas. Etwas Großes."
+	tuer3 = annex.add_door(Vector3(28.0, Y0 + 15.0, 23.0), "Dritter Stock (verboten)", Verboten.TUER + Vector3(0, 0, 0.6), 0.0, func(): return kammer_offen or (int(g.chapter) >= 5 and g.story_done))
+	tuer3.locked_msg = "„Betreten verboten – auf Anordnung des Schulleiters.“ Dahinter schnarcht etwas. Etwas Großes." if int(g.chapter) < 5 else "Fluffy ist ausgezogen, aber die Falltür steht noch offen. Darum kümmere ich mich später."
 	annex.add_door(Verboten.TUER, "Raus hier", Verboten.AUSSEN, PI)
 	var tun := Tunnels.new()
 	g.lnode(tun)
