@@ -132,3 +132,5 @@ A("c_alecto", 1.60, "#221c22", "#46141c", "#7a3a1e", "bun", 1, age=.64, we=.78, 
 
 # ----- „Der Nachfolger“ (Juni 2006): Tilly Butterblum, erwachsen, mit Schürze
 A("h_tilly", 1.68, "#7a6a3a", "#4a3e1e", "#c8a058", "zoepfe", 1, age=.50, robe=0, hemd=0, kragen=1.2, halsloch=.055, breit=1.0, we=.42, alt=.02, knoepfe=0, schuerze=1, stoff="wolle", weste="#6a5a2e", iris="#5a7a9a", sommer=.8, rot=.35, lippe=.25, haut="#e4b8a2", gang="f", face={**suess, "cheek/{}-cheek-volume-incr": .3, "mouth/mouth-angles-up": .5}, farben={"Schuerze": ["leinen", "#b8b09a"], "Strumpf": ["wolle", "#3a3026"], "Schuh": ["leder", "#3a2416"]})
+# Percy mit dreißig: Ministerium, Nadelstreifen, Aktenordnung im Blick
+A("h_percy", 1.82, "#1c2436", "#3a2a50", "#a8481c", "side", age=.58, robe=1, weit=.10, gap=.34, weste="#2a2e3c", hemd=1, tie=1, knoepfe=6, iris="#4a7ab0", sommer=.6, brille="horn", face=duenn, haut="#e0ae94", gang="m", farben={"Hemd": ["leinen", "#c8c4ba"], "Krawatte": ["seide", "#3c2656", "#8a7aa8"], "Hose": ["wolle", "#1a1d28"]})

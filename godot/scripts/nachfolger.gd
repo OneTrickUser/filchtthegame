@@ -27,7 +27,7 @@ const BEWERBUNG := [
 			[["erzaehler", "SCHNIPP. Mrs. Norris ist gebürstet, gescheitelt und duftet nach Veilchen."], ["norris", "…"], ["erzaehler", "Diesen Blick wird Filch nie vergessen."]]],
 		"sachen": ["Muell_Flasche", "Socke"], "g": 1, "raus": [["filch", "Du bist gut, Kleine. ZU gut. Wo bleibt denn da die ARBEIT?"], ["winky", "Winky geht wieder in die Küche, Sir. Winky macht dort Unordnung, Sir. Zum Üben."]],
 		"fehl": "Nach vier Minuten war das ganze Schloss sauber. Filch stand mit dem Mopp in der Hand da und hatte keinen Sinn mehr." },
-	{ "id": "percy", "f": "percy", "nm": "Percy Weasley", "brief": "„Anbei mein Konzept zur Neuordnung des Wischwesens, 412 Seiten, mit Register und Fußnoten.“",
+	{ "id": "percy", "f": "h_percy", "nm": "Percy Weasley", "brief": "„Anbei mein Konzept zur Neuordnung des Wischwesens, 412 Seiten, mit Register und Fußnoten.“",
 		"hallo": [["percy", "Das Ministerium schlägt vor, den Beruf zunächst einmal zu DEFINIEREN."]],
 		"p": [[["erzaehler", "Auf Hochglanz poliert. Von jemand anderem. Der Zettel vom Schuhputzer klebt noch dran."]],
 			[["erzaehler", "Tinte am Daumen. Sonst nichts. Keine Blase, keine Schwiele, kein Kratzer."], ["percy", "Ich leite Abteilungen, Mr. Filch. Keine EIMER."]],
@@ -107,7 +107,7 @@ func run(_start := 0) -> void:
 	annex.build(g)
 	annex.castle_door_meshes()
 	g.ui.set_bonus("urlaub")
-	await g.make_portraits([["dung", "res://models/a_dung.glb", 0.08, 0.24], ["winky", "res://models/g_winky.glb", 0.08, 0.24], ["percy", "res://models/percy.glb", 0.08, 0.24], ["lockhart", "res://models/g_lockhart.glb", 0.08, 0.24],
+	await g.make_portraits([["dung", "res://models/a_dung.glb", 0.08, 0.24], ["winky", "res://models/g_winky.glb", 0.08, 0.24], ["percy", "res://models/h_percy.glb", 0.08, 0.24], ["lockhart", "res://models/g_lockhart.glb", 0.08, 0.24],
 		["tillyg", "res://models/h_tilly.glb", 0.08, 0.24], ["mcgonagall", "res://models/g_mcgonagall.glb", 0.08, 0.24], ["flitwick", "res://models/g_flitwick.glb", 0.09, 0.24], ["hagrid", "res://models/g_hagrid.glb", 0.1, 0.3]])
 	while true:
 		await _tag()
