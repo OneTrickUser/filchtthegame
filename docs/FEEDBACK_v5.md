@@ -68,17 +68,17 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] D12 Tor hinaus zum Waldrand/Zug: Gegend zu leer, Tor geht nicht auf, Schüler laufen durch.
 - [x] D13 „Der Troll hat sauberer hinterlassen“ ergibt keinen Sinn. ALLE Sätze auf Sinn prüfen.
 - [x] D14 „Knoten am Stamm“ (Weide) nicht zu sehen; Text prüfen.
-- [ ] D15 Harry (Jahr 2, von Filch erwischt) geht durch die geschlossene Tür → Tür kurz auf und zu. Überall so.
+- [x] D15 Harry (Jahr 2, von Filch erwischt) geht durch die geschlossene Tür → Tür kurz auf und zu. Überall so.
 - [x] D16 Versteinerte Katze wackelt mit dem Schwanz → ganz starr.
-- [ ] D17 Leute spawnen in Szenen einfach rein → aus einer Tür oder außerhalb des Bildes hereinlaufen lassen.
+- [x] D17 Leute spawnen in Szenen einfach rein → aus einer Tür oder außerhalb des Bildes hereinlaufen lassen.
 - [x] D18 Schreien der Alraune klingt schlecht → neues Geräusch.
 
 ## E Aussehen, Ausbau
 - [ ] E1 Tauschbörse/Laden/Inventar mit Symbolen (Name beim Drüberfahren); eigenes Inventar per Knopfdruck einblenden, nicht immer als Text.
 - [x] E2 Draußen alles flach → Hügel, Berge, Wellen (Autoszene, Ländereien).
 - [x] E3 Wand belauschen (Jahr 2): nicht mitten im Gang; Spur führt zum Mädchenklo (Waschbecken gehen auf wie im Film) oder Rohr dort. Weitläufiger.
-- [ ] E4 Blutschrift: anderer Ort als der eine Korridor, weitläufiger.
-- [ ] E5 Schlange taucht zwischendurch auf: warum wird Filch nicht versteinert/getötet? Logik klären.
+- [x] E4 Blutschrift: anderer Ort als der eine Korridor, weitläufiger.
+- [x] E5 Schlange taucht zwischendurch auf: warum wird Filch nicht versteinert/getötet? Logik klären.
 - [x] E6 Tempo-Verbesserungen, die Filch basteln kann.
 - [ ] E7 Jahr 2 zu kurz; jedes Schuljahr braucht eine Hauptaufgabe (Jahr 1: Mrs. Norris retten). Ideenliste schicken, mit dem User absprechen.
 - [x] E8 Verhandlung: Tränke nicht nötig/nicht erkannt → deutlicher zeigen.
