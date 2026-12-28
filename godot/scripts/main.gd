@@ -1399,7 +1399,18 @@ func _blasen_groesse() -> void:
 		return
 	for b: Label3D in get_tree().get_nodes_in_group("sprechblase"):
 		if b.visible:
-			b.scale = Vector3.ONE * clampf(b.global_position.distance_to(cam.global_position) / 4.2, 0.05, 1.0)
+			var d := b.global_position.distance_to(cam.global_position)
+			var k := clampf(d / 4.7, 0.05, 1.0)
+			b.scale = Vector3.ONE * k
+			# mehrzeilige Sätze wachsen nach oben und unten: nie über den oberen Bildrand hinaus
+			if cam.is_position_behind(b.global_position):
+				continue
+			var hoch := b.get_aabb().size.y * k * 0.5
+			var schirm := get_viewport().get_visible_rect().size.y
+			var oben := cam.unproject_position(b.global_position + cam.global_basis.y * hoch).y
+			var fehlt := schirm * (0.15 if in_cine else 0.035) - oben
+			var wp := 2.0 * d * tan(deg_to_rad(cam.fov * 0.5)) / schirm
+			b.offset.y = -maxf(0.0, fehlt) * wp / (b.pixel_size * k)
 
 func screen_pos(v: Vector3):
 	var cam := get_viewport().get_camera_3d()

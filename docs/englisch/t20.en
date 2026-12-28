@@ -1,0 +1,222 @@
+1|Never Overdue
+2|Brought back six books. The last one was the hardest.
+3|“Eggs Best Left Unhatched”
+4|Hagrid. Knock at his hut.
+5|“Dealing with Ghosts. A Guide for the Living”
+6|Girls' lavatory, first floor. Somebody is reading in there. Somebody dead.
+7|“Fifty Dishes Without Vegetables”
+8|Gregory Goyle. He's asleep on a bench in the classroom corridor.
+9|“Knit Two, Purl Two. Advanced Knitting”
+10|Borrowed in 1944. In the headmaster's office.
+11|“Learn to Fly in Twelve Lessons”
+12|Has read all twelve lessons itself. It's fluttering about at the bottom of the staircase hall. [b]Sneak[/b], or it'll fly off.
+13|“In Your Socks. The Art of Not Being There”
+14|Today you sneak faster.
+15|“Hurrying Without Running”
+16|Today you're faster on your feet.
+17|“Breathing. A Beginner's Course”
+18|Today your breath lasts much longer.
+19|Returns
+20|Lending Desk
+21|Overdue
+22|Library card and 20 Sickles
+23|Madam Pince is sitting behind her desk in the library, staring at her card index. There are books missing. Go there by day.
+24|Five books are overdue, some of them for longer than Filch has had the job.\n
+25|[color=#3f7d3a]returned[/color]
+26|[color=#8a5a1a]in your pocket, off to the desk with it[/color]
+27|\n\n• [b]“Magic for Late Starters”[/b]\n   Borrowed in 1974. You know exactly where it is. On your [b]desk[/b].
+28|\n\n• [b]“Magic for Late Starters”[/b]\n   Take it to her. It's only a book.
+29|Overdue (%d of 6)
+30|Borrow a Book
+31|helps until bedtime
+32|You have a library card. Madam Pince lets you take a book away every day. Turn the pages quietly!
+33|Return books
+34|Borrow a book
+35|Talk to Madam Pince
+36|Ask Hagrid about the book
+37|Ask Myrtle about the book
+38|Ask about the knitting book
+39|[b]%s[/b]\nPocketed. %d of 5 books.
+40|That's all five books. Off to Madam Pince in the [b]library[/b].
+41|I didn't say anything.
+42|You breathed.
+43|Nice and quiet in here.
+44|It is the best conversation the two of them have ever had.
+45|A first-year asked me whether the books are also available as films.
+46|He is now cleaning the ladder. From top to bottom. With a toothbrush.
+47|Irma. You're an ARTIST.
+48|Somebody has folded down a corner, Argus.
+49|Page 112. Bottom right.
+50|I'll fetch the chains.
+51|Have you got anything with a happy ending?
+52|The inventory. In the end, everything is there.
+53|Your cat is sitting on “Birds of the British Isles”.
+54|She's reading.
+55|She's DROOLING.
+56|I only wanted …
+57|SHHH.
+58|She writes something on a card and slides it across the desk.
+59|“You are speaking too loudly. What do you want?” … Checking whether anyone's tipping their chair.
+60|Nobody tips their chair in my library, Argus. But somebody is STEALING.
+61|WHAT? WHO?
+62|Borrowed and not brought back. That is theft with a stamp on it. Five books. Here is the list.
+63|“Goyle, cookery book.” “Myrtle.” … “DUMBLEDORE?”
+64|Nineteen forty-four. I sent him owls. He sends back sherbet lemons.
+65|Madam Pince. There are still TWO people with principles in this castle.
+66|Yes. And one of them is standing in my light.
+67|[b]New task:[/b] Overdue. The list is in your notebook [J].
+68|%d books to go, Argus. The list is not meant as a bookmark.
+69|I hear no books. I only hear footsteps.
+70|It's only a book, Argus.
+71|… Yes. Only a book.
+72|The cover is scorched. And somebody has bitten into it. From the INSIDE.
+73|The table's standing on something else now.
+74|It's WET.
+75|Those are tears. Mostly.
+76|There is a ham sandwich in here.
+77|That's the bookmark.
+78|Forty-seven years. And there is a sherbet lemon stuck to every page.
+79|He says that's the interest.
+80|It's wriggling.
+81|Two belts round it and on the bottom shelf. Next to the penguins.
+82|Returned: %d of 5
+83|That was all five.
+84|Order. At last. Then you can cross out the list.
+85|There is one more card. Right at the back. Borrowed in the autumn of 1974.
+86|FIFTY lashes for the scoundrel! What's his name?
+87|“Magic for Late Starters.”
+88|… I've … got something to mop.
+89|There's no hurry, Argus. There never was.
+90|The sixth book is lying on [b]your own desk[/b].
+91|Take “Magic for Late Starters”
+92|Between pages 3 and 4 there is a pressed flower. Nobody ever got any further.
+93|Lesson one: “Feel the magic inside you.”
+94|I've been feeling for seventeen years. It was always my back.
+95|Come on. Let's get this over with.
+96|Here. Get on with it. Seventeen years late. What do I owe you?
+97|Give me the card first.
+98|The card is covered in stamps. Front, back and on a strip glued to the bottom.
+99|Renewed in December 1974. In January. In February. Two hundred and eleven times.
+100|I never renewed anything.
+101|I did.
+102|It was never overdue, Argus. Not for a single day. I thought you might still want to finish it.
+103|“Magic for Late Starters”
+104|Return it. Somebody younger should have it.
+105|Renew it once more. Just for a month.
+106|She already has the stamp in her hand. She waits.
+107|One more month. Perhaps I'll make it to page five.
+108|Two hundred and twelve.
+109|Page four wasn't that hard after all
+110|Give it to somebody who needs it. Longbottom, maybe.
+111|I'll put it back. With the flower.
+112|Food and drink are strictly forbidden in the library.
+113|She pours. Two cups.
+114|And animals?
+115|Animals too.
+116|She is not an animal. She is a colleague.
+117|Two sugars, please.
+118|After that nobody said a word for half an hour. It was wonderful.
+119|Six books, no fines
+120|Madam Pince nods to him now. With her whole head
+121|Madam Pince writes: “The cat is quieter than any pupil”
+122|[b]Library card![/b] From now on Madam Pince has a book for you every day that helps until bedtime.
+123|Library card no. 2: A. Filch
+124|Nothing today
+125|“Until tomorrow morning. Dry, clean and WITHOUT paw prints.”
+126|Until tomorrow morning.
+127|I'll read it on the way.
+128|Has it got pictures?
+129|I'll look after it like one of my mops.
+130|A book? What book? I haven' got no book.
+131|“Eggs Best Left Unhatched.”
+132|Oh, THAT. I don' read it. The table's standin' on it.
+133|The TABLE?
+134|It wobbles otherwise. Jus' the righ' thickness. Great book. If I pull it out I'll need summat else ter put under there.
+135|What goes under Hagrid's table?
+136|One of his own rock cakes
+137|Filch's house rules, volume 3
+138|Nothing at all. Then it'll just have to wobble.
+139|Two and a half inches thick. Sturdy. And nobody must miss it.
+140|Me rock CAKE? … It fits! Holds even better!
+141|It'll outlast the table.
+142|See? An' everyone says they're too hard.
+143|Hagrid's table stands straight again
+144|“Volume 3: Forbidden Ways of Walking.” Four hundred pages. The first two volumes are better.
+145|Thanks, Argus! I'll read tha' of an evenin'. When the table's not needed.
+146|… Really?
+147|It is the first reader he has ever had.
+148|Somebody is reading the house rules. Voluntarily
+149|There's a crash inside the hut. Then something rolls. Then Fang barks.
+150|That was the soup.
+151|I've got the book. Good day to you.
+152|Hagrid's soup
+153|“Chapter one. Ghosts are often lonely.” (sniff) How do they KNOW?
+154|“Do not talk about the weather. Ghosts cannot feel it.” … True. I miss having a cold.
+155|“Do not be startled if one walks through you.” Pfff. It startles ME too!
+156|“NEVER ask how somebody died.” … Do! Please! Ask me!
+157|“The End.” … That's how it stops? They don't even get married?
+158|The book. Hand it over. It's been overdue since 1957.
+159|But I haven't FINISHED yet!
+160|After thirty-five years?!
+161|I've been on the same PAGE since 1957! I can't TURN it! My fingers go straight THROUGH!
+162|If somebody would turn the pages for me … just the last five …
+163|I've turned over worse.
+164|Myrtle is reading aloud. Only turn the page [b][%s][/b] when she says “[b]Next[/b]”.\n[font_size=17]Page %d of %d[/font_size]
+165|I WASN'T FINISHED!
+166|THERE WAS HALF A SENTENCE LEFT!
+167|NOBODY ever lets me FINISH!
+168|… Next.
+169|NEXT! … Hello? Nobody ever listens to me.
+170|Thirty-five years. And then a stupid ending like that.
+171|That's endings for you.
+172|… Have you got another one? One with a prince?
+173|I've got the house rules.
+174|Is there a prince in it?
+175|Under “Forbidden”.
+176|You turn pages like an ELEPHANT.
+177|And you read like the DEAD.
+178|That was a good one.
+179|Pull the book out (only while he's snoring)
+180|ZZZZRRRR …
+181|… huh?
+182|… Mummy?
+183|… pudding …
+184|… not detention …
+185|HUH?! … That's MY pillow!
+186|Go back to sleep. You're dreaming. I'm a … ham.
+187|… ham … ZZZRRR …
+188|Goyle sinks two and a half inches. He goes on snoring.
+189|“Fifty Dishes Without Vegetables.” There's still a ham sandwich in it.
+190|… Zzrr … afters …
+191|And there was I thinking he doesn't read. He doesn't read. He DRIBBLES.
+192|Headmaster. It's about “Knit Two, Purl Two”.
+193|Ah. A dancing class?
+194|A KNITTING BOOK. Overdue since 1944.
+195|Goodness gracious. Wasn't that only last Tuesday?
+196|I have been stuck on the heel ever since, Argus. One underestimates heels. And then in 1945 something came up.
+197|What?
+198|A duel. It was in the papers.
+199|Forty-seven years of fines
+200|“That'll be seventy-one Galleons.”
+201|“Give it here. I haven't seen a thing.”
+202|“Shall I show you how to turn the heel?”
+203|He's still holding the needles.
+204|I could offer eleven Sickles, a button and a very old sock.
+205|I'll take the Sickles.
+206|A wise choice. The sock bites.
+207|Library fine (first instalment)
+208|You are a good man, Argus.
+209|Not so loud.
+210|Dumbledore winks
+211|Halve the stitches. There, back, and slip one every time. Like so.
+212|Argus! Where on earth …?
+213|Who do you think darns my socks? The CAT?
+214|Forty-seven years. And it takes you eleven seconds. That is the finest magic I have seen all week.
+215|Filch taught Dumbledore something
+216|Grab the book!
+217|Pounce!
+218|Come back here! You're a BOOK!
+219|Books LIE DOWN! It's their JOB!
+220|Lesson thirteen: LANDING!
+221|The book wriggles twice more. Then it plays dead. It learned how in lesson nine.
+222|GOT you! Shut! SHUT! Belt round it!

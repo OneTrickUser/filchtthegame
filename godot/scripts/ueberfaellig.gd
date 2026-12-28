@@ -257,12 +257,12 @@ func _eigenes() -> void:
 	its.append(g.add_interact({ "pos": Vector3(EIGEN.x, Y0, EIGEN.z + 0.9), "r": 1.3, "who": "filch", "extra": true, "rang": -0.9, "sound": "", "label": "„Zaubern für Späteinsteiger“ nehmen", "on_done": func():
 		n.queue_free()
 		buch().hat.append("spaet")
-		await g.say([["erzaehler", "Zwischen Seite 3 und 4 liegt eine getrocknete Blume. Weiter ist nie jemand gekommen."], ["filch", "Lektion eins: „Spüren Sie die Magie in sich.“"], ["filch", "Ich hab achtzehn Jahre gespürt. Es war immer der Rücken."], ["norris", "Mrr."], ["filch", "Komm. Wir bringen das hinter uns."]])
+		await g.say([["erzaehler", "Zwischen Seite 3 und 4 liegt eine getrocknete Blume. Weiter ist nie jemand gekommen."], ["filch", "Lektion eins: „Spüren Sie die Magie in sich.“"], ["filch", "Ich hab siebzehn Jahre gespürt. Es war immer der Rücken."], ["norris", "Mrr."], ["filch", "Komm. Wir bringen das hinter uns."]])
 		g.autosave() }))
 
 func _finale() -> void:
 	var b := buch()
-	await g.say([["filch", "Hier. Machen Sie schon. Achtzehn Jahre zu spät. Was kostet das?"], ["pince", "Geben Sie mir erst die Karte."], ["erzaehler", "Die Karte ist voller Stempel. Vorn, hinten und auf einem angeklebten Streifen."],
+	await g.say([["filch", "Hier. Machen Sie schon. Siebzehn Jahre zu spät. Was kostet das?"], ["pince", "Geben Sie mir erst die Karte."], ["erzaehler", "Die Karte ist voller Stempel. Vorn, hinten und auf einem angeklebten Streifen."],
 		["pince", "Verlängert im Dezember 1974. Im Januar. Im Februar. Zweihundertelf Mal."], ["filch", "Ich hab nie was verlängert."], ["pince", "Nein."], ["pince", "Ich."], ["filch", "…"],
 		["pince", "Es war nie überfällig, Argus. Keinen einzigen Tag. Ich dachte, Sie wollen es vielleicht noch zu Ende lesen."]])
 	var c: int = await g.choose("„Zaubern für Späteinsteiger“", ["Zurückgeben. Ein Jüngerer soll es haben.", "Noch einmal verlängern. Nur einen Monat."], "Sie hat den Stempel schon in der Hand. Sie wartet.", false)
@@ -353,7 +353,7 @@ func _bei_myrte() -> void:
 	await _bilder([["myrte", "res://models/geist_myrte.glb", 0.05, 0.24]])
 	var my: Npc = fr.ro.myrte
 	await g.say([["filch", "Das Buch. Her damit. Es ist seit 1957 überfällig."], ["myrte", "Ich bin aber noch nicht FERTIG!"], ["filch", "Seit fünfunddreißig Jahren?!"],
-		["myrte", "Ich bin auf der ersten Seite. Ich kann nicht UMBLÄTTERN! Meine Finger gehen DURCH!"], ["filch", "…"], ["myrte", "Wenn mir jemand umblättern würde … nur die letzten fünf Seiten …"], ["filch", "Ich hab schon Schlimmeres umgedreht."]])
+		["myrte", "Ich bin seit 1957 auf derselben SEITE! Ich kann nicht UMBLÄTTERN! Meine Finger gehen DURCH!"], ["filch", "…"], ["myrte", "Wenn mir jemand umblättern würde … nur die letzten fünf Seiten …"], ["filch", "Ich hab schon Schlimmeres umgedreht."]])
 	if not is_instance_valid(my):
 		liest = false
 		return
@@ -506,7 +506,7 @@ func _bei_dumbledore() -> void:
 			await g.say([["dumbledore", "Sie sind ein guter Mensch, Argus."], ["filch", "Sagen Sie das nicht so laut."]])
 			g.add_ansehen(2.0, "Dumbledore zwinkert")
 		_:
-			await g.say([["filch", "Maschen halbieren. Hin, zurück, und jedes Mal eine abheben. So."], ["dumbledore", "Argus! Woher …?"], ["filch", "Wer, glauben Sie, stopft mir die Socken? Die KATZE?"], ["dumbledore", "Achtundvierzig Jahre. Und Sie brauchen elf Sekunden. Das ist die beste Magie, die ich diese Woche gesehen habe."], ["filch", "…"]])
+			await g.say([["filch", "Maschen halbieren. Hin, zurück, und jedes Mal eine abheben. So."], ["dumbledore", "Argus! Woher …?"], ["filch", "Wer, glauben Sie, stopft mir die Socken? Die KATZE?"], ["dumbledore", "Siebenundvierzig Jahre. Und Sie brauchen elf Sekunden. Das ist die beste Magie, die ich diese Woche gesehen habe."], ["filch", "…"]])
 			g.add_ansehen(4.0, "Filch hat Dumbledore etwas beigebracht")
 	_bekommen("strick")
 
