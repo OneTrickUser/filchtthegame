@@ -67,7 +67,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] D11 Peeves zweimal auf der Karte (normaler + Zeuge).
 - [x] D12 Tor hinaus zum Waldrand/Zug: Gegend zu leer, Tor geht nicht auf, Schüler laufen durch.
 - [x] D13 „Der Troll hat sauberer hinterlassen“ ergibt keinen Sinn. ALLE Sätze auf Sinn prüfen.
-- [ ] D14 „Knoten am Stamm“ (Weide) nicht zu sehen; Text prüfen.
+- [x] D14 „Knoten am Stamm“ (Weide) nicht zu sehen; Text prüfen.
 - [ ] D15 Harry (Jahr 2, von Filch erwischt) geht durch die geschlossene Tür → Tür kurz auf und zu. Überall so.
 - [x] D16 Versteinerte Katze wackelt mit dem Schwanz → ganz starr.
 - [ ] D17 Leute spawnen in Szenen einfach rein → aus einer Tür oder außerhalb des Bildes hereinlaufen lassen.
@@ -76,7 +76,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 ## E Aussehen, Ausbau
 - [ ] E1 Tauschbörse/Laden/Inventar mit Symbolen (Name beim Drüberfahren); eigenes Inventar per Knopfdruck einblenden, nicht immer als Text.
 - [x] E2 Draußen alles flach → Hügel, Berge, Wellen (Autoszene, Ländereien).
-- [ ] E3 Wand belauschen (Jahr 2): nicht mitten im Gang; Spur führt zum Mädchenklo (Waschbecken gehen auf wie im Film) oder Rohr dort. Weitläufiger.
+- [x] E3 Wand belauschen (Jahr 2): nicht mitten im Gang; Spur führt zum Mädchenklo (Waschbecken gehen auf wie im Film) oder Rohr dort. Weitläufiger.
 - [ ] E4 Blutschrift: anderer Ort als der eine Korridor, weitläufiger.
 - [ ] E5 Schlange taucht zwischendurch auf: warum wird Filch nicht versteinert/getötet? Logik klären.
 - [x] E6 Tempo-Verbesserungen, die Filch basteln kann.
