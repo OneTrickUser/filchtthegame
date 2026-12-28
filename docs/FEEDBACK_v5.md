@@ -12,7 +12,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [ ] A7 McGonagall sagt im Zug, die Katze liege auf ihrem Umhang; tut sie nicht.
 - [x] A8 Porträt oben links: Filch sitzt zu tief. Mrs. Norris soll ganz zu sehen sein. Helle eckige Ränder weg (alle Porträts prüfen).
 - [x] A9 Häuser am Wegesrand (Dorf): man kann hineinlaufen.
-- [ ] A10 Stinkbomben (und anderes) stecken im Boden und im Regal.
+- [x] A10 Stinkbomben (und anderes) stecken im Boden und im Regal.
 - [x] A11 Hagrid und Kürbisse tauchen erst auf, wenn man durchs Tor geht.
 - [x] A12 Pokalzimmer: E bewirkt nichts (während „Kinder in die Schlafsäle“).
 - [x] A13 Geheimgang im Büro: keine Leiter nach unten; beim zweiten Mal geht die Klappe nicht auf, nur das Menü. Bei allen Gängen prüfen.
@@ -39,7 +39,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] C1 Klettern: verschiedene Animationen je nach Höhe (Zaun anders als Mauer), ohne den Lauf zu unterbrechen.
 - [x] C2 Schüler tragen Verbotenes in der Hand (1–2 von 10), Filch kann es abnehmen.
 - [x] C3 Inventar auf I: was habe ich dabei, reicht es zum Basteln/Brauen.
-- [ ] C4 Laterne ganz weggesteckt: hängt aus an der Hüfte (auch beim Koffertragen).
+- [x] C4 Laterne ganz weggesteckt: hängt aus an der Hüfte (auch beim Koffertragen).
 - [x] C5 Geister aus den Büchern fliegen ab und zu durch die Wände.
 - [x] C6 Treppenhaus höher und verwinkelter, aber kein Krampf; Zugang zu den Hausräumen (einbrechen).
 - [ ] C7 Spiegelbild in den Spiegeln.
@@ -63,7 +63,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] D7 Harfe verstummt: bleibt sie aus? User war draußen und wurde trotzdem „erwischt“. Prüfen.
 - [x] D8 „Falltür schließen“, obwohl sie schon zu war, Kisten drauf – unklar.
 - [x] D9 Dumbledore ansprechen → Text von McGonagall. Und Dumbledore soll nicht immer im Korridor stehen (Büro), nur am Anfang für die Hagrid-Sache.
-- [ ] D10 Kröte im Maul von Mrs. Norris nicht zu sehen.
+- [x] D10 Kröte im Maul von Mrs. Norris nicht zu sehen.
 - [x] D11 Peeves zweimal auf der Karte (normaler + Zeuge).
 - [ ] D12 Tor hinaus zum Waldrand/Zug: Gegend zu leer, Tor geht nicht auf, Schüler laufen durch.
 - [x] D13 „Der Troll hat sauberer hinterlassen“ ergibt keinen Sinn. ALLE Sätze auf Sinn prüfen.
@@ -81,7 +81,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [ ] E5 Schlange taucht zwischendurch auf: warum wird Filch nicht versteinert/getötet? Logik klären.
 - [x] E6 Tempo-Verbesserungen, die Filch basteln kann.
 - [ ] E7 Jahr 2 zu kurz; jedes Schuljahr braucht eine Hauptaufgabe (Jahr 1: Mrs. Norris retten). Ideenliste schicken, mit dem User absprechen.
-- [ ] E8 Verhandlung: Tränke nicht nötig/nicht erkannt → deutlicher zeigen.
+- [x] E8 Verhandlung: Tränke nicht nötig/nicht erkannt → deutlicher zeigen.
 
 ## F Fragen des Users (beantworten)
 - F1 Welche 5 Sätze verraten die Spicker? (merken, zwischendurch erinnern)
