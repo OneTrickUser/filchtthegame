@@ -3,6 +3,8 @@
 class_name Spiegel
 extends Node3D
 
+const NUR_ECHT := 9         # Ebene für Sprechtexte: im Spiegel wären sie seitenverkehrt zu lesen
+
 var vp: SubViewport
 var cam: Camera3D
 var mat: ShaderMaterial
@@ -61,6 +63,7 @@ func _process(_dt: float) -> void:
 		return
 	cam.environment = eigen if eigen else _umgebung(haupt)
 	cam.cull_mask = haupt.cull_mask if versatz == Vector3.ZERO else Sicht.maske(e.y + versatz.y)      # die Bühne liegt in einer anderen Sichtebene
+	cam.cull_mask = (cam.cull_mask & ~(1 << NUR_ECHT)) | (1 << 18)      # Texte weg; wer für die Hauptkamera zu nah steht, spiegelt sich trotzdem
 	cam.global_transform = Transform3D(dreh, dreh * Vector3(e.x, e.y, ebene + tief) + versatz)
 	cam.set_frustum(fenster.size.y, Vector2(c.x - e.x, c.y - e.y), maxf(0.06, tief + 0.02), 40.0)
 

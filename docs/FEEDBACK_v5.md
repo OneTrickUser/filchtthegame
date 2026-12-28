@@ -42,7 +42,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] C4 Laterne ganz weggesteckt: hängt aus an der Hüfte (auch beim Koffertragen).
 - [x] C5 Geister aus den Büchern fliegen ab und zu durch die Wände.
 - [x] C6 Treppenhaus höher und verwinkelter, aber kein Krampf; Zugang zu den Hausräumen (einbrechen).
-- [ ] C7 Spiegelbild in den Spiegeln.
+- [x] C7 Spiegelbild in den Spiegeln.
 - [x] C8 Truhen öffnen: Geld, Sachen, Tränke (nicht zu stark).
 - [x] C9 Englische Fassung, Sprachauswahl im Menü.
 - [x] C10 Büro: beim Zurückkommen ab und zu (~1/10) ein Einbruch, etwas kaputt oder geklaut. Schutz (z. B. Flitwicks Zauberschloss) hilft sicher, hält aber nicht ewig.

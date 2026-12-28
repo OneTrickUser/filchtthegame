@@ -1377,6 +1377,7 @@ func bubble(over: Node3D, text: String, sec := 2.6, h := 2.3) -> void:
 		over.get_meta("blase").queue_free()
 	over.set_meta("blase", b)
 	b.add_to_group("sprechblase")
+	b.layers = 1 << Spiegel.NUR_ECHT
 	over.add_child(b)
 	if over != cat:
 		audio.speak_at(over, text)
