@@ -128,3 +128,5 @@ baumpflege.gd|Baumpflege|Tree care|sickel\(10, $
 einkaufstag.gd|Leute|People|(else |set_map\()$
 rohrbruch.gd|Rohrbruch|Burst pipe|(card\(|rest, )$
 torwache.gd|Torwache|Gate duty|("title": |card\(|lohn, |1\.5\), )$
+journal.gd|keine|none
+ui.gd|Schüler|Students|scl\.text = $
