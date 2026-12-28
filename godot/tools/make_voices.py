@@ -31,11 +31,28 @@ VOICES = {
     "kid_c": ("karlsson-low", None, 3, 1.05, None),
     "kid_g": ("eva_k-x_low", None, 4, 1.05, None),
 }
+# Englische Stimmen (Piper en_GB, frei lizenziert): alan, alba (schottisch), northern_english_male, semaine, cori
+VOICES.update({
+    "en:filch": ("en_GB-northern_english_male-medium", None, -2.5, 0.95, ECHO),
+    "en:filch!": ("en_GB-northern_english_male-medium", None, -1.5, 1.05, ECHO),
+    "en:murmur": ("en_GB-northern_english_male-medium", None, -2.5, 0.9, "lowpass=f=2500,aecho=0.8:0.7:60:0.35"),
+    "en:hagrid": ("en_GB-northern_english_male-medium", None, -5, 0.9, "bass=g=5"),
+    "en:mcgonagall": ("en_GB-alba-medium", None, -1, 0.95, None),
+    "en:dumbledore": ("en_GB-alan-medium", None, -3, 0.85, "aecho=0.7:0.6:40:0.15"),
+    "en:snape": ("en_GB-semaine-medium", 2, -2, 0.85, None),
+    "en:peeves": ("en_GB-semaine-medium", 1, 5, 1.05, None),
+    "en:dobby": ("en_GB-alan-medium", None, 7, 1.05, "highpass=f=180"),
+    "en:trolley": ("en_GB-semaine-medium", 0, 2, 0.95, "highpass=f=150,aecho=0.6:0.4:30:0.2"),
+    "en:kid_a": ("en_GB-alan-medium", None, 5, 1.05, None),
+    "en:kid_b": ("en_GB-northern_english_male-medium", None, 5, 1.05, None),
+    "en:kid_c": ("en_GB-cori-medium", None, 3, 1.0, None),
+    "en:kid_g": ("en_GB-semaine-medium", 3, 3, 1.0, None),
+})
 _models = {}
 
 def model(name):
     if name not in _models:
-        _models[name] = PiperVoice.load(os.path.join(VD, "de_DE-%s.onnx" % name))
+        _models[name] = PiperVoice.load(os.path.join(VD, ("%s.onnx" if name.startswith("en_") else "de_DE-%s.onnx") % name))
     return _models[name]
 
 def clean(t):
@@ -75,7 +92,7 @@ def render(voice, text, out):
 TAKES = int(os.environ.get("VOICE_TAKES", "1"))
 _asr = None
 
-def intelligibility(path, text):
+def intelligibility(path, text, lang="de"):
     global _asr
     import numpy as np, difflib
     if _asr is None:
@@ -83,11 +100,12 @@ def intelligibility(path, text):
         _asr = WhisperModel("small", device="cpu", compute_type="int8")
     raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", path, "-f", "s16le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout
     a = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
-    segs, _ = _asr.transcribe(a, language="de", beam_size=1)
+    segs, _ = _asr.transcribe(a, language=lang, beam_size=1)
     norm = lambda s: re.sub(r"[^a-zäöüß ]", "", s.lower()).split()
     return difflib.SequenceMatcher(None, norm(text), norm(" ".join(x.text for x in segs))).ratio()
 
 def render_best(voice, say, text, out):
+    lang = "en" if voice.startswith("en:") else "de"
     if TAKES <= 1:
         render(voice, say, out)
         return 1.0
@@ -95,7 +113,7 @@ def render_best(voice, say, text, out):
     for i in range(TAKES):
         tmp = out + ".take.ogg"
         render(voice, say, tmp)
-        r = intelligibility(tmp, text)
+        r = intelligibility(tmp, text, lang)
         if r > best:
             best = r
             os.replace(tmp, out)
@@ -108,10 +126,13 @@ def render_best(voice, say, text, out):
 def main():
     os.makedirs(OUT, exist_ok=True)
     lines = voice_lines.spoken()
+    lines.update(voice_lines.spoken_en())
     keep = set()
     n = 0
     for k, ln in lines.items():
         text = clean(ln.get("say", ln["text"]))
+        if ln.get("lang") == "en":
+            text = text.replace("Missis", "Missus")
         if not text:
             continue
         keep.add(k + ".ogg")

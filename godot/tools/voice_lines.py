@@ -151,6 +151,20 @@ def spoken():
         out[k] = {"who": who, "voice": voice, "text": text, "say": say}
     return out
 
+# Englische Fassung: dieselben Zitate, Text aus docs/englisch/en.json (Schlüssel = md5(wer|englischer Text))
+def spoken_en():
+    en = json.load(open(os.path.join(ROOT, "..", "docs", "englisch", "en.json"), encoding="utf-8"))
+    out = {}
+    for who, text, voice in QUOTES:
+        t = en.get(text)
+        if t is None:
+            print("WARNUNG: Zitat ohne englischen Text:", text, file=sys.stderr)
+            continue
+        say = re.sub(r"\b[A-Z][A-Z']+\b", lambda m: m.group(0) if m.group(0) == "I'LL" else m.group(0).lower(), t)   # Großschreibung würde buchstabiert
+        say = say.replace("I'LL", "I'll")
+        out[key(who, t)] = {"who": who, "voice": "en:" + voice, "text": t, "say": say[:1].upper() + say[1:], "lang": "en"}
+    return out
+
 if __name__ == "__main__":
     L = spoken() if "--spoken" in sys.argv else collect()
     sys.argv = [a for a in sys.argv if a != "--spoken"]

@@ -17,7 +17,10 @@ def bild(x, y, w, h, art):
         d.rectangle((x + 5, y + h - 40, x + w - 5, y + h - 5), fill=(84, 74, 60))
     else:                   # Zauberer mit Spitzhut
         d.ellipse((cx - 70, y + h * 0.62, cx + 70, y + h * 1.3), fill=(60, 52, 46)); d.ellipse((cx - 32, y + h * 0.36, cx + 32, y + h * 0.68), fill=(178, 162, 134)); d.polygon([(cx - 62, y + h * 0.42), (cx + 62, y + h * 0.42), (cx + 14, y + h * 0.08)], fill=(48, 42, 38)); d.polygon([(cx - 30, y + h * 0.58), (cx + 30, y + h * 0.58), (cx, y + h * 0.86)], fill=(206, 196, 172)); d.rectangle((x, y + h, x + w, y + h * 1.32), fill=(205, 192, 160))
-mitte = lambda x, w, y, s, f: d.text((x + w / 2, y), s, font=F(f), fill=T, anchor="ma")
+EN = os.environ.get("SPRACHE") == "en"
+UE = {"TAGESPROPHET": "DAILY PROPHET", "Die Zeitung der Zaubererwelt · 5 Knuts": "The wizarding world's newspaper · 5 Knuts", "HOGWARTS BEGINNT WIEDER –": "HOGWARTS STARTS AGAIN –", "HAUSMEISTER „NICHT ERFREUT“": "CARETAKER “NOT AMUSED”",
+      "SQUIB-VERBAND FORDERT: MEHR MOPS": "SQUIB UNION DEMANDS MORE MOPS", "ANZEIGE": "ADVERTISEMENT", "Madam Sauberzahns": "Madam Cleantooth's", "Schleimlöser": "Slime Remover", "Löst Schleim,": "Removes slime,", "Trollrotz und": "troll bogeys and", "Ehekrisen.": "marriage crises.", "Nur 9 Sickel!": "Only 9 Sickles!", "KATZE DES JAHRES": "CAT OF THE YEAR"} if EN else {}
+mitte = lambda x, w, y, s, f: d.text((x + w / 2, y), UE.get(s, s), font=F(f), fill=T, anchor="ma")
 # rechte Seite = Titel
 mitte(720, 660, 40, "TAGESPROPHET", 78); d.line((730, 134, 1370, 134), fill=T, width=4); mitte(720, 660, 142, "Die Zeitung der Zaubererwelt · 5 Knuts", 20); d.line((730, 172, 1370, 172), fill=T, width=2)
 mitte(720, 660, 186, "HOGWARTS BEGINNT WIEDER –", 38); mitte(720, 660, 230, "HAUSMEISTER „NICHT ERFREUT“", 38); bild(740, 290, 360, 260, 0); text(1120, 292, 240, 20); text(740, 575, 300, 24); text(1060, 575, 300, 24)
@@ -27,4 +30,4 @@ d.line((40, 480, 660, 480), fill=T, width=2); d.rectangle((44, 500, 340, 900), o
 mitte(350, 320, 498, "KATZE DES JAHRES", 28); text(370, 540, 290, 26)
 d.line((700, 20, 700, 940), fill=(160, 146, 118), width=5)
 a = np.asarray(im).astype(float); n = np.asarray(Image.fromarray((rs.rand(30, 44) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC)).astype(float) / 255; a *= (0.88 + 0.2 * n)[..., None]; a += rs.randn(H, W, 1) * 3
-Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)).save(os.path.join(D, "assets", "bilder", "tagesprophet.jpg"), quality=92)
+Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.6)).save(os.path.join(D, "assets", "bilder", "tagesprophet%s.jpg" % ("_en" if EN else "")), quality=92)

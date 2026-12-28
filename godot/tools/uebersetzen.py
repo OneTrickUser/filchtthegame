@@ -112,7 +112,9 @@ if __name__ == "__main__":
                     elif t in en and anzeige(t, vk, P[i + 1][0]): s.append('"' + en[t] + '"'); g += 1
                     else: s.append('"' + t + '"')
                 else: s.append(t)
-            open(os.path.join(a[1], "scripts", fn), "w", encoding="utf-8").write("".join(s))
+            aus = re.sub(r"(assets/bilder/(?:fresko%d|schrift|tagesprophet))(\.(?:jpg|png))", r"\1_en\2", "".join(s))       # Bilder mit Schrift: <name>_en
+            aus = re.sub(r'"(plakat_(?:zug|bier|eule|besen))"', r'"\1_en"', aus)
+            open(os.path.join(a[1], "scripts", fn), "w", encoding="utf-8").write(aus)
         for k in DOP:
             if k not in dop_n: print("doppelt.txt ohne Treffer:", *k)
         print("ersetzt", g)

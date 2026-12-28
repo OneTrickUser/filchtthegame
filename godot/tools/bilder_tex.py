@@ -50,6 +50,12 @@ def besen(d, im):
     d.ellipse([360, 300, 520, 460], fill=(238, 226, 180)); d.line([(110, 640), (440, 400)], fill=(110, 66, 34), width=18)
     for i in range(22): d.line([(180, 588), (70 + i * 5, 640 + (i * 37) % 70)], fill=(176, 128, 62), width=5)
     d.line([(160, 575), (200, 628)], fill=(60, 34, 20), width=10)
+if os.environ.get("SPRACHE") == "en":
+    poster("plakat_zug_en", (206, 188, 148), (112, 24, 26), ["Hogwarts", "Express"], ["Departs 11 o'clock", "Late? Your problem."], zug)
+    poster("plakat_bier_en", (38, 56, 44), (230, 200, 120), ["Butterbeer"], ["Three Broomsticks, Hogsmeade", "Now also without hairs!"], krug)
+    poster("plakat_eule_en", (52, 48, 78), (224, 206, 160), ["Owl Post"], ["Fast. Quiet.", "Mostly in one piece."], eule)
+    poster("plakat_besen_en", (112, 40, 34), (238, 214, 160), ["Broom", "Wash"], ["Mon – Fri, by appointment"], besen)
+    raise SystemExit
 poster("plakat_zug", (206, 188, 148), (112, 24, 26), ["Hogwarts-", "Express"], ["Abfahrt 11 Uhr", "Verspätung? Dein Problem."], zug)
 poster("plakat_bier", (38, 56, 44), (230, 200, 120), ["Butterbier"], ["Drei Besen, Hogsmeade", "Jetzt auch ohne Haare drin!"], krug)
 poster("plakat_eule", (52, 48, 78), (224, 206, 160), ["Eulenpost"], ["Schnell. Leise.", "Meistens am Stück."], eule)

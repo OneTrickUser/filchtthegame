@@ -127,6 +127,8 @@ def tisch(d):                               # vor den Figuren: Tafel mit fünf K
         d.poly([(X - 100, y + 10), (X - 84, y + 2), (X - 52, y + 2), (X - 36, y + 10), (X - 52, y + 17), (X - 84, y + 17)], (190, 190, 180), BRAUN, 2)
     d.kreis(px(.36), y - 4, 13, ROT, BRAUN, 2); d.kreis(px(-.36), y - 4, 12, GOLD, BRAUN, 2)
 TEXT = ['ANNO 993 · Man könnte hier ein Schloss hinstellen', 'Eine Woche später · Wer macht das eigentlich weg?', 'Hankerton Humble · Er brachte seinen eigenen Mopp mit', 'Slytherin spricht: Da ist nichts im Rohr', 'Peeves zieht ein · Miete zahlt er nicht', 'Der große Streit · Einer wischte weiter', 'Die Nacht, als der See ins Schloss kam', 'Die fünf Gründer von Hogwarts']
+TEXT_EN = ['ANNO 993 · One could put a castle here', 'One week later · Who is supposed to clean this up?', 'Hankerton Humble · He brought his own mop', 'Slytherin speaks: There is nothing in the pipe', 'Peeves moves in · He pays no rent', 'The great quarrel · One man went on mopping', 'The night the lake came into the castle', 'The five founders of Hogwarts']
+EN = os.environ.get('SPRACHE') == 'en'; TEXT = TEXT_EN if EN else TEXT; END = '_en' if EN else ''
 def band(im, t):
     d = D(im); f = ImageFont.truetype(F, 29 * S); w = d.d.textlength(t, font=f) / S; a, b = 576 - w / 2 - 34, 576 + w / 2 + 34; y = 44
     for s, x in ((-1, a), (1, b)): d.poly([(x, y + 12), (x + s * 44, y + 12), (x + s * 26, y + 36), (x + s * 44, y + 60), (x, y + 60)], (200, 172, 120))
@@ -182,5 +184,5 @@ def malen(i):
     putz = np.array([.86, .79, .66]); n = rauschen(5, i * 10 + 1); fein = rauschen(90, i * 10 + 2, 3); g = g * (.86 + .26 * fein[..., None]); schutz[40:98, 60:1092] = .8; v = np.clip((n - .72) * 5, 0, .5) * (fein > .42) * (1 - schutz); g = g * (1 - v[..., None]) + putz * v[..., None]
     ab = np.clip((rauschen(14, i * 10 + 3) - .80) * 14, 0, 1); ab *= 1 - schutz; g = g * (1 - ab[..., None]) + putz * (.8 + .25 * fein[..., None]) * ab[..., None]            # abgeplatzte Stellen
     r = risse(i * 10 + 4); g = g * (1 - .42 * r[..., None]); gr = g.mean(2, keepdims=True); g = gr + (g - gr) * .88; g = g * np.array([1.03, 1., .93])
-    Image.fromarray((np.clip(g, 0, 1) * 255).astype(np.uint8)).save(f'{Z}/fresko{i}.jpg', quality=84); print('Bild', i, os.path.getsize(f'{Z}/fresko{i}.jpg') // 1024, 'KB')
+    Image.fromarray((np.clip(g, 0, 1) * 255).astype(np.uint8)).save(f'{Z}/fresko{i}{END}.jpg', quality=84); print('Bild', i, os.path.getsize(f'{Z}/fresko{i}{END}.jpg') // 1024, 'KB')
 for i in NUR: malen(i)
