@@ -141,6 +141,9 @@ const ERST := [[],
 	[["filch", "*schnüff* … Oh. OH. Das riecht wie die Jungentoilette im August."], ["norris", "Ffft."], ["filch", "Ein TROLL. Schon WIEDER ein Troll. Dieser hier schläft. Mit offenem Mund. Und es LÄUFT."], ["filch", "Der andere war wenigstens in meinem Kerker. Bei dem wusste ich, wo der Eimer steht."]],
 	[["filch", "Ein Tisch. Sieben Flaschen. Und hinter mir brennt's. Lila."], ["snape", "(auf einem Zettel) „An den Putzdienst. Die Flaschen sind durcheinandergeraten. Schaffen Sie wenigstens DAS?“"], ["filch", "Der schreibt sogar schnippisch."]],
 	[["filch", "Ende. Keine Tür mehr. Nur Säulen, ein Spiegel, und …"], ["filch", "WER HAT HIER GERAUCHT?!"], ["norris", "Mrrr …"], ["filch", "Das ist eine Menge Asche. Dose auf, Handfeger raus."]]]
+func _aua(n: float, why: String) -> void:                # tut weh, wirft aber keinen um: hier unten findet ihn sonst niemand
+	g.hurt(minf(n, maxf(0.5, (g.hp - 4.0) / 1.4)), why)
+
 func _gehen(i: int, p: Vector3, yaw: float) -> void:
 	_ablegen()
 	g.ui.messer_weg()
@@ -316,7 +319,7 @@ func _tick1(dt: float) -> void:
 			fessel = 0.0
 			for a in arme:
 				a.warte = 4.0
-			g.hurt(6.0, "Gewürgt")
+			_aua(6.0, "Gewürgt")
 			g.bubble(g.filch, ["LOSLASSEN! Ich bin kein Spalier!", "Nicht am HALS! Da ist mein SCHAL!", "Ich hab Schüler, die würgen fester! … Fast."].pick_random(), 2.6, 2.25)
 	else:
 		fessel = maxf(0.0, fessel - dt)
@@ -482,7 +485,7 @@ func _tick2(dt: float) -> void:
 	if u >= 1.0:
 		schl.queue_free()
 		schl = null
-		g.hurt(2.0, "Ins Ohr gepikst")
+		_aua(2.0, "Ins Ohr gepikst")
 		g.audio.play("clank", -10.0, 2.2)
 		g.bubble(g.filch, ["Der hat mich GEPIKST! In MEIN Ohr! Mit MEINEM Schlüssel!", "Zu langsam? Ich?! Der hat FLÜGEL!", "Bleib STEHEN! … Fliegen. Bleib FLIEGEN!"].pick_random(), 2.6, 2.25)
 
@@ -716,7 +719,7 @@ func _tick4(dt: float) -> void:
 		g.bubble(troll, "HRRROOAAR!", 1.4, 2.4)
 		await g.wait(0.5)
 		await g.ui.fade(1.0, 0.2)
-		g.hurt(14.0, "Vom Troll weggewischt")
+		_aua(14.0, "Vom Troll weggewischt")
 		g.place_actor(g.filch, M[3] + Vector3(-HALB[3] + 1.1, 0.05, 0), PI / 2)
 		g.set_camera_behind(g.filch)
 		g.update_camera(1.0)
@@ -887,7 +890,7 @@ func _waehlen() -> void:
 	match int(drin[c]):
 		0:
 			fehler += 1
-			g.hurt(9.0, "Schulstärke")
+			_aua(9.0, "Schulstärke")
 			await g.say([[["filch", "Schmeckt nach … Socke. Mit Bart. *RÜLPS*"], ["erzaehler", "Aus Filchs Ohren steigt grüner Dampf. Es pfeift ein wenig."]], [["filch", "Gar nicht so übel. Bisschen … meine ZUNGE! Wo ift meine ZUNGE?!"], ["norris", "Mrau."], ["filch", "Ach, da ift fie."]], [["filch", "Ich seh drei Tische. Und auf jedem steht Snape und lacht."]]][mini(fehler - 1, 2)])
 		1:
 			g.hp = minf(100.0, g.hp + 14.0)
@@ -1025,6 +1028,8 @@ func _process(dt: float) -> void:
 			_tick2(dt)
 	if g.control_lock or g.ui.dialog_active:
 		return
+	if story and not z.begins_with("fall"):               # umgekippt und im Bett aufgewacht, oder anders hinausgekommen: die Geschichte geht weiter
+		gegangen = true
 	match z:
 		"fall1": _tick1(dt)
 		"fall4": _tick4(dt)
@@ -1055,8 +1060,10 @@ func geschichte() -> void:
 	g.geht(du)
 	if c == 0:
 		await _hinein()
+		g.skip_fn = _raus
 		g.ui.tip("Du kannst jederzeit über die [b]Leiter[/b] gehen und den Rest später im freien Spiel erledigen.", 7.0)
 		await g.wait_until(func(): return gegangen)
+		g.skip_fn = Callable()
 	else:
 		await g.say([["dumbledore", "Selbstverständlich. Es läuft ja nicht weg. … Das meiste davon."]])
 	story = false
