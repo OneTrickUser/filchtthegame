@@ -65,7 +65,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] D9 Dumbledore ansprechen → Text von McGonagall. Und Dumbledore soll nicht immer im Korridor stehen (Büro), nur am Anfang für die Hagrid-Sache.
 - [x] D10 Kröte im Maul von Mrs. Norris nicht zu sehen.
 - [x] D11 Peeves zweimal auf der Karte (normaler + Zeuge).
-- [ ] D12 Tor hinaus zum Waldrand/Zug: Gegend zu leer, Tor geht nicht auf, Schüler laufen durch.
+- [x] D12 Tor hinaus zum Waldrand/Zug: Gegend zu leer, Tor geht nicht auf, Schüler laufen durch.
 - [x] D13 „Der Troll hat sauberer hinterlassen“ ergibt keinen Sinn. ALLE Sätze auf Sinn prüfen.
 - [ ] D14 „Knoten am Stamm“ (Weide) nicht zu sehen; Text prüfen.
 - [ ] D15 Harry (Jahr 2, von Filch erwischt) geht durch die geschlossene Tür → Tür kurz auf und zu. Überall so.
