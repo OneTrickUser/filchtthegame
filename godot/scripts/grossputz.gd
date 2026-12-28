@@ -943,6 +943,9 @@ func _bau6() -> void:
 			var zz := sqrt(maxf(0.0, rr * rr - pow(minf(absf(x0), absf(x1)) if signf(x0) == signf(x1) else 0.0, 2.0)))
 			g.castle.add_box_collider({ "minX": M[5].x + x0, "maxX": M[5].x + x1, "minZ": -zz, "maxZ": zz, "top": Y0 + e[1], "bottom": Y0 }, true, 5)
 	spiegel6 = _da("Nerhegeb", M[5] + Vector3(2.3, 0.48, 0), -PI / 2)
+	var bild := Spiegel.bauen(self, [spiegel6], PI / 2)
+	bild.vp.size = Vector2i(720, 1100)
+	bild.nah = 9.0
 	_wand(5, 2.0, 2.6, -0.9, 0.9, 3.4)
 	if stand() > 5:
 		return

@@ -8,18 +8,21 @@ var cam: Camera3D
 var mat: ShaderMaterial
 var fenster: Rect2          # Streifen in Weltkoordinaten (x, y)
 var ebene := 0.0            # z der Glasfläche, Blickseite ist −z
+var dreh := Basis()         # hängt der Spiegel anders herum: alles wird in seinem eigenen Raum gerechnet
 var nah := 7.5
 var versatz := Vector3.ZERO   # Nerhegeb: die zweite Kamera schaut auf eine Bühne an anderer Stelle
 var eigen: Environment        # … mit eigener Stimmung
 
 # glas = Spiegel-Modelle, die alle in derselben Wand hängen (Blick nach −z)
-static func bauen(eltern: Node3D, glas: Array) -> Spiegel:
+static func bauen(eltern: Node3D, glas: Array, yaw := 0.0) -> Spiegel:
 	var s := Spiegel.new()
+	s.dreh = Basis(Vector3.UP, yaw)
+	var zu := Transform3D(s.dreh.inverse(), Vector3.ZERO)
 	s.name = "Spiegelbild"
 	eltern.add_child(s)
 	var a := AABB()
 	for mi: MeshInstance3D in glas:
-		var b: AABB = mi.global_transform * mi.mesh.get_aabb()
+		var b: AABB = (zu * mi.global_transform) * mi.mesh.get_aabb()
 		a = b if a.size == Vector3.ZERO else a.merge(b)
 	s.fenster = Rect2(a.position.x, a.position.y, a.size.x, a.size.y)
 	s.ebene = a.position.z + a.size.z * 0.5
@@ -36,6 +39,7 @@ static func bauen(eltern: Node3D, glas: Array) -> Spiegel:
 	s.mat.shader = load("res://shaders/spiegel.gdshader")
 	s.mat.set_shader_parameter("bild", s.vp.get_texture())
 	s.mat.set_shader_parameter("fenster", Vector4(a.position.x, a.position.y, a.size.x, a.size.y))
+	s.mat.set_shader_parameter("dreh", s.dreh.inverse())
 	for mi: MeshInstance3D in glas:
 		for i in mi.mesh.get_surface_count():
 			var m := mi.mesh.surface_get_material(i)
@@ -47,18 +51,18 @@ func _process(_dt: float) -> void:
 	var haupt := get_viewport().get_camera_3d()
 	if haupt == null:
 		return
-	var e := haupt.global_position
+	var e := dreh.inverse() * haupt.global_position
 	var tief := ebene - e.z
 	var c := fenster.get_center()
 	var weg := Vector3(maxf(0.0, absf(e.x - c.x) - fenster.size.x * 0.5), maxf(0.0, absf(e.y - c.y) - fenster.size.y * 0.5), tief).length()
-	var laeuft := is_visible_in_tree() and tief > 0.1 and weg < nah and haupt.is_position_behind(Vector3(clampf(e.x, fenster.position.x, fenster.end.x), c.y, ebene + 4.0)) == false
+	var laeuft := is_visible_in_tree() and tief > 0.1 and weg < nah and haupt.is_position_behind(dreh * Vector3(clampf(e.x, fenster.position.x, fenster.end.x), c.y, ebene + 4.0)) == false
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS if laeuft else SubViewport.UPDATE_DISABLED
 	mat.set_shader_parameter("an", 1.0 if laeuft else 0.0)
 	if not laeuft:
 		return
 	cam.environment = eigen if eigen else _umgebung(haupt)
 	cam.cull_mask = haupt.cull_mask
-	cam.global_transform = Transform3D(Basis(), Vector3(e.x, e.y, ebene + tief) + versatz)
+	cam.global_transform = Transform3D(dreh, dreh * Vector3(e.x, e.y, ebene + tief) + versatz)
 	cam.set_frustum(fenster.size.y, Vector2(c.x - e.x, c.y - e.y), maxf(0.06, tief + 0.02), 40.0)
 
 # dieselbe Stimmung wie im Raum, aber ohne die teuren Zutaten
