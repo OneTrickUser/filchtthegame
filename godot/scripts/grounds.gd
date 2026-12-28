@@ -772,8 +772,6 @@ func _greenhouses() -> void:
 		licht(c + Vector3(0, 2.6, 0), Color(0.75, 1.0, 0.7), 1.6, 7.0)
 		castle.add_box_collider({ "minX": c.x - 5.2, "maxX": c.x + 5.2, "minZ": c.z - 3.2, "maxZ": c.z + 3.2, "top": Y + 4.0, "bottom": Y }, true, 5)
 	put_sign("Gewächshäuser", v(32.0, 1.6, -18.0), 0.0, 32)
-	placeholder(v(34.0, 0, -18.4), "Gewächshaus",
-		"Abgeschlossen. Professor Sprout gießt nachts selbst. Hier gibt's bestimmt bald was zu holen.")
 
 # ---------------- Kleinkram: Felsen, Büsche, Schneemann, Weihnachtsbaum, Eulerei, Bootshaus, Bänke ----------------
 func _near_path(p: Vector2, d: float) -> bool:

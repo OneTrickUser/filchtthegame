@@ -35,6 +35,7 @@ const ROOMS := {
 	"leer": { "r": Rect2(338, -20, 11, 12), "h": 4.8, "title": "Ein unbenutztes Klassenzimmer" },
 	"kranken": { "r": Rect2(360, -20, 11, 20), "h": 5.6, "title": "Der Krankenflügel" },
 	"eulerei": { "r": Rect2(385, -20, 12, 12), "h": 11.0, "title": "Die Eulerei" },
+	"glas": { "r": Rect2(410, -19, 16, 10), "h": 9.0, "title": "Gewächshaus drei" },
 	"verboten": { "r": Rect2(25, 25, 11, 17.5), "h": 4.6, "y": 15.0, "title": "Der verbotene Korridor" },
 }
 

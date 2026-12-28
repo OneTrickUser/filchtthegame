@@ -388,6 +388,7 @@ func _ort(id: String):
 		"norbert": return g.freeroam.nb.ziel()
 		"visite": return Kranken.POMF
 		"eulen": return Eulerei.AUSSEN
+		"glas3": return Gewaechshaus.AUSSEN
 		"post": return null
 		"spiegel": return Nerhegeb.DAVOR
 		"pokale": return Klassen.VITRINEN[0] + Vector3(0, Y, 0.95)

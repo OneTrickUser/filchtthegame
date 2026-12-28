@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["gewaechs", "eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -425,6 +425,10 @@ static func material(nm: String) -> Material:
 			"Pappe": m = _p(Color(0.42, 0.29, 0.17), "wool_boucle", 2.0, 0.95, 0.35)
 			"Wolle_Karo": m = _p(Color(0.24, 0.30, 0.22), "poly_wool_herringbone", 5.0, 1.0, 1.4)
 			"Federn", "Eulenmist": m = StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 0.92; m.metallic_specular = 0.25; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Blattwerk": m = StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true; m.roughness = 0.52; m.metallic_specular = 0.45; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.22, 0.30, 0.08)
+			"Leuchtblatt": m = StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 0.5; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.emission_enabled = true; m.emission = Color(0.20, 0.55, 0.95); m.emission_energy_multiplier = 0.55
+			"Schlinge": m = StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 0.45; m.normal_enabled = true; m.normal_texture = HdMat.tex("bark_brown_02", "nor_gl"); m.uv1_scale = Vector3(2, 5, 1)
+			"Glas_Schmutzig": m = ShaderMaterial.new(); m.shader = load("res://shaders/glas_schmutzig.gdshader")
 			"Eulenauge": m = StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 0.04; m.metallic_specular = 0.7
 			"Klecks_Frisch": m = _s(Color(0.90, 0.88, 0.80), 0.12); m.metallic_specular = 0.6
 			"Keks": m = _p(Color(0.42, 0.26, 0.12), "hessian_230", 6.0, 1.0, 0.8)
