@@ -1,0 +1,111 @@
+## erfolge.gd
+1|Nur ein Kissen
+2|Du weißt, was aus dem Sofakissen geworden ist. McGonagall auch.
+## doppelkatze.gd
+3|Miauen
+4|Dreckig sein
+5|Böse gucken
+6|Fred und George Weasley winken im Klassenflur, ganz hinten um die Ecke. Sie haben „eine Idee wegen der Verhandlung“. Das kann nur schiefgehen. Aber für WEN?
+7|Ein Sofakissen soll für Mrs. Norris vor Gericht. Vorher muss es noch lernen, eine Katze zu sein. Eine BÖSE.\n
+8|[color=#3f7d3a]kann sie[/color]
+9|Mrs. Norris [Q] muss es ihr vormachen
+10|drei Handvoll Staub aus Filchs Notreserve unter den Rüstungen
+11|Filch macht es ihr an Percy Weasley vor
+12|Das Kissen ist bereit. Den Rest sieht man in der Verhandlung.
+13|Verpfiffen. Die Zwillinge putzen jetzt eine Woche lang Pokale. Das Kissen liegt wieder auf McGonagalls Sessel.
+14|Der Doppelgänger
+15| (%d von 3)
+16|Eine zweite Katze vor Gericht. Oder ein gutes Gewissen.
+17|Mit den Zwillingen reden
+18|Kissen mit Staub einreiben
+19|Vormachen: Miau
+20|Herr Filch! Wir haben von der Verhandlung gehört.
+21|Und wir müssen Ihnen etwas sagen: Wir HASSEN Ihre Katze.
+22|Danke. Und jetzt weg vom Teppich.
+23|Aber WIR hassen sie. Seit drei Jahren. Da steckt ARBEIT drin.
+24|Da kommt nicht einfach irgendein Malfoy und schickt sie weg.
+25|Also haben wir eine zweite gemacht. George, zeig ihm das Kissen.
+26|Hinter George sitzt eine Katze. Sie ist kariert. Sie hat Troddeln. Sie freut sich.
+27|… Das ist ein SOFAKISSEN.
+28|Das ist Mrs. Norris. Für Leute, die nicht genau hinsehen.
+29|Die geht vor Gericht. Die echte bleibt im Warmen. Na?
+30|Na? Haben Sie es sich überlegt?
+31|Das Kissen wird langsam wieder flach.
+32|Eine falsche Mrs. Norris vor Gericht?
+33|Na gut. Aber sie muss BÖSER gucken.
+34|Ich denke darüber nach.
+35|Zusammen mit den ZWILLINGEN. Seit drei Jahren putzt du hinter ihnen her.
+36|Na gut. Aber SO geht die nirgendwo hin. Die ist SAUBER. Und sie lächelt!
+37|Die falsche Mrs. Norris wedelt mit dem Schwanz und bellt.
+38|Und sie BELLT.
+39|Drei kleine Macken.
+40|Das Miauen, der Dreck und der Blick. Sie sind der Fachmann.
+41|Mit Dreck kenne ich mich aus. Ich habe Reserven.
+42|[b]Der Doppelgänger:[/b] drei Lektionen, eine davon für Mrs. Norris [Q]
+43|Sie bellt immer noch. Das muss ihr eine echte Katze zeigen.
+44|Sie ist zu sauber. Man riecht noch das Waschpulver.
+45|Sie guckt so lieb. Zeigen Sie ihr mal, wie man Percy anguckt.
+46|Ich weiß, was ich tue.
+47|Das sagen wir auch immer.
+48|Verwandlung auf dem FLUR! Mit einem KISSEN! Das melde ich!
+49|Wir wollten HELFEN!
+50|Das macht es ja so verdächtig. PROFESSOR McGONAGALL!
+51|Ein Sofakissen, Mr. Weasley? Mit Schnurrhaaren, Schwanz und … ist das ein HERZSCHLAG?
+52|… Ja?
+53|Das ist Stoff aus dem sechsten Jahr. Zwanzig Punkte für Gryffindor. Und eine Woche Pokale putzen.
+54|Zwanzig PUNKTE?!
+55|Und mein Kissen, bitte. Ich habe drei Tage lang unbequem gesessen.
+56|Die Zwillinge gemeldet
+57|Der Hausmeister hält sich an die Regeln
+58|Notreserve: Staub einstecken
+59|Staub: %d von 3%s
+60|\n[font_size=18]Jetzt ab damit auf das Kissen.[/font_size]
+61|Den hebe ich seit 1981 auf. Für schlechte Zeiten.
+62|Guter Staub. Trocken. Der hat noch Dippet gekannt.
+63|Unter jeder Rüstung ein bisschen. Man muss vorsorgen.
+64|Percy böse angucken
+65|WUFF!
+66|Mi… wuff?
+67|Miauen sitzt. Mrs. Norris sieht das Kissen an wie einen Fleck.
+68|So. JETZT sieht sie aus, als würde sie hier arbeiten.
+69|Dreckig ist sie. Vorschriftsmäßig.
+70|Ist etwas, Mr. Filch?
+71|Ich habe NICHTS gemacht. Ich bin VERTRAUENSSCHÜLER!
+72|Hören Sie auf damit. Meine Ohren werden rot.
+73|SCHON GUT! Ich habe im Bett gelesen! Nach ZEHN! Mit LICHT!
+74|Was denn gelesen?
+75|… Die Hausordnung.
+76|Die falsche Mrs. Norris hat genau zugesehen. Ihre Augen werden schmal. George bekommt eine Gänsehaut.
+77|Der Blick sitzt.
+78|Lektionen: %d von 3
+79|Alle drei Lektionen geschafft. Zurück zu den Zwillingen.
+80|Perfekt. Wer guckt sie sich zur Probe an?
+81|Jemand, der sich mit Katzen nicht auskennt.
+82|Was tun Sie hier zu dritt, meine Herren?
+83|Hinter ihnen steht Professor McGonagall. Sie verwandelt sich gelegentlich in eine Katze. Beruflich.
+84|… Oh nein.
+85|Das ist Mrs. Norris. Sie ist heute … gepolstert.
+86|Es ist ein Sofakissen, Professor.
+87|McGonagall sieht das Kissen an. Das Kissen sieht McGonagall an. Böse.
+88|Argus. Sie hat TRODDELN.
+89|Winterfell.
+90|Ich weiß. Es ist MEIN Sofakissen.
+91|Geliehen!
+92|Im Dunkeln!
+93|Ich sollte jetzt sehr streng werden. Und wissen Sie, wofür ich keine Zeit habe? Für Lucius Malfoy.
+94|Ich habe hier also nichts gesehen. Nur ein … ausgesprochen unfreundliches Kissen.
+95|Die falsche Mrs. Norris sagt auch „Mrau.“ Einen Augenblick lang ist niemand sicher, welche es war.
+96|Sie kommt von allein in die Halle, wenn es so weit ist.
+97|Der Zauber hält bestimmt. Meistens. Ungefähr.
+98|Eine zweite Mrs. Norris, nur für den Notfall
+99|Die Tür geht auf. Herein kommt Mrs. Norris. Mrs. Norris sieht ihr dabei zu.
+100|ZWEI?!
+101|Ich … sehe nur eine, Herr Schulbeiratsvorsitzender. Sie sollten vielleicht mehr schlafen.
+102|Die zweite springt auf den Richtertisch, rollt sich vor Lucius Malfoy zusammen und schnurrt.
+103|Welche … welche davon ist die ANGEKLAGTE?
+104|Nun, Lucius. Eine von beiden mag Sie. Das ist dann wohl die falsche.
+105|Hem, hem. Diese hier ist ganz reizend. Freispruch!
+106|Es macht leise PUFF.
+107|Ich streichle … ein KISSEN.
+108|Ach. DA ist es.
+109|Der Vorsitzende hat gerade ein Sofakissen freigesprochen. Fürs Protokoll!

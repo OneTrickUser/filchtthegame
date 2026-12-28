@@ -186,9 +186,9 @@ var fessel := 0.0
 var knaeuel: Array = []
 
 func _bau1() -> void:
-	an.raumlicht("fall1", Color(0.26, 0.32, 0.36), 0.5)
-	_licht(M[0] + Vector3(-3.6, 8.0, 3.4), Color(0.75, 0.86, 1.0), 2.4, 10.0)            # Licht aus der offenen Falltür
-	_licht(M[0] + Vector3(2.0, 3.0, -1.0), Color(0.45, 0.75, 0.55), 0.7, 7.0)
+	an.raumlicht("fall1", Color(0.34, 0.41, 0.43), 0.85)
+	_licht(M[0] + Vector3(-3.6, 8.0, 3.4), Color(0.75, 0.86, 1.0), 5.0, 14.0)            # Licht aus der offenen Falltür
+	_licht(M[0] + Vector3(2.0, 3.0, -1.0), Color(0.45, 0.75, 0.55), 1.7, 9.0)
 	var sp := SpotLight3D.new()
 	add_child(sp)
 	sp.look_at_from_position(M[0] + Vector3(-3.6, 12.4, 3.4), M[0] + Vector3(-3.0, 0, 3.0))
@@ -350,9 +350,9 @@ var schl_l: OmniLight3D
 var schl_dauer := 8.0
 
 func _bau2() -> void:
-	an.raumlicht("fall2", Color(0.42, 0.42, 0.46), 0.8)
-	_licht(M[1] + Vector3(0, 7.0, 0), Color(0.80, 0.88, 1.0), 2.6, 12.0)
-	_licht(M[1] + Vector3(4.0, 3.0, 4.0), Color(1.0, 0.78, 0.5), 1.3, 8.0)
+	an.raumlicht("fall2", Color(0.46, 0.46, 0.52), 1.25)
+	_licht(M[1] + Vector3(0, 6.0, 0), Color(0.80, 0.88, 1.0), 5.5, 16.0)
+	_licht(M[1] + Vector3(4.0, 3.0, 4.0), Color(1.0, 0.78, 0.5), 2.6, 11.0)
 	for q in [[-7.2, -5.0, 1.0], [-7.2, 5.0, 1.0], [7.2, -5.0, -1.0], [7.2, 5.0, -1.0]]:
 		an.torch(Vector3(M[1].x + q[0], 2.6, q[1]), q[0] < 0 and q[1] < 0, q[2])
 	for q in [Vector3(-4.6, 0, -6.4), Vector3(4.6, 0, -6.4), Vector3(-4.6, 0, 6.4), Vector3(4.6, 0, 6.4)]:
@@ -508,7 +508,7 @@ func _mitte(f: int, i: int) -> float:
 	return (float(h[i]) + float(h[i + 1])) / 2.0
 
 func _bau3() -> void:
-	an.raumlicht("fall3", Color(0.36, 0.36, 0.42), 0.75)
+	an.raumlicht("fall3", Color(0.38, 0.38, 0.44), 1.1)
 	for q in [[Vector3(0, 6.0, 1.0), Color(1.0, 0.80, 0.56), 2.6, 13.0], [Vector3(-6, 3.6, -6), Color(0.62, 0.74, 1.0), 1.0, 8.0], [Vector3(6, 3.6, 6), Color(1.0, 0.66, 0.38), 1.2, 8.0]]:
 		_licht(M[2] + q[0], q[1], q[2], q[3])
 	for q in [[-8.7, -4.5, 1.0], [-8.7, 4.5, 1.0], [8.7, -4.5, -1.0], [8.7, 4.5, -1.0]]:
@@ -561,7 +561,7 @@ func _heben(nr: int) -> void:
 	var n: Node3D = e.n
 	remove_child(n)
 	n.rotation = Vector3.ZERO
-	g.filch.carry(n, Vector3(0, -0.05, 0.12))
+	g.filch.carry(n, Vector3(0, 0.98, 0.44))
 	g.audio.play("wumms1", -14.0, 1.5)
 	if spruch_t <= 0.0:
 		spruch_t = 9.0
@@ -631,7 +631,7 @@ func _rest_schleim() -> int:
 	return schleim.filter(func(e): return not e.weg).size()
 
 func _bau4() -> void:
-	an.raumlicht("fall4", Color(0.34, 0.36, 0.30), 0.7)
+	an.raumlicht("fall4", Color(0.36, 0.38, 0.32), 1.05)
 	_licht(M[3] + Vector3(0, 4.2, 0), Color(0.86, 0.92, 0.62), 1.6, 9.0)
 	an.torch(Vector3(M[3].x - 6.2, 2.2, -3.6), true, 1.0)
 	an.torch(Vector3(M[3].x + 6.2, 2.2, 3.6), false, -1.0)

@@ -324,7 +324,7 @@ func _kanne_nehmen() -> void:
 	in_hand = true
 	kram.erase(kanne)
 	remove_child(kanne)
-	g.filch.carry(kanne, Vector3(0.0, -0.18, 0.05))
+	g.filch.carry(kanne, Vector3(0.0, 0.78, 0.40))
 	g.audio.play("blech0", -12.0, 1.2)
 	_los()
 
