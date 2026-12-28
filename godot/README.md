@@ -30,6 +30,8 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   - **Wer war es wirklich?** (Frühjahr, tagsüber): Der Ehrenpokal ist weg, Malfoy zeigt die Katze an. Drei Spuren, drei Zeugen, Hagrid und ein Niffler, den man nur zusammen mit Mrs. Norris fängt. `scripts/werwars.gd`
   - **Visite im Krankenflügel**, **Eulerei ausmisten**, **Verirrte Post**, **Gewächshaus drei**, **Baumpflege an der Weide**, **Norbert**, **Spiegel Nerhegeb**, **Quirrells Turban** (Weihnachten), **Hausbesuche** in allen vier Häusern
   - **Der Uhrenturm** (Tür auf der Südgalerie im Treppenhaus): Zahnräder suchen, dem Pendel ausweichen, Peeves vom Karussell holen, Zeiger von hinten stellen, danach täglich aufziehen
+  - **Überfällig** (Bibliothek, tagsüber): Madam Pince vermisst fünf Bücher. Eins liegt unter Hagrids Tisch, eins liest Myrte, auf einem schläft Goyle, eins hat Dumbledore seit 1944, eins kann fliegen. Und dann gibt es noch ein sechstes. Danach täglich ein Buch ausleihen, das bis zum Schlafengehen hilft
+  - **Vier Krüge, keine Fragen** (Drei Besen in Hogsmeade, tagsüber): vier volle Krüge Butterbier durchs Schloss tragen, ohne zu kleckern
   - **Entdeckte Orte**: 35 Winkel im Schloss und draußen, eigene Seite im Notizbuch, Belohnung bei 10, 20 und allen
 - **Sprache:** Deutsch oder Englisch (Hauptmenü unten oder Optionen), Umschalten startet das Spiel neu; Spielstände gelten für beide
 - **Jedes Schuljahr ein eigener Nebenjob** (Notizbuch, Reiter „Nebenjobs“): Lockharts Autogramme abkratzen, Schokolade gegen Dementoren, Liebestränke erschnüffeln …

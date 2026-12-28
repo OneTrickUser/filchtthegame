@@ -10,7 +10,7 @@ Hier Ideen, wie sie noch größer wird, und je eine Hauptaufgabe für die späte
 | B | **Wer war es wirklich?** (fertig, in v6) | Etwas im Schloss geht kaputt, die Katze wird beschuldigt. Spuren vergleichen, Verdächtige verhören, den echten Täter stellen. |
 | C | **Der Leumund** (fertig, in v6) | Jeder Lehrer hat einen Wunsch. Wer seinen erfüllt bekommt, unterschreibt für die Katze. Mehr Unterschriften = mildere Richter. |
 | D | **Der Doppelgänger** (fertig, in v6) | Fred und George wollen eine falsche Mrs. Norris vor Gericht schicken. Mitmachen oder verpfeifen, beides hat Folgen. |
-| E | **Das erste Mal** | Rückblenden (1973 ff.): wie Filch die Katze fand. Spielbar, kurz, zwischen den Kapiteln. |
+| E | **Das erste Mal** (als Bonusgeschichte „Der erste Tag“ schon spielbar) | Rückblenden (1973 ff.): wie Filch die Katze fand. Spielbar, kurz, zwischen den Kapiteln. |
 
 ## Jahr 2 bis 7 – je ein roter Faden
 | Jahr | Idee |
