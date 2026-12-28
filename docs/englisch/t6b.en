@@ -1,0 +1,760 @@
+558|Lighter. Younger. Almost friendly. It'll pass in a moment.
+559|Life and breath full. We won't discuss the rest.
+560|Lesson 4: Opening Locks
+561|A lock springs open. Not the door. The handcuffs on the wall, stuck since 1974.
+562|I've been LOOKING for those!
+563|Lesson 5: Summoning Objects (a mop)
+564|The mop doesn't come. A sock comes. From somewhere. It's damp.
+565|That is NOT mine. … It's warmer than mine.
+566|Lesson 6: Disarming Your Opponent
+567|The wand flies out of Filch's hand. Strictly speaking, it worked.
+568|I WON! Against MYSELF!
+569|Lesson 7: Turning a Cup into a Mouse
+570|It's still a cup. But now it has an opinion.
+571|Come back! You're CROCKERY!
+572|Lesson 8: Making Fire
+573|There's smoke! It's Filch's eyebrow.
+574|It'll grow back. The other one did, too.
+575|Lesson 9: Mind Reading (Pets)
+576|Filch looks deep into the cat's thoughts. In large letters they say: FISH.
+577|I'd have known that without a wand. … I'll fetch you some.
+578|Lesson 10: Final Exam. Making Light
+579|Nothing. It doesn't even get darker.
+580|Practise Kwikspell
+581|Kwikspell, in secret
+582|perhaps a spark
+583|The correspondence course is on the desk in the office. Paid is paid. One lesson a day, door shut, not a word to anyone. Done: %d of 10.
+584|Last lesson. “Swish, breathe, BELIEVE.”
+585|I've been believing for fifty years. All right, then.
+586|A flawless swish. Still nothing.
+587|From now on the lantern needs far less oil. Nobody knows why.
+588|Oh well. Only to be expected.
+589|You know, my sweet … the floors here get clean without magic, too. Every morning. For twenty-five years.
+590|Come on. We'll make some light. With MATCHES.
+591|MEOW! MEOW!
+592|What? What is it? … There's nothing there. There never was.
+593|Mrs. Norris saw it. And cats don't lie. They just don't tell anyone.
+594|GIVE ME THAT WAND!
+595|Scourgify!
+596|Psst … Scourgify …
+597|Nobody's looking … Scourgify!
+598|That's … that's a pencil!
+599|It went off by itself!
+600|SILENCE! SCRUB!
+601|… and then he CRIED!
+602|Did you hear who's going out with …?
+603|Filch used to have hair. HONEST!
+604|We were … talking about cleaning products!
+605|I was only breathing! Loudly!
+606|Sorry, Mr. Filch.
+607|WAKE UP!
+608|Zzz … five more minutes, Mum …
+609|Zzz … pumpkin pasty …
+610|WHAT?! Fourteen! The answer is fourteen!
+611|I was only looking at the floor from the inside!
+612|I'm awake! I'm awake!
+613|is legging it
+614|Byeee …
+615|I need … the loo. For ever.
+616|Don't run … don't run …
+617|I was only … fetching water! In my hands!
+618|Almost! ALMOST!
+619|A person can dream.
+620|Supervise detention
+621|up to 8 Sickles, standing with the teachers
+622|At the slate in the corridor (outside the office) Filch calls four culprits together for scrubbing – without magic. They cheat as soon as nobody's looking. Tip: where Mrs. Norris is sitting, nobody dares try anything.%s
+623| Best grade so far: %s.
+624|Schedule a detention
+625|DETENTION\ntoday: ALL\n(no wands!)
+626| (detention)
+627|One cloth. One bucket. And NO wands! Like in the old days, when punishments were still fun. For ME.
+628|How long for?
+629|Until I can see my reflection in the floor. And I am very, VERY hard to reflect.
+630|Walk up and down! If somebody cheats, shout at them with [b]E[/b]. Put [b]Mrs. Norris (Q)[/b] next to someone – nobody dares try anything there.
+631|[b]%s[/b] has legged it!
+632|Done! May I now …?
+633|Spotless! Unlike my back.
+634|It's NEVER been this clean in here.
+635|[b]Detention[/b]  %d:%02d\n[font_size=16]
+636|[s]%s[/s] gone
+637| Grade 
+638| done 
+639| gone 
+640| cheated 
+641| Shouts 
+642|You can see your REFLECTION in it! … Who's that ugly old man?
+643|So-so. The floor is gleaming. In places. In one place.
+644|The floor is DIRTIER now than before! How is that even possible?!
+645|TIME'S UP! Cloths down! Turn round! Show me!
+646|Supervised detention
+647|Detention: grade %s
+648|Detention: grade [b]%s[/b]\n[font_size=18]Finished scrubbing: %d of 4%s%s[/font_size]
+649|  ·  secret spells: %d
+650|  ·  legged it: %d
+651|Peeves (a lie)
+652|Apollyon Pringle, predecessor
+653|Argus Filch, on top form
+654|A mop without Filch
+655|Mrs. Norris on her own
+656|Rubeus Hagrid (BROUGHT mud)
+657|Prof. Lockhart (waved)
+658|Soft soap, extra strong
+659|Mopping is much faster
+660|Quiet as the cat: students hear you later
+661|Dark lantern
+662|Students only see you from close up
+663|Good mood
+664|The streak lasts six seconds longer
+665|Thick walls
+666|Dirt and students gnaw at order more slowly
+667|Dried fish for Mrs. Norris
+668|She tells on one student every ten seconds
+669|Strong coffee
+670|You hardly get out of breath any more
+671|Garlic on your hat
+672|Peeves only comes half as often
+673|Night %d
+674|Curfew is at ten. Officially.
+675|There are more of them. Or they're faster. Or both.
+676|Peeves has invited friends. He hasn't got any friends. Some turned up anyway.
+677|Sleep is for people without a mop.
+678|Even the suits of armour feel sorry for you.
+679|[b]Night shift:[/b] catch students, mop up dirt, disarm Dungbombs, chase off Peeves. In quick succession they make a [b]streak[/b] (up to ×5). If [b]order[/b] drops to zero, it's over.
+680|One got away! [b]−6 order[/b]
+681|[b]Night %d[/b] · %s o'clock\nOrder  [color=#%s]%s[/color]\n[b]%d[/b] points%s\n[font_size=16]Students about: %d · Dirt: %d[/font_size]
+682|   [color=#a5561b][b]Streak ×%d[/b][/color]
+683|Disarm the Dungbomb
+684|Mop up
+685|[b]Peeves![/b] Stand beneath him and insult him, then he'll clear off.
+686|Insult Peeves
+687|You see-through BUNGLER!
+688|Not even a GRAVE wanted you!
+689|You HAUNT like a net curtain!
+690|Why don't you go home! Oh wait – YOU HAVEN'T GOT ONE!
+691|Even the Headless one has more BRAINS!
+692|Mean! MEAN! I'm telling the Baron!
+693|I'll remember that, Filchy!
+694|Pff! It smells in here anyway!
+695|Splash!
+696|Oopsie!
+697|For you, Filchy!
+698|Mud, mud, MUD!
+699|Six o'clock. The cock crows. So does Filch.
+700|Night %d survived
+701|Order in the morning: %d %%   ·   Bonus: +%d\n[b]%d points[/b]
+702|What will you take with you?
+703|Filch (you)
+704|Caught: %d   ·   Mopped: %d   ·   Best streak: ×%d\n\n
+705|%d.  %s – [b]%d[/b] · Night %d
+706|Shift over: %d points
+707|One more shift
+708|January
+709|February
+710|March
+711|=
+712|May
+713|June
+714|=
+715|October
+716|=
+717|December
+718|=
+719|=
+720|=
+721|Conrad
+722|=
+723|=
+724|=
+725|=
+726|=
+727|=
+728|=
+729|=
+730|Lottie
+731|=
+732|=
+733|Hannah
+734|=
+735|=
+736|=
+737|=
+738|=
+739|=
+740|=
+741|=
+742|Peppercorn
+743|=
+744|Mossbrook
+745|=
+746|=
+747|=
+748|=
+749|Wellwater
+750|=
+751|=
+752|=
+753|=
+754|Stormhat
+755|=
+756|=
+757|=
+758|Nettlerod
+759|=
+760|=
+761|Steamnail
+762|=
+763|=
+764|=
+765|=
+766|=
+767|=
+768|=
+769|=
+770|=
+771|=
+772|=
+773|=
+774|Leopold
+775|=
+776|=
+777|=
+778|=
+779|My mummy
+780|=
+781|Daddy (really!)
+782|Albus Dumbeldoor
+783|The parents
+784|Uncle Wizard
+785|Minister for Magic
+786|Only from [b]year 3[/b].
+787|The slip is dated [b]TODAY[/b].
+788|Signature: the [b]guardian[/b] who is on the list.
+789|Anyone not on the [b]list[/b] stays here.
+790|[b]House[/b]: slip, list and TIE have to match.
+791|Only with a red [b]seal[/b].
+792|Crossed out in red on the list = [b]DETENTION[/b]. Stays here.
+793|Good morning, Mr. Filch. Here you are.
+794|It's all there. I think.
+795|I even IRONED it.
+796|My mother says hello. Unfortunately.
+797|I only want a Butterbeer. A little one.
+798|I'm cold. Can you read faster?
+799|That stain is jam. Presumably.
+800|I'm just … small. For thirteen.
+801|Third year. Definitely. What's three minus one?
+802|I'm ahead of schedule with getting older!
+803|It's still valid! Paper doesn't go off!
+804|Today is … um. What day is it today?
+805|It worked last time.
+806|No, she always writes like that. With her tongue sticking out.
+807|That IS my mother! Well, sort of!
+808|Don't look so closely. It makes the ink nervous.
+809|I'm on the list! On the other one! The invisible one!
+810|Then just write me down on it.
+811|I'm … new. Since this morning.
+812|The tie? It's … borrowed.
+813|I'm being somebody else today. Er. I'm ME!
+814|The Hat changed its mind. It happens.
+815|Seal? The owl ate it.
+816|We'd run out of wax!
+817|I pressed a potato on it instead. You can almost see it.
+818|Detention? Today? Me? Ha. Ha ha.
+819|Crossed out means DONE, doesn't it!
+820|I like detention. But in Hogsmeade.
+821|Our house? Grounded? Since WHEN?
+822|It was only ONE chandelier!
+823|I'm not really typical of us.
+824|There is NOTHING in my pocket. Don't ask about it.
+825|The hissing? That's … my tummy.
+826|Please don't bump into me. For reasons. For BIG reasons.
+827|Come back when you're THIRTEEN!
+828|Can you read a CALENDAR?!
+829|This signature is still WET!
+830|No name, no outing!
+831|And whose TIE is that?!
+832|No seal. No Butterbeer.
+833|Detention means you're DETAINED! Not ENTERTAINED!
+834|Your house stays in the HOUSE!
+835|GET BACK! … On principle.
+836|GET BACK with you! You're HISSING!
+837|That one is a SECOND-year, Argus. He was calling for his mummy in Honeydukes.
+838|The date, Argus. The DATE.
+839|The signature was written in icing, Argus.
+840|This person does not exist, Argus. And she bought forty Chocolate Frogs.
+841|Wrong house! That was a Slytherin in three jumpers. Or the other way round.
+842|No seal, Argus. The seal IS the rule.
+843|That one was supposed to be in DETENTION, Argus. With YOU.
+844|That house was grounded. The WHOLE house.
+845|A Dungbomb in Madam Puddifoot's. The couples are crying. Because of the smell, this time.
+846|That slip was perfectly in order, Argus. The grandmother is here. With a HANDBAG.
+847|1 Sickle per slip, more for well-founded refusals
+848|Hogsmeade day. At the table outside the castle gate (by day) compare permission slips with the list and the rules, click the mistake and stamp. New rules are added with every shift.%s
+849| Best so far: %d of %d.
+850|HOGSMEADE\nSlips READY. Mouths SHUT.
+851|Begin gate duty
+852|30 February %s
+853|I wrote it upside down. That way the Wrackspurts can't read it.
+854|Thank you. You've got one in your ear, by the way.
+855|=
+856|(nibbled)
+857|Trevor ate the date. He's a toad. He … he likes ink.
+858|I understand. I wouldn't let me out either.
+859|=
+860|Molly Weasley (the real one)
+861|Mum added specially that she's real. Because we're so honest.
+862|We'll just take the witch, then. Er. The path. What path? No path.
+863|Nobody
+864|(There's nobody there. But somebody is breathing.)
+865|“… Bother.” (Footsteps. They recede. Backwards.)
+866|“Thanks! Er. I mean: Whooo. Wind.”
+867|There's a Sickle stuck to it. PURELY by chance.
+868|My father will hear about this … with pleasure.
+869|=
+870|With a carbon copy, certification and table of contents. Appendix C is dental floss.
+871|You're holding the clipboard upside down, by the way.
+872|S. Black (godfather, wanted)
+873|He really is my godfather. And it does say that he's wanted.
+874|Really? Just like that? You don't READ these at all, do you?
+875|[b]%s[/b] is grounded. (Chandelier.)
+876|[center][font_size=26][b]TODAY[/b][/font_size]\n[font_size=24][color=#8a1a10][b]%s[/b][/color][/font_size][/center]\n
+877|[color=#9a1a10]NEW! 
+878|=
+879|Yr
+880|House
+881|Guardian
+882|1  ALLOWED
+883|2  NOT ALLOWED
+884|3  Pat down
+885|Click the mistake on the slip first, then refuse: earns extra pay.     Esc: knock off
+886|Permission for Hogsmeade
+887|Year
+888|valid on
+889|Signature
+890|Seal
+891|[center]Slip [b]%d[/b] of %d   ·   correct [b]%d[/b]   ·   complaints [b][color=#ff8a70]%s[/color][/b][/center]
+892|The Hogsmeade day is yours again, Argus. Slip, list, rules. Compare, then stamp.
+893|I can compare. I've been comparing for twenty-five years. Everything used to be better.
+894|And when you refuse somebody, please CIRCLE the reason. Last time it said “FACE” on all of them.
+895|Well, it was.
+896|New rule, Argus: look at the TIE. Last time one Ravenclaw went out as three Hufflepuffs.
+897|On one slip?
+898|From today only with a seal. And if anything HISSES, pat down the pockets.
+899|I do that anyway. Professionally. And with pleasure.
+900|Anyone with detention is crossed out on the list. By you, incidentally.
+901|I know. I used the RULER. It was a lovely evening.
+902|One house is grounded. A different one every week. It was about a chandelier.
+903|ALL of them, Argus.
+904|DUNGBOMB! Size L! … There. NOW you might be allowed.
+905|Three seconds left on it! That smells of MORE WORK!
+906|Aha! And what is THIS? Not breakfast, at any rate!
+907|There's … a knee here. In mid-air. A KNEE!
+908|A sandwich. From LAST year. Keep it.
+909|Nothing. A suspicious amount of nothing.
+910|A handkerchief. Used. Now I need one myself.
+911|NOT ALLOWED
+912|Thank you, Mr. Filch!
+913|Yay! Butterbeer!
+914|You're not so … yes you are. But thank you!
+915|I'll bring you something! Maybe!
+916|Evidence
+917|[b]COMPLAINT no. %d[/b]\n%s\n[right][i]M. McGonagall[/i][/right]
+918|Knock off? Then press Esc again.
+919|Flawless!
+920|Relieved of duty
+921|Gate closed
+922|%d of %d correct · %d well founded%s%s
+923| · %d Dungbombs
+924| · 1 Dungbomb
+925| · record
+926|Three complaints! THREE! In the old days they called that a PROMOTION!
+927|Twelve slips. Zero mistakes. I'm framing this.
+928|=
+929|Igor Scrubb
+930|The speed mop
+931|The detainees
+932|The bucket run
+933|Three lanes in the corridor, one per caretaker. The mop mops by itself as you walk.\nWhoever gets their lane clean first wins. There AND back – the lane is wider than the mop.
+934|Nine students are skiving in the courtyard. 75 seconds. Touch one and they're yours.\nRunning helps, cornering them helps more.
+935|A full bucket, ten gates through corridor and courtyard. What counts is time plus spillage.\nWalking spills next to nothing. Running slops – worst of all in bends.
+936|Beauxbatons and Durmstrang have left their caretakers here. The three of them are holding their own tournament in the courtyard: one task per day, three in all. They're standing in the courtyard next to the corridor entrance, by the Golden Bucket.
+937|\nScore after %d of 3: Filch %d · Balai %d · Scrubb %d. Next up: %s.
+938|\nTournaments won: %d. The Golden Bucket is in the office.
+939|Caretaker Tournament
+940|3 to 10 Sickles per task, 25 for the win
+941|Tournament: %s
+942|In Beauxbatons we 'ave no dirt. We 'ave only … patina.
+943|Zis floor is an insult. I weep. Inwardly.
+944|My mop is called Geneviève.
+945|At our school ze students wipe zeir feet THEMSELVES. Wiz silk.
+946|I 'ave seen your soap. My condolences.
+947|Durmstrang has no window. No window, no cleaning window.
+948|At our school students freeze to floor. Then I mop around.
+949|Good castle. Too warm.
+950|I have pulled sea monster from drain. Twice. Same one.
+951|Your cat looks like my mother. Is compliment.
+952|First your little … problem, Monsieur. Zen ze tournament.
+953|You have chaos in house. Make chaos away. Then tournament.
+954|Ah! Ze colleague! Monsieur Filsh!
+955|As I said. Balai, Beauxbatons. Zis 'ere is Scrubb.
+956|Scrubb.
+957|What do you two want here? Your tournament's back there. With the dragons.
+958|ZAT tournament is for children. Three teenagers run through a 'edge, and 'oo cleans up ze 'edge afterwards?
+959|We do.
+960|…We do.
+961|And so: ze Tri-Caretaker Tournament. Three tasks. One cup.
+962|Bucket. Of gold.
+963|Gold doesn't rust.
+964|Now he understands.
+965|Ze detainees! A task for ze 'eart.
+966|For legs.
+967|Nine skivers in my courtyard. Christmas has come early this year.
+968|Ze last task. A full bucket. Not a drop on ze floor.
+969|Drop is shame.
+970|I've been carrying buckets through this castle for thirty years. Mostly with a toad in them.
+971|Task %d: %s
+972|Line up!
+973|MOP!
+974|GET THEM!
+975|GO!
+976|[b]%s: place %d[/b]\n[font_size=18]%s\nPoints: Filch %d · Balai %d · Scrubb %d[/font_size]
+977|%s: place %d
+978|Magnifique! Like a dancer. A very old, angry dancer.
+979|Not bad. For man with back.
+980|Last! It 'appens to ze best. And to you.
+981|Tomorrow next task.
+982|That cup's exactly the right size for my cabinet.
+983|Tomorrow. Tomorrow I'll wipe the floor with you.
+984|My mop was out of tune.
+985|%d points. Ze winner is … 'ogwarts. I must sit down.
+986|Bucket is yours.
+987|…Mine?
+988|Is only bucket.
+989|It's not only a bucket.
+990|Thirty years. They've given me a calendar. A candle once. Used.
+991|Colleague. Are you crying?
+992|That's SOAP.
+993|Translation: “It is not soap.”
+994|Again! I shall write to ze Ministry.
+995|Ministry does not read. Well mopped, Filch.
+996|Keep practising, girls.
+997|Winner of the Caretaker Tournament
+998|Ze bucket goes to France! I shall put roses in it.
+999|Durmstrang wins. I fill bucket with soup.
+1000|CHEATING! That was MY floor!
+1001|Then rematch. Tomorrow.
+1002|Caretakers always have time tomorrow.
+1003|=
+1004|Finished.
+1005|Pirouette!
+1006|Soap. Enemy from within.
+1007|[b]Mop your lane![/b] · %.0f s\nFilch %d %%  ·  Balai %d %%  ·  Scrubb %d %%
+1008|Finished after %.1f seconds.
+1009|The lane wasn't clean. Not by the standards of three schools.
+1010|[b]Catch the skivers![/b] · %d s left\nFilch %d  ·  Balai %d  ·  Scrubb %d  ·  free: %d
+1011|%d of 9 belong to Filch.
+1012|Aw, MAN!
+1013|I was on my way to the owl!
+1014|I've got a sick note!
+1015|Doesn't count, I had my fingers crossed!
+1016|=
+1017|Who ARE you, anyway?
+1018|He smells of lavender!
+1019|Aaah! A bear!
+1020|Put me down!
+1021|Don't hurt me!
+1022|DETENTION!
+1023|GOT you!
+1024|Name! House! NECK!
+1025|And ANOTHER one!
+1026|Enchanté. Detention.
+1027|Un, deux, trois, caught!
+1028|You. Bucket. Now.
+1029|Mine.
+1030|Not a drop! Almost.
+1031|Fast. Bit wet.
+1032|%.1f s on foot, %d %% spilt: %.1f point-seconds. Balai %.1f · Scrubb %.1f.
+1033|[b]Gate %d of %d[/b] · %.1f s\nBucket: %d %% full%s
+1034|  ·  [color=#ff9060]It's slopping![/color]
+1035|is pulling a cloak
+1036|is biting a broom
+1037|is throwing popcorn
+1038|has an elbow in an opponent's ear
+1039|is sitting on the wrong broom
+1040|is insulting a mother
+1041|is flying with undone shoelaces
+1042|FOUL! And DETENTION!
+1043|I SAW that!
+1044|Five minutes in the dungeons!
+1045|FOUL! Just like that, on principle!
+1046|Off that broom! Clean your shoes!
+1047|Madam Hooch has a sore throat. The broom flies by itself. That's the worst thing about it.
+1048|Flying: [b]move[/b] in the direction you look, [b]jump[/b] to go up, [b]sneak[/b] to go down, [b]run[/b] to go faster. Fly to the [b]foul[/b] and blow the whistle with [b]%s[/b]. Dodge the Bludgers!
+1049|\n[b]FOUL![/b] Somebody %s (%d m, %d s left)
+1050|Referee: [b]%d s[/b] left\nWhistled: [b]%d[/b]%s
+1051|Final score %d : %d. %d fouls, %d whistles for no reason, %d Bludgers to the face.
+1052|Never again. … When's the next match?
+1053|Never again.
+1054|Referee's pay
+1055|The strictest match since 1473
+1056|New record: %d fouls!
+1057|Too late!
+1058|I blinked!
+1059|Play on! Sadly!
+1060|Wrong call.
+1061|Just practising!
+1062|As a precaution!
+1063|Bludger
+1064|OW! My TOOTH!
+1065|That one had its eye on MY face!
+1066|Peppermint
+1067|Smoke
+1068|wet dog
+1069|The Case of the Armour
+1070|PINK. Somebody has painted Sir Bertram PINK!
+1071|It's shinier than usual. I am NOT admitting that.
+1072|Who's been at my ARMOUR?!
+1073|At your armour? No idea. Although … pink really is slimming on her.
+1074|She said she fancied a change! … The armour. At night. I swear.
+1075|The Case of the Bucket
+1076|My bucket. Full of … it's WOBBLING.
+1077|Jelly. Lime. Right to the BRIM.
+1078|Who's been at my BUCKET?!
+1079|Bucket? What bucket? I don't even like jelly. Least of all green jelly.
+1080|Seventeen packets of lime! It wobbled like you do when you're happy!
+1081|The Case of the Wall
+1082|On MY wall! In CHALK!
+1083|And the worst thing: he spelt “fish” with a PH.
+1084|Who's been at my WALL?!
+1085|Not me! Besides, you spell “fish” with … er. With an F. Don't you?
+1086|I thought nobody would notice! I mean … the PH.
+1087|The Case of the Courtyard
+1088|Socks. In a ROW. Right across the courtyard.
+1089|Seventeen. And all of them LEFT ones.
+1090|Who's been in my COURTYARD?!
+1091|In the courtyard? Me? Nah. Who even owns seventeen socks?
+1092|It's ART! It's called “Seventeen Lefts”. You walked across it. That's part of it.
+1093|The Case of the Mop
+1094|My second-best mop. With a BEARD.
+1095|It looks like Uncle Edgar. That's the eerie part.
+1096|Who's been at my MOP?!
+1097|No idea. But the beard suits it. Honestly.
+1098|It looked so lonely! It's called Moppet now!
+1099|I was in bed. Ask the bed.
+1100|Library. Madam Pince locked me in at eight. And threw me out at nine.
+1101|Detention. With YOU. Don't you remember?!
+1102|I was studying. … Why are you laughing?
+1103|Quidditch practice. I was the ball.
+1104|In the hospital wing. One of my ears had grown over. It's better now.
+1105|I was in love. All evening. It's exhausting!
+1106|Owl post. My mother writes LONG letters.
+1107|I'm not saying anything without my house ghosts.
+1108|ME?! I'm telling my mother! And she's louder than you!
+1109|Innocent! INNOCENT! I've always wanted to shout that!
+1110|Crime scene: %s.
+1111|in the courtyard
+1112|in the corridor
+1113|Inspector Filch: 
+1114|8 Sickles, standing (wrong accusation: trouble)
+1115|%s Secure three clues (for the smell you need Mrs. Norris), then question five suspects, measure their shoes and sniff at them. The culprit matches ALL the clues. And listen: whoever knows too much was there. Solved so far: %d.
+1116|Examine the crime scene
+1117|[b]A case for Filch![/b]\n[font_size=18]%s – somebody has been up to mischief %s.[/font_size]
+1118|FILCH SMELLS\nOF PHISH
+1119|Measure the shoe print
+1120|Shoe size [b]%d[/b].
+1121|Tiny. A dwarf. Or a first-year. Same thing.
+1122|Average. Like half the SCHOOL.
+1123|Enormous! That's not a shoe, that's a BOAT!
+1124|Pick up the thread of wool
+1125|A thread from a scarf: [b]%s[/b].
+1126|From a scarf. I was washing scarves before you were even knitted.
+1127|Mrs. Norris smells: [b]%s[/b].
+1128|%s  (clue %d/3)
+1129|All clues secured. Now the suspects: [b]question[/b] them, [b]measure their shoes[/b], sniff at them with [b]Mrs. Norris (Q)[/b]. You may accuse [b]twice[/b].
+1130| (suspect)
+1131|Nobody leaves the castle! … Well, nobody ever does. It's a boarding school.
+1132|Search the floor: Filch finds the [b]shoe print[/b] and the [b]thread[/b], only Mrs. Norris (Q) finds the [b]smell[/b].
+1133|: question
+1134|: sniff at
+1135|%s smells of [b]%s[/b].
+1136|Heehee! That tickles!
+1137|Er … good cat?
+1138|She's looking at me as if she knew EVERYTHING.
+1139|Not my shoes! There was something on them.
+1140|“Show me your shoes!”
+1141|“IT WAS YOU!” (accuse)
+1142|\nShoe size: %d
+1143|\nSmells of: 
+1144|Questioning: 
+1145|Show me your shoes! Both of them!
+1146|They've just been cleaned! Well … last year.
+1147|There's a hole in it. That's on purpose.
+1148|Please don't smell them.
+1149|Size %d. Noted.
+1150|YOU! It was you! … Hang on. I haven't got all the evidence yet. First the clues, then the shouting.
+1151|Shoe size %d! A thread from %s! And you smell of %s! IT WAS YOU, %s!
+1152|Take them away! … Oh, right. That's my job.
+1153|Four weeks' detention. With a toothbrush.
+1154|Elementary, my sweet. ELEMENTARY.
+1155|Case solved
+1156| (at the second attempt)
+1157|Inspector Filch
+1158|The evidence doesn't fit. Filch takes another look at his note. Then at the note under the note.
+1159|While Filch is still shouting, the real culprit strolls into the Great Hall, whistling.
+1160|False accusation
+1161|Case unsolved. It was: [b]%s[/b].
+1162|[b]%s[/b]\nHouse: %s · Shoe: %s · Smell: %s\n[font_size=16]
+1163|Challenge Crookshanks
+1164|Tomcat off the lead!
+1165|Crookshanks has left a mouse outside the office door for Mrs. Norris.
+1166|Miss Granger's cat. Ginger, broad, bandy-legged, a face as if he'd run into a wall. Only for Mrs. Norris [Q]: go over and challenge him to a race through corridor and courtyard.
+1167|\nWins: %d · Best time: %.1f seconds.
+1168|4 to 8 Sickles (one win a day)
+1169|A TOMCAT. No lead, no tag, no NOSE.
+1170|Owner: Granger, H. Breach of paragraph seventeen: animals in the corridor!
+1171|The cat looks at Filch first. Then at Mrs. Norris. Then at Filch again.
+1172|THAT is COMPLETELY different!
+1173|He gets closer every day. He can smell the biscuit. … There. And now CLEAR OFF.
+1174|Have her home by ten. Understood?!
+1175|If you hurt her, I'll turn you into a muff.
+1176|Why are you staring at Weasley's rat like that? It's twelve years old. Rats live to be three. … Hang on.
+1177|You look at me like McGonagall does.
+1178|I know where you live. Gryffindor Tower. Don't know the password. YET.
+1179|Red hairs all over the corridor. Two Weasleys or one cat.
+1180|Hands off my sweet. Paws. PAWS off.
+1181|Translation: “This is MY corridor, fatso.”
+1182|=
+1183|Translation: “Prove it. Through the courtyard, round the garden and back. The loser washes in public.”
+1184|Race against Crookshanks?
+1185|On your paws!
+1186|Eleven gates through corridor and courtyard. Just follow the golden arrow.\nRun with Shift – there isn't enough breath for all of it.
+1187|[font_size=44][b]MIAOW![/b][/font_size]
+1188|Race abandoned. Crookshanks washes himself pointedly.
+1189|[b]Gate %d of %d[/b] · %.1f s\n%s
+1190|Crookshanks has finished!
+1191|You're in the lead
+1192|Crookshanks is in the lead
+1193|Neck and neck
+1194|%.1f seconds. Crookshanks was faster.
+1195|Mrrrr. (The floor was freshly mopped.)
+1196|[b]You won![/b] %.1f seconds%s
+1197| · new best time
+1198|Filch had bet on you
+1199|THAT'S my cat! Did you SEE that?! Granger! Your carpet LOST!
+1200|Mrrp. (Luck. Pure luck.)
+1201|Mrrp. Meow.
+1202|Translation: “You're fast. For somebody who lives with a human.”
+1203|Translation: “He lives with ME.”
+1204|Crookshanks nods. Among cats that is either a wedding or a truce. From now on he brings a mouse every day.
+1205|Plaster is trickling off the wall in the [b]corridor[/b]. Odd. That wasn't there yesterday.
+1206|Examine the crack in the wall
+1207|That's not a crack. That's a CUT. Somebody has been sawing at the wall. At MY wall.
+1208|And what's this? A note …
+1209|Note in the masonry
+1210|“Pillar 3 of 12 – done.”
+1211|Signature: a curly [b]L[/b]. The paper smells of expensive hair oil.\n\n[i]Mrs. Norris is already sniffing. Follow the trail with her![/i]
+1212|Wall patched up
+1213|Scratch behind the armour
+1214|Pick up the scent (hair oil …)
+1215|Mrs. Norris finds a letter
+1216|“Malfoy & Partners – Real Estate since 1066”
+1217|“As soon as the castle is considered [b]derelict[/b], the governors will buy it back for one Galleon.\nPlanned: car park for 4000 brooms, wellness temple, discount store.\nKeep sawing. At night. – L.M.”\n\n[i]A letter isn't proof. Catch him in the act – at night, in the corridor.[/i]
+1218|There's a quiet [b]sawing[/b] sound from the corridor … Lantern off ([b]L[/b]), sneak ([b]C[/b]) and watch.
+1219|Hm? Was that something?
+1220|Who's there?
+1221|Draco? Is that you again?
+1222|… just a rat.
+1223|Watch Lucius Malfoy: [b]%d%%[/b] (don't get caught!)
+1224|FILCH! I … am merely checking the structure. On behalf of the governors. Naturally.
+1225|At midnight? With a SAW?
+1226|You got caught. He'll be back tomorrow night – be more careful then: lantern off, sneak, keep your distance.
+1227|(whispers) Lucius Malfoy. Sawing at the pillar. In person. With dragon-hide gloves.
+1228|(whispers) I saw that, my sweet. With these eyes. Now they'll all believe me.
+1229|(very quietly) Mrrr.
+1230|Evidence complete! Decide at the [b]desk[/b] what to do with it.
+1231|There. Pillar 4. Done for today.
+1232|The conspiracy: what to do with the evidence?
+1233|To Dumbledore – save Hogwarts, officially
+1234|Blackmail Lucius – make him vote for the cat (risky)
+1235|Sell it to the Daily Prophet – money and headlines
+1236|A letter from Malfoy & Partners and what Filch saw: Lucius saws at the pillars at night so that the castle will be declared derelict.
+1237|A car park. For brooms. In Hogwarts.
+1238|Argus, today you have done this school a greater service than any Prefect in a hundred years.
+1239|I was only counting my walls, Professor.
+1240|Lucius will have some explaining to do to the governors. And for Mrs. Norris I shall put in a particularly good word.
+1241|Conspiracy exposed – Dumbledore owes you one
+1242|Mr. Malfoy. I've got a letter here. And very good eyes.
+1243|… What do you want, Squib?
+1244|A vote. For the cat. And you never saw at my pillars again.
+1245|You will regret this, Filch. Some day.
+1246|Lucius Malfoy blackmailed – he's voting for the cat
+1247|Blackmailed the richest man on the Board
+1248|Lucius takes his revenge: tomorrow there'll be an [b]inspection[/b]. Unannounced. Of course.
+1249|Daily Prophet
+1250|“CARETAKER SAVES HOGWARTS!”
+1251|“Squib exposes sawing scandal – Malfoy: ‘I was only checking the structure’”\nBelow it a photo of Filch. He looks as if he'd bitten into a lemon. He's smiling.
+1252|Fee from the Daily Prophet
+1253|“Filch was in the PAPER!”
+1254|Sawing scandal in the Daily Prophet – the governors look stupid
+1255|The cat stays.
+1256|Hold the hearing again
+1257|Ten points to the Caretaker House.
+1258|[font_size=52][b]Filch[/b][/font_size]\n[font_size=26]Seven Years of Hogwarts[/font_size]\n
+1259|Starring
+1260|Caretaker. Photogenic since never.
+1261|as herself, her granddaughter and (briefly) Mister Norris
+1262|refuses to be credited. PEEVES! PEEVES! PEEVES!
+1263|still treads mud in
+1264|=
+1265|graded these credits “Poor”
+1266|Coconuts: private
+1267|knew all of it beforehand. Didn't say anything.
+1268|=
+1269|Decree no. 130: these credits are forbidden
+1270|Supporting role
+1271|The troll
+1272|Smell: genuine
+1273|=
+1274|Staircases
+1275|did all their own turns
+1276|Suits of armour
+1277|really did fall over like that
+1278|Soft soap
+1279|Mrs. Skower's All-Purpose Magical Mess Remover
+1280|Your seven years
+1281|things confiscated
+1282|Sickles in the pillow
+1283|Too many times
+1284|passed out and got up again
+1285|badges awarded to himself
+1286|times heard “thank you”
+1287|With thanks to
+1288|=
+1289|MIT licence · godotengine.org/license
+1290|=
+1291|Base bodies of the characters · CC0
+1292|=
+1293|Walking, running, limping · CC BY-NC 4.0
+1294|=
+1295|Stone, wood, plaster and dirt · CC0
+1296|=
+1297|Speech output · Thorsten, Karlsson, Kerstin, Eva K,\nPavoque (CC BY-NC-SA 4.0)
+1298|=
+1299|Fonts · OFL / Apache
+1300|\n\n[font_size=19][color=#b9ab90]A private fan project without any income.\nThe world belongs to J. K. Rowling and Warner Bros.\nThe dirt belongs to Filch.[/color][/font_size]\n
+1301|\n[font_size=19][color=#b9ab90]No first-years were harmed\nin the making of this game.\nSadly, says Filch.[/color][/font_size]\n
+1302|Sweep up the popcorn
+1303|Pick up a pennant
+1304|Collect a Butterbeer bottle
+1305|Pick up a lost tooth (yuck)
+1306|Pick up broken Omnioculars
+1307|Tear down the “Potter for President” poster
+1308|Back to the castle
+1309|Swept the stands
+1310|Madam Hooch nods approvingly
+1311|All clean. Until the next match. So: the day after tomorrow.
+1312|%d things left under the stands.
+1313|It's [b]Quidditch[/b] today! There's a lot of litter under the stands (pitch gate in the east) – 8 Sickles.
+1314|THROAT GONE.\nWho's refereeing today?\n– Hooch
+1315|“Throat gone. Who's refereeing? – Hooch”: be the referee
+1316|Nobody's playing right now.
+1317|[i]From up in the stands: “Go, dragon, burn Harry, I WANT MEAT!”[/i]

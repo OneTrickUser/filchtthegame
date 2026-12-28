@@ -7,7 +7,7 @@
 #   uebersetzen.py stand                → Fortschritt je Datei
 import re, sys, os, json, glob
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); E = os.path.join(D, "..", "docs", "englisch"); J = os.path.join(E, "en.json")
-AUS = {"dev.gd", "reisetest.gd", "start.gd"}
+AUS = {"dev.gd", "rig.gd", "schach_regeln.gd", "reisetest.gd", "start.gd"}
 LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 def teile(src):            # (Code/Text, istText) – Kommentare überspringen
     i = 0; n = len(src); out = []; a = 0
