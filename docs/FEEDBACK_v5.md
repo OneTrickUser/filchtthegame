@@ -31,7 +31,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] B6 Geräusch Rüstungsteil einsetzen: zu laut und unpassend; wird überall benutzt → bessere, verschiedene Geräusche. Alle Effekte etwas leiser.
 - [x] B7 Treppenhaus-Bilder: weniger reine Köpfe; Landschaften, Szenen mit Personen, Abwechslung.
 - [ ] B8 Eingang zu Dumbledores Büro: Bild überlappt mit der Tür; soll viel eindrucksvoller sein.
-- [ ] B9 Troll bricht durch die Wand: oben mehr Wand mitnehmen oder er bückt sich.
+- [x] B9 Troll bricht durch die Wand: oben mehr Wand mitnehmen oder er bückt sich.
 - [x] B10 Lampen stehen auf dem Weg draußen → an den Rand.
 - [x] B11 Geheimgang Statue: statt Tunnel dahinter ein Loch in Größe des Sockels mit Leiter. Alle Gang-Animationen auf Sinn prüfen.
 
