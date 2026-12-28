@@ -60,7 +60,7 @@ func _process(_dt: float) -> void:
 	if not laeuft:
 		return
 	cam.environment = eigen if eigen else _umgebung(haupt)
-	cam.cull_mask = haupt.cull_mask
+	cam.cull_mask = haupt.cull_mask if versatz == Vector3.ZERO else Sicht.maske(e.y + versatz.y)      # die Bühne liegt in einer anderen Sichtebene
 	cam.global_transform = Transform3D(dreh, dreh * Vector3(e.x, e.y, ebene + tief) + versatz)
 	cam.set_frustum(fenster.size.y, Vector2(c.x - e.x, c.y - e.y), maxf(0.06, tief + 0.02), 40.0)
 

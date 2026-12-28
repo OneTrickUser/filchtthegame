@@ -22,6 +22,10 @@ func _dazu(n: Node) -> void:
 static func bereich(y: float) -> int:
 	return 0 if y < -150.0 else (1 if y < -5.5 else (2 if y < 100.0 else (3 if y < 300.0 else 4)))
 
+# was eine Kamera in dieser Höhe sieht: Bewegliches und ihren Bereich, nie die ausgeblendete Figur (Ebene 18, Kamera zu nah)
+static func maske(y: float) -> int:
+	return ((0xFFFFF & ~(0x1F << EBENE_0)) | (1 << (EBENE_0 + bereich(y)))) & ~(1 << 18)
+
 func faktor() -> float:
 	return [90.0, 130.0, 170.0][int(g.settings.v.quality)] if g.settings else 170.0
 
@@ -47,9 +51,7 @@ func _process(_dt: float) -> void:
 			_ebene(n)
 	var cam := get_viewport().get_camera_3d()
 	if cam:
-		var b := bereich(cam.global_position.y)
-		var ma := (0xFFFFF & ~(0x1F << EBENE_0)) | (1 << (EBENE_0 + b)) if g.castle != null else 0xFFFFF
-		ma &= ~(1 << 18)             # ausgeblendete Figur (Kamera zu nah)
+		var ma := maske(cam.global_position.y) if g.castle != null else 0xFFFFF & ~(1 << 18)
 		if cam.cull_mask != ma:
 			cam.cull_mask = ma
 
