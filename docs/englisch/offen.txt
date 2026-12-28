@@ -1,111 +1,93 @@
+## annex.gd
+1|Der Uhrenturm
+2|Uhrenturm
 ## erfolge.gd
-1|Klein, schwarz, watschelt
-2|Den Dieb des Ehrenpokals gefangen. Kopfüber.
-## akte.gd
-3|Schulbeirat:\nBeschwerden über Katzen hier
-## werwars.gd
-4|im Klassenflur
-5|unten im Treppenhaus
-6|Im Pokalzimmer fehlt der Ehrenpokal des Schulbeirats. Lucius Malfoy weiß schon, wer es war: die KATZE. Filch weiß es besser. Er weiß nur noch nicht, was.
-7|Drei Spuren im Pokalzimmer. Was passt NICHT zu Mrs. Norris?\n\n%sKratzer an der Vitrine\n%sAbdrücke im Staub (das muss Mrs. Norris [Q] selbst vergleichen)\n%sein Haarbüschel am Regal
-8|Der Pokal ist nicht das Einzige, was fehlt. Drei Schüler vermissen auch etwas:\n
-9|Klein, schwarz, watschelt und nimmt nur, was glänzt. Und im Pokalzimmer kriecht auf einmal Hagrid unter den Vitrinen herum. Zufall?
-10|Ein Niffler! So geht's:\n\n1. Mrs. Norris [Q] vor sein [b]Loch[/b] in der Wand setzen.\n2. Mit Filch den [b]Köder[/b] polieren.\n3. Weg vom Köder, [C] schleichen, stillhalten.\n4. Wenn er am Pokal ist: zupacken. Er wird zum Loch rennen.
-11|Es war ein Niffler. Und in seinem Beutel lag der Siegelring von Lucius Malfoy. Darüber wird in der Verhandlung noch zu reden sein.
-12|Wer war es wirklich?
-13| (%d von 5)
-14|15 Sickel und ein Beweis gegen Malfoy
-15|Leeren Platz ansehen
-16|Kratzer untersuchen
-17|Pfote danebenlegen
-18|Haarbüschel untersuchen
-19|Abdrücke im Staub ansehen
-20|Zum Vergleichen brauch ich eine ECHTE Pfote. Meine Süße? [Q]
-21|Hagrid ansprechen
-22|Köder polieren, bis er blitzt
-23|Ehrenpokal des Schulbeirats\ngestiftet von L. Malfoy
-24|Der Ehrenpokal. WEG. Und da klebt ein Zettel.
-25|„Die Katze war es. Man hat sie gesehen. Der Fall kommt zu den Akten. Hogwarts, den 3. – L. Malfoy“
-26|Den Dritten? Heute ist der VIERTE. Und gestern Abend hab ich ihn noch poliert.
-27|Ich weiß, meine Süße. Du klaust keine Pokale. Du haarst nur rein.
-28|Wer war es dann WIRKLICH? Irgendwer hat hier Spuren gelassen. Das tun sie immer. Ich wische sie ja weg.
-29|[b]Wer war es wirklich?[/b]\n[font_size=18]Drei Spuren sichern: Kratzer, Abdrücke, Haare.[/font_size]
-30|Vier Krallen. Dick wie Löffelstiele.
-31|Meine Süße kratzt FEINER. Das kann ich beweisen. Ich hab's auf beiden Armen.
-32|Mrs. Norris legt ihre Pfote neben den Abdruck. Er ist dreimal so breit. Sie sieht beleidigt aus.
-33|Passt nicht. Und die Zehen zeigen nach AUSSEN. Der läuft wie eine Ente.
-34|Schwarz. Weich. Riecht nach Erde und … nach Kleingeld.
-35|Mrs. Norris ist grau. Und sie riecht nach Mrs. Norris.
-36|Spuren: %d von 3
-37|Dicke Krallen, Entenfüße, schwarzes Fell. Das war KEINE Katze. Das war auch kein Schüler. Bei Goyle bin ich mir nicht sicher.
-38|Apropos. Seit gestern jammern hier drei Leute, dass ihnen etwas fehlt. Die hör ich mir an.
-39|[b]Drei Zeugen:[/b] Goyle (Kerker), Hermine Granger (Klassenflur), Cedric Diggory (Treppenhaus)
-40|%s befragen
-41|Name, Haus, was fehlt?
-42|Meine Gürtelschnalle. Gold. Die Hose rutscht.
-43|Das SEHE ich. Wer war das?
-44|Ein Monster. SO groß!
-45|Goyle hebt beide Arme. Die Hose nutzt die Gelegenheit.
-46|Zeig das noch mal. Ohne Arme.
-47|… So groß wie ein Schuh. Aber es hat GEGUCKT.
-48|Mein silbernes Lesezeichen! Es lag IM Buch, Mr. Filch. Auf Seite 394.
-49|Ein kleines Tier. Schwarz. Es hat eine Schnauze wie ein Schnabel, und es watschelt. Es hat das Buch danach wieder ZUGEKLAPPT.
-50|Ein Dieb mit Manieren.
-51|Es steht bestimmt in der Bibliothek, was das ist! Ich könnte …
-52|Guten Tag, Mr. Filch! Schön, dass Sie sich kümmern.
-53|… Was soll das? Warum bist du NETT?
-54|Die Taschenuhr von meinem Dad ist weg. Da war so ein kleines Ding. Es hat sie sich in den BAUCH gesteckt.
-55|Gefressen?
-56|Nein, eingesteckt. Wie in eine Tasche. Und dann war es ins Pokalzimmer unterwegs. Es hat gestrahlt vor Glück.
-57|Zeugen: %d von 3
-58|Klein. Schwarz. Watschelt. Nimmt nur, was glänzt, und steckt es sich in den Bauch.
-59|Bei so etwas gibt es in diesem Schloss genau EINEN, den man fragen muss. Und der ist leicht zu finden. Man folgt dem Schuldbewusstsein.
-60|[b]Jemand Großes[/b] kriecht im Pokalzimmer unter den Vitrinen herum.
-61|Suchen Sie etwas?
-62|Ich? Nö. Nur meine … äh … Handschuhe.
-63|Haben Ihre Handschuhe zufällig schwarzes Fell und einen Schnabel?
-64|… Sin' warme Handschuhe.
-65|HAGRID.
-66|'n Niffler, na gut! Der is' mir aus'm Kasten. Ganz lieber Kerl! Der will nur alles haben, was glitzert.
-67|Meine Katze soll verurteilt werden. Für IHREN Handschuh.
-68|Oh. Oh nein. Die arme Katz.
-69|Passen Se auf: Der hat hier irgendwo 'n Loch. Setzen Se die Katze davor. Dann was Blankes hinstellen, blitzblank, und mucksmäuschenstill sein.
-70|Blitzblank kann ich. Mucksmäuschenstill kann ich auch. Wo waren Sie bloß mein ganzes Leben?
-71|… Nebenan?
-72|[b]Der Niffler:[/b] Mrs. Norris [Q] vor sein Loch setzen, dann mit Filch den Köder polieren. Schleichen [C] und warten.
-73|Blitzblank. Fast zu schade für einen Dieb.
-74|Da kann man sich drin rasieren. Wenn man will.
-75|Noch mal polieren. Ich beschwer mich nicht.
-76|Der Niffler traut sich nicht. Weg vom Köder, [C] schleichen oder stillstehen.
-77|Er hat dich gehört!
-78|[i]schmatz[/i]
-79|Der Köder ist weg! Beim nächsten Mal zupacken, solange er am Pokal ist.
-80|Mrs. Norris versperrt das Loch! Jetzt zupacken!
-81|Er ist an Mrs. Norris vorbeigeschlüpft. Noch mal!
-82|Er hat mich ANGELÄCHELT. Frechheit.
-83|Aus dem Beutel gefallen
-84|Er rennt zum Loch!
-85|Er rennt zum Loch! Da müsste Mrs. Norris [Q] sitzen …
-86|Gürtelschnalle. Lesezeichen. Taschenuhr. Percys Abzeichen. Und da ist der POKAL!
-87|Der Niffler hängt kopfüber und macht ein unschuldiges Gesicht. Es klimpert noch einmal.
-88|Und ein … Siegelring? „L. M.“
-89|Was macht der Ring vom Schulbeiratsvorsitzenden NACHTS in meinem Pokalzimmer?
-90|Du hast recht, meine Süße. Der wollte den Pokal selber holen und dir in die Schuhe schieben. Den Zettel hatte er schon fertig. Und dann war der Kleine hier SCHNELLER.
-91|Den Ring heb ich auf. Für die Verhandlung.
-92|Da is' er ja! Hat er sich benommen?
-93|Er hat ein Schloss ausgeraubt.
-94|Is' halt fleißig. Komm her, mein Kleiner. … Gib die Knöpfe wieder her. GIB SE HER.
-95|Finderlohn: Schnalle, Lesezeichen, Uhr, Abzeichen, Pokal
-96|Es war ein Niffler. Und Malfoys Ring war auch da
-97|Der Hausmeister hat etwas ZURÜCKGEGEBEN
-98|Und der Ehrenpokal des Schulbeirats! GESTOHLEN! Von DIESER KATZE!
-99|Ihre Anzeige ist vom Dritten. Der Pokal war aber erst am VIERTEN weg.
-100|… Ich bin ein vorausschauender Mensch.
-101|Und das hier lag auch dabei. Ein Siegelring. „L. M.“ Nachts. In MEINEM Pokalzimmer.
-102|Den habe ich dort … verloren. Beim … Staubwischen.
-103|Aus Hagrids Mantel klettert etwas Kleines, Schwarzes auf den Richtertisch. Es nimmt den Ring. Dann nimmt es Malfoys Manschettenknöpfe.
-104|Das … das ist MEIN … NEHMEN SIE ES WEG!
-105|Hem, hem. Meine BROSCHE!
-106|'tschuldigung. Der is' noch in der Ausbildung.
-107|Ein gründlicher Zeuge. Er nimmt es sehr genau. Genau genommen nimmt er alles.
-108|DAS ist der Dieb. Und meine Katze hat ihn GESTELLT. Fürs Protokoll!
+3|Die Zeit läuft
+4|Die Turmuhr repariert. Sie geht jetzt genau so falsch, wie du es willst.
+## orte.gd
+5|Tick. Tack. Ganz oben, neben der fetten Dame.
+6|Zwölf Meter Pendel. Und seit 1931 hat keiner die Spinnweben … hm. Das wäre dann ich.
+## uhrturm.gd
+7|große
+8|SCHWINGT!\nErst gucken, dann gehen. – A. P. 1931
+9|Der Uhrenturm. Seit 1971 war da keiner oben. Außer der Zeit. Und die geht nach.
+10|Stell die Zeiger. Auf der Taschenuhr ist es vier Uhr.
+11|Wirf das Uhrwerk an der Seiltrommel an.
+12|Zahnräder: %d von 3 gefunden, %d eingesetzt · Geölt: %d von 3
+13|Die Uhr steht
+14|18 Sickel und die Uhrzeit
+15|Der Uhrenturm, Tür auf der Südgalerie im Treppenhaus (oben, neben der fetten Dame). Drei Zahnräder fehlen: eins liegt [b]unter dem Pendel[/b] (ducken!), eins hat eine Dohle ins Nest geschleppt (Sache für [b]Mrs. Norris[/b]), auf einem fährt jemand Karussell.\n
+16|Turmuhr aufziehen
+17|4 Sickel (täglich)
+18|Jeden Tag eine Umdrehung Verantwortung: die Kurbel an der Seiltrommel, ganz oben im Uhrenturm.
+19|Mittleres Zahnrad aufheben
+20|Vierzig Zähne. Mehr als ich.
+21|Zahnrad aus dem Nest stupsen
+22|Ölkanne mitnehmen
+23|„Pringles Feinstes, 1931“. Riecht auch so.
+24|Leere Achse
+25|Lager ölen
+26|Trink, alte Dame. Ist gut für die Gelenke.
+27|Meine Knie nehmen auch noch einen Schluck.
+28|So. Jetzt quietscht hier nur noch einer. Ich.
+29|Uhrwerk anwerfen
+30|Zeiger stellen
+31|Zwanzig Jahre geht die Turmuhr elf Minuten nach. Und seit heute früh steht sie.
+32|Jetzt kommen vierhundert Kinder zu spät und sagen: „Die UHR, Mr. Filch!“
+33|Das Pendel schwingt noch. Aus Trotz. Das gefällt mir.
+34|Aber da fehlen Zahnräder. DREI. Und wer kichert da?
+35|Das Pendel hängt tief: darunter [b]schleichen[/b] (ducken). Oben auf der Brücke [b]warten[/b], bis die Stange weg ist.
+36|Mrs. Norris hat das [b]kleine Zahnrad[/b] heruntergestupst. 
+37|Die Dohle ist ausgeflogen. Einkaufen, vermutlich. Bei UNS.
+38|Und zwei Eier lässt sie einfach so … Nein. Die bleiben liegen. Wir sind ja keine Unmenschen.
+39|Zahnrad festhalten
+40|Peeves anfauchen
+41|Iiih, Krallen! Nicht in die SPEICHEN!
+42|Falsche Richtung! Andersrum! JUHUUU!
+43|Das ist kein KARUSSELL! Das ist die ZEIT!
+44|HAB ICH DICH! Absteigen! Und zwar SOFORT!
+45|Zu spät, zu spät! Filchi hat KEINE ZEIT mehr! Hihihi!
+46|Raus aus meinem Turm! Sonst … sonst stell ich dich fünf Minuten VOR!
+47|Das [b]große Zahnrad[/b] trägst du vor dem Bauch. Ab nach oben! 
+48|Das %s Zahnrad  (%d Zähne)
+49|Zwischen dem Antrieb und dem nächsten Lager ist nur wenig Platz.
+50|Die mittlere Achse. Links eng, rechts weit.
+51|Die letzte Achse, mit der langen Welle nach vorn. Hier passt etwas Großes hin.
+52|Welches Rad kommt hierhin?
+53|Noch mal nachdenken
+54|Zu groß. Das klemmt.
+55|Zu klein. Das greift nirgends.
+56|Klick. Als wär's nie weg gewesen.
+57|Sitzt. Passt. Wackelt. Hat aber Luft.
+58|Das war das letzte. Und jetzt ÖL.
+59|Sie läuft. SIE LÄUFT! Hörst du das, meine Süße? Tick. Tack. Tick.
+60|Mrr. Mrr. Mrr.
+61|Jetzt noch die Zeiger. Auf meiner Taschenuhr ist es genau vier.
+62|[b]%s / %s[/b]: Zeiger drehen  ·  [b]%s[/b]: einrasten\n[font_size=17]Taschenuhr: 4 Uhr. Du siehst das Zifferblatt von HINTEN.[/font_size]
+63|Vier Uhr. Fertig.
+64|Was heißt „von hinten“? … Oh. OH. Jetzt ist es draußen ACHT. Und ZWEI Klassen rennen zum Frühstück.
+65|Nein. Das sieht nur aus wie eine Uhrzeit.
+66|Die Uhr läuft. Wie genau soll sie gehen?
+67|Auf die Sekunde genau. Ordnung ist Ordnung.
+68|Fünf Minuten vor. Dann sind sie ALLE zu spät.
+69|Elf Minuten nach. Wie immer. Sie haben sich dran gewöhnt.
+70|Vierhundert Kinder und ein ganzes Kollegium richten sich ab jetzt nach dir.
+71|VIER UHR! AUF DIE MINUTE!
+72|WAS SAGST DU? ICH HÖR NUR GLOCKEN!
+73|Zum ersten Mal seit zwanzig Jahren war in Hogwarts jemand pünktlich. Es war Snape. Er war es schon immer.
+74|FÜNF MINUTEN VOR! AB HEUTE SIND SIE ALLE ZU SPÄT! ALLE!
+75|WAS? ICH HÖR NUR GLOCKEN!
+76|Am nächsten Morgen gab es vierundsechzig Strafarbeiten. Eine davon bekam Professor Trelawney.
+77|ELF MINUTEN NACH! WIE FRÜHER!
+78|Und die Kinder riefen: „Die UHR, Mr. Filch!“ Zum ersten Mal klang es fast wie ein Dankeschön.
+79|Die Turmuhr geht auf die Sekunde
+80|Die Turmuhr geht. Ein bisschen zu gut
+81|Die Turmuhr läuft wieder
+82|Turmuhr repariert
+83|Mrs. Norris hat die Turmuhr gerettet
+84|Aufgezogen. Die Zeit läuft. Meine auch.
+85|Noch ein Tag. Bitte sehr.
+86|Dreimal rum, wie jeden Morgen. Wenn ich das vergesse, ist IMMER vier Uhr.
+87|Turmuhr aufgezogen
+88|BONG. … Vier Uhr? Schon?
+89|AU! Es stand doch DRAN! „Erst gucken!“

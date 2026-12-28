@@ -21,6 +21,7 @@ const LISTE := [
 	["visite", "Sanfte Hände", "Vier verhexte Kinder verarztet. Freiwillig."],
 	["post", "Porto zahlt Empfänger", "Zehn verirrte Briefe zugestellt. Und einen elften."],
 	["glas3", "Grüner Daumen", "Gewächshaus drei versorgt. Alle Finger noch dran."],
+	["uhr", "Die Zeit läuft", "Die Turmuhr repariert. Sie geht jetzt genau so falsch, wie du es willst."],
 	["doppel", "Nur ein Kissen", "Du weißt, was aus dem Sofakissen geworden ist. McGonagall auch."],
 	["werwars", "Klein, schwarz, watschelt", "Den Dieb des Ehrenpokals gefangen. Kopfüber."],
 	["leumund", "Guter Ruf", "Vier Lehrer haben für Mrs. Norris unterschrieben. Freiwillig. Fast."],

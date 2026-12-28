@@ -19,6 +19,7 @@ const LISTE := [
 	["duell", "Schloss", "Duellierclub für Squibs", "Eine Besenkammer mit Mitgliedsliste.", "Ein Mitglied. Hundert Prozent Anwesenheit.", "duell", Vector3.ZERO, 0.0],
 	["chef", "Schloss", "Büro des Schulleiters", "Man muss einem Vogel aus Stein etwas Süßes sagen.", "Hundert Geräte, die ticken. Und keines davon ist ein Staubwedel.", "schulleiter", Vector3.ZERO, 0.0],
 	["schlaf", "Schloss", "Schlafsaal der Erstklässler", "Nur wer klein ist und vier Pfoten hat, kommt hinein.", "(Sie schnarchen. Einer spricht von Mrs. Norris. Gutes Kind.)", "schlafsaal", Vector3.ZERO, 0.0],
+	["uhr", "Schloss", "Der Uhrenturm", "Tick. Tack. Ganz oben, neben der fetten Dame.", "Zwölf Meter Pendel. Und seit 1931 hat keiner die Spinnweben … hm. Das wäre dann ich.", "uhr", Vector3.ZERO, 0.0],
 	["kueche", "Verborgenes", "Die Schlossküche", "Eine Birne, die kitzlig ist.", "Hundert Elfen. Und NIE hat einer erzählt, dass es hier warm ist.", "kueche", Vector3.ZERO, 0.0],
 	["wunsch", "Verborgenes", "Der Raum der Wünsche", "Dreimal vorbeigehen, wo nichts ist.", "Eine Besenkammer von der GRÖSSE. Ich glaub, ich muss mich setzen.", "wuensche", Vector3.ZERO, 0.0],
 	["schach", "Verborgenes", "Das Riesenschach", "Figuren, die größer sind als du.", "Zweiunddreißig Figuren. Und alle haben Staub hinter den Ohren.", "schach", Vector3.ZERO, 0.0],

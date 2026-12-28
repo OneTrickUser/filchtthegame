@@ -134,6 +134,7 @@ static func bauen(a: Annex) -> void:
 	Kranken.raum(a)
 	Eulerei.raum(a)
 	Gewaechshaus.raum(a)
+	Uhrturm.raum(a)
 
 # ---------------- Pokalzimmer ----------------
 const POKAL_REIN := Vector3(325.0, Y0, -11.7)
@@ -247,6 +248,7 @@ static func tueren(a: Annex) -> void:
 	Kranken.tueren(a)
 	Eulerei.tueren(a)
 	Gewaechshaus.tueren(a)
+	Uhrturm.tueren(a)
 	a.add_door(TOR, "Zu den Klassenzimmern", VOR, PI)
 	a.add_door(Vector3(279.0, Y0, 15.2), "Zum Korridor", Vector3(3.0, 0, -50.0) + Vector3(-0.4, 0, 0), -PI / 2)
 	a.add_door(Vector3(306.2, Y0, -26.0), "Ins Mädchenklo", Vector3(28.9, Y0, -18.2), -PI / 2)

@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["spitzen", "niffler", "doppel", "falle", "gewaechs", "eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["uhr", "spitzen", "niffler", "doppel", "falle", "gewaechs", "eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -544,6 +544,7 @@ static func material(nm: String) -> Material:
 				bg.shader = load("res://shaders/bleiglas.gdshader")
 				bg.set_shader_parameter("warm", 1.0 if nm == "Bleiglas" else 0.0)
 				m = bg
+			"Ei_Dohle": m = _s(Color(0.36, 0.52, 0.50), 0.55)
 			"Zifferblatt": m = _e(Color(0.85, 0.78, 0.6), Color(1.0, 0.8, 0.5), 0.9); m.roughness = 0.5
 			"Kuerbis": m = _p(Color(0.70, 0.34, 0.06), "painted_plaster_wall", 1.6, 0.62, 0.7)
 			"Stiel": m = _p(Color(0.3, 0.3, 0.12), "pine_bark", 3.0, 0.95)

@@ -42,6 +42,7 @@ const ROOMS := {
 	"kranken": { "r": Rect2(360, -20, 11, 20), "h": 5.6, "title": "Der Krankenflügel" },
 	"eulerei": { "r": Rect2(385, -20, 12, 12), "h": 11.0, "title": "Die Eulerei" },
 	"glas": { "r": Rect2(410, -19, 16, 10), "h": 9.0, "title": "Gewächshaus drei" },
+	"uhr": { "r": Rect2(545, -7, 14, 14), "h": 26.0, "title": "Der Uhrenturm" },
 	"verboten": { "r": Rect2(25, 25, 11, 17.5), "h": 4.6, "y": 15.0, "title": "Der verbotene Korridor" },
 }
 
@@ -1403,6 +1404,8 @@ func _build_stairs() -> void:
 	sign_text("3. Stock – Betreten verboten!", Vector3(28.0, 18.95, 23.85), PI, 28)
 	door_mesh(Vector3(34.0, 15.0, 23.94), PI, 1.3, 2.3, "astro")
 	sign_text("Astronomieturm", Vector3(34.0, 17.9, 23.85), PI, 28)
+	door_mesh(Vector3(12.6, 20.0, -9.94), 0.0, 1.3, 2.3, "treppen")
+	sign_text("Uhrenturm", Vector3(12.6, 22.9, -9.85), 0.0, 28)
 	# Porträts dicht an dicht in wildem Durcheinander (große zuerst, kleine füllen die Lücken) – aber nie über
 	# Fackeln, Türen, Konsolen oder Galerieböden. Jede Fläche: [Wand, u von, u bis, y von, y bis], u = z bzw. x
 	var rng := RandomNumberGenerator.new()
@@ -1506,7 +1509,7 @@ func _turm() -> void:
 		add_child(ol)
 
 func _turm_sperren(zu: Dictionary) -> void:
-	zu.s.append(Rect2(8.0, 18.2, 30.0, 2.9)); zu.s.append(Rect2(21.2, 20.0, 3.6, 4.4)); zu.s.append(Rect2(17.4, 21.6, 1.2, 2.4)); zu.s.append(Rect2(27.4, 21.6, 1.2, 2.4))
+	zu.s.append(Rect2(8.0, 18.2, 30.0, 2.9)); zu.s.append(Rect2(11.4, 20.0, 2.4, 3.4)); zu.s.append(Rect2(21.2, 20.0, 3.6, 4.4)); zu.s.append(Rect2(17.4, 21.6, 1.2, 2.4)); zu.s.append(Rect2(27.4, 21.6, 1.2, 2.4))
 	zu.w.append(Rect2(-10.0, 18.2, 15.7, 2.9)); zu.w.append(Rect2(-2.6, 21.6, 1.2, 2.4))
 	zu.o.append(Rect2(-10.0, 19.3, 4.2, 1.8)); zu.o.append(Rect2(7.6, 23.2, 16.4, 2.9)); zu.o.append(Rect2(11.4, 26.6, 1.2, 2.4)); zu.o.append(Rect2(19.4, 26.6, 1.2, 2.4)); zu.o.append(Rect2(14.4, 25.0, 3.2, 4.0))
 	zu.n.append(Rect2(32.6, 24.2, 5.4, 1.9)); zu.n.append(Rect2(35.0, 25.0, 2.6, 3.6))
