@@ -37,6 +37,7 @@ void vertex() {
 			l *= mix(0.25, 1.0, smoothstep(bein.x * 0.7, bein.x * 1.1, p0.y + smoothstep(-0.30, -0.40, p0.z))) * mix(1.0, 0.28, smoothstep(hals.y + 0.04, hals.y + 0.12, p0.z));
 			if (art == 1) { l *= mix(1.0, 1.9, smoothstep(-0.33, -0.48, p0.z)); }
 			else { l *= mix(1.0, 0.2, smoothstep(0.29, 0.33, p0.y)); }
+			l *= smoothstep(0.010, 0.028, distance(vec3(abs(p0.x), p0.y, p0.z), art == 1 ? vec3(0.032, 0.553, 0.392) : vec3(0.036, 0.283, 0.185)));      // Augen frei
 			l *= smoothstep(26.0, 9.0, length((MODELVIEW_MATRIX * vec4(v, 1.0)).xyz));
 		}
 		vec3 zug = vec3(0.0, -0.5, -1.0); zug -= NORMAL * dot(zug, NORMAL);
