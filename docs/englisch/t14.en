@@ -1,0 +1,233 @@
+1|Beneath the Trapdoor · Devil's Snare
+2|Beneath the Trapdoor · Flying Keys
+3|Beneath the Trapdoor · The Chessboard
+4|Beneath the Trapdoor · The Other Troll
+5|Beneath the Trapdoor · Seven Bottles
+6|Beneath the Trapdoor · Hall of the Mirror
+7|To the Last Crumb
+8|Tidied up beneath the trapdoor. Professor Quirrell fits in a biscuit tin.
+9|Lure the Devil's Snare into the trough
+10|Catch your own keys
+11|Stack the chess pieces
+12|Mop around the troll
+13|Sort out Snape's bottles
+14|Sweep the hall of the mirror
+15|Big Clean Beneath the Trapdoor
+16| (%d of 6)
+17|40 Sickles and a biscuit tin
+18|Third floor, behind “No entry”. Three children and a professor went after the Philosopher's Stone, and NOBODY tidied up. Six chambers await: snare, keys, chess, troll, bottles, mirror.\n
+19|[i]All clean. Except for what's in the tin.[/i]
+20|[b]Next up:[/b] %s.
+21|Down the trapdoor (Fluffy is on walkies)
+22|Down the trapdoor (big clean)
+23|Three floors down, through a trapdoor, onto a PLANT. And nobody mentioned a LADDER. I had to bring my own.
+24|[b]%s[/b]  (chamber %d of 6)\n[font_size=16]%s[/font_size]
+25|Lantern off (L): in the dark it creeps towards you. Stand so that the trough is in between. In the trough: %d of 5.
+26|Jingle your keyring in the middle, then grab. Caught: %d of 5.
+27|Carry each fragment to the right plinth, bottom piece first. Standing: %d of 3.
+28|Mop up the puddles while he snores. When he stops: [b]keep still[/b]. %d to go.
+29|Read Snape's note and drink the right bottle: one lets you through the black fire.
+30|Sweep up the ash. %d heaps to go.
+31|Devil's Snare
+32|Flying Keys
+33|The Chessboard
+34|The Other Troll
+35|Seven Bottles
+36|Back: 
+37|to the snare
+38|to the keys
+39|to the chessboard
+40|to the troll
+41|to the bottles
+42|Next (first: %s)
+43|The plant first. Or it'll be growing in my corridor by Easter.
+44|Locked. The key is flying about in here somewhere. FLYING.
+45|I'll leave no stone unturn… no, wait. That's exactly it. Stone on stone.
+46|Mop first. I'm not walking on in THESE shoes.
+47|Fire. Black fire. It isn't even WARM, it's just spiteful.
+48|Keys. With WINGS. Who comes up with these things?
+49|Hold on. HOLD ON. I know that one. That's my broom cupboard key! I've been looking for it since 1974! THEY'VE BEWITCHED MY KEYS!
+50|A chessboard. As big as my office. Bigger. And nobody's put the pieces away.
+51|Put away? PUT AWAY?! My queen felled a WEASLEY! And then the boy went and declared CHECKMATE!
+52|And who clears up the rubble?
+53|… Thou hast a strong back. I thought as much.
+54|*sniff* … Oh. OH. Smells like the boys' toilets in August.
+55|Ffft.
+56|A TROLL. ANOTHER troll. This one's asleep. With his mouth open. And it's DRIPPING.
+57|At least the other one was in my dungeon. I knew where the bucket was.
+58|A table. Seven bottles. And there's a fire behind me. A purple one.
+59|(on a note) “To the cleaning staff. The bottles have got mixed up. Do try to manage THIS, at least.”
+60|He even sneers in writing.
+61|End of the line. No more doors. Just columns, a mirror and …
+62|WHO'S BEEN SMOKING IN HERE?!
+63|That's a lot of ash. Lid off the tin, out with the hand brush.
+64|At the table: read the note and pick a bottle. Every clue is true. They're arranged differently each visit.
+65|He's snoring: mop. He [b]goes quiet[/b]: hands off and stand still until he snores again.
+66|P. Sprout – please return!
+67|In you go. Good girl. And bring your friends.
+68|Two. Smells of soil, so it thinks it's home.
+69|Three. You're all so brave in the dark.
+70|Four. One more. The fat one. Naturally.
+71|It's got you! Lantern on (L)!
+72|Throttled
+73|LET GO! I'm not a trellis!
+74|Not the NECK! That's where my SCARF goes!
+75|I've had pupils who throttle harder! … Nearly.
+76|It's in. Shuns daylight, damp and grabs people without asking. Like a third-year.
+77|On we go. Something's fluttering up ahead.
+78|BROOM CUPBOARD! Since 1974! I had to KICK THE DOOR IN because of you!
+79|Desk, second drawer. My SANDWICH is in there! … From 1981.
+80|My bicycle lock! … I've never had a bicycle. Whose IS this?!
+81|Dungeon, cell three! Wasn't there still … oh, dear. Never mind.
+82|The big old one. With the bent wing. THAT's the one for the door. Someone else had their hands on that lately.
+83|Jingle the keyring
+84|GRAB IT!
+85|Hear that? Friends! Here, chick chick chick!
+86|Jingle, jingle. Homesick, are we?
+87|Come to Papa!
+88|Five of them. Back on the ring. And those wings come OFF once we're upstairs.
+89|… You may keep one.
+90|Pecked in the ear
+91|It PECKED me! In MY ear! With MY key!
+92|Too slow? Me?! It's got WINGS!
+93|STAND STILL! … Fly still. FLY STILL!
+94|knight
+95|Set the fragment in place (%s)
+96|Heave up the fragment (%s, %s)
+97|bottom piece
+98|middle piece
+99|top piece
+100|Put the fragment down
+101|Oof. My BACK. That's in NOBODY'S job description.
+102|Heavy as Goyle. Smells better.
+103|Just a stone, Argus. Just a … HRRGH … stone.
+104|That is a KNIGHT, thou mole! It does NOT belong there!
+105|That is a BISHOP! He does NOT go there!
+106|That is the QUEEN! Handle her POLITELY, and not over THERE!
+107|The HEAD goes on last! Is it otherwise with thee?
+108|First the FEET! Then the rest!
+109|My horse! It NEIGHS again!
+110|Majesty! Your crown sits crooked, but at least it SITS!
+111|The bishop! He squints. He did that before, too.
+112|My army stands! Thou hast earned a TITLE. I hereby name thee … a pawn.
+113|A PAWN?!
+114|Shouldst thou reach the other side, thou shalt become a queen.
+115|… I'm going through that door now. And I'm staying what I am.
+116|Mop up troll drool
+117|And now to the SOURCE: the troll. Clothes peg on the nose.
+118|Clothes peg on the troll's nose
+119|Clack.
+120|Snrrrk … wheeeeee … snrrrk … wheeeeee.
+121|Now he whistles. But he's DRY.
+122|Professor Quirrell's pet. The man really had no friends.
+123|Hrm? … (sniff)
+124|Snrrrrrk …
+125|Troll's sleep
+126|HE'S LISTENING! KEEP STILL!
+127|HRRROOAAR!
+128|Swatted away by the troll
+129|In his SLEEP! He beat me up in his SLEEP!
+130|With ONE hand. And then he rolled over.
+131|I was only MOPPING, you great lump!
+132|poison
+133|nettle wine
+134|big green
+135|round brown
+136|square blue
+137|pointed black
+138|slender brown
+139|twisted green
+140|tiny blue
+141|The %s bottle is %s.
+142|not poisoned
+143|not the way forward
+144|not the way back
+145|The %s and the %s bottle stand side by side and contain the same thing.
+146|The two bottles at either end contain the same thing.
+147|The two bottles at either end contain different things.
+148|Among the three bottles on the left there %s.
+149|is no poison
+150|is exactly one poison
+151|are exactly two poisons
+152|is nothing but poison
+153|Among the three bottles on the right there %s.
+154|is no nettle wine
+155|is exactly one nettle wine
+156|are both nettle wines
+157|Immediately to the left of every nettle wine stands a poison.
+158|He who would go forward must reach further left than he who would go back.
+159|He who would go forward must reach further right than he who would go back.
+160|The largest and the smallest bottle contain the same thing.
+161|The largest and the smallest bottle contain different things.
+162|In the middle stands something that will kill you.
+163|In the middle stands something that will merely make you drunk.
+164|[i]“To the cleaning staff. Three bottles contain poison (school strength), two nettle wine. One leads forward through the black fire, one back through the purple.\n
+165|Those who can think need no luck. Good luck. – S. Snape”[/i]
+166|Read Snape's note and choose a bottle
+167|%d: the %s one%s
+168|  (empty: %s)
+169|Seven bottles, from left to right
+170|Already had that one. Sadly.
+171|School strength
+172|Tastes of … sock. With a beard. *BURP*
+173|Green steam rises from Filch's ears. There is a faint whistle.
+174|Not half bad. Bit … my TONGUE! Where'th my TONGUE?!
+175|Oh, there it ith.
+176|I see three tables. And at every one of them Snape's laughing.
+177|*glug* … Oh. OH. 1962 vintage. North-facing slope.
+178|Professor Snape, you old connoisseur.
+179|Another one! To … to the WALLS. They always stand by you.
+180|You've got FOUR eyes, my sweet. All of 'em lovely.
+181|Cold. Like I've swallowed a snowman.
+182|The black flames duck. Then they go out, slightly offended.
+183|And the empties? NOBODY rinses them. Somebody does. Me.
+184|Not one sip of poison. Snape owes you
+185|Tingles. The purple fire's making way for me.
+186|Back. I can go BACK. I could do that before! There's a LADDER!
+187|Sweep the ash into the biscuit tin
+188|One dustpan full. And right in the middle, a BUTTON. Purple.
+189|Who burns clothes down here?
+190|Another dustpan full. With … half an eyebrow.
+191|Yes. I find that odd as well.
+192|A robe. A turban. And in between, the biggest heap of all. In the shape of …
+193|… Professor?
+194|Professor QUIRRELL? Where have you got to?
+195|… Ah. THERE you are.
+196|Filch takes off his cap. He isn't wearing one. He takes it off all the same.
+197|Well then. Lid on. It says “Shortbread”. You'd have liked that.
+198|Something cold drifts out of the empty turban, once around the columns and away through the keyhole.
+199|(very softly) … next … year …
+200|Is there a draught in here? There IS a draught. What do I always say: SHUT THAT TRAPDOOR.
+201|One more thing: [b]the mirror[/b]. There are fingerprints on it.
+202|That thing again. I'm not looking. I'm only CLEANING.
+203|In the mirror stands Filch. No wand, no robes. Just Filch, with a biscuit tin. He winks and slips something into his coat pocket.
+204|I didn't wink.
+205|Filch reaches into his pocket. No stone. A sherbet lemon.
+206|Ah. That was mine.
+207|HEADMASTER! How did you get down here?
+208|I missed the ladder at first. A very fine ladder, Argus.
+209|It's all clean. Except for …
+210|He holds up the biscuit tin. Something trickles.
+211|I see. Please don't offer it round at tea.
+212|Headmaster. The trapdoor. The one I shut. Were there … CHILDREN down there?
+213|Three. And because there was no way back, they went forward. That saved us all.
+214|So I saved the school.
+215|In a manner of speaking, you aired it. And then stopped.
+216|I shall remember this, Argus. When it comes to someone with four paws.
+217|Everything's clean beneath the trapdoor
+218|Dumbledore has seen who does the tidying up
+219|The ladder is in the first chamber. Or simply walk back through the west door here.
+220|No need to sit down, Argus, this won't take long. Professor Quirrell has left us.
+221|Sacked?
+222|You could call it that. Down to the last crumb.
+223|The Philosopher's Stone is safe, three pupils are heroes, and beneath the trapdoor it looks like the morning after a very bad party.
+224|Beneath WHICH trapdoor?
+225|The one you shut.
+226|… There was a draught.
+227|Hagrid is walking Fluffy round the lake. That takes three hours, or until Fluffy has had enough. Might you have a bucket to spare?
+228|The big clean beneath the trapdoor?
+229|Pass me the bucket. I'm going down.
+230|After the holidays, Headmaster.
+231|Six chambers, six small jobs (about 15 minutes).\nYou can leave at any time and finish the rest later in free play (notebook).
+232|You can leave by the [b]ladder[/b] at any time and finish the rest later in free play.
+233|By all means. It won't run away. … Most of it.

@@ -156,14 +156,10 @@ func _federn() -> void:                    # einzelne Flaumfedern schweben herun
 	pm.angular_velocity_min = -40.0
 	pm.angular_velocity_max = 40.0
 	pa.process_material = pm
-	var qu := QuadMesh.new()
-	qu.size = Vector2(0.025, 0.07)
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.92, 0.90, 0.84)
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
-	qu.material = m
-	pa.draw_pass_1 = qu
+	pm.scale_min = 0.28
+	pm.scale_max = 0.5
+	pm.particle_flag_rotate_y = true
+	pa.draw_pass_1 = HdProps.mesh("Feder_Weiss")
 	add_child(pa)
 
 func _licht() -> void:

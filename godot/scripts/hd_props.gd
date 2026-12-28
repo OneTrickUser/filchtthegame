@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["gewaechs", "eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["falle", "gewaechs", "eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -408,6 +408,10 @@ static func material(nm: String) -> Material:
 			"Kehricht": m = _p(Color(0.17, 0.13, 0.09), "wool_boucle", 7.0, 1.0)
 			"Laub_Streik": m = _s(Color(0.30, 0.15, 0.05), 0.9)
 			"Apfel_Streik": m = _s(Color(0.58, 0.42, 0.18), 0.6)
+			"Zaubertrank": m = _s(Color(0.10, 0.13, 0.16), 0.15); m.metallic_specular = 0.6
+			"Asche": m = HdMat.paint(Color(0.86, 0.85, 0.83), "painted_plaster_wall", 5.0, 1.0, 1.4); m.uv1_world_triplanar = false; m.vertex_color_use_as_albedo = true; m.metallic_specular = 0.1
+			"Turbanstoff": m = HdMat.paint(Color(0.95, 0.95, 0.95), "wool_boucle", 8.0, 0.9, 0.7); m.uv1_world_triplanar = false; m.vertex_color_use_as_albedo = true; m.rim_enabled = true; m.rim = 0.35; m.rim_tint = 0.6; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Dose_Rot": m = _p(Color(0.42, 0.045, 0.035), "painted_plaster_wall", 5.0, 0.32, 0.25); m.metallic = 0.35
 			"Korken": m = _s(Color(0.42, 0.27, 0.14), 0.95)
 			"Stoff_Kariert": m = _p(Color(0.45, 0.07, 0.06), "poly_wool_herringbone", 9.0, 0.95, 0.6)
 			"Glas_Rot": m = _s(Color(0.40, 0.02, 0.025), 0.05); m.clearcoat_enabled = true; m.metallic_specular = 0.8
@@ -424,7 +428,8 @@ static func material(nm: String) -> Material:
 			"Tweed_Naht": m = _s(Color(0.12, 0.095, 0.07), 0.95)
 			"Pappe": m = _p(Color(0.42, 0.29, 0.17), "wool_boucle", 2.0, 0.95, 0.35)
 			"Wolle_Karo": m = _p(Color(0.24, 0.30, 0.22), "poly_wool_herringbone", 5.0, 1.0, 1.4)
-			"Federn", "Eulenmist": m = StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 0.92; m.metallic_specular = 0.25; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Eulenmist": m = HdMat.paint(Color(0.80, 0.77, 0.70), "forrest_ground_01", 3.0, 1.0, 2.2); m.uv1_world_triplanar = false; m.vertex_color_use_as_albedo = true; m.metallic_specular = 0.08; m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			"Federn": m = StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 0.92; m.metallic_specular = 0.25; m.cull_mode = BaseMaterial3D.CULL_DISABLED
 			"Blattwerk": m = StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.vertex_color_is_srgb = true; m.roughness = 0.52; m.metallic_specular = 0.45; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.backlight_enabled = true; m.backlight = Color(0.22, 0.30, 0.08)
 			"Leuchtblatt": m = StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 0.5; m.cull_mode = BaseMaterial3D.CULL_DISABLED; m.emission_enabled = true; m.emission = Color(0.20, 0.55, 0.95); m.emission_energy_multiplier = 0.55
 			"Schlinge": m = StandardMaterial3D.new(); m.vertex_color_use_as_albedo = true; m.roughness = 0.45; m.normal_enabled = true; m.normal_texture = HdMat.tex("bark_brown_02", "nor_gl"); m.uv1_scale = Vector3(2, 5, 1)

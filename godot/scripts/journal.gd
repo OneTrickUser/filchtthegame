@@ -390,6 +390,7 @@ func _ort(id: String):
 		"eulen": return Eulerei.AUSSEN
 		"glas3": return Gewaechshaus.AUSSEN
 		"turban": return Turban.MITTE
+		"putz": return g.freeroam.gp.eingang()
 		"post": return null
 		"spiegel": return Nerhegeb.DAVOR
 		"pokale": return Klassen.VITRINEN[0] + Vector3(0, Y, 0.95)

@@ -79,7 +79,9 @@ func _gefunden(e: Array, b: Dictionary) -> void:
 	g.ui.toast("[b]Ort entdeckt:[/b] %s   [font_size=18]%d von %d[/font_size]" % [e[2], n, LISTE.size()], 2.8)
 	var ka: bool = g.active == g.cat
 	if not ka or e[0] == "schlaf":
-		g.bubble(g.active, e[4], 3.6, 2.25 if not ka else 0.9)
+		g.get_tree().create_timer(2.7).timeout.connect(func():   # erst der Ortsname, dann der Kommentar (sonst liegen sie übereinander)
+			if is_instance_valid(g) and g.state == "play" and not g.ui.dialog_active:
+				g.bubble(g.active, e[4], 3.6, 2.25 if not ka else 0.9))
 	if LOHN.has(n):
 		g.add_sickel(int(LOHN[n]), "%d Orte entdeckt" % n)
 	elif n == LISTE.size():

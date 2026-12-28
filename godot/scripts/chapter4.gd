@@ -763,6 +763,8 @@ func step_fluffy(fresh: bool) -> void:
 	g.add_ansehen(3.0, "Der dritte Stock tropft nicht mehr")
 	if st.erwischt == 0:
 		g.add_sickel(10, "Drei Köpfe, null Bisse")
+	if g.dev_mode == "" or OS.has_environment("PUTZ"):       # der große Aufräum-Akt; überspringbar, im freien Spiel nachholbar
+		await g.freeroam.gp.geschichte()
 
 func _luke() -> void:
 	g.audio.play("clank", -10.0, 0.6)
