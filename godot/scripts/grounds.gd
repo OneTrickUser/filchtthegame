@@ -371,8 +371,8 @@ func _castle_front() -> void:
 	licht(v(0, 31.6, -41.0), Color(1.0, 0.82, 0.55), 2.0, 9.0)      # Uhr
 	# Hausbanner zwischen den Fenstern
 	for i in 4:
-		var bx: float = [-19.9, -11.9, 11.9, 19.9][i]
-		pr("Hallenbanner_" + ["g", "s", "r", "h"][i], v(bx, 19.0, -45.86), 0.0, { "scale": 1.5 }, false)
+		var bx: float = [-19.95, -15.55, 19.95, 24.45][i]
+		pr("Hallenbanner_" + ["g", "s", "r", "h"][i], v(bx, 18.6, -45.86), 0.0, { "scale": 1.22 }, false)
 	# Efeu an der Fassade: [Sorte, x, Höhe, z, Größe]; zwischen den Strebepfeilern, dicht an den Ecken
 	for e in [["A", -34.2, 0.0, -45.98, 2.5], ["B", -26.0, 0.0, -45.98, 1.9], ["A", -9.2, 0.0, -45.98, 2.2], ["B", 9.0, 0.0, -45.98, 2.6], ["A", 26.2, 0.0, -45.98, 2.8], ["B", 34.4, 0.0, -45.98, 2.1], ["A", 18.0, 0.0, -45.98, 1.5],
 			["A", -66.5, 0.0, -49.98, 1.9], ["B", -51.2, 0.0, -49.98, 2.3], ["A", 53.5, 0.0, -49.98, 2.2], ["B", 68.6, 0.0, -49.98, 1.7], ["A", 88.6, 0.0, -49.98, 2.1]]:
