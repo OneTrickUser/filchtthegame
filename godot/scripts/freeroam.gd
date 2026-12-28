@@ -259,6 +259,7 @@ func _mark(id: String) -> void:
 # Tagesbeginn: alle Job-Interaktionen neu anlegen
 func refresh_day() -> void:
 	_neu_t = 4.0
+	_dunkel = g.dark_level
 	for it in spawned:
 		g.remove_interact(it)
 	spawned.clear()
@@ -486,8 +487,11 @@ func _bett() -> void:
 	g.control_lock = false
 	_bett_punkt()
 
+var _dunkel := false
 var _neu_t := -1.0                # gleich im Notizbuch melden, was heute neu ist
 func _process(dt: float) -> void:
+	if _dunkel != g.dark_level and int(g.chapter) == 3 and not g.control_lock:      # Kapitel 3 macht erst nach dem Aufbau Tag oder Nacht
+		refresh_day()
 	if _neu_t > 0.0 and g.state == "play" and not g.control_lock and not g.ui.dialog_active and g.active == g.filch:
 		_neu_t -= dt
 		if _neu_t <= 0.0 and g.journal:
