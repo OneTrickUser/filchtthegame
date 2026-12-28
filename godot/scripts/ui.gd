@@ -988,6 +988,7 @@ func _build_settings() -> void:
 	settings_screen.theme = th
 	settings_screen.add_theme_stylebox_override("panel", parchment(0.97))
 	place(settings_screen, Control.PRESET_CENTER, -470, -400, 470, 400)
+	settings_screen.grow_horizontal = Control.GROW_DIRECTION_BOTH      # breiter Inhalt (Englisch) bleibt in der Mitte
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 10)
 	var h := lbl(40, Color(0.45, 0.15, 0.08), font_b)

@@ -130,3 +130,4 @@ rohrbruch.gd|Rohrbruch|Burst pipe|(card\(|rest, )$
 torwache.gd|Torwache|Gate duty|("title": |card\(|lohn, |1\.5\), )$
 journal.gd|keine|none
 ui.gd|Schüler|Students|scl\.text = $
+ui.gd|an|on|cb\.text = $
