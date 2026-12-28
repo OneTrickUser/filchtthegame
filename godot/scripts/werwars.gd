@@ -112,9 +112,12 @@ func spawn() -> void:
 	pokal = null
 	modus = ""
 	redet = false
-	if not zeit() or g.dark_level or stand() >= 5:
+	_luecke(zeit() and stand() < 5)
+	if not zeit() or stand() >= 5:
 		return
 	_szene()
+	if g.dark_level:                                       # nachts bleibt nur der Tatort
+		return
 	_it({ "pos": TATORT, "r": 1.3, "label": "Leeren Platz ansehen", "cond": func(): return stand() == 0 and not redet, "on_done": _tatort })
 	for k in SPUREN:
 		_it({ "pos": SPUREN[k], "r": 1.3, "who": "cat" if k == "pfote" else "filch", "hold": 1.0, "label": { "kratz": "Kratzer untersuchen", "pfote": "Pfote danebenlegen", "fell": "Haarbüschel untersuchen" }[k],
@@ -128,6 +131,10 @@ func spawn() -> void:
 		_zeugen()
 	elif stand() == 3:
 		_hagrid_da()
+
+func _luecke(v: bool) -> void:                            # der mittlere Platz in der rechten Vitrine
+	if an and an.pokale.size() > 3 and is_instance_valid(an.pokale[3][1]):
+		an.pokale[3][1].visible = not v
 
 # Spuren am Tatort: Kratzer, Schrammen, Haare, Loch in der Wand
 func _szene() -> void:
@@ -475,6 +482,7 @@ func _gefangen() -> void:
 	tier = null
 	g.geht(h)
 	buch()["s"] = 5
+	_luecke(false)
 	modus = ""
 	g.control_lock = false
 	g.add_sickel(15, "Finderlohn: Schnalle, Lesezeichen, Uhr, Abzeichen, Pokal")
