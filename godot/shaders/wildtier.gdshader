@@ -55,7 +55,7 @@ void fragment() {
 	ROUGHNESS = 0.95; SPECULAR = 0.12;
 	RIM = 0.35; RIM_TINT = 0.8;
 	if (art == 2) {
-		c = mix(vec3(0.012, 0.011, 0.014), vec3(0.060, 0.052, 0.055), r) * (0.45 + 0.9 * schale);
+		c = mix(vec3(0.010, 0.008, 0.014), vec3(0.048, 0.036, 0.050), r) * (0.45 + 0.9 * schale);
 		c = mix(c, vec3(0.10, 0.085, 0.08) * (0.5 + 0.7 * schale), smoothstep(0.0, -0.8, n0.y) * 0.6);
 		SPECULAR = 0.3; ROUGHNESS = 0.7;
 		if (schale > 0.0) {
