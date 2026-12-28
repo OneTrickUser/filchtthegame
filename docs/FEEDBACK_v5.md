@@ -9,7 +9,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] A4 Mädchen (gelbe Bluse, Bahnsteig): Hand schwebt neben dem Ärmel.
 - [x] A5 Hinweis Schleichen falsch („Strg … nochmal C oder Shift beendet es“).
 - [x] A6 „Steig in den Zug ein“: Pfeil zeigt auf Fenster, dort ist keine Tür. Zugtür überhaupt schlecht.
-- [ ] A7 McGonagall sagt im Zug, die Katze liege auf ihrem Umhang; tut sie nicht.
+- [x] A7 McGonagall sagt im Zug, die Katze liege auf ihrem Umhang; tut sie nicht.
 - [x] A8 Porträt oben links: Filch sitzt zu tief. Mrs. Norris soll ganz zu sehen sein. Helle eckige Ränder weg (alle Porträts prüfen).
 - [x] A9 Häuser am Wegesrand (Dorf): man kann hineinlaufen.
 - [x] A10 Stinkbomben (und anderes) stecken im Boden und im Regal.
