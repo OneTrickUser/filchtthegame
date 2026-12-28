@@ -87,8 +87,29 @@ func setup(game, annex: Annex) -> void:
 	hl.omni_range = 3.4
 	add_child(hl)
 
+# Zottelfell: die Haut und SCHALEN Haarschichten darüber (next_pass), je Körperteil einmal gebaut
+const SCHALEN := 16
+static var _fell := {}
+static func _zottel(mi: MeshInstance3D, teil: int) -> MeshInstance3D:
+	if not _fell.has(teil):
+		var letzt: ShaderMaterial = null
+		for i in (SCHALEN if teil < 3 else 1):
+			var f := ShaderMaterial.new()
+			f.shader = load("res://shaders/zottel.gdshader")
+			f.set_shader_parameter("teil", teil)
+			f.set_shader_parameter("schale", i / float(SCHALEN - 1))
+			if letzt:
+				letzt.next_pass = f
+			else:
+				_fell[teil] = f
+			letzt = f
+	for i in mi.mesh.get_surface_count():
+		if mi.mesh.surface_get_material(i) == HdProps.material("Fell_Hund"):
+			mi.set_surface_override_material(i, _fell[teil])
+	return mi
+
 func _fluffy() -> void:
-	koerper = HdProps.make("Fluffy_Koerper", HUND, PI)
+	koerper = _zottel(HdProps.make("Fluffy_Koerper", HUND, PI), 0)
 	add_child(koerper)
 	for i in 3:
 		var n := Node3D.new()
@@ -98,14 +119,14 @@ func _fluffy() -> void:
 		n.position = HUND + Vector3(-x, 0.90, -0.62)
 		var ruhe := Vector3(0.42, PI + seite * -0.42, seite * 0.22)
 		n.rotation = ruhe
-		n.add_child(HdProps.make("Fluffy_Kopf", Vector3.ZERO))
+		n.add_child(_zottel(HdProps.make("Fluffy_Kopf", Vector3.ZERO), 1))
 		var kf := Node3D.new()
 		n.add_child(kf)
 		kf.position = Vector3(0, -0.02, 0.72)
-		kf.add_child(HdProps.make("Fluffy_Kiefer", Vector3.ZERO))
+		kf.add_child(_zottel(HdProps.make("Fluffy_Kiefer", Vector3.ZERO), 2))
 		var au := HdProps.make("Fluffy_Augen", Vector3.ZERO)
 		n.add_child(au)
-		var li := HdProps.make("Fluffy_Lider", Vector3.ZERO)
+		var li := _zottel(HdProps.make("Fluffy_Lider", Vector3.ZERO), 3)
 		n.add_child(li)
 		koepfe.append({ "n": n, "kiefer": kf, "lider": li, "augen": au, "ruhe": ruhe, "pos": n.position, "ph": i * 2.1 })
 	an.solid(HUND.x - 1.5, HUND.x + 1.5, HUND.z - 1.9, HUND.z + 3.8, 15.0, 17.0, null)

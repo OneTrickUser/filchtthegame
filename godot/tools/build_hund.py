@@ -34,13 +34,11 @@ for s in (-1, 1):
         for k in range(4): T.append([(s * x0 + (k - 1.5) * 0.105, 0.115, z0 - 0.04, 0.095), (s * x0 + (k - 1.5) * 0.115, 0.095, z0 + 0.10 - abs(k - 1.5) * 0.03, 0.085)])
 T.append([(0.1, 0.72, -3.15, 0.24), (0.5, 0.36, -3.6, 0.17), (1.1, 0.17, -3.75, 0.14), (1.7, 0.13, -3.45, 0.11), (2.05, 0.11, -2.95, 0.07)])
 k = koerper(T, "Fell_Hund", 0.045, 8, 0.5, rau=0.02)
-def strich(g): return (g.x * 0.35, -0.45, -1.0) if g.z < 0.5 else (0.0, -0.2, 1.0) if g.y < 0.5 else (g.x * 0.2, -0.5, -0.9)
-zotteln(k, 5200, lambda g: 0.10 if g.y < 0.30 else 0.26, strich, lambda g: g.y < 0.03 or (g.z > 1.55 and g.y < 0.2))
 for s in (-1, 1):       # Krallen
     for z0, x0 in ((1.70, 0.96), (-1.06, 1.20)):
         for i in range(4): o = lathe("kl", (0, 0, 0), [(0.030, 0), (0.024, 0.05), (0.004, 0.13)], "Horn_Dunkel", 8); rot(o, x=math.pi / 2 + 0.35); o.location = V(s * x0 + (i - 1.5) * 0.115, 0.10, z0 + 0.165 - abs(i - 1.5) * 0.03)
 # Halsbänder mit Dornen gehören Hagrid – eins reicht für drei
-prop("Fluffy_Koerper")
+prop("Fluffy_Koerper")          # das Fell liegt als Schalen darüber: shaders/zottel.gdshader
 # ---------------- Kopf (Mastiff): Ursprung Halsansatz, Schnauze nach +z ----------------
 K = [[(0, -0.62, -0.30, 0.30), (0, -0.30, -0.20, 0.30), (0, 0.0, -0.05, 0.32)], [(0, 0.0, -0.05, 0.33), (0, 0.06, 0.25, 0.34), (0, 0.13, 0.55, 0.36, 1.05), (0, 0.13, 0.72, 0.34, 1.08)],
      [(0, 0.08, 0.86, 0.24, 1.1), (0, 0.05, 1.10, 0.215, 1.08), (0, 0.05, 1.27, 0.19, 1.1)],            # Schnauze
@@ -51,8 +49,6 @@ for s in (-1, 1):
           [(s * 0.135, 0.285, 0.875, 0.075), (s * 0.20, 0.265, 0.84, 0.06)],                                 # Brauenwulst
           [(s * 0.25, 0.36, 0.60, 0.085, 0.6), (s * 0.36, 0.33, 0.62, 0.095, 0.45), (s * 0.43, 0.18, 0.66, 0.10, 0.38), (s * 0.45, 0.02, 0.70, 0.075, 0.35)]]  # Hängeohr
 kp = koerper(K, "Fell_Hund", 0.020, 5, 0.6, rau=0.010)
-def ks(g): return (g.x * 0.3, -0.25, -1.0) if g.z > 0.55 else (g.x * 0.5, -0.5, -0.9)
-zotteln(kp, 2600, lambda g: 0.035 if g.z > 0.9 else 0.07 if g.z > 0.6 else 0.19, ks, lambda g: (g.z > 1.33) or (abs(abs(g.x) - 0.15) < 0.075 and abs(g.y - 0.215) < 0.05 and g.z > 0.85), 0.028)
 ei(0, 0.115, 1.455, 0.085, "Nase_Hund", (1.15, 0.85, 0.7))
 for s in (-1, 1): ei(s * 0.042, 0.105, 1.505, 0.022, "Rachen", (0.9, 0.8, 0.6), 2)
 for s in (-1, 1):       # obere Reißzähne, schauen unter den Lefzen vor
@@ -65,7 +61,6 @@ for s in (-1, 1): ei(s * 0.150, 0.215, 0.955, 0.060, "Fell_Hund", (1.05, 0.95, 1
 prop("Fluffy_Lider")
 # Kiefer: Ursprung im Gelenk (0, -0.02, 0.72 im Kopf)
 kf = koerper([[(0, -0.10, 0.02, 0.17, 1.15), (0, -0.12, 0.28, 0.125, 1.25), (0, -0.10, 0.50, 0.10, 1.2)]], "Fell_Hund", 0.018, 5, 0.6, rau=0.006)
-zotteln(kf, 500, lambda g: 0.06, lambda g: (g.x * 0.3, -0.5, -0.8), lambda g: g.y > -0.05, 0.026)
 zu = koerper([[(0, -0.035, 0.05, 0.075, 1.2), (0, -0.015, 0.32, 0.065, 1.25), (0.02, -0.03, 0.50, 0.050, 1.3)]], "Zunge", 0.014, 5, 0.6); ei(0, -0.035, 0.22, 0.15, "Rachen", (0.9, 0.22, 1.5))
 for s in (-1, 1):
     for x, z, h in ((0.095, 0.53, 0.11), (0.04, 0.575, 0.045), (0.125, 0.40, 0.05), (0.13, 0.30, 0.05)): o = lathe("za", (0, 0, 0), [(0.019 if h > 0.1 else 0.013, 0), (0.014 if h > 0.1 else 0.009, h * 0.5), (0.002, h)], "Zahn", 8); o.location = V(s * x, -0.035, z)
