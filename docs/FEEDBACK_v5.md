@@ -59,7 +59,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [ ] D3 Lärm: steigt zu schnell; soll NICHT langsam sinken, sondern fester Wert je laufender Lärmquelle. Anzeige im Stil der Leben-/Puste-Balken (darf größer sein). Zu schwer, nur mit Glück zu schaffen.
 - [ ] D4 Spicker: alle fünf wirklich findbar? User fand 3. Sätze eindeutiger. **Frage des Users: Welche 5 Sätze verraten sie? → beantworten, bis er es hat.**
 - [x] D5 Pokale polieren: steht vor der Tür und poliert. Muss im Zimmer an der Vitrine sein.
-- [ ] D6 Fluffy näher am Film: Falltür direkt vor ihm (Pfote liegt halb drauf, darf weg sein, Klappe offen), man muss ganz nah ran; wenn er schnuppert, kurz nicht bewegen.
+- [x] D6 Fluffy näher am Film: Falltür direkt vor ihm (Pfote liegt halb drauf, darf weg sein, Klappe offen), man muss ganz nah ran; wenn er schnuppert, kurz nicht bewegen.
 - [x] D7 Harfe verstummt: bleibt sie aus? User war draußen und wurde trotzdem „erwischt“. Prüfen.
 - [x] D8 „Falltür schließen“, obwohl sie schon zu war, Kisten drauf – unklar.
 - [x] D9 Dumbledore ansprechen → Text von McGonagall. Und Dumbledore soll nicht immer im Korridor stehen (Büro), nur am Anfang für die Hagrid-Sache.
