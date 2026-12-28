@@ -389,6 +389,7 @@ func _ort(id: String):
 		"visite": return Kranken.POMF
 		"eulen": return Eulerei.AUSSEN
 		"glas3": return Gewaechshaus.AUSSEN
+		"turban": return Turban.MITTE
 		"post": return null
 		"spiegel": return Nerhegeb.DAVOR
 		"pokale": return Klassen.VITRINEN[0] + Vector3(0, Y, 0.95)
@@ -408,6 +409,33 @@ func _naechste(anfang: String, sonst: Vector3) -> Vector3:
 				best = d
 				p = q
 	return p
+
+# Welche Aufgaben Filch schon kennt (liegt im Spielstand): 1 = angekündigt, 2 = angesehen
+func _bekannt() -> Dictionary:
+	if g.ruf == null:
+		return {}
+	if not g.ruf.wege.has("j_bekannt"):
+		g.ruf.wege["j_bekannt"] = {}
+	return g.ruf.wege["j_bekannt"]
+
+# Morgens einmal sagen, was neu dazugekommen ist
+func neues_melden() -> void:
+	if g.ruf == null or g.freeroam == null or int(g.chapter) < 3 or int(g.chapter) > 10:
+		return
+	_sammeln()
+	var b := _bekannt()
+	var erste := b.is_empty()
+	var neu: Array = []
+	for e in _alle:
+		if e.id != "haupt" and not e.fertig and not b.has(e.id):
+			b[e.id] = 1
+			neu.append(e.title)
+	if neu.is_empty():
+		return
+	if erste or neu.size() > 3:
+		g.ui.toast("%d neue Aufgaben im Notizbuch (J)" % neu.size(), 3.5)
+	else:
+		g.ui.toast("Neu im Notizbuch (J): " + ", ".join(neu), 3.5)
 
 func _eintrag(id: String) -> Dictionary:
 	for e in _alle:
@@ -438,14 +466,15 @@ func _aufgaben_zeigen() -> void:
 
 func _zeile(e: Dictionary) -> Button:
 	var b := Button.new()
-	b.text = ("✓  " if e.fertig else ("➤  " if e.id == verfolgt else "•  ")) + String(e.title)
+	var neu: bool = e.id != "haupt" and not e.fertig and int(_bekannt().get(e.id, 0)) < 2 and e.id != _wahl
+	b.text = ("✓  " if e.fertig else ("➤  " if e.id == verfolgt else ("NEU  " if neu else "•  "))) + String(e.title)
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.clip_text = true
 	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	b.custom_minimum_size = Vector2(420, 34)
 	b.add_theme_font_override("font", ui.font_b if e.id == "haupt" or e.id == verfolgt else ui.font_r)
 	b.add_theme_font_size_override("font_size", 19)
-	var farbe := Color(0.24, 0.45, 0.18) if e.fertig else BRAUN
+	var farbe := Color(0.24, 0.45, 0.18) if e.fertig else (Color(0.62, 0.13, 0.08) if neu else BRAUN)
 	for z in ["font_color", "font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
 		b.add_theme_color_override(z, farbe)
 	for z in [["normal", 0.0], ["hover", 0.55], ["focus", 0.0], ["pressed", 1.0]]:
@@ -471,6 +500,8 @@ func _zeile(e: Dictionary) -> Button:
 
 func _einzelheit() -> void:
 	var e := _eintrag(_wahl)
+	if e.id != "haupt":
+		_bekannt()[e.id] = 2
 	_titel.text = String(e.title)
 	_folge.visible = e.ort != null and not e.fertig
 	_folge.text = "Nicht mehr verfolgen" if verfolgt == _wahl else "Verfolgen"

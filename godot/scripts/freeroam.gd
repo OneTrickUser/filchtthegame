@@ -104,6 +104,9 @@ func setup(game, an: Annex, gr: Grounds) -> void:
 	gh = Gewaechshaus.new()
 	g.lnode(gh)
 	gh.setup(g, self)
+	tu = Turban.new()
+	g.lnode(tu)
+	tu.setup(g, self)
 	nb = Norbert.new()
 	g.lnode(nb)
 	nb.setup(g, self)
@@ -220,6 +223,7 @@ var nb: Norbert
 var kr: Kranken
 var eu: Eulerei
 var gh: Gewaechshaus
+var tu: Turban
 var nh: Nerhegeb
 var sw: Sternwarte
 var wg: Wagen
@@ -227,7 +231,7 @@ var gs: Geister
 var st: Sprechtag
 var kw: Kwikkurs
 func jobs() -> Array:
-	return (vf.liste() if vf else []) + (nb.liste() if nb else []) + (kr.liste() if kr else []) + (eu.liste() if eu else []) + (gh.liste() if gh else []) + (nh.liste() if nh else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (bp.liste() if bp else []) + (ku.liste() if ku else []) + (kb.liste() if kb else []) + (ko.liste() if ko else []) + (ns.liste() if ns else []) + (ho.liste() if ho else []) + (st.liste() if st else []) + (an_see.liste() if an_see else []) + (bt.liste() if bt else []) + (wg.liste() if wg else []) + (to.liste() if to else []) + (ro.liste() if ro else []) + (sa.liste() if sa else []) + (ch.liste() if ch else []) + (fg.liste() if fg else []) + (sw.liste() if sw else []) + (ht.liste() if ht else []) + (sc.liste() if sc else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + (hs.liste() if hs else []) + [
+	return (vf.liste() if vf else []) + (nb.liste() if nb else []) + (kr.liste() if kr else []) + (eu.liste() if eu else []) + (gh.liste() if gh else []) + (tu.liste() if tu else []) + (nh.liste() if nh else []) + (jagd.liste() if jagd else []) + (wr.liste() if wr else []) + (bp.liste() if bp else []) + (ku.liste() if ku else []) + (kb.liste() if kb else []) + (ko.liste() if ko else []) + (ns.liste() if ns else []) + (ho.liste() if ho else []) + (st.liste() if st else []) + (an_see.liste() if an_see else []) + (bt.liste() if bt else []) + (wg.liste() if wg else []) + (to.liste() if to else []) + (ro.liste() if ro else []) + (sa.liste() if sa else []) + (ch.liste() if ch else []) + (fg.liste() if fg else []) + (sw.liste() if sw else []) + (ht.liste() if ht else []) + (sc.liste() if sc else []) + (kw.liste() if kw else []) + (jj.liste() if jj else []) + (wt.liste() if wt else []) + (hs.liste() if hs else []) + [
 		{ "id": "ruestung", "title": "Rüstungen ölen", "area": "castle", "status": "open", "pay": "2 Sickel je Rüstung (täglich)",
 			"desc": "Quietschende Rüstungen im Korridor ölen. Dann petzen sie nachts nicht mehr, wo du langgehst.", "spawn": _spawn_armor },
 		{ "id": "muell", "title": "Müll aufsammeln", "area": "castle", "status": "open", "pay": "1 Sickel je Stück",
@@ -254,6 +258,7 @@ func _mark(id: String) -> void:
 
 # Tagesbeginn: alle Job-Interaktionen neu anlegen
 func refresh_day() -> void:
+	_neu_t = 4.0
 	for it in spawned:
 		g.remove_interact(it)
 	spawned.clear()
@@ -292,6 +297,8 @@ func refresh_day() -> void:
 		eu.spawn()
 	if gh:
 		gh.spawn()
+	if tu:
+		tu.spawn()
 	if vf:
 		vf.spawn()
 	if jagd:
@@ -479,7 +486,12 @@ func _bett() -> void:
 	g.control_lock = false
 	_bett_punkt()
 
-func _process(_dt: float) -> void:
+var _neu_t := -1.0                # gleich im Notizbuch melden, was heute neu ist
+func _process(dt: float) -> void:
+	if _neu_t > 0.0 and g.state == "play" and not g.control_lock and not g.ui.dialog_active and g.active == g.filch:
+		_neu_t -= dt
+		if _neu_t <= 0.0 and g.journal:
+			g.journal.neues_melden()
 	if annex and annex.bett_offen and not g.control_lock and g.filch.global_position.distance_to(BETT_VOR) > 2.6:
 		annex.bett_klappen(false)
 

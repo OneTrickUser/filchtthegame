@@ -1,54 +1,74 @@
-## annex.gd
-1|Gewächshaus drei
 ## erfolge.gd
-2|Grüner Daumen
-3|Gewächshaus drei versorgt. Alle Finger noch dran.
-## eulerei.gd
-4|Geht gerade nicht. Vielleicht später im Jahr.
-## gewaechshaus.gd
-5|Die Geranie gießen
-6|Die Kicherschoten gießen
-7|Die Giftige Tentakula gießen
-8|Die Mondglocken gießen
-9|NICHT GIESSEN!
-10|Gewächshaus drei (Finger weg von der Geranie)
-11|\nGegossen: %d von 4 · Hüpfknollen: %d von 4 · Ranken: %d von 5 · Gebissen: %d-mal.
-12|10 Sickel (täglich), jeder Biss kostet einen
-13|Die Glashäuser im Nordosten der Ländereien. Vier Pflanzen gießen, vier ausgebüxte Hüpfknollen einfangen, die Teufelsschlinge stutzen. Die Schlinge mag kein Licht: [b]Laterne an[/b] und anleuchten. Mit der Gießkanne in der Hand reicht das Licht kaum einen Schritt weit. Zur Tentakula nur [b]schleichen[/b], und die Geranie erst gießen, wenn das Maul zu ist.
-14|Zettel von Professor Sprout lesen
-15|Gießkanne nehmen
-16|Gießkanne abstellen
-17|Ranke stutzen
-18|„Lieber Argus! Bitte die vier mit den blauen Fähnchen gießen. Die Geranie beißt nur, wenn sie wach ist. Die Tentakula mag keine Eile.“
-19|„Die Hüpfknollen sind wieder draußen. Und die TEUFELSSCHLINGE nicht gießen! Die braucht der Schulleiter noch. Fragen Sie nicht, wofür. Herzlich, Pomona Sprout.“
-20|Wofür braucht man SO WAS?
-21|… Und warum riecht es hier unten nach nassem Hund?
-22|Die Teufelsschlinge kriecht auf dich zu. [b]Laterne an[/b] und anleuchten, dann zieht sie sich zurück. Kurze Ranken kannst du stutzen.
-23|SIE HAT MICH GEBISSEN! Eine TOPFPFLANZE!
-24|Trink. Und kau nicht dabei.
-25|Da gibt's nichts zu lachen.
-26|Brav. Ich bin ein Baum. Ein langweiliger, alter Baum.
-27|… Oh. … HÜBSCH ist hier trotzdem nicht erlaubt.
-28|Gebissen! −1 Sickel
-29|Hüpfknolle schnappen
-30|HAB DICH! Du ZWIEBEL!
-31|Zappel nicht. Ich hab schon Erstklässler gefangen, die waren schneller.
-32|Zurück in den Topf. Und zwar mit den Füßen nach UNTEN.
-33|Vier. Alle vier. Suppe wär einfacher.
-34|Schnipp. Haare schneiden kann ich auch.
-35|Und DU gehst mir nicht mehr an die Wade.
-36|Licht aus, Hand am Hals. Licht an, brav. Kenn ich von Schülern.
-37|Vier Stück. Wie viele ARME hat das Ding?!
-38|So. Jetzt sieht's aus wie Efeu. Mit Hintergedanken.
-39|Sie hat dich! Laterne an und umdrehen!
-40|FINGER WEG! Du hast ja gar keine! WAS IST DAS?!
-41|Mein BEIN! Das brauch ich noch!
-42|Loslassen! Ich bin kein SPALIER!
-43|AU! Mit STACHELN! Die hat's auf den Hintern abgesehen!
-44|Gegossen: %d von 4 · Hüpfknollen: %d von 4 · Ranken: %d von 5
-45|Fertig. Alles nass, was nass sein soll. Alles kurz, was kurz sein soll. Und ich hab noch alle Finger.
-46|Ein Loch im Ärmel. Das zieh ich der Geranie vom Dünger ab.
-47|Zwei Bisse. In der Winkelgasse zahlt man für so was Eintritt.
-48|Pflanzen! Die Leute stellen sich das FREIWILLIG ins Haus!
-49|Gewächshaus versorgt
-50|Professor Sprout schickt einen Kürbis. Er schnarcht
+1|Kein Treffer
+2|Quirrells Turban ist trocken geblieben. Beide Seiten.
+## ui.gd
+3|Eine gedämpfte Stimme
+## turban.gd
+4|(dumpf) AU!
+5|(dumpf) WER WAR DAS?!
+6|(dumpf) Schon WIEDER ins GESICHT!
+7|(dumpf) Ich habe SCHNEE in der NASE! Ich habe nicht mal eine NASE!
+8|(dumpf) Zehn Jahre! ZEHN JAHRE warte ich! Auf DAS!
+9|(dumpf) Dreh dich UM, du Trottel! NEIN! Nicht SO herum!
+10|M-m-mein B-Bauch! Ich habe H-Hunger!
+11|D-das war d-der W-Wind!
+12|Ich s-spreche oft mit m-mir selbst. In z-zwei St-Stimmen.
+13|B-B-Bauchreden! Ein H-Hobby!
+14|D-der T-Turban ist … f-frisch gewaschen. D-das ist die N-Naht.
+15|Es g-gibt hier n-niemanden! W-wirklich n-n-niemanden!
+16|Zack. Pulver.
+17|Nicht auf MEINEM Pflaster!
+18|Der hatte Augen. Ich schwör's, der hatte AUGEN.
+19|Früher hat man Schnee geschippt. Nicht GEJAGT.
+20|Mrs. Norris, links von dir!
+21|Zur Seite, Professor!
+22|Quirrells Turban
+23|6 Sickel (oder was die Zwillinge bieten)
+24|Professor Quirrell traut sich nicht mehr durch den Hof: Verhexte Schneebälle verfolgen seinen Turban. Tagsüber hingehen, die Bälle abfangen (einfach hineinlaufen, Mrs. Norris kann das auch) und herausfinden, wer dahintersteckt.
+25|Professor Quirrell helfen
+26|M-M-Mr. Filch! Ich m-möchte nur in die B-Bibliothek. Aber die B-Bälle … sie w-warten auf mich.
+27|Schneebälle warten nicht, Professor.
+28|Hinter Filch macht es: *plopp, plopp, plopp*.
+29|… DIE schon.
+30|(dumpf) Beweg dich endlich, du Narr!
+31|Haben Sie was gesagt?
+32|N-n-nein! M-mein B-Bauch!
+33|Schneebälle abfangen: einfach [b]hineinlaufen[/b], bevor sie den Turban treffen.
+34|Abgefangen: %d     Turban getroffen: %d     (noch %d)
+35|D-danke, Mr. Filch. So t-trocken war mein H-Hinterkopf seit September nicht mehr.
+36|(dumpf) Der Hausmeister. Interessant. Wir könnten so einen brauchen.
+37|WAS haben Sie gesagt?
+38|Sch-schöne W-Weihnachten! B-Bauch! Alles B-Bauch!
+39|%d T-Treffer. Das ist w-weniger als g-gestern.
+40|(dumpf) Töte ihn.
+41|Bitte?
+42|„T-Tröste ihn“! Hat mein B-Bauch gesagt. S-sie haben sich b-bemüht!
+43|Der Bauch sitzt aber HOCH, Professor.
+44|Quirrells Dank. Riecht nach Knoblauch
+45|Hihihi. „Bauch“!
+46|Da kichert doch wer! Stell die [b]Weasley-Zwillinge[/b] zur Rede.
+47|Die Zwillinge zur Rede stellen
+48|WEASLEY! Und WEASLEY!
+49|Mr. Filch! Frohe Weihnachten! Wir beobachten nur das Wetter.
+50|Es schneit. Von der Seite. Mit Absicht.
+51|Haben Sie gehört, dass der Turban SPRICHT?
+52|Das ist sein Bauch.
+53|Hinten? OBEN?
+54|Die Schneeball-Hexer
+55|Strafarbeit: Hof schippen. Ohne Zauberstab.
+56|Vier Sickel. Dann hab ich nur Wetter gesehen.
+57|„Zeigt mir, wie das geht.“
+58|Professor McGonagall würde die beiden gern haben. Die Zwillinge haben Taschengeld bekommen.
+59|Vier? Das ist Erpressung!
+60|Das ist WEIHNACHTEN, George. Zahl.
+61|Wettergeld
+62|Filch hat ein Auge zugedrückt. Gegen Gebühr
+63|… Ernsthaft?
+64|Man sagt dem Ball, wen er nicht mag. Mit Gefühl.
+65|Filch flüstert einem Schneeball etwas zu. Sehr lange. Mit sehr viel Gefühl. Der Ball bleibt liegen.
+66|… War nur ein Test. Schnee ist Schnee.
+67|Als er weg ist, hüpft der Ball einmal. Ganz klein.
+68|Filch wollte wissen, wie es GEHT
+69|Schippen. Den ganzen Hof. Und wenn ich EINEN Ball hüpfen sehe …
+70|Dann war's der Turban.
+71|Die Schneeball-Hexer überführt

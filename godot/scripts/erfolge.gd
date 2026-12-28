@@ -21,6 +21,7 @@ const LISTE := [
 	["visite", "Sanfte Hände", "Vier verhexte Kinder verarztet. Freiwillig."],
 	["post", "Porto zahlt Empfänger", "Zehn verirrte Briefe zugestellt. Und einen elften."],
 	["glas3", "Grüner Daumen", "Gewächshaus drei versorgt. Alle Finger noch dran."],
+	["turban", "Kein Treffer", "Quirrells Turban ist trocken geblieben. Beide Seiten."],
 	["norbert", "Mami", "Einen betrunkenen Drachen nach Hause getragen."],
 	["turmnacht", "Hundertfünfzig Punkte", "Um Mitternacht vor dem Turm drei Schüler auf einmal erwischt."],
 	["orte", "Jeder Winkel", "Alle Orte in und um Hogwarts entdeckt."],

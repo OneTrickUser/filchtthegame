@@ -274,7 +274,7 @@ func spawn() -> void:
 		_knolle(i)
 	for i in arme.size():
 		var a: Dictionary = arme[i]
-		its.append(g.add_interact({ "pos": func(): return M0 + a.anker + ((a.spitze as Vector3) - (a.anker as Vector3)).limit_length(0.75) * Vector3(1, 0, 1) if not a.ab else Vector3(0, -999, 0), "r": 1.35, "who": "filch", "extra": true, "immer": true, "hold": 1.1, "anim": "tinker", "label": "Ranke stutzen", "sound": "schlupp",
+		its.append(g.add_interact({ "pos": func(): return M0 + a.anker + ((a.spitze as Vector3) - (a.anker as Vector3)).limit_length(0.75) * Vector3(1, 0, 1) if not a.ab else Vector3(0, -999, 0), "r": 1.9, "who": "filch", "extra": true, "immer": true, "hold": 1.1, "anim": "tinker", "label": "Ranke stutzen", "sound": "schlupp",
 			"cond": func(): return not a.ab and float(a.lang) < 0.45, "on_done": func(): _stutzen(a) }))
 
 func _weg() -> void:
@@ -376,7 +376,7 @@ func _knolle(i: int) -> void:
 	add_child(n)
 	var k := { "n": n, "p": p, "z": p, "von": p, "t": randf() * 0.4, "dauer": 0.42, "weg": false }
 	knollen.append(k)
-	its.append(g.add_interact({ "pos": func(): return M0 + k.p if not k.weg else Vector3(0, -999, 0), "r": 0.95, "who": "any", "extra": true, "immer": true, "rang": -0.8, "label": "Hüpfknolle schnappen", "sound": "quietsch", "cond": func(): return not k.weg, "on_done": func():
+	its.append(g.add_interact({ "pos": func(): return M0 + k.p if not k.weg else Vector3(0, -999, 0), "r": 1.2, "who": "any", "extra": true, "immer": true, "rang": -0.8, "label": "Hüpfknolle schnappen", "sound": "quietsch", "cond": func(): return not k.weg, "on_done": func():
 		if k.weg:
 			return
 		k.weg = true
