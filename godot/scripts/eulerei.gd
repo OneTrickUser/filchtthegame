@@ -189,6 +189,8 @@ func buch() -> Dictionary:                 # Stand der verirrten Post (liegt im 
 	return g.ruf.wege["post"]
 
 func _kann(id: String) -> bool:            # manche Empfänger gibt es nicht in jedem Jahr
+	if id == "kueche":
+		return int(g.chapter) >= 4
 	return id != "dumbledore" or Zeit.leiter(int(g.chapter)) == "g_dumbledore"
 
 func liste() -> Array:
@@ -204,7 +206,7 @@ func liste() -> Array:
 		var z := ""
 		for e in POST:
 			var ok: bool = (b.weg as Array).has(e[0])
-			z += "\n" + ("[color=#5a7a3a]✓ %s[/color]" % e[1] if ok else "• [b]%s[/b] (%s)\n   [i]%s[/i]" % [e[1], e[2], e[3]])
+			z += "\n" + ("[color=#5a7a3a]✓ %s[/color]" % e[1] if ok else "• [b]%s[/b] (%s)\n   [i]%s[/i]" % [e[1], e[2], e[3] if _kann(e[0]) else "Geht gerade nicht. Vielleicht später im Jahr."])
 		if (b.weg as Array).size() >= POST.size():
 			z = "\nAlle zehn Briefe sind da, wo sie hingehören." + ("\nGanz unten in der Kiste klebt noch einer." if int(b.ende) == 0 else ("\nEin letzter Brief: [b]An die Schule Hogwarts[/b]. Der Schulleiter sollte ihn bekommen." if int(b.ende) == 1 else ""))
 		l.append({ "id": "post", "title": "Verirrte Post (%d von %d)" % [(b.weg as Array).size(), POST.size()], "area": "castle", "status": "done" if int(b.ende) >= 2 else "open", "pay": "3 Sickel Nachporto je Brief, und etwas Unbezahlbares",

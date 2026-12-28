@@ -198,6 +198,9 @@ func _legen(b: Dictionary) -> void:
 	for s: Skeleton3D in b.sk:
 		if is_instance_valid(s) and s.find_bone("head") >= 0:
 			s.set_bone_pose_scale(s.find_bone("head"), Vector3.ONE * b.kopf)
+			for bein in ["upperleg01.L", "upperleg01.R"]:                  # Beine liegen unter der Decke (deren Form zeigt sie); sonst stechen sie durch
+				if s.find_bone(bein) >= 0:
+					s.set_bone_pose_scale(s.find_bone(bein), Vector3.ONE * 0.02)
 
 const FLECK := "shader_type spatial;\nrender_mode blend_mix, depth_draw_never, cull_back;\nuniform vec3 farbe : source_color = vec3(0.7, 0.05, 0.04);\nuniform float voll = 0.0;\nvarying vec3 p;\nvoid vertex(){ p = VERTEX * 34.0; }\nvec3 h(vec3 q){ return fract(sin(vec3(dot(q, vec3(127.1, 311.7, 74.7)), dot(q, vec3(269.5, 183.3, 246.1)), dot(q, vec3(113.5, 271.9, 124.6)))) * 43758.5); }\nvoid fragment(){ float d = 9.0; vec3 c = floor(p); for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) { vec3 o = vec3(float(x), float(y), float(z)); vec3 r = h(c + o); d = min(d, length(p - c - o - r) / (0.35 + 0.35 * r.x)); } ALBEDO = farbe; ROUGHNESS = 0.5; ALPHA = max(voll, 0.85 * (1.0 - smoothstep(0.55, 0.95, d))); }"
 
