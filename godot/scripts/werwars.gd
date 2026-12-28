@@ -138,7 +138,7 @@ func _luecke(v: bool) -> void:                            # der mittlere Platz i
 
 # Spuren am Tatort: Kratzer, Schrammen, Haare, Loch in der Wand
 func _szene() -> void:
-	_da(HdProps.make("Nifflerloch", LOCH, PI / 2))
+	_da(HdProps.make("Nifflerloch", Vector3(319.045, Y, LOCH.z), PI / 2, { "scale": 1.35 }))      # vor der Fußleiste, sonst verschwindet das Schwarze
 	var schild := Label3D.new()
 	schild.text = "Ehrenpokal des Schulbeirats\ngestiftet von L. Malfoy"
 	schild.font_size = 22
@@ -149,7 +149,10 @@ func _szene() -> void:
 	var bx := BoxMesh.new()
 	bx.size = Vector3(0.44, 0.10, 0.012)
 	tafel.mesh = bx
-	tafel.material_override = HdProps.material("Gold")
+	var papier := StandardMaterial3D.new()
+	papier.albedo_color = Color(0.80, 0.70, 0.50)
+	papier.roughness = 0.9
+	tafel.material_override = papier
 	_da(tafel)
 	tafel.global_position = Vector3(328.8, Y + 0.93, -19.13)
 	tafel.add_child(schild)
@@ -185,12 +188,12 @@ func _abdruck(p: Vector3, yaw: float, k: float) -> Node3D:
 					var w := (z - 2) * 0.42
 					var c := Vector2(sin(w) * 0.60, 0.22 - cos(w) * 0.72)
 					a = maxf(a, smoothstep(1.0, 0.7, ((q - c).rotated(-w) / Vector2(0.10, 0.22)).length()))
-				im.set_pixel(x, y, Color(0.05, 0.035, 0.02, a * 0.62))
+				im.set_pixel(x, y, Color(0.62, 0.55, 0.45, a * 0.75))
 		im.generate_mipmaps()
 		_ab_tex = ImageTexture.create_from_image(im)
 	var mi := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
-	pm.size = Vector2(0.17, 0.17) * k
+	pm.size = Vector2(0.21, 0.21) * k
 	mi.mesh = pm
 	var m := StandardMaterial3D.new()
 	m.albedo_texture = _ab_tex
