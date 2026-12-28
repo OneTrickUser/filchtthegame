@@ -31,7 +31,14 @@ void vertex() {
 	v = u + vec3(0.0, hals.x, hals.y);
 	if (art == 1) { float s = smoothstep(-0.28, -0.7, p0.z); v.x += s * 0.07 * sin(TIME * 2.3 + p0.z * 5.0 + phase * 0.5); v.y += s * gang * 0.16; }
 	if (schale > 0.0) {                     // Haare: nach außen und nach hinten gekämmt, im Gesicht und an den Pfoten kurz
-		float l = fell * mix(1.0, 0.35, smoothstep(0.10, 0.17, p0.z)) * smoothstep(0.012, 0.06, p0.y);
+		float l = fell;
+		if (art == 2) { l *= mix(1.0, 0.35, smoothstep(0.10, 0.17, p0.z)) * smoothstep(0.012, 0.06, p0.y); }
+		else {                              // Beine und Gesicht kurz, Lunte buschig; in der Ferne glatt
+			l *= mix(0.25, 1.0, smoothstep(bein.x * 0.7, bein.x * 1.1, p0.y + smoothstep(-0.30, -0.40, p0.z))) * mix(1.0, 0.28, smoothstep(hals.y + 0.04, hals.y + 0.12, p0.z));
+			if (art == 1) { l *= mix(1.0, 1.9, smoothstep(-0.33, -0.48, p0.z)); }
+			else { l *= mix(1.0, 0.2, smoothstep(0.29, 0.33, p0.y)); }
+			l *= smoothstep(26.0, 9.0, length((MODELVIEW_MATRIX * vec4(v, 1.0)).xyz));
+		}
 		vec3 zug = vec3(0.0, -0.5, -1.0); zug -= NORMAL * dot(zug, NORMAL);
 		v += NORMAL * l * schale * 0.8 + zug * l * schale * schale * 0.8;
 	}
@@ -41,16 +48,24 @@ void fragment() {
 	float r = n3(p0 * vec3(260.0, 160.0, 60.0)) * 0.6 + n3(p0 * 38.0) * 0.4;
 	vec3 c;
 	if (art == 1) {
-		c = mix(vec3(0.36, 0.095, 0.018), vec3(0.52, 0.17, 0.04), r);
-		float weiss = max(smoothstep(0.02, -0.45, n0.y + (p0.y - 0.36) * 2.2) * step(0.2, p0.y) * step(-0.36, p0.z), smoothstep(0.03, -0.02, p0.y - 0.522 + (r - 0.5) * 0.03) * smoothstep(0.30, 0.34, p0.z));
+		c = mix(vec3(0.21, 0.058, 0.014), vec3(0.38, 0.125, 0.034), r) * mix(0.72, 1.0, smoothstep(0.9, 0.2, n0.y));      // Rücken dunkler
+		float weiss = max(smoothstep(-0.25, -0.7, n0.y) * step(0.30, p0.y) * step(-0.36, p0.z), smoothstep(0.012, -0.012, p0.y - 0.497 - abs(p0.x) * 0.5 + (r - 0.5) * 0.02) * smoothstep(0.29, 0.33, p0.z));
+		weiss = max(weiss, smoothstep(0.058, 0.036, abs(p0.x) + (r - 0.5) * 0.02) * smoothstep(0.15, 0.22, p0.z) * smoothstep(0.33, 0.38, p0.y) * smoothstep(0.1, 0.4, n0.z) * step(p0.y, 0.53));      // Latz
 		weiss = max(weiss, smoothstep(-0.60, -0.66, p0.z + (r - 0.5) * 0.06));
-		c = mix(c, vec3(0.62, 0.55, 0.46) * (0.8 + 0.4 * r), weiss);
+		c = mix(c, vec3(0.46, 0.41, 0.34) * (0.8 + 0.4 * r), weiss);
 		float schwarz = max(smoothstep(0.22, 0.15, p0.y + (r - 0.5) * 0.05) * step(-0.42, p0.z), smoothstep(0.605, 0.63, p0.y) * step(n0.z, 0.2));
 		c = mix(c, vec3(0.022, 0.016, 0.014), schwarz);
 	} else {
-		c = mix(vec3(0.13, 0.085, 0.045), vec3(0.34, 0.24, 0.14), r);
+		c = mix(vec3(0.10, 0.066, 0.036), vec3(0.27, 0.19, 0.11), r);
 		c = mix(c, vec3(0.50, 0.45, 0.38), max(smoothstep(-0.1, -0.7, n0.y) * step(0.05, p0.y), smoothstep(-0.215, -0.235, p0.z)));
 		c = mix(c, vec3(0.02), smoothstep(0.425, 0.44, p0.y));
+	}
+	if (art < 2 && fell > 0.0) {
+		c *= 0.62 + 0.62 * schale;
+		if (schale > 0.0) {
+			float h = h3(floor(p0 * 700.0)); float b = n3(p0 * 130.0);
+			if (h * 0.75 + b * 0.4 < schale * 0.9) { discard; }
+		}
 	}
 	ROUGHNESS = 0.95; SPECULAR = 0.12;
 	RIM = 0.35; RIM_TINT = 0.8;

@@ -29,11 +29,21 @@ static func _tier(nm: String) -> MeshInstance3D:
 	if not _mat.has(nm):
 		var m := ShaderMaterial.new()
 		if nm in ["Hase", "Fuchs"]:
-			m.shader = load("res://shaders/wildtier.gdshader")
-			m.set_shader_parameter("art", 1 if nm == "Fuchs" else 0)
-			if nm == "Fuchs":
-				m.set_shader_parameter("bein", Vector4(0.33, 0.165, -0.22, 0.0))
-				m.set_shader_parameter("hals", Vector3(0.44, 0.24, 0.07))
+			var letzt: ShaderMaterial = null
+			for i in 11:                                   # Haut und zehn Fellschalen
+				var f := ShaderMaterial.new()
+				f.shader = load("res://shaders/wildtier.gdshader")
+				f.set_shader_parameter("art", 1 if nm == "Fuchs" else 0)
+				if nm == "Fuchs":
+					f.set_shader_parameter("bein", Vector4(0.33, 0.165, -0.22, 0.0))
+					f.set_shader_parameter("hals", Vector3(0.44, 0.24, 0.07))
+				f.set_shader_parameter("fell", 0.020 if nm == "Fuchs" else 0.012)
+				f.set_shader_parameter("schale", i / 10.0)
+				if letzt:
+					letzt.next_pass = f
+				else:
+					m = f
+				letzt = f
 		else:
 			m.shader = load("res://shaders/falter.gdshader")
 			m.set_shader_parameter("knick", 1.0 if nm == "Fledermaus" else 0.0)
