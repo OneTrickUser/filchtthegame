@@ -28,7 +28,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] B3 See am Bahnhof: Gleis endet vor dem Wasser → Rückweg für den Zug. Ufer nicht so kantig, Wasser weniger pixelig, bessere Bewegung.
 - [x] B4 Stinkbomben-Schleim weniger durchsichtig.
 - [x] B5 „Rauch“ an herumliegenden Sachen weg; weniger Sachen, besser verteilt.
-- [ ] B6 Geräusch Rüstungsteil einsetzen: zu laut und unpassend; wird überall benutzt → bessere, verschiedene Geräusche. Alle Effekte etwas leiser.
+- [x] B6 Geräusch Rüstungsteil einsetzen: zu laut und unpassend; wird überall benutzt → bessere, verschiedene Geräusche. Alle Effekte etwas leiser.
 - [x] B7 Treppenhaus-Bilder: weniger reine Köpfe; Landschaften, Szenen mit Personen, Abwechslung.
 - [ ] B8 Eingang zu Dumbledores Büro: Bild überlappt mit der Tür; soll viel eindrucksvoller sein.
 - [ ] B9 Troll bricht durch die Wand: oben mehr Wand mitnehmen oder er bückt sich.
@@ -60,18 +60,18 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [ ] D4 Spicker: alle fünf wirklich findbar? User fand 3. Sätze eindeutiger. **Frage des Users: Welche 5 Sätze verraten sie? → beantworten, bis er es hat.**
 - [x] D5 Pokale polieren: steht vor der Tür und poliert. Muss im Zimmer an der Vitrine sein.
 - [ ] D6 Fluffy näher am Film: Falltür direkt vor ihm (Pfote liegt halb drauf, darf weg sein, Klappe offen), man muss ganz nah ran; wenn er schnuppert, kurz nicht bewegen.
-- [ ] D7 Harfe verstummt: bleibt sie aus? User war draußen und wurde trotzdem „erwischt“. Prüfen.
-- [ ] D8 „Falltür schließen“, obwohl sie schon zu war, Kisten drauf – unklar.
-- [ ] D9 Dumbledore ansprechen → Text von McGonagall. Und Dumbledore soll nicht immer im Korridor stehen (Büro), nur am Anfang für die Hagrid-Sache.
+- [x] D7 Harfe verstummt: bleibt sie aus? User war draußen und wurde trotzdem „erwischt“. Prüfen.
+- [x] D8 „Falltür schließen“, obwohl sie schon zu war, Kisten drauf – unklar.
+- [x] D9 Dumbledore ansprechen → Text von McGonagall. Und Dumbledore soll nicht immer im Korridor stehen (Büro), nur am Anfang für die Hagrid-Sache.
 - [ ] D10 Kröte im Maul von Mrs. Norris nicht zu sehen.
-- [ ] D11 Peeves zweimal auf der Karte (normaler + Zeuge).
+- [x] D11 Peeves zweimal auf der Karte (normaler + Zeuge).
 - [ ] D12 Tor hinaus zum Waldrand/Zug: Gegend zu leer, Tor geht nicht auf, Schüler laufen durch.
-- [ ] D13 „Der Troll hat sauberer hinterlassen“ ergibt keinen Sinn. ALLE Sätze auf Sinn prüfen.
+- [x] D13 „Der Troll hat sauberer hinterlassen“ ergibt keinen Sinn. ALLE Sätze auf Sinn prüfen.
 - [ ] D14 „Knoten am Stamm“ (Weide) nicht zu sehen; Text prüfen.
 - [ ] D15 Harry (Jahr 2, von Filch erwischt) geht durch die geschlossene Tür → Tür kurz auf und zu. Überall so.
-- [ ] D16 Versteinerte Katze wackelt mit dem Schwanz → ganz starr.
+- [x] D16 Versteinerte Katze wackelt mit dem Schwanz → ganz starr.
 - [ ] D17 Leute spawnen in Szenen einfach rein → aus einer Tür oder außerhalb des Bildes hereinlaufen lassen.
-- [ ] D18 Schreien der Alraune klingt schlecht → neues Geräusch.
+- [x] D18 Schreien der Alraune klingt schlecht → neues Geräusch.
 
 ## E Aussehen, Ausbau
 - [ ] E1 Tauschbörse/Laden/Inventar mit Symbolen (Name beim Drüberfahren); eigenes Inventar per Knopfdruck einblenden, nicht immer als Text.
@@ -79,7 +79,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [ ] E3 Wand belauschen (Jahr 2): nicht mitten im Gang; Spur führt zum Mädchenklo (Waschbecken gehen auf wie im Film) oder Rohr dort. Weitläufiger.
 - [ ] E4 Blutschrift: anderer Ort als der eine Korridor, weitläufiger.
 - [ ] E5 Schlange taucht zwischendurch auf: warum wird Filch nicht versteinert/getötet? Logik klären.
-- [ ] E6 Tempo-Verbesserungen, die Filch basteln kann.
+- [x] E6 Tempo-Verbesserungen, die Filch basteln kann.
 - [ ] E7 Jahr 2 zu kurz; jedes Schuljahr braucht eine Hauptaufgabe (Jahr 1: Mrs. Norris retten). Ideenliste schicken, mit dem User absprechen.
 - [ ] E8 Verhandlung: Tränke nicht nötig/nicht erkannt → deutlicher zeigen.
 
