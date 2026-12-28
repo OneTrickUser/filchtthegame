@@ -168,13 +168,13 @@ func _wunsch_an() -> void:
 	fb.material_override = fm
 	fb.position = fu.position
 	stab.add_child(fb)
-	_wer("mum", Vector3(342.35, Y0, -12.2), 0.15, boden)
+	_wer("mum", Vector3(344.25, Y0, -12.0), -0.15, boden)      # links neben dem Jungen, nicht hinter Filchs Kopf
 	for e in [["fred", 340.4, -15.4], ["george", 346.6, -15.0]]:       # sie wischen. Freiwillig.
 		_wer(e[0], Vector3(e[1], Y0, e[2]), 0.4 if e[1] < 343.0 else -0.4, boden).wischt(true)
 	var ka := HD.norris()
 	wunsch.add_child(ka)
-	ka.position = Vector3(344.35, 0, -11.2)
-	ka.rotation.y = -0.2
+	ka.position = Vector3(342.75, 0, -11.0)
+	ka.rotation.y = 0.2
 	# Besen, Eimer und Lappen tanzen von allein
 	for e in [["Schulbesen", 0.0, 1.5], ["Eimer_Wasser", 2.1, 0.34], ["Schulbesen", 4.2, 1.5]]:
 		var o := HdProps.make(e[0], Vector3.ZERO)
