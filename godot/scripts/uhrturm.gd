@@ -504,32 +504,42 @@ func _anwerfen() -> void:
 const T_STELL := "[b]%s / %s[/b]: Zeiger drehen  ·  [b]%s[/b]: einrasten\n[font_size=17]Taschenuhr: 4 Uhr. Du siehst das Zifferblatt von HINTEN.[/font_size]"
 func _stellen() -> void:
 	stellt = true
-	g.control_lock = true
-	g.cine_begin()
-	g.cine_shot(M0 + Vector3(-0.6, F + 3.5, -0.4), M0 + BLATT + Vector3(-0.25, 0, 0), 58.0)
+	g.control_lock = true                              # eigene Kamera statt Filmszene: dort hieße E „überspringen“
+	g.filch.input_dir = Vector3.ZERO
+	var kam := Camera3D.new()
+	kam.fov = 58.0
+	kam.near = 0.05
+	kam.far = 200.0
+	add_child(kam)
+	kam.look_at_from_position(M0 + Vector3(-0.6, F + 3.5, -0.4), M0 + BLATT + Vector3(-0.25, 0, 0))
+	kam.current = true
 	var s = g.settings
 	var ok := false
 	while not ok:
 		g.ui.set_objective(T_STELL % [s.name_von("move_l"), s.name_von("move_r"), s.name_von("interact")])
 		await g.get_tree().process_frame
+		await g.get_tree().process_frame
 		var auto := 0.0
 		while true:
 			await g.get_tree().process_frame
-			if not is_instance_valid(self) or not g.in_cine:
-				break
+			if g.state == "pause":
+				continue
+			if g.state != "play":
+				stellt = false
+				return
 			var dt := get_process_delta_time()
 			var x := clampf(Input.get_axis("move_l", "move_r") + Input.get_axis("ui_left", "ui_right"), -1.0, 1.0)
-			if g.dev_mode != "" or g.cine_skip:
+			if g.dev_mode != "":
 				x = signf(wrapf(ZIEL_MIN - minuten, -360.0, 360.0)) * 3.0
 			auto = minf(1.0, auto + dt * 0.5) if absf(x) > 0.1 else 0.0        # je länger gedrückt, desto schneller
 			minuten = fposmod(minuten + x * dt * lerpf(14.0, 150.0, auto * auto), 720.0)
 			_zeigen()
 			if absf(x) > 0.1 and int(minuten) % 5 == 0 and randf() < 0.3:
 				g.audio.play("tack", -20.0, 1.7)
-			if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("jump") or ((g.dev_mode != "" or g.cine_skip) and absf(wrapf(ZIEL_MIN - minuten, -360.0, 360.0)) < 9.0):
+			if Input.is_action_just_pressed("interact") or Input.is_action_just_pressed("jump") or (g.dev_mode != "" and absf(wrapf(ZIEL_MIN - minuten, -360.0, 360.0)) < 9.0):
 				break
 		var ab := absf(wrapf(ZIEL_MIN - minuten, -360.0, 360.0))
-		if ab <= 7.0 or g.dev_mode != "" or g.cine_skip:
+		if ab <= 7.0 or g.dev_mode != "":
 			ok = true
 			minuten = ZIEL_MIN
 			_zeigen()
@@ -541,7 +551,9 @@ func _stellen() -> void:
 			await g.ui.say([["filch", "Nein. Das sieht nur aus wie eine Uhrzeit."]])
 	g.ui.set_objective("")
 	g.audio.play("clank", -4.0, 0.9)
-	g.cine_end()
+	g.camera.current = true
+	kam.queue_free()
+	g.control_lock = false
 	await _schluss()
 
 func _schluss() -> void:

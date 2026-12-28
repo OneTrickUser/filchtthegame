@@ -10,6 +10,7 @@ var radius := 0.32
 var height := 1.7
 var walk_speed := 2.5
 var speed_mul := 1.0      # z. B. Humpeln
+var schleich_plus := 1.0  # „Auf Socken“ aus der Bibliothek
 var tempo_plus := 1.0     # gebastelte Stiefel, Gleitwachs, Sprungfedern
 var wasser_mul := 1.0     # watet durchs Wasser
 var no_jump := false
@@ -165,7 +166,7 @@ func _physics_process(dt: float) -> void:
 		target = sneak_speed if sneaking else (run_speed if want_run else walk_speed)
 		if carried:
 			target = minf(target, walk_speed * 0.85)
-		target *= speed_mul * (1.0 if sneaking else tempo_plus)
+		target *= speed_mul * (schleich_plus if sneaking else tempo_plus)
 	target *= wasser_mul
 	grab_cd -= dt
 	if not is_on_floor() and input_dir.length() > 0.3 and velocity.y < 2.5 and grab_cd <= 0.0 and carried == null and not frozen:

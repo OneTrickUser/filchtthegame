@@ -467,6 +467,8 @@ func tempo_bonus() -> float:
 	for k in TEMPO:
 		if perks.has(k):
 			b += TEMPO[k]
+	if str(day_done.get("leih", "")) == "lauf":
+		b += 0.10
 	return b
 
 func write_save(ch: int, step: int) -> void:
@@ -1507,6 +1509,7 @@ func _process(dt: float) -> void:
 		return
 	active.input_dir = dir
 	filch.tempo_plus = tempo_bonus()
+	filch.schleich_plus = 1.35 if str(day_done.get("leih", "")) == "leise" else 1.0
 	var running := can_move and Input.is_action_pressed("run") and dir.length() > 0.1
 	if running and not ducken_vorrang:
 		sneak_on = false
@@ -1516,7 +1519,7 @@ func _process(dt: float) -> void:
 	if exhausted and stamina > 0.3:
 		exhausted = false
 	if active == filch and running and not exhausted:
-		stamina = maxf(0.0, stamina - dt * 0.012 * stamina_mul * schwer(0.6, 1.3) * (0.6 if perks.has("tee") else 1.0) * (freeroam.kk.drain_mul() if freeroam != null and freeroam.kk != null else 1.0))   # ~80 s Dauersprint
+		stamina = maxf(0.0, stamina - dt * 0.012 * stamina_mul * schwer(0.6, 1.3) * (0.6 if perks.has("tee") else 1.0) * (0.55 if str(day_done.get("leih", "")) == "puste" else 1.0) * (freeroam.kk.drain_mul() if freeroam != null and freeroam.kk != null else 1.0))   # ~80 s Dauersprint
 	else:
 		if active == filch:
 			running = false

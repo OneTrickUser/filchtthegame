@@ -910,6 +910,7 @@ func build_library() -> void:
 	torch(Vector3(7.2, B + 2.4, 1.0), false, -1.0)
 	torch(Vector3(7.2, B + 2.4, -9.0), false, -1.0)
 	torch(Vector3(-2.6, B + 2.4, -11.6), false, 0.0)
+	Ueberfaellig.theke(self)
 	labels.append(["Verbotene Abteilung", Vector2(-5.5, -4.0), 13, -PI / 2, "bibliothek"])
 	labels.append(["Lesetische", Vector2(5.9, -4.0), 12, -PI / 2, "bibliothek"])
 	labels.append(["Zur Galerie", Vector2(6.4, -2.6), 11, 0.0, "bibliothek"])

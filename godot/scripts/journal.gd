@@ -390,6 +390,7 @@ func _ort(id: String):
 		"eulen": return Eulerei.AUSSEN
 		"glas3": return Gewaechshaus.AUSSEN
 		"uhr": return g.freeroam.uh.ziel()
+		"buecher": return g.freeroam.ub.ziel()
 		"turban": return Turban.MITTE
 		"akte": return g.freeroam.ak.ziel()
 		"doppel": return g.freeroam.dk.ziel()

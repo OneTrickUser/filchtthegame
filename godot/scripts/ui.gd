@@ -7,6 +7,7 @@ const SPEAKERS := {
 	"norris": ["Mrs. Norris", Color(0.75, 0.75, 0.8)],
 	"baron": ["Der Blutige Baron", Color(0.7, 0.8, 0.9)],
 	"katze": ["Mrs. Norris (denkt)", Color(0.86, 0.82, 0.95)],
+	"pince": ["Madam Pince", Color(0.80, 0.70, 0.86)],
 	"pomfrey": ["Madam Pomfrey", Color(0.92, 0.72, 0.72)],
 	"krummbein": ["Krummbein", Color(0.95, 0.6, 0.3)],
 	"percy": ["Percy Weasley", Color(0.95, 0.55, 0.3)],

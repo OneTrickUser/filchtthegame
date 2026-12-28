@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["uhr", "spitzen", "niffler", "doppel", "falle", "gewaechs", "eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["biblio", "uhr", "spitzen", "niffler", "doppel", "falle", "gewaechs", "eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -613,6 +613,10 @@ static func material(nm: String) -> Material:
 			"Kissen_Rosa": m = _p(Color(0.55, 0.22, 0.34), "velour_velvet", 2.0, 0.95, 0.7)
 			"Kork": m = _p(Color(0.42, 0.27, 0.15), "hessian_230", 5.0, 1.0, 0.8)
 			"Decke_Flicken": m = _p(Color(0.24, 0.2, 0.3), "wool_boucle", 2.5, 1.0, 1.0)
+			"Leder_Blau": m = _p(Color(0.05, 0.10, 0.24), "brown_leather", 3.0, 0.75)
+			"Brot": m = _p(Color(0.50, 0.33, 0.16), "painted_plaster_wall", 6.0, 0.95, 0.4)
+			"Schinken": m = _s(Color(0.62, 0.22, 0.20), 0.45)
+			"Wachs_Rot": m = _s(Color(0.42, 0.03, 0.03), 0.4)
 			"Leder_Violett": m = _p(Color(0.24, 0.07, 0.2), "brown_leather", 3.0, 0.75)
 			"Leder_Gruen": m = _p(Color(0.07, 0.17, 0.1), "brown_leather", 3.0, 0.75)
 			"Bucheinband":
