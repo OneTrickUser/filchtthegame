@@ -216,6 +216,7 @@ func rich(size: int, col: Color) -> RichTextLabel:
 	for k in ["normal_font_size", "bold_font_size", "italics_font_size"]:
 		r.add_theme_font_size_override(k, size)
 	r.add_theme_color_override("default_color", col)
+	r.hint_underlined = false
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return r
 

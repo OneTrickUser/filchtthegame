@@ -74,7 +74,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] D18 Schreien der Alraune klingt schlecht → neues Geräusch.
 
 ## E Aussehen, Ausbau
-- [ ] E1 Tauschbörse/Laden/Inventar mit Symbolen (Name beim Drüberfahren); eigenes Inventar per Knopfdruck einblenden, nicht immer als Text.
+- [x] E1 Tauschbörse/Laden/Inventar mit Symbolen (Name beim Drüberfahren); eigenes Inventar per Knopfdruck einblenden, nicht immer als Text.
 - [x] E2 Draußen alles flach → Hügel, Berge, Wellen (Autoszene, Ländereien).
 - [x] E3 Wand belauschen (Jahr 2): nicht mitten im Gang; Spur führt zum Mädchenklo (Waschbecken gehen auf wie im Film) oder Rohr dort. Weitläufiger.
 - [x] E4 Blutschrift: anderer Ort als der eine Korridor, weitläufiger.
