@@ -1,10 +1,10 @@
 # Filch – Sieben Jahre Hogwarts (Godot-Version)
 
-**Neu: das ganze Spiel in der HD-Grafik der Demo** – Prolog am Gleis 9¾, Kapitel 1 „Der erste Abend“, Kapitel 2 „Halloween“,
+**Das ganze Spiel in HD-Grafik** – Prolog am Gleis 9¾, Kapitel 1 „Der erste Abend“, Kapitel 2 „Halloween“,
 Kapitel 3 „Weihnachten“ mit offener Welt, Kapitel 4 „Prüfungen“ (Ende von Jahr 1) und jetzt **alle sieben Schuljahre**: Kapitel 5 bis 10 (Jahr 2 bis 7) samt Ende. Steuerung, Story und Spielwerte sind gleich geblieben.
 
 ## Spielen
-`Filch-v3.3-Windows.zip` ganz entpacken, `Filch.exe` doppelklicken.
+`Filch-v…-Windows.zip` ganz entpacken, `Filch.exe` doppelklicken.
 (Windows SmartScreen warnt evtl. „Unbekannter Herausgeber“ → *Weitere Informationen* → *Trotzdem ausführen*.)
 
 - **Der erste Start ruckelt**: Die Grafikkarte übersetzt dann die Shader. Nach ein paar Minuten bzw. beim zweiten Start ist es weg.
