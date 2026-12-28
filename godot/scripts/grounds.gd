@@ -863,14 +863,14 @@ func _details() -> void:
 	pr("Eulerei", v(ow.x, -0.1, ow.y), PI / 4)
 	for k in 5:           # ein paar Bewohner in den Bögen
 		var a: float = [0.3, 0.95, 1.6, 5.7, 2.3][k]
-		pr("Eule", v(ow.x + cos(a) * 3.45, 9.62, ow.y + sin(a) * 3.45), PI / 2 - a, { "scale": 1.5 }, false)
+		var art: String = ["Eule_Kauz", "Eule_Schleier", "Eule_Schnee", "Eule_Uhu", "Eule_Kauz"][k]
+		for teil in [art, "%s_Kopf" % art]:
+			pr(teil, v(ow.x + cos(a) * 3.45, 9.62, ow.y + sin(a) * 3.45), PI / 2 - a, { "scale": 1.35 }, false)
 	licht(v(ow.x, 11.4, ow.y), Color(1.0, 0.7, 0.4), 1.2, 6.0)
 	for e in [[6.4, 3.4], [3.4, 6.4], [5.2, 5.2]]:       # Felshügel
 		castle.add_box_collider({ "minX": ow.x - e[0], "maxX": ow.x + e[0], "minZ": ow.y - e[1], "maxZ": ow.y + e[1], "top": Y + 0.75, "bottom": Y }, true, 5)
 	castle.add_box_collider({ "minX": ow.x - 3.6, "maxX": ow.x + 3.6, "minZ": ow.y - 3.6, "maxZ": ow.y + 3.6, "top": Y + 15.0, "bottom": Y }, true, 5)
 	put_sign("Eulerei", v(ow.x + 4.5, 1.6, ow.y + 5.0), PI / 4, 32)
-	placeholder(v(ow.x + 3.6, 0, ow.y + 4.2), "Eulerei",
-		"Eulendreck bis zu den Knöcheln. Wer hier putzt? Der Hausmeister. Irgendwann. Gegen Bezahlung.")
 	# Bootshaus mit Steg am See
 	var bh := Vector2(64.0, 66.0)
 	solid(bh.x - 4.0, bh.x + 4.0, bh.y - 3.0, bh.y + 3.0, 0, 3.0, null)

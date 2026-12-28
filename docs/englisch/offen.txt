@@ -4,3 +4,150 @@
 3|Innen
 4|minY
 5|maxY
+## erfolge.gd
+6|Porto zahlt Empfänger
+7|Zehn verirrte Briefe zugestellt. Und einen elften.
+## grounds.gd
+8|%s_Kopf
+## ui.gd
+9|Der Brief
+## eulerei.gd
+10|An Myrte, Mädchenklo, hintere Kabine
+11|Das Mädchenklo im ersten Stock. Man hört sie.
+12|An den Mond, ganz oben
+13|Näher als auf dem Astronomieturm komme ich nicht ran.
+14|An A. Dumbledore, Gryffindor
+15|Er wohnt nicht mehr im Schlafsaal. Er hat jetzt ein Büro.
+16|An die Küche, von Tisch vier
+17|Hinter dem Obstbild unten im Treppenhaus. Birne kitzeln.
+18|An das Vieh im See
+19|Am besten vom Steg am Bootshaus. Mit Abstand.
+20|An S. Snape, Kerker
+21|Seine Vorratskammer im Kerker. Wenn er nicht drin ist.
+22|An die fette Dame, großer Rahmen
+23|Treppenhaus, vierter Absatz, Südgalerie.
+24|An die Rüstung im Korridor, vorne links
+25|Der Korridor im Erdgeschoss, die erste gleich beim Hof.
+26|An Rubeus Hagrid, Hütte
+27|Die Hütte bei den Kürbissen.
+28|An den Baum, der mich geschlagen hat
+29|Davon haben wir hier genau einen.
+30|Unzustellbar
+31|Eulerei (Nase zu)
+32|\nMisthaufen: %d von %d · Näpfe: %d von %d · Getroffen: %d-mal.
+33|Eulerei ausmisten
+34|8 Sickel (täglich), jeder Treffer kostet einen
+35|Der Turm im Nordwesten der Ländereien. Fünf Misthaufen wegschaufeln, drei Futternäpfe füllen. Die Eulen sitzen oben und ZIELEN: Wenn ein Schatten auf dem Boden erscheint, zur Seite! Unter den Augen von Mrs. Norris traut sich keine.
+36|\nAlle zehn Briefe sind da, wo sie hingehören.
+37|\nGanz unten in der Kiste klebt noch einer.
+38|\nEin letzter Brief: [b]An die Schule Hogwarts[/b]. Der Schulleiter sollte ihn bekommen.
+39|Verirrte Post (%d von %d)
+40|3 Sickel Nachporto je Brief, und etwas Unbezahlbares
+41|Zehn Briefe, die nie angekommen sind. Manche warten seit Jahrhunderten. Hingehen, zustellen, Nachporto kassieren.
+42|Mist wegschaufeln
+43|Das ist kein Mist. Das ist eine SCHICHT.
+44|Da ist ja ein Fußboden drunter!
+45|Gewölle. Mit Schwänzchen. Reizend.
+46|Und DAS war mal ein Brief an den Minister.
+47|Hundert Eulen. Und keine einzige kennt ein KLO.
+48|Eulenkekse nachfüllen
+49|Hier. Fresst. Und zielt woanders hin.
+50|Vorne rein. Hinten auf MICH.
+51|Sieben Sorten Keks. Ich krieg eine Sorte Brot.
+52|Oben wird [b]gezielt[/b]! Siehst du einen [b]Schatten[/b] auf dem Boden, geh zur Seite. Jeder Treffer kostet einen Sickel.
+53|Misthaufen: %d von %d · Näpfe: %d von %d
+54|Fertig. Und KEIN einziger Treffer.
+55|Hundert Eulen sehen sehr enttäuscht aus.
+56|Der war neu, der Mantel. 1974 war der neu!
+57|Fertig. Ich rieche wie ein Briefkasten.
+58|Das zählen die. Ich seh doch, dass die das ZÄHLEN!
+59|Eulerei ausgemistet
+60|Die Post kommt wieder pünktlich
+61|Neben der Tür steht eine Kiste: „Unzustellbar“.
+62|AUF DEN HUT! Ich hab nicht mal einen HUT!
+63|Das war ABSICHT!
+64|WARM! Es ist WARM!
+65|Die Weiße war's! Ich hab's GESEHEN!
+66|Ich mach KISSEN aus euch!
+67|Getroffen! −1 Sickel
+68|In die Kiste „Unzustellbar“ sehen
+69|In der Kiste wühlen
+70|Ganz unten klebt noch ein Brief
+71|Eine Kiste voller Umschläge. Vergilbt, bekleckert, angenagt. Auf dem Deckel steht: „Unzustellbar. Später.“
+72|„Später“. Das Schild ist von 1702.
+73|Zehn davon kann man noch lesen. … Und auf jedem fehlt Porto. Nachporto. Drei Sickel. Zahlt der Empfänger.
+74|Plötzlich interessiert mich Post.
+75|Zehn Briefe eingesteckt. Die Anschriften stehen im Notizbuch ([b]J[/b]) unter [b]Verirrte Post[/b].
+76|Der Rest ist unlesbar. Oder angefressen. Erst die, die ich in der Tasche hab: noch %d.
+77|Brief zustellen: „%s“
+78|Den letzten Brief abgeben
+79|„Liebe Myrte. Das mit der Brille war gemein. Komm bitte wieder raus, es gibt Pudding. Olive Hornby.“
+80|Von 1943. Der Pudding ist weg.
+81|Olive hat sich ENTSCHULDIGT? Und ich hab sie JAHRE lang verfolgt! Ich war bei der Hochzeit ihres Bruders! In der TORTE!
+82|… Das war eigentlich ganz schön.
+83|Drei Sickel Nachporto. Aus dem Abfluss nehm ich auch.
+84|„Lieber Mond. Könntest du diesen Monat bitte ausfallen? Nur ein einziges Mal. Ich habe am Samstag etwas vor. R. J. Lupin, 1. Klasse.“
+85|Wer schreibt denn dem MOND.
+86|Filch legt den Brief auf die Brüstung. Ein Windstoß nimmt ihn mit. Nach oben.
+87|… Zugestellt.
+88|„Mahnung. Das Buch ‚Socken für Fortgeschrittene‘ ist seit zwei Wochen überfällig. Gebühr: ein Knut je Tag. Die Bibliothek, 1895.“
+89|Das sind sechsundneunzig Jahre. Fünfunddreißigtausend Knuts.
+90|Einundsiebzig Galleonen. Das teuerste Paar Socken, das ich je gestrickt habe.
+91|Soll ich's Madam Pince sagen?
+92|Argus. Ich bitte Sie. Ich möchte noch ein wenig LEBEN.
+93|„Liebe Küche. Danke für das Essen. Es sagt nie einer, aber es ist sehr gut. Besonders die Kartoffeln. Ein Erstklässler.“
+94|Es wird sehr still. Dann weinen hundert Elfen. Gleichzeitig. In die Suppe.
+95|Der Brief wird GERAHMT, Sir! Und der Hausmeister kriegt Kartoffeln! Bis er STIRBT, Sir!
+96|Drei Sickel hätten gereicht.
+97|„Sehr geehrtes Vieh. Sie haben noch meinen linken Schuh, Größe 38. Ich bitte um Rückgabe. Hochachtungsvoll, B. Jorkins.“
+98|Ein Fangarm kommt aus dem Wasser, nimmt den Brief und legt etwas Nasses auf den Steg.
+99|Ein Schuh. Es GEHT doch.
+100|… Das ist der RECHTE!
+101|„Probieren Sie Seidenglatts Zauberhaar! Gratisprobe für besonders schwierige Fälle.“
+102|„Für besonders schwierige Fälle.“
+103|Filch stellt das Fläschchen ganz vorn ins Regal, zwischen zwei Gläser mit Augen.
+104|Nachporto hol ich mir bei Gelegenheit. In zehn Jahren. Wenn's gewirkt hat.
+105|„Teure! Eure Stimme zerspringt mir die Gläser und das Herz. Euer Ritter mit dem kleinen, dicken Pferd. Siebter Stock, links.“
+106|Ein BEWUNDERER! Den Satz mit dem Herz. Noch einmal.
+107|Dann SINGE ich.
+108|„EURE STIMME ZERSPRINGT MIR DIE GLÄSER UND DAS HERZ!“
+109|Aus Ihrem Mund klingt es wie eine Drohung. Herrlich.
+110|„Werter Herr. Euer linkes Knie liegt seit vierzig Jahren zur Abholung bereit. Schmiede zu Hogsmeade, 1702.“
+111|*klapper* … *quiiietsch*
+112|DESHALB humpelt der! Ich hab gedacht, das ist STIL.
+113|Aus dem Helm fallen drei Sickel. Von 1688.
+114|„Ihr Antrag auf Haltung eines ‚kleinen, ganz lieben‘ Drachen wird abgelehnt. Zum einunddreißigsten Mal. Zaubereiministerium.“
+115|Einunddreißig? Dreißig hab ich gekriegt! Ich hab mich schon gewundert!
+116|Und wo ist der Drache?
+117|Welcher Drache? Hier war nie'n Drache. … Wer hat was gesagt?
+118|„Lieber Baum. Mama sagt, ich muss mich entschuldigen, weil ich dich angefasst habe. Es tut mir leid. Mein Auge ist wieder gut. D. Gudgeon.“
+119|Die Weide hält einen Moment still. Dann nimmt sie Filch den Brief aus der Hand. Fast höflich.
+120|Siehst du? Man kann auch NEHMEN, ohne zu schlagen.
+121|Die Weide schlägt.
+122|Nachporto
+123|In der Küche hängt ein Brief im Goldrahmen
+124|Filch stellt Post zu. Sogar die von damals
+125|Verirrte Post: %d von %d
+126|Alle zehn zugestellt. In der Kiste in der Eulerei liegt noch etwas.
+127|Ganz unten klebt ein letzter Umschlag am Holz. Kinderschrift. Nie geöffnet. „An die Schule Hogwarts.“
+128|„Sehr geehrte Schule. Ich glaube, meine Eule hat sich verflogen. Ich bin schon elf. Ich warte jeden Tag am Fenster.“
+129|„Zaubern kann ich noch nicht. Aber ich kann fegen. Falls Sie so jemanden brauchen. Hochachtungsvoll, Argus Filch.“
+130|Es ist sehr still in der Eulerei. Hundert Eulen sehen woandershin.
+131|… Unzustellbar. Aha.
+132|Der letzte Brief
+133|Dem Schulleiter bringen. Post ist Post.
+134|Behalten. Der ist angekommen.
+135|Das Papier ist an den Ecken weich. Er hat ihn damals oft in der Hand gehabt.
+136|Filch holt den Eingangsstempel aus der Manteltasche. Es klackt einmal.
+137|Eingegangen. Bearbeitet. Bewerber wird genommen.
+138|Dienstbeginn: 1973. … Hat halt gedauert.
+139|Ein Brief ist noch zuzustellen: beim [b]Schulleiter[/b].
+140|Dumbledore liest den Brief. Dann liest er ihn noch einmal.
+141|Dieser Brief ist nie angekommen, Argus.
+142|Die Eulen. Unzuverlässig. Sag ich doch immer.
+143|Er verdient eine Antwort. … „Sehr geehrter Mr. Filch. Wir freuen uns, Ihnen mitteilen zu können, dass Sie an der Hogwarts-Schule für Hexerei und Zauberei gebraucht werden.“
+144|„Bitte bringen Sie mit: einen Besen. Eine Katze ist erlaubt.“
+145|Grüne Tinte. Rotes Siegel. Filch hält das Papier, als könnte es zerbrechen.
+146|Da ist ein Fehler drin.
+147|… Nirgends. Ich muss wischen.
+148|Alle Post zugestellt. Auch die ganz alte

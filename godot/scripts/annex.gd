@@ -34,6 +34,7 @@ const ROOMS := {
 	"pokale": { "r": Rect2(319, -20, 12, 9), "h": 4.6, "title": "Das Pokalzimmer" },
 	"leer": { "r": Rect2(338, -20, 11, 12), "h": 4.8, "title": "Ein unbenutztes Klassenzimmer" },
 	"kranken": { "r": Rect2(360, -20, 11, 20), "h": 5.6, "title": "Der Krankenflügel" },
+	"eulerei": { "r": Rect2(385, -20, 12, 12), "h": 11.0, "title": "Die Eulerei" },
 	"verboten": { "r": Rect2(25, 25, 11, 17.5), "h": 4.6, "y": 15.0, "title": "Der verbotene Korridor" },
 }
 

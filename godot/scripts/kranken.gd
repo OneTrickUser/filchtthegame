@@ -48,9 +48,12 @@ var fenster: OmniLight3D
 # ---- fester Teil
 static func raum(a: Annex) -> void:
 	var M := a.M
-	a.shell("kranken", M.slab, M.stone, M.wood_dark)
+	var hell: Material = a.st.hd("block", Color(0.66, 0.63, 0.57), { "grime": 0.0 })        # gekalkte Quader: hell und sauber, wie es sich hier gehört
+	a.shell("kranken", a.st.hd("flag", Color(0.50, 0.48, 0.44)), hell, M.wood_dark)
 	a.leisten("kranken", M.trim, M.wood_dark)
-	a.raumlicht("kranken", Color(0.42, 0.45, 0.50), 0.95, [[Vector3(365.5, 4.2, -4.6), 1.7, 9.0, Color(1.0, 0.90, 0.74)], [Vector3(365.5, 4.2, -11.0), 1.7, 9.0, Color(1.0, 0.90, 0.74)], [Vector3(365.5, 3.6, -17.2), 1.5, 7.5, Color(1.0, 0.82, 0.58)]])
+	a.raumlicht("kranken", Color(0.62, 0.66, 0.72), 1.25, [[Vector3(365.5, 4.0, -4.6), 1.5, 9.0, Color(1.0, 0.92, 0.80)], [Vector3(365.5, 3.6, -17.2), 1.4, 8.0, Color(1.0, 0.88, 0.70)],
+		[Vector3(361.6, 2.9, -9.3), 1.5, 7.5, Color(0.86, 0.93, 1.0)], [Vector3(369.4, 2.9, -9.3), 1.5, 7.5, Color(0.86, 0.93, 1.0)], [Vector3(361.6, 2.9, -15.0), 1.2, 7.0, Color(0.86, 0.93, 1.0)], [Vector3(369.4, 2.9, -15.0), 1.2, 7.0, Color(0.86, 0.93, 1.0)]])
+	a.pr("Bogenfenster", Vector3(365.5, 1.9, -19.98), 0.0, { "scale": 0.8 })
 	a.door_mesh(Vector3(365.5, 0, -0.06), PI, 1.6, 2.6, "treppen")
 	a.sign_text("Treppenhaus", Vector3(365.5, 3.2, -0.14), PI, 22)
 	a.door_mesh(Vector3(8.06, 10.0, 14.0), PI / 2, 1.6, 2.6, "bibliothek")
@@ -80,11 +83,11 @@ static func raum(a: Annex) -> void:
 	a.pr("Schreibtisch", Vector3(368.6, 0, -18.6), 0.0)
 	var gr := HdProps.size("Schreibtisch")
 	a.solid(368.6 - gr.x / 2, 368.6 + gr.x / 2, -18.6 - gr.z / 2, -18.6 + gr.z / 2, 0.0, gr.y, null)
-	a.pr("Buch", Vector3(368.3, gr.y, -18.5), 0.3) if HdProps.has("Buch") else null
+	a.pr("Buecherstapel", Vector3(368.2, gr.y, -18.5), 0.3) if HdProps.has("Buecherstapel") else null
 	a.kerze(Vector3(369.1, gr.y, -18.7))
-	a.teppich(Vector3(365.5, 0.012, -9.2), 1.7, 12.6)
-	for z in [-2.4, -9.3, -16.2]:
-		a.torch(Vector3(360.25, 2.5, z), z == -9.3)
+	a.teppich(Vector3(365.5, 0.012, -9.2), 12.6, 1.7, 0.0, Color(0.10, 0.20, 0.24), Color(0.42, 0.36, 0.22))
+	for z in [-2.4, -11.0, -17.9]:
+		a.torch(Vector3(360.25, 2.5, z), z == -11.0)
 		a.torch(Vector3(370.75, 2.5, z), false)
 	a.labels.append(["Krankenflügel", Vector2(365.5, -9.5), 12, 0.0, "kranken"])
 	a.labels.append(["Krankenflügel", Vector2(7.0, 14.0), 9, -PI / 2, "treppen"])

@@ -1,0 +1,148 @@
+1|=
+2|=
+3|=
+4|=
+5|=
+6|Postage Due
+7|Delivered ten stray letters. And an eleventh.
+8|=
+9|The Letter
+10|To Myrtle, girls' toilets, far cubicle
+11|The girls' toilets on the first floor. You can hear her.
+12|To the Moon, all the way up
+13|The Astronomy Tower's as close as I'm going to get.
+14|To A. Dumbledore, Gryffindor
+15|He's not in the dormitory any more. He's got an office now.
+16|To the kitchens, from table four
+17|Behind the fruit picture at the bottom of the staircase. Tickle the pear.
+18|To the thing in the lake
+19|Best done from the jetty by the boathouse. At a distance.
+20|To S. Snape, dungeons
+21|His store cupboard in the dungeons. When he's not in it.
+22|To the Fat Lady, large frame
+23|Staircase, fourth landing, south gallery.
+24|To the suit of armour in the corridor, front left
+25|The ground-floor corridor, first one by the courtyard.
+26|To Rubeus Hagrid, the hut
+27|The hut by the pumpkins.
+28|To the tree that hit me
+29|We've got exactly one of those.
+30|Undeliverable
+31|Owlery (hold your nose)
+32|\nDung heaps: %d of %d · Bowls: %d of %d · Hits taken: %d.
+33|Muck out the Owlery
+34|8 Sickles (daily), minus one for every hit
+35|The tower in the north-west of the grounds. Shovel away five dung heaps, fill three food bowls. The owls sit up there and TAKE AIM: when a shadow appears on the floor, step aside! None of them dares with Mrs Norris watching.
+36|\nAll ten letters are where they belong.
+37|\nThere's one more stuck to the bottom of the box.
+38|\nOne last letter: [b]To Hogwarts School[/b]. The Headmaster ought to have it.
+39|Stray Post (%d of %d)
+40|3 Sickles postage due per letter, and something priceless
+41|Ten letters that never arrived. Some have been waiting for centuries. Go there, deliver them, collect the postage.
+42|Shovel dung
+43|That's not dung. That's a LAYER.
+44|Well, I never. There's a FLOOR under here!
+45|Pellets. With little tails. Charming.
+46|And THAT used to be a letter to the Minister.
+47|A hundred owls. And not one of them's heard of a TOILET.
+48|Refill the owl treats
+49|There. Eat. And aim somewhere else.
+50|In at the front. Out at the back, onto ME.
+51|Seven kinds of treat. I get one kind of bread.
+52|They're [b]taking aim[/b] up there! If you see a [b]shadow[/b] on the floor, step aside. Every hit costs a Sickle.
+53|Dung heaps: %d of %d · Bowls: %d of %d
+54|Done. And not ONE hit.
+55|A hundred owls look very disappointed.
+56|That coat was new. In 1974 it was new!
+57|Done. I smell like a letter box.
+58|They're keeping score. I can SEE them keeping score!
+59|Owlery mucked out
+60|The post is on time again
+61|There's a box by the door: “Undeliverable”.
+62|RIGHT ON THE HAT! I'm not even WEARING a hat!
+63|That was DELIBERATE!
+64|WARM! It's WARM!
+65|It was the white one! I SAW it!
+66|I'll make PILLOWS out of you!
+67|Hit! −1 Sickle
+68|Look in the “Undeliverable” box
+69|Rummage in the box
+70|There's one more letter stuck to the bottom
+71|A box full of envelopes. Yellowed, spattered, nibbled. On the lid it says: “Undeliverable. Later.”
+72|“Later”. That sign's from 1702.
+73|Ten of them you can still read. … And not one's got enough postage on. Postage due. Three Sickles. Payable by the recipient.
+74|Suddenly I'm very interested in post.
+75|Ten letters pocketed. The addresses are in your notebook ([b]J[/b]) under [b]Stray Post[/b].
+76|The rest's illegible. Or eaten. First the ones in my pocket: %d to go.
+77|Deliver letter: “%s”
+78|Hand over the last letter
+79|“Dear Myrtle. What I said about your glasses was mean. Please come out, there's pudding. Olive Hornby.”
+80|From 1943. The pudding's gone.
+81|Olive APOLOGISED? And I haunted her for YEARS! I was at her brother's wedding! In the CAKE!
+82|… That was rather lovely, actually.
+83|Three Sickles postage due. I'll take them out of the drain, I'm not fussy.
+84|“Dear Moon. Could you please not come this month? Just this once. I've got plans on Saturday. R. J. Lupin, first year.”
+85|Who writes to the MOON.
+86|Filch puts the letter on the parapet. A gust of wind takes it. Upwards.
+87|… Delivered.
+88|“Reminder. The book ‘Socks for the Advanced Knitter’ is two weeks overdue. Fine: one Knut per day. The Library, 1895.”
+89|That's ninety-six years. Thirty-five thousand Knuts.
+90|Seventy-one Galleons. The most expensive pair of socks I have ever knitted.
+91|Shall I tell Madam Pince?
+92|Argus. I beg you. I should like to LIVE a little longer.
+93|“Dear Kitchen. Thank you for the food. Nobody ever says so but it's very good. Especially the potatoes. A first year.”
+94|It goes very quiet. Then a hundred elves burst into tears. All at once. Into the soup.
+95|The letter will be FRAMED, sir! And the caretaker gets potatoes! Until he DIES, sir!
+96|Three Sickles would've done.
+97|“Dear Beast. You still have my left shoe, size five. I request its return. Yours faithfully, B. Jorkins.”
+98|A tentacle rises from the water, takes the letter and puts something wet on the jetty.
+99|A shoe. So it CAN be done.
+100|… That's the RIGHT one!
+101|“Try Silksmooth's Magical Hair! Free sample for particularly difficult cases.”
+102|“For particularly difficult cases.”
+103|Filch puts the little bottle right at the front of the shelf, between two jars of eyes.
+104|I'll collect the postage some other time. In ten years. If it's worked.
+105|“Dearest! Your voice shatters my glasses and my heart. Your knight with the small fat horse. Seventh floor, on the left.”
+106|An ADMIRER! The line about the heart. Once more.
+107|Then I shall SING.
+108|“YOUR VOICE SHATTERS MY GLASSES AND MY HEART!”
+109|From your lips it sounds like a threat. Marvellous.
+110|“Good Sir. Your left knee has been ready for collection these forty years. The Smithy, Hogsmeade, 1702.”
+111|*clank* … *squeeeak*
+112|THAT'S why he limps! I thought it was STYLE.
+113|Three Sickles drop out of the helmet. From 1688.
+114|“Your application to keep a ‘small, very sweet’ dragon has been rejected. For the thirty-first time. Ministry of Magic.”
+115|Thirty-one? I on'y got thirty! Thought it was a bit quiet!
+116|And where's the dragon?
+117|What dragon? Never bin a dragon here. … Who said summat?
+118|“Dear Tree. Mum says I have to apologise for touching you. I'm sorry. My eye is all better. D. Gudgeon.”
+119|The Willow holds still for a moment. Then it takes the letter out of Filch's hand. Almost politely.
+120|See? You can TAKE things without hitting people.
+121|The Willow hits.
+122|Postage due
+123|There's a letter in a gold frame in the kitchens
+124|Filch is delivering post. Even the really old stuff
+125|Stray Post: %d of %d
+126|All ten delivered. There's something else in the box in the Owlery.
+127|One last envelope is stuck to the wood at the very bottom. A child's handwriting. Never opened. “To Hogwarts School.”
+128|“Dear School. I think my owl has lost its way. I'm already eleven. I wait at the window every day.”
+129|“I can't do magic yet. But I can sweep. In case you need somebody like that. Yours faithfully, Argus Filch.”
+130|It is very quiet in the Owlery. A hundred owls look the other way.
+131|… Undeliverable. I see.
+132|The Last Letter
+133|Take it to the Headmaster. Post is post.
+134|Keep it. That one's arrived.
+135|The paper is soft at the corners. He must have held it a lot, back then.
+136|Filch takes the RECEIVED stamp out of his coat pocket. One click.
+137|Received. Processed. Applicant accepted.
+138|Start date: 1973. … Took a while, that's all.
+139|One more letter to deliver: to the [b]Headmaster[/b].
+140|Dumbledore reads the letter. Then he reads it again.
+141|This letter never arrived, Argus.
+142|Owls. Unreliable. I've always said so.
+143|It deserves an answer. … “Dear Mr Filch. We are pleased to inform you that you are needed at Hogwarts School of Witchcraft and Wizardry.”
+144|“Please bring with you: one broom. A cat is permitted.”
+145|Green ink. Red seal. Filch holds the paper as if it might break.
+146|There's a mistake in it.
+147|… Nowhere. I've got mopping to do.
+148|All post delivered. Even the very old
