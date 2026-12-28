@@ -1,0 +1,761 @@
+1|Through the cat flap into the corridor
+2|Through the cat flap into the office
+3|Down the dungeon stairs
+4|The kitchen's THIS way. I think.
+5|I haven't eaten anything! Nothing YET!
+6|Watching shooting stars is practically homework.
+7|All right! I'm going! Stop STARING!
+8|NOBODY can see me. Haha.
+9|How do you KNOW where I'm standing?!
+10|Knock on Filch's door three times and run. Easy.
+11|The dare wasn't even my idea! Yes, it was. It was.
+12|Evening, Mrs. Norris. New whiskers?
+13|Fair enough. One nil to the cat.
+14|Fred? FRED? The cat's alone. That's creepy.
+15|I'm going of my own free will. Please tell Filch that. Oh. Right. You can't.
+16|The CAT! Where she is, Filch is!
+17|Oh no. The eyes. THE EYES!
+18|Mrs. Norris! Run!
+19|Shoo! Kshhh! … It isn't working!
+20|Tonight Argus Filch is in bed with dragon flu.\nTonight the castle belongs to somebody else.
+21|Dragon flu is harmless. You just mustn't sneeze towards the curtains. There are no curtains any more.
+22|The round … who's going to do the round … I'll get up in a minute … in a minute …
+23|He doesn't get up. He's been trying since Tuesday.
+24|For twenty-five years I have walked behind this man so that he doesn't get lost. He calls it “my faithful shadow”. Charming.
+25|So tonight it's me. First: students to bed. Second: medicine. The Pepperup Potion is in Professor Snape's storeroom, second shelf from the bottom.
+26|Third, and this is the hardest part: Argus must SLEEP. Right through.
+27|Today you are [b]only Mrs. Norris[/b]. Sneak up on students and [b]stare[/b] at them until they leave. [b]L[/b]: pick up the scent – glowing paw prints show the way.
+28|Pounce on [b]Peeves[/b]!
+29|%s Stare students back to bed: [b]%d/%d[/b]
+30|✓ Medicine delivered
+31|• Take the [b]potion[/b] to Filch
+32|• [b]Pepperup Potion[/b] from Snape's storeroom (dungeon)
+33|%s\n%s\nFilch's sleep  [color=#%s]%s[/color]
+34|STUDENTS?! WHERE?! I HEARD something!
+35|Who's KNOCKING?! I'm coming! I'm … where are my legs?
+36|PEEVES! That was PEEVES! I can tell by the RATTLING!
+37|Mrs. Norris sits down on his chest. She weighs four kilos. It feels like forty.
+38|… Oh. It's you. Well then …
+39|There we are.
+40|You just have to weigh him down properly.
+41|I should have been a librarian. It's quiet there.
+42|Stare
+43|Somebody's knocking on Filch's door! [b]Filch's sleep −30[/b]
+44|Heeheehee! AGAIN!
+45|Two yellow eyes. No blinking. It always works.
+46|The look is perfect. Twenty-five years of practice.
+47|Invisibility Cloak. Sweet. It smells of cheesy feet.
+48|Another one who believes in reincarnation from today.
+49|A Weasley. They blink later than the others. But they blink.
+50|The other Weasley. You only mix them up if you haven't got a nose.
+51|Take the potion in your mouth (carefully)
+52|[b]Pepperup Potion.[/b] Even the outside tastes awful.
+53|Five jars of lacewings. Yesterday there were six.
+54|I smell … herring.
+55|If you sneak around at night, you should know HOW.
+56|Filch's ball of fluff. In MY dungeon.
+57|Again. Does this animal have no home?
+58|I could do with a scarf. A grey one.
+59|And this stays here.
+60|Out.
+61|He's carrying me by the scruff of the neck. Nobody has dared do that since 1973.
+62|He has cold fingers. Noted.
+63|A scarf. Very funny, Severus.
+64|Give Filch the potion
+65|Hm? … Did somebody … medicine … is that you, Mum?
+66|Close.
+67|He drinks in his sleep. Smoke comes out of both ears. That's normal with Pepperup Potion, but with Filch at other times, too.
+68|Medicine's in. Still missing: [b]%d[/b] students.
+69|Filchy's ILL! Filchy's ILL! He needs a … a SERENADE!
+70|Peeves has a cauldron, a ladle and no sense of rhythm.
+71|No. Not outside THIS door.
+72|When Peeves floats low, run there and [b]pounce[/b] on him ([b]Space[/b])! Four times, then he'll drop everything.
+73|CLANG!
+74|CLATTER!
+75|KLONK! KLONK!
+76|Good MORNING, Filchy!
+77|OW! My coat-tails!
+78|That beast has got CLAWS!
+79|Not the TROUSERS! Not the TROUSERS!
+80|I'm going! I'M GOING!
+81|Got him! [b]%d/4[/b]
+82|Lie down on the blanket
+83|All quiet. Go back to [b]Filch[/b] in the office.
+84|Six o'clock
+85|The cock crows.
+86|So does Filch.
+87|Aaaah. Slept like a LOG. And my nose is clear!
+88|And you? Lying around. ALL night, eh? Lazy lump.
+89|Oh well. Nothing happened anyway. When I'M in the building, they don't dare.
+90|Twenty-five years. And he still has no idea.
+91|He scratches her behind the left ear. In exactly the right place. At least he knows that.
+92|Lap cat
+93|Students stared back to bed: %d   ·   Time: %d:%02d minutes\nWoke Filch: %d×   ·   Carried out by Snape: %d×\n\nGrade: [b]%s – %s[/b]\nBest night so far: %d out of 100
+94|The Night of Mrs. Norris: %d out of 100
+95|Another night
+96|Wipes off soot in wide strokes. Gets dirty!
+97|Lye
+98|Softens crusts, then the mop can manage them, too.
+99|Toothbrush
+100|Small, but scrapes everything off.
+101|Friends! This hill is PERFECT!
+102|It is wet.
+103|We shall build a castle. With a hundred and forty-two staircases.
+104|And who's going to SWEEP a hundred and forty-two staircases?
+105|We'll talk about that LATER!
+106|A thousand years later. I sweep them. THANK YOU.
+107|One week. The castle's been standing for one WEEK. Just LOOK at it.
+108|I wiped my shoes! On the curtain!
+109|There is a rat in my soup.
+110|That IS your soup, Helga.
+111|One of us will have to clean.
+112|All four look with great interest in four different directions.
+113|Wizards. Can move mountains. But not a BUCKET.
+114|And then he was standing in the doorway.
+115|’Afternoon. Hankerton Humble. I'm here about the dirt.
+116|Where is your wand, man?
+117|Haven't got one. I've got a MOP.
+118|This man doesn't need a wand. He needs a KEY. To everything.
+119|No … wand? None at all?
+120|Mr. Slytherin. There's something in the pipe.
+121|There is NOTHING in the pipe.
+122|It hissed at me.
+123|That is … the seals.
+124|It's got EYES.
+125|Expensive seals.
+126|A thousand years! For a THOUSAND YEARS somebody knew there was a snake in the toilet! And nobody puts it in the HANDOVER NOTES!
+127|Heeheehee! I live here now! I'll pay the rent in DUNGBOMBS!
+128|Can't you magic him away?
+129|We tried. He ate my hat.
+130|I'll get him. Maybe not today. Maybe not this century. But some caretaker WILL get you.
+131|… I'm on it, boss. I'm ON it.
+132|Out of MY castle, Salazar!
+133|A QUARTER of it is mine, you beard on legs!
+134|Feet up.
+135|We are having a DUEL!
+136|I can see that. FEET UP. It was still wet there.
+137|That evening Slytherin left for ever. On his way out he trod on the freshly mopped patch.
+138|Typical.
+139|Ah, that night. The lake came up through the cellar. The ladies and gentlemen were at a wedding.
+140|And you? All alone?
+141|Me and the bucket. And the rat, she did the bailing. By six it was dry.
+142|And what did they say? When they came back?
+143|“Why has it been mopped so wet in here?”
+144|… Yes. YES! THAT'S EXACTLY WHAT THEY SAY!
+145|Soot. Centuries of candle soot. Over it with the [b]mop[/b] in strokes. When it's black: rinse it!
+146|Mud! From GRYFFINDOR in person! It's hard as stone. [b]Lye[/b] on it first, then mop. Or the [b]toothbrush[/b].
+147|Chewing gum. There WAS no chewing gum yet! That was students in 1950. Only the [b]toothbrush[/b] will help.
+148|Slime. It's coming out of the painted pipe and it KEEPS coming. First scrub the outlet shut with the [b]toothbrush[/b]!
+149|Why does it smell of fresh ink here? … PEEVES! When he turns up: MOP IN THE FACE!
+150|Those two are arguing even under the dirt. Clean both sides [b]equally fast[/b], or one of them will throw things!
+151|It's dripping here. The dirt runs DOWN. So: from [b]top to bottom[/b]. As always. As I've been saying for YEARS.
+152|The last one. And somebody's painted over it! With LIMEWASH! On purpose! Only the [b]toothbrush[/b] will get that off.
+153|March 1996. Behind the tapestry on the third floor.
+154|Hem, hem. Decree Number Seventy-seven, Argus: as of tomorrow only witches and wizards may work at this school.
+155|But … for twenty-three years I've been …
+156|A SQUIB. I know. There has never been such a thing here and there never will be again.
+157|There have ALWAYS been caretakers!
+158|With a wand, my dear. Prove me wrong by this evening. Otherwise you may pack your little suitcase. Heehee.
+159|Prove it. With what? There's been nobody here for a thousand years who …
+160|What are you scratching at on that wall, my sweet? That's only dirt. Everything here is only …
+161|… There's something UNDERNEATH.
+162|Mrs. Norris. Get the mop. No, stay. I'LL get the mop.
+163|[b]The Founders' Cloister[/b]\nPicture %d of 8
+164|Clean picture %d
+165|Picture %d
+166|Shut! The outlet is SHUT!
+167|Why is HIS side cleaner?!
+168|I want to SHINE, too!
+169|Favouritism! AS ALWAYS!
+170|My side last. Naturally.
+171|YUCK! That tastes of TOILET!
+172|Filchy's hitting me!
+173|My beautiful FACE!
+174|All right, all RIGHT! I'm off to loosen some lamps!
+175|An ink blot for the masterpiece!
+176|ART!
+177|Now it's MODERN!
+178|left stick: aim   ·   hold X: scrub   ·   A: rinse   ·   Y: tool
+179|hold mouse: scrub   ·   right mouse button or %s: rinse   ·   1, 2, 3: tool
+180|The mop is BLACK! Rinse it or you'll only smear!
+181|A word appears under the limewash. It doesn't say “four”.
+182|The … FIVE founders of Hogwarts.
+183|’Evening, boy. Sit down. Oh. Right. You're standing outside.
+184|You're sitting in the MIDDLE.
+185|In the middle, of course. Without him we would have been living in DIRT after two weeks.
+186|Three. I worked it out.
+187|Some headmaster or other painted over me. I didn't fit the picture. A man without a wand.
+188|I … haven't got one either.
+189|I know that. I can see it by your HANDS. You're the forty-seventh. And the first who ever cleaned HERE.
+190|Hem, hem. Time is up, Argus. Have you got your little … What is THAT?
+191|The PROOF.
+192|That is a daub! A … a CLEANING MAN at the founders' table?!
+193|WHO IS THAT SHOUTING AT MY FRIEND?!
+194|The lady in pink. I recognise bad taste through a thousand years of LIMEWASH.
+195|Out of our castle, sweetheart. And wipe your feet!
+196|Careful, ma'am. That's my successor's bucket there.
+197|MY SHOE! There will be CONSEQUENCES! There … *splash* … WILL BE CONSEQUENCES!
+198|I believe Decree Seventy-seven has now been … left to soak.
+199|Argus. I think we shall have to change a few schoolbooks. Make that four a five.
+200|Headmaster? Did Humble … did he have a cat, too?
+201|Look under the table.
+202|Under the table? She's asleep there. Has been for a thousand years. Do NOT wake her.
+203|Take care, colleague. And, boy?
+204|Nice and clean here.
+205|… I just got some lye in my eye.
+206|No smears
+207|\n\nHumble's verdict: [i]“%s”[/i]\nBest spring clean so far: %d out of 100
+208|You missed a bit. And there. And there.
+209|It'll do. Just about.
+210|Decent work, boy. Decent work.
+211|You can keep the mop. You've earned it.
+212|Spring Clean: %d out of 100
+213|Make it all dirty again (once more)
+214|A bottle. No message in it. Not even THAT.
+215|Newspaper. Smells of cod and decline.
+216|Half eaten! HALF! That's not litter, that's a character flaw.
+217|Ice cream on the paving. Twenty minutes and it'll be part of the paving.
+218|Sweet wrapper. The same sweet wrapper all over the world.
+219|An empty bottle. In the wild.
+220|Right in the middle of the pier. Somebody was PROUD of that.
+221|Another one. I'm following the trail. There'll be a child at the end of it.
+222|Reserved since half past five! Not a soul in sight. Only TERRY CLOTH.
+223|This one says “Heinz”. Heinz isn't here. Heinz's towel is here.
+224|Another one. That's not relaxation, that's LAND-GRABBING.
+225|Off with it. A lounger is for lounging. It's in the name.
+226|A towel with an anchor. Didn't help, did it.
+227|And the last one. All loungers free. It's beautiful.
+228|We're digging to AUSTRALIA!
+229|That's not a hole. That's a HARBOUR.
+230|Dad's supposed to fall in there.
+231|Aw, man! We'd nearly got to New Zealand!
+232|Oh, great. Now the crabs are homeless.
+233|Dad would have pulled such a funny face …
+234|Holidaymaker
+235|Relaxation %+d %%%s
+236|=
+237|=
+238|Clear the towel off the lounger
+239|Pick it up
+240|Throw into the litter bin (%d)
+241|%d items properly disposed of
+242|properly disposed of
+243|Fill in the hole
+244|Ask Mrs. Pickering about the beach rules
+245|Beach rules? They blew into the sea in '62. Everybody's been doing fine since.
+246|Do have a cup of tea, Mr. Filch. Or two. But stop straightening my doormat.
+247|Blew into the SEA. And nobody went after them?!
+248|It was CROOKED.
+249|Buy an ice cream
+250|Vanilla
+251|Strawberry
+252|One WITHOUT, please
+253|There's only a child at the ice cream van. The ice cream man is on holiday.
+254|One without.
+255|Without what?
+256|Without drips.
+257|This is dripping.
+258|It's ICE CREAM.
+259|It's a MOPPING JOB in slow motion.
+260|Look through the coin telescope (free, it's jammed)
+261|Lie down and do nothing
+262|A lighthouse. ONE lamp. ONE switch. That man's made it.
+263|The lighthouse is dirtier at the bottom than at the top. Typical. Nobody's been up there again.
+264|Not a single student on the horizon. I'll look again.
+265|Right. I'm lying down. … And now? … NOW?!
+266|Forty years of back pain, and then somebody builds a chair that hangs your BACKSIDE on the floor.
+267|I can hear a drip. Something's dripping somewhere. Oh. The sea.
+268|Doing nothing is exhausting
+269|HEY! You there! MY TOWEL!
+270|There he goes. Terry cloth and all!
+271|This lounger is RESERVED. Since half past five. Since 1971, to be precise.
+272|Mr. Heinz Boggs, regular guest
+273|“Paragraph one: towels haven't got a backside.”
+274|“Confiscated. Collect it at the end of the school year.”
+275|“Nice towel. Did you weave it yourself?”
+276|He's red. Partly with rage, partly with sun.
+277|Paragraph one: a lounger belongs to whoever is lying on it. Towels haven't got a BACKSIDE.
+278|That … that is compelling. Where does it say that?
+279|Here. As of now.
+280|invented a rule
+281|Confiscated. Collect it at the end of the school year.
+282|What school year?!
+283|That's the spirit. Detention: tomorrow, eight o'clock, bring a bucket.
+284|… At eight my towel will be lying there.
+285|gave out a detention
+286|Nice … towel. Did you weave it yourself?
+287|My Hilde did. God rest her soul. She always said: Heinz, at least go IN THE WATER for once.
+288|Too wet.
+289|A sensible man.
+290|survived a conversation
+291|After twenty-five years without a single day off\nProfessor Dumbledore has sent Argus Filch to the seaside.\nIt was not a request.
+292|Clamm-on-Sea. A Muggle seaside resort. Nobody here can do magic, and nobody has noticed.
+293|Mr. Filch! Your room's ready. Breakfast at eight, and during the day: you relax!
+294|How?
+295|Well … lie down. Look at the water. Do NOTHING.
+296|Nothing. … And who looks after the beach in the meantime?
+297|Nobody, Mr. Filch. It's a BEACH.
+298|Nobody. … Towels on empty loungers. Paper in the sand. HOLES. Somebody could FALL in!
+299|Come on, my sweet. We're going to relax now. And THOROUGHLY.
+300|Clear away [b]towels[/b], throw [b]litter[/b] in the bins and fill in [b]holes[/b]. Filch only relaxes when he's working.
+301|[b]Relaxation: %d %%[/b]\nTowels cleared: %d/%d\nLitter in bins: %d/%d%s\nHoles filled in: %d/%d
+302|  (in your hand: %d)
+303|[b]The bunch of keys![/b]\nThe seagull's got it. Sneak up (%s) and pounce!\nCaught: %d/5
+304|Take Filch his [b]bunch of keys[/b]. He's waiting on the promenade by the ice cream van.
+305|Wet. All of it wet. And SALTY. Who authorised this?
+306|Mr. Warden? Can you look at our castle?
+307|I'm not a warden. I'm on HOLIDAY.
+308|You've got a bunch of forty keys.
+309|… Show me.
+310|A sandcastle
+311|“Flawless. Four towers, no students.”
+312|“The North Tower is crooked.”
+313|“And who sweeps it?”
+314|Three children are waiting for a verdict.
+315|Four towers. A moat. No drawbridge, but … flawless. And best of all: no students in it.
+316|Do you want to be the king?
+317|No. The caretaker. Kings come and go.
+318|a castle without students
+319|The North Tower is crooked.
+320|Which one's the North Tower?
+321|The CROOKED one. Ours is a bucket of mortar short, too. Since 1612.
+322|Yours? Do you live in a CASTLE?
+323|I MOP in a castle. That's not the same. It's bigger.
+324|building inspection
+325|And who sweeps it?
+326|The tide. Every evening at six.
+327|… Every evening? Everything? All by ITSELF?
+328|The sea … is the best caretaker I've ever seen.
+329|found a colleague
+330|The beach is clean. The loungers are empty. … It's so nice I could stay here FOR GOOD.
+331|Fish and chips, my sweet. I'll just put my keys down for a second …
+332|MY KEYS! That's the key to the DUNGEON! You … you feathered PEEVES!
+333|Oh, that's the Admiral. He steals everything. Last summer he had a set of dentures.
+334|Mrs. Norris. … GET HIM.
+335|You are now [b]Mrs. Norris[/b]. Running scares off the Admiral. [b]Sneak[/b] up and pounce on him with [b]E[/b].
+336|KYAAAH!
+337|KEE-AH KEE-AH KEE-AH!
+338|*laughs. Seagulls really do laugh.*
+339|Too fast! Sneak – then he won't notice.
+340|SQUAWK?! CAT!
+341|KEEAAAH! Mine! MINE!
+342|KEE-AH! Where does she keep COMING from?!
+343|*is slowly losing his patience and a lot of feathers*
+344|Take the keys in your mouth
+345|Take Argus his keys
+346|All forty! And only ONE chewed. … You're the best employee this castle has ever had.
+347|forty keys, all present
+348|At six the tide came in and swept the beach. All of it. By itself.
+349|… Clean work.
+350|Well, Mr. Filch? Relaxed?
+351|Tell me … do you notice anything about me?
+352|You sort the shells by size. Apart from that, nothing.
+353|Because I can't … where I work, everybody can do something I can't. Everybody. Even the eleven-year-olds.
+354|Nobody here can do it either, love.
+355|No. … Nobody here can.
+356|Mrs. Pickering is looking for a beach warden. All year round, with a room.
+357|“I've already got a beach. It just happens to have seven hundred windows.”
+358|“Ask me again next summer.”
+359|The sea murmurs. Mrs. Norris purrs.
+360|Thank you. But I've already got a job. Four hundred children, a poltergeist, and nobody wipes their shoes.
+361|Sounds awful.
+362|Yes. … My train leaves at seven.
+363|Ask me again next summer.
+364|So you're coming back?
+365|Somebody has to keep an eye on my colleague.
+366|He meant the sea.
+367|Relaxation: %d %%   ·   Time: %d:%02d minutes\nScared off the seagull: %d×\n\nEntry in the visitors' book: [b]%s[/b] [i]“%s”[/i]\nBest holiday so far: %d out of 100
+368|%d out of 5 stars.
+369|Too much sand. On the beach.
+370|The bed was tidy. The rest wasn't. It is now.
+371|Quiet, apart from the sea.
+372|Clean loungers. Seagulls: poor.
+373|Not a single student. I did NOT cry.
+374|Holiday: %d out of 100
+375|Another day by the sea
+376|Ben Crumb
+377|CLASSROOM RULES\n1. Wipe your feet.\n2. The other one, too.\n3. Touch nothing.\n4. If you touch it,\n    you clean it.\n5. Magic is NO substitute\n    for mopping.\n6. There are only six rules.\n7. Quiet!
+378|(rustle)
+379|Pssst! Right on his bald patch …
+380|Three … two …
+381|Ow! Who WAS that?!
+382|(sneak)
+383|I'm doing Filch. Watch!
+384|‘WIPE your feet!’ Heeheehee.
+385|(The whole class is giggling.)
+386|Hey, listen …
+387|… and then his FALSE TEETH …
+388|… into the TOILET!
+389|HAHAHAHA!
+390|(climb)
+391|The floor is LAVA!
+392|I'm on the table!
+393|(Cheers. Somebody whistles.)
+394|(fold, fold)
+395|Does it fly?
+396|It FLIES!
+397|(A paper ball. Right in the ear.)
+398|Have you got the homework?
+399|What homework?
+400|WHAT HOMEWORK?!
+401|(Panic in row two.)
+402|I'VE GOT EYES IN THE BACK OF MY HEAD! There's no hair in the way!
+403|SIT DOWN! With BOTH halves!
+404|That's going in the files. Under ‘C’ for CHEEKY.
+405|Do you think I can't HEAR that? I can hear DUST falling!
+406|Who was that? It was YOU. You said it was YOU, with your face!
+407|My cat's got better manners. And she eats MICE.
+408|(Six angels. Six very good little angels.)
+409|(Nothing. Only somebody whistling.)
+410|(“Is something the matter, Mr. Filch?”)
+411|Hem, hem. Mr. Filch. Which Ministry-approved curriculum do you follow?
+412|“The mopping plan.”
+413|… At least that has been APPROVED.
+414|“YOURS, High Inquisitor. By heart.”
+415|Creep.
+416|“Curriculum? I've got a CLOTH here.”
+417|Hem. (She writes for a very long time.)
+418|Mr. Filch, why aren't we allowed to do magic in Defence?
+419|“Because somebody has to MOP UP afterwards.”
+420|… That's the first reason I understand.
+421|“Because the lady at the back says so!”
+422|Quite right.
+423|“No idea. It's rubbish.”
+424|I BEG your pardon?
+425|And how do you PUNISH, Mr. Filch? I have a very special quill.
+426|“With VINEGAR. And two hours of trophies.”
+427|The trophies aren't that bad.
+428|“May I … hold that quill?”
+429|(Bea hides her hand under the table.)
+430|“Quills leave STAINS. Not in my house.”
+431|It is not YOUR house, Mr. Filch.
+432|Do you actually like it here, Mr. Filch?
+433|“Like it?! It's DRAUGHTY! And you lot are everywhere!”
+434|But you're still here.
+435|“… Next question.”
+436|It was quiet for a moment. Then Oskar pushed half a Liquorice Wand over to him.
+437|“This is WORK. You don't LIKE work.”
+438|Exemplary.
+439|One last question for the class. Which of you drew THIS?
+440|“I did. Self-portrait.”
+441|In this picture YOU are wearing a bow, Mr. Filch. And a pink suit.
+442|“Him there. Row one. I wouldn't put anything past him.”
+443|But I didn't … I can only do horses.
+444|“Pretty! Especially the toad.”
+445|That is NOT A TOAD!
+446|Hogwarts, January 1996
+447|It was Hagrid's birthday. He baked the cake himself.
+448|Eleven colleagues are in the hospital wing, Mr. Filch. The cake contained raisins.
+449|Raisins aren't poisonous.
+450|They weren't raisins.
+451|… I haven't eaten anything baked by Hagrid since 1973.
+452|Which is exactly why you are the only one still standing.
+453|Three lessons. First-years. Just keep them … alive.
+454|ME?! TEACH?! But I can't …
+455|Do magic? Neither can this year's Defence teacher. Nobody will notice.
+456|And now please excuse me. I had a very large slice.
+457|Twelve eyes looked at him. Filch had faced trolls before. He preferred trolls.
+458|Are you our TEACHER today?
+459|… WIPE YOUR FEET!
+460|But we're already sitting down.
+461|THEN DO IT SITTING DOWN!
+462|Rules
+463|Professor Filch writes on the board. The class looks at his back.
+464|Board
+465|hold %s: write   ·   %s: spin round when something's going on behind you
+466|=
+467|THE CLASS IS RUNNING WILD! Somebody's wiping the board. WITH THEIR SLEEVE!
+468|%d s left   ·   caught: %d of %d
+469|RIGHT! Has everybody copied that?
+470|Rule six says there are only six rules. But there's a seventh.
+471|Rule seven: QUIET!
+472|That makes sense.
+473|It was the first time Filch had said a sentence and six quills had written it down.
+474|Professor Snape had two slices of cake. Out of suspicion.
+475|TODAY: SOAP\n(Take everything\nthat doesn't explode.)
+476|[b]Don't let it boil over![/b]\nSmoke: stir. Red: lid on, quick! Boiled over: mop.
+477|Stir
+478|LID ON!
+479|%d s left   ·   boiled over: %d
+480|Mr. Filch! It's turned into SOAP! Real soap!
+481|Show me. … Soft soap. With a hint of toad.
+482|That's … that is GOOD soap.
+483|In five months of Potions six children had never brewed anything usable. Bea cried a little. It was the steam.
+484|My eyebrows are gone again.
+485|But look how CLEAN the table is now.
+486|… True.
+487|Under the foam you could see the grain of the wood for the first time since 1912.
+488|Mr. Filch, it's bubbling!
+489|Is it supposed to SMOKE?
+490|Mine's looking at me.
+491|=
+492|IT'S GOING RED! IT'S GOING RED!
+493|HEEELP!
+494|(splash)
+495|Third lesson
+496|Class Inspection
+497|Hem, hem.
+498|Hem, hem. Don't let me disturb you, … PROFESSOR Filch. I'm only sitting here and taking notes.
+499|High Inquisitor! I, er … SIT! STAND! SIT!
+500|Every answer counts twice: once on her clipboard. And once on six small faces.
+501|You'll be needing both today.
+502|What does Professor Filch say?
+503|Lesson
+504|My verdict, Mr. Filch. Method: none. Subject knowledge: cleaning products. Magic: zero.
+505|In short: the tidiest lesson I have seen in this castle. I could offer you a permanent POSITION. With a title. And a whip.
+506|Professor Argus Filch. With a sign on the door.
+507|“… With a WHIP?” (He thinks about it for a very long time.)
+508|“Who'd do the TOILETS then?”
+509|“Then I'd have to TALK to them every day.”
+510|He's been waiting twenty-five years for a sentence like that.
+511|He thought about it for so long that the bell rang for break. In the first row somebody very slowly pushed an apple across the table. Polished.
+512|… No. I think, no. I'll take the apple.
+513|Somebody will be found.
+514|SOMEBODY? Somebody?! Have you SEEN the toilets when SOMEBODY does them?!
+515|… I see.
+516|That is the first sensible argument against the teaching profession I have ever heard.
+517|We could talk less, Mr. Filch.
+518|You say that NOW.
+519|Right. That's it. OUT with you.
+520|And then something happened that had not happened at Hogwarts since it was founded.
+521|Tilly wiped her feet. Then Oskar. Then all of them. Left AND right. Without anybody having shouted.
+522|There's … DUST. In this room. Mrs. Norris, do you see that, there's DUST everywhere.
+523|Homework
+524|Topic: What I learned yesterday.
+525|I have six essays here, Mr. Filch. ‘What I learned yesterday.’ May I?
+526|‘Vinegar dissolves limescale. Kindness doesn't dissolve anything, but you can always try. Tilly B.’
+527|‘Professor Filch yelled at us, but always only AFTER he'd waited until we'd finished crying. Ben C.’
+528|‘When I grow up I want to be a caretaker, too. Or a dragon. Oskar.’
+529|I do not normally give grades for cover lessons.
+530|She put a slip of paper on the desk. On it, in very straight handwriting: ‘Exceeds Expectations.’
+531|It's hanging CROOKED. I'll … I'll have to frame it. So that it hangs straight.
+532|\n\nReport for Professor Filch: [i]“%s”[/i]\nBest cover lesson so far: %d out of 100
+533|=
+534|Acceptable. They are all still alive.
+535|Exceeds Expectations.
+536|Outstanding. Please never again.
+537|Cover Lesson: %d out of 100
+538|Another school day
+539|EMERGENCY ONLY
+540|TRAPDOOR
+541|Moor
+542|Desert
+543|Himalayas
+544|Sky
+545|Ladies and gentlemen! “I, Gilderoy”. The life of a hero in five acts. By Gilderoy Lockhart. Based on an idea by Gilderoy Lockhart. CURTAIN!
+546|Curtain? … CUR-TAIN! … Please imagine an open curtain.
+547|It was a dark night in Bandon. But then the world saw the LIGHT. ME!
+548|Ah. My best side. Both of them.
+549|You can see me in the dark, too! I GLOW!
+550|I'm a tree.
+551|And there! The terrible THUNDERSTORM of Bandon!
+552|Whoa! That was a GOOD one!
+553|Boom. … Boom, I said.
+554|Out of the cold FOG she appeared …
+555|I'll come out anyway, okay?
+556|Boo. I'm the bee.
+557|Ban.
+558|Ban. The banshee. Boo.
+559|And so she sank … into the FLOOR!
+560|Ow.
+561|Shall I go? I'll go, then. Bye.
+562|End of Act One. CURTAIN!
+563|I'll keep bowing until it closes. I can do this for HOURS.
+564|Scene change! We need the DESERT. Wagga Wagga!
+565|This time we're … setting the desert … somewhere else.
+566|Act Two. The Wagga Wagga Werewolf. CURTAIN!
+567|Is it open? I can't see anything. I'm a tree.
+568|I'm … still a tree.
+569|In the DESERT?
+570|A brave tree.
+571|A scorching DESERT WIND whipped my hair!
+572|Not SO hard! This hairstyle takes three hours!
+573|Please note: even the wind didn't dare.
+574|Then, in the dark, there was the howl … of the WEREWOLF! … The werewolf! … GOYLE!
+575|Huh? What? Woof.
+576|I'll do him myself. Awoooo. Ooh, how scary I am.
+577|Oh, Professor, how brave! That's page 142!
+578|She's learned it BY HEART.
+579|The heavens RUMBLED …
+580|The heavens are grumbling on the inside.
+581|… and the LIGHT of truth struck us!
+582|Ow. Bright.
+583|I can't see a thing. Where's the man with the hair?
+584|End of Act Two! CURTAIN!
+585|Then WE'LL go. Everybody off. The tree, too.
+586|Scene change! The HIMALAYAS! Quickly!
+587|For the record: THAT is not the Himalayas.
+588|Act Three. Year with the Yeti. CURTAIN!
+589|I'll simply TELL you Act Three.
+590|I'm a fir tree now.
+591|“I am Harry Potter. I wish I were Gilderoy Lockhart.” … That's what it says here.
+592|A SNOWSTORM! It howled and it blew!
+593|My hat's about to fly off … I haven't got a hat.
+594|Whoosh. Whoosh. I'll blow myself, okay?
+595|Dense FOG at eight thousand metres!
+596|Lovely clear view up here.
+597|And suddenly, from the DEPTHS: the YETI!
+598|I'm stuck. I'll use the stairs.
+599|Moo.
+600|Yetis don't say moo!
+601|THIS one does.
+602|I shouted so loudly that it THUNDERED!
+603|It thundered rather … inwardly.
+604|End of Act Three. CURTAIN!
+605|Moo?
+606|Scene change! We need the SKY!
+607|A very … down-to-earth sky.
+608|Act Four. How I Learned to Fly. Without a Broom. CURTAIN!
+609|Behind me! Behind me it's ME, only BIG! Show it!
+610|That's … your face. In the sun.
+611|The children of Hogwarts wanted it. And then … I FLOATED!
+612|Whoops! I mean: HA!
+613|I'm floating … inwardly. On tiptoe. See?
+614|The WINDS of distant lands carried me!
+615|I feel SICK!
+616|He's just hanging there.
+617|A BEAM OF LIGHT! On me! More! MORE!
+618|Where's my light?! I'm hanging here in the DARK like a ham!
+619|And then I came back … down. DOWN! Filch! DOWN!
+620|Gentle as a feather. An expensive one.
+621|End of Act Four. CURTAIN!
+622|I'm tired. And a tree.
+623|Fifth and final act! The SKY once more, please. Then CURTAIN!
+624|I'll open it with my TEETH in a minute.
+625|And so I stood there. In the THUNDER …
+626|Boom.
+627|… in the FOG …
+628|What fog?
+629|… in the LIGHT OF MY FAME!
+630|I'll hold up a candle, okay?
+631|Does it smell … of burning here?
+632|There's an ASHWINDER egg! The scenery's ON FIRE! WATER!
+633|That was … er … PART OF THE PLAY! A round of applause for the water!
+634|*Aguamenti.* … As every year.
+635|And finally, my friends … behold … MY PORTRAIT!
+636|THE END! CURTAIN! And be QUICK about it!
+637|The curtain stays open. Like this mouth. … Mine.
+638|And I called out those famous words to her! They were … were … *Lines, Filch! LINES!*
+639|Begone, banshee! My smile is stronger than your scream!
+640|Oh no. A smile. I'm dying.
+641|Excuse me, where's the toilet here?
+642|Second floor. It's out of order, though.
+643|Actually an old witch from Bandon did all of this.
+644|Actually an old … NO! Cut that! CUT THAT!
+645|And then I spoke the immensely complex Homorphus … Homorphus … *psst! Homorphus WHAT?*
+646|… cauliflower cheese!
+647|With breadcrumbs?
+648|… Charm! And the wolf turned back into a man!
+649|I'm a man again. Great. Can I go?
+650|… thingy. You know, the thingy.
+651|But that's NOT what it says on page 143!
+652|I looked the yeti deep in the eyes and said … and said … *Filch! Line!*
+653|I've got the wrong mountain.
+654|It happens.
+655|Marry me.
+656|I'll have to ask my mum first.
+657|Brother Yeti! You, too, deserve good hair tonic!
+658|Thanks. Nobody's ever said that before.
+659|The crowd cried: how do you DO it? And I replied … replied … *Filch?*
+660|With a rope. The caretaker's pulling it.
+661|With a rope, the caret… Hang on.
+662|With pure willpower! And lavender soap!
+663|*sigh*
+664|I don't know. Get me down. I want my mummy.
+665|HAHAHA! That one was REAL!
+666|And who, I ask you, is the greatest hero of them all? It is … it is … *come on, say it!*
+667|=
+668|ME! I KNEW it!
+669|=
+670|Argus Filch! … Hang on. WHO?!
+671|The cat in the front row.
+672|The cat in the … There really IS one!
+673|=
+674|Audience
+675|14 February 1993. Backstage.
+676|My dear Filch! Tonight all of Hogwarts is performing ME. Five acts. I play myself. Who else would be handsome enough?
+677|And who's doing the lights, curtain, thunder, wind, fog …
+678|You are!
+679|ALONE?!
+680|And in return, as promised, you'll get my remedy. For your … kitty cat.
+681|Mrs. Norris has been petrified since Hallowe'en. Filch hasn't slept through a single night since.
+682|… Where's the thunder?
+683|Listen for the CUES. If I say “thunderstorm”, you shake the sheet metal. If I say “fog”, you make fog. Quite simple!
+684|And if I forget my lines: WHISPER them to me. I have so many heroic deeds, one does mix up who did … er … WHICH ones they were.
+685|What if something goes wrong?
+686|Then I smile.
+687|Close the curtain
+688|Open the curtain
+689|Lower Lockhart
+690|Hoist Lockhart
+691|Shake the thunder sheet
+692|Crank the wind machine
+693|Change the scenery: now %s, then %s
+694|Release the trapdoor
+695|Pump fog
+696|Switch off the spotlight
+697|Switch on the spotlight
+698|Throw the bucket of water
+699|=
+700|=
+701|And there … er … a wild CARETAKER! I defeated him, too!
+702|There he is again! The Desert Filch! Shoo!
+703|A snowman! No. Only Filch.
+704|My greatest admirer is storming the stage! Understandable!
+705|FILCH! Get off my ENDING!
+706|Has somebody knocked over a wardrobe?
+707|Where's everybody gone?
+708|MY HAIR!
+709|Here! Over here! I'm HERE!
+710|Who opened that trapdoor? TRAPDOOR!
+711|Refreshing.
+712|Oh. We've moved house.
+713|WAAAH! That's not until Act FOUR!
+714|NOT YET!
+715|Wake up Goyle
+716|Zzz … Mummy … one more biscuit …
+717|We've done a bit of REDECORATING backstage, Filch!
+718|The signs are now … not all correct. Break a leg!
+719|AAAAAH! … And that, dear children, was … INTENTIONAL.
+720|… and that is a VERY long story! On we go!
+721|(whispers) 
+722|[color=#7a1c10][b]Whisper:[/b][/color]\n
+723|[b]“I, Gilderoy”[/b]\nListen for the CUES and run to the right station.
+724|Applause
+725|Laughs
+726|Through the peephole
+727|WAKE UP GOYLE
+728|WATER!
+729|SCENERY: 
+730|CURTAIN 
+731|FLYING ROPE 
+732|Cue!
+733|The whole hall is on its feet.
+734|Half the hall is on its feet. The other half is looking for the exit.
+735|Thank you! THANK YOU! I know! I KNOW!
+736|I laughed until I cried. Inwardly. It doesn't show.
+737|Albus … that was astonishingly good. The STAGECRAFT, I mean.
+738|Right. The remedy. For my cat.
+739|The … remedy? Oh! THAT remedy! Yes, well … the recipe is in one of my books. In a … future one.
+740|You haven't got one.
+741|I've got a SIGNED POSTCARD!
+742|Argus? Do come to the front. There is somebody who has stayed in her seat.
+743|In the front row, on a velvet cushion, sits Mrs. Norris. Stiff and grey. Somebody has put a programme next to her.
+744|Madam Pomfrey thought she shouldn't miss this.
+745|She … she saw everything?
+746|The whole evening. From here you have the best view of the thunder.
+747|Did you hear that, my sweet? That booming? That was ME.
+748|The fog, too. All of it.
+749|And once he said my name. Out loud. In front of EVERYBODY.
+750|And they made you the heroine. Quite right.
+751|Professor Sprout's Mandrakes are getting their first spots, Argus. Another few weeks.
+752|Spots are good?
+753|Spots are MAGNIFICENT.
+754|Then … I'll play you the thunder again tomorrow. Very softly.
+755|“A triumph of stagecraft. Shame about the play.”
+756|“The best comedy in two hundred years. Was it a comedy?”
+757|“There was a curtain. Mostly.”
+758|“The tree was good.”
+759|Applause: [b]%d[/b]   Laughs: [b]%d[/b]   (the better one counts)\nCues hit: [b]%d of %d[/b]\n\nDaily Prophet: [i]%s[/i]\nBest performance so far: %d out of 100
+760|Curtain Up!: %d out of 100
+761|Encore! (once more)

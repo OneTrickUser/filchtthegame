@@ -1,0 +1,701 @@
+1|Three owl feathers
+2|From the scene of the crime. Cut off dead straight at the bottom.
+3|Plaster cast
+4|Small lady's heel, a bow at the front. In the print: pink powder.
+5|14 April, 10.14 p.m.: Mrs. Norris reports two students in the dungeon. Countersigned: S. Snape.
+6|By Hagrid, with care. Mrs. Norris has four teeth left. One of them wobbles.
+7|Eeylops Owl Supplies: two kilos of owl biscuits. 16 April. Two days AFTER the deed.
+8|Decorative plate with a kitten from Umbridge's office. Has seen everything. Only speaks Cat.
+9|Evidence: %s  (%d/6)
+10|April 1996. Percy Weasley's owl has disappeared. Three feathers are left. And the Ministry already has a culprit.
+11|Hem, hem. Argus. I'm afraid I have BAD news.
+12|High Inquisitor! Is it about the whipping permit?
+13|It is about your CAT.
+14|Hermes. The Ministry's official owl. Eaten. On 14 April, at 10.14 p.m. By Mrs. Norris.
+15|My Mrs. Norris?! She only eats mush!
+16|The Wizengamot sits the day after tomorrow. With dangerous animals it's all over very quickly. Heeheehee.
+17|… And who's defending her?
+18|She is a CAT, Argus. Nobody defends a cat.
+19|Then I'm NOBODY.
+20|Search the corridor and the courtyard for [b]evidence[/b]. [b]Mrs. Norris[/b] (%s) can smell more than Filch can.
+21|Examine the feathers
+22|Three feathers. Quite STRAIGHT at the bottom. As if cut with scissors.
+23|Mrs. Norris. Do you own a pair of scissors?
+24|There you go.
+25|Sniff: pink powder
+26|Atishoo.
+27|A HEEL. Small. With a bow at the front. And the stuff smells of … violets and regulations.
+28|I'm taking a plaster cast of that.
+29|Something's glittering on the floor
+30|Dust? Powder? This needs somebody with a NOSE …
+31|Ask Snape about 14 April
+32|Filch. You are standing in my light.
+33|The fourteenth of April. 10.14 p.m. Where was my cat?
+34|In the dungeon. She reported two Gryffindors to me. It was … a beautiful evening.
+35|Snape raises an eyebrow.
+36|“Would you sign that, Professor?”
+37|“Two GRYFFINDORS, Professor. In writing. For ever.”
+38|“Otherwise they'll take my cat away.”
+39|I am reluctant to sign things I have not brewed myself.
+40|Please.
+41|… Give it here.
+42|In writing.
+43|With the date?
+44|And NAMES.
+45|Give me the quill. Quickly.
+46|She is the only one in this castle who is quiet.
+47|Where do I sign?
+48|Ask Hagrid for an expert opinion
+49|In court? With an animal? I've done that before!
+50|Lost it by a mile.
+51|But now I know what yeh're NOT supposed ter say. I'll help yeh, Argus.
+52|Say ’Aaah’, little 'un. One, two … four. Four teeth. An' this one's wobblin' like a cow's tail.
+53|She couldn' manage a puddin' with them. I'll write it down for yeh.
+54|Find evidence of [b]Mrs. Norris's[/b] innocence  [b]%d/4[/b]
+55|The scene of the crime: three feathers in the corridor
+56|Something pink on the floor (for the cat)
+57|Where was she at 10.14 p.m.? Snape knows
+58|Hagrid in the courtyard knows about teeth
+59|Tracks
+60|Umbridge's Office
+61|The door is open a crack. Too narrow for a caretaker.
+62|“Decree Number 104: Meowing in the corridors …” Heeheehee.
+63|Everything is pink. Even the air. Fourteen plates hang on the walls, and the kittens on them are looking at you.
+64|You can move while she's [b]writing[/b]. When she goes “hem, hem”, she's about to look up: [b]keep still[/b] or disappear behind an armchair. [b]Running[/b] wakes the plates.
+65|Rummage through the waste-paper basket
+66|Owl biscuits?!
+67|Listen at the hatbox
+68|… hoo-hoo?
+69|Take down plate no. 7
+70|Meow. (You're coming with me.)
+71|Slip out
+72|The plates are meowing!
+73|Hem, hem.
+74|She's writing.
+75|[color=#c8741c]Hem, hem …[/color]
+76|[color=#b02a1a]SHE'S LOOKING![/color]
+77|Umbridge's office   [b]%s[/b]%s%s%s%s
+78|\n• The waste-paper basket smells of owl
+79|\n• Something's rustling in the hatbox
+80|\n• Plate no. 7 is winking (left, low down)
+81|\n• Back to the door
+82|A CAT! In MY office! And not even on a plate!
+83|Shoo! SHOO! This is TRESPASSING!
+84|AGAIN?! I shall write a decree! Against CATS! Against … no. Against YOU!
+85|=
+86|Hagrid (assistant)
+87|Dolores Umbridge (prosecution)
+88|Wizengamot member
+89|Spectator
+90|The Ministry of Magic
+91|Courtroom Ten
+92|17 April 1996. The Wizengamot versus Mrs. Norris, cat, no fixed first name.
+93|Silence in court. We are hearing the case of HERMES. I, Amelia Bones, am presiding.
+94|The accused is … is this right? A CAT.
+95|For the record: the accused says ’Mrau’.
+96|Hem, hem. The prosecution demands a ban from the castle. For life. For ALL NINE.
+97|And the defence?
+98|Argus Filch. Caretaker. I've never defended anybody. I'm usually the PROSECUTION.
+99|An' I'm the assistant! I've done a trial before!
+100|With what result?
+101|Erm. He … flew away.
+102|How the cross-examination works
+103|Understood, Your Honour
+104|Go through the witnesses' statements.\n\n[b]Press[/b] costs nothing and often brings something to light.\n[b]Objection![/b] is for lies: choose the piece of evidence that contradicts [i]exactly this statement[/i].\n[b]Ask Hagrid[/b] helps, but doesn't make a good impression.\n\nIf you're wrong, the judge loses [b]patience[/b].
+105|Cross-Examination
+106|Pressed
+107|The first witness.
+108|Percy Ignatius Weasley. Junior Assistant to the Minister. I have my own door.
+109|Hermes was more than an owl. He was … PUNCTUAL.
+110|On the evening of 14 April I sent Hermes to Hogwarts with an important letter.
+111|How important?
+112|It advised my brother Ronald to find himself better friends.
+113|Nice brother.
+114|THANK YOU.
+115|In his whole life Hermes was never late. Not once.
+116|And if he was?
+117|Then my CLOCK was wrong.
+118|At 10.14 p.m. he was eaten by this cat in the corridor. It says so in the record.
+119|Were you THERE?
+120|I was there for the record. That is better.
+121|Who wrote it?
+122|The … It's pink.
+123|10.14 p.m.! She was in the DUNGEON! It's in the logbook! Signed!
+124|That is … that is Professor Snape's handwriting. You can read the contempt.
+125|But if the LOGBOOK is right, then the RECORD is wrong.
+126|And if a RECORD can be wrong …
+127|Percy Weasley takes off his glasses, cleans them, puts them back on. The world is still the same. That makes it worse.
+128|Only three feathers were left of Hermes. Nothing else. Three!
+129|Three feathers. From a WHOLE owl. No beak? No feet?
+130|I … didn't count. I couldn't.
+131|Look WHEN it's supposed ter've happened. An' where the little 'un was then. Haven't yeh got some sort o' book?
+132|The prosecution calls an EXPERT on beasts of prey. Kindly lent to us by St. Mungo's Hospital.
+133|Good afternoon! What a beautiful courtroom! And so many people! Are they all here because of ME?
+134|One question first: who am I?
+135|I'm supposed to ask that.
+136|I'm an expert on dangerous animals! I've written a book about them. Or lived in it.
+137|What book?
+138|The one with the handsome man on the cover! … Is that ME?!
+139|The owl was finished off with one single, mighty BITE! Snap! All the teeth!
+140|With how many teeth?
+141|At least … how many does one normally have? I've got a GREAT many. See? Ping!
+142|All the teeth? She's got FOUR! And one of them WOBBLES!
+143|Counted 'em meself! I can go up ter seven!
+144|Would the accused please open her mouth.
+145|=
+146|… We have seen enough. For the record: it is sad.
+147|From the feathers you can see precisely where the beast tore them out.
+148|Did you LOOK at the feathers?
+149|I SIGNED them! With warmest regards!
+150|Torn out?! They've been CUT OFF! Straight! With scissors!
+151|Oh! You're right! I had something cut off once, too. My memory, I think.
+152|A cat with scissors, Miss Umbridge?
+153|Very … SHARP, these animals.
+154|And finally I'm giving everybody an autograph! The cat, too!
+155|She doesn't want one.
+156|… She DOES want one.
+157|With whom do I have the pleasure? Oh, why do I ask. With whom does the CAT have the pleasure?
+158|He's talkin' about teeth as if he'd got any in his head himself instead o' … never mind. An' look at the bottom o' them feathers CLOSELY.
+159|The defence calls … Miss Umbridge.
+160|ME?! Heeheehee. Argus! After everything I've done for you! The whipping permit was already on my desk!
+161|Argus? Yeh all righ'?
+162|It was … stamped so beautifully.
+163|To the witness stand. IF YOU PLEASE.
+164|On the evening of 14 April I was sitting in my office drinking tea. With four sugars.
+165|Witnesses?
+166|My kittens. Fourteen of them. They NEVER lie.
+167|I'll remember that.
+168|I haven't been in that draughty corridor for weeks. It doesn't agree with my shoes.
+169|What kind of shoes are those?
+170|Velvet. With a bow. Hand-sewn by somebody who wasn't allowed to.
+171|Not for WEEKS?! Then who trod THIS into my floor? Small! With a bow! And POWDER!
+172|Miss Umbridge. Please lift your foot.
+173|Hem. Hem. I … may have popped in once … to AIR it.
+174|On my floor! I'd ONLY JUST MOPPED IT!
+175|I find owls repulsive. There is nothing for owls in my office. Not a crumb.
+176|Nothing at all?
+177|Only tea, plates and discipline.
+178|Two kilos of OWL BISCUITS! On the sixteenth! In YOUR name!
+179|I eat them MYSELF! With my tea!
+180|Owl biscuits.
+181|They're very … MOUSY.
+182|Hang on. Who buys biscuits fer a DEAD owl?
+183|It goes quiet. Hagrid has said something clever. Hagrid is more shocked than anybody.
+184|I am the greatest cat lover in the whole Ministry. Ask anybody you like!
+185|Do you also like any that aren't on CHINA?
+186|Those shed hair.
+187|She's never bin in the corridor? With THEM shoes? An' that stuff in the waste-paper basket wasn' tea.
+188|That proves NOTHING! Nobody SAW anything!
+189|The defence calls … PLATE NUMBER SEVEN.
+190|A PLATE?
+191|She said it herself: the kittens never lie.
+192|Meee.
+193|What does the witness say?
+194|=
+195|=
+196|She says: he says: the owl is ALIVE. And it's HERE. In this COURTROOM.
+197|WHERE?
+198|Where's Hermes?
+199|In Lockhart's hair
+200|In the hatbox
+201|Under Hagrid's coat
+202|In LOCKHART'S HAIR!
+203|They have a look. They find a comb, two engagement rings and a smallish brush. No owl.
+204|Under MY coat? There's only … erm. Better not look there.
+205|We'd better not look there.
+206|=
+207|HOO-HOO!
+208|The HATBOX!
+209|That was … my STOMACH.
+210|Your stomach says ’hoo-hoo’?
+211|I … must … GO!
+212|Mr. Filch. What has that to do with the statement?
+213|It … fits nicely in the hand.
+214|Overruled.
+215|I OVERRULE THE OVERRULING!
+216|That is evidence. Only unfortunately not of anything.
+217|Do you really want to show the Wizengamot that?
+218|Not any more.
+219|Ten minutes' recess! Mr. Filch, have some tea. And SORT your papers.
+220|That's how it started with Buckbeak, too.
+221|%s   ·   Statement %d of %d
+222|Judge's patience  
+223|◄ Back
+224|Press
+225|OBJECTION!
+226|Ask Hagrid
+227|Next ►
+228|Which piece of evidence disproves this statement?
+229|None after all
+230|Court usher
+231|She's trying to run off with the [b]hatbox[/b]! Pounce on her three times (%s). Don't let the court ushers catch you.
+232|POUNCE!
+233|STOP THAT! I am the HIGH INQUISITOR!
+234|MY VELVET!
+235|NO! NOT THE LID!
+236|Got you! … OW!
+237|It SCRATCHES!
+238|Back to the chair!
+239|Pounce on [b]Umbridge[/b]!   [b]%d/3[/b]
+240|=
+241|Hermes lands on Percy's head. He's put on weight. Owl biscuits.
+242|You are THREE DAYS late.
+243|… It doesn't matter. It doesn't matter at all.
+244|Miss Umbridge. Why does one put an owl in a HATBOX?
+245|It had a letter! I read ALL letters! And then it BIT me! So I needed … an explanation for the feathers.
+246|And a cat just happened to be passing.
+247|NOT GUILTY! In all nine lives!
+248|And Miss Umbridge will write a hundred times: ’I must not lock up owls.’
+249|Heehee. With what?
+250|With your OWN quill.
+251|For the first time that day there is no “heeheehee” to be heard.
+252|Argus! The whipping permit! I could SIGN it this very day! You only have to say it was the cat!
+253|Filch has been waiting for this permit for twenty years.
+254|“Keep it.”
+255|“… Can I have it ANYWAY?”
+256|“Ask my lawyer.”
+257|Keep it.
+258|Whips don't shed hair. But they don't purr either.
+259|… Can I have it ANYWAY? As a sort of … souvenir?
+260|Only asking.
+261|Ask my lawyer.
+262|She says: no. And something else, but I'm not translating that.
+263|Closing words
+264|That same evening, in the corridor.
+265|Not guilty. On all counts. My little, innocent …
+266|Mrs. Norris? What have you got in your mouth?
+267|I didn't see that.
+268|He had plenty left.
+269|\n\nVerdict on the lawyer: [i]“%s”[/i]\nBest trial so far: %d out of 100
+270|The cat practically defended herself.
+271|Loud. But effective.
+272|Solid. Please leave the mop at home next time.
+273|The Wizengamot bows. To the cat.
+274|Objection!: %d out of 100
+275|Lodge an appeal (once more)
+276|NO VINEGAR,\nNO FILCH!
+277|NO MOP TODAY,\nNO MOP TOMORROW,\nYOU'LL SEE
+278|EVERY WHEEL\nSTANDS STILL\nWHEN MY MOP\nHAS HAD ITS FILL
+279|Whistle
+280|Hot soup
+281|Leaflet
+282|A slide in the hall! RACE you!
+283|He isn't cleaning! We can do ANYTHING!
+284|AAH! My ears!
+285|Snowball fight! But INDOORS!
+286|I've got mud on BOTH shoes!
+287|He's got a WHISTLE! Run!
+288|I'm rolling a snowman into the hall!
+289|Last one to the stairs is a Blast-Ended Skrewt!
+290|All right! All RIGHT!
+291|Ada Whistle
+292|Inside we'll stick gum on the ceiling!
+293|Out of the way! Sleigh ride down the corridor!
+294|Okay, okay! He whistles louder than me!
+295|Brrr. I only wanted … very quickly … to say Scourgify.
+296|It's COLD. One little cleaning charm, then I'm gone.
+297|Oh! With pearl barley! I saw nothing.
+298|I'm freezing, Mr. Filch. And somebody has to mop that hall.
+299|My fingers are ice. Let me at that bucket.
+300|… Solidarity has a pleasant smell.
+301|I see … a bowl … I am SHIVERING …
+302|The universe is freezing. And wants to do some dusting.
+303|I FORESAW it! With carrots!
+304|Bloomin' cold, eh? I'll jus' have a quick sweep.
+305|I'm hungry, Argus. An' I've got a broom with me.
+306|Is there meat in it? I'm in!
+307|Dobby LOVES cleaning, sir! Dobby is cleaning at ONCE!
+308|Dobby has brought eight buckets, sir!
+309|PAY AGREEMENT, sir? What BEAUTIFUL words, sir!
+310|Kitchen elf
+311|House-elves is cleaning for FREE, sir!
+312|House-elves is not needing wages, sir!
+313|Being PAID? Heeelp! Back to the kitchen!
+314|Winky is mopping! Winky is a GOOD elf!
+315|Winky is doing it secretly, hic!
+316|It says BREAK there! Winky is going all dizzy!
+317|According to paragraph 4 ANYBODY may wield a mop.
+318|The Ministry does not provide for strikes. It isn't written anywhere.
+319|With FOOTNOTES? I must read that at once!
+320|What? I can't hear you, I'm wearing earmuffs.
+321|Nice tone. Can I get through now?
+322|Thanks, I've eaten!
+323|Soup? Yuck! Out of the way!
+324|Read? ME? In my free time?
+325|I'm not reading anything in this cold.
+326|Item one. VINEGAR. The tournament dragon gets its own tent, and I don't get any VINEGAR!
+327|not a drop
+328|a small bottle
+329|a bucket a month
+330|a barrel a month
+331|three barrels a month
+332|your own VINEGAR FOUNTAIN
+333|A fountain … a whole FOUNTAIN …
+334|That won't even do the girls' toilet!
+335|Wages
+336|Item two. WAGES. The elf in the kitchen earns more than I do. The ELF!
+337|a warm handshake
+338|two Knuts more
+339|one Sickle more
+340|five Sickles more
+341|one Galleon more
+342|exactly as much as Dobby
+343|As much as the elf. Mother would be PROUD.
+344|That'll buy me half a button.
+345|Feet
+346|Item three. FEET. Everybody. WIPE THEM. In writing!
+347|a friendly notice
+348|a doormat
+349|two doormats
+350|doormats that tell people off
+351|house points for wiping feet
+352|foot-wiping as an EXAM SUBJECT
+353|An exam subject. With GRADES. I need to sit down.
+354|NOBODY reads notices here!
+355|Item four. My colleague. She's been working off the books for years!
+356|that she may stay
+357|a saucer of milk
+358|cream on Sundays
+359|tuna on Fridays
+360|tuna EVERY day
+361|tuna and the title of “Deputy Caretaker”
+362|Deputy … my sweet, did you HEAR that?
+363|She says she'd rather scratch.
+364|Item five. Holidays. I don't know what that is. But I want it.
+365|Sundays, from three to four in the morning
+366|half a day
+367|a whole day
+368|three days
+369|a week by the sea
+370|a week by the sea, and Peeves does NOT find out where
+371|He doesn't find out where … Headmaster, that's too much.
+372|Three in the morning. I'm working then anyway.
+373|Argus, Argus …
+374|That is asking a lot.
+375|The goblins will weep.
+376|Very well.
+377|You are a hard man.
+378|I shall have to explain that to Minerva.
+379|Fawkes, what do you think?
+380|I am making a note of that.
+381|You are not exactly modest.
+382|That reminds me of my brother and a GOAT …
+383|Have I ever told you about my woollen socks?
+384|When I waltzed in Vienna in 1899 …
+385|Did you know that bees dance?
+386|Sherbet lemon?
+387|Ah, that reminds me of a SONG …
+388|ON STRIKE
+389|Hogwarts, February 1995
+390|Prize money for the Triwizard Tournament: a thousand Galleons. Vinegar for the caretaker: cancelled.
+391|It is only for this year, Mr. Filch. The tournament is expensive. The dragon dung alone …
+392|Which I clear away.
+393|… which you clear away. Without vinegar. For the time being.
+394|Twenty-two years I've been mopping here. Twenty-two YEARS! And now I'm to mop with WATER?! Like an ANIMAL?!
+395|Mr. Filch, what are you doing with that mop?
+396|I'm putting it down.
+397|In a thousand years nobody had ever gone on strike at Hogwarts. There wasn't even a word for it. The house-elves thought it was a disease.
+398|Exactly, my sweet. You too.
+399|A strike needs a sign.
+400|“No vinegar, no Filch!”
+401|“No mop today, no mop tomorrow, you'll see.”
+402|“Every wheel stands still when my mop has had its fill.”
+403|Filch has a board, a brush and a very bad mood.
+404|Short. And TRUE.
+405|Doesn't rhyme. Isn't SUPPOSED to rhyme.
+406|Got it from a Muggle. He had wheels instead of mops.
+407|Nobody gets in who makes a mess. And nobody gets in who CLEARS IT UP. Otherwise no one will notice I'm missing!
+408|The Picket Line
+409|Outside the main doors
+410|Listen to what people say. Then you'll know what helps.
+411|[b]Nobody gets through![/b]\nRunning wild: whistle. Freezing: soup. Reading or arguing: leaflet.\nWhen you're cold, back to the brazier.
+412|Cold
+413|Ladle full: three helpings.
+414|Soup: %d   ·   turned away: %d   ·   got through: %d
+415|In the evening six people stood round the brazier. Nobody knew exactly why. It was warm, and there was soup.
+416|Mr. Filch! This is MAGNIFICENT! A real industrial dispute! Would you like a S.P.E.W. badge?
+417|A WHAT?
+418|Society for the Promotion of Elfish Welfare! Two Sickles!
+419|I'm on strike, girl. I haven't got two Sickles. THAT'S THE WHOLE POINT.
+420|The Headmaster asks you to come, Mr. Filch. For negotiations.
+421|Ha! HA! … How do I get there?
+422|Through the corridor. I must warn you. For nine days nobody has …
+423|Don't say it.
+424|%s has got THROUGH! %s
+425|Running wild.
+426|CLEANING!
+427|Ch-ch-ch-chattering teeth. To the brazier FIRST!
+428|Ladle's empty! To the pot!
+429|TWEEEET! (Nobody there.)
+430|Nine Days' Strike
+431|The Corridor
+432|He mustn't clean. He must NOT clean. He mustn't.
+433|Look, you're allowed to DRAW here now!
+434|I haven't picked anything up since Monday!
+435|It's sticky! EVERYTHING's sticky! Brilliant!
+436|[b]To the other end of the corridor![/b]\nKeep away from the dirt. Hold %s: eyes shut.
+437|Cleaning urge
+438|Dirt. Dirt EVERYWHERE. His hands are twitching already.
+439|Just ONE wipe …
+440|Don't look. DON'T LOOK.
+441|There's something sticky. SOMETHING STICKY!
+442|Mother, give me strength!
+443|%d m to go   ·   cleaned: %d times
+444|Willpower
+445|Made it. … 
+446|Not. One. Single. Wipe. I need a chair.
+447|%s That wasn't cleaning. That was … self-defence.
+448|Once.
+449|Twice.
+450|Three times.
+451|A few times.
+452|He's CLEANING! Strike-breaker! Our own man!
+453|Pay Negotiations
+454|In the Headmaster's office
+455|Five items. One sherbet lemon. No minutes.
+456|Argus. Do sit down.
+457|I'm on STRIKE. I'll stand.
+458|Of course. Sherbet lemon?
+459|… That's a trick.
+460|That is lemon.
+461|Dumbledore keeps offering more all by himself as long as you glare at him hard enough. But woe betide you if he starts TELLING STORIES. Then the offer's gone.
+462|Negotiation
+463|Then we have an agreement. Sign here. And here. And the paw here, please.
+464|One more thing, Argus.
+465|I KNEW there'd be something else.
+466|Thank you.
+467|… What for?
+468|For twenty-two years. During these nine days it struck me that I had never said it. It wasn't on your list either.
+469|He wasn't prepared for that.
+470|“… Do I have to give something back for that?”
+471|“There's dust. On your thingamajig. I've got something in my EYE.”
+472|Say nothing at all. Take a sherbet lemon.
+473|No, Argus. That is yours to keep.
+474|Hm. … I'd still like it in writing.
+475|That is a Remembrall. And there is no dust on it.
+476|Then it's my EYE that's broken! Good DAY, Headmaster!
+477|He took one. Then another one, for later. The second is still in his desk drawer today.
+478|Lemon, you see?
+479|Item %d of 5: %s
+480|%s: “Agreed!”   ·   %s: bang on the table (once per item)
+481|“Well, Argus. I can offer you …”
+482|(The ink in the inkwell trembles.) “Argus! … Very well.”
+483|“%s I can offer …”
+484|… and since then the goat has worn a hat. Where were we? Ah yes: you get %s.
+485|… and then the waltz was over. Shall we agree on %s?
+486|AGREED!
+487|Noted: %s.
+488|Hm. I can live with that.
+489|Better than nothing. I HAD nothing already.
+490|I'm writing that down. In INK.
+491|Day Ten
+492|The strike is over
+493|Chewing gum. Pumpkin juice. Three kinds of mud. And somebody's been drawing on the wall.
+494|That'll take WEEKS.
+495|The strike lasted nine days. The cleaning afterwards lasted eleven.
+496|They were the eleven happiest days of his life. And if you listened closely, you could hear him humming.
+497|Break? Are there BREAKS in the contract now?! … Oh, all right. Five minutes.
+498|\n\nBest settlement so far: %d out of 100
+499|Strike! %d out of 100
+500|Go on strike again
+501|PEEVES! Get DOWN from there!
+502|I'll get you! I ALMOST get you EVERY year!
+503|I'M the one who mops that up! ME!
+504|Twenty-five years! TWENTY-FIVE!
+505|I'm fetching the BARON!
+506|STAND still! … FLOAT still!
+507|EEEK! My hair!
+508|=
+509|That was my DRY cloak!
+510|Is that … water? Please say that's water.
+511|My mother's going to hear about this!
+512|My essay! Thanks!
+513|And Now the Other Way Round
+514|Today you are the problem.
+515|Filchy's been MOPPING! The whole courtyard! The whole corridor! All SPICK AND SPAN!
+516|How … how SAD.
+517|Peeves has five minutes, a bag of water bombs and has never regretted anything in his life.
+518|[b]WASD[/b] fly, [b]Space[/b] higher, [b]C (hold)[/b] lower, [b]Shift[/b] faster. [b]Left mouse button[/b] or [b]G[/b]: water bomb. You play pranks close to the ground with [b]E[/b]. And stay above [b]Filch's mop[/b]!
+519|[b]%d:%02d[/b]\nChaos  [color=#%s]%s[/color]\nPranks: [b]%d/%d[/b] · Water bombs: %s
+520|%+d chaos
+521|PFFT! MY COAT!
+522|That was CLEAN! I was clean!
+523|I'M WET! I'M WET AGAIN!
+524|=
+525|PEEVES! Fifty points from … from NOBODY! ARGH!
+526|A teacher!
+527|Knock over the barrel
+528|Pour soap into the fountain
+529|Tip out the rubbish cart
+530|Blow out the torches
+531|Take the suit of armour apart
+532|Write something nice on the wall
+533|FILCHY IS SILLY\nand so is his CAT
+534|Set off a Dungbomb
+535|Chewing gum in the keyhole
+536|SPLAT!
+537|GOT you!
+538|HA! With the MOP!
+539|That was for 1973!
+540|Hff … hff … nearly … nearly GOT you …
+541|Rattling chains … [b]The Bloody Baron![/b]\n[font_size=18]The only one Peeves is afraid of. Get out of his sight![/font_size]
+542|Your Bloodiness! Mr. Baron! I … I was only … AIRING the place, Your Honour!
+543|You again! I mean: what a PLEASURE, Your Gruesomeness!
+544|I was JUST about to tidy up, Your Ghastliness! With a CLOTH!
+545|Hmph.
+546|Bow
+547|His Obnoxiousness
+548|Chief Poltergeist
+549|Certified Troublemaker
+550|Half-Portion Haunting
+551|Draught
+552|Curtain
+553|NO! No, no, NO! It was CLEAN! It was clean for two HOURS! My RECORD!
+554|And Peevesy BROKE it! Peevesy breaks EVERYTHING!
+555|For twenty-five years I've told Dumbledore: it's HIM or ME!
+556|And for twenty-five years he's said: “A sherbet lemon, Argus?”
+557|Neither of them would admit it. But without the other it would be a very long century.
+558|HA! It's all clean again! Do you hear? CLEAN!
+559|Pff. That was only the warm-up.
+560|… Tomorrow, same time?
+561|Same time, Filchy.
+562|Victory
+563|Time's up
+564| chaos 
+565| left 
+566| hits 
+567| whacked 
+568| Baron 
+569|Hits with water bombs: %d   ·   Pranks: %d of %d\nCaught by the mop: %d×   ·   Bowed to the Baron: %d×\n\nTitle: [b]%s[/b]\nBest result so far: %d points
+570|%s – %d points
+571|Total chaos
+572|Haunt again
+573|Got yeh! HA! This is Sirius's bike, it can FLY!
+574|Look in yer mirror! Ah, no, yeh've only got one!
+575|Does it smell o' pumpkin where you are, too?
+576|Hey! HEY! That's a FORD!
+577|Have yeh SOUPED UP that thing, Argus?!
+578|Wait! Fang's jumped inter the grass!
+579|Last lap!
+580|Second
+581|[b]Race[/b]   Lap %d of %d · Gate %d of %d\nPosition: [b]%s[/b] (%s%d m)\nTime: [b]%d:%04.1f[/b]
+582|WINNER!
+583|Second.
+584|Sea Murmur Guest House
+585|Hotel Bellevue (courtyard side)
+586|Storm Surge Guest House
+587|Sand Flea House
+588|Seagull View Guest House
+589|Low Tide Beach Hotel
+590|Draughty Guest House
+591|Tourist Tax House
+592|World's End Guest House
+593|Clamm-on-Sea
+594|Pier
+595|The Sea
+596|Promenade
+597|Deckchairs
+598|Bathing huts
+599|Clamm-on-Sea – holiday (open to Muggles AND caretakers)
+600|light it
+601|Toilet brush
+602|Dustbin lid
+603|Fred and George
+604|Rubber duck ready to board!
+605|We've got soap IN THE TANK!
+606|No pushing, Filch, we're having a bath!
+607|My father PAID for this cart!
+608|Out of the way, Squib!
+609|That's real SILVER! Don't touch it!
+610|I am the DEPUTY Headmistress, and I have RIGHT OF WAY!
+611|Five points to me!
+612|The tea! CAREFUL, THE TEA!
+613|I think I've run summat over! … Ah, on'y a rock.
+614|WHERE'S THE BRAKE?!
+615|I haven' got a brake!
+616|Oh. A tree. Hello, tree.
+617|The boot would like to go left.
+618|Are we in a race?
+619|OW! Who was that?! WHO WAS THAT?!
+620|MY HIP! It was nearly new!
+621|That's DETENTION! For the BRUSH!
+622|May 1995
+623|From the castle gate to Hogsmeade. Downhill. Mainly.
+624|Dear friends! The roof of the North Tower is leaking. In the past we would have sold cakes.
+625|But at the last cake sale people were injured. So: a race!
+626|A hundred times I've said it: the roof's leaking. Nobody listens. But as soon as there are WHEELS …
+627|My cart's made of soapboxes. REAL ones. Lemon.
+628|Magic is forbidden, he said.
+629|He didn't say anything about explosives.
+630|My father paid for a whole development team. And he nearly bought the road, too.
+631|I am only taking part to supervise safety.
+632|From VERY close up. From the VERY front.
+633|The boot belonged to a giant. He lent it to me. He's hopping now.
+634|The Grand Race
+635|Night race: only torches, and Fred's blown one out
+636|Time trial (alone against the clock)
+637|Best time: [b]%s[/b]\n
+638|[b]A/D[/b] steer · [b]W[/b] crouch (faster) · [b]S[/b] brake\n[b]hold %s[/b] drift, then you get a boost · [b]%s[/b] hop · [b]%s[/b] use found item
+639|Workshop: Wheels
+640|Cartwheels: a bit of everything
+641|Wire wheels: faster, but they slide
+642|Silver discs (“found” by Draco): stick to the ground, a little slower
+643|Filch has three sets of wheels. One of them actually belongs to him.
+644|Workshop: Extras
+645|Mrs. Norris comes along: found items are better
+646|A barrel of soapy water: refills by itself
+647|Chamber pot as a helmet: Filch only spins for half as long
+648|There's no room for more. Filch measured it.
+649|Three
+650|Two
+651|One
+652|Professor Flitwick lifts the cart back onto the road. He sighs as he does it.
+653|Wingardium Leviosa. Filch acts as if he'd done it himself.
+654|Back on the road. The bush won.
+655|Freshly mopped!
+656|CAREFUL! Slippery! HAHA!
+657|Lemon. The good stuff.
+658|WAAAAAAH!
+659|NOT SO FAST! YES! NO! YES!
+660|Confiscated! And USED!
+661|It's a USED one!
+662|With compliments from the third floor!
+663|Look out behind you: a TOILET BRUSH!
+664|The lid will stop one hit.
+665|Filch's Howler
+666|[b]NO RUNNING IN THE CORRIDORS!!! AND NOT ON THE ROADS EITHER!!![/b]
+667|Mrs. Norris lands on %s. In the face. Then she jumps back.
+668|Mrs. Norris sees nobody ahead of you. She purrs you faster.
+669|BONK. The lid held.
+670|[A/D] Steer · [W] Crouch · [S] Brake · [%s] Drift · [%s] Hop · [%s] Found item · [%s] Pause
+671|[b]Position %d of 6[/b]\n
+672|[b]Time trial[/b]\n
+673|%sTime: [b]%s[/b]   %d km/h\n%d m to go
+674|FIRST!
+675|Second!
+676|Third!
+677|Fourth
+678|Fifth
+679|Last
+680|Finished!
+681|Cart intact
+682|\nBest race: %d out of 100 · Best time: %s%s
+683|  [b]NEW![/b]
+684|Soapbox Race: %d out of 100
+685|Time trial: %s
+686|[b]New best time![/b]
+687|Best time: %s
+688|\nScratches: %d
+689|The winner of the Grand Soapbox Prize: %s!
+690|Me? ME?! I've … I've never WON anything!
+691|The prize, Argus, is the honour of repairing the roof.
+692|… I might have known.
+693|I demand an investigation of his soap.
+694|On the podium! I MOP podiums! I've never stood on one!
+695|Well done, Argus!
+696|Don't touch me. … Thank you.
+697|The others cheated. ALL of them. The boot, too.
+698|The boot says it was close.
+699|Last.
+700|My father will HEAR about this. He'll LAUGH.
+701|I drove slowly on purpose. Because of the REGULATIONS.

@@ -1,0 +1,795 @@
+1|=
+2|“Right next to the other IRISH. Otherwise we'll sing louder.”
+3|With the lads! Sláinte, Mr. Site Warden!
+4|Nobody can hear us from here! LOUDER it is, then!
+5|=
+6|“At the back by the FOREST, so we're quick to the stadium. But NOT next to the Bulgarians. Ron would faint.”
+7|Marvellous! And a real tent PEG! May I keep it?
+8|Oh. Well. We're used to hardship.
+9|=
+10|“NEXT TO the Weasleys, please. Father wants to tell Arthur something. It's about me.”
+11|Thank you, sir. He's telling him already.
+12|Then he'll just shout across. I'm sorry.
+13|=
+14|“FRONT row, far away from those Weasley twins. And NOT next to the toilets!”
+15|Clean. Quiet. Sheltered. You know your trade.
+16|You can't be serious. Can you SMELL that?!
+17|“By the TOILETS, my boy. My bladder is older than the Ministry.”
+18|Seven paces. I counted. Good man.
+19|That far? Then I'll use the hedge. You asked for it.
+20|=
+21|“Not by the toilets, not by the WATER. There are Plimpies in the tap. They've looked at me already.”
+22|By the fire. Wise. They don't like fire.
+23|It's gurgling. Do you hear? It's gurgling MY name.
+24|Pitch 1
+25|by the forest · next to the Irish
+26|Pitch 2
+27|by the forest · by the path
+28|Pitch 3
+29|by the forest · next to the Bulgarians
+30|Pitch 4
+31|front row · by the fire
+32|Pitch 5
+33|front row · next to the toilets
+34|Pitch 6
+35|front row · by the water tap
+36|25 August 1994, seven in the morning. The final is tonight. A hundred thousand wizards, and they all need to go.
+37|A BOOT. They send me a BOOT. And it's not even one of a pair.
+38|Yes, my sweet. Me too. Right up to my ears.
+39|Mr. Filch. Two minutes past seven. You are late.
+40|The boot is late.
+41|Crouch, Ministry. Professor Dumbledore says you are the ideal man for this task. You know regulations. And you have … no magical powers whatsoever.
+42|That is a COMPLIMENT. The owner of this site is a Muggle. He must not notice a thing. We have had to modify his memory four times already today. By now he is wishing us a happy Easter.
+43|You are the Site Warden. You assign the pitches, you keep the site INCONSPICUOUS, and you take care of the … conveniences.
+44|The toilets.
+45|The conveniences. A hundred thousand visitors. Five cubicles.
+46|… Who worked that out?
+47|=
+48|Are you camping, too? … No, you work here. How long have you been working here?
+49|Always.
+50|Ah. Right. Always.
+51|Funny lot today. One of them tried to pay with hubcaps. Gold ones. As big as my head.
+52|Foreigners.
+53|One of them was wearing a kilt. And a poncho.
+54|Foreigners with TASTE.
+55|Mr. Roberts goes on his round. There's a queue at the counter. Six tents, six pitches, and every one of them has a wish.
+56| suits them 
+57|Six tents. Six pitches. NO complaints. I'm writing that down. In RED.
+58|Complaints in writing, please. On parchment. And then into the FIRE with them.
+59|Site plan – who camps where?
+60|Choose a booking on the left and a pitch on the right. Click again to clear the pitch.
+61|FOREST  ·  TO THE STADIUM
+62|Gate
+63|Fire
+64|Hand out the keys
+65|A tent with a smoking chimney
+66|Plug the chimney with the mop
+67|Somebody's coughing in there. GOOD.
+68|A tent with three storeys
+69|Pull out a peg (two storeys too many)
+70|ONE storey. Like everybody else.
+71|A peacock outside a silk palace
+72|SHOO! (chase the peacock into the tent)
+73|In you go! Muggles have CHICKENS!
+74|Child on a broom
+75|A child, FLYING
+76|Grab hold of the twigs!
+77|Mum said I could!
+78|And I say: LAND.
+79|An old gentleman in a flowery nightdress
+80|Talk to Archie about trousers
+81|Arthur Weasley, about to light a fire with his wand
+82|Show him how a match works
+83|It's BURNING! Without a wand! BRILLIANT!
+84|I've been doing this for forty years. Nobody's ever clapped.
+85|Midday. The site is full. Nobody here is inconspicuous.
+86|Mr. Filch. The Muggle is starting his round. If he sees ONE more thing, he'll forget his first name.
+87|Peacocks. Chimneys. A nightdress. I SAW it.
+88|Clear away the [b]magic[/b] before [b]Mr. Roberts[/b] sees it on his round. He's on the map. You can [b]distract[/b] him. Peacocks are afraid of the cat, too.
+89|Distract Mr. Roberts
+90|What do you charge for short-stay parking?
+91|Is that your fence there? NICE fence.
+92|Tell me about that hubcap again.
+93|Are barbecues allowed here? And of WHAT?
+94|Short-stay? Well now, depends how short …
+95|My grandfather put that up. Well, the third post …
+96|As big as my head! And then he says to me …
+97|Sausages yes. Peacocks no. … Why am I saying peacocks?
+98|Make the magic disappear: [b]%d/%d[/b]\n[font_size=18]%s[/font_size]
+99|Inconspicuous
+100|Nice site, I always say. Quiet. Normal folk.
+101|Perfectly normal folk.
+102|Lovely day … Mr. … what's MY name again?
+103|Roberts.
+104|That sounds good. I'll take it.
+105|WHAT on earth is THAT?!
+106|%s. Mr. Roberts has seen it.
+107|I … wasn't I going to do something?
+108|Good evening. Or good morning?
+109|Happy Easter!
+110|Who are you? Who am I?
+111|You. YOU there. What's THAT?
+112|I bought it in a Muggle shop. Muggles wear them.
+113|Muggle WOMEN wear them. At night. At eighty-five.
+114|I don't care who wears it. I like a healthy breeze round my privates.
+115|Archie refuses. The wind is picking up.
+116|The spare trousers off the hook (Mr. Roberts is missing them already)
+117|“Then you're a scarecrow. Arms UP.”
+118|“I like a breeze, too. But INSIDE.”
+119|Scratchy.
+120|That's the whole POINT of trousers.
+121|Like this?
+122|Higher. And when the Muggle comes: no blinking.
+123|Archie stands in the Bulgarian quarter for the rest of the day. Three crows land on him.
+124|… You are a man of the world.
+125|All right. I'll go in. But the tent flap stays OPEN.
+126|Get toilet rolls (3)
+127|Push a roll under the door
+128|Two sheets per person!
+129|There. And go EASY on it.
+130|Don't scrunch. FOLD.
+131|Plunge!
+132|A HAT. Who does that.
+133|That used to be a pair of Omnioculars.
+134|A frog. It's still alive!
+135|Mop it out
+136|Ah, the toilet man! Ludo Bagman, Magical Sports! Five cubicles for everybody, I worked it out! You only go once a day, after all!
+137|WHO only goes once a day?
+138|I do! Mostly!
+139|Four in the afternoon. There was pumpkin juice. For everybody. For free.
+140|Keep the [b]cubicles[/b] running: push [b]paper[/b] under the door, [b]plunge[/b], [b]mop[/b]. Anyone who waits too long uses the [b]bush[/b]. New rolls are on the left.
+141|Guest
+142|I can't hold it any longer!
+143|Is this going to take LONG?
+144|I'm not dancing. I need to GO.
+145|No understand! No … oh. OH.
+146|The BUSH it is, then!
+147|Ah.
+148|A new man.
+149|Something lives in there.
+150|Five stars.
+151|I wouldn't go in there right now.
+152|PAPER!
+153|Hello?! HELLO?!
+154|There's only the CARDBOARD left!
+155|I'll take the Daily Prophet, too!
+156|Toilet duty: [b]%d/%d[/b] satisfied   Bush: [b]%d[/b]\n[font_size=18]Rolls in your coat: %s   Queue: %d[/font_size]
+157|Toilet duty
+158|Fourteen people. Twenty-one rolls. And ONE pair of Omnioculars.
+159|That bush over there is finished. NOBODY needs to water it tomorrow.
+160|And who says thank you? NOBODY says thank you.
+161|At nine o'clock the lanterns light up in the forest. A hundred thousand people walk in. Two stay sitting by the fire.
+162|All gone. Where are they off to?
+163|Picking mushrooms.
+164|A hundred thousand people?
+165|They're BIG mushrooms.
+166|Mr. Filch! The last man without a bet! Ireland or Bulgaria? Who'll catch the Snitch? I take boots as well!
+167|Bagman's betting book
+168|Ireland to win
+169|Bulgaria to win
+170|Ireland to win. BUT Krum catches the Snitch
+171|Stake: today's wages. Five Galleons.\n[i]“That last one is IMPOSSIBLE, two redheads have already talked me into it today!”[/i]
+172|Solid! Boring, but solid!
+173|Brave! Krum alone against seven! Brave!
+174|AGAIN?! What do you all KNOW?!
+175|I've been cleaning the toilets. You hear EVERYTHING there.
+176|Behind the forest the stadium roars. You can hear a voice, very loud and very far away: “TROY! … MULLET! … MORAN! …”
+177|Noisy, those mushrooms.
+178|Then a sound as if the sky were drawing breath.
+179|“KRUM GETS THE SNITCH – BUT IRELAND WIN!”
+180|Five Galleons' profit. Something PAYS for once.
+181|Pah. I knew it. I just knew it.
+182|HA! HAHA! Fifty Galleons! FIFTY!
+183|And then the Irish leprechauns fly over the site, and it rains gold.
+184|%d Galleons. I'm RICH, my sweet. RICH!
+185|Do you know what that means? It means I'm RESIGNING.
+186|All of it for the others. As ALWAYS.
+187|But if I WERE rich, I'd resign. I'll write the letter just in case.
+188|Resignation
+189|“Dear Dumbledore. Do your own MOPPING.”
+190|“I hereby resign. The mop is MINE.”
+191|“Thank you for everything. No. Thank you for NOTHING. Actually, yes. For the cat.”
+192|A sheet of Ministry stationery. On the back, a map of the toilets.
+193|You'll take that to the owl tomorrow, my sweet. First thing.
+194|Mrs. Norris takes the envelope in her mouth. She doesn't look thrilled. That means nothing. She never looks thrilled.
+195|It's raining [b]gold[/b]! Run over it while it's there.
+196|Shower of gold!   [b]%d Galleons[/b]\n[font_size=18]%d seconds left[/font_size]
+197|Money makes you tired, my sweet. Why have the Irish stopped SINGING?
+198|That isn't singing. Hooded figures are marching down the main path. There's fire.
+199|Above them in the air Mr. Roberts is turning, slowly, like a kite on a string. They're laughing.
+200|That's MY site manager.
+201|Filch! The children! They're hiding between the tents! Get them into the FOREST!
+202|Children. … It's always the CHILDREN.
+203|Five [b]children[/b] are hiding between the tents. Lead them to the [b]clearing in the forest[/b]. Sneak and put out your lantern when the [b]march[/b] comes. Nobody notices [b]Mrs. Norris[/b], and she can scent the children.
+204|Are you one of the baddies, too?
+205|I want my mum.
+206|I've wet myself.
+207|Is that your cat?
+208|You smell of toilet.
+209|Worse. I'm a CARETAKER.
+210|She's in the forest. Come on.
+211|Doesn't matter. I've got paper.
+212|The other way round. I'm her human.
+213|That's HONEST work. Run.
+214|*whimper*
+215|Mrs. Norris has scented somebody.
+216|Children safe: [b]%d/%d[/b]%s
+217|\n[font_size=18]With you: %d. To the clearing in the forest![/font_size]
+218|\n[font_size=18]Quiet voices between the tents … the cat can help (switch)[/font_size]
+219|Children
+220|All five. Thank Merlin. Stay here, Filch, the Aurors are on their way.
+221|And my site manager?
+222|We can't get to them. There are too many shields.
+223|Shields. … Have they got shields UNDERNEATH, too?
+224|At the back on the right by the fence, behind the conveniences, is the cesspit. A hundred thousand visitors. One day. On top: four boards and a bolt.
+225|Pit
+226|March
+227|Stragglers
+228|Bruises
+229|Arthur Weasley pulled you out of the fire. The children have run back to their hiding places.
+230|A SQUIB! With a CAT!
+231|Dance, caretaker!
+232|Who invited HIM?
+233|CESSPIT\nKeep out!\nThat means wizards, too.
+234|Make the march [b]angry[/b] (get close and shout), lure it over the [b]cesspit[/b] behind the toilets and pull the [b]bolt[/b].
+235|“HEY! YOU THERE! NO MAGIC ON THE SITE!”
+236|HEY! YOU THERE! NO MAGIC ON THE SITE!
+237|The CARETAKER?! Get him!
+238|PULL THE BOLT!
+239|They've lost interest. Shout at them again.
+240|Ouch. OUCH. Keep going!
+241|[b]The march is following you![/b]\n[font_size=18]Over the boards, then wait at the bolt (%d/3 on the pit)[/font_size]
+242|Make them [b]angry[/b]\n[font_size=18]Get close to the march and call them to order[/font_size]
+243|What's— IS THAT—
+244|MY MASK IS OPEN!
+245|Conveniences. IF YOU PLEASE.
+246|And anybody who wants out: twenty minutes' wait. Like EVERYBODY.
+247|Something rises above the forest. It is green, and it has a face.
+248|That … nobody has seen that for thirteen years.
+249|WHO's been smearing that on the SKY?!
+250|And how do I get it OFF?
+251|You don't, Mr. Filch.
+252|From the pit behind the toilets comes a “pop”, five times. Then it's empty. Except for what was in it.
+253|… Then I'll wait until it's gone.
+254|He waits. Until morning. With his broom in his hand.
+255|Come along, Filch. Nobody's going to mop that away tonight.
+256|Seven in the morning. Of a hundred thousand wizards nine are left. And their rubbish.
+257|Ah. The new man. Merry Christmas.
+258|… Merry Christmas, Mr. Roberts.
+259|I dreamt I could fly.
+260|Was it nice?
+261|He'll be all right. A bit disoriented, that's normal with such a big Memory Charm. … Mr. Filch. Five children. Nobody will forget that.
+262|He'll be all right. … You did what you could, Mr. Filch.
+263|Yes, they will. EVERYBODY will. That's how it is with me.
+264|Doesn't matter. I'm rich. %d Galleons. There, in my … in my pocket …
+265|Leprechaun gold. It vanishes after a few hours. All that's left in the pocket is a bit of glitter and a button.
+266|The RESIGNATION! The owl! Mrs. Norris, where's the LETTER?!
+267|No gold. No thank you. And the letter … Mrs. Norris, where's the LETTER?!
+268|Mrs. Norris lifts a paw. Underneath is the envelope, very flat and very damp. She's been sitting on it all night.
+269|… Clever girl.
+270|Come on. We're going home. I BET nobody's been using the toilets there.
+271|\n\nMinistry reference: [i]“%s”[/i]\nBest Site Warden so far: %d out of 100
+272|There was a Site Warden.
+273|He was present. Partly unfriendly.
+274|Reliable. Loud. Reliably loud.
+275|We never want to miss him again. Or see him. Signed B. Crouch
+276|Campsite Warden: %d out of 100
+277|Another final
+278|ROBERTS' CAMPSITE
+279|NO MAGIC!\nMuggles are watching.\nPlease flush!
+280|WITCHES · WIZARDS · OTHER
+281|=
+282|Registration
+283|Irish
+284|Bulgarians
+285|To the stadium
+286|Mr. Roberts' Campsite – 25 August 1994
+287|Valerian
+288|Lacewing Flies
+289|Vinegar
+290|Soapwort
+291|Hey, Gus. Are you as scared of the caretaker as I am?
+292|“He's only pretending. He just wants you to wipe your FEET!”
+293|… You talk like my gran.
+294|“Scared? The man's a HERO!”
+295|The man yelled at me because I sneezed.
+296|“Totally. He smells of cat.”
+297|EXACTLY! And of onion!
+298|My toad ran away in September. Filch found it. Soaking wet. He dried it with his own SCARF.
+299|“… And then?”
+300|Then he yelled at me for a quarter of an hour. But the scarf was ruined.
+301|“Bet he ate it.”
+302|Trevor the Second is ALIVE! He's in my pocket!
+303|“It was a good scarf.”
+304|How do YOU know?
+305|My mum says he's a Squib. He can't do magic at all. And he still lives here, where everybody can. All day long. That must be …
+306|“… pretty hard sometimes. I think.”
+307|Yes. I think so, too.
+308|“… his bad luck.”
+309|That's mean.
+310|“Here, have my sandwich.”
+311|Thanks. … There's a CAT HAIR on it. Never mind.
+312|The potion's RUN OUT! Your bald patch is showing! Drink!
+313|%s saw you drinking!
+314|Not yet. The stuff tastes of socks.
+315|The bottle's EMPTY.
+316|Everybody stares at the new boy. Then the door opens.
+317|Ah, there's young Mr. Broom! He suffers from hair loss. It runs in the family. Carry on!
+318|(How does he KNOW …?)
+319|Polyjuice
+320|%s: secret sip (%d left)
+321|November 1995. Monday, just before eight.
+322|Eleven first-years. ELEVEN. All of them were sick in the hallway. Right on time for lessons. And afterwards they all skipped out again, fit as a fiddle.
+323|Somebody's feeding them Puking Pastilles. But will anybody talk to me? Nobody talks to the CARETAKER.
+324|You do, of course, my sweet.
+325|Polyjuice Potion. Confiscated 1992, girls' toilet, first floor. Matured in the cabinet for three years. All it needs is a hair from a child.
+326|And I've only got ONE. Mother's locket. Baby curl, Argus. She kept it. For the day the letter from Hogwarts came.
+327|The letter didn't come.
+328|… Cheers.
+329|Tastes of socks. Of MY socks. Why does it ti… tickle … HURRGL
+330|My hands. There aren't any STAINS on them. My back … doesn't HURT.
+331|It's me, my treasure! Only … shorter.
+332|Argus Filch, eleven years old. That is what he looked like the summer he stood at the window every morning, waiting for an owl.
+333|Enough gawping. I've got a case to solve.
+334|A new student! In November! How refreshing. And your name is?
+335|Ar… Au… GUS. Gus …
+336|There's a broom in the corner.
+337|… Broom. Gus Broom.
+338|Broom as in broom.
+339|A good, honest old name. Do try on the hat, Gus.
+340|Hmmm. Difficult. VERY difficult. Eleven years old … and at the same time … sixty-three? And in here: not a spark of magic. Not ONE. Not even the dust of a spark.
+341|(Don't say it. Don't say it. Don't say it.)
+342|But hard work! My goodness. And loyalty. To a school that never invited you. And to a … cat?
+343|(To her ABOVE ALL.)
+344|Do you know, boy, I've been waiting for you for fifty years.
+345|=
+346|Welcome to Hogwarts, Gus. You have Charms now.
+347|Oh, and Gus? Unfortunately the caretaker is ill this morning. So if you happen to notice any dirt: just LEAVE it.
+348|I'll never manage that.
+349|WINGARDIUM LEVIOSA\n\nLoose wrist!\nNot: “LeviosAAA”
+350|First lesson
+351|Professor Flitwick. Today: levitation.
+352|A new boy! Come in, come in! Sit down, my boy, we're just making feathers fly! Simply swish and FLICK!
+353|Psst. New boy. Last week I set my eyebrows on fire.
+354|(I can swish. Every day. With the mop.)
+355|Filch can't do magic. But he's got fishing line in his pocket, there's a beam above him, and he knows how to pull strings.
+356|%s or left mouse button: pull the line. Stay at Flitwick's height. When he LOOKS OVER: let go!
+357|=
+358|And how is it going …
+359|… with the NEW BOY?
+360|He can see the LINE! Let go!
+361|Do you see that?! Do you SEE that?! As if pulled by an invisible string! TEN POINTS TO HUFFLEPUFF!
+362|Ten … for me?
+363|In twenty-five years Filch has seen to it about nine hundred times that somebody LOST points. He has never been given any.
+364|You all right? You've got something in your eye.
+365|It's DUST. Nobody mops here!
+366|Well now! It MOVED! That is more than Mr. Tinker can say of his eyebrows!
+367|They're growing back already!
+368|Two points to Hufflepuff. For taking part.
+369|Two. … TWO!
+370|Nobody has ever been so happy about two points.
+371|Second lesson
+372|Professor Snape. In the spare classroom, the dungeon is under water.
+373|A … new boy. Mr. … Broom. How very fitting. Then sweep yourself over here and fetch a cauldron.
+374|Today: the Stain-Removing Draught. The recipe will be on the board for exactly as long as my patience lasts.
+375|(That's CLEANING FLUID! That's nothing but CLEANING FLUID!)
+376|STAIN REMOVER  %d/3\n
+377|Memorise it! Snape's writing, so he isn't looking.
+378|Now brew it, in the right order: ingredients with %s.
+379|choose with left stick, X takes it
+380|1 to 5 into the cauldron
+381|That was WRONG, Broom.
+382|Ten points fr… ah, you haven't got any.
+383|Smells of failure.
+384|… Coincidence.
+385|Who TAUGHT you that?
+386|Er. Mine … mine is GROWING.
+387|Poison-green foam runs across the desk. Over the edge. Onto the FLOOR.
+388|Tinker. As usual. Nobody move. The caretaker will do that.
+389|(The caretaker is ILL.)
+390|A puddle is spreading on the floor.
+391|Jump up and mop
+392|Stay in your seat. Nice and calm. Stay in your seat.
+393|A normal boy would stay in his seat.
+394|NOT ON THE FLOOR! First vinegar, then cold water, and always from the OUTSIDE IN, how many times do I have to …
+395|… my gran says. Always.
+396|Mr. Broom. You have just mopped a floor of your own free will.
+397|Five points to Hufflepuff. And if you tell anybody about it, ten from Hufflepuff.
+398|You SAVED me. Do you want to sit with us at break?
+399|Filch stays in his seat. His left eye twitches. His fingers claw at the edge of the desk. A single tear runs down.
+400|Are you feeling sick?
+401|It's soaking into the CRACKS. It's soaking into the CRACKS!
+402|You're funny. Come and sit with us at break.
+403|Break
+404|The Schoolyard
+405|Twenty minutes of freedom.
+406|Somebody
+407|NO RUNNING! Mrs. Norris has got you in her sights. She learned that from YOU.
+408|[b]Break[/b]\nRight in the middle of the path sits … oh no. Walk past slowly, don't run!
+409|Don't move, new boy! That's the CAT! She tells on EVERYBODY!
+410|If she looks at you, you're already in detention.
+411|Mrs. Norris sniffs. Child. Chalk. Cold sweat. And underneath, very faintly: mop, onion, home.
+412|Mrs. Norris is looking at you.
+413|Scratch her. There, behind the left ear. As always.
+414|Back away like everybody else
+415|Three children are watching.
+416|=
+417|She's PURRING.
+418|She CAN purr?!
+419|That's the animal that shredded my shoe. And it's lying on its BACK.
+420|She's not like that at all. You just have to know where.
+421|(See you tonight, my sweet.)
+422|Help. The cat. How … dangerous.
+423|Mrs. Norris turns round and walks away. Very slowly. With her tail hanging down.
+424|(I'm sorry I'm sorry I'm SORRY)
+425|Why are you crying?
+426|[b]Break[/b]\nTilly, Oskar and Bea are waving you into the garden.
+427|Sit down with them
+428|Gus Broom, eleven years old, thinks about it.
+429|You're all right, Gus. Come to the dormitory tonight. Midnight thing. Bring biscuits.
+430|And if you ever need a break from Umbridge: ask the redheads over there. They've got something.
+431|(GOT YOU.)
+432|Er. Thanks. You … friends?
+433|Sure. Friends.
+434|Filch last heard that word in 1943. It was about a dog.
+435|You're a bit odd, Gus. But so are we all. Come to the dormitory tonight, midnight thing.
+436|And if Umbridge gets too much for you: ask the redheads over there. They've got something.
+437|Stagger to the LEFT!
+438|Stagger to the RIGHT!
+439|RETCH!
+440|WOBBLY legs!
+441|PUFF OUT your cheeks!
+442|FALL OVER!
+443|Talk to the twins
+444|[b]Break[/b]\nFred and George have a box. THE box.
+445|Fresh meat! Name? Age? Allergies?
+446|Gus. Eleven. Students.
+447|Hehe. Good one.
+448|One Sickle per test. Orange half: you're sick. Purple half: you stop. In between: an hour off lessons.
+449|Puking Pastille number four. It's STRONG. Hold tight.
+450|Filch swallows. Nothing happens. This stomach has survived forty years of house-elf stew and one of Hagrid's rock cakes.
+451|(Nothing. I feel NOTHING. I have to … act.)
+452|BLEEEH
+453|Urrrgh
+454|HURRGL
+455|I feel sooooo …
+456|BLUARGH
+457|*thud*
+458|Er. Ow?
+459|Cough.
+460|Ahem.
+461|Um.
+462|Bleh?
+463|… oof.
+464|Acting
+465|Merlin's underpants. That was BEAUTIFUL.
+466|Did you hear that wheeze? Like an OLD MAN!
+467|You're our new chief tester. Here, the whole box. Hand them out in the dormitory tonight.
+468|Hm. I've seen slugs being sick with more passion.
+469|He's new. Give him the box, he needs the practice.
+470|(Exhibit A. And culprits A and B. And now I only have to find out WHY the little ones eat this of their own free will.)
+471|Midnight
+472|The Dormitory
+473|Three friends, one candle, one box.
+474|So. Why do you eat this stuff? On purpose?
+475|Well, because of Umbridge.
+476|Detention with her isn't like with Filch. With Filch you polish trophies and he talks about the old days and whether you like it or not, you get a biscuit.
+477|(That was ONE time!)
+478|With Umbridge you have to write lines. With her quill. Without ink.
+479|Here. “I must not interrupt.”
+480|Bea holds her hand in the candlelight. The sentence is on her hand. Not in ink.
+481|That … SHE did that?
+482|That's why we make ourselves sick. Then you go to the hospital wing instead of to her.
+483|For twenty-three years Filch has begged to be allowed to hang students up by their wrists again. He oiled the chains. Just in case.
+484|He looks at this small hand. And for the first time he thinks that perhaps he only oiled the chains because otherwise they squeak.
+485|Gus? Why have you suddenly got a BEARD?
+486|That's … puberty! Lights out! Bedtime! CHOP CHOP!
+487|Now you really sound like Filch.
+488|[b]The potion has worn off![/b]\nYou're you again. Sixty years too old for this room.\nSneak to the door. Bea is still reading by the light of her wand.
+489|[b]%s[/b] to sneak. Keep out of the light, the stove in the middle gives you cover. Running wakes everybody!
+490|Quietly out
+491|NO RUNNING! The floorboards creak!
+492|Exit
+493|Mr. FILCH?
+494|I … er … INSPECTION. Bed inspection. The beds are all in order.
+495|You're wearing Gus's robes.
+496|Good night, Gus.
+497|… Good night.
+498|EEEEEEEK! A FILCH IN THE DORMITORY!
+499|Filch hadn't been that fast since 1974.
+500|Hem, hem. Three students, Argus, and a box full of … goods. In YOUR office. I hear you've solved the case?
+501|Then you can send the children along with me right away. My quill is already sharpened.
+502|Tilly looks at her shoes. Oskar at Tilly. And Bea looks at Filch.
+503|What does the caretaker say?
+504|“They're MINE. Detention. Polishing trophies. All of Saturday.” (with biscuits)
+505|“Box? That's MY box. It's for my stomach.”
+506|“Take them with you.”
+507|It's his case. His office. And since yesterday a little bit his dormitory, too.
+508|Not a chance. They're MINE. They were sick on MY floor! Trophy room. Saturday. Eight o'clock. Until everything SHINES!
+509|But my qui…
+510|And after that the grilles! And after that the trophies AGAIN!
+511|… How strict you are, Argus. Exemplary.
+512|Mr. Filch? Will there be … biscuits?
+513|OUT! … Oat biscuits. No crumbs.
+514|That? That's MY box. They're for the digestion.
+515|For the … digestion.
+516|Would you like one? The orange half is the good one.
+517|Well, one sweet can't hur… HURRGL
+518|Dolores Umbridge left the office very quickly and rather crooked.
+519|I'LL mop that up now. With PLEASURE.
+520|That was the most beautiful thing I've ever seen.
+521|There we are. Come along, children. Hem, hem.
+522|Bea turns round once more in the doorway. She doesn't say anything. That's worse.
+523|Don't look at me like that. Regulations are regulations.
+524|That night Filch took a certain quill from the High Inquisitor's office and swept it away. It was never found.
+525|Argus! Well again? A pity, young Mr. Broom left this morning. What a shame. He won twelve points.
+526|Don't know him.
+527|He forgot his scarf. Hufflepuff. I thought perhaps you … might keep it safe.
+528|… Lost property. Yes. That's my job.
+529|There's a note in it: “For Gus. In case you ever come back. T., O. and B.”
+530|There's a note in it: “Pity, Gus.”
+531| And below, very small: “PS: Your beard was sticking out from under the blanket yesterday, Mr. Filch.”
+532|I'm not crying. It's the soap.
+533|Friends
+534|Disguise
+535|\n\nReport for Gus Broom: [i]“%s”[/i]\nBest report so far: %d out of 100
+536|Present. Mostly.
+537|Makes an effort. Smells of onion.
+538|A quiet, hard-working boy. Mops without being asked.
+539|The best student we never had.
+540|The New Boy: %d out of 100
+541|Back to school once more
+542|=
+543|=
+544|=
+545|=
+546|the stew
+547|Pumpkin Fizz
+548|the pasty
+549|Elf-made wine
+550|the roast
+551|Firewhisky
+552|the pudding
+553|whatever is left
+554|“To sherbet lemons, dear Minerva!”
+555|“Delicious! Almost as good as earwax!”
+556|“Sssocks! One can never have enough SSSOCKS!”
+557|“To the well-organised mind … hic … pudding is but the next great adventure.”
+558|“… If I must.”
+559|“Ten points from the gravy.”
+560|“I can bottle fame. THIS bottle ish … empty.”
+561|“Another helping, Severus?” – “… Always.”
+562|“Have you got any chocolate by any chance?”
+563|“Is it a full moon tonight? No? Then one more.”
+564|“Mischief … managed. Cheersss.”
+565|“To Dora. And to the little one.”
+566|“CONSTANT VIGILANCE! Cheers.”
+567|“I only drink from my OWN flask! … All right, not tonight.”
+568|“CONSHTANT! VISHILANCE!”
+569|“My eye'sh in the glash. WHO'S GOT MY EYE IN THEIR GLASH?!”
+570|Look behind the planter
+571|Look under the bench
+572|Look in the suit of armour
+573|Only dust. MY dust.
+574|Nothing's ticking here. Except me.
+575|A sweet wrapper. From 1974.
+576|Empty. Like my pay packet.
+577|A spider. Happy New Year, Gisela.
+578|A coffin! A long, dark COFFIN!
+579|That's a cleaning cupboard. With shelves.
+580|In the new year: storage space at last.
+581|The GRIM! I see teeth! I see FUR!
+582|That's Mrs. Norris. From behind.
+583|In the new year: still a cat. Nobody needs more than that.
+584|A sword! It hangs above you, Argus! By a HAIR!
+585|A mop. Upside down. That's how it dries best.
+586|In the new year: new fringes.
+587|A mighty FLOOD! Everything shall drown!
+588|That's the girls' toilet. Every Tuesday.
+589|In the new year: new washers. Maybe.
+590|A broken HEART! Oh, my dear! My POOR dear!
+591|That's a biscuit. Somebody's had a bite of it.
+592|In the new year: biscuits again. For me this time.
+593|A child! With a SCAR! It RETURNS!
+594|In the new year … no. NO. We're pouring that one again.
+595|=
+596|The war ended a year and a half ago. The Headmistress has invited her guests, as she does every year. Five places. Two people.
+597|Is everybody here, Argus?
+598|They are all here, Headmistress. Professor Dumbledore. Professor Snape. Professor Moody. Professor Lupin.
+599|Four chairs. Four place cards. Four glasses.
+600|I could take their share. So it doesn't go off.
+601|That is very thoughtful.
+602|The LION's still lying there.
+603|A gift from the Gryffindors. He's been dead since 1684 and only bites rarely now.
+604|Fetch each course from the [b]buffet[/b], take it to McGonagall and then drink a toast [b]for all four[/b]. You can [b]jump[/b] over the lion's head (%s).
+605|=
+606|Sit down, Argus.
+607|I … am shitting alr— I AM SITTING already, Headmistress.
+608|Every year I lay a place for those who are missing. I have never laid one for the one who is still here.
+609|Next year, six places.
+610|But then I'll have to drink for MYSELF as well.
+611|Yes, Argus. That is the idea.
+612|Out in the courtyard the clock strikes. Thirteen times.
+613|… It doesn't usually do that.
+614|THIRTEEN?! I oiled it in SEPTEMBER!
+615|The first course, Headmistress. The same procedure as last year?
+616|The same procedure as EVERY year, Argus.
+617|We'll have Pumpkin Fizz with the stew.
+618|The second course. The same procedure as last year, Headmistress?
+619|The same procedure as every year, Argus. The Elf-made wine with the pasty.
+620|The third … course. The same proshe… proshedu… as last year?
+621|As every year, Argus. Firewhisky with the roast.
+622|Do I HAVE to?
+623|For Alastor. He insisted on it.
+624|Head… mishtress. Mishtresshead. The shame proshedure?
+625|Every year, Argus.
+626|Jusht ashking.
+627|Take %s
+628|Course %d of 4: fetch [b]%s[/b] from the buffet
+629|Serve
+630|Course %d of 4: take [b]%s[/b] to McGonagall
+631|To us, Argus.
+632|Exquisite.
+633|It smells wonderful.
+634|Oh, the pudding.
+635|Drink a toast for %s
+636|Course %d of 4: drink a toast for everybody  [b]%d/4[/b]\n[font_size=16]In the glass: %s[/font_size]
+637|HA! Over it!
+638|Not with ME, kitty!
+639|Hup.
+640|And again! HA!
+641|It twitched. I SAW it.
+642|WHOA—! … I'm all right.
+643|Blasted LION!
+644|Every year. EVERY YEAR!
+645|Who puts a LION there?!
+646|It was over THERE a minute ago!
+647|I beg your pardon, Mr. Lion.
+648|Shortly before Midnight
+649|Twenty past eleven. Something is ticking in the courtyard that shouldn't be.
+650|The clock's working. Hands, digits, nineteen hundred and ninety-ni…
+651|… It's EATING the year.
+652|A millennium bug. The Muggles have them, too. Theirs live in machines.
+653|If there's no number there at midnight, the castle won't know what year it is. Then it guesses.
+654|And what does it guess?
+655|Last time: 1348.
+656|Isn't that the one with the—
+657|Yes, Argus. The one with the plague.
+658|The bug is [b]ticking[/b]. The closer you are, the faster it ticks. Find out where it's hiding, and then knock the digits out of it with the [b]mop[/b] (%s).
+659|THERE! There it is!
+660|OUT of there!
+661|Give me that YEAR!
+662|Last digit, my friend!
+663|WHACK IT!
+664|It's made of TIN!
+665|A %s! %d of 4 digits.
+666|Find the [b]millennium bug[/b]   %d/4 digits   ·   [b]%s[/b]\n[font_size=18]Ticking  [color=#c8741c]%s[/color][color=#9b8a6a]%s[/color][/font_size]
+667|Back in the tin with you!
+668|It's gone. Listen, Filch. LISTEN.
+669|Where's that ticking … where's that ticking …
+670|[b]Whack it![/b]   %d/4 digits   ·   [b]%s[/b]\n[font_size=18]With the mop, when it's close[/font_size]
+671|It's eaten a BUTTON!
+672|It's crawled away again.
+673|Bug
+674|There. One. Nine. Nine. Nine. All of them back. A bit chewed.
+675|Argus. In thirty minutes we won't be needing any nines.
+676|You could turn them UPSIDE DOWN.
+677|1666 wasn't a good year either.
+678|We need a two. And three noughts.
+679|Round things. With a hole. I'm a CARETAKER. I'll find round things with a hole.
+680|Three noughts.
+681|Take down the wreath
+682|Round. Hole. Fir green. That's a festive nought.
+683|Take the toilet seat
+684|Who leaves a TOILET SEAT … Never mind. A nought's a nought.
+685|Ask Hagrid for his ring doughnut
+686|Hagrid is holding a ring doughnut in his hand.
+687|“I need that. In the name of TIME.”
+688|“Hagrid … please.”
+689|“That's confiscated.”
+690|In the name o' … what? All righ'. Got nine more anyway.
+691|If yeh see Time, tell her I said hello.
+692|Did yeh jus' say PLEASE? Argus! Here! Take it! Take two! … Nah, I've eaten the other one.
+693|Yeh can't confiscate me DINNER!
+694|Article nine. Round baked goods after 11 p.m.
+695|… There's no such article.
+696|Prove it.
+697|Please
+698|Icing. At least it sticks by itself.
+699|Measure the rim of the fountain
+700|Round. Hole. Two tons. NO.
+701|Get [b]three noughts[/b]: round and with a hole  [b]%d/3[/b]
+702|Put in the noughts
+703|Put the noughts into the [b]clock[/b]
+704|Nought. Nought. Nought. Now that LOOKS like something.
+705|And the two?
+706|Bend one of the nines
+707|Get hold of a swan
+708|Look at Mrs. Norris
+709|Where do you get a TWO at this hour?
+710|We've been through this, Argus.
+711|Just bend it a LITTLE …
+712|It goes “ping”. The nine is a comma now.
+713|Two thousand comma. Very precise.
+714|A swan looks like a two.
+715|It's December. The lake is frozen. And the last swan bit you.
+716|He STARTED it.
+717|Neck curved. Back round. Tail flat on the ledge. From the front, at a little distance and with some goodwill:
+718|A TWO.
+719|She has to keep still until midnight.
+720|In thirty years Mrs. Norris has NEVER—
+721|Mrs. Norris yawns. For a moment it is the year 7000.
+722|Noughts
+723|=
+724|Student
+725|Lead pouring
+726|Argus! The lead is CALLING you!
+727|Nine minutes to go. [b]Trelawney[/b] is waving you over to her table
+728|Lead, Argus, NEVER lies.
+729|That's a spoon.
+730|Choose. Your entire next year lies in your hand!
+731|Which spoon?
+732|The left one
+733|The middle one
+734|The one that's already dripping
+735|And me? What are you pouring for ME, Argus?
+736|Nothing. You've spilled it on the table.
+737|I saw it COMING.
+738|Lead
+739|One more minute! Everybody count along!
+740|Mrs. Norris. DO NOT. MOVE.
+741|Something's ticking again somewhere.
+742|Mrs. Norris has to [b]keep still[/b]. Talk to her nicely – and chase off the [b]bug[/b] before she swipes at it.
+743|“Niiice and calm, my sweet.”
+744|Niiice and calm, my sweet.
+745|Good girl. Good two.
+746|No twitching. NO TWITCHING.
+747|There'll be herring in a minute. Two thousand herrings.
+748|CHASE OFF THE BUG!
+749|ONE!
+750|TWO!
+751|THREE!
+752|FOUR!
+753|FIVE!
+754|SIX!
+755|SEVEN!
+756|EIGHT!
+757|NINE!
+758|TEN!
+759|Mrs. Norris has to [b]keep still[/b]!\n[font_size=26][b]%d[/b][/font_size]
+760|NO! GET BACK! You're a TWO!
+761|0200? Once more from the start! TEN …
+762|Kept still
+763|Two thousand. The castle thinks about it briefly. Then it believes it.
+764|HAPPY NEW YEAR!
+765|Nobody. Has. MOVED.
+766|Two thousand. A little late. The castle turns a blind eye.
+767|We're not telling ANYBODY.
+768|First-year
+769|Mr. Filch? I've got one left. But … they're banned.
+770|A rocket. In the hands of a first-year.
+771|Confiscate it
+772|“Give it here. THIS is how you do it.”
+773|“Together. On three.”
+774|Confiscated.
+775|… Yes, sir.
+776|He puts it in his coat. It's still there today. Next to eleven others he never lit.
+777|Give it here. Fuse at the BOTTOM. Who taught you that?!
+778|Nobody, sir.
+779|It SHOWS.
+780|You take the rocket. I'll take the fire. One.
+781|Two!
+782|That was DANGEROUS. And LOUD. And it makes a MESS.
+783|Another one?
+784|… One.
+785|A happy new millennium, Argus.
+786|It won't be any cleaner than the old one.
+787|Headmistress? Next year … the same procedure?
+788|The same procedure as every year, Argus.
+789|\n\nReport from the Headmistress: [i]“%s”[/i]\nBest New Year's Eve so far: %d out of 100
+790|The year has begun. That is the main thing.
+791|Midnight happened. Roughly.
+792|Served properly, staggered properly.
+793|A butler, a clockmaker, a firework master. And a two.
+794|New Year's Eve 1999: %d out of 100
+795|The same procedure once more
