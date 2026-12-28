@@ -1,0 +1,1152 @@
+1|Cleaning cauldron, pewter, size 6
+2|Cauldrons! Copper, brass, pewter, silver! Self-stirring! Collapsible! What will it be, sir?
+3|A bucket.
+4|This is a CAULDRON SHOP.
+5|Then a cauldron that pretends to be a bucket.
+6|Has the gentleman got a cold?
+7|A dent? That's a … HANDLE. For the thumb. Oh, all right.
+8|Out of the brass! She's gone to SLEEP in there! … Fine, FINE, I'll come down!
+9|Wait, wait, wait! Let's not be hasty!
+10|Sold with a bang! And no cooking in it once the mop's been in there.
+11|Owl feed, 3 sacks
+12|Psst. The barn owls are asleep. What do you need?
+13|Feed. For four hundred owls that do their business on MY stairs.
+14|Then feed them less.
+15|I suggested that, too. In writing.
+16|Pssst! You're waking Archibald!
+17|There's a mouse in it? That's the INGREDIENT.
+18|A CAT! IN AN OWL SHOP! HAVE YOU TAKEN LEAVE OF YOUR—
+19|Wait. The sack is torn at the back. You can have that one cheaper.
+20|Thank you. Quiet with the door. QUIET.
+21|Mrs. Skower's All-Purpose Magical Mess Remover, canister
+22|Come in, come in! But WIPE YOUR FEET!
+23|… You said “wipe your feet”.
+24|Of course. Three times left, three times right.
+25|Dear lady. I think I've come home.
+26|Dust? Here? Where?! WHERE?!
+27|A STAIN? On MY canister? My good sir, that's the LABEL.
+28|Oh! She cleans HERSELF. Exemplary. For that animal I'll come down.
+29|You wiped your feet again at the door. On the way OUT. Come back, you treasure.
+30|One wipe, and even Doxys can see their reflection. Do come again. Clean.
+31|Flobberworm mucus, one barrel (Prof. Snape)
+32|The mucus for Professor Snape. He wrote that somebody would come and complain.
+33|It smells of feet in here.
+34|That is the foot.
+35|Not through the nose! The powdered dragon liver! Stop it, all right, all right!
+36|It's run out? Mucus doesn't run OUT. It just runs.
+37|Take that animal off the eel eyes. Please. PLEASE. One Galleon off. Two.
+38|Then go. Snape will be delighted. … Don't do this to me.
+39|Carry it upright. And don't smile at it. It doesn't like that.
+40|Lemon and floor polish
+41|A classic. Nobody's ever ordered it.
+42|Salted herring (for the cat)
+43|Mrs. Norris licks. Mrs. Norris is silent. Mrs. Norris nods.
+44|Nothing. Just sit
+45|“Sitting is free,” says Fortescue. Filch looks for the catch. There isn't one.
+46|Bonus story
+47|31 August 1993. Tomorrow the students arrive. Today Filch arrives. In Diagon Alley.
+48|“Mr. Filch. One cauldron, owl feed, cleaning products, mucus. Vault key enclosed. M. McGonagall.”
+49|“P.S.: You get FORTY Galleons. Not forty-one.”
+50|And how do you get there? Apparate? Can't. Floo powder? Not allowed to any more. A broom? I've GOT one.
+51|Filch sticks his broom out over the kerb. For the first time in ages his arm isn't trembling.
+52|Welcome to the Knight Bus, emergency transport for the stranded witch or wizard. Just stick out your wand 'and and step on board. My name's Stan Shunpike, an' I'll be your—
+53|That's a broom, that is.
+54|Well spotted.
+55|The bus only comes for a wand, though.
+56|And yet here you are.
+57|… Eleven Sickles. For fourteen you get 'ot chocolate.
+58|I'll have the chocolate. And the cat travels free.
+59|The cat's lookin' at me.
+60|Tom the landlord
+61|A girl with a letter
+62|Her father
+63|Hot chocolate: %d %% in the cup, %d %% on the coat. Good average for the Knight Bus.
+64|You've STILL got your chocolate? Last one 'oo managed that was Dumbledore.
+65|How do I get into the Alley?
+66|Through the wall. Three up, two across. Tap it with your wand.
+67|… With my wand.
+68|What else?
+69|Get through the [b]wall[/b].
+70|Tap it with your finger
+71|Tap it with your broomstick
+72|Shout at the wall
+73|Three up, two across. … Nothing. Of course nothing.
+74|Wood is wood! … Not to the wall, it isn't.
+75|OPEN UP! IN THE NAME OF THE HOUSE RULES!
+76|Look at the child
+77|Excuse me? Isn't it working?
+78|The [b]girl[/b] with the letter is looking at you.
+79|I got a wand yesterday. Shall I try? Did you forget yours?
+80|Forgot it.
+81|My parents haven't got one either. They're dentists.
+82|And? They're letting you go all the same?
+83|Dad says if you're the only one who can't do something, you just have to be especially good at cleaning.
+84|He means TEETH.
+85|Your father is a wise man. Three up, two across.
+86|He was eleven years old when he last stood here. With a letter that never came.
+87|Just look at THAT. … Nobody's swept here for weeks.
+88|Mr. Potage (cauldrons)
+89|Eeylops Owl Emporium
+90|Mrs. Skower (cleaning products)
+91|=
+92|Magical Menagerie
+93|[b]Shopping list[/b]   Purse: [b]%d Galleons[/b]
+94|Cleaning cauldron (Cauldron Shop)
+95|Owl feed (Eeylops)
+96|Mess Remover (Mrs. Skower)
+97|Flobberworm mucus (Apothecary)
+98|No gold, no cauldron. Go to [b]Gringotts[/b], right at the end of the Alley.
+99|Enter Gringotts
+100|Haggle: 
+101|owl feed
+102|cleaning products
+103|[b]Haggling:[/b] every shopkeeper has a different weakness. Once their good mood has gone, there's no more discount. What's left in the purse at the end counts.
+104|Back to Hogwarts (end the shopping day)
+105|Everything's in the cauldron. Go back through the [b]wall[/b] when you're done.\n[i]Still to do: %s[/i]
+106|the twins
+107|=
+108|Knockturn Alley
+109|an ice cream
+110|an orange tomcat (for Mrs. Norris)
+111|nothing. Unbelievable.
+112|Goblin
+113|Withdraw the housekeeping money. The [b]main counter[/b] is at the back.
+114|Ahem.
+115|Form nine.
+116|I haven't even SAID anything yet.
+117|Hence form nine. “Unsolicited clearing of the throat”.
+118|I want to withdraw money. Hogwarts, caretaker's department.
+119|Filch. Argus.
+120|Occupation?
+121|CARETAKER. It says so on the key!
+122|And your wand for confirmation?
+123|At the cleaner's.
+124|The goblin raises an eyebrow.
+125|Put the bunch of keys on the counter
+126|Put Mrs. Norris on the counter
+127|Stare back
+128|Four hundred and twelve keys. One cat. Two red eyes. What will convince a goblin?
+129|Clank.
+130|… Four hundred and twelve? All polished? SORTED?
+131|By teeth.
+132|Mr. Filch. Should you ever be looking for another position.
+133|Mrs. Norris sits down on form nine. Then on ten to fourteen.
+134|The animal has just processed the entire transaction.
+135|She's fast.
+136|For two minutes nobody says anything. A chandelier drips.
+137|I never blink.
+138|I haven't since 1973.
+139|… Open the vault. At once.
+140|Griphook! Caretaker's department. All the way down. ALL the way down.
+141|This way, sir. Have you had breakfast?
+142|Yes. Why?
+143|Just asking.
+144|I am FINE. I'm just standing by the wall for a bit.
+145|One … moment. I'm … just admiring … the floor. From very close up.
+146|Vault seven hundred and twelve b. Hogwarts caretaker's department. There you are.
+147|… That's a bucket.
+148|A bucket containing forty Galleons. Also a mousetrap.
+149|What's the mousetrap for?
+150|That is the security system.
+151|And next door? Vault seven hundred and thirteen?
+152|Empty for two years. There was once something small in it.
+153|And you've SWEPT in there?
+154|Thought not.
+155|Forty Galleons. Filch counts twice. Then Mrs. Norris counts.
+156|Buy for %d Galleons
+157|Put it on the slate (Hogwarts pays, McGonagall screams)
+158|Snort contemptuously
+159|Find a flaw
+160|Turn to leave
+161|%s\n\nAsking price: [b]%d Galleons[/b]   ·   In the purse: %d\nMood: [b]%s[/b]
+162|Haggling
+163|=
+164|=
+165|=
+166|There. See that? THERE.
+167|And here. Another one.
+168|And anyway. The whole SHOP is crooked.
+169|Come on, my sweet. It's cheaper over there.
+170|That's enough! %d Galleons. Final offer. And I have a DOOR.
+171|We've had that already.
+172|I can see it. I can SEE it.
+173|I can't go any lower. I've got children. I think.
+174|Couldn't get any lower: %d instead of %d Galleons.
+175|Saved %d Galleons.
+176|HELP! The monster books! They've CHEWED THROUGH the cage! They're eating the customers! They're eating EACH OTHER!
+177|Books? That BITE?
+178|“The Monster Book of Monsters”! Ordered by a certain Hagrid! Two hundred copies!
+179|Hagrid. Of course.
+180|Whoever catches all five for me gets five Galleons!
+181|Mrs. Norris. The filing's playing up.
+182|Catch the [b]monster books[/b]: approach from behind and [b]stroke the spine[/b]. Mrs. Norris can [b]pin one down[/b].
+183|Stroke the spine
+184|Pin it down
+185|Biting books: [b]%d of 5[/b] caught.
+186|Five! And all ten fingers still on! How did you DO that?
+187|You stroke the spine. Doesn't it SAY so inside?
+188|Nobody's ever looked inside.
+189|Five Galleons go into the purse.
+190|Leave it! Leave it! I've lured the rest with a cookery book!
+191|I'd have HAD them.
+192|One Galleon per book. That makes %d.
+193|Mrs. Norris is sitting on it. Fetch Filch!
+194|Easy. EASY. Turn the page and shut your trap.
+195|It likes that. Who'd have thought. Just like the cat.
+196|Down! Sit! Table of contents!
+197|You're going on the SHELF.
+198|And the last one. Shut.
+199|Mrs. Norris has scented two red mops of hair. Outside Gringotts.
+200|Follow the twins
+201|[b]Shadowing:[/b] not too close, not too far. When they turn round, stand by a [b]shop window[/b] and keep still. You're only window-shopping.
+202|Psst. George. Have you got the list?
+203|Did you hear that?
+204|Does it smell of floor polish here?
+205|Turn round. Casually.
+206|One second. The back of my neck's itching.
+207|One last look back.
+208|Too close!
+209|They can see you! Shop window!
+210|Nice display. Very nice.
+211|Follow the [b]twins[/b].\nSuspicion: [b]%s[/b]%s
+212|\n[i]Too far away![/i]
+213|FILCH! RUN!
+214|They're outside Gringotts again. One more try.
+215|Twenty of Dr. Filibuster's Fabulous Wet-Start, No-Heat Fireworks.
+216|A sack of Stink Pellets.
+217|And a card for our favourite caretaker.
+218|Too kind.
+219|… Fred.
+220|I know, George.
+221|He's behind us.
+222|I KNOW, George.
+223|It's still the holidays. Technically.
+224|Confiscate the lot!
+225|Demand the receipt
+226|Read the card
+227|Filch has no authority here. He knows that. Do they?
+228|Hand it over! ALL of it! Rule seven!
+229|School doesn't start until TOMORROW!
+230|Then I'm confiscating it in ADVANCE!
+231|Can he do that?
+232|The cat says yes.
+233|Receipt.
+234|Returns within fourteen days. The shop's taking everything back. I've just arranged it.
+235|He beat us … with CONSUMER RIGHTS.
+236|“Dear Mr. Filch, thank you for two years of training. Without you we'd be half as fast. F. & G.”
+237|The fireworks stay here. The card I'm taking. As EVIDENCE.
+238|He smiled.
+239|That was a cramp, Fred.
+240|Enter Ollivanders
+241|“Kwikspell – Head Office” (backyard)
+242|Order an ice cream
+243|Stare at Potter
+244|Stare at the orange tomcat
+245|Ask about the tomcat
+246|Him? Nobody wants him. He's been here for ages. Only eats rats that aren't rats.
+247|What's that supposed to mean?
+248|I don't know either. That's what HE said. More or less.
+249|Look at the Firebolt
+250|Nought to a hundred and fifty in ten seconds. And where's the bristle for SWEEPING? Price on request. I'm not requesting.
+251|Look in the shop window
+252|Robes for all occasions. I've got ONE occasion. And one coat.
+253|Read the wanted poster
+254|“HAVE YOU SEEN THIS WIZARD? Sirius Black. Approach with extreme caution.”
+255|Seen him? He stuck my mop to the ceiling in '75. It's hanging there to THIS DAY.
+256|HAVE YOU SEEN THIS WIZARD?
+257|Reward: 10,000 Galleons
+258|=
+259|Mr. Filch. It's the holidays.
+260|I know.
+261|I'm only eating an ice cream.
+262|I KNOW.
+263|He's dripping on his essay about witch-burning. Filch sees the stain. It isn't his stain. It hurts all the same.
+264|Did you … follow me?
+265|The Alley is for EVERYBODY, Potter.
+266|Tomorrow, Potter. TOMORROW.
+267|There's another drip. THERE.
+268|Welcome! You look as if you'd never had one.
+269|I have. 1954. It fell on the ground.
+270|… Pick one. It's on the house.
+271|What will it be?
+272|Fortescue means it. It really is free.
+273|For five minutes nobody runs. For five minutes nothing drips on a floor that belongs to him.
+274|Another one?
+275|One shouldn't overdo it.
+276|=
+277|A tomcat. Broad. Orange. Smells of library, although he's never been in one.
+278|Meow. (I'm being picked up today.)
+279|(By the one with the hair.)
+280|Then I'll see you around. In MY corridor.
+281|Neither of them has blinked. In cat circles that counts as an engagement. Or a war.
+282|I only want polish. For Professor Flitwick. One tin.
+283|=
+284|… Do we know each other?
+285|I remember every wand I ever sold. And every wand I did NOT sell.
+286|Summer 1954. A boy, eleven years old, clean fingernails. He stood outside the window. Two hours. He didn't come in.
+287|The boy was in a hurry.
+288|It was raining.
+289|Ollivander puts three boxes on the table.
+290|Hawthorn, unicorn hair, eleven inches
+291|Oak, dragon heartstring, thirteen inches
+292|The polish. Just the polish
+293|“It costs nothing to try.” That isn't true. But he means well.
+294|He takes the wand. Very carefully, with his sleeve. The shop holds its breath.
+295|Then a box falls off the shelf at the back. It was Mrs. Norris.
+296|Told you so.
+297|You didn't say anything, Mr. Filch.
+298|The POLISH.
+299|As you wish.
+300|He looks at the boxes all the same. Once. At the middle one a little longer.
+301|May I ask what you are carrying over your shoulder?
+302|My broom.
+303|Ash. Four foot six. The handle is thinner in two places. Twenty years in the same hand.
+304|Curious … very curious.
+305|WHAT's curious?
+306|The wand chooses the wizard, Mr. Filch. That much is known. I have never seen it with a broom before.
+307|The polish is on the house. It is not for wands. It is for ash.
+308|Curious. Pff. … Come on, Gertrude. Don't listen.
+309|A very warm welcome to the head office of Kwikspell! Do you feel out of step in the world of modern magic? Do you find yourself making excuses not to perform simple spe—
+310|I'm a CUSTOMER. For two years. Lessons one to fourteen. NOTHING happened.
+311|Did you really believe in it?
+312|Every NIGHT.
+313|Your booklet says: “My wife used to sneer at my feeble charms. After one month I succeeded in turning her into a yak. D. J. Prod, Didsbury.”
+314|Yes. That's me.
+315|Show me.
+316|The yak?
+317|Anything. ONE spell. That feather there.
+318|Mr. Prod raises his wand. Mr. Prod lowers his wand. Behind the door something moos that isn't a yak. It is a man with a bucket.
+319|… I can't do it either.
+320|Never could. My wife isn't a yak. She's gone. Then I wrote a course. For myself. And then people ORDERED it.
+321|He looks like somebody who has been waiting for years to be caught.
+322|Report him! The Ministry will fetch you
+323|Demand your money back
+324|“At least write a lesson fifteen”
+325|Fourteen lessons. Two years. Every night.
+326|Fraud! That's FRAUD! I know paragraphs YOU've never heard of!
+327|Do it. Then at least it'll be over.
+328|I'll write it down. And then I'll lose the note. Once. ONCE.
+329|Four Galleons. That's all there is in the till. Most of it went on stamps.
+330|… Keep the stamps.
+331|Four Galleons. The purse gets heavier. Nothing else gets lighter.
+332|What's it supposed to say?
+333|That you can give it up. And still get up every morning. And that the floor gets clean. By HAND.
+334|Nobody'll buy that.
+335|I'll take one.
+336|Purchases
+337|Change
+338|Chocolate
+339|Cart ride
+340|Books
+341|Encounters
+342|Cauldron. Feed. Mess Remover. Mucus. And %d Galleons left.
+343|Cauldron. Feed. Mess Remover. Mucus. And an empty purse.
+344|McGonagall will say “well”. “Well, Mr. Filch.” Coming from her that's praise.
+345|Tomorrow four hundred children arrive. With SHOES.
+346|And we're going back on foot.
+347|And we're taking the train back. At least that's got rails.
+348|\n\nReceipt for McGonagall: [i]“%s”[/i]\nBest shopping day so far: %d out of 100
+349|Shopping was done. There is no more to be said.
+350|Everything's there. The rest is the fare.
+351|Thrifty. Clean. Slimy.
+352|Hogwarts hasn't been this cheap since 1743.
+353|Shopping Day: %d out of 100
+354|Another shopping day
+355|Cauldron Shop
+356|Florean Fortescue's Ice Cream Parlour
+357|Madam Malkin's Robes for All Occasions
+358|Quality Quidditch Supplies
+359|Slug & Jiggers Apothecary
+360|Mrs. Skower's House of Cleanliness
+361|Ollivanders – Makers of Fine Wands since 382 B.C.
+362|Gambol and Japes Wizarding Joke Shop
+363|Madame Icing's Divination Supplies
+364|Brewer & Sons (closed due to smell)
+365|MRS. SKOWER'S
+366|All-Purpose Magical
+367|Mess Remover
+368|No pain,
+369|no stain!
+370|Magic for beginners
+371|Don't be ashamed!
+372|Write to us
+373|(discreet envelope)
+374|To the Leaky Cauldron
+375|To the vaults
+376|Enter, stranger, but take heed of what awaits the sin of greed.
+377|KWIKSPELL – Head Office (World)
+378|=
+379|=
+380|=
+381|Gambol and Japes
+382|=
+383|Knockturn Alley
+384|Apothecary
+385|=
+386|Diagon Alley – shopping day (you knock it over, you pay for it)
+387|Left, two, three!
+388|And right!
+389|BRAKE!
+390|Hard left!
+391|Hard right!
+392|Roundabout!
+393|Once more!
+394|A COW!
+395|Ernie, LEFT would be—
+396|—the OTHER left!
+397|=
+398|=
+399|We've got 'ot chocolate, too. You've got some already. For now.
+400|Them Muggles? They don' see us. Don' listen properly either, do they.
+401|'Ere, ain't you the one with the cat?
+402|Madam Marsh always feels sick on 'ere. Lift your feet.
+403|One time an 'ouse jumped out in front of us. Cheek of it.
+404|Toothbrush is two Sickles extra. Only been used once.
+405|'Old tight, guv! Ernie can't see much from 'ere on.
+406|[%s]/[%s] lean against the bend  ·  [%s] hold on when braking
+407|Oof!
+408|My CHOCOLATE!
+409|Who gave HIM a driving licence?!
+410|Ow! That was my GOOD knee!
+411|I want to get OFF!
+412|Stomach
+413|[%s]/[%s] lean into the bend  ·  [%s] duck
+414|Are there any STAIRS?
+415|One speed. One speed only.
+416|I think my breakfast's coming back!
+417|Not in the cart, please. It is borrowed.
+418|Who does the MOPPING down here?!
+419|DRAGON! DUCK!
+420|DUCK!
+421|OUCH!
+422|That wasn't there BEFORE!
+423|My head!
+424|VALID ON
+425|Something's wrong here!
+426|No. %05d
+427|Note: 
+428|[b]Platform:[/b] 9 ¾. No other.
+429|[b]Date:[/b] 1 September 1992.
+430|[b]Route:[/b] London – Hogsmeade.
+431|[b]Seal:[/b] an owl. Awake.
+432|[b]Fare:[/b] 9 Sickles 3 Knuts. Ghosts half price: 4 Sickles 16 Knuts.
+433|[b]Passenger:[/b] the one sitting there. Filled in by the station, not by the passenger.
+434|1 September 1992
+435|London King's Cross – Hogsmeade
+436|9 Sickles 3 Knuts
+437|1 toad (Trevor), travels free
+438|M-my ticket's a bit nibbled. That was Trevor. Have you seen Trevor?
+439|Is that a stowaway?
+440|A toad!
+441|That's a yes, then.
+442|Thank you! And if you see Trevor …
+443|Then I'll punch him.
+444|Travelling for the FIRST TIME!!!
+445|Are you the REAL conductor? Can I take a photo? One with the punch? One WITHOUT the punch?
+446|Ticket.
+447|My dad's a milkman! Has your dad got a train, too?
+448|TICKET!
+449|PUNCHED! By the REAL conductor! I'm sticking that over my bed!
+450|… One, at least.
+451|My father.
+452|Window seat. Always.
+453|Do you know who my father is?
+454|It doesn't say. It only says who YOU are.
+455|It does. Look under “Fare”.
+456|“Fare: my father.” That's not a CURRENCY!
+457|In our circles it is.
+458|Nine Sickles, three Knuts. Or your father can come here and push the train.
+459|… Here. And nobody hears about this.
+460|is real
+461|Got ticket.
+462|Bought it yourself?
+463|DREW it myself.
+464|=
+465|Bought. Bought it drawn.
+466|That's a CHICKEN.
+467|Owls are hard.
+468|… The chicken's good. It's got something. Four Sickles fine.
+469|Really? It's good?
+470|Shut it, artist.
+471|Prefect. Please do not bend.
+472|At last! I have laminated my ticket. And your regulations while I was at it.
+473|You've laminated MY …
+474|Paragraph four: tickets are punched at the top RIGHT.
+475|Bottom right. That's … that's BOTTOM right.
+476|Breathe, boy.
+477|The Wrackspurt travels on my lap.
+478|Oh, hello. You've got a lot of Wrackspurts round your cap.
+479|Those are flies.
+480|That's what they always say.
+481|My Wrackspurt says thank you. It liked the sound.
+482|… You're welcome.
+483|31 September 1992
+484|Fred got it for me
+485|My ticket's from Fred. He said it's ESPECIALLY good.
+486|From Fred. I see.
+487|There is no 31 September!
+488|FRED!!! … I'm sorry, sir. I've got the proper one from Mum here.
+489|Remember this for life, little one: never take anything from Fred.
+490|Or George?
+491|That's the SAME ONE.
+492|see appendices A to F
+493|Here is my ticket, the receipt, the copy of the receipt and an essay on the history of the ticket.
+494|And those two empty seats?
+495|Harry and Ron. They're … I'm sure they're still coming.
+496|Onto a MOVING train?
+497|Do you think they've missed the train?
+498|Then they can walk. Let's hope it rains.
+499|Order of Merlin, Third Class
+500|Ah! An admirer! With his own punch, how original. I've signed it already!
+501|I want your TICKET.
+502|Of course you do. Everybody does!
+503|That's YOUR FACE in the seal. And it's winking!
+504|Five-time winner of the Most-Charming-Smile Award! That's worth more than any owl.
+505|Nine Sickles, three Knuts.
+506|Do you take signed books as well?
+507|Only if the stove goes out.
+508|4 Sickles 16 Knuts
+509|Half fare. Reasons: see neck.
+510|Good day. One to Hogsmeade. Half price, I'm dead.
+511|And why don't you fly?
+512|At my age? With THIS neck?
+513|Most obliged. Most people punch right through me.
+514|London King's Cross – Brighton
+515|With sea view
+516|Good afternoon, sir. There you are, sir. Nice cap, sir.
+517|You're suspiciously POLITE.
+518|Brighton. BRIGHTON! You're on the wrong train!
+519|Oh! Dad packed the ticket from the summer. I'm terribly sorry, sir. Here's the right one.
+520|… Stop apologising. It's getting to me.
+521|What's supposed to be wrong THERE?
+522|Everything. Nothing. Don't know yet.
+523|But that's correct!
+524|I was only checking whether YOU'RE paying attention.
+525|Er, that's right as it is.
+526|The CAP decides that!
+527|Ladies and gentlemen, our journey will be delayed by a few minutes. Reason: a dragon on the line.
+528|The coach with the seats is running without seats today. We apologise for any inconvenience.
+529|The order of the coaches is reversed today. Please get off and get on again the other way round.
+530|Due to an operational disruption, operations are undisturbed today. We are looking for the fault.
+531|Unfortunately the connection to Durmstrang could not wait. It didn't ask, either.
+532|Your next stop is also your last. We don't mean it like that.
+533|Thirteen left socks. Dobby would be thrilled.
+534|A cheese sandwich. From last September. It said “Mama”.
+535|Nothing but books. “Magical Me”. Seven times.
+536|A cushion. With Filch's face. And pins in it.
+537|Underpants with Snitches. One of them is flying.
+538|A towel from the Leaky Cauldron. THEFT! … Nice towel.
+539|Stones. Only stones. Goyle's trunk.
+540|A letter: “Dear Mum, the caretaker looks like Uncle Bert.”
+541|[i]Announcement:[/i] “%s”
+542|1 September 1992. The conductor of the Hogwarts Express has a frog in his throat. The frog is still coughing.
+543|Staff coach, somewhere north of London. There's a letter on the table.
+544|Dear Argus, since you are travelling anyway: would you check the tickets today? The cap is ready for you.
+545|A cap.
+546|An OFFICIAL cap. With a GOLD RIM.
+547|Mrs. Norris. Look at me. I am a RAILWAY now.
+548|Plus a ticket punch. And regulations with six points.
+549|Holes. I'm allowed to make HOLES in things.
+550|Go forward to the first coach. At every occupied compartment: “Tickets, please!”
+551|Pick up the toad
+552|Give Neville his toad
+553|Tickets
+554|“Tickets, please!”
+555|[b]Coach %d:[/b] check the tickets (%d left)
+556|Coach %d done. On to the front!
+557|Click! … Hang on. Mrs. Norris is looking at that ticket in a funny way.
+558|Something's NOT right there. Give it here again!
+559|[b]REGULATIONS[/b] (laminated by Percy)\n
+560|All in order: PUNCH
+561|Something wrong? Then click the wrong field on the ticket.
+562|Found Trevor. He hasn't got a ticket. He knows it.
+563|TREVOR! Oh, thank you, sir! Thank you, thank you!
+564|He was sitting in the corridor. WITHOUT a ticket.
+565|He's a TOAD.
+566|They all say that.
+567|Meadows. Cows. Forest. A car. More forest.
+568|A CAR?!
+569|Harry! The conductor's looking!
+570|Just wave. Wave like a normal person.
+571|TICKETS, PLEASE!
+572|WE'RE NOT EVEN ON THE TRAIN! WE'RE FLYING!
+573|THEN PLANE TICKETS!!!
+574|Potter. Weasley. No ticket. OVERTAKING the train.
+575|Nobody'll believe me. Mrs. Norris, did you see that, too?
+576|A witness. Good.
+577|There. All punched. Eleven tickets.
+578|Mrs. Norris tilts her head. She counts differently. By heartbeats.
+579|FOURTEEN? Three too many?!
+580|FARE DODGERS! On MY train!
+581|FARE DODGERS!
+582|[b]Find three fare dodgers[/b]
+583|\n%s Something is SNEEZING in the luggage rack (coach 1)
+584|\n%s The toilet in coach 2 is engaged. Since London.
+585|\n%s Twins in coach 3. There are three of them.
+586|Fare dodger
+587|Open the trunk
+588|A-A-ATISHOO!
+589|ATISHOO! … It's dusty in here!
+590|Out of a TRUNK. Up there. How old are you?!
+591|Nine. My brother gets to go to Hogwarts and I don't! It's NOT FAIR!
+592|Dennis. Dennis Creevey. My dad's a milkman.
+593|There are TWO of you?!
+594|The train makes a short stop. Dennis gets a cheese sandwich, an owl and a ticket home. Nobody paid for it. Filch says nothing about that.
+595|Thank you, Mr. Conductor! I'll be BACK in two years!
+596|That was a THREAT.
+597|Knock on the toilet door
+598|TICKET INSPECTION! Open up!
+599|… There is nobody here, sir.
+600|Nobody has a very high voice.
+601|Anybody who isn't there needs a ticket. Regulations!
+602|Then … Nobody is a GHOST, sir! From the toilet, sir!
+603|Knock. Knock LOUDER.
+604|Ow! Dobby had his ear against the door! … Dobby means: Nobody had his ear against the door.
+605|“I'm pushing some soap under the door now.”
+606|No, thank you, sir. Nobody is very clean.
+607|“Pity. Then I'll have to give my old SOCK to somebody else.”
+608|… A sock, sir? A REAL one? With a HOLE?!
+609|“Two holes. And it smells of me.”
+610|OOOH! *the bolt clicks*
+611|“Freshly washed.”
+612|Washed, sir? Dobby likes them better with HISTORY.
+613|Engaged!
+614|Somebody is breathing behind the door. Through very large ears.
+615|Dobby isn't here at all, sir! Dobby was only making sure Harry Potter is NOT on the train!
+616|He's flying outside. In the car.
+617|… In the CAR?! Oh, bad Dobby! BAD Dobby!
+618|Not your head against the washbasin! That's RAILWAY PROPERTY!
+619|And the sock, sir?
+620|You'll get it when you've got a ticket.
+621|Dobby will SAVE UP, sir!
+622|=
+623|=
+624|=
+625|Question the triplets
+626|Weasley. And Weasley. And …
+627|=
+628|=
+629|=
+630|There are TWO of you.
+631|Not today.
+632|One of you is a fake. And I'll find him. And then I'll PUNCH him. His ticket.
+633|What's your mother called?
+634|Molly. And if she hears about this, she's called “Run”.
+635|Mum. Sometimes also: “FRED, NO!”
+636|Molly. She can shout through walls.
+637|Molly's her name, she's round and red, she cooks us soup and butters bread.
+638|What did you get up to in the hospital wing last year?
+639|We wanted to send Harry a toilet seat.
+640|Toilet seat. Madam Pomfrey confiscated it.
+641|The toilet seat! Our finest present.
+642|It was the beds, we made them fly, and dropped the patients from on high!
+643|What's seven times eight?
+644|Homework.
+645|Ask Percy.
+646|Fifty-six. Don't tell anyone or we'll have to do more.
+647|Seven, eight, the ceiling's cracked, whoever did it can't be sacked!
+648|Where are your tickets?
+649|Percy's got them. In plastic.
+650|We've got one for both of us. We share everything.
+651|Ginny's got ours. Heehee.
+652|Tickets, tickets, what a bother! Filchy, go and ask another!
+653|Ask: “%s”
+654|Bend down: “Shoe inspection!”
+655|[Arrest one of them]
+656|Three Weasleys
+657|Two are real. One isn't. Listen closely to HOW they answer.
+658|Six shoes. Two of them with … hm.
+659|Don't tickle!
+660|Who's the fake?
+661|The left one: “Fred”
+662|The middle one: “George”
+663|The right one: “Gred”
+664|Ask again
+665|One. Only one. Otherwise the other redhead will write home.
+666|YOU! Come with me!
+667|But I'm REAL! Go on, pull my nose!
+668|… Real. Blast.
+669|That'll cost you an apology.
+670|I've run out of those.
+671|YOU rhyme. And you're FLOATING.
+672|Oh dear, oh my, he's found me out … I tried so hard to stand about!
+673|PEEVES is dodging FARES! And Peeves LOVES it!
+674|=
+675|What have you got there? A PUNCH? Give it here!
+676|MY PUNCH! My OFFICIAL PUNCH!
+677|Catch me, conductor! I'm going up on your ROOF!
+678|He gave us five Sickles.
+679|And a Dungbomb.
+680|… Keep the Sickles. Which way to the ROOF?
+681|I'm on a train. ON TOP of a train! With MY hip!
+682|Filchy, Filchy, ticket man, show us what your hip still can!
+683|STOP! This is official business!
+684|Run forward to the engine! [b]Duck (%s)[/b] before bridges and tunnels, [b]jump (%s)[/b] over the gaps.
+685|[b]Get the punch back![/b]  Coach %d of %d
+686|Fall
+687|The embankment was soft. The second embankment wasn't.
+688|Held on. To a ventilator. It doesn't ventilate any more.
+689|Back up. My hip has handed in its notice.
+690|SIGNAL GANTRY
+691|DUCK! [%s]
+692|Head
+693|OW! That was a SIGNAL!
+694|My CAP! … Still there.
+695|Who builds these things so LOW?!
+696|Anything from the trolley, dear?
+697|Dear lady! UP HERE?!
+698|I've had this trolley since 1830. In all those years nobody has ever got OFF before the terminus.
+699|I'm not getting OFF! I'm ON DUTY!
+700|They all say that. Pumpkin Pasty?
+701|The pasties explode. Get away from the [b]orange circle[/b]!
+702|Cake
+703|PUMPKIN! PUMPKIN everywhere!
+704|Hot! HOT! … Tasty. HOT!
+705|I'm taking that off your tip!
+706|End of the line! All change! No more roof … only Filchy's hands!
+707|The PUNCH, Peeves.
+708|And if I don't?
+709|Then I'll punch YOU. Right through the middle. And then you're TWO Peeveses and pay DOUBLE.
+710|… Here. Double's too dear for Peeves.
+711|Now then, dear. You've got a punch. You've got a cap.
+712|And where's YOUR ticket?
+713|My WHAT?
+714|He checks his left pocket. He checks his right pocket. There's cat food in both of them.
+715|I'm … I'm the FARE DODGER.
+716|“Your ticket, please.”
+717|Show Goyle's ticket. The one with the chicken.
+718|Be honest: “I haven't got one.”
+719|“I AM the railway!”
+720|In a hundred and sixty-two years she has caught fourteen fare dodgers. None of them has ever gone by train again.
+721|That's a chicken.
+722|That's ART.
+723|… It's a good chicken.
+724|ISN'T IT?!
+725|A hundred and sixty-two years. And NOBODY's ever admitted it.
+726|It's my first time being honest, too. It stings a bit.
+727|I am the railway, dear.
+728|… Yes, ma'am.
+729|There's a good boy.
+730|Nine Sickles, three Knuts. And a Pumpkin Pasty. It doesn't explode. It's for nice people.
+731|I'm not nice.
+732|I know. Eat it anyway.
+733|Click. Filch punches his own ticket. Top right. Percy would be proud.
+734|A lovely hole. Round. MY hole.
+735|Hogsmeade. Seven minutes late. The most punctual train since 1956.
+736|ALL CHANGE! And keep your TICKETS! For the journey back! In JUNE!
+737|=
+738|\n[i]On the roof: bumped your head %d times, hit by %d pasties, fell off %d times.[/i]
+739|\n\nReference: [i]“%s”[/i]\nBest journey so far: %d out of 100
+740|Made holes. Mostly in tickets.
+741|Friendly within his limits. The limits are narrow.
+742|Strict, punctual, loud. We are offering him a permanent position. Please decline.
+743|The best conductor since 1830. Signed: the lady with the food trolley.
+744|Tickets, Please!: %d out of 100
+745|Mind the doors! (once more)
+746|And the next stain. There are ELEPHANTS living here.
+747|Rub it, don't stroke it. That's what he says.
+748|Once round Hogwarts and back, all of it on ONE shoe.
+749|Gertrude and me, we'll manage.
+750|It shines. And nobody's looking. Funny, it's fun all the same.
+751|A bonus story
+752|1 September 1973. It's raining.\nA man with a suitcase is standing in front of a castle.
+753|Hogwarts. School of Witchcraft and Wizardry. And I'm here. ME.
+754|With a suitcase, a cap and a trial contract. ONE shift.
+755|The suitcase says: “mew”.
+756|Pssst! Pets are NOT in the contract. You're a jumper. A JUMPER.
+757|HEY! You there! The one with the CAP! WIPE your feet!
+758|But I'm still OUTSIDE!
+759|Then wipe them BEFOREHAND!
+760|Report to [b]Pringle[/b], the old caretaker, at the gate.
+761|Report for duty
+762|Apollyon Pringle. Caretaker. Thirty-one years. Before that I was tall, blond and in a good mood.
+763|Argus Filch. I can clean.
+764|They all say that. The last one shouted “Scourgify” and stood there in his underpants. The floor was still dirty.
+765|Tonight you're coming along with me. Tomorrow morning I'm retired. At my sister's in Bournemouth. She's got CARPETS.
+766|Here. Bunch of keys. Four hundred and twelve keys, four hundred and eleven locks. Don't ask.
+767|And what do I do with the—
+768|DON'T ASK.
+769|And this is Gertrude.
+770|Gertrude is a mop.
+771|Good evening, Gertrude.
+772|Hm. Perhaps you'll do after all.
+773|Mop with Gertrude
+774|The corridor is full of mud. Stand on a track and [b]hold E[/b]. Pringle's watching.
+775|Mop the corridor [b](%d/%d)[/b]
+776|Hm. There's still a stain there.
+777|That's my SHADOW.
+778|Then stand somewhere else.
+779|Remember this: it'll never be clean. It'll only be not dirty for a MOMENT. That “moment” is where a caretaker lives.
+780|That's … actually beautiful.
+781|That's your BACK, boy. It makes you soft.
+782|Student, wet
+783|Hurry up! There's PUDDING!
+784|Whoops, freshly mopped! … Not any more.
+785|I'VE JUST MOPPED THAT!
+786|Get used to that sentence.
+787|Light a torch
+788|Torches. Six of them are out, it's the wind. A flick of your wand and you're done. Off you go.
+789|I'd rather use … matches.
+790|Use WHAT?
+791|They're more thorough.
+792|Light the torches [b](%d/%d)[/b]
+793|And once more: light the torches [b](%d/%d)[/b]
+794|Oooooh! A NEW ONE! With a CAP! What's its name then, little cap?
+795|Filch. Argus Filch. And who are … what are YOU?
+796|Filch? FILCH! Rhymes with zilch! Almost rhymes with MILK! Oh, this is going to be WONDERFUL!
+797|That's Peeves. You won't get him out. I've tried holy water, garlic and a lawyer.
+798|And do you know what Peevesy likes best, Milky-Filchy? It's Peevesy's BIRTHDAY today! And on your birthday you blow out …
+799|… the CANDLES!
+800|Peeves is blowing the torches out again! When he hovers in front of one and [b]takes a breath[/b], run there and press [b]E[/b]: swing the mop. Three times will do.
+801|Swing Gertrude!
+802|Chase off [b]Peeves[/b] with the mop [b](%d/3)[/b]\nTorches lit: %d/%d
+803|ALL out! Happy birthday to MEEEE!
+804|=
+805|Deep … breeeath …
+806|=
+807|=
+808|And OUT!
+809|Oops! Dark!
+810|Ow! OW! With a WET mop! The old one never hit me!
+811|Out. OF. MY. CORRIDOR.
+812|HIS corridor, he says! Here for an hour and it's HIS already! See you tomorrow, Filchy! And the day after! And for the next TWENTY-FIVE YEARS!
+813|That was a joke. That thing about the years. … Wasn't it?
+814|YUCK! Wet!
+815|Not in the MOUTH!
+816|I'm telling the BARON!
+817|Matches. Mop. Not a single spell. All evening.
+818|Where's your wand, boy?
+819|Where's your wand?
+820|“Left it at home.”
+821|“I don't need one.”
+822|“I never had one.”
+823|Pringle doesn't ask it nastily. He just asks it very quietly.
+824|I left it … at home. Forgot it. On the piano.
+825|You've got a piano?
+826|I don't need one. I've got Gertrude.
+827|That's the best bad excuse in thirty-one years.
+828|I never had one. No letter came. I waited. None came.
+829|It is quiet in the corridor. Only the torches are crackling. All six of them.
+830|Do you know what I've done with my wand these last thirty-one years? Taken short cuts.
+831|One flick, clean. And the next day you no longer know where the corners are. YOU know now where the corners are.
+832|There are a lot of corners.
+833|A hundred and forty-two staircases. Don't get me started on the corners.
+834|There's thunder. By the gate a suitcase falls over.
+835|… My JUMPER!
+836|Check on the [b]suitcase[/b] by the gate!
+837|Examine the suitcase
+838|Empty. Only hairs left. And half a herring sandwich.
+839|She's out. In THAT rain. She's afraid of thunder. She's afraid of BUTTER.
+840|Mrs. Norris? … MRS. NORRIS!
+841|*very far away* mew.
+842|FREE TO A GOOD HOME
+843|Mrs. Norris is afraid. [b]Sneak[/b] up with [b]C[/b] and hold out the [b]herring sandwich[/b]. Running scares her away.
+844|Hold out the herring sandwich
+845|Catch [b]Mrs. Norris[/b] again  %s\n[font_size=16]Right now she is feeling %s.[/font_size]
+846|great fear
+847|fear and hunger
+848|mostly hunger
+849|*sniff* … *CHOMP*
+850|*CHOMP* … Mrr?
+851|There you are. Herring. Your … no, stay HERE!
+852|One more. Nice and slowly. It's only me.
+853|*HISS*
+854|MIAOW?!
+855|*gone*
+856|Too fast! Sneak, Argus. SNEAK.
+857|I'm stomping like Pringle's sister.
+858|There. That was the herring. I haven't got any more.
+859|The thunder won't hurt you. It only makes noise. Like Peeves. Like … everybody here.
+860|You can run away if you like. Everybody runs away. I'm only saying. I'm not running.
+861|Mrs. Norris thinks about it. Then she sits down on his foot. Strictly speaking, she's still sitting there today.
+862|FILCH! Is that a CAT?!
+863|That's … a colleague.
+864|Staff are FORBIDDEN to keep pets. Paragraph nine.
+865|She's not a pet. She's Mrs. Norris.
+866|MRS.? And where's MR. Norris?
+867|He was a hamster. She doesn't like to talk about it.
+868|Can she do nights?
+869|She can ONLY do nights.
+870|Hm. Then I didn't see anything. My eyes have retired already, too.
+871|Half past eleven
+872|The Night Round
+873|Pringle goes to bed. Filch goes out.
+874|You're doing the night round alone. Anyone who's out after ten goes in the book. Excuses go in the book, too.
+875|And if they run away?
+876|Then YOU run. I've got a stick for that. I used to THROW it after them.
+877|And watch out for those four. Gryffindor, third year. Potter, Black, Lupin, Pettigrew. One by one they're children. All four together they're WEATHER.
+878|One of the four is always keeping watch. Switch to [b]Mrs. Norris[/b] with [b]Q[/b]: nobody's afraid of a kitten. [b]Meowing[/b] distracts them – then grab them with Filch!
+879|Meow cutely
+880|Aw, look! A kitten!
+881|The kitten AGAIN!
+882|It's looking at me funny.
+883|All four are looking at the cat. [b]Now Filch! (Q)[/b]
+884|CAUGHT YOU!
+885|Catch the [b]four boys[/b] in the courtyard%s
+886|\n[color=#4f7d3a]Distracted: %d s[/color]
+887|Go on. I'll keep watch again.
+888|The new one? He's got a CAP. How bad can he be.
+889|Pringle can't hear a thing any more. This is going to be our year.
+890|I can't see anything. It's dark. Does that count?
+891|We could just go to sleep, you know.
+892|The CAP! The cap's COMING!
+893|Him again! RUN!
+894|He NEVER gives up!
+895|CAUGHT YOU! All four! NAMES!
+896|Severus Snape.
+897|Also Severus Snape.
+898|Peter Petti— er. Severus Snape.
+899|Three Snapes. And YOU?
+900|Lupin, sir. Remus. I'm sorry, sir.
+901|=
+902|EMPTY your pockets! Dungbombs, nine of them. A Frisbee that BITES. And what's this?
+903|A sock, sir. For emergencies.
+904|Confiscated! ALL of it confiscated! The emergency, too!
+905|Your first punishment
+906|Polish trophies. Without magic.
+907|“Off to bed. And WIPE your feet!”
+908|Hold Gertrude and think about it
+909|The four are waiting. Pringle would take the stick. You're not Pringle.
+910|WITHOUT magic? How's that supposed to WORK?
+911|With your hands. They've got FINGERS on them.
+912|That's barbaric.
+913|That's SATURDAY.
+914|Thank you, sir.
+915|Was that all? The old one would've got out the STICK.
+916|I haven't got a stick. … Not yet.
+917|She's wet.
+918|Her name is GERTRUDE.
+919|Sir, the mop scares me.
+920|Good.
+921|He's FAST. Where did he come from?
+922|And that beast of a cat was IN ON IT, too.
+923|You'd always have to know where he is at any moment.
+924|Like on a … map?
+925|Wormtail. That's the best idea you have EVER had.
+926|And so, on his very first day at work and without suspecting a thing, Argus Filch became the reason for the Marauder's Map.
+927|An office. With a DOOR. And it SHUTS.
+928|Put the confiscated [b]stuff[/b] in the filing cabinet.
+929|Label the drawer
+930|“Confiscated. Highly Dangerous.” … Looks good. Looks like something.
+931|Nine Dungbombs, one Frisbee, one sock. Day one. The drawer is FULL.
+932|I need more drawers.
+933|Good morning, Argus. It is five o'clock. I've come about the contract.
+934|I missed some dirt. Behind the third suit of armour. I'll go right away—
+935|Apollyon has already left. He left me a note. He has never written a note before.
+936|“The new one hasn't got a drop of magic in him.
+937| He told me himself. Nobody else has the nerve.
+938| He thinks I didn't notice.
+939| Keep him. – A. P.  PS: The cat, too.”
+940|… So you know, then.
+941|I knew as soon as you wrote “I can clean”.
+942|And you don't mind? In a SCHOOL OF MAGIC?
+943|Everybody here can do magic, Argus. A thousand people who can vanish with a flick of the wand.
+944|What we lack is somebody who STAYS.
+945|The Contract
+946|Sign it
+947|Read the small print first
+948|[b]Caretaker of Hogwarts.[/b]\nWages: low. Holidays: none. End: open.\n[font_size=16]Small print: “Sherbet lemons will be deducted from wages.”[/font_size]
+949|Argus … Filch. There. In ink.
+950|Welcome to Hogwarts.
+951|I beg your pardon. Welcome to Hogwarts, BOTH of you.
+952|Twenty-five years later
+953|Five in the morning
+954|The same mop.
+955|Do you remember, my sweet? The first night? ONE shift, they said.
+956|=
+957|The key that doesn't fit anywhere, I've still got it.
+958|Come on. It's dirty out there again.
+959|Permanent. With cat.
+960|Usable. And I NEVER say that.
+961|You'll get there. Thirty-one years, then you've got it.
+962|Gertrude made a good impression.
+963|Length of the shift: %d:%02d minutes\nScared off Mrs. Norris: %d×   ·   Torches blown out: %d×\nThe four got away: %d×\n\nPringle's verdict: [b]“%s”[/b]\nBest shift so far: %d out of 100
+964|Trial shift passed: %d out of 100
+965|Once more from the start
+966|Slippery. Both of them fall if they walk close behind one another.
+967|Holds on to their shoes. After that they walk in socks.
+968|Feather pillow
+969|On its own only good for a sneeze. On fresh syrup: a chicken.
+970|Christmas baubles
+971|With shoes it crunches. Without shoes it screams.
+972|Mousetraps
+973|Snap. Without shoes: SNAP.
+974|Takes their breath away. And their joy.
+975|Scares them so much that they run blindly into the next trap.
+976|Bucket on a rope
+977|Pull the cord when they're underneath. On the head.
+978|Pull the cord. Four hundredweight of tin.
+979|Is that … WOAAAH!
+980|My TAILBONE! It was MADE TO MEASURE!
+981|Smells of lemon.
+982|My shoes. They're … staying here.
+983|Mine too. Weren't mine anyway.
+984|Ah… ah… ATISHOO!
+985|Stop clucking, Dung.
+986|Dung. You're a CHICKEN.
+987|So are you, Willy. A BIG one.
+988|Christmas baubles. How childish.
+989|Shame about them nice baubles. Five Knuts each.
+990|OW! OW! OUCH! MERRY – OW! – CHRISTMAS!
+991|They're EVERYWHERE! BETWEEN MY TOES!
+992|What just snapp… OUCH!
+993|This castle BITES!
+994|MY TOE! MY FAVOURITE TOE!
+995|I've got THREE on me! I'm rattling!
+996|Willy. Was that you?
+997|I am a GENTLEMAN! … Urgh.
+998|WHO SAID THAT?!
+999|MUMMY?!
+1000|It's gone so dark.
+1001|You've got a BUCKET on your head.
+1002|That knight … PUSHED me.
+1003|Is that silver? … Nah. Tin. Pity.
+1004|HA! Not again! We LEARN!
+1005|You sure there's nobody in?
+1006|They're all in the Three Broomsticks. I COUNTED.
+1007|And the caretaker?
+1008|What caretaker?
+1009|It's been freshly mopped.
+1010|On CHRISTMAS EVE? Who DOES that?
+1011|Hey, Willy? You still jinxing toilets?
+1012|They're WORKS OF ART, Dung.
+1013|Don't touch anything.
+1014|I've touched everything already.
+1015|I'm cold.
+1016|You're always cold. That's what comes of wearing other people's coats.
+1017|24 December 1993. The whole castle is celebrating in the Three Broomsticks. Almost the whole castle.
+1018|Hello?
+1019|HELLO?!
+1020|Nobody answers. Only a student echo, and it's on holiday.
+1021|They're all gone. They've FORGOTTEN me.
+1022|I MADE THE CASTLE DISAPPEAR! I mean the PEOPLE! It's a MIRACLE!
+1023|Hogwarts. Empty. On Christmas Eve. And the BANQUET SILVER is on the table.
+1024|And what if there's somebody in after all?
+1025|Dung. Who spends Christmas HERE of their own free will?
+1026|We're the BOG BANDITS!
+1027|Do NOT call us that. We're going in at nine.
+1028|I heard everything. Through the open window. I HATE open windows.
+1029|At nine, then. This is MY castle. I have to defend it.
+1030|I need: soap. Syrup. Mousetraps. And a QUILL and some PARCHMENT.
+1031|Choose a trap on the left and a spot on their route on the right. Click again to take it away. The order counts!
+1032|Ready for nine o'clock
+1033|   (cord)
+1034|%d of 9 spots left.
+1035|The same thing twice in a row? They're not that stupid. Just about.
+1036|Syrup and THEN feathers. Mrs. Norris licks her lips.
+1037|[b]At least five traps![/b] Otherwise they'll just walk in.
+1038|COURTYARD (my courtyard!)
+1039|CORRIDOR (freshly mopped!)
+1040|THE SILVER
+1041|My castle. My rules. My MOUSETRAPS.
+1042|You stay with the silver, my sweet. This is going to get dirty.
+1043|Pull the cord: %s
+1044| (cord!)
+1045|[b]The burglars' nerves:[/b] %d of 100\nNext trap: %s\nSilver: %d of 5
+1046|no more
+1047|=
+1048|=
+1049|Too early! Nobody was standing there yet!
+1050|Missed. The floor felt it.
+1051|Nine o'clock
+1052|Silent as a shadow.
+1053|I fell on a cake. Had it in my pocket.
+1054|Don't let them see you: [b]%s[/b] sneaks, their lantern shines ahead. There are [b]cords[/b] on the posts: [b]%s[/b] when they're standing right underneath!
+1055|Too late. They're already through.
+1056|[b]WHO GAVE YOU PERMISSION TO COME IN HERE WITH OUTDOOR SHOES ON?!?![/b]
+1057|COMBO!
+1058|THERE'S SOMEBODY THERE! Take THAT!
+1059|The caretaker! THROW SOMETHING!
+1060|Hey! You're not IN THE THREE BROOMSTICKS!
+1061|Snowball. Right in the face. Now they'll be more careful.
+1062|There it is! The BANQUET SILVER! Open the sack!
+1063|Sack's open! Ow. Everything hurts.
+1064|They're packing it up! Get those two with the [b]mop[/b]: run there and [b]%s[/b]!
+1065|Whack them with the mop!
+1066|One in the sack!
+1067|Nice and shiny!
+1068|That's for my aunt!
+1069|Heavy!
+1070|It's all in!
+1071|OUT! OF! MY! CASTLE!
+1072|The mop is WET! And it's ANGRY!
+1073|Merry CHRISTMAS! *splat*
+1074|I WANT TO GO HOME! MUMMYYY!
+1075|Run, Dung! We've GOT it! Ow! RUN!
+1076|I was having my pudding and thought: something's missing. Goose, present. Punch, present. Hagrid, unfortunately present …
+1077|And then … “ARGUS!!!”
+1078|Look who ran inter me arms at the gate! Two CHICKENS!
+1079|Look who ran inter me arms at the gate!
+1080|Please not back in the castle. I'd rather have AZKABAN.
+1081|You FORGOT me.
+1082|Argus. How can we ever make it up to you?
+1083|Go away again.
+1084|It was the best evening in YEARS.
+1085|… Argus? Why is there a CORD in the corridor?
+1086|Don't touch it. DON'T TOU–
+1087|Traps
+1088|Combos
+1089|Undetected
+1090|\n\nWilly's verdict: [i]“%s”[/i]\nBest Christmas Eve so far: %d out of 100
+1091|A most hospitable house.
+1092|I've got a limp now. On both sides.
+1093|This castle is an ANIMAL.
+1094|I'm going HONEST. I'm going to be a PLUMBER.
+1095|Filch Home Alone: %d out of 100
+1096|Plan again
+1097|Good morning, Mr. Filch! You're on nights.
+1098|It's ten in the morning.
+1099|I like to be PUNCTUAL.
+1100|Eleven years, Mr. Filch. Am I actually still on probation?
+1101|How much longer, then?
+1102|Until I find something.
+1103|You wring anticlockwise.
+1104|I'm left-handed.
+1105|The BUCKET isn't.
+1106|I told three children today that they'd mopped brilliantly.
+1107|Had they?
+1108|… Is that a TORTURE METHOD?
+1109|They're coming back tomorrow of their own free will.
+1110|Mrs. Norris slept at my place last night.
+1111|On your FEET?
+1112|On my feet.
+1113|Good. Then it was only professional.
+1114|The bucket with the crack is broken. Completely.
+1115|Carried on the right?
+1116|For eleven years.
+1117|Then it died of OLD AGE. A beautiful death.
+1118|What's THAT sign there?
+1119|‘Please wipe your feet. Thank you!’
+1120|THANK YOU?!
+1121|Since it's said ‘thank you’, they've been doing it.
+1122|Forty-four years. And it was the THANK YOU.
+1123|Why did you actually take me back then, Mr. Filch?
+1124|You wiped your feet.
+1125|That was all?
+1126|TWICE.
+1127|Talk to Tilly
+1128|Challenge Tilly to a mopping race
+1129|Tilly bets she can mop faster than you.
+1130|The whole courtyard. You on the left, me everywhere.
+1131|The loser carries the buckets up.
+1132|You ALWAYS carry them up.
+1133|Exactly. Not today.
+1134|Again, Mr. Filch?
+1135|I was only THINKING last time.
+1136|Mop it up
+1137|Filch %d  :  %d Tilly     (%d left)
+1138|Mine!
+1139|Too slow, Mr. Filch!
+1140|Vinegar works!
+1141|And gone!
+1142|%d to %d against Tilly
+1143|Phew. You win, Mr. Filch.
+1144|Of course. Forty-four years' head start.
+1145|HA!
+1146|I let you win.
+1147|I SAW that. Still counts.
+1148|%d to %d!
+1149|You were sloppy round the edges.
+1150|Where?
+1151|… I'll find something.
+1152|Tilly finishes the mopping alone. And makes a note of that.

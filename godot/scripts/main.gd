@@ -355,6 +355,15 @@ func _on_menu(a: String) -> void:
 			ui.title_menu.visible = true
 		"quit":
 			get_tree().quit()
+		"sprache", "sprache_de", "sprache_en":
+			# die Skripte der anderen Sprache werden beim Start geladen (start.gd) – also einmal neu starten
+			var neu: String = a.get_slice("_", 1) if a != "sprache" else ("de" if Settings.englisch() else "en")
+			settings.v.sprache = neu
+			settings.save_file()
+			if freeroam != null and state != "title":
+				autosave()
+			OS.set_restart_on_exit(true, OS.get_cmdline_args())
+			get_tree().quit()
 		"resume":
 			resume()
 		"saveslot":

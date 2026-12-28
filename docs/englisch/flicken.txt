@@ -1,0 +1,3 @@
+main.gd¦"" if conf_carried == 1 else "n"¦"" if conf_carried == 1 else "s"
+ruf.gd¦"" if since.size() == 1 else "e"¦"" if since.size() == 1 else "s"
+angeln.gd¦"" if int(g.items.fisch) == 1 else "e"¦""

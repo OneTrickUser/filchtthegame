@@ -1,0 +1,116 @@
+# datei|Wort|Englisch[|Regex auf den Code davor]  –  Wörter, die auch Modell- oder Schlüsselname sind, und kurze Schilder. * = alle Dateien
+*|%d-mal|%d times
+*|%s-mal|%s times
+abfahrt.gd|ZIEL|FINISH
+allein.gd|SCHLACHTPLAN|BATTLE PLAN
+allein.gd|Silber|Silver
+allein.gd|Leinen|Linen
+angeln.gd|Wurm|worm
+annex.gd|Denkarium|Pensieve|else$
+annex.gd|Kessel|Cauldron|choose_karten\($
+annex.gd|Werkbank|Workbench|else$
+annex.gd|Schreibtisch|Desk|\[\n\t*\[$
+ausflug.gd|AUSGANG|EXIT
+ausflug.gd|läuft|running
+chapter10.gd|ENDE|THE END
+chapter4.gd|Zeuge:|Witness:|begins_with\($
+chapter4.gd|Zeugen:|Witnesses:|begins_with\($
+chapter4.gd|Tee|“tea”
+chapter5.gd|Kwikzauber|Kwikspell|, *$
+chapter6.gd|Torwache|Gate duty
+dienstpost.gd|Dienstpost|Official mail
+einkaufstag.gd|Einkaufstag|Shopping Day
+einkaufstag.gd|Kessel|cauldrons|\+ \[$
+einkaufstag.gd|Schleim|slime|, *$
+erfolge.gd|geheim|secret|, *$
+fahrkarte.gd|FAHRGAST|PASSENGER
+fahrkarte.gd|GLEIS|PLATFORM
+fahrkarte.gd|STRECKE|ROUTE
+fahrkarte.gd|PREIS|FARE
+fahrkarte.gd|SIEGEL|SEAL
+freeroam.gd|Fundkiste|Lost property|sign_text\($
+freeroam.gd|Tüte|Bag
+funde.gd|nichts|nothing
+gasse.gd|KWIKZAUBER|KWIKSPELL
+gasse.gd|Kessel|Cauldrons|\["kessel", $
+grounds.gd|Eulerei|Owlery|(put_sign\(|\[|, )$
+grounds.gd|Bootshaus|Boathouse|(put_sign\(|\[|, )$
+hausordnung.gd|HAUSORDNUNG|HOUSE RULES
+inventar.gd|Kessel|Cauldron
+inventar.gd|Werkbank|Workbench
+journal.gd|Orte|Places|, $
+journal.gd|Inventar|Inventory|, $
+journal.gd|Tagebuch|Diary|, $
+journal.gd|Bilanz|Balance|, $
+katzennacht.gd|Katzennacht|Cat's Night
+klassen.gd|einmal|once
+lastenaufzug.gd|Lastenaufzug|Goods lift|(choose\(|label":)$
+main.gd|Einkaufstag|Shopping Day
+main.gd|Platzwart|Campsite Warden
+main.gd|Urlaub|Holiday
+main.gd|Katzennacht|Cat's Night
+main.gd|Nachtschicht|Night Shift
+main.gd|ERLEDIGT|DONE
+nachfolger.gd|ERSTER|FIRST
+nachfolger.gd|LETZTER|LAST
+nachfolger.gd|Zeit|Time
+nachtschicht.gd|Nachtschicht|Night Shift|show_card\($
+platzwart.gd|Platzwart|Campsite Warden|, $
+platzwart.gd|IREN|IRISH
+platzwart.gd|BULGAREN|BULGARIANS
+platzwart.gd|Wasser|Water|\[$
+platzwart.gd|FREI|VACANT
+platzwart.gd|BESETZT|ENGAGED
+platzwart.gd|VERSTOPFT|BLOCKED
+platzwart.gd|DRECKIG|DIRTY
+prozess.gd|Jagd|Hunt
+putz.gd|Mopp|Mop
+rennen.gd|ERSTER|FIRST
+rettung.gd|Schreibtisch|Desk|choose\($
+rohrbruch.gd|WARM|HOT
+rohrbruch.gd|KALT|COLD
+rohrbruch.gd|ZULAUF|INFLOW
+rohrbruch.gd|BECKEN|BASIN
+schaffner.gd|Dach|Roof
+schmuck.gd|VERBOTEN|FORBIDDEN
+schmuck.gd| „| “
+seebad.gd|SPEISEEIS|ICE CREAM
+seifenkisten.gd|Zeit|Time
+settings.gd|Rennen|Run
+settings.gd|Laterne|Lantern
+settings.gd|Inventar|Inventory
+silvester.gd|Rakete|Rocket|\[$
+sternwarte.gd|Krummbein|Crookshanks
+sternwarte.gd|Drache|Dragon
+streik.gd|Urlaub|Holiday
+torwache.gd|DARF|ALLOWED
+ui.gd|Krummbein|Crookshanks
+ui.gd|AUFGABE|TASK
+ui.gd|Laden|Load
+ui.gd|Fotomodus|Photo mode
+ui.gd|Anzeige|Display
+ui.gd|Koop|Co-op
+urlaub.gd|Eiswagen|Ice cream cart|choose\($
+urlaub.gd|Urlaub|Holiday
+vertretung.gd|Kessel|Cauldron|(pk\[|has\()$
+vertretung.gd|Seife|Soap|_anzeige\($
+vertretung.gd|Klemmbrett|Clipboard|_anzeige\($
+vorfall.gd|Wichtel|pixies|, $
+vorhang.gd|VORHANG|CURTAIN
+vorhang.gd|FLUGSEIL|FLYING ROPE
+vorhang.gd|DONNER|THUNDER
+vorhang.gd|KULISSE|SCENERY
+vorhang.gd|NEBEL|FOG
+vorhang.gd|LICHT|LIGHTS
+vorhang.gd|AUF|OPEN
+vorhang.gd|ZU|CLOSE
+vorhang.gd|HOCH|UP
+vorhang.gd|RUNTER|DOWN
+zeltplatz.gd|ANMELDUNG|RECEPTION
+zeltplatz.gd|Wald|Forest
+zeltplatz.gd|Wasser|Water|\[$
+vertretung.gd|„|“
+vertretung.gd|“|”
+rundfunk.gd|„|“
+rundfunk.gd|“|”
+*|„%s“|“%s”

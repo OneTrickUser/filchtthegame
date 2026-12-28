@@ -90,20 +90,31 @@ if __name__ == "__main__":
         for x in fehl[:40]: print("  ", *x)
         print("  fehlend:", " ".join(list(O)[:60]))
     elif a[0] == "bau":
-        DOP = {}
-        for z in open(os.path.join(E, "doppelt.txt"), encoding="utf-8") if os.path.exists(os.path.join(E, "doppelt.txt")) else []:
-            if z.count("|") == 2: q = z.rstrip("\n").split("|"); DOP[(q[0], q[1])] = q[2]
-        os.makedirs(os.path.join(a[1], "scripts"), exist_ok=True); g = u = 0
+        DOP = {}; dop_n = set()
+        for z in open(os.path.join(E, "doppelt.txt"), encoding="utf-8"):
+            if not z.startswith("#") and z.count("|") >= 2: q = z.rstrip("\n").split("|", 3); DOP[(q[0], q[1])] = (q[2], re.compile(q[3]) if len(q) > 3 else None)
+        # Mehrzahl-Endungen und Ähnliches: ganze Code-Stellen
+        FLICK = {}
+        for z in open(os.path.join(E, "flicken.txt"), encoding="utf-8"):
+            if z.count("¦") == 2: q = z.rstrip("\n").split("¦"); FLICK.setdefault(q[0], []).append((q[1], q[2]))
+        os.makedirs(os.path.join(a[1], "scripts"), exist_ok=True); g = 0
         for f in dateien():
-            P = teile(open(f, encoding="utf-8").read()); s = []
+            fn = os.path.basename(f); src = open(f, encoding="utf-8").read()
+            for x, y in FLICK.get(fn, []):
+                if x not in src: print("FLICKEN passt nicht:", fn, x)
+                src = src.replace(x, y)
+            P = teile(src); s = []
             for i, (t, ist) in enumerate(P):
                 if ist:
-                    vor = P[i - 1][0].rstrip(" "); k = (os.path.basename(f), t)
-                    if k in DOP and not MODELL.search(vor): s.append('"' + DOP[k] + '"'); g += 1
-                    elif t in en and anzeige(t, vor, P[i + 1][0]): s.append('"' + en[t] + '"'); g += 1
+                    vor = "".join(s[-6:]); vk = P[i - 1][0].rstrip(" "); d = DOP.get((fn, t)); k = (fn, t)
+                    if d is None: d = DOP.get(("*", t)); k = ("*", t)
+                    if d is not None and not (MODELL.search(vk) and (d[1] is None or not d[1].search(vor))) and (d[1] is None or d[1].search(vor) or d[1].search(vk)): s.append('"' + d[0] + '"'); g += 1; dop_n.add(k)
+                    elif t in en and anzeige(t, vk, P[i + 1][0]): s.append('"' + en[t] + '"'); g += 1
                     else: s.append('"' + t + '"')
                 else: s.append(t)
-            open(os.path.join(a[1], "scripts", os.path.basename(f)), "w", encoding="utf-8").write("".join(s))
+            open(os.path.join(a[1], "scripts", fn), "w", encoding="utf-8").write("".join(s))
+        for k in DOP:
+            if k not in dop_n: print("doppelt.txt ohne Treffer:", *k)
         print("ersetzt", g)
     else:
         S = 0; Z = 0

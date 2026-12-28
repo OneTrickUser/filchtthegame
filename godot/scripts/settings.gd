@@ -23,6 +23,7 @@ var v := {
 	"mouse_sens": 1.0, "invert_y": false, "fov": 62.0,
 	"fullscreen": false, "vsync": true, "show_fps": false,
 	"text_size": 1.0, "keys": {}, "speech": true, "koop": false, "kalender": true, "auto_aufl": true,
+	"sprache": "",                     # "" = nach Windows, sonst "de"/"en" (siehe start.gd)
 	"schwer": 1,                       # 0 gemütlich, 1 normal, 2 streng
 }
 
@@ -42,6 +43,9 @@ func load_file() -> void:
 	for k in v.keys():
 		if cf.has_section_key("s", k):
 			v[k] = cf.get_value("s", k)
+
+static func englisch() -> bool:
+	return String(Engine.get_meta("sprache", "de")) == "en"
 
 static func default_key(action: String) -> int:
 	for b in BINDS:

@@ -589,6 +589,7 @@ func _build_menus() -> void:
 	tv.add_child(button("Bonus: Katze, Peeves, Nachtschicht", "bonus"))
 	tv.add_child(button("Einstellungen", "settings"))
 	tv.add_child(button("Steuerung", "controls"))
+	tv.add_child(button("Sprache: Deutsch" if Settings.englisch() else "Language: English", "sprache"))
 	tv.add_child(button("Beenden", "quit"))
 	var note := lbl(16, Color(0.95, 0.9, 0.8, 0.75), font_i)
 	note.text = "Ein inoffizielles, nicht-kommerzielles Fan-Projekt."
@@ -998,6 +999,12 @@ func _build_settings() -> void:
 	sc.add_child(grid)
 	outer.add_child(sc)
 	_section(grid, "Spiel")
+	var sp := OptionButton.new()
+	for n in ["Deutsch", "English"]:
+		sp.add_item(n)
+	sp.selected = 1 if Settings.englisch() else 0
+	sp.item_selected.connect(func(i): menu.emit("sprache_en" if i == 1 else "sprache_de"))
+	_row(grid, "Sprache / Language", sp, "Das Spiel startet dafür neu")
 	var sw := OptionButton.new()
 	for n in Settings.SCHWER_NAMES:
 		sw.add_item(n)

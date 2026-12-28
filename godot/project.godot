@@ -7,7 +7,7 @@ config/name="Filch – Sieben Jahre Hogwarts"
 config/use_custom_user_dir=true
 config/custom_user_dir_name="Godot/app_userdata/Filch – Godot-Test"
 config/description="Privates, nicht-kommerzielles Fan-Spiel: sieben Jahre Hogwarts aus der Sicht des Hausmeisters"
-run/main_scene="res://main.tscn"
+run/main_scene="res://start.tscn"
 config/features=PackedStringArray("4.4", "Forward Plus")
 
 [display]
