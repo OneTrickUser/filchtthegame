@@ -42,7 +42,7 @@ WORT = re.compile(r"[A-Za-zÄÖÜäöüß]{2,}")
 MODELL = re.compile(r"(make|pr|has|size|mesh|material|viele|viel|many|get_node|get_node_or_null|find_child|find_children|is_action\w*|set_shader_parameter|tex|surf|p\.call|get_environment|print|out|push_error|begins_with|_tier|_wer|_viele)\($")
 def anzeige(t, vor, nach):
     if not WORT.search(re.sub(r"%[\d.+-]*[a-z]|\[/?[a-z_]+[^\]]*\]|\\[ntu]", " ", t)): return False
-    if t in ("Master", "Effekte", "CheckBox") or t.startswith("@") or t.endswith("_") and " " not in t: return False
+    if "shader_type" in t or t in ("Bb", "Gm", "Dm", "Am", "hand.R", "hand_R", "Hand.R", "Master", "Effekte", "CheckBox") or t.startswith("@") or t.endswith("_") and " " not in t: return False
     if t in NAMEN or re.fullmatch(r"[A-Z][A-Za-z]*(3D|2D)|(Label|Button|Control|Node|Sprite|Mesh|Panel|ColorRect|Texture|HBox|VBox|Margin|Scroll|Grid)\w*", t): return False
     if re.search(r"res://|user://|\.(gd|glb|png|wav|ogg|tscn|json|gdshader|cfg|mp3)$|^[a-z0-9_/%.:-]+$|^#[0-9a-f]+$|^[A-Z_0-9]+$", t):
         return bool(re.search(r"^[A-ZÄÖÜ]{3,}$", t)) and bool(re.search(r"Ä|Ö|Ü", t))

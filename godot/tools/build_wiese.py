@@ -49,15 +49,15 @@ def busch(n, r, h0, h1, b, farben, neig=.5, seg=3):
     for i in range(n):
         a = R(0, 2 * pi); q = r * math.sqrt(random.random()); h = R(h0, h1); m.halm((C(a) * q, -.02, S(a) * q), a * -1 + pi / 2 + R(-.8, .8), h, h * R(.15, neig + .25 * q / r), b * R(.7, 1.2), G0, random.choice(farben), seg)
     return m
-fertig(busch(20, .17, .10, .24, .011, [G1, G1, G3, G2]), "Gras_Kurz")
-fertig(busch(22, .15, .20, .44, .012, [G1, G3, G2, hx("#99a05a")], .6), "Gras_Lang")
-m = busch(13, .12, .16, .34, .011, [G1, G3], .5)
+fertig(busch(38, .33, .10, .25, .017, [G1, G1, G3, G2], .55, 2), "Gras_Kurz")
+fertig(busch(34, .27, .20, .46, .016, [G1, G3, G2, hx("#99a05a")], .6), "Gras_Lang")
+m = busch(22, .24, .16, .36, .015, [G1, G3], .5)
 for i in range(6):                         # blühende Halme mit Rispe
     a = R(0, 2 * pi); h = R(.42, .62); t = m.halm((R(-.05, .05), 0, R(-.05, .05)), a, h, h * .28, .006, G3, hx("#a89a62"), 4); d = Vector((S(a), 0, C(a)))
     for k in range(8): u = k / 8; p = t - Vector((d.x * .05 * u, .13 * u, d.z * .05 * u)); m.halm(p, a + R(-2.6, 2.6), .030, .012, .009, hx("#8c7a48"), hx("#b9a878"), 1, w0=.85)
 fertig(m, "Gras_Rispe")
 # fernes Büschel: wenige breite Halme
-fertig(busch(9, .20, .16, .34, .030, [G1, G3, G2], .5, 2), "Gras_Fern")
+fertig(busch(18, .42, .15, .36, .034, [G1, G3, G2], .5, 2), "Gras_Fern")
 # Schilf am See
 m = Pf()
 for i in range(16): a = R(0, 2 * pi); q = .28 * math.sqrt(random.random()); h = R(.8, 1.5); m.halm((C(a) * q, -.15, S(a) * q), R(0, 6.3), h, h * R(.1, .32), .022, hx("#3c4a1c"), hx("#93924e"), 5)

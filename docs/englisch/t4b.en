@@ -1,0 +1,457 @@
+953|Ladle out stew
+954|Take bread
+955|Fill the fruit bowl
+956|Tap pumpkin juice
+957|%s onto the %s table
+958|Burnt stuff into the fire
+959|Back onto the worktop
+960|Put %s in the oven
+961|Take out %s
+962|Take out the burnt stuff
+963|Coal. I've baked COAL.
+964|That's done all right. Well into next year.
+965|There's a feast today, sir! Twelve platters, three minutes!
+966|And why don't you just magic it up there?
+967|Up is magic, sir. From the stove to the table is HONOUR.
+968|The apron still fits, sir! Twelve platters, three minutes!
+969|A feast again, sir! The children upstairs are LOUD already!
+970|The stove is hot, the tables are empty, sir!
+971|Above each sideboard you can see what's missing upstairs. [b]Fetch, carry, put down.[/b] Pies and tarts have to go in the oven first and mustn't burn. Give up with [b]%s[/b].
+972|%s is READY, sir!
+973|There's SMOKE, sir! The oven, sir!
+974|Faster, sir! But with DIGNITY!
+975|They're banging their spoons upstairs, sir!
+976|Sir is carrying that MAGNIFICENTLY, sir!
+977|Careful, HOT! Careful, WET! Careful, CAT!
+978|The Weasley boy eats faster than we can cook, sir!
+979|No licking your thumb, sir. We saw it, sir.
+980|Feast  ·  [b]%d[/b] of %d  ·  %d:%02d\n%s
+981|I'm a caretaker. Not a waiter.
+982|, sir!
+983|Feast!
+984|Twelve platters, %d seconds to spare
+985|, not a single wrong one
+986|Up in the Great Hall twelve golden platters appear. Three hundred students applaud. Nobody asks who carried them.
+987|WE know, sir. Tilly kept count, sir.
+988|… Hm. Oh, all right. One slice of cake. ONE slice.
+989|Twelve out of twelve, sir! Sir should be wearing a tea towel, sir!
+990|Everyone's full, sir! Except Ronald Weasley, sir. He doesn't count.
+991|%d platters, sir! The other tables have … bread. A lot of bread, sir.
+992|Bread's healthy. I grew up on bread. On NOTHING BUT bread.
+993|%d platters, sir. Tilly is going to iron her ears for this, sir.
+994|You leave your ears alone. … Who irons their EARS?
+995|Just the one, then, sir.
+996|Second shift on the same day: honour only, no Sickles.
+997| New personal best!
+998|A VISITOR! A VISITOR, elves! Chairs! Tea! Cake! ANOTHER cake!
+999|Twenty-five years I've stood in front of that pear. With a feather duster. And there's ROAST behind it?!
+1000|Sir is the man with the bucket! We know sir! We always clean up after, sir!
+1001|You clean up … AFTER me?
+1002|Every night, sir! The stairs, the fireplaces, the corridors, sir! So that in the morning sir thinks sir cleaned well, sir!
+1003|Argus Filch says nothing. It is the longest nothing since 1973.
+1004|You KNEW?
+1005|I'm hot. Hold my scarf a moment.
+1006|A spoon drops in the kitchen. All the elves are staring at the scarf.
+1007|Is … is that CLOTHES, sir? Is sir giving Tilly … CLOTHES?
+1008|That's my SCARF! Give it back! You're not free! Nobody's free here! Nor am I!
+1009|THANK YOU, sir! Oh, THANK YOU, sir!
+1010|The [b]head cook[/b] has provisions, fried fish and [b]kitchen duty[/b] for you.
+1011|Kitchen duty: serve the feast
+1012|Take something to eat
+1013|Have a fish fried (%d with you)
+1014|Tilly, the head cook
+1015|Two pot holders, zero doubts.
+1016|A piece of bread, perhaps. If there's any left over.
+1017|Nine elves bring three pies, half a ham and a cake with candles. It's nobody's birthday.
+1018|They fill his pockets. Then his hat. Then a second hat.
+1019|When he says no, two of them cry. When he says yes, they all cry.
+1020|I said BREAD.
+1021|That's more than I gave my sister for her wed… never mind. Thanks.
+1022|Don't cry! I'm eating it! I'm EATING it!
+1023|Full up. Your life is topped up again.
+1024|A FISH! Did sir catch it himself, sir? With his own hands, sir?
+1025|With a rod. And two hours of drizzle.
+1026|It sizzles, it smells wonderful, and suddenly Mrs. Norris is on the table. Nobody saw her jump.
+1027|Butter, lemon, a sprig of dill. Mrs. Norris has never sat up so straight.
+1028|MEOW.
+1029|Fifty-fifty. … Yes, all right. YOU get the bigger one.
+1030|You can smell it all over the castle
+1031|Does sir know how many potatoes that is, sir? In ONE day?
+1032|Nor does Tilly, sir. Tilly stops at nine hundred and cries a little.
+1033|And you don't get any money at all?
+1034|MONEY? Sir! There are CHILDREN present!
+1035|I hardly get any either.
+1036|Sir is almost an elf, sir!
+1037|Take that back. … You take that back.
+1038|Which one of you straightened my mop? Last Tuesday?
+1039|It was crooked, sir.
+1040|It was CORRECTLY crooked.
+1041|Peeves was here, sir. Peeves threw the pudding, sir.
+1042|And?
+1043|We threw it back, sir. With the bowl, sir.
+1044|Tilly. Of all of them I like you best.
+1045|Why are four of those pots hanging crooked, anyway?
+1046|Tilly thought sir would never notice, sir.
+1047|I notice EVERYTHING.
+1048|Then sir has also noticed the sock on his back, sir.
+1049|In the battle we all went up, sir. With the big knives, sir.
+1050|I saw. One of you stabbed a Death Eater in the calf.
+1051|That was Tilly, sir. It was the filleting knife, sir. Tilly washed it up afterwards.
+1052|Argus Filch, sir! Dobby is a FREE elf and gets PAID, sir! One Galleon a week!
+1053|A GALLEON?! I get … hang on. A whole one?
+1054|Dumbledore offered ten, sir. Dobby beat him down, sir!
+1055|Beat him d… Sit down. You're never talking to the boss again before I'VE talked to him.
+1056|Dobby wears all the hats, sir! The young miss knits them for the elves, but the others don't want them, sir.
+1057|How many have you got on?
+1058|One, sir. The other twenty-seven are underneath, sir.
+1059|Does Argus Filch, sir, have an odd sock to spare, sir?
+1060|I have ONLY odd socks.
+1061|Then Argus Filch, sir, is the richest man Dobby knows, sir.
+1062|You clean the common room at night. Upstairs. At the Gryffindors'.
+1063|Yes, sir! All alone, sir!
+1064|Well? What does it look like?
+1065|Bad, sir.
+1066|… Tell me everything. Slowly.
+1067|Winky does not drink, sir. Winky … HIC … only decants, sir. From the bottle into Winky.
+1068|Butterbeer. No human being gets drunk on that.
+1069|Winky is not a … HIC … human being, sir.
+1070|… Point to you.
+1071|They SACKED Winky, sir! After all those years!
+1072|They've tried to throw me out, too. Four times.
+1073|And what did sir do?
+1074|Stayed. Nobody noticed.
+1075|Dobby is a bad elf, sir. Dobby has … HOLIDAYS.
+1076|I had a holiday once.
+1077|Was it bad, sir?
+1078|There was sand in the bed.
+1079|Seven knitted hats, none of them straight. Next to them a candle and a single sock. The candle burns every evening, says Tilly. Nobody admits to lighting it.
+1080|He asked me once if I had a sock to spare.
+1081|Should have given him a PAIR.
+1082|… Yes. Still burning. Good.
+1083|There's a second sock next to it now.
+1084|Hand-knitted. By the Granger girl. She meant to free the elves with them. IN SECRET.
+1085|One of them looks like a bladder with a bobble.
+1086|Please don't hold it in Tilly's direction, sir.
+1087|Circular motion. From the inside out. … Good. VERY good. Carry on.
+1088|Four hundred plates. And he HUMS while he does it.
+1089|I could stand here for hours … what? No, I've got dust in my eye.
+1090|There's no more. She's had four already.
+1091|Oh! Her ladyship! Salmon, madam? Or perhaps some salmon?
+1092|Mrs. Norris is addressed as “her ladyship”. She finds that appropriate.
+1093|Gustav Wobbletooth
+1094|Mafalda Turnipseed
+1095|Mr. Pringle (caretaker, retd.)
+1096|Ignatius Crook
+1097|=
+1098|Agatha Bouncefield, champion 1963
+1099|=
+1100|=
+1101|=
+1102|=
+1103|Furnunculus!
+1104|=
+1105|=
+1106|=
+1107|=
+1108|Duelling Club (broom cupboard)
+1109|Duelling Club\nfor Squibs\nTraining daily!
+1110|DUELLING CLUB FOR SQUIBS\nLeague table\n\n
+1111|Duelling Club for Squibs. Chairman, treasurer, secretary and only active member: me.
+1112|A bouncy ball, a wall, a dustbin lid for an opponent. That's all a true duellist needs.
+1113|[b]%s / %s / %s[/b] = lane left/middle/right · [b]hold[/b] = block · [b]press at the last moment[/b] = catch, then throw it back with %s/%s/%s (not at the lid!) · [b]%s[/b] = duck under high balls · hold the mouse button = block · [b]E[/b] = stop
+1114|[center][b]Points %d[/b]%s   ·   Combo %d   ·   Misses %s[/center]
+1115|Ducked!
+1116|Right on the head!
+1117|Blocked
+1118|Caught!
+1119|Parried!
+1120|=
+1121|HIT!
+1122|=
+1123|Impossible!
+1124|My hair!
+1125|I'm telling my father!
+1126|=
+1127|Ouch. … Nobody saw that.
+1128|The bouncy ball. In the face. Like every time.
+1129|I had it. I nearly had it.
+1130|%s challenges you!
+1134|Points: [b]%d[/b]   ·   best combo: %d   ·   high score: %d\nRank [b]%d[/b] of %d
+1135|Round over
+1136|Overtook %d %s in the league table
+1137|place
+1138|places
+1139|First place. Ahead of Agatha Bouncefield. Ahead of Mrs. Figg. Ahead of EVERYONE.
+1140|The Golden Bouncy Ball is mine. It's going in the office. Next to the bed. Where I can see it.
+1141|[b]Golden Bouncy Ball[/b]: when a cheeky student throws litter or Dungbombs, you can catch it with [b]E[/b].
+1142|Twelve cauldrons. Eleven of them green. One of them screaming.
+1143|A teapot with a tail. Or a cat with a lid.
+1144|Flitwick is standing on his books. The books have given up.
+1145|Everyone's asleep. So is the teacher. And he's dead.
+1146|Muggle Studies
+1147|They're marvelling at a plug. For thirty minutes.
+1148|A new name on the sign every year. I only write it in chalk these days.
+1149|Peep through the keyhole
+1150|QUIET! EXAM
+1151|Girls' toilet\n(Out of order. Since 1943.)
+1152|Classrooms
+1153|Prefect
+1154|Head Boy
+1155|=
+1156|=
+1157|=
+1158|=
+1159|=
+1160|Service to the School:\nTom V. Riddle · 1943
+1161|Read the roll of honour
+1162|Look at the House Cup
+1163|Four stones, four houses. There was no room left for the Caretaker House.
+1164|A hundred and twenty fingerprints. I know them all by name.
+1165|Once a year somebody lifts it up. The other three hundred and sixty-four times I lift it up. To dust.
+1166|A. Filch · Polish
+1167|[b]Polished five times![/b] Filch screws his own little plate onto the roll of honour: “A. Filch · Polish”.
+1168|His name is on the roll of honour now. Screwed on by himself.
+1169|Riddle. Evans. Potter. Weasley. Weasley. … And there, right at the bottom: “A. Filch · Polish”.
+1170|The nicest of them all. And the ONLY one without fingerprints.
+1171|Riddle. Evans. Potter. Weasley. And ANOTHER Weasley. And who polished them all? Doesn't say.
+1172|There's one little plate free at the bottom. If I polish here %s more, I'll screw myself on.
+1173|To the classrooms
+1174|Into the girls' toilet
+1175|Chocolate pudding
+1176|Mushy peas
+1177|Tomato sauce
+1178|Custard
+1179|The Forbidden Forest is forbidden. Hence the name. Anyone who tries it all the same may gather herbs with Mr. Filch at night.
+1180|Mr. Filch asks me to remind you: exploding bonbons, boomerangs and Fizzing Whizzbees are forbidden in the corridors. The list is on his office door. It has 437 items.
+1181|The Duelling Club for … um … non-wizards is looking for new members. Bring a bouncy ball.
+1182|Anyone who sticks chewing gum under the Quidditch Cup in the trophy room will scrape it off personally. With their tongue. Says Mr. Filch.
+1183|The toilet on the first floor remains closed. Moaning Myrtle has been crying again. A lot.
+1184|And now, a few words: Nitwit! Blubber! Oddment! Tweak! Thank you.
+1185|Please do not feed Mrs. Norris. And please do not kick Mrs. Norris either. Both have been observed.
+1186|A student has asked whether earwax-flavoured Bertie Bott's beans can be returned. No.
+1187|Before we turn to the pudding, a few announcements.
+1188|The governors will meet in %d days. It concerns a certain cat. I ask for … benevolent thoughts.
+1189|(quietly) I say, the pile of letters for the cat is taller than Hagrid by now.
+1190|Peeves has stolen a cat's collar. Whoever finds it, please give it to Mr. Filch. Before he … cries.
+1191|(mutters) There are ingredients missing from my stores again. I shall find out who it was.
+1192|And please stop throwing Dungbombs at Mr. Filch's door. He only has the one.
+1193|Oh, and: Mr. Filch has confiscated %d things this week. Applause!
+1194|Professor Dumbledore always said something nonsensical at this point. I have practised.
+1195|Nitwit. Blubber. Oddment. Tweak.
+1196|… The last one was right.
+1197|Thank you, Argus. Enjoy your meal.
+1198|Great Hall
+1199|Dinner
+1200|The caretaker is standing by the wall. As always. With his mop.
+1201|No pudding on the ceiling. No peas in the armour. A good evening.
+1202|Hey George …
+1203|Hey …
+1204| that pudding there. It looks as if it wants to fly.
+1205|Who are we to stand in its way?
+1206|NO. Don't you dare. DON'T YOU DARE—
+1207|FOOD FIGHT!
+1208|Mop up all [b]%d stains[/b] before the pudding dries! Dodge the flying food.
+1209|Food fight! Stains: [b]%d/%d[/b] · %d s left
+1210|Remarkable, Argus. The Hall is gleaming. %s – detention. With Mr. Filch.
+1211|=
+1212|And you at the back
+1213|With pleasure, Professor. WITH PLEASURE.
+1214|Hall cleaned
+1215|The Great Hall is sparkling again
+1216|Food fight mopped up – McGonagall is impressed
+1217|The pudding … has … dried on. I'll never get that off.
+1218|Cleaned a bit at least
+1219|The Hall is still sticky
+1220|“Did you see Filch? Covered in pudding!”
+1221|Mop up %s
+1222|YUCK!
+1223|Pudding! In my EAR!
+1224|I can't see! I can't see a THING!
+1225|That's DETENTION! For EVERYONE!
+1226|You little dungbeetles!
+1227|Velvet paws
+1228|Mrs. Norris now sneaks much faster.
+1229|Coiled spring
+1230|Mrs. Norris now jumps higher.
+1231|Flying start
+1232|Mrs. Norris now runs even faster.
+1233|For ME? … You shouldn't have, my sweet.
+1234|Fresh. Still warm. You know what I like.
+1235|That goes in the files. As evidence. In oil.
+1236|Another one. Other people get flowers.
+1237|Put it … yes, on the shoe. As always.
+1238|Good cat. BEST cat. Did anybody hear that?
+1239|Give Filch the mouse
+1240|Mice in the corridor
+1241|for Mrs. Norris: %s to go
+1242|Only for Mrs. Norris [Q]: sneak up and pounce. If you run, you have to be faster than the mouse. Then bring the catch to Filch. Given away so far: %d.
+1243|%d until “%s”
+1244|more mice, more love
+1245|A mouse! [b]Sneak (C)[/b], get close and pounce with [b]Space[/b]. Then bring the catch to Filch.
+1246|=
+1247|*stares at the hole*
+1248|Tomorrow. TOMORROW.
+1249|[b]Got it![/b] Bring it to Filch.
+1250|Mouse no. %d · %s
+1251|A Gryffindor with friends
+1252|Somebody with very small shoes
+1253|A Hufflepuff with a guilty conscience
+1254|Three Ravenclaws (with a plan)
+1255|The Weasleys. Who else
+1256|My DOOR! Who was that?!
+1257|Somebody was here. I can SMELL it. Peppermint.
+1258|Everything on the floor. EVERYTHING. Like that lot in the dormitory!
+1259|Burglars! In MY office! Upside down! By the ankles!
+1260|Scratches on the lock. Ha! Hard luck!
+1261|There's an eyebrow stuck to the lock. Thank you, Flitwick.
+1262|%d Sickles from the coffee tin
+1263|nothing. Not even that. Insulting
+1264|Break-in: %s. Gone: %s.
+1265|[b]Break-in![/b] Missing: %s.\n[font_size=18]Tidy up the mess – maybe they lost something.[/font_size]
+1266|Tidy up
+1267|Aha! Lost! It's mine now.
+1268|Tidied up. The burglars lost something: [b]%s[/b].
+1269|There. As if nothing had happened. I know all the same.
+1270|Flitwick's charmed lock (filing cabinet) keeps every burglar out – for a week.
+1271|Mrrreow!
+1272|*purr*
+1273|Mrs. Norris returns to Filch.
+1274|Ground floor
+1275|Dungeons, corridor, kitchen
+1276|1st landing
+1277|Library, broom cupboard
+1278|North gallery
+1279|Dormitory, west stairs
+1280|Tower gallery
+1281|Eagle, east stairs to the Fat Lady
+1282|Staff only
+1283|I'd rather walk
+1284|Maximum load: one caretaker, one cat, one bucket.
+1285|I'll have to oil that.
+1286|One of these days it'll get stuck. But not today.
+1287|The students can WALK.
+1288|Got you! In the castle at night!
+1289|Stop right there! Where are we off to so late, hm?
+1290|Caught! That's detention.
+1291|Well, who have we here?
+1292|Curfew! Ever heard of it?
+1293|I only wanted … the loo!
+1294|Oh no. Not Filch.
+1295|I got lost, honestly!
+1296|Please, not the chains!
+1297|FILCH! Let's get out of here!
+1298|The lantern – run!
+1299|He's coming!
+1300|Oh no, oh no!
+1301|Hey! That's MY Cloak!
+1302|How did you see me?!
+1303|That stupid cat!
+1304| (Invisibility Cloak)
+1305|Pull off the Invisibility Cloak!
+1306|An INVISIBILITY CLOAK! Confiscated!
+1307|Caught a sneak under an Invisibility Cloak
+1308|Caught students after curfew
+1309|Er – left? RIGHT!
+1310|My shoe!
+1311|How do I get out of here?!
+1312|Mrrreow?! (There's somebody there!)
+1313|Heeheehee! Come on then, Filchy!
+1314|Too slow, Grandpa!
+1315|The little bell rings so nicely! JINGLE-JINGLE!
+1316|Catch me then, you Squib!
+1317|Peevesy is INVINCIBLE!
+1318|OW! Just you wait!
+1319|Hey! Hands off!
+1320|Unfair! You've got arms!
+1321|I'm telling the Bloody Baron!
+1322|=
+1323|The collar is gone!
+1324|Peeves has stolen Mrs. Norris' collar with the bell and barricaded himself in at the top of the staircase (north gallery).
+1325|Confront Peeves: give back that collar!
+1326|Heeheehee! Looking for THIS? *jingle-jingle*
+1327|Give that collar back, you see-through snot-nose!
+1328|Come and get it! Catch me four times, then maybe! HEEHEEHEE!
+1329|Catch Peeves: %d / %d
+1330|Grab Peeves!
+1331|*blinks* … Beans? BEANS?! Yuck, bogey flavour!
+1332|Catch Peeves: %d / %d  ·  %d s left
+1333|WATER BOMB!
+1334|Splash time!
+1335|Shower time, Filchy!
+1336|YUCK! Water!
+1337|My COAT!
+1338|You little …!
+1339|HEEHEEHEE! Too slow! Maybe tomorrow, Grandpa!
+1340|Peeves still has the collar. Try again tomorrow (on the staircase, north gallery).
+1341|OW! All right, all right! Here, your stupid little bell!
+1342|And now scram. And don't you dare go near Mrs. Norris again.
+1343|… Respect, Filchy. A bit. A teeny tiny bit. HEEHEE!
+1344|Peeves defeated!
+1345|The collar is back
+1346|Mrs. Norris is jingling again. The whole castle heard about it.
+1347|Peeves defeated – Mrs. Norris' collar recaptured
+1348|“Did you hear? Filch finished off PEEVES!”
+1349|+1 poltergeist slime – ingredient for the third governor potion!
+1350|Yoo-hoo, Weasleys! Up here! Nyah nyah!
+1351|Carrot-tops, carrot-tops, Dungbomb thieves!
+1352|Who stole Peevesy's Dungbombs? YOU did!
+1353|Hey, you two! Your mummy called! Heehee!
+1354|I know a song that gets on everybody's nerves …
+1355|You do the rest, Filchy! Heehee!
+1356|Quick now, little caretaker!
+1357|Peevesy was never here!
+1358|… and FILCHY is OVER THERE, by the way! Heeheehee!
+1359|Oh – psst, Filch is just sneaking up on you! Oops. Heehee!
+1360|Peeves: distract them!
+1361|Psssst! Filchy! Those two carrot-tops stole Peevesy's Dungbombs! MY Dungbombs!
+1362|YOURS? You were throwing them into my courtyard earlier!
+1363|Exactly! Only Peevesy may throw Dungbombs. Peevesy distracts them – and you grab them.
+1364|I don't do deals with poltergeists.
+1365|Suit yourself! … Peevesy's floating around here anyway. In case you change your mind. Heehee!
+1366|Go to [b]Peeves[/b] and press [b]E[/b]: he'll distract the twins for a moment – most of the time, anyway.
+1367|Peevesy's baaack!
+1368|Your calendar says winter. The castle has adapted – it is magical, after all.
+1369|Your calendar says Halloween. There are pumpkins glowing in the corridor. Without a troll this time.
+1370|outside the forbidden third floor
+1371|by the door to the Astronomy Tower
+1372|on the east landing of the staircase
+1373|at the back of the courtyard
+1374|After curfew there are [b]couples[/b] about in the castle. Sneak up on them quietly: sneak, lantern off!
+1375|*giggle*
+1376|=
+1377|Just one more kiss …
+1378|Did you hear something?
+1379|Heehee … not there!
+1380|Giggling %s …
+1381|FILCH! Run!
+1382|They're gone. Too loud, Argus – quieter next time (sneak, lantern off).
+1383|RIGHT! Holding hands after curfew! DETENTION! Both of you!
+1384|We were only … studying Astronomy!
+1385|We … we're just looking for the loo!
+1386|It's not what it looks like!
+1387|Without a telescope?!
+1388|The loo is on the first floor. And there's no snogging in there!
+1389|It is EXACTLY what it looks like!
+1390|Caught a couple after curfew
+1391|“Filch caught us snogging. I'm dying.”
+1392|McGonagall pays a bounty. Unofficially.
+1393|There's a [b]snowball fight[/b] going on out in the grounds. That's against the school rules. Somewhere.
+1394|End the snowball fight: grab all [b]4 throwers[/b]!
+1395|All right, all right!
+1396|Ow, my ear!
+1397|It was HIM! Not me!
+1398|COLD! COLD!
+1399|Down my COLLAR! You beasts!
+1400|That's detention until CHRISTMAS!
+1401|Mrs. Norris, BITE THEM!
+1402|Snowball fight over
+1403|Filch looks like a snowman
+1404|Got all four. But %d hits. The students will be talking about it for years.
+1405|“Did you see Filch? A SNOWMAN with a lantern!”
+1406|Ended the snowball fight. Took only %d hits.
+1407|Order in the grounds
+1408|A Sickle fine per thrower … for me
+1409|Purr at the invisible thing
+1410|A Thestral
+1411|A bony, winged horse. Filch sees: nothing. Mrs. Norris sees: a new friend.\nA tail hair sticks to her. They pay well for that at the boathouse.
+1412|Mrs. Norris is staring at something big. Filch sees … nothing there.

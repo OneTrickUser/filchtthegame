@@ -1,0 +1,412 @@
+1|Pepperup Potion
+2|warms you from the inside, steam from the ears is normal
+3|Shrinking Solution
+4|makes small what has grown too big
+5|Dittany salve
+6|against anything that itches, burns or blossoms
+7|Draught of Dreamless Sleep
+8|brings anyone down
+9|Skele-Gro
+10|makes bones grow back, and tastes like it
+11|Fell into the lake. In February. On purpose. Teeth chattering in time.
+12|Blue. Like my cleaning rag. At least that lies still.
+13|I-I'm WARM! Why are my ears whistling?
+14|Wanted to know whether a snowman gets cold. Stood next to one. For four hours.
+15|Well? Does it?
+16|It does NOT, sir! But I do!
+17|Practised a Freezing Spell. In front of the mirror.
+18|He hit the target, at any rate.
+19|I won, didn't I?
+20|Engorgement Charm. Meant for his neighbour. The pillowcase no longer fits.
+21|So much head. And so little in it.
+22|Oh. Now the top mark in Transfiguration is gone again too.
+23|Ate a bean flavoured “hot-air balloon”. Two, to be on the safe side.
+24|Two. To be on the SAFE SIDE.
+25|Does the hat fit again? It FITS!
+26|Itching powder in the nightshirt. Own powder, wrong nightshirt.
+27|Justice. This is what it looks like. Red with spots.
+28|It's stopped itching! Can I have my powder back?
+29|Bitten by a teapot. Several times. It was in the right.
+30|My teapot never did that. Then again, I never asked it.
+31|Thank you, sir. Could you tell the teapot I'm sorry?
+32|Hover Charm. Can't find the way down and hasn't stopped talking since yesterday.
+33|Down here! A bed is for LYING in!
+34|… and then I … (snores)
+35|Overexcited. Eleven Chocolate Frogs, one Tickling Charm. Found on the ceiling.
+36|And I get to scrub the footprints off the ceiling. Naturally.
+37|I'm not even … (snores)
+38|All bones gone. A friend “only meant to remove the splinter”.
+39|You could slide him under the door.
+40|I've got ELBOWS again! Ow. I've got elbows again.
+41|Missed the stairs. And his wand. Briefly consisted entirely of blancmange.
+42|Vanilla?
+43|Ow! OW! That's good, isn't it? That it hurts?
+44|Now he's meowing. That was wrong.
+45|The pillow is purple now. So is the child.
+46|Hiccups. With soap bubbles.
+47|He smells of Hagrid now. That was wrong.
+48|The boy by the window
+49|The girl with the plait
+50|The little one
+51|The blond one
+52|Hospital wing
+53|Night's rest in the hospital wing. Madam Pomfrey can hear a flea cough.
+54|Rounds in the hospital wing
+55|8 Sickles (daily), students like it
+56|Madam Pomfrey is on her own with four jinxed children. Read the chart at the foot of the bed, fetch the right medicine from the cabinet, spoon it in. The hospital wing is on the staircase, 1st floor, west gallery.
+57|\n[i]By day only. At night it's quiet there.[/i]
+58|Madam Pomfrey: done!
+59|Talk to Madam Pomfrey
+60|Fetch medicine
+61|Fetch a different medicine
+62|Give %s
+63|Read the chart
+65|Do I have to get up already?
+66|It's better here than in Potions.
+67|Madam Pomfrey says you're not really like that. Is that true?
+68|(snores)
+69|Chart: “%s”
+70|If you want to help, report to Madam Pomfrey first.
+71|All four treated. Back to Madam Pomfrey.
+72|BLEEEURGH!
+73|The medicine cabinet
+74|Madam Pomfrey's handwriting. Every label ends in an exclamation mark.
+75|%d children to go, Argus! And do NOT smile while you do it. It frightens them.
+76|First read, then spoon! In THAT order!
+77|The cabinet is at the back on the left. And no drinking any of it!
+78|Help with the rounds
+79|Get patched up
+80|Just talk
+81|She looks at Filch as if he were a stain on a sheet.
+82|Argus! Show me your hands. … Wash. … Again. … With SOAP.
+83|That IS soap.
+84|Four children, one matron. Read the chart at the foot of the bed, fetch the medicine from the cabinet, and no remarks.
+85|No remarks. … NONE?
+86|One per child at most.
+87|Four new ones. Don't ask what they did with the bucket.
+88|A full house again. Wash your hands!
+89|It was Potions. It's always Potions.
+90|Read the chart at the foot of the bed, fetch the medicine from the [b]cabinet at the back on the left[/b] and give it. The wrong medicine costs you pay.
+91|Who did that?
+92|The stairs. A ball. A child. Take your pick.
+93|Mouth open. … It doesn't taste nice. It's not SUPPOSED to taste nice.
+94|Yuck. … My KNEE! My knee is YOUNG again!
+95|Do you know how many beds I had in September? Eight. Do you know how many children?
+96|Too many. It's always too many.
+97|At last, somebody who understands me.
+98|You ought to have a check-up again, Argus.
+99|There's nothing wrong with me.
+100|They all say that. Then an ear falls off.
+101|Have you got anything against children?
+102|No. Only against what they do to each other.
+103|I meant in bottles.
+104|There is no coughing, no running and no dying in here. In that order.
+105|May I HANG THAT UP? In every corridor?
+106|Not a single mistake. Argus, you have a knack for this.
+107|Don't tell anyone.
+108|Everyone's alive. One smells funny. I call that a good day.
+109|Next time READ the chart before you use it as a coaster.
+110|Nobody bit me, all the same.
+111|Rounds
+112|Four children are telling everyone Filch has gentle hands
+113|Four children are whole again. More or less
+114|Madam Pomfrey praises Filch. Quietly
+115|What's that lying there?
+116|A toilet seat. With a BOW on. “Get well soon, love from F. and G.”
+117|That's from the third floor! I've been looking for that since OCTOBER! I had to STAND for a week!
+118|Toilet seat recovered
+119|Smoke over Hagrid's hut
+120|Norbert has bolted
+121|Draco Malfoy wants to tell tales
+122|Midnight on the Astronomy Tower
+123|Curiosity
+124|12 Sickles, Hagrid's gratitude
+125|HE wanted 5 Sickles
+126|20 Sickles, standing with the teachers
+127|It's April, the sun is shining, and Hagrid's chimney is smoking like January. Curtains drawn. Something's not right. Go there by day and peek through the window.
+128|Hagrid's … pet is gone. It's black, has wings and a bad temper. By Hagrid's door there's a bucket of brandy and chicken blood: sneak up [C], put the bucket down, keep your distance, wait. And carry the sleeper back.
+129|Young Malfoy is lounging about in the corridor, grinning. He knows something. Talk to him by day.
+130|Tonight two students want to take a crate up the Astronomy Tower. Go to the third floor at night, by the tower door. Lantern off, don't move, and when they're close enough: GRAB.
+131|Hagrid's dog is in Romania now. “Dog”.
+132|\n[i]Not until tomorrow.[/i]
+133|\n[i]By day only.[/i]
+134|\n[i]Only once it's night.[/i]
+135|Peek through the window
+136|Take the bucket of brandy and chicken blood
+137|Put the bucket down
+138|Take the bucket back
+139|Pick Norbert up
+140|Hand Norbert over
+141|Speak to Draco Malfoy
+142|Listen at the tower door
+143|Curtains drawn. But not ALL the way. Amateur.
+144|Hot as a boiler room in there. And there, in the fire. In the pot.
+145|An egg. A GIANT egg. Who has that for breakfast?
+146|(inside) Well, me little 'un? Warm enough, are yeh? Mummy's here …
+147|“Mummy”.
+148|Argus! What're yeh doin' here? I was jus' … airin' the place.
+149|You've got a pot with an egg on the fire. And you were SINGING to it.
+150|Tha's an … ostrich egg. From the butcher. Won it. Playin' cards. Off a stranger with a hood.
+151|It's black. And it just KNOCKED.
+152|Please, Argus. He's got nobody else. He's a Norwegian … Ostrich.
+153|What does Filch do?
+154|Keep quiet. For now.
+155|Tell McGonagall.
+156|Banned since 1709. But he sang the egg a song.
+157|I didn't see a thing. The pane was dirty. And that's YOUR fault.
+158|Yeh're a good 'un, Argus. I've always said so. Well, I said it once.
+159|Hagrid owes Filch one
+160|I'm reporting this. Article 3. And 4. And all the others.
+161|An' what're yeh goin' ter say? “Hagrid's got an egg”?
+162|… I'll say “a BIG egg”.
+163|McGonagall notes down: “Egg. Big.” And sighs.
+164|The egg knocked. Look in again tomorrow.
+165|Brandy with chicken blood. Smells like the staff Christmas party.
+166|Sneak [C] until Norbert is no more than ten steps away. Put the bucket down and back off.
+167|There. And now I'm a bush.
+168|Come back here, you … handbag!
+169|It FLIES! Since when does it fly?!
+170|Taking off the shoes would have been better.
+171|Norbert breathed fire
+172|My EYEBROWS!
+173|He's asleep. Like a baby. A baby that REEKS OF BRANDY.
+174|*hic*
+175|Not in my HAIR!
+176|*hic* … That was him. Not me.
+177|Come on, you little cigarette lighter. Back to Mummy.
+178|NORBERT! Me little 'un! Mummy's been so WORRIED!
+179|He breathed fire. On ME. And then he snuggled up to me. I don't know which was worse.
+180|He's growin' so fast, Argus. Three weeks, an' he's as long as the hut. Charlie Weasley's takin' him. In Romania. Saturday.
+181|Saturday. Aha. And how's he going to get there?
+182|I … shouldn' have said that.
+183|Norbert brought back
+184|Hagrid is writing the governors a letter. With tear stains.
+185|Hagrid tells everyone how gentle Filch is with animals
+186|Mr. Filch. I might know something. About Potter. It costs five Sickles.
+187|In a minute it'll cost you five hours of trophies. With your TONGUE.
+188|All right, all right! Saturday, midnight. The tallest tower. Potter and Granger. With a crate. And in the crate …
+189|… is an ostrich.
+190|A what?
+191|Midnight, you say. And how do YOU know what goes on up the towers at midnight, Malfoy?
+192|Tonight by the tower door on the third floor.\n[font_size=18]Lantern off. Don't move.[/font_size]
+193|They're up there. I can hear it. Two pairs of feet. And something that scratches and burps.
+194|Now just stand here. In the dark. Like the old days. My second-favourite pastime.
+195|Lantern off [L] and stand still, anywhere on the gallery. As soon as they're close: [E].
+196|GRAB!
+197|You left your post. Back to the tower door.
+198|He's gone! We did it!
+199|Harry … have you got the Cloak?
+200|I left it up th— Oh no.
+201|=
+202|There's a LIGHT! Run!
+203|Gone. GONE! … Just you wait. You forgot something up there. You'll be back.
+204|Lie in wait again
+205|Well, well, well. We ARE in trouble.
+206|We were … looking at the stars.
+207|It's CLOUDY, Potter.
+208|Theoretically. We were looking at them theoretically.
+209|Ha! I TOLD you so, Mr. Filch!
+210|You did. And now tell me what time it is.
+211|Twelve o'clock … oh.
+212|Three. THREE at once! Mrs. Norris, fetch the good notebook!
+213|McGonagall is about to ask: “What were they doing up there?”
+214|“Stargazing. Theoretically.”
+215|“Shipping a dragon. Hagrid's.”
+216|Hagrid cried all evening. You could hear it down by the lake.
+217|Fifty points. EACH. And detention. Mr. Filch, what were those three doing up there?
+218|Stars, Professor. They wanted to look at the stars.
+219|In the rain?
+220|Kids today. No sense at all.
+221|Hagrid heard what Filch did NOT say
+222|A DRAGON, Professor! In a crate! From Hagrid's hut!
+223|A dragon. Of course, Argus. Go to bed.
+224|But … he burned off my EYEBROWS …!
+225|McGonagall doesn't believe a word
+226|Three students, one night, a hundred and fifty points
+227|Record: a hundred and fifty points in one night
+228|Gryffindor is not amused. Neither is Slytherin.
+229|[b]Norbert is in Romania.[/b] Hagrid now waves whenever he sees Filch. With both arms.
+230|[b]Norbert is in Romania.[/b] And Filch's eyebrows are growing back.
+231|Classroom corridor
+232|Unused classroom
+233|Empty classroom
+234|Stuck. Since 1974. Nothing but dust behind it anyway.
+235|Back to the corridor
+236|ERISED STRA EHRU OYT UBE CAFRU OYT ON WOHSI
+237|The mirror
+238|Something you can't buy
+239|In the classroom corridor, right at the back on the left, a door has been stuck since 1974. Today it isn't stuck. And the dust in front of it is GONE. Nobody mopped that. I'd know.
+240|Behind the sticking door there's a mirror. There was someone in it. A boy. Look again. Just to be sure.
+241|The mirror won't let go of Filch. He's going back tomorrow. Only to dust it. He says.
+242|One more night. Then that's it. Definitely.
+243|The mirror is gone. But the lantern lights up now when you tell it to.
+244|\n[i]He's already been there today. Again tomorrow.[/i]
+245|Pull off the sheet
+246|Look into the mirror
+247|Look at the empty spot
+248|Four marks in the dust. I'm not mopping those up.
+249|He had a cloak on. And it suited him.
+250|Lumos. … Yes. Still works.
+251|A sheet. Just draped about the place. Who's supposed to iron THAT?
+252|A mirror. And it's filthy, too. Well, I'll soon get that …
+253|… Hang on.
+254|There's a boy in there.
+255|Hey! You! Out of there! No entry for …
+256|He copies everything. The head. The hand. He's got … he's got a cloak on.
+257|And a wand. And it's GLOWING.
+258|That's what I looked like. At eleven. Only without all that.
+259|Filch can't get the mirror out of his head.\\n[font_size=18]Come back tomorrow.[/font_size]
+260|He's still there. He's waving. Or am I waving?
+261|Fred and George are mopping. VOLUNTARILY. I must be dreaming.
+262|The broom sweeps by itself. And the cloth wrings ITSELF out.
+263|That's enough. Again tomorrow.
+264|Only to dust it. I'm only here to dust.
+265|… Good evening, Argus.
+266|Mother is standing behind him. She's wearing her good dress. The one from the platform.
+267|She's proud. She never … That's how she looked when it was other children's turn.
+268|And the broom is dancing. All by itself. One wave, and the whole corridor is clean.
+269|… What time is it? It's getting LIGHT.
+270|Filch has forgotten how long he's been standing here.\\n[font_size=18]Mrs. Norris called for him three times. Once more tomorrow. One last time.[/font_size]
+271|Good evening, Argus. Good evening, Mother.
+272|Back at work, Argus?
+273|PROFESSOR! I … I'm dusting. The frame. Nothing but curlicues.
+274|For three nights now. A thorough man.
+275|This mirror does not show a face. It shows what the heart desires most. Some have starved in front of it.
+276|And what do YOU see in it?
+277|Myself. With a pair of thick woollen socks. People will insist on giving me books.
+278|Tomorrow it will be moved to a new home. I ask you not to go looking for it.
+279|He can do magic, Professor. The boy. He just says “Lumos”, and it gets light.
+280|That boy had a wand, Argus. But did he ever bring a cat in from the rain? It does not do to dwell on dreams and forget to live.
+281|Hang the sheet back over it
+282|One more look. Just one.
+283|The boy raises his wand. He's waiting.
+284|Take care, Argus. And wipe your feet.
+285|He's got ME. Somebody has to do the corridor, after all.
+286|One more thing. Your lantern. May I? … There. Now tell it.
+287|Tell it what? … I can't do MAGIC, Professor. You know that.
+288|The lantern doesn't.
+289|… Lumos?
+290|IT'S LIT! Did you SEE that?! Mrs. Norris! Mrs. NORRIS!
+291|Professor? Here. A sock. Lost property. There's only one, but it's thick.
+292|Argus … I don't know what to say. It's wonderful.
+293|Dumbledore is wearing a sock. Just the one.
+294|Dumbledore thinks highly of his caretaker
+295|[b]Lumos![/b] The lantern now obeys Filch and needs only half as much oil.
+296|Run along. At least you don't wear shoes.
+297|A hare. Leaves less dirt than a first-year.
+298|No hopping on the LAWN!
+299|I wouldn't mind those ears. I'd hear them all the way from Hogsmeade.
+300|The fox. Comes, looks, leaves. If only students were like that.
+301|Don't you dare touch my dustbins. … Oh, all right. ONE of them.
+302|Red, cheeky and out at night. A Weasley.
+303|Doormat “WIPE YOUR FEET”
+304|Only half as much mud in the corridor when it rains, same pay.
+305|Silver bowl for Mrs. Norris
+306|Stands in the corridor. One drink: full breath. (Used to be a chamber pot.)
+307|Dustbin with lettering
+308|Empty once a day: 3 Sickles. The things students throw away!
+309|Prohibition sign for the courtyard
+310|Teachers +3. Students read it out to each other.
+311|Gramophone for the office
+312|Three records. And when nobody's looking: dancing. With the mop.
+313|Banner “Caretaker of the Year”
+314|Standing +4. Self-awarded, self-hung.
+315|Monument: Argus Filch, bronze
+316|Life-size. With mop. With cat. Right in the way.
+317|Waltz for a Mop
+318|Midnight in the Corridor
+319|The Weird Sisters (too slow)
+320|Is that FILCH? On purpose?
+321|The statue is following me with its eyes. The REAL statue.
+322|She's got more teeth than he has.
+323|My father says Dumbledore hasn't got one.
+324|The cat looks good.
+325|Who paid for that?!
+326|I stuck chewing gum on his mop. Shhh.
+327|Decorate the castle
+328|costs Sickles
+329|Doormat, dustbin, banner and a bronze monument: order them at the filing cabinet in the office. What's up stays up. So far %d of %d.
+330|%s – %d Sickles
+331|There's no room for more. The castle is BEAUTIFUL now.
+332|“Fourteen prohibitions on one sign. He's getting better.”
+333|Caretaker of the Year (jury: Filch)
+334|A monument!
+335|Life-size, I said. With the mop. And with HER.
+336|Bronze, my sweet. That'll outlast even the Weasleys.
+337|It stands in the courtyard, to the right of the corridor. In the morning its shadow reaches the gate.
+338|Empty the dustbin
+339|Three Dungbombs. Unused! What a waste.
+340|three Dungbombs
+341|An essay on Mooncalves. Grade: T. Ha.
+342|an essay
+343|Half a sandwich. Still warm.
+344|half a sandwich
+345|Percy's Prefect speech. All forty pages.
+346|forty pages of speech
+347|A student. OUT OF THERE!
+348|a first-year
+349|Dustbin emptied: 
+350|Drink
+351|Full breath. It tastes of silver.
+352|Sound of the sea (souvenir from Dank-on-Sea)
+353|Dance. With the mop.
+354|One more little dance
+355|Turn it off
+356|[i]The horn has a dent. So does the sound.[/i]
+357|You didn't see that.
+358|I used to LEAD. The mop leads better.
+359|One, two, three … one, two … ow. Knee.
+360|The heart feels a little lighter. And the floor is mopped.
+361|Wipe owl droppings off the monument
+362|Of all the heads in this castle.
+363|Potter's owl. She was AIMING.
+364|Hold still. … Yes, I know you're holding still.
+365|The monument is gleaming
+366|WIPE YOUR FEET!\nBoth.
+367|RUBBISH.\nGOES. IN HERE.
+368|Running · Magic · Fanged Frisbees\nWater bombs · Dungbombs · Bombs\nLaughing (loud) · Laughing (quiet) · Grinning\nWalking on the grass · Looking at the grass\nToads off the lead · Weasleys (all)
+369|Offences will be punished with pleasure.  A. Filch
+370|CARETAKER OF THE YEAR
+371|(every year)
+372|=
+373|HE MOPPED.
+374|No touching. Look at your own risk.
+375|First floor
+376|Empty. Except for a sock. A SINGLE one.
+377|A chest full of air. Old air.
+378|Just a note: “Ha ha.” Peeves.
+379|A moth. It looks disappointed.
+380|There we are, then!
+381|Finder's fee. For me. From me.
+382|Nobody's missed that since 1742.
+383|Mine. Caretaker's rights.
+384|Open the chest
+385|OW! It BITES!
+386|A biting chest. Now on the list. Number 438.
+387|In the chest: 
+388|[b]%d Sickles[/b]
+389|[b]a dried forest herb[/b]
+390|[b]a bottle of pumpkin juice[/b] (1987 vintage)
+391|[b]a pick-me-up[/b]
+392|Sir Boomer (bass)
+393|Sir Clatter (tenor)
+394|Dame Hinge (alto)
+395|Sir Squeak (soprano)
+396|Silent Watch
+397|Slow, solemn, hardly any rust. To warm up.
+398|Silent night, nobody's bright,
+399|all asleep, Filch holds the light.
+400|Only Peeves is still throwing a jug,
+401|Mrs. Norris looks daggers, not smug.
+402|Sleep, or it's buckets and mopping!
+403|Sleep, or you'll clean on your own.
+404|O Broomstick
+405|A bit livelier. In three-four time. The knee knows the way.
+406|O broomstick tree, O broomstick tree,
+407|how dusty are the corners!
+408|You do not sweep in summer's glow,
+409|=
+410|=
+411|but also in the winter's snow.
+412|I'll fetch you from your hideouts!
+413|Ode to Soap

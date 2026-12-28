@@ -136,7 +136,7 @@ func _feld(k: Vector2i, nah: bool) -> void:
 	if neu:
 		rng.seed = hash(k) + 3
 		var weit: Array = []
-		for i in int(135 * dichte):
+		for i in int(230 * dichte):
 			var p: Vector3 = ort.call(1.6)
 			if p != Vector3.INF:
 				var s := rng.randf_range(0.8, 1.35)
@@ -150,7 +150,7 @@ func _feld(k: Vector2i, nah: bool) -> void:
 		e.dicht = d
 		rng.seed = hash(k) + 11
 		var l := { "Gras_Kurz": [], "Gras_Lang": [], "Gras_Rispe": [] }
-		for i in int(330 * dichte):
+		for i in int(430 * dichte):
 			var p: Vector3 = ort.call(1.45)
 			if p == Vector3.INF:
 				continue
