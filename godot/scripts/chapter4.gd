@@ -1104,7 +1104,10 @@ func _verhandlung() -> void:
 		["filch", "Der Korb steht BEREIT? Vor dem Urteil? Da ist ja schon ihr Name draufgestickt!"],
 		["lucius", "Reine Höflichkeit."],
 		["filch", "Die Angeklagte plädiert auf … Mau."], ["norris", "Mau."]])
-	var punkte: float = minf(45.0, float(g.ruf.rettung) * 0.45) + (25.0 if g.ruf.verdict_done() else 0.0)
+	var ak := Akte.gericht(g)                   # die Akte Norris: was gestrichen ist, fehlt der Anklage
+	if not ak.is_empty():
+		await _szene(leute, ak)
+	var punkte: float = float(g.ruf.wege.get("akte", {}).get("weg", []).size()) * 2.0 + minf(45.0, float(g.ruf.rettung) * 0.45) + (25.0 if g.ruf.verdict_done() else 0.0)
 	var dran := {}                              # wer schon ausgesagt hat
 	for a in _anklage():
 		await _szene(leute, a.v)

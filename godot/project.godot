@@ -31,3 +31,8 @@ nass={
 "type": "float",
 "value": 0.0
 }
+
+[importer_defaults]
+scene={
+"meshes/create_shadow_meshes": false
+}

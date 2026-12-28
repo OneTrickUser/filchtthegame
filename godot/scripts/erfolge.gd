@@ -21,6 +21,7 @@ const LISTE := [
 	["visite", "Sanfte Hände", "Vier verhexte Kinder verarztet. Freiwillig."],
 	["post", "Porto zahlt Empfänger", "Zehn verirrte Briefe zugestellt. Und einen elften."],
 	["glas3", "Grüner Daumen", "Gewächshaus drei versorgt. Alle Finger noch dran."],
+	["akte", "Aktenvernichter", "Die Akte Norris: sieben Vorwürfe, sieben Gegenbeweise, null übrig."],
 	["falle", "Restlos", "Unter der Falltür aufgeräumt. Professor Quirrell passt in eine Keksdose."],
 	["turban", "Kein Treffer", "Quirrells Turban ist trocken geblieben. Beide Seiten."],
 	["norbert", "Mami", "Einen betrunkenen Drachen nach Hause getragen."],

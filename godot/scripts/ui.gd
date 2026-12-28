@@ -32,6 +32,7 @@ const SPEAKERS := {
 	"draco": ["Draco Malfoy", Color(0.8, 0.85, 0.75)],
 	"lucius": ["Lucius Malfoy (Schulrat)", Color(0.85, 0.85, 0.8)],
 	"troll": ["Troll", Color(0.55, 0.62, 0.42)],
+	"feder": ["Protokollant Kniffel", Color(0.72, 0.62, 0.48)],
 	"turban": ["Eine gedämpfte Stimme", Color(0.62, 0.45, 0.80)],
 	"postbrief": ["Der Brief", Color(0.86, 0.78, 0.60)],
 	"brief": ["Brief vom Schulrat", Color(0.55, 0.8, 0.55)],
