@@ -354,7 +354,9 @@ func _ready() -> void:
 	toast_lbl = rich(24, Color(1, 0.92, 0.7))
 	toast_lbl.add_theme_constant_override("outline_size", 8)
 	toast_lbl.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
-	place(toast_lbl, Control.PRESET_CENTER, -400, -190, 400, -120)
+	toast_lbl.add_theme_stylebox_override("normal", _schleier())
+	toast_lbl.visible = false
+	place(toast_lbl, Control.PRESET_CENTER, -440, -196, 440, -150)
 	full.add_child(toast_lbl)
 	sub_lbl = rich(26, Color(1, 0.97, 0.9))
 	sub_lbl.add_theme_constant_override("outline_size", 9)
@@ -736,6 +738,7 @@ func _process(dt: float) -> void:
 		tip_panel.visible = false
 	if toast_lbl.text != "" and now > toast_until:
 		toast_lbl.text = ""
+		toast_lbl.visible = false
 	if sub_lbl.text != "" and now > sub_until:
 		sub_lbl.text = ""
 
@@ -790,8 +793,26 @@ func subtitle(who: String, t: String, sec := 2.5) -> void:
 	sub_lbl.text = "[center]" + ("[color=#f0c870]%s:[/color] " % who if who != "" else "") + _fix(t) + "[/center]"
 	sub_until = now + sec
 
+# dunkler Streifen, der nach links und rechts ausläuft: Hinweise bleiben lesbar, auch wenn Filch gerade dahinter redet
+func _schleier() -> StyleBoxTexture:
+	var gr := Gradient.new()
+	gr.offsets = PackedFloat32Array([0.0, 0.22, 0.78, 1.0])
+	gr.colors = PackedColorArray([Color(0.05, 0.03, 0.02, 0.0), Color(0.05, 0.03, 0.02, 0.80), Color(0.05, 0.03, 0.02, 0.80), Color(0.05, 0.03, 0.02, 0.0)])
+	var tx := GradientTexture2D.new()
+	tx.gradient = gr
+	tx.width = 256
+	tx.height = 4
+	var sb := StyleBoxTexture.new()
+	sb.texture = tx
+	sb.content_margin_top = 7
+	sb.content_margin_bottom = 9
+	sb.content_margin_left = 20
+	sb.content_margin_right = 20
+	return sb
+
 func toast(t: String, sec := 2.0) -> void:
 	toast_lbl.text = "[center]" + _fix(t) + "[/center]"
+	toast_lbl.visible = t != ""
 	toast_until = now + sec
 
 func set_prompt(t: String, progress := -1.0) -> void:

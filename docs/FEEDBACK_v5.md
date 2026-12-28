@@ -56,7 +56,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 ## D Fehler
 - [x] D1 Wald: am Zaun/Gatter kein Hinweis zum Rausgehen, kommt nicht nah genug ran.
 - [x] D2 Prüfungsruhe: „nebenan“ ist unklar → Flur mit mehreren Unterrichtszimmern. Störer spawnen direkt nach dem Text einfach im Gang.
-- [ ] D3 Lärm: steigt zu schnell; soll NICHT langsam sinken, sondern fester Wert je laufender Lärmquelle. Anzeige im Stil der Leben-/Puste-Balken (darf größer sein). Zu schwer, nur mit Glück zu schaffen.
+- [x] D3 Lärm: steigt zu schnell; soll NICHT langsam sinken, sondern fester Wert je laufender Lärmquelle. Anzeige im Stil der Leben-/Puste-Balken (darf größer sein). Zu schwer, nur mit Glück zu schaffen.
 - [x] D4 Spicker: alle fünf wirklich findbar? User fand 3. Sätze eindeutiger. **Frage des Users: Welche 5 Sätze verraten sie? → beantworten, bis er es hat.**
 - [x] D5 Pokale polieren: steht vor der Tür und poliert. Muss im Zimmer an der Vitrine sein.
 - [x] D6 Fluffy näher am Film: Falltür direkt vor ihm (Pfote liegt halb drauf, darf weg sein, Klappe offen), man muss ganz nah ran; wenn er schnuppert, kurz nicht bewegen.
