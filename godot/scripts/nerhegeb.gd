@@ -134,11 +134,13 @@ func _wunsch_an() -> void:
 		an.deco(Vector3(x + (0.17 if x < 343.0 else -0.17), 0.55, -16.0), Vector3(0.06, 1.1, 16), an.M.wood_dark, wunsch)
 	an.deco(Vector3(343.5, 2.8, -23.0), Vector3(15, 5.6, 0.3), an.M.stone, wunsch)
 	an.deco(Vector3(343.5, 5.7, -16.0), Vector3(15, 0.2, 15), an.M.wood_dark, wunsch)
+	# Wand auf der Spiegelseite: die Kamera schaut durch sie hindurch (Nahgrenze), aber Sonne kommt keine herein
+	an.deco(Vector3(343.5, 2.8, -8.3), Vector3(15, 5.6, 0.2), an.M.stone, wunsch)
 	for x in [339.6, 343.5, 347.4]:
 		p.call("Bogenfenster", Vector3(x, 1.5, -22.84), 0.0, { "scale": 0.72 })
 	for k in 4:
 		p.call("Hallenbanner_" + "grhs"[k], Vector3(341.6 + k * 1.27, 5.2, -22.7), 0.0, { "scale": 0.36 })
-	for l in [[Vector3(343.5, 3.6, -12.2), 3.0, 9.0], [Vector3(341.0, 3.4, -18.0), 2.6, 9.0], [Vector3(346.4, 3.4, -18.0), 2.6, 9.0], [Vector3(343.5, 1.8, -9.4), 0.9, 4.5]]:
+	for l in [[Vector3(343.5, 3.6, -12.2), 1.7, 9.0], [Vector3(341.0, 3.4, -18.0), 1.7, 9.0], [Vector3(346.4, 3.4, -18.0), 1.7, 9.0], [Vector3(343.5, 1.8, -9.4), 0.35, 4.5]]:
 		var ol := OmniLight3D.new()
 		ol.position = l[0]
 		ol.light_color = Color(1.0, 0.80, 0.50)
@@ -151,7 +153,7 @@ func _wunsch_an() -> void:
 	junge.in_hand(stab)
 	var fu := OmniLight3D.new()
 	fu.light_color = Color(0.85, 0.92, 1.0)
-	fu.light_energy = 1.6
+	fu.light_energy = 0.8
 	fu.omni_range = 3.0
 	fu.position = Vector3(0, HdProps.mesh("Zauberstab").get_aabb().end.y, 0)
 	stab.add_child(fu)
@@ -194,7 +196,7 @@ func _wunsch_an() -> void:
 	e2.background_color = Color(0.05, 0.04, 0.03)
 	e2.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e2.ambient_light_color = Color(1.0, 0.84, 0.62)
-	e2.ambient_light_energy = 0.55
+	e2.ambient_light_energy = 0.4
 	e2.tonemap_mode = he.tonemap_mode
 	e2.tonemap_exposure = he.tonemap_exposure
 	e2.tonemap_white = he.tonemap_white
