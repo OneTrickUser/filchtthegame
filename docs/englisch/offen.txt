@@ -1,1332 +1,1242 @@
-## zeit.gd
-1|Gilderoy hat sein eigenes Porträt signiert. Dann hat das Porträt IHN signiert.
-2|Wenigstens sind sie sich einig.
-3|Zwei Schüler, ein fliegendes Auto und ein sehr alter Baum.
-4|Wie geht es dem Baum?
-5|Hören Sie auch manchmal eine Stimme in der Wand, Minerva?
-6|Das ist Argus. Er flucht im Geheimgang.
-7|Lockhart will den Schülern zeigen, wie man Knochen heilt.
-8|Oh. Wie viele Knochen haben wir noch?
-9|Das Mädchenklo ist schon wieder überschwemmt.
-10|Argus weint im ersten Stock. Ich habe ihm ein Taschentuch gebracht. Er hat damit gewischt.
-11|Die Dementoren stehen am Tor, Albus.
-12|Ich weiß. Ich habe ihnen Schokolade angeboten. Sie verstehen keinen Spaß.
-13|Remus ist schon wieder krank.
-14|Ja. Ungefähr einmal im Monat. Kurios.
-15|Sibyll hat meinen Tod vorhergesagt.
-16|Meinen auch. Am Dienstag. Um vier. Ich hatte da Unterricht.
-17|Die Fette Dame weigert sich, in ihr Gemälde zurückzugehen.
-18|Haben wir noch ein dünneres?
-19|Miss Granger war heute in drei Kursen. Gleichzeitig.
-20|Und Mr. Weasley in keinem. Es gleicht sich aus.
-21|Die Durmstrangs haben ihr Schiff im See geparkt.
-22|Hat der Krake einen Strafzettel geschrieben?
-23|Alastor hat Draco Malfoy in ein Frettchen verwandelt!
-24|Ein hübsches?
-25|… Ja. Leider.
-26|Freuen Sie sich auf den Ball, Minerva?
-27|Ich habe geübt. Mit einem Besen. Der Besen hat geführt.
-28|Madame Maximes Pferde trinken nur Whisky.
-29|Hagrid hat sich freiwillig als Vorkoster gemeldet.
-30|Wer hat denn nun Potters Namen in den Kelch geworfen?
-31|Ich habe ihn GANZ RUHIG danach gefragt.
-32|Sie hat schon wieder gehüstelt, Albus.
-33|Ich habe ihr Hustenbonbons hingelegt. Brausende. Seit Montag schwebt sie manchmal.
-34|Erlass Nummer achtundvierzig: Lächeln nur noch mit Formular.
-35|In dreifacher Ausfertigung?
-36|Rosa.
-37|Sie hat meinen Unterricht INSPIZIERT.
-38|Ich habe ihren Stuhl in einen Igel verwandelt. Aus Versehen. Zweimal.
-39|Argus wirkt so glücklich in letzter Zeit.
-40|Ja. Es ist unheimlich.
-41|Wo treffen sich diese Schüler bloß immer?
-42|Welche Schüler? Ich sehe hier nur eine sehr leere Wand.
-43|Horace sammelt schon wieder Schüler.
-44|Solange er sie nicht einklebt.
-45|Ihre Hand, Albus …
-46|Ein Küchenunfall. Ich wollte einen Toast.
-47|Mr. Weasley ist voller Liebestrank und schwärmt für einen Aktenschrank.
-48|Ist es Argus’ Schrank?
-49|Argus ist eifersüchtig.
-50|Wissen Sie, Minerva, ich bereue wenig. Vielleicht die lila Socken.
-51|Die waren wirklich schlimm, Albus.
-52|Geheimnis-Detektoren an jedem Eingang. Heute hat einer bei MIR gepiept.
-53|Katzenminze?
-54|… Kein Wort.
-55|Hagrid, wessen Drache schläft da auf dem Gewächshaus?
-56|Is’ nur’n ganz KLEINER, Frau Direktor.
-57|Der kleine Potter war heut’ im Wald.
-58|Alle.
-59|Neville hat im Unterricht nur EINE Alraune verloren. Er wird besser.
-60|Die sitzt bei mir. Mag Kekse.
-61|Argus is’ immer noch da, hm?
-62|Er geht erst, wenn der Boden sauber ist. Also nie.
-63|Minerva, jemand hat meinen Bücherstapel um ein Buch gekürzt. Ich sehe die Klasse nicht mehr.
-64|Und die Klasse Sie, Filius?
-65|Die hat es noch nicht bemerkt.
-66|Riechen? Ich bin eben den halben Korridor hinuntergerutscht. Herrlich!
-67|Mein Froschchor hat Husten.
-68|Die Schüler oder die Frösche?
-69|Das ist beim Singen schwer zu sagen.
-70|Haben Sie Albus gesehen?
-71|In seinem Büro. Er sortiert Bonbons nach Mut.
-72|Heute sind alle Federn geflogen. Alle! Nur nicht die, die sollten.
-73|Und Mr. Finnigans?
-74|Ist jetzt Asche. Fliegende Asche. Ich habe ihm fünf Punkte gegeben.
-75|Zehn Punkte Abzug, weil er im Gang gerannt ist.
-76|Wovor denn?
-77|Vor Argus.
-78|Dann hätte ich ihm zehn gegeben.
-79|Er hätt’ gewollt, dass wir was essen.
-80|Er hätte gewollt, dass wir PUDDING essen, Hagrid.
-81|Der Boden in der Eingangshalle glänzt wie nie.
-82|Argus wischt seit drei Tagen. Lassen Sie ihn.
-83|Fang hat heut’ Nacht geheult.
-84|Das war Argus.
-85|… Fang auch.
-86|Ich finde überall Zitronendrops. In JEDER Schublade.
-87|Ich ess sie nich’. Ich heb sie auf.
-88|Hast du den Troll gesehen?
-89|Gesehen nicht. Aber gerochen.
-90|Das war Goyle.
-91|Hermine hat einen Troll besiegt!
-92|Mit was?
-93|Mit Ron.
-94|… Als Waffe?
-95|Potter ist im Quidditch-Team. Als Erstklässler!
-96|Mein Vater hätte gern ein Wort dazu.
-97|Dein Vater hat zu allem gern ein Wort.
-98|Was ist eigentlich im dritten Stock?
-99|Der qualvolle Tod.
-100|Und dahinter?
-101|Ich hab im Verbotenen Wald ein Einhorn gesehen.
-102|Echt?
-103|Oder Hagrid im Nachthemd.
-104|Quirrell riecht nach Knoblauch.
-105|Wegen der Vampire.
-106|Es wirkt. Ich halte auch Abstand.
-107|Hast du für Verwandlung gelernt?
-108|Ich hab eine Maus in eine Schnupftabaksdose verwandelt.
-109|Super!
-110|Sie niest.
-111|Noch drei Wochen bis zu den Ferien.
-112|Und dann?
-113|Schlafen. Ohne dass jemand mit der Laterne reinleuchtet.
-114|Hausaufgaben über die Ferien. Zwei Rollen Pergament.
-115|Breit oder lang?
-116|… Du bist ein Genie.
-117|Die Kammer des Schreckens wurde geöffnet!
-118|Von wem?
-119|Keine Ahnung. Aber Filch muss sie putzen.
-120|Lockhart hat mir ein Autogramm gegeben.
-121|Wolltest du eins?
-122|Ich wollte aufs Klo.
-123|Alle Versteinerten haben in einen Spiegel geguckt.
-124|Goyle guckt nie in den Spiegel.
-125|Deshalb lebt der noch.
-126|Ich hab Ohrenschützer für Kräuterkunde. Die rosa Puschel-Dinger.
-127|Die schützen vor Alraunen?
-128|Vor Freunden vor allem.
-129|Ron spuckt Schnecken.
-130|Immer noch?
-131|Er hat ihnen inzwischen Namen gegeben.
-132|Im Mädchenklo wohnt ein Geist.
-133|Und was macht der da?
-134|Heulen. Also eigentlich wie alle.
-135|Black ist ins Schloss eingebrochen. An Halloween!
-136|Und was hat er geklaut?
-137|Nix. Er hat ein Bild verprügelt.
-138|Mein Irrwicht ist meine Oma.
-139|Wovor hast du da Angst?
-140|Vor dem Küssen.
-141|Trelawney sagt, ich sterbe am Donnerstag.
-142|Dann brauchst du die Hausaufgaben für Freitag nicht.
-143|Das ist der erste gute Tag dieses Jahr.
-144|Hermine war gerade in Arithmantik.
-145|Nee, die saß neben mir in Wahrsagen.
-146|Dann hat sie bestimmt eine Schwester.
-147|Die heißt auch Hermine?
-148|Professor Lupin sieht müde aus.
-149|Nur bei Vollmond.
-150|Schläft der bei Licht schlecht?
-151|Wird’s wohl sein.
-152|Hagrids Hippogreif hat Malfoy gekratzt.
-153|Schlimm?
-154|Der Hippogreif hat’s gut überstanden.
-155|Krum hat mich angeguckt!
-156|Du standst vor dem Klo.
-157|TROTZDEM.
-158|Hast du schon wen für den Ball?
-159|Ja. Meinen Cousin.
-160|Er weiß es noch nicht.
-161|Moody hat aus Malfoy ein Frettchen gemacht.
-162|Das war der beste Tag meines Lebens.
-163|Meiner auch. Und ich bin in Slytherin.
-164|Die aus Beauxbatons finden unser Essen zu schwer.
-165|Ich finde deren Taschen zu schwer.
-166|Warum trägst du deren Taschen?
-167|… Sie hat gelächelt.
-168|Potter muss gegen einen Drachen kämpfen!
-169|Und wir?
-170|Zaubertränke.
-171|Ich nehm den Drachen.
-172|Tragen Durmstrangs Pelz auch unter dem Pelz?
-173|Ich frag nicht.
-174|Ich hab gefragt. Ja.
-175|Erlass Nummer 24: keine Gruppen über drei Leute.
-176|Wir sind zwei.
-177|Zähl dich nicht so klein.
-178|*hem hem*
-179|HÖR AUF, ich hab mich fast eingenässt!
-180|Was lernen wir bei Umbridge?
-181|Kapitel eins: Grundlagen für Anfänger.
-182|Und in Kapitel zwei?
-183|Kapitel eins nochmal lesen.
-184|Kommst du heute Abend?
-185|Wohin?
-186|Zu … Häkelclub.
-187|Bring deinen Zauberstab mit.
-188|Die Weasleys haben einen Sumpf in den Gang gezaubert!
-189|Und Filch?
-190|Der fährt die Leute mit dem Boot rüber.
-191|Nimmt der Trinkgeld?
-192|Ihre Teller miauen.
-193|Wessen Teller?
-194|Umbridges. An der Wand. Lauter Katzen.
-195|Mrs. Norris hat bestimmt Hausverbot.
-196|Ich hab heute Felix Felicis getrunken!
-197|Ich bin die Treppe runtergefallen. Aber WEICH.
-198|Ron und Lavender knutschen schon wieder.
-199|Wo?
-200|Überall. Das ist ja das Problem.
-201|Filch hat mich mit so ’nem Stab abgesucht.
-202|Und was hat er gefunden?
-203|Meine Würde. Hat er behalten.
-204|Slughorn hat mich eingeladen!
-205|Hast du berühmte Verwandte?
-206|Mein Onkel saß mal neben einem.
-207|Ich hab Liebestrank in den Keksen gerochen.
-208|Ich liebe Kekse.
-209|Das ist normal.
-210|Montague steckte im Verschwindekabinett fest.
-211|Bis er im Klo wieder rauskam.
-212|Ich hab auch schon solche Tage gehabt.
-213|Mein Papa sagt, Filch war schon zu seiner Zeit alt.
-214|Mein Opa sagt das auch.
-215|Wie alt ist die Katze?!
-216|Ist das DER Mopp?
-217|Aus der Schlacht?
-218|Fass ihn nicht an. Er spürt das.
-219|Professor Longbottom hat eine Schlange geköpft.
-220|Der?! Der hat gestern über einen Kaktus geweint.
-221|Der Kaktus war krank.
-222|James Potter hat schon wieder Nachsitzen.
-223|Bei wem?
-224|Filch.
-225|Was macht man da?
-226|Wischen. Und zuhören.
-227|Mein Vater hatte früher eine Karte vom ganzen Schloss.
-228|Und wo ist die jetzt?
-229|James sagt: „Welche Karte?“
-230|Weißt du noch, wie er immer von Socken geredet hat?
-231|Ich hab ihm welche geschickt. Jedes Jahr.
-232|Ich auch.
-233|Filch hat heute gar nicht geschimpft.
-234|Ich hab extra Matsch reingetragen.
-235|Er hat genickt.
-236|An den Wänden stehen neuerdings Botschaften. Mr. Filch bittet darum, künftig abwaschbare Tinte zu nehmen.
-237|Professor Lockhart verteilt Autogramme. Bitte nehmen Sie eins, sonst hört er nicht auf.
-238|Die Dementoren am Tor sind KEINE Dekoration. Bitte nicht füttern. Vor allem nicht mit Erstklässlern.
-239|Wer einen großen schwarzen Hund sieht: Er ist stubenrein. Mr. Filch hat das überprüft.
-240|Unsere Gäste aus Durmstrang bitten um wärmere Duschen. Unsere Gäste aus Beauxbatons bitten um andere Gäste aus Durmstrang.
-241|Für den Ball gilt: Festumhang, saubere Schuhe, und Mr. Filch ist KEIN Tanzpartner. Er hat gebissen.
-242|Laut Erlass Nummer dreiundvierzig darf ich keine Ansagen mehr machen. Dies ist also keine.
-243|Professor Umbridge erinnert daran, dass Freude nur dienstags erlaubt ist. Heute ist Mittwoch. Haben Sie Geduld.
-244|Mr. Filch untersucht am Eingang jede Eule. Die Eulen haben sich beschwert. Schriftlich.
-245|Scherzartikel von Weasleys Zauberhafte Zauberscherze sind verboten. Ich habe gestern alle getestet. Großartig.
-246|Die Winkelgasse 93 liefert ab sofort nicht mehr an die Schule. Mr. Filch hat die Eule persönlich zurückgeschickt.
-247|Der Brunnen im Hof ist kein Klettergerüst. James Potter, setzen Sie sich.
-248|sechzehn Ganzkörperspiegel für einen gewissen Lehrer
-249|Schokolade, sehr viel Schokolade
-250|ein Turnier, drei Drachen und deren Futter
-251|rosa Farbe
-252|Geheimnis-Detektoren, die bei Katzen piepen
-253|ein neues Schloss, im Wesentlichen
-254|ein gewisser Kelch für ein gewisses Turnier, man muss vorsorgen
-## sternwarte.gd
-255|Der Große Wagen
-256|Fangen wir leicht an. Vier Sterne ein Kasten, drei die Deichsel.
-257|Der Große Eimer
-258|Suppenkelle, 1987 gestohlen
-259|Der Mopp im Schrank
-260|Es ist ein BÄR, Argus. Eigentlich. Aber ich gebe zu … Eimer trifft es besser.
-261|Kassiopeia
-262|Eine eitle Königin. Sieht aus wie ein W.
-263|W wie Weasley
-264|Der kaputte Kleiderbügel
-265|Fünf Reißnägel
-266|Kassiopeia war so eitel, dass man sie an den Himmel gekettet hat.
-267|Orion
-268|Der Jäger. Achten Sie auf die drei Sterne im Gürtel.
-269|Hagrid ohne Bart
-270|Der Mann, der den Gürtel zu hoch trägt
-271|Der Türsteher
-272|Am Himmel jagt er seit dreitausend Jahren. Gefangen hat er nichts. Das kennen Sie ja.
-273|Schwan
-274|Ein großes Kreuz. Er fliegt die Milchstraße hinunter.
-275|Der Wischmopp im Sturzflug
-276|Eule mit Übergewicht
-277|Fensterkreuz, ungeputzt
-278|Früher nannte man ihn einfach „das Huhn“. Da sind Sie in guter Gesellschaft.
-279|Leier
-280|Klein, aber mit einem sehr hellen Stern: der Wega.
-281|Die Maulende Myrte
-282|Das Dauergedudel
-283|Dose mit Bindfaden
-284|Mit so einer Harfe hat Orpheus den dreiköpfigen Hund eingeschläfert. Kommt Ihnen das bekannt vor?
-285|Großer Hund
-286|Er trägt Sirius. Den hellsten Stern von allen.
-287|Fang mit Halsweh
-288|Der Köter, der in die Halle gemacht hat
-289|Schwarzer Hund, Aufenthaltsort unbekannt
-290|Sirius. Ein komischer Name für einen Hund. Finden Sie nicht?
-291|Löwe
-292|Vorn ein Haken wie ein Fragezeichen, hinten ein Dreieck.
-293|Bügeleisen
-294|Gryffindor. Natürlich an der DECKE.
-295|Professor McGonagall schickt jedes Jahr eine Karte, wenn er aufgeht.
-296|Pegasus
-297|Ein großes Quadrat. Und ein Hals, der unten dranhängt.
-298|Fliegender Tisch
-299|Pferd ohne Fahrerlaubnis
-300|Teekanne, abgestellt
-301|Er steht auf dem Kopf. Wie nach der Weihnachtsfeier des Kollegiums.
-302|Zwillinge
-303|Zwei Köpfe, zwei Körper, Hand in Hand.
-304|Fred und George. Aufhängen!
-305|Doppelter Ärger
-306|Zwei Besen im Flur
-307|Man kann die beiden nicht trennen. Ich habe es im Unterricht versucht.
-308|Kleiner Bär
-309|Am Ende der Deichsel sitzt der Polarstern.
-310|Der Kleine Eimer
-311|Probelöffel
-312|Mrs. Norris von hinten
-313|Der Polarstern bleibt immer an seinem Platz. Er ist der Einzige hier, der tut, was man ihm sagt.
-314|Skorpion
-315|Drei Sterne als Kopf, dann ein langer Schwanz mit Stachel.
-316|Fleischerhaken
-317|Snape, von der Seite
-318|Abflussspirale
-319|Orion geht unter, sobald er aufgeht. Die zwei sind seit einem Streit nie wieder im selben Raum gesehen worden.
-320|Der längste von allen. Der Kopf ist ein kleines Viereck.
-321|Gartenschlauch
-322|Weg vom Büro zum Klo
-323|Das war der letzte, Argus. Zwölf von zwölf. Das schafft bei mir sonst nur die halbe Ravenclaw-Klasse.
-324|Stinkbombe am Weg!
-325|Grün. GRÜN! Man riecht es fast bis hier.
-326|Feuerwerk ohne Genehmigung!
-327|Filibusters. Artikel 12. Und 13. Und 14.
-328|Kürbisdieb!
-329|Der ist größer als der Junge selbst!
-330|Verbotener Wald!
-331|Es heißt VERBOTEN. Nicht „Wald mit Fragezeichen“.
-332|Badet im See!
-333|Mit SCHUHEN! Und dann durch MEINEN Flur!
-334|Die Wendeltreppe hinunter
-335|Sterne gucken
-336|5 Sickel je Sternbild
-337|Nachts auf dem Astronomieturm (dritter Stock): Professor Sinistra sucht jemanden mit guten Augen, der Sternbilder nachzeichnet. Benennen darf man sie selbst. Das war ein Fehler. (%d von %d)
-338|Fernaufsicht
-339|3 Sickel je Übeltäter
-340|Tagsüber auf dem Astronomieturm durchs Fernrohr: das ganze Gelände im Blick, und drei Leute, die sich unbeobachtet fühlen.
-341|Sternkarte ansehen
-342|Über die Brüstung schauen
-343|Mit Professor Sinistra reden
-344|Eine Kerze anzünden
-345|Räuspern
-346|ÄHEM.
-347|Wir lernen! Für … Astronomie!
-348|Mit GESCHLOSSENEN AUGEN?
-349|Wir … hören den Sternen zu?
-350|Ins BETT. Jeder in SEINS!
-351|Na? Schön hier oben?
-352|Mr. Filch! Wir haben nur die Sterne gezählt!
-353|Und? Wie viele?
-354|… Zwei?
-355|Zwei STRAFARBEITEN. Raus!
-356|Eine Decke. Zwei Kerzen. Null VERSTAND.
-357|Es ist unser Jahrestag!
-358|Eine Woche.
-359|Das ist kein Jahrestag. Das ist eine ERKÄLTUNG. Runter vom Turm!
-360|Den Astronomieturm geräumt
-361|Turm geräumt
-362|So viele Fenster. Und hinter jedem ist einer WACH.
-363|Von hier oben sieht es fast sauber aus.
-364|Da unten brennt noch Licht bei Hagrid. Wie immer.
-365|Ich hab das alles schon mal gewischt. ALLES.
-366|Von oben sind sie klein. Und trotzdem laut.
-367|Schöner Ausblick. Schade um die Schüler darin.
-368|Hier oben war es.
-369|Fünfundzwanzig Jahre hat er mich gegrüßt. Jeden Morgen. „Guten Morgen, Argus.“ Jeden. Einzelnen. Morgen.
-370|Guten Abend, Professor.
-371|Zitronenbonbon hab ich auch dabei. Eins für mich. Eins … ach, was weiß ich.
-372|Der Wind bläst sie sowieso aus. Dann zünd ich sie eben morgen wieder an.
-373|Mr. Filch. Sie sind aber spät dran.
-374|Ich bin DIENSTLICH hier. Wer hat das FENSTER offen gelassen?
-375|Das ist kein Fenster, Mr. Filch. Das ist der Himmel.
-376|… Dann wird das nie was mit dem Heizen.
-377|Meine Sternkarte muss neu gezeichnet werden. Zwölf Bilder. Die Schüler schlafen dabei ein. Sie sehen aus, als ob Sie nie schlafen.
-378|Und was hab ich davon?
-379|Fünf Sickel je Bild. Und Sie dürfen sie benennen.
-380|Benennen. ICH. Den HIMMEL.
-381|Bitte bereiten Sie mir das nicht zu sehr.
-382|Die Karte hängt jetzt im Klassenzimmer. Heute hat ein Erstklässler den „%s“ auf Anhieb gefunden.
-383|Großen Eimer
-384|Fünf Punkte für den. Aber sagen Sie ihm nicht, von wem.
-385|Für heute genug. Ihre Augen tränen schon.
-386|Zwei Bilder pro Nacht. Sonst sieht man überall Eimer.
-387|Morgen weiter. Die Sterne laufen nicht weg. Na ja. Doch. Aber langsam.
-388|Das ist der WIND.
-389|Ich wische noch eben drüber. Über den Turm. Nicht den Himmel.
-390|Hm.
-391|Das nächste ist: %s. %s
-392|Und wo ist oben?
-393|Ich seh nur Punkte.
-394|Wo IST der Lappen für die Linse?
-395|Einfach durchs Fernrohr schauen, Mr. Filch. Nicht reinsprechen.
-396|Sternbild suchen
-397|In die Sterne schauen
-398|Fernaufsicht (Gelände beobachten)
-399|Durchs Fernrohr schauen
-400|Nichts. Alles grau. Als hätte jemand mit einem dreckigen Lappen über den Himmel gewischt.
-401|Tropfen auf der Linse. Und unten auf dem Boden. Und auf MIR.
-402|[b]%s[/b]\n%s\n\n[i]Such das Bild am Himmel und verbinde die Sterne wie auf der Karte. Es kann gedreht sein.[/i]
-403|[b]Nur gucken[/b]\nKeine Aufgabe. Nur Himmel. Sternschnuppen darf man anklicken.
-404|Schwenken: WASD, Pfeiltasten oder Maus an den Rand   ·   Stern anklicken (oder Enter: der in der Mitte)   ·   Esc: aufhören
-405|Punkte. Lauter PUNKTE. Wie Fliegendreck auf Glas.
-406|Und wie soll es heißen?
-407|[i]Offiziell: %s. Auf der Karte steht künftig, was der Hausmeister sagt.[/i]
-408|Sternbild gezeichnet
-409|Eines noch. Ich habe vorgestern einen neuen Stern entdeckt. Klein, scharf, und er lässt einen nicht aus den Augen.
-410|Er heißt jetzt „Norris“.
-411|Weinen Sie, Mr. Filch?
-412|Mrrau.
-413|Den Himmel neu benannt
-414|Sternkarte: %d von %d
-415|Sternschnuppe
-416|\n\n[i]Ein Wunsch: „%s“[/i]
-417|Weniger Schüler.
-418|Mehr Ketten.
-419|Ein Tag ohne Kaugummi.
-420|Dass sie ewig lebt. Die Katze.
-421|Neue Knie.
-422|Ruhe.
-423|Schwenken: Maus oder WASD   ·   Mausrad: Zoom   ·   Klick / Enter: aufschreiben   ·   Esc: aufhören
-424|Drei Übeltäter auf einen Blick
-425|%d von 3 erwischt
-426|%d× den Falschen aufgeschrieben
-427|[b]Fernaufsicht[/b]\nDrei von neun da unten führen etwas im Schilde.\n\nErwischt: [b]%d von 3[/b]\nZeit: %d s\n\n[i]%s[/i]
-428|Das ist ein Busch.
-429|Da ist niemand. NOCH nicht.
-430|Der steht da nur. Verdächtig. Aber nicht verboten.
-431|Die liest. Ein BUCH. Muss man wohl durchgehen lassen.
-432|Falscher Alarm. Acht Sekunden verloren.
-433|[center][b]Tabula Stellarum Hogwartensis[/b][/center]\n
-434|[i]noch leer[/i]
-435|Vollständig. Und kein einziger davon ist im Lehrbuch.
-436|Eingetragen wird nachts, mit Professor Sinistra.
-437|Die Sternkarte
-438|Zusammenrollen
-439|Der Himmel über Hogwarts, berichtigt von A. Filch
-## wunschraum.gd
-440|Flauschige Ohrenschützer
-441|Rosa. ROSA. Und trotzdem hat sie einer vermisst.
-442|Ein einzelner Socken
-443|Der andere ist in der Wäsche. Seit 1979.
-444|Ein falscher Bart
-445|Bei wem ist der abgefallen? Und warum ist er noch WARM?
-446|Mein alter Hammer
-447|MEIN HAMMER! 1987 verlegt. Ich hab dem Flitwick zwölf Jahre lang misstraut.
-448|Ein Bund Ersatzschlüssel
-449|Neunzehn Schlüssel. Und keiner weiß, wofür. Herrlich.
-450|Ein goldenes Ei
-451|Wenn man's aufmacht, kreischt es. Wie die Zweitklässler.
-452|Ein geknickter Zauberstab
-453|Mit Klebeband. Hab ich auch versucht. Also … bei einem Freund.
-454|Eine Tasse mit Nasenabdruck
-455|Die beißt. Das ist keine Tasse, das ist eine Drittklässlerin.
-456|Ein Globus ohne Australien
-457|Da hat einer Australien rausradiert. Erdkunde ist abgewählt, was?
-458|Ein bissiger Frisbee
-459|Verboten seit 1989. Hat 1989 gebissen.
-460|Ein Trollzahn
-461|Mit Loch. Der hätte öfter putzen sollen. Der ganze Kerl.
-462|Ein sehr stilles Monsterbuch
-463|Schläft. … Leise, meine Süße. Gaaanz leise.
-464|Im Korridor, links, wo NICHTS ist. Dreimal dran vorbeigehen und fest an etwas denken. %s Ich geh nur zufällig dreimal vorbei.
-465|Umbridge hat davon gefaselt. Ich glaub ihr kein Wort.
-466|Der Schulleiter hat mal beim Frühstück erzählt, da sei nachts ein Zimmer voller Nachttöpfe gewesen. Am nächsten Tag war es weg. Ich glaub ihm kein Wort.
-467|\nBester Boden: %d %% in %d Sekunden.
-468|\nDer Brief hängt jetzt im Büro.
-469|Die Wand, an der nichts ist
-470|was man gerade braucht
-471|Ich geh hier nur … auf und ab. Darf man ja wohl.
-472|Nochmal. Sieht ja keiner.
-473|Die Wand räuspert sich. Woran denkst du?
-474|„Wo landet eigentlich alles, was hier je verschwunden ist?“
-475|„Ein Boden. Ein großer, DRECKIGER Boden. Nur für mich.“
-476|„Ich muss mal. Es ist DRINGEND.“
-477|Drei Schritte hin, drei Schritte her. Jetzt fest dran denken.
-478|Da … da war eben noch WAND. Die hab ich selbst verputzt!
-479|Ja, ja. Du hast es gewusst. Du weißt immer alles.
-480|Hineingehen
-481|Zurück in den Korridor
-482|Wand. Wie immer. Hab ich doch gesagt.
-483|Nichts zu sehen. Weitergehen. Auch ich.
-484|Schwarzer Schrank
-485|Ein Schrank. Schwarz, riesig, kaputt. Davor ein angebissener Apfel.
-486|GRÜNER Apfel. Slytherin. … Na, der wird den schon nicht reparieren. Repariert ja nie einer was hier. Außer mir.
-487|DER Schrank. Durch den sind sie reingekommen. In jener Nacht.
-488|Und ich stand hier drin und hab mich über einen APFEL aufgeregt.
-489|Büste mit Krönchen abstauben
-490|Büste ohne Krönchen
-491|%s einstecken
-492|[b]Verlorene Dinge[/b]\n
-493|Bei Merlins Mopp.
-494|Tausend Jahre Gerümpel. Und ALLES davon hat mal jemand gesucht.
-495|Nein. Nicht aufräumen. Nur … gucken. Heute wird nur geguckt. Und drei Sachen nehm ich mit.
-496|Riecht angebrannt hier. Wer hat hier mit FEUER gespielt?!
-497|Die Liste von heute ist erledigt. Morgen ist wieder was verschwunden.
-498|Finderlohn für drei verlorene Dinge
-499|„Filch hat meine Ohrenschützer WIEDERGEFUNDEN?!“
-500|Verlorenes wiedergebracht
-501|Hier stand mal so 'ne hässliche Büste. Mit Krönchen.
-502|Der Potter hat gesagt, das war WICHTIG. Ich hab das Ding ABGESTAUBT!
-503|Ein hässlicher alter Zauberer mit Perücke. Und mit KRÖNCHEN. Angelaufen, völlig verstaubt.
-504|Das Krönchen flüstert. Es verspricht Macht, Weisheit und Unsterblichkeit.
-505|Ja, ja. Erst mal wird hier STAUB gewischt.
-506|Das Krönchen schweigt. So hat noch nie jemand mit ihm geredet.
-507|So. Und jetzt zurück auf den Kopf. Kitsch. Braucht kein Mensch.
-508|Schon wieder Staub. Und es flüstert schon wieder.
-509|Halt still. Und halt die KLAPPE.
-510|Macht und Weisheit. Kann das auch Fenster putzen?
-511|Da hinten … da lag vorhin noch nichts.
-512|Ganz hinten liegt etwas auf dem [b]Pult[/b].
-513|Umschlag ansehen
-514|Ein Umschlag. Gelbes Pergament, smaragdgrüne Tinte, das Siegel nie gebrochen.
-515|„Mr. A. Filch. Das Küchenfenster zur Straße …“
-516|Das ist MEIN Küchenfenster.
-517|Die Eule. Die BLÖDE Eule. Sie hat ihn einfach … fallen lassen.
-518|Ich hab einen Keks rausgestellt. Bis OKTOBER.
-519|„Katzen sind erlaubt.“ Er hat es gewusst. Der alte Zausel hat es die ganze Zeit gewusst.
-520|… Es zieht hier. Mir ist was ins Auge geflogen. Staub. Hier müsste mal einer WISCHEN.
-521|Der Brief hängt jetzt eingerahmt im Büro.
-522|IMFellEnglish
-523|Sehr geehrter Mr. Filch!
-524|IMFellEnglish-Italic
-525|Wir müssen Ihnen leider mitteilen, dass Ihr Name nicht auf unserer Liste steht.\nIch schreibe Ihnen trotzdem.
-526|Nicht jeder, der nach Hogwarts gehört, kann zaubern.
-527|Sollten Sie eines Tages Arbeit suchen: Unser Schloss ist sehr groß und sehr schmutzig.
-528|Hochachtungsvoll
-529|HomemadeApple
-530|PS: Katzen sind erlaubt.
-531|Mr. A. Filch\n\nNicht jeder, der nach\nHogwarts gehört,\nkann zaubern.\n\nA. Dumbledore
-532|Oh. OH.
-533|Vierhundert Quadratmeter Dreck. Und keiner, der drüberläuft.
-534|Weihnachten, meine Süße. Weihnachten und Geburtstag.
-535|Einfach [b]laufen[/b]: Der Mopp wischt von selbst. In %d Sekunden so viel Boden wie möglich. Rennen kostet hier keine Puste.
-536|[font_size=44][b]WISCH![/b][/font_size]
-537|[b]Sauber: %d %%[/b]\nNoch %d Sekunden
-538|MATSCH für Filchi!
-539|Upsi! War das SAUBER?
-540|Peevesy hilft! Beim DRECK!
-541|PLATSCH! Noch mal von vorn!
-542|%d %% sauber
-543|Da geht noch was
-544|Ordentlich gewischt
-545|Blitzblank
-546|Man kann sich drin sehen
-547|[b]Neue Bestleistung![/b] (vorher %d %%)\n
-548|Bestleistung: %d %%\n
-549|„Der Dreck hat gewonnen. HEUTE.“
-550|„So sieht ein Boden aus, der Angst vor mir hat.“
-551|„Ich könnte weinen. Aber dann wär er wieder nass.“
-552|„Guck, meine Süße. Da unten sind noch zwei von uns.“
-553|Lag unter dem Dreck
-554|Nochmal? Raus und wieder dreimal an der Wand vorbei.
-555|Endlich.
-556|Hundert Nachttöpfe. Und ein THRON. Hogwarts, ich hab dich immer geliebt.
-557|Dumbledore hat von diesem Raum erzählt. Beim Frühstück. ICH dachte, der alte Mann wird wunderlich.
-558|Leichter. Jünger. Fast freundlich. Geht gleich wieder weg.
-559|Leben und Puste voll. Über den Rest reden wir nicht.
-## kwikkurs.gd
-560|Lektion 4: Schlösser öffnen
-561|Ein Schloss springt auf. Nicht die Tür. Die Handschellen an der Wand, seit 1974 verklemmt.
-562|Die hab ich GESUCHT!
-563|Lektion 5: Dinge herbeirufen (ein Mopp)
-564|Der Mopp kommt nicht. Eine Socke kommt. Von irgendwo. Sie ist feucht.
-565|Das ist NICHT meine. … Die ist wärmer als meine.
-566|Lektion 6: Den Gegner entwaffnen
-567|Der Zauberstab fliegt Filch aus der Hand. Streng genommen hat es funktioniert.
-568|Ich hab GEWONNEN! Gegen MICH!
-569|Lektion 7: Eine Tasse in eine Maus verwandeln
-570|Es ist noch eine Tasse. Aber sie hat jetzt eine Meinung.
-571|Komm zurück! Du bist GESCHIRR!
-572|Lektion 8: Feuer machen
-573|Es qualmt! Es ist Filchs Augenbraue.
-574|Die wächst nach. Die andere ist auch nachgewachsen.
-575|Lektion 9: Gedanken lesen (Haustiere)
-576|Filch sieht tief in die Gedanken der Katze. Dort steht in großen Buchstaben: FISCH.
-577|Das hätt ich auch ohne Zauberstab gewusst. … Ich hol dir welchen.
-578|Lektion 10: Abschlussprüfung. Licht machen
-579|Nichts. Nicht mal dunkler wird es.
-580|Kwikzauber üben
-581|Kwikzauber, heimlich
-582|vielleicht ein Funke
-583|Der Fernkurs liegt auf dem Schreibtisch im Büro. Bezahlt ist bezahlt. Jeden Tag eine Lektion, Tür zu, kein Wort zu niemandem. Geschafft: %d von 10.
-584|Letzte Lektion. „Schwingen Sie, atmen Sie, GLAUBEN Sie.“
-585|Ich glaub seit fünfzig Jahren. Also gut.
-586|Fehlerfrei geschwungen. Trotzdem nichts.
-587|Die Laterne braucht ab jetzt deutlich weniger Öl. Keiner weiß, warum.
-588|Na ja. War ja klar.
-589|Weißt du, meine Süße … die Böden hier sind auch ohne Magie sauber. Jeden Morgen. Seit fünfundzwanzig Jahren.
-590|Komm. Wir machen Licht. Mit STREICHHÖLZERN.
-591|MRAU! MRAU!
-592|Was? Was ist denn? … Da ist nichts. Da war nie was.
-593|Mrs. Norris hat es gesehen. Und Katzen lügen nicht. Sie sagen es nur keinem.
-## nachsitzen.gd
-594|ZAUBERSTAB HER!
-595|Ratzeputz!
-596|Psst … Ratzeputz …
-597|Sieht ja keiner … Ratzeputz!
-598|Das … das ist ein Bleistift!
-599|Der ist von allein losgegangen!
-600|RUHE! SCHRUBBEN!
-601|… und dann hat er GEWEINT!
-602|Hast du gehört, wer mit wem …?
-603|Filch hat früher Haare gehabt. ECHT!
-604|Wir haben … über Putzmittel geredet!
-605|Ich hab nur geatmet! Laut!
-606|Entschuldigung, Mr. Filch.
-607|AUFWACHEN!
-608|Zzz … noch fünf Minuten, Mama …
-609|Zzz … Kürbispastete …
-610|WAS?! Vierzehn! Die Antwort ist vierzehn!
-611|Ich hab nur den Boden von innen betrachtet!
-612|Bin wach! Bin wach!
-613|haut ab
-614|Tschüüüss …
-615|Ich muss … aufs Klo. Für immer.
-616|Nicht rennen … nicht rennen …
-617|Ich wollte nur … Wasser holen! Mit den Händen!
-618|Fast! FAST!
-619|Man wird ja wohl noch träumen dürfen.
-620|Nachsitzen beaufsichtigen
-621|bis 8 Sickel, Ansehen bei den Lehrern
-622|An der Schiefertafel im Korridor (vor dem Büro) ruft Filch vier Übeltäter zum Schrubben zusammen – ohne Zauberei. Sie tricksen, sobald keiner hinsieht. Tipp: Wo Mrs. Norris sitzt, traut sich keiner etwas.%s
-623| Beste Note bisher: %s.
-624|Nachsitzen ansetzen
-625|NACHSITZEN\nheute: ALLE\n(ohne Stab!)
-626| (Nachsitzen)
-627|Einen Lappen. Einen Eimer. Und KEINE Zauberstäbe! So wie früher, als Strafen noch Spaß gemacht haben. MIR.
-628|Wie lange denn?
-629|Bis ich mich im Boden spiegele. Und ich bin sehr, SEHR schwer zu spiegeln.
-630|Lauf auf und ab! Wer trickst, wird mit [b]E[/b] angebrüllt. Setz [b]Mrs. Norris (Q)[/b] neben jemanden – dort traut sich keiner etwas.
-631|[b]%s[/b] ist abgehauen!
-632|Fertig! Darf ich jetzt …?
-633|Blitzblank! Mein Rücken nicht.
-634|So sauber war's hier noch NIE.
-635|[b]Nachsitzen[/b]  %d:%02d\n[font_size=16]
-636|[s]%s[/s] weg
-637| Note 
-638| fertig 
-639| weg 
-640| gepfuscht 
-641| Ansagen 
-642|Man kann sich drin SPIEGELN! … Wer ist der hässliche alte Mann?
-643|Geht so. Der Boden glänzt. Stellenweise. An einer Stelle.
-644|Der Boden ist jetzt DRECKIGER als vorher! Wie geht das überhaupt?!
-645|SCHLUSS! Lappen hinlegen! Umdrehen! Zeigen!
-646|Nachsitzen beaufsichtigt
-647|Nachsitzen: Note %s
-648|Nachsitzen: Note [b]%s[/b]\n[font_size=18]Fertig geschrubbt: %d von 4%s%s[/font_size]
-649|  ·  heimlich gezaubert: %d
-650|  ·  abgehauen: %d
-## nachtschicht.gd
-651|Peeves (gelogen)
-652|Apollyon Pringle, Vorgänger
-653|Argus Filch, Bestform
-654|Ein Mopp ohne Filch
-655|Mrs. Norris allein
-656|Rubeus Hagrid (hat Schlamm GEBRACHT)
-657|Prof. Lockhart (hat gewunken)
-658|Schmierseife extrastark
-659|Wischen geht deutlich schneller
-660|Leise wie die Katze: Schüler hören dich später
-661|Blendlaterne
-662|Schüler sehen dich erst aus der Nähe
-663|Gute Laune
-664|Die Serie hält sechs Sekunden länger
-665|Dicke Mauern
-666|Dreck und Schüler nagen langsamer an der Ordnung
-667|Trockenfisch für Mrs. Norris
-668|Sie verpetzt alle zehn Sekunden einen Schüler
-669|Starker Kaffee
-670|Du gerätst kaum noch aus der Puste
-671|Knoblauch am Hut
-672|Peeves kommt nur noch halb so oft
-673|Nacht %d
-674|Sperrstunde ist um zehn. Offiziell.
-675|Sie sind mehr geworden. Oder schneller. Oder beides.
-676|Peeves hat Freunde eingeladen. Er hat keine Freunde. Es sind trotzdem welche gekommen.
-677|Schlaf ist etwas für Leute ohne Mopp.
-678|Selbst die Ritterrüstungen haben Mitleid.
-679|[b]Nachtschicht:[/b] Schüler erwischen, Dreck wischen, Stinkbomben entschärfen, Peeves verscheuchen. Schnell hintereinander gibt eine [b]Serie[/b] (bis ×5). Fällt die [b]Ordnung[/b] auf null, ist Schluss.
-680|Einer ist entwischt! [b]−6 Ordnung[/b]
-681|[b]Nacht %d[/b] · %s Uhr\nOrdnung  [color=#%s]%s[/color]\n[b]%d[/b] Punkte%s\n[font_size=16]Schüler unterwegs: %d · Dreck: %d[/font_size]
-682|   [color=#a5561b][b]Serie ×%d[/b][/color]
-683|Stinkbombe entschärfen
-684|Aufwischen
-685|[b]Peeves![/b] Stell dich unter ihn und beleidige ihn, dann haut er ab.
-686|Peeves beleidigen
-687|Du durchsichtiger PFUSCHER!
-688|Dich hat nicht mal ein GRAB gewollt!
-689|Du SPUKST wie eine Gardine!
-690|Geh doch heim! Ach nee – DU HAST KEINS!
-691|Selbst der Kopflose hat mehr HIRN!
-692|Gemein! GEMEIN! Ich sag’s dem Baron!
-693|Das merk ich mir, Filchi!
-694|Pff! Hier riecht’s eh!
-695|Platsch!
-696|Upsi!
-697|Für dich, Filchi!
-698|Schlamm-Schlamm-SCHLAMM!
-699|Sechs Uhr. Hahn kräht. Filch auch.
-700|Nacht %d geschafft
-701|Ordnung am Morgen: %d %%   ·   Zulage: +%d\n[b]%d Punkte[/b]
-702|Was nimmst du mit?
-703|Filch (du)
-704|Erwischt: %d   ·   Gewischt: %d   ·   Beste Serie: ×%d\n\n
-705|%d.  %s – [b]%d[/b] · Nacht %d
-706|Schicht vorbei: %d Punkte
-707|Noch eine Schicht
-## torwache.gd
-708|Januar
-709|Februar
-710|März
-711|April
-712|Mai
-713|Juni
-714|September
-715|Oktober
-716|November
-717|Dezember
-718|Edwin
-719|Rufus
-720|Silas
-721|Konrad
-722|Otto
-723|Bertram
-724|Jasper
-725|Alfie
-726|Humphrey
-727|Milo
-728|Cuthbert
-729|Barnaby
-730|Lotte
-731|Greta
-732|Ida
-733|Hanna
-734|Tilda
-735|Nell
-736|Philippa
-737|Mabel
-738|Dorothea
-739|Agnes
-740|Winnie
-741|Haverbrook
-742|Pfefferkorn
-743|Ashdown
-744|Moosbach
-745|Thornwick
-746|Fennimore
-747|Wexley
-748|Brimsby
-749|Quellwasser
-750|Rookwell
-751|Hollow
-752|Ainsworth
-753|Kettleby
-754|Sturmhut
-755|Bagpickle
-756|Mumbleford
-757|Crumpet
-758|Nesselrod
-759|Winterbottom
-760|Tuckleberry
-761|Dampfnagel
-762|Oddpickle
-763|Edith
-764|Harold
-765|Mildred
-766|Cornelius
-767|Beatrix
-768|Archibald
-769|Gudrun
-770|Ferdinand
-771|Prudence
-772|Waldemar
-773|Hester
-774|Leopold
-775|Irmgard
-776|Percival
-777|Ottilie
-778|Ambrose
-779|Meine Mama
-780|Merlin
-781|Der Papa (echt!)
-782|Albus Dumbledohr
-783|Die Eltern
-784|Onkel Zauberer
-785|Minister für Magie
-786|Erst ab [b]Klasse 3[/b].
-787|Zettel ist von [b]HEUTE[/b].
-788|Unterschrift: der [b]Vormund[/b], der auf der Liste steht.
-789|Wer nicht auf der [b]Liste[/b] steht, bleibt da.
-790|[b]Haus[/b]: Zettel, Liste und KRAWATTE müssen zusammenpassen.
-791|Nur mit rotem [b]Siegel[/b].
-792|Rot durchgestrichen auf der Liste = [b]NACHSITZEN[/b]. Bleibt da.
-793|Guten Morgen, Mr. Filch. Hier, bitte.
-794|Alles da. Glaub ich.
-795|Ich hab ihn sogar GEBÜGELT.
-796|Meine Mutter lässt grüßen. Leider.
-797|Ich will nur Butterbier. Ein kleines.
-798|Mir ist kalt. Können Sie schneller lesen?
-799|Der Fleck ist Marmelade. Vermutlich.
-800|Ich bin nur … klein. Für dreizehn.
-801|Dritte Klasse. Definitiv. Was ist drei minus eins?
-802|Ich bin früh dran mit dem Älterwerden!
-803|Der gilt noch! Papier wird ja nicht schlecht!
-804|Heute ist doch … ähm. Welcher Tag ist heute?
-805|Der hat letztes Mal auch funktioniert.
-806|Doch, die schreibt immer so. Mit der Zunge draußen.
-807|Das IST meine Mutter! Also, so ungefähr!
-808|Nicht so genau hinschauen. Das macht die Tinte nervös.
-809|Ich steh auf der Liste! Auf der anderen! Der unsichtbaren!
-810|Dann schreiben Sie mich halt drauf.
-811|Ich bin … neu. Seit heute früh.
-812|Die Krawatte? Die ist … geliehen.
-813|Ich bin heute mal wer anders. Äh. ICH bin ich!
-814|Der Hut hat sich umentschieden. Kommt vor.
-815|Siegel? Das hat die Eule gegessen.
-816|Der Wachs war alle!
-817|Ich hab stattdessen eine Kartoffel draufgedrückt. Sieht man fast.
-818|Nachsitzen? Heute? Ich? Ha. Ha ha.
-819|Das durchgestrichen heißt doch ERLEDIGT!
-820|Ich sitze gern nach. Aber in Hogsmeade.
-821|Unser Haus? Gesperrt? Seit WANN?
-822|Das war nur EIN Kronleuchter!
-823|Ich bin gar nicht so typisch für uns.
-824|In meiner Tasche ist NICHTS. Fragen Sie nicht danach.
-825|Das Zischen? Das ist … mein Bauch.
-826|Bitte nicht anrempeln. Aus Gründen. Aus GROSSEN Gründen.
-827|Komm wieder, wenn du DREIZEHN bist!
-828|Kannst du einen KALENDER lesen?!
-829|Diese Unterschrift ist noch FEUCHT!
-830|Kein Name, kein Ausflug!
-831|Und wem gehört die KRAWATTE?!
-832|Kein Siegel. Kein Butterbier.
-833|Nachsitzen heißt NACHsitzen! Nicht AUSsitzen!
-834|Euer Haus bleibt im HAUS!
-835|ZURÜCK! … Aus Prinzip.
-836|ZURÜCK mit dir! Du ZISCHST!
-837|Der ist in der ZWEITEN, Argus. Er hat im Honigtopf nach seiner Mama gerufen.
-838|Das Datum, Argus. Das DATUM.
-839|Die Unterschrift war mit Zuckerguss geschrieben, Argus.
-840|Diese Person gibt es nicht, Argus. Und sie hat vierzig Schokofrösche gekauft.
-841|Falsches Haus! Das war ein Slytherin in drei Pullovern. Oder umgekehrt.
-842|Ohne Siegel, Argus. Das Siegel IST die Regel.
-843|Der sollte NACHSITZEN, Argus. Bei IHNEN.
-844|Das Haus hatte Ausgangssperre. Das GANZE Haus.
-845|Stinkbombe in Madam Puddifoots Café. Die Pärchen weinen. Diesmal wegen des Geruchs.
-846|Der Zettel war einwandfrei, Argus. Die Großmutter ist hier. Mit HANDTASCHE.
-847|1 Sickel je Zettel, mehr für begründete Absagen
-848|Hogsmeade-Tag. Am Tisch vor dem Schlosstor (tagsüber) Erlaubniszettel mit Liste und Regeln vergleichen, den Fehler anklicken und stempeln. Mit jeder Schicht kommen neue Regeln dazu.%s
-849| Bisher am besten: %d von %d.
-850|HOGSMEADE\nZettel BEREITHALTEN. Mund ZU.
-851|Torwache beginnen
-852|30. Februar %s
-853|Ich hab ihn auf dem Kopf geschrieben. Dann lesen die Schlickschlupfe nicht mit.
-854|Danke. Sie haben übrigens einen im Ohr.
-855|Augusta Longbottom
-856|(angefressen)
-857|Das Datum hat Trevor gefressen. Er ist eine Kröte. Er … er mag Tinte.
-858|Das versteh ich. Ich würd mich auch nicht rauslassen.
-859|Molly Weasley
-860|Molly Weasley (die Echte)
-861|Mum hat extra dazugeschrieben, dass sie echt ist. Weil wir so ehrlich sind.
-862|Nehmen wir halt die Hexe. Äh. Den Weg. Welchen Weg? Keinen Weg.
-863|Niemand
-864|(Da steht niemand. Aber jemand atmet.)
-865|„… Mist.“ (Schritte. Sie entfernen sich. Rückwärts.)
-866|„Danke! Äh. Ich meine: Huuuh. Wind.“
-867|Da klebt ein Sickel dran. Rein ZUFÄLLIG.
-868|Mein Vater wird davon … angetan sein.
-869|Dr. Granger
-870|Mit Durchschlag, Beglaubigung und Inhaltsverzeichnis. Anlage C ist Zahnseide.
-871|Sie halten das Klemmbrett übrigens verkehrt herum.
-872|S. Black (Pate, gesucht)
-873|Der ist wirklich mein Pate. Dass er gesucht wird, steht ja dabei.
-874|Echt? Einfach so? Sie lesen das GAR nicht, oder?
-875|[b]%s[/b] hat Ausgangssperre. (Kronleuchter.)
-876|[center][font_size=26][b]HEUTE[/b][/font_size]\n[font_size=24][color=#8a1a10][b]%s[/b][/color][/font_size][/center]\n
-877|[color=#9a1a10]NEU! 
-878|Name
-879|Kl.
-880|Haus
-881|Vormund
-882|1  DARF
-883|2  DARF NICHT
-884|3  Abtasten
-885|Erst den Fehler auf dem Zettel anklicken, dann ablehnen: gibt extra Lohn.     Esc: Feierabend
-886|Erlaubnis für Hogsmeade
-887|Klasse
-888|gültig am
-889|Unterschrift
-890|Siegel
-891|[center]Zettel [b]%d[/b] von %d   ·   richtig [b]%d[/b]   ·   Beschwerden [b][color=#ff8a70]%s[/color][/b][/center]
-892|Der Hogsmeade-Tag gehört wieder Ihnen, Argus. Zettel, Liste, Regeln. Vergleichen, dann stempeln.
-893|Vergleichen kann ich. Ich vergleiche seit fünfundzwanzig Jahren. Früher war alles besser.
-894|Und wenn Sie jemanden ablehnen, KREISEN Sie bitte ein, warum. Letztes Mal stand bei allen „GESICHT“.
-895|War ja auch so.
-896|Neue Regel, Argus: Schauen Sie auf die KRAWATTE. Letztes Mal ging ein Ravenclaw als drei Hufflepuffs hinaus.
-897|Auf einem Zettel?
-898|Ab heute nur mit Siegel. Und wenn etwas ZISCHT, tasten Sie die Taschen ab.
-899|Das mach ich sowieso. Beruflich. Und gern.
-900|Wer Nachsitzen hat, ist auf der Liste durchgestrichen. Von Ihnen, übrigens.
-901|Ich weiß. Ich hab das LINEAL benutzt. Es war ein schöner Abend.
-902|Ein Haus hat Ausgangssperre. Jede Woche ein anderes. Es ging um einen Kronleuchter.
-903|ALLE, Argus.
-904|STINKBOMBE! Größe L! … So. JETZT darfst du vielleicht.
-905|Drei Sekunden Restlaufzeit! Die riecht nach MEHR ARBEIT!
-906|Aha! Und was ist DAS? Kein Frühstück jedenfalls!
-907|Hier ist … ein Knie. In der Luft. Ein KNIE!
-908|Ein Butterbrot. Von LETZTEM Jahr. Behalt's.
-909|Nichts. Verdächtig viel Nichts.
-910|Taschentuch. Gebraucht. Ich brauch jetzt selber eins.
-911|DARF NICHT
-912|Danke, Mr. Filch!
-913|Juhu! Butterbier!
-914|Sie sind ja gar nicht so … doch. Aber danke!
-915|Ich bring Ihnen was mit! Vielleicht!
-916|Beweismittel
-917|[b]BESCHWERDE Nr. %d[/b]\n%s\n[right][i]M. McGonagall[/i][/right]
-918|Feierabend? Dann noch einmal Esc.
-919|Fehlerfrei!
-920|Abgelöst
-921|Tor zu
-922|%d von %d richtig · %d gut begründet%s%s
-923| · %d Stinkbomben
-924| · 1 Stinkbombe
-925| · Rekord
-926|Drei Beschwerden! DREI! Früher hieß das BEFÖRDERUNG!
-927|Zwölf Zettel. Null Fehler. Das rahm ich mir ein.
-## turnier.gd
-928|Monsieur Balai
-929|Igor Schrubb
-930|Das Wettwischen
-931|Die Nachsitzer
-932|Der Eimerlauf
-933|Drei Bahnen im Korridor, eine pro Hausmeister. Der Mopp wischt beim Laufen von selbst.\nWer seine Bahn zuerst sauber hat, gewinnt. Hin UND zurück – die Bahn ist breiter als der Mopp.
-934|Neun Schüler schwänzen im Hof. 75 Sekunden. Wer einen berührt, dem gehört er.\nRennen hilft, in die Ecke treiben hilft mehr.
-935|Ein voller Eimer, zehn Tore durch Korridor und Hof. Gewertet wird Zeit plus Verschüttetes.\nGehen verschüttet fast nichts. Rennen schwappt – am schlimmsten in Kurven.
-936|Beauxbatons und Durmstrang haben ihre Hausmeister dagelassen. Die drei tragen im Hof ein eigenes Turnier aus: eine Prüfung pro Tag, drei insgesamt. Sie stehen im Hof neben dem Korridoreingang, beim Goldenen Eimer.
-937|\nStand nach %d von 3: Filch %d · Balai %d · Schrubb %d. Als Nächstes: %s.
-938|\nTurniersiege: %d. Der Goldene Eimer steht im Büro.
-939|Hausmeister-Turnier
-940|3 bis 10 Sickel je Prüfung, 25 für den Sieg
-941|Turnier: %s
-942|In Beauxbatons wir 'aben kein Schmutz. Wir 'aben nur… Patina.
-943|Dieser Boden ist eine Beleidigung. Isch weine. Innerlisch.
-944|Mein Mopp 'eißt Geneviève.
-945|Bei uns die Schüler wischen SELBST die Füße ab. Mit Seide.
-946|Isch 'abe gesehen Ihre Seife. Mein Beileid.
-947|Durmstrang hat kein Fenster. Kein Fenster, kein Fenster putzen.
-948|Bei uns Schüler frieren am Boden fest. Dann ich wische drumherum.
-949|Gutes Schloss. Zu warm.
-950|Ich habe Seeungeheuer aus Abfluss gezogen. Zweimal. Dasselbe.
-951|Deine Katze guckt wie meine Mutter. Ist Kompliment.
-952|Erst Ihr kleines… Problem, Monsieur. Dann das Turnier.
-953|Du hast Chaos im Haus. Mach Chaos weg. Dann Turnier.
-954|Ah! Der Kollege! Monsieur Filsch!
-955|Das sagte isch. Balai, Beauxbatons. Das 'ier ist Schrubb.
-956|Schrubb.
-957|Was wollt ihr hier? Euer Turnier ist da hinten. Mit den Drachen.
-958|DAS Turnier ist für Kinder. Drei Jugendlische rennen durch eine 'ecke, und wer macht danach die 'ecke sauber?
-959|Wir.
-960|…Wir.
-961|Also: Trimagisches 'ausmeister-Turnier. Drei Prüfungen. Ein Pokal.
-962|Eimer. Aus Gold.
-963|Gold rostet nicht.
-964|Jetzt er versteht.
-965|Die Nachsitzer! Eine Prüfung für das 'erz.
-966|Für Beine.
-967|Neun Schwänzer in meinem Hof. Weihnachten kommt dieses Jahr früh.
-968|Die letzte Prüfung. Ein voller Eimer. Kein Tropfen auf den Boden.
-969|Tropfen ist Schande.
-970|Ich trage seit dreißig Jahren Eimer durch dieses Schloss. Meistens mit Kröte drin.
-971|%d. Prüfung: %s
-972|Antreten!
-973|WISCHT!
-974|FASST SIE!
-975|LOS!
-976|[b]%s: %d. Platz[/b]\n[font_size=18]%s\nPunkte: Filch %d · Balai %d · Schrubb %d[/font_size]
-977|%s: %d. Platz
-978|Magnifique! Wie ein Tänzer. Ein sehr alter, wütender Tänzer.
-979|Nicht schlecht. Für Mann mit Rücken.
-980|Letzter! Das passiert den Besten. Und Ihnen.
-981|Morgen nächste Prüfung.
-982|Der Pokal passt genau auf meinen Schrank.
-983|Morgen. Morgen wisch ich euch WEG.
-984|Mein Mopp war verstimmt.
-985|%d Punkte. Der Gewinner ist… 'ogwarts. Isch muss misch setzen.
-986|Eimer gehört dir.
-987|…Mir?
-988|Ist nur Eimer.
-989|Es ist nicht nur ein Eimer.
-990|Dreißig Jahre. Sie haben mir einen Kalender geschenkt. Einmal eine Kerze. Gebraucht.
-991|Kollege. Weinen Sie?
-992|Das ist SEIFE.
-993|Übersetzung: „Es ist keine Seife.“
-994|Schon wieder! Isch schreibe an das Ministerium.
-995|Ministerium liest nicht. Gut gewischt, Filch.
-996|Übt weiter, Mädels.
-997|Sieger des Hausmeister-Turniers
-998|Der Eimer geht nach Frankreisch! Isch werde Rosen 'ineinstellen.
-999|Durmstrang gewinnt. Ich fülle Eimer mit Suppe.
-1000|BETRUG! Das war MEIN Boden!
-1001|Dann Revanche. Morgen.
-1002|Hausmeister haben immer morgen Zeit.
-1003|Voilà.
-1004|Fertig.
-1005|Pirouette!
-1006|Seife. Feind von innen.
-1007|[b]Wischt eure Bahn![/b] · %.0f s\nFilch %d %%  ·  Balai %d %%  ·  Schrubb %d %%
-1008|Fertig nach %.1f Sekunden.
-1009|Die Bahn war nicht sauber. In drei Schulen nicht.
-1010|[b]Fang die Schwänzer![/b] · noch %d s\nFilch %d  ·  Balai %d  ·  Schrubb %d  ·  frei: %d
-1011|%d von 9 gehören Filch.
-1012|Och MANN!
-1013|Ich war auf dem Weg zur Eule!
-1014|Ich hab ein Attest!
-1015|Das zählt nicht, ich hatte Klick!
-1016|Pardon?!
-1017|Wer SIND Sie überhaupt?
-1018|Der riecht nach Lavendel!
-1019|Aaah! Ein Bär!
-1020|Runterlassen!
-1021|Nicht wehtun!
-1022|NACHSITZEN!
-1023|HAB ich dich!
-1024|Name! Haus! HALS!
-1025|Und NOCH einer!
-1026|Enchanté. Nachsitzen.
-1027|Un, deux, trois, erwischt!
-1028|Du. Eimer. Jetzt.
-1029|Meiner.
-1030|Kein Tropfen! Fast.
-1031|Schnell. Bisschen nass.
-1032|%.1f s gelaufen, %d %% verschüttet: %.1f Punkte-Sekunden. Balai %.1f · Schrubb %.1f.
-1033|[b]Tor %d von %d[/b] · %.1f s\nEimer: %d %% voll%s
-1034|  ·  [color=#ff9060]Es schwappt![/color]
-## schiedsrichter.gd
-1035|zieht am Umhang
-1036|beißt in den Besen
-1037|wirft mit Popcorn
-1038|hat den Ellbogen im Ohr des Gegners
-1039|sitzt auf dem falschen Besen
-1040|beleidigt eine Mutter
-1041|fliegt mit offenen Schnürsenkeln
-1042|FOUL! Und NACHSITZEN!
-1043|Das hab ich GESEHEN!
-1044|Fünf Minuten Kerker!
-1045|FOUL! Einfach so, aus Prinzip!
-1046|Runter vom Besen! Schuhe putzen!
-1047|Madam Hooch hat Halsweh. Der Besen fliegt von allein. Das ist das Schlimmste daran.
-1048|Fliegen: [b]Laufen[/b] in Blickrichtung, [b]Springen[/b] höher, [b]Schleichen[/b] tiefer, [b]Rennen[/b] schneller. Zum [b]Foul[/b] hinfliegen und mit [b]%s[/b] pfeifen. Klatschern ausweichen!
-1049|\n[b]FOUL![/b] Jemand %s (%d m, noch %d s)
-1050|Schiedsrichter: noch [b]%d s[/b]\nGepfiffen: [b]%d[/b]%s
-1051|Endstand %d : %d. %d Fouls, %d Pfiffe ohne Grund, %d Klatscher im Gesicht.
-1052|Nie wieder. … Wann ist das nächste Spiel?
-1053|Nie wieder.
-1054|Schiedsrichter-Lohn
-1055|Das strengste Spiel seit 1473
-1056|Neuer Rekord: %d Fouls!
-1057|Zu spät!
-1058|Ich hab geblinzelt!
-1059|Weiterspielen! Leider!
-1060|Verpfiffen.
-1061|Nur zur Übung!
-1062|Prophylaktisch!
-1063|Klatscher
-1064|AUA! Mein ZAHN!
-1065|Der hatte MEIN Gesicht im Auge!
-## kommissar.gd
-1066|Pfefferminz
-1067|Rauch
-1068|nasser Hund
-1069|Der Fall der Rüstung
-1070|ROSA. Jemand hat Sir Bertram ROSA angemalt!
-1071|Sie glänzt mehr als sonst. Das gebe ich NICHT zu.
-1072|Wer war an meiner RÜSTUNG?!
-1073|An Ihrer Rüstung? Keine Ahnung. Obwohl … Rosa macht sie echt schlank.
-1074|Sie hat gesagt, sie will mal was anderes! … Die Rüstung. Nachts. Ich schwör's.
-1075|Der Fall des Eimers
-1076|Mein Eimer. Voller … er WACKELT.
-1077|Wackelpudding. Waldmeister. Bis zum RAND.
-1078|Wer war an meinem EIMER?!
-1079|Eimer? Welcher Eimer? Ich mag gar keinen Wackelpudding. Grünen schon gar nicht.
-1080|Siebzehn Packungen Waldmeister! Er hat gewackelt wie Sie, wenn Sie sich freuen!
-1081|Der Fall der Wand
-1082|An MEINER Wand! In KREIDE!
-1083|Und das Schlimmste: Er hat „Fisch“ mit V geschrieben.
-1084|Wer war an meiner WAND?!
-1085|Ich doch nicht! Außerdem schreibt man „Fisch“ mit … äh. Mit F. Oder?
-1086|Ich dachte, das merkt eh keiner! Also … das mit dem V.
-1087|Der Fall des Hofs
-1088|Socken. In einer REIHE. Quer über den Hof.
-1089|Siebzehn. Und alles LINKE.
-1090|Wer war in meinem HOF?!
-1091|Im Hof? Ich? Nö. Wer besitzt denn überhaupt siebzehn Socken?
-1092|Das ist KUNST! Sie heißt „Siebzehn Linke“. Sie sind drübergelaufen. Das gehört dazu.
-1093|Der Fall des Mopps
-1094|Mein Zweitmopp. Mit einem BART.
-1095|Er sieht aus wie Onkel Edgar. Das ist das Unheimliche.
-1096|Wer war an meinem MOPP?!
-1097|Keine Ahnung. Aber der Bart steht ihm. Ehrlich.
-1098|Er sah so einsam aus! Er heißt jetzt Moppel!
-1099|Ich war im Bett. Fragen Sie das Bett.
-1100|Bibliothek. Madam Pince hat mich um acht eingeschlossen. Und um neun rausgeworfen.
-1101|Nachsitzen. Bei IHNEN. Wissen Sie das nicht mehr?!
-1102|Ich hab gelernt. … Warum lachen Sie?
-1103|Quidditch-Training. Ich bin der Ball gewesen.
-1104|Im Krankenflügel. Mir ist ein Ohr zugewachsen. Schon besser.
-1105|Ich war verliebt. Den ganzen Abend. Das ist anstrengend!
-1106|Eulenpost. Meine Mutter schreibt LANG.
-1107|Ich sag nichts ohne meine Hausgeister.
-1108|ICH?! Das sag ich meiner Mutter! Und die ist lauter als Sie!
-1109|Unschuldig! UNSCHULDIG! Ich wollte das schon immer mal rufen!
-1110|Tatort: %s.
-1111|im Hof
-1112|im Korridor
-1113|Kommissar Filch: 
-1114|8 Sickel, Ansehen (bei falscher Anklage: Ärger)
-1115|%s Drei Spuren sichern (für den Geruch brauchst du Mrs. Norris), dann fünf Verdächtige befragen, Schuhe messen und beschnuppern. Der Täter passt auf ALLE Spuren. Und hör zu: Wer zu viel weiß, war dabei. Gelöst bisher: %d.
-1116|Tatort untersuchen
-1117|[b]Ein Fall für Filch![/b]\n[font_size=18]%s – %s hat jemand Unfug getrieben.[/font_size]
-1118|FILCH RIECHT\nNACH VISCH
-1119|Schuhabdruck vermessen
-1120|Schuhgröße [b]%d[/b].
-1121|Winzig. Ein Zwerg. Oder ein Erstklässler. Dasselbe.
-1122|Vierzig. Wie die halbe SCHULE.
-1123|Sechsundvierzig! Das ist kein Schuh, das ist ein BOOT!
-1124|Wollfaden aufheben
-1125|Ein Faden vom Schal: [b]%s[/b].
-1126|Von einem Schal. Ich hab schon Schals gewaschen, da warst du noch gar nicht gestrickt.
-1127|Mrs. Norris riecht: [b]%s[/b].
-1128|%s  (Spur %d/3)
-1129|Alle Spuren gesichert. Jetzt die Verdächtigen: [b]befragen[/b], [b]Schuhe messen[/b], mit [b]Mrs. Norris (Q)[/b] beschnuppern. Anklagen darfst du [b]zweimal[/b].
-1130| (verdächtig)
-1131|Niemand verlässt das Schloss! … Gut, das tut hier eh keiner. Es ist ein Internat.
-1132|Such den Boden ab: [b]Schuhabdruck[/b] und [b]Wollfaden[/b] findet Filch, den [b]Geruch[/b] nur Mrs. Norris (Q).
-1133| verhören
-1134| beschnuppern
-1135|%s riecht nach [b]%s[/b].
-1136|Hihi! Das kitzelt!
-1137|Äh … brave Katze?
-1138|Die guckt mich an, als wüsste sie ALLES.
-1139|Nicht an den Schuhen! Da war was.
-1140|„Schuhe vorzeigen!“
-1141|„DU WARST ES!“ (anklagen)
-1142|\nSchuhgröße: %d
-1143|\nRiecht nach: 
-1144|Verhör: 
-1145|Schuhe vorzeigen! Beide!
-1146|Die sind frisch geputzt! Also … letztes Jahr.
-1147|Da ist ein Loch drin. Das ist Absicht.
-1148|Bitte nicht dran riechen.
-1149|Größe %d. Notiert.
-1150|DU! Du warst es! … Moment. Mir fehlen noch Beweise. Erst die Spuren, dann das Brüllen.
-1151|Schuhgröße %d! Ein Faden aus %s! Und du riechst nach %s! DU WARST ES, %s!
-1152|Abführen! … Ach so. Das mach ja ich.
-1153|Vier Wochen Nachsitzen. Mit Zahnbürste.
-1154|Elementar, meine Süße. ELEMENTAR.
-1155|Fall gelöst
-1156| (im zweiten Anlauf)
-1157|Kommissar Filch
-1158|Die Beweise passen nicht. Filch schaut noch einmal auf seinen Zettel. Dann auf den Zettel unter dem Zettel.
-1159|Während Filch noch brüllt, schlendert der wahre Täter pfeifend in die Große Halle.
-1160|Falsche Anklage
-1161|Fall ungelöst. Es war: [b]%s[/b].
-1162|[b]%s[/b]\nHaus: %s · Schuh: %s · Geruch: %s\n[font_size=16]
-## krummbein.gd
-1163|Krummbein herausfordern
-1164|Kater ohne Leine!
-1165|Krummbein hat Mrs. Norris eine Maus vor die Bürotür gelegt.
-1166|Miss Grangers Kater. Rot, breit, krumme Beine, ein Gesicht wie gegen die Wand gelaufen. Nur für Mrs. Norris [Q]: hingehen und zum Wettrennen durch Korridor und Hof herausfordern.
-1167|\nSiege: %d · Bestzeit: %.1f Sekunden.
-1168|4 bis 8 Sickel (ein Sieg am Tag)
-1169|Ein KATER. Ohne Leine, ohne Marke, ohne NASE.
-1170|Besitzer: Granger, H. Verstoß gegen Paragraf siebzehn: Tiere im Korridor!
-1171|Der Kater sieht erst Filch an. Dann Mrs. Norris. Dann wieder Filch.
-1172|DAS ist was VOLLKOMMEN anderes!
-1173|Der kommt mir jeden Tag näher. Der riecht den Keks. … Da. Und jetzt HAU AB.
-1174|Bring sie vor zehn nach Hause. Verstanden?!
-1175|Wenn du ihr wehtust, mach ich aus dir einen Muff.
-1176|Was starrst du dem Weasley seine Ratte so an? Die ist zwölf Jahre alt. Ratten werden drei. … Moment.
-1177|Du guckst mich an wie die McGonagall.
-1178|Ich weiß, wo du wohnst. Gryffindorturm. Passwort weiß ich nicht. NOCH nicht.
-1179|Rote Haare im ganzen Korridor. Zwei Weasleys oder ein Kater.
-1180|Finger weg von meiner Süßen. Pfoten. PFOTEN weg.
-1181|Übersetzung: „Das ist MEIN Korridor, Dicker.“
-1182|Mrrp.
-1183|Übersetzung: „Beweis es. Durch den Hof, um den Garten und zurück. Wer verliert, putzt sich vor Publikum.“
-1184|Wettrennen gegen Krummbein?
-1185|Auf die Pfoten!
-1186|Elf Tore durch Korridor und Hof. Immer dem goldenen Pfeil nach.\nRennen mit Umschalt – die Puste reicht nicht für alles.
-1187|[font_size=44][b]MIAU![/b][/font_size]
-1188|Rennen abgebrochen. Krummbein putzt sich demonstrativ.
-1189|[b]Tor %d von %d[/b] · %.1f s\n%s
-1190|Krummbein ist im Ziel!
-1191|Du führst
-1192|Krummbein führt
-1193|Kopf an Kopf
-1194|%.1f Sekunden. Krummbein war schneller.
-1195|Mrrrr. (Der Boden war frisch gewischt.)
-1196|[b]Gewonnen![/b] %.1f Sekunden%s
-1197| · neue Bestzeit
-1198|Filch hatte auf dich gewettet
-1199|DAS ist meine Katze! Habt ihr das GESEHEN?! Granger! Dein Teppich hat VERLOREN!
-1200|Mrrp. (Glück. Reines Glück.)
-1201|Mrrp. Mrau.
-1202|Übersetzung: „Du bist schnell. Für jemanden, der bei einem Menschen wohnt.“
-1203|Übersetzung: „Er wohnt bei MIR.“
-1204|Krummbein nickt. Das ist, unter Katzen, eine Hochzeit oder ein Waffenstillstand. Ab jetzt bringt er jeden Tag eine Maus.
-## verschwoerung.gd
-1205|Im [b]Korridor[/b] rieselt Putz von der Wand. Seltsam. Das war gestern noch nicht da.
-1206|Riss in der Wand untersuchen
-1207|Das ist kein Riss. Das ist ein SCHNITT. Jemand hat an der Wand gesägt. An MEINER Wand.
-1208|Und was ist das? Ein Zettel …
-1209|Zettel im Mauerwerk
-1210|„Säule 3 von 12 – erledigt.“
-1211|Unterschrift: ein verschnörkeltes [b]L[/b]. Das Papier riecht nach teurem Haaröl.\n\n[i]Mrs. Norris schnuppert schon. Mit ihr der Spur folgen![/i]
-1212|Wand geflickt
-1213|Hinter der Rüstung kratzen
-1214|Fährte aufnehmen (Haaröl …)
-1215|Mrs. Norris findet einen Brief
-1216|„Malfoy & Partner – Immobilien seit 1066“
-1217|„Sobald das Schloss als [b]baufällig[/b] gilt, kauft der Schulrat es für eine Galleone zurück.\nGeplant: Parkhaus für 4000 Besen, Wellness-Tempel, Rabattmarkt.\nWeiter sägen. Nachts. – L.M.“\n\n[i]Ein Brief ist kein Beweis. Ihn auf frischer Tat erwischen – nachts, im Korridor.[/i]
-1218|Aus dem Korridor kommt ein leises [b]Sägen[/b] … Laterne aus ([b]L[/b]), schleichen ([b]C[/b]) und beobachten.
-1219|Hm? War da was?
-1220|Wer ist da?
-1221|Draco? Bist du das schon wieder?
-1222|… nur eine Ratte.
-1223|Lucius Malfoy beobachten: [b]%d%%[/b] (nicht erwischen lassen!)
-1224|FILCH! Ich … prüfe nur die Statik. Im Auftrag des Schulrats. Selbstverständlich.
-1225|Um Mitternacht? Mit einer SÄGE?
-1226|Erwischt worden. Morgen Nacht ist er wieder da – dann vorsichtiger: Laterne aus, schleichen, Abstand.
-1227|(flüstert) Lucius Malfoy. Sägt an der Säule. Höchstpersönlich. Mit Handschuhen aus Drachenleder.
-1228|(flüstert) Das habe ich gesehen, meine Süße. Mit diesen Augen. Das glaubt mir jetzt jeder.
-1229|(ganz leise) Mrrr.
-1230|Beweise beisammen! Am [b]Schreibtisch[/b] entscheiden, was damit passiert.
-1231|So. Säule 4. Fertig für heute.
-1232|Die Verschwörung: Was tun mit den Beweisen?
-1233|Zu Dumbledore – Hogwarts retten, ganz offiziell
-1234|Lucius erpressen – er soll für die Katze stimmen (riskant)
-1235|An den Tagespropheten verkaufen – Geld und Schlagzeilen
-1236|Ein Brief von Malfoy & Partner und Filchs Beobachtung: Lucius sägt nachts an den Säulen, damit das Schloss als baufällig gilt.
-1237|Ein Parkhaus. Für Besen. In Hogwarts.
-1238|Argus, Sie haben dieser Schule heute einen größeren Dienst erwiesen als jeder Vertrauensschüler in hundert Jahren.
-1239|Ich hab nur meine Wände gezählt, Professor.
-1240|Lucius wird beim Schulrat einiges zu erklären haben. Und für Mrs. Norris lege ich ein besonders gutes Wort ein.
-1241|Verschwörung aufgedeckt – Dumbledore ist Ihnen etwas schuldig
-1242|Mr. Malfoy. Ich habe da einen Brief. Und sehr gute Augen.
-1243|… Was wollen Sie, Squib?
-1244|Eine Stimme. Für die Katze. Und Sie sägen nie wieder an meinen Säulen.
-1245|Das werden Sie bereuen, Filch. Irgendwann.
-1246|Lucius Malfoy erpresst – er stimmt für die Katze
-1247|Den reichsten Mann im Schulrat erpresst
-1248|Lucius rächt sich: Morgen kommt eine [b]Überprüfung[/b]. Unangekündigt. Natürlich.
-1249|Tagesprophet
-1250|„HAUSMEISTER RETTET HOGWARTS!“
-1251|„Squib deckt Säge-Skandal auf – Malfoy: ‚Ich habe nur die Statik geprüft‘“\nDarunter ein Foto von Filch. Er sieht aus, als hätte er in eine Zitrone gebissen. Er lächelt.
-1252|Honorar vom Tagespropheten
-1253|„Filch war in der ZEITUNG!“
-1254|Säge-Skandal im Tagespropheten – der Schulrat steht blöd da
-## verhandlung_solo.gd
-1255|Die Katze bleibt.
-1256|Noch einmal verhandeln
-1257|Zehn Punkte für das Hausmeisterhaus.
-## abspann.gd
-1258|[font_size=52][b]Filch[/b][/font_size]\n[font_size=26]Sieben Jahre Hogwarts[/font_size]\n
-1259|Es spielten
-1260|Hausmeister. Fotogen seit nie.
-1261|als sie selbst, ihre Enkelin und (kurz) Mister Norris
-1262|weigert sich, genannt zu werden. PEEVES! PEEVES! PEEVES!
-1263|trägt immer noch Schlamm rein
-1264|Severus Snape
-1265|hat diesen Abspann mit „Mies“ bewertet
-1266|Kokosnüsse: privat
-1267|wusste das alles vorher. Hat nichts gesagt.
-1268|Dolores Umbridge
-1269|Erlass Nr. 130: Dieser Abspann ist verboten
-1270|Nebenrolle
-1271|Der Troll
-1272|Geruch: echt
-1273|Stunts
-1274|Treppen
-1275|alle Drehungen selbst ausgeführt
-1276|Ritterrüstungen
-1277|sind wirklich so umgefallen
-1278|Schmierseife
-1279|Mrs. Skowers Allzweck-Magische-Schweinerei-Entferner
-1280|Deine sieben Jahre
-1281|Sachen konfisziert
-1282|Sickel im Kopfkissen
-1283|Zu oft
-1284|ohnmächtig geworden und wieder aufgestanden
-1285|Plaketten selbst verliehen
-1286|Mal Danke gehört
-1287|Mit Dank an
-1288|Godot Engine
-1289|MIT-Lizenz · godotengine.org/license
-1290|MakeHuman
-1291|Grundkörper der Figuren · CC0
-1292|Bandai-Namco-Research-Motiondataset
-1293|Gehen, Rennen, Humpeln · CC BY-NC 4.0
-1294|Poly Haven
-1295|Stein, Holz, Putz und Dreck · CC0
-1296|Piper
-1297|Sprachausgabe · Thorsten, Karlsson, Kerstin, Eva K,\nPavoque (CC BY-NC-SA 4.0)
-1298|Caveat · Caladea · IM Fell English
-1299|Schriften · OFL / Apache
-1300|\n\n[font_size=19][color=#b9ab90]Ein privates Fanprojekt ohne jede Einnahme.\nDie Welt gehört J. K. Rowling und Warner Bros.\nDer Dreck gehört Filch.[/color][/font_size]\n
-1301|\n[font_size=19][color=#b9ab90]Bei der Herstellung dieses Spiels\nkam kein Erstklässler zu Schaden.\nLeider, sagt Filch.[/color][/font_size]\n
-## feld.gd
-1302|Popcorn zusammenfegen
-1303|Wimpel aufsammeln
-1304|Butterbierflasche einsammeln
-1305|Verlorenen Zahn aufheben (igitt)
-1306|Kaputtes Omnioculus aufheben
-1307|Plakat „Potter for President“ abreißen
-1308|Zurück zum Schloss
-1309|Tribünen gefegt
-1310|Madam Hooch nickt anerkennend
-1311|Alles sauber. Bis zum nächsten Spiel. Also: übermorgen.
-1312|Noch %d Sachen unter den Tribünen.
-1313|Heute ist [b]Quidditch[/b]! Unter den Tribünen (Feldtor im Osten) liegt jede Menge Müll – 8 Sickel.
-1314|HALS KAPUTT.\nWer pfeift heute?\n– Hooch
-1315|„Hals kaputt. Wer pfeift? – Hooch“: Schiedsrichter sein
-1316|Es spielt gerade keiner.
-1317|[i]Von oben, aus der Tribüne: „Los Drache, verbrenn Harry, ICH WILL FLEISCH!“[/i]
+## dienstpost.gd
+1|Prof. Gilderoy Lockhart, im Haus
+2|Ihre Autogramme kleben an MEINEN Wänden.
+3|Höflich um Entfernung bitten
+4|„Lieber Fan! Danke für Ihren reizenden Brief. Anbei: 40 weitere Autogramme.“
+5|Kleister in Rechnung stellen
+6|„Eine RECHNUNG? Wie charmant! Ich habe sie signiert. Sie ist jetzt mehr wert.“ Der Tagesprophet kauft sie.
+7|Mit dem Mopp drohen
+8|„Ein Duell? Mit einem Mopp? Das wird Kapitel 9!“ Snape hat den Brief gelesen und gelächelt. Kurz.
+9|Kwikzauber, Abteilung Reklamation
+10|Lektion eins funktioniert nicht. Die Feder liegt. Sie LIEGT.
+11|Geld zurück verlangen
+12|„Sehr geehrter Kunde, wir erstatten die Hälfte. Die andere Hälfte war der Glaube an Sie.“
+13|Nach Lektion zwei fragen
+14|„Lektion zwei setzt Lektion eins voraus. Lektion eins setzt Magie voraus.“
+15|Behaupten, es sei für einen Freund
+16|„Bitte richten Sie Ihrem ‚Freund‘ aus: Üben, üben, üben. Und Grüße an die Katze.“
+17|Familie Weasley, Fuchsbau
+18|Ihr AUTO wohnt in unserem Wald und hupt nachts.
+19|Abschleppkosten fordern
+20|„Lieber Mr. Filch, bitte sagen Sie es nicht meiner Frau. A. Weasley.“ Beigelegt: alles, was er dabeihatte.
+21|Es Mrs. Weasley sagen
+22|Ein Heuler. Nicht an Sie. Man hörte ihn trotzdem, und zwar im ganzen Schloss.
+23|Fragen, was es frisst
+24|„Benzin, glaube ich. Das ist eine Muggelsuppe. Darf ich es besuchen?“
+25|Prof. Sprout, Gewächshaus drei
+26|Die Alraunen schreien. Ich bin für RUHE zuständig.
+27|Um Ruhe bitten
+28|„Das sind Babys, Argus. Aber hier, Ohrenschützer. Rosa war übrig.“
+29|Nachsitzen für Alraunen
+30|„Ich habe ihnen den Brief vorgelesen. Zwei haben geweint. Sind Sie jetzt zufrieden?“
+31|Ein Schlaflied vorschlagen
+32|„Es hat FUNKTIONIERT. Kommen Sie bitte jeden Abend.“ Dazu ein Honorar aus der Kräuterkasse.
+33|Zaubereiministerium, Dementoren-Referat
+34|Ihre Leute hinterlassen EIS auf meinem Hof.
+35|Streugut anfordern
+36|„Genehmigt: ein Sack Streusand. Lieferzeit: Juli.“ Beigelegt eine Aufwandsentschädigung.
+37|Hausschuhe für Dementoren fordern
+38|„Unser Referat hat drei Stunden getagt. Sie haben keine Füße.“
+39|Sie alle nachsitzen lassen
+40|„Der Brief wurde den Dementoren verlesen. Sie wirkten erstmals selbst bedrückt.“
+41|Prof. R. J. Lupin, im Haus
+42|Einmal im Monat Haare auf dem Teppich. Nicht von der Katze.
+43|Nach dem Hund fragen
+44|„Ein Hund. Ja. Genau. Sehr aufmerksam, Mr. Filch.“ Dabei lag eine Tafel Schokolade.
+45|Eine Fusselbürste beilegen
+46|„Das ist das Netteste, was mir hier jemand geschenkt hat. Ich meine das ernst.“
+47|Reinigung in Rechnung stellen
+48|Er hat sofort bezahlt. In sehr kleinen Münzen. Man fühlt sich ein bisschen schlecht.
+49|Madam Rosmerta, Drei Besen
+50|Ein Schüler ohne Zettel war bei Ihnen. Es schwebte nur ein KOPF herein.
+51|Um eine Zeugenaussage bitten
+52|„Ein Kopf? Schätzchen, freitags sehe ich hier sieben davon.“
+53|Hausverbot für Köpfe fordern
+54|„Dann bliebe nur noch Hagrids Mantel als Gast.“ Dazu ein Gutschein, den Sie sofort verkauft haben.
+55|Sie auf ein Butterbier einladen
+56|„Wie lieb. Bringen Sie die Katze mit.“ Mrs. Norris hat zugesagt.
+57|Flourish & Blotts, Buchhandlung
+58|Ihr „Monsterbuch der Monster“ hat meinen Besen gefressen.
+59|Ersatz fordern
+60|„Nehmen Sie bitte ALLES, nur keins zurück.“ Der Verkäufer hat Verbände an acht Fingern.
+61|Nach einer Anleitung fragen
+62|„Man soll sie STREICHELN?! Wir hatten einen Käfig! Mit Stöcken!“
+63|Ein zweites bestellen
+64|Kam an. Die beiden mögen sich. Das ist jetzt Hagrids Problem, und der weint vor Glück.
+65|Madame Maxime, Beauxbatons-Kutsche
+66|Ihre Pferde trinken Whisky. Und danach treffen sie den Hof.
+67|Um Windeln bitten
+68|„Monsieur! Meine Abraxas-Pferde tragen Seide oder NICHTS.“
+69|Den Mist als Dünger verkaufen
+70|Professor Sprout zahlt gut. Die Kürbisse sind jetzt dauerhaft angeheitert.
+71|Auf Französisch fluchen
+72|„Ihr Akzent ist grauenvoll. Ihre Wortwahl exquisit.“ Fleur hat den Brief gerahmt.
+73|Kapitän Karkaroff, Durmstrang-Schiff
+74|Ihr Schiff tropft auf meinen Rasen.
+75|Liegegebühr verlangen
+76|„In Durmstrang bezahlt man mit Respekt.“ Dabei lag trotzdem Geld. Angst wirkt offenbar.
+77|Einen Eimer drunterstellen
+78|„Es ist ein SCHIFF, Hausmeister.“ Der Eimer war nach vier Minuten voll.
+79|Um ein Autogramm von Krum bitten
+80|„Nur, wenn Sie auch eins geben.“ Krum sammelt Hausmeister. Niemand fragt nach.
+81|Rita Kimmkorn, Tagesprophet
+82|Sie schreiben, ich hätte „Tränen in den verfallenen Augen“. Ich hatte STAUB.
+83|Gegendarstellung fordern
+84|Schlagzeile: „VERFALLENER HAUSMEISTER BESTREITET GEFÜHLE“. Seite eins.
+85|Exklusiv über Schmutz auspacken
+86|Drei Seiten über Kaugummi. Die beste Auflage seit Jahren. Honorar anbei.
+87|Eine tote Käferin beilegen
+88|Sie hat seitdem nie wieder über Sie geschrieben. Seltsam. War doch nur ein Käfer.
+89|Charlie Weasley, Drachenreservat
+90|Brandflecken. Im Rasen. Zwölf Meter breit.
+91|Rasensamen verlangen
+92|„Kommt per Drache.“ Bitte nicht. Bitte ni– … es gibt neue Brandflecken.
+93|Nach einer Stelle für Mrs. Norris fragen
+94|„Die Katze starrte das Weibchen nieder? Wir zahlen Beratungshonorar.“
+95|Dem Drachen Nachsitzen geben
+96|„Hab es ihr vorgelesen. Sie hat gerülpst. Das ist Drachisch für Entschuldigung.“
+97|Prof. Dolores Umbridge, Großinquisitorin
+98|Betreff: Erlass 98 klebt über Erlass 97 und verdeckt Erlass 43.
+99|Mehr Nägel beantragen
+100|„Wie REIZEND, Argus. Genehmigt, *chrm chrm*.“ Das Papier riecht nach Katzentellern.
+101|Einen Erlass gegen Erlasse vorschlagen
+102|Erlass 99: „Vorschläge sind verboten.“ Im Lehrerzimmer wurde ein Glas auf Sie erhoben.
+103|Peitschen beantragen
+104|„Der Antrag liegt beim Minister.“ Da liegt er heute noch. McGonagall hat ihn unter ein Tischbein geschoben.
+105|Weasleys Zauberhafte Zauberscherze
+106|Ihre Nasch-Schachteln sind auf MEINEN Boden erbrochen worden.
+107|„Fair. Mit freundlichen Grüßen, F & G. PS: Bitte nicht am Umschlag lecken.“ Sie haben geleckt.
+108|Um das Gegenmittel bitten
+109|„Orange Hälfte. Verraten Sie es keinem. Wir haben einen Ruf.“
+110|Einen Putzmittel-Vertrag anbieten
+111|„Filchs Fleckentod“ verkauft sich prächtig. Ihr Gesicht ist auf der Flasche. Es wirkt abschreckend.
+112|Prof. Flitwick, im Haus
+113|Sie haben ein Stück SUMPF stehen lassen. Mit Absicht. Hinter einer KORDEL.
+114|Entfernung beantragen
+115|„Es war wirklich gute Zauberei, Argus.“ Es bleibt.
+116|Eintritt nehmen
+117|Ein Schild, eine Kasse, vierzig Besucher am Tag. Der beste Einfall Ihres Lebens.
+118|Einen Frosch hineinsetzen
+119|„Er heißt jetzt Argus junior. Er quakt, wenn jemand rennt.“
+120|Minister C. Fudge, persönlich
+121|Bei uns wird behauptet, Sie-wissen-schon-wer sei zurück. Wer wischt dann?
+122|Um Beruhigung bitten
+123|„Alles bestens! Alles BESTENS!“ Die Schrift ist sehr zittrig.
+124|Gefahrenzulage fordern
+125|„Es besteht KEINE Gefahr. Anbei die Gefahrenzulage.“
+126|Ihm eine Mütze stricken
+127|Ein melonengroßes Loch war drin. Er trägt sie trotzdem. Unter der Melone.
+128|Prof. Horace Slughorn, im Haus
+129|Kandierte Ananas. Im Teppich. Vom Weihnachtsempfang.
+130|Rechnung schicken
+131|„Aber natürlich, Arthur!“ Bezahlt wurde Arthur. Arthur sind Sie.
+132|Um eine Einladung bitten
+133|„Der Slug-Klub wäre entzückt, Angus!“ Sie standen drei Stunden neben einem Vampir. Er war auch einsam.
+134|Die Ananas zurückschicken
+135|Er hat sie gegessen. Er hat sich BEDANKT.
+136|Borgin & Burkes, Nokturngasse
+137|Ein Schrank von Ihnen steht im siebten Stock. Er KLOPFT.
+138|Nach dem Lieferschein fragen
+139|„Wir kennen keinen Schrank. Wir kennen keinen Malfoy. Warum fragen Sie nach Malfoy?“
+140|Den Schrank verkaufen wollen
+141|„Bitte NICHT anfassen.“ Dazu Schweigegeld. Sie haben den Brief Dumbledore gegeben. Er hat genickt.
+142|Reinklettern und zurückklopfen
+143|Es hat jemand „Entschuldigung“ gesagt. Sie haben die Tür wieder zugemacht.
+144|Minister Rufus Scrimgeour
+145|Ihr Geheimnisdetektor „Rainer“ piept bei Zahnpasta.
+146|Umtausch fordern
+147|„Rainer ist das neueste Modell.“ Rainer hat beim Vorlesen gepiept.
+148|Rainer für einen Orden vorschlagen
+149|Orden abgelehnt. Prämie bewilligt. Rainer trägt jetzt eine Schleife.
+150|Nach Verstärkung fragen
+151|„Zwei Auroren sind unterwegs.“ Eine hat rosa Haare und ist über Ihren Eimer gefallen.
+152|Prof. Trelawney, Nordturm
+153|Flaschen. Leere. Im Treppenhaus. Sehr viele.
+154|Diskret fragen
+155|„Ich SAH, dass Sie schreiben würden!“ Der Brief kam vor Ihrem an.
+156|Pfand kassieren
+157|Kochsherry, 61 Flaschen. Aberforth nimmt sie zurück.
+158|Sich die Zukunft lesen lassen
+159|„Ich sehe … einen Boden. Er ist schmutzig.“ Verdammt, sie ist gut.
+160|Aurorenbüro, z. Hd. H. Potter
+161|Ihr Sohn James hat Ihre alte KARTE. Ich will sie sehen.
+162|Streng nach Dienstvorschrift
+163|„Er hat sie aus meinem Schreibtisch geklaut. Bitte drei Stunden Nachsitzen. Und Mr. Filch? Danke.“
+164|Alte Rechnungen beilegen
+165|Sieben Jahre Fußspuren, 41 Ratten, ein fliegendes Auto. Er hat alles bezahlt. Mit Trinkgeld.
+166|Fragen, wie es ihm geht
+167|Zwei Seiten. Über die Kinder. Sie haben sie zweimal gelesen. Wegen der Handschrift.
+168|Weasleys Zauberhafte Zauberscherze, G. Weasley
+169|Ihre Stinkbomben stinken nicht mehr wie früher.
+170|Qualität bemängeln
+171|„Endlich merkt es einer. Anbei der Jahrgang 91. Vorsicht.“ Es roch nach damals.
+172|Rezept von früher verkaufen
+173|„Aus der konfiszierten Originalkiste?! Sie sind ein Schatz.“ Und ein Beutel Sickel.
+174|Kondolieren. Spät.
+175|„Er hätte gelacht, dass ausgerechnet Sie schreiben. Danke. Wirklich.“
+176|Schulleiterin McGonagall
+177|Sie haben mir zum achten Mal RENTE angeboten.
+178|Ablehnen
+179|„Gott sei Dank.“ Mehr stand da nicht.
+180|Mehr Gehalt verlangen
+181|„Seit 1973 überfällig. M. McG.“ Mit Nachzahlung.
+182|Einen Lehrling vorschlagen
+183|„Finden Sie erst einen, der freiwillig bleibt.“ Teddy Lupin hat zwei Tage durchgehalten. Rekord.
+184|Zaubereiministerium, Denkmalpflege
+185|Der Riss in der Westwand ist von der SCHLACHT. Er wird immer noch verputzt.
+186|Der Riss soll bleiben
+187|„Dem Antrag wird stattgegeben.“ Jetzt hängt ein kleines Schild daneben. Sie polieren es dienstags.
+188|Material abrechnen
+189|Dreizehn Säcke Putz, ein Mopp, ein Paar Knie. „Knie sind nicht erstattungsfähig.“
+190|Führungen anbieten
+191|„Hier habe ich gewischt“, sagen Sie. Die Erstklässler machen große Augen.
+192|[b]Dienstpost[/b] (Schreibtisch im Büro)\n
+193|Eine Eule ist unterwegs. Antwort morgen früh.\n
+194|Alle Beschwerden dieses Schuljahrs sind raus. Vorerst.\n
+195|Offene Beschwerde: [b]%s[/b]\n[i]„%s“[/i]\n
+196|Die Eule ist noch unterwegs. Morgen früh kommt die Antwort.
+197|Alle Beschwerden sind raus. Filch fühlt sich leer.
+198|Kein Papier mehr. Alles für Beschwerden draufgegangen.
+199|Die Schuleulen verstecken sich, wenn Filch zum Stift greift.
+200|Später
+201|[b]An:[/b] %s\n[b]Betreff:[/b] %s\n\n[i]In welchem Ton?[/i]
+202|Hochachtungsvoll. Mit Betonung auf ACHTUNG.
+203|STEMPEL drauf. Jetzt ist es amtlich.
+204|Noch ein Ausrufezeichen. Nein. Drei.
+205|So. Den liest der nie wieder ohne Zittern.
+206|Dienstpost: %s
+207|Der Brief macht die Runde
+## prophet.gd
+208|Hausmeister F. (laut) im Gespräch mit der Jugend.
+209|Zeigt gern mit dem Finger: Argus F.
+210|Beschlagnahmt: alles, was Freude macht.
+211|F. mit fremdem Eigentum.
+212|Repariert er, oder macht er kaputt? Unser Foto lässt es offen.
+213|F. und sein Mopp. Freunde sprechen von einer Beziehung.
+214|Die Bestie von Hogwarts bei der Arbeit. (Gemeint ist die Katze.)
+215|Zärtlich nur zu einer: Argus F.
+216|Kurz danach fiel er um.
+217|Petri Heil. Der Fisch möchte anonym bleiben.
+218|Er fliegt. Die Redaktion hat dreimal nachgesehen.
+219|Schaut in den Himmel: F. Der Himmel schaut weg.
+220|Matt. Beide.
+221|Bis zum Bauch im Skandal.
+222|„Ihren Zettel!“ – F. am Tor.
+223|Tischlein, deck dich: F. in der Küche.
+224|Archivbild. Er sah schon immer so aus.
+225|MOPP STATT MAGIE: HAUSMEISTER LÖST FALL
+226|Das Ministerium brauchte für vergleichbare Fälle zuletzt sechs Jahre und zwei Unschuldige. Er brauchte einen Nachmittag und eine Katze.
+227|TURNIER DER EIMER
+228|Drei Schulen, drei Hausmeister, ein Schnurrbart. „Es wurde sauber gekämpft“, so ein Augenzeuge. Dann lachte er lange.
+229|POLTERGEIST BESIEGT – VON EINEM SQUIB
+230|Jahrhundertelang scheiterten die größten Zauberer der Schule. Peeves selbst spricht von „einem schlechten Tag und zu viel Seife“.
+231|SENSATION: FILCH FÄNGT SCHNATZ
+232|Drei Vereine haben sich gemeldet. Zwei davon wollten nur wissen, ob das stimmt.
+233|GEISTERFAHRER AM SEE
+234|Ein hellblaues Muggelauto, ein Mann mit Laterne am Steuer und eine Katze, die lenkte. Anwohner sind besorgt. Es gibt keine Anwohner.
+235|FLIEGENDER HAUSMEISTER GESICHTET
+236|Augenzeugen dachten zuerst an eine sehr große Fledermaus. Professor Snape bestreitet jede Verwandtschaft.
+237|WER KOMMT NOCH REIN?
+238|Er liest jeden Zettel zweimal und glaubt keinem. Gestern stand am Tor von Hogwarts der strengste Mann des Landes.
+239|NEUES STERNBILD ENTDECKT
+240|Es steht südlich des Drachen und sieht aus wie ein Mopp. Die Astronomische Gesellschaft bittet, das zurückzunehmen.
+241|HOGWARTS ZUM ANFASSEN
+242|Führungen durch das Schloss, geleitet von einem Mann, der Kinder nicht mag. Die Kinder lieben ihn. Experten sind ratlos.
+243|BLECH SINGT, HAUSMEISTER WEDELT
+244|Vier Rüstungen und ein Mann mit Stock. Celestina Warbeck spricht von „ernster Konkurrenz“. Dann lachte sie. Dann nicht mehr.
+245|MARMORKÖNIG GIBT AUF
+246|Er habe „noch nie einen Gegner gehabt, der zwischen den Zügen staubwischt“. Der König nimmt eine Auszeit.
+247|HOGWARTS UNTER WASSER
+248|Und mittendrin ein Mann mit Rohrzange. „Es tropft nicht“, sagt er. Es tropfte auf unseren Notizblock.
+249|HAUSMEISTER IN DER KÜCHE
+250|Zwölf Platten, drei Minuten, kein einziges Haar. Die Hauselfen sprechen von einem Wunder. Einer weint noch.
+251|DER MANN, DER DEN KRAKEN FÜTTERT
+252|Zwei Einzelgänger, ein See. Ist es Freundschaft? Der Krake wollte sich nicht äußern, winkte aber.
+253|SKANDAL AM SEE: ER ANGELT!
+254|In der Dienstzeit? Auf wessen Kosten? Und warum sieht er dabei so zufrieden aus? Eine Untersuchung ist überfällig.
+255|ELTERN PACKEN AUS
+256|„Er hat gesagt, mein Sohn sei eine Heimsuchung“, so eine Mutter. „Endlich sagt es mal jemand.“
+257|VIER KINDER, EIN EIMER
+258|Schwarze Pädagogik oder endlich saubere Böden? Unsere Leser sind gespalten. Die Böden nicht.
+259|NOCH EINE REGEL!
+260|Sie hängt seit gestern an der Wand. Niemand hat sie verstanden. Alle haben Angst davor. Sie gilt.
+261|SCHIEDSRICHTER OHNE BESEN
+262|Er pfiff das Spiel vom Boden aus. Beide Mannschaften fordern Wiederholung, Entschädigung und seinen Kopf.
+263|RAUCH AUS DEM HAUSMEISTERBÜRO
+264|Fernkurs, Lektion eins: Funken. Die gute Nachricht: Es gab welche. Die schlechte: am Ärmel.
+265|KATZENKRIEG IM KORRIDOR
+266|Fell flog, Rüstungen fielen. Am Ende saß nur noch eine da und putzte sich. Das rote Tier verlangt eine Revanche.
+267|NACHTS IM WALD!
+268|Mit Kindern! Bei Dunkelheit! Unter Spinnen! „Es sind doch alle wieder da“, sagt der Verantwortliche. Er wirkte enttäuscht.
+269|HAUSMEISTER LACHT
+270|Es dauerte zwei Sekunden und geschah beim Schneeballwerfen. Er selbst spricht von Husten. Wir haben Zeugen.
+271|KARTOFFELBREI AN DER DECKE
+272|Beim Festessen kam es zu Szenen. Und zu Soße. Der Mann mit der Leiter wollte sich nicht äußern. Laut.
+273|ERWISCHT IM HONIGTOPF
+274|„Eine Kontrolle“, sagt er. Mit vollem Mund. Mit Karamell.
+275|ER KAUFTE BEI ZONKO
+276|Ausgerechnet er! Der Verkäufer hat die Quittung gerahmt.
+277|NIFFLER-ALARM!
+278|Ein kleines Tier, ein großer Schlüsselbund und ein sehr lauter Mann. Der Schmuck unserer Reporterin bleibt verschwunden.
+279|ZEHN KRÖTEN, EIN EIMER
+280|Neville L. (Name der Redaktion bekannt) weist jede Schuld von sich und eine Kröte aus der Tasche.
+281|BLAUE GEFAHR
+282|Wichtel im Korridor! Ein früherer Lehrer schwört, er hätte es allein geschafft. Er weiß nur nicht mehr, was.
+283|LAND UNTER IN HOGWARTS
+284|Das Wasser stand kniehoch. Die Katze stand auf dem Hausmeister. Der Hausmeister stand im Weg.
+285|BUCH BEISST LESER
+286|Endlich ein Grund, NICHT zu lesen, sagen Schüler. Der Hausmeister streichelte es am Rücken. Es schnurrte.
+287|NICHTS PASSIERT
+288|Ein ganzer Tag in Hogwarts ohne Vorfall. Experten sind alarmiert. „Das ist die Ruhe davor“, sagt ein Mann mit Mopp.
+289|IST ER ÜBERHAUPT NÖTIG?
+290|Unsere Reporterin beobachtete den Hausmeister einen Tag lang. Er beobachtete zurück. Es wurde sehr still.
+291|STAUB IN HOGWARTS?
+292|Ein Leser will auf einem Fensterbrett ein Korn gefunden haben. Der Hausmeister verlangt Name, Haus und Uhrzeit.
+293|[b]Suche[/b] linken Socken. Belohnung: der rechte. A. D., Turm.
+294|[b]Verkaufe[/b] Kessel, kaum explodiert.
+295|[b]Biete[/b] Nachhilfe in Wahrsagen. Sie wissen, wann und wo.
+296|[b]Katzenbrei[/b], 40 Dosen, Abgabe wegen Trennung (von der Katze).
+297|[b]Unsichtbarer Umhang[/b] zu verkaufen. Besichtigung schwierig.
+298|[b]Gebrauchter Zauberstab[/b], links gewickelt, spuckt.
+299|[b]Wer hat meinen Drachen gesehen?[/b] Rufname Norbert. Bitte nicht rufen. R. H.
+300|[b]Gebiss gefunden[/b], See, Nordufer. Es lächelt.
+301|[b]Tausche[/b] Poltergeist gegen fast alles.
+302|[b]Spiegel[/b], frech, umständehalber abzugeben. „Endlich!“ – der Spiegel
+303|[b]Chor der Rüstungen[/b] sucht Bass. Eigener Helm erwünscht.
+304|[b]Alraune[/b], stubenrein, laut. Nur an Schwerhörige.
+305|[b]Er[/b], 60, Geist, sucht Sie, Geist, für gemeinsames Durchdiewandgehen.
+306|[b]Achtung![/b] Der Artikel über meinen Mann war erfunden. Er ist SCHLIMMER. M. W.
+307|[b]Mopp[/b] gesucht. Gute Hände. Keine Schüler.
+308|Der Mars steht im Eimer. Meiden Sie Treppen, vor allem die, die sich bewegen.
+309|Venus lächelt. Nicht Ihnen, aber sie lächelt.
+310|Ein Fremder bringt Schlamm. Und dann noch dreihundert Fremde.
+311|Heute gelingt alles. Anderen.
+312|Hüten Sie sich vor Männern mit halbmondförmigen Brillen, die Bonbons anbieten.
+313|Eine alte Bekannte denkt an Sie. Sie hat vier Beine und Hunger.
+314|Saturn rät zu festen Schuhen.
+315|Sie werden etwas finden. Es klebt.
+316|Der Mond ist voll. Der Lehrer für Verteidigung heute auch nicht da? Zufall.
+317|Reden Sie heute mit jemandem. Rüstungen zählen.
+318|„Er hat meinen Enkel angeschrien. Seitdem räumt der auf. Was kostet das im Monat?“ Augusta L.
+319|„Früher war mehr Kette.“ Name unleserlich, Tinte grün
+320|„Ich finde die Berichte über diesen Mann einseitig. Die andere Seite kenne ich auch. Sie ist nicht besser.“ S. S., Kerker
+321|„Wann kommt wieder etwas über MICH?“ G. L., St.-Mungo-Hospital, Station 49
+322|„Miau.“ (Zuschrift mit Pfotenabdruck, ungekürzt)
+323|„Schreibt mal was über Peeves! Peeves ist TOLL! Unterschrift: nicht Peeves“
+324|„Wer Kuchen will: Donnerstag. Zähne mitbringen.“ R. H.
+325|LÜGE!
+326|Stimmt nicht!!
+327|Wer hat das FOTOGRAFIERT?
+328|Ich verlange eine GEGENDARSTELLUNG.
+329|Papier: brauchbar. Inhalt: Katzenklo.
+330|Die KIMMKORN schon wieder!
+331|Na ja. Der Mopp ist gut getroffen.
+332|HAUSMEISTER FÄLLT UM
+333|Er stand. Dann stand er nicht mehr. Madam Pomfrey spricht von Erschöpfung, wir sprechen von einem Muster.
+334|Tagesprophet lesen
+335|Der Tagesprophet
+336|Hogwarts-Ausgabe   ·   %d   ·   Nr. %d   ·   Preis: 1 Knut (für Hausmeister: 2)
+337|[b]Von Rita Kimmkorn.[/b] 
+338|[b][font_size=22]Ihr Horoskop[/font_size][/b]\n%s
+339|[b][font_size=22]Kleinanzeigen[/font_size][/b]\n%s
+340|[b][font_size=22]Leserbriefe[/font_size][/b]\n[i]%s[/i]
+341|Katzenklo auslegen
+## chapter5.gd
+342|Auto im Baum
+343|Die Schrift an der Wand
+344|Allein
+345|Alraunen
+346|Freies Spiel
+347|Der dritte Stock ist wieder zu. Der Hund wohnt jetzt woanders. Der Sabber ist geblieben.
+348|Jahr 2 · Kapitel 5
+349|Erster September. Die Schüler sitzen beim Festessen. Alle bis auf zwei.
+350|Hörst du das, meine Süße? Ruhe. Zwei Monate Ruhe, und jetzt fängt ein ganz, ganz ruhiges Jahr an.
+351|Mrrr … mrau?
+352|Was guckst du denn so in den Himmel?
+353|Mein Zauberstab! Guck dir meinen ZAUBERSTAB an!
+354|Vielleicht hat uns keiner gesehen.
+355|ICH. HAB. ALLES. GESEHEN.
+356|Ein fliegendes Muggelauto. Sieben Muggel haben es gesehen. Und eine sehr alte Weide wurde … verletzt.
+357|Der BAUM? Und der RASEN? Und wer sammelt den SCHROTT auf?!
+358|Sie beide kommen mit mir. Und der Schrott, Argus … nun. Das ist Hausmeistersache.
+359|(flüstert) Können wir nicht lieber beim Baum bleiben?
+360|Stoßstange
+361|Außenspiegel
+362|Radkappe
+363|Auspuff
+364|ein halber Zauberstab
+365|Fünf Teile. Alle genau da, wo der Baum hinhaut. Natürlich.
+366|Siehst du den dicken Knubbel unten am Stamm, meine Süße? Pomona sagt, wenn man da draufdrückt, hält der Baum still. Du bist klein. Und du hast noch … einige Leben.
+367|Roter Kreis = da schlägt der Baum hin. Der [b]Knoten[/b] glimmt unten am Stamm: Mrs. Norris ([b]Q[/b]) drückt ihn mit der Pfote, dann ist 16 Sekunden Ruhe.
+368|Sammle den [b]Schrott[/b] unter der Peitschenden Weide ein: [b]%d/5[/b]%s
+369|\n[color=#3f7d3a]Der Baum hält still: noch %d s[/color]
+370|Stoßstange, Spiegel, Radkappe, Auspuff. Und ein halber Zauberstab. Den … behalt ich mal. Zur Sicherheit.
+371|Nur so. Einfach nur so. Guck nicht so!
+372|Schrott beseitigt
+373|Schrottprämie
+374|Lektion 1: Licht machen
+375|Die Kerze … geht AUS.
+376|Lektion 2: Eine Feder schweben lassen
+377|Die Feder schwebt! … Mrs. Norris hat geniest.
+378|Lektion 3: Sauberzaubern
+379|Der Fleck wandert. Vom Boden. An die Decke.
+380|Eine Woche später
+381|Die Bürotür ist abgeschlossen. Zweimal.
+382|Tür zu? Tür zu. Vorhang? … Wir haben kein Fenster. Gut.
+383|„KWIKZAUBER. Der Fernkurs für alle, bei denen es bisher nicht geklappt hat.“ Diskret, steht da. In großen goldenen Buchstaben.
+384|Ich bin KEIN Squib. Ich bin … ein Spätzünder.
+385|Äh. Mr. Filch? Die Tür war offen.
+386|Sie war ZWEIMAL abgeschlossen!
+387|Zweimal ist … wieder offen.
+388|Du tropfst. Du tropfst SCHLAMM auf meinen … was guckst du da? Das ist nicht meins! Das ist … für einen Freund!
+389|„Kwikzauber“?
+390|„RAUS! Und kein Wort! Zu NIEMANDEM!“
+391|„… Bitte sag’s keinem.“
+392|„Das ist BEWEISMATERIAL. Konfisziert. Von mir. Bei mir.“
+393|Harry Potter hat das Heft gesehen.
+394|Ich sag nichts. Versprochen.
+395|Der Schlamm. Den … den mach ich schon weg. Geh.
+396|Es ist das Netteste, was Argus Filch in diesem Jahrzehnt gesagt hat.
+397|Sie haben sich selbst konfisziert?
+398|Der Hausmeister ist unbestechlich. Auch bei sich.
+399|… Respekt.
+400|Ich geh ja schon!
+401|RENN! NEIN! NICHT RENNEN!
+402|Bis zum Abendessen weiß es die ganze Schule. Aber nicht von Harry. Von den Porträts.
+403|Sauber geschwungen
+404|Und trotzdem. Die Handbewegung war gut. Hast du die Handbewegung gesehen?
+405|Aua! Mein Auge!
+406|Nein. Andersrum.
+407|Das war der falsche Arm.
+408|Wer hat das GEDRUCKT?!
+409|\n[font_size=22]Taste [b]%s[/b]   [color=#c98a1b]%s[/color][/font_size]
+410|LICHT!
+411|Das zählt. Dunkelheit ist auch eine Art Licht.
+412|ICH war das! Hast du gesehen? ICH!
+413|… Das ist jetzt Magie. Das wischt man nicht.
+414|… komm …
+415|… so hungrig … so lange …
+416|… zerreißen … (oder war es zerkratzen?)
+417|… ins Wasser … ins Wassssser …
+418|31. Oktober
+419|Halloween, schon wieder
+420|Letztes Jahr war es ein Troll. Schlimmer kann es ja nicht werden.
+421|Filch bügelt seinen Mantel. Mrs. Norris macht die Runde allein. Sie macht sie sowieso immer allein. Er läuft nur mit.
+422|Da ist etwas. In der Wand. Genau da, wo das Kupferrohr läuft.
+423|Mrr. (Erst das Ding in der Wand.)
+424|[b]Mrs. Norris:[/b] Folge dem [b]Rohr[/b] an der Wand und lausche dem [b]Flüstern[/b].
+425|An der Wand lauschen
+426|Es kommt aus dem [b]Mädchenklo[/b]. Die Tür steht offen.
+427|Mrs. Norris? Abendessen! Es gibt Hering! … Mrs. Norris?
+428|Mrs. Norris ist nicht da. [b]Q[/b] geht ins Leere.
+429|Such [b]Mrs. Norris[/b]. Sie wollte zu den [b]Klassenzimmern[/b] (Tür im Korridor).
+430|Feinde des Erben, zittert! Ihr seid die Nächsten!
+431|Was ist hier los? Wer schmiert hier — das geht doch NIE wieder raus, das ist —
+432|… Mrs. Norris?
+433|Meine Katze. MEINE KATZE! Was habt ihr mit Mrs. Norris gemacht?!
+434|DU! Du hast sie umgebracht! Du hast mein Heft gesehen und dann — ICH BRING DICH —
+435|ARGUS.
+436|Sie ist nicht tot, Argus.
+437|Nicht … tot?
+438|Versteinert. Wodurch, kann ich nicht sagen.
+439|Ich wusste es sofort! Genau diesen Fluch habe ich in Ouagadougou besiegt. Kapitel elf. Signiert drei Sickel.
+440|Fragen Sie IHN! Er war's! Er weiß, dass ich ein … dass ich ein …
+441|… ein Squib bin.
+442|Kein Zweitklässler kann das, Argus. Aber Professor Sprout hat junge Alraunen. Sobald sie groß sind, machen wir Mrs. Norris wieder gesund.
+443|ICH braue den Trank! Ich könnte es im Schlaf!
+444|Ich glaube, der Zaubertranklehrer hier bin ich.
+445|Bis zum Frühling.
+446|Es tropft. Es zischt. Und die Waschbecken … bewegen sich.
+447|Versengten Fleck untersuchen
+448|Brandflecken. Feuerwerk? Nein. Das hier ist … glatt. Wie von einem heißen Blick. Ha. Blödsinn. Weasleys.
+449|Spinnen am Fenster ansehen
+450|Alle Spinnen hauen ab. In einer Reihe. Ordentlicher als jede Klasse, die ich kenne.
+451|Abgestreifte Haut aufheben
+452|Eine … Socke? Sechs Meter lang. Wer hat denn SOLCHE Füße? Hagrid.
+453|Wasser aufwischen
+454|Wasser aus dem Mädchenklo. Myrte. Immer Myrte. Und warum riecht das nach … Reptil?
+455|Der Korb ist voll. Aber er schnurrt nicht.
+456|So. Schön warm zugedeckt. Der Hering steht … der Hering steht daneben. Falls du aufwachst.
+457|Ich finde den, der das war. Ich finde ihn, und dann bügle ich ihn. Mit dem heißen Eisen.
+458|Ich heul nicht. Das ist Staub. Mir … mir kommt nur dauernd dieser Staub in die Augen.
+459|Geh in den [b]Flur mit den Klassenzimmern[/b] und such [b]Spuren[/b].
+460|Wer einem Basilisken in die Augen sieht, ist tot. Wer ihn nur im Spiegel oder in einer Pfütze sieht, wird zu Stein.
+461|Argus Filch weiß nichts von einem Basilisken. Aber jedes Mal, wenn es zischt, muss er an seine Katze denken. Und dann sieht er vor lauter Tränen gar nichts mehr.
+462|Wenn es [b]zischt[/b], kommen Filch die Tränen: Halt [b]%s[/b] gedrückt ([b]Augen zu[/b]), bis es vorbei ist. Und geh aus dem Weg.
+463|Hm!
+464|*schnief*
+465|Blöder Staub …
+466|Meine Süße …
+467|*schneuz*
+468|Hering … sie mochte Hering …
+469|… sssso hungrig …
+470|… töten … ssss …
+471|… riecht nach … Hering …
+472|Oh nein … jetzt kommen sie schon wieder. Die … der Staub.
+473|Da liegt was! Etwas Großes! Etwas … Warmes?
+474|Spuren im Flur: [b]%d/4[/b]%s
+475|\n[color=#c0392b][b]%s halten – Augen zu![/b][/color]
+476|\n[font_size=16](Es zischt. Bestimmt die Rohre.)[/font_size]
+477|Brandflecken. Fliehende Spinnen. Eine Riesensocke. Und ein nasser Boden.
+478|Das passt alles zusammen. Das kann nur eins bedeuten.
+479|PEEVES.
+480|Achtmal ist es in dieser Nacht an ihm vorbeigekrochen. Achtmal hat Argus Filch geweint. Er ist der einzige Mensch in Hogwarts, dem Liebeskummer achtmal das Leben gerettet hat. Er wird es nie erfahren.
+481|Nachtwache
+482|Nachtzuschlag
+483|Versteinert!
+484|… im Ernst jetzt?
+485|Er hat ihn nur durch einen Tränenschleier gesehen. Darum Stein und nicht tot.\nDumbledore dreht an einer sehr kleinen Uhr. „Das zählen wir nicht, Argus.“
+486|Frühling
+487|Sie haben Pickel. Sie feiern Partys. Sie sind reif.
+488|Professor Sprout braucht Hände. Melde dich bei [b]McGonagall[/b] am [b]Gewächshaus[/b].
+489|Argus. Professor Sprout liegt im Krankenflügel. Sie hat die Ohrenschützer vergessen. Es sind noch sechs Alraunen umzutopfen.
+490|Und damit wird Mrs. Norris wieder gesund?
+491|Damit wird Mrs. Norris wieder gesund.
+492|Geben Sie mir die Schaufel.
+493|Ich zeige Ihnen gern, wie es geht! Ich habe das Kapitel dazu GESCHRIEBEN!
+494|Professor? Sie müssen die Ohren …
+495|Ach was, Ohren!
+496|Sechs Stück. Alle in der Erde. Alle beleidigt. Kann mich mal einer … was? WAS? ICH HÖR NICHTS!
+497|ICH HAB GESAGT, DAS WAR SEHR GUT, MR. FILCH!
+498|WAS?
+499|[b]E[/b]: Alraune herausziehen. Wenn sie [b]schreit[/b]: [b]%s[/b] halten ([b]Ohren zu[/b]). Holt sie [b]Luft[/b]: loslassen und mit [b]E[/b] in den neuen Topf stopfen!
+500|Alraune herausziehen
+501|In den Topf stopfen!
+502|*Luft hol*
+503|Sehen Sie, ganz harml—
+504|\n[color=#c0392b][b]Sie SCHREIT! %s halten![/b][/color]
+505|\n[color=#3f7d3a][b]Sie holt Luft – JETZT %s![/b][/color]
+506|Umgetopft: [b]%d/6[/b]%s\nOhren  [color=#%s]%s[/color]
+507|Zwei Stunden später
+508|Eine JUNGE Alraune macht nur ohnmächtig. Glück gehabt.
+509|Drei Tropfen. Nicht vier. Bei vier spricht sie.
+510|Und bei fünf?
+511|Hört sie nicht mehr auf.
+512|… Mrau?
+513|Meine Süße. Meine SÜSSE! Du bist … du bist warm! Du hast mich GEBISSEN! Snape, sie hat mich gebissen!!
+514|Rührend.
+515|Mrrrrrrrrrrrr.
+516|Das ist kein Staub diesmal. Diesmal … ist es kein Staub.
+517|Das ist UNERHÖRT. Mein Hauself! Wegen einer SOCKE!
+518|Master hat Dobby eine Socke gegeben! Dobby ist FREI!
+519|Eine Socke. Auf MEINEM Boden. Konfisziert.
+520|NEIN!
+521|… Na schön. Verwarnt.
+522|Guten Tag! Arbeite ich hier? Ich glaube, ich bin der Hausmeister.
+523|ICH bin der Hausmeister.
+524|Wunderbar! Wie gefällt es mir hier so?
+525|Schlecht bezahlt. Aber die Katze ist nett.
+526|Jahr 2 überstanden
+527|Gefahrenzulage (rückwirkend)
+528|Ende von Jahr 2
+529|[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=20]Aus Askaban ist jemand ausgebrochen. Aber das betrifft uns ja nicht.\nDas Schloss gehört dir.[/font_size]
+530|Jahr 7
+531|Jahr 6
+532|Jahr 5
+533|Jahr 4
+534|Jahr 3
+535|Winterferien
+536|%s beginnen
+537|Erst noch %s (freies Spiel)
+538|[b]%s![/b] Wenn du so weit bist: [b]Kalender[/b] auf dem Schreibtisch im Büro.
+539|Kalender umblättern (%s beginnen)
+## chapter6.gd
+540|Erlaubniszettel
+541|Der Streuner
+542|Kalte Füße
+543|Vollmond
+544|Der dritte Stock bleibt zu. Aus Gewohnheit.
+545|Augusta Longbottom (Großmutter)
+546|„Er vergisst sowieso, wieder nach Hause zu kommen.“
+547|Danke, Mr. Filch! Äh. Wo geht’s nach Hogsmeade?
+548|Aber … Oma hat sogar mit Blut … nein, das ist Marmelade.
+549|Bei „Klasse“ wurde aus der 2 eine 3 gemalt. Mit Glitzerstift.
+550|(Zu ihrer Freundin) Hat geklappt!
+551|Bei Fred und George hat das JEDES JAHR funktioniert!
+552|An den Zettel sind 2 Sickel geheftet. „Für Ihre Umstände.“
+553|Mein Vater sagt, Trinkgeld hebt die Moral.
+554|Mein Vater wird DAVON erfahren!
+555|Justin Fletscher
+556|Meine Mutter
+557|Die Unterschrift ist mit Buntstift. Das i hat ein Herzchen.
+558|Hihi. Also: Danke, der Herr.
+559|Meine Mutter schreibt IMMER so!
+560|Dr. med. dent. Granger & Dr. med. dent. Granger
+561|Mit Durchschlag, Beglaubigung und Inhaltsverzeichnis.
+562|Anlage B können Sie behalten, Sir.
+563|Haben Sie Anlage B überhaupt GELESEN?!
+564|Molly Weesly
+565|„Meine Söhne Fred und George dürfen ALLES.“
+566|Schönen Tag noch, Mr. Filch! Und viel Glück mit Ihrem Aktenschrank!
+567|Wir kommen auch so nach Hogsmeade. Schönen Gruß von der Hexe.
+568|Fettfleck. Bissspuren. Der Zettel bewegt sich. Ach so. Eine Ratte.
+569|Krätze, lass den Zettel los! … Danke!
+570|Aber da steht’s doch! Unter der Ratte!
+571|Keine Unterschrift. Er lächelt sehr höflich.
+572|Echt? … ECHT? Danke!
+573|Ist okay. War einen Versuch wert.
+574|Jahr 3 · Kapitel 6
+575|Der Hund, der gar keiner war
+576|Ein Massenmörder ist aus Askaban ausgebrochen. Und heute ist Hogsmeade-Ausflug.
+577|Dritte Klasse aufwärts. Mit Unterschrift eines Elternteils oder Vormunds. Keine Ausnahmen, Argus.
+578|Ausnahmen? ICH? Ich hab seit 1973 keine Ausnahme gemacht.
+579|Und niemand Verdächtiges. Sirius Black ist auf freiem Fuß.
+580|Kommt er mit Zettel oder ohne?
+581|Zettel %d von %d
+582|Durchlassen
+583|Zurückschicken
+584|[b]Name:[/b] %s\n[b]Klasse:[/b] %d\n[b]Unterschrift:[/b] %s\n[i]%s[/i]
+585|MRRAU! Mrrrr!
+586|Was denn, meine Süße? Da ist doch keiner.
+587|Es zieht. Das ist alles. Es zieht … nach Hogsmeade.
+588|He! DU da! Hast DU einen Zettel?
+589|Der Hund hat keinen Zettel.
+590|Keine Marke, kein Halsband, kein Zettel. Ein STREUNER. Auf MEINEM Rasen.
+591|%d Zettel falsch beurteilt
+592|im langen [b]Korridor[/b], zwischen lauter Ritterrüstungen
+593|Huuuh! Er war es! Mit dem MESSER! … Ist der Korridor sicher? NEIN! Hier zieht’s!
+594|im [b]Kerker[/b]. Da sucht sie keiner. Und da ist der Wein
+595|Nicht näher! Ich bin noch nicht frisiert! … Der Mann riecht ja nach HERING!
+596|in [b]Filchs Büro[/b]. … Moment mal. In FILCHS BÜRO?!
+597|Immer an Halloween
+598|Jemand hat ein Gemälde zerfetzt. Und niemand hat vorher den Boden abgedeckt.
+599|Mein BODEN! Überall Leinwand! Wer macht denn so was?!
+600|Sirius Black, Argus. Er wollte in den Gryffindor-Turm. Die fette Dame hat ihn nicht hineingelassen.
+601|Und wo ist sie jetzt?
+602|Geflohen. Von Bild zu Bild. Finden Sie sie. Seien Sie … behutsam.
+603|Behutsam. Ich.
+604|Vielleicht lassen Sie die Katze reden.
+605|Leinwandfetzen aufheben
+606|Sammle die [b]Fetzen[/b] vor dem Rahmen auf: [b]%d/3[/b]
+607|Mrrr? Mrau.
+608|Du riechst Wein? Billigen? … Das ist sie.
+609|Such die [b]fette Dame[/b]. Die Porträts flüstern: Sie ist %s%s
+610|Die fette Dame ansprechen
+611|Huuuuh …
+612|*schluchz*
+613|Mein schönes Kleid …
+614|Gute Frau, jetzt warten Sie doch —
+615|Und weg ist sie.
+616|Schon wieder! Für die Figur ist die verdammt schnell.
+617|Das ist MEIN Büro! Und das ist MEIN Bild!
+618|Es ist das einzige Zimmer, in das freiwillig niemand kommt. Hier bin ich sicher.
+619|… Da ist was dran.
+620|Er heißt Sirius Black. Er hat GESCHRIEN. Und sehen Sie sich mein Kleid an!
+621|Ich näh’s. Ich hab auch den Vorhang in der Bibliothek genäht.
+622|Den kenne ich. Der ist scheußlich.
+623|Dann bleiben Sie halt hier und heulen.
+624|Haben Sie Wein?
+625|Essig.
+626|Reicht.
+627|Finderlohn
+628|Jede Nacht Pfotenabdrücke. Jede Nacht ein Napf leer. Und Mrs. Norris war es nicht.
+629|Der schwarze Köter ist IM SCHLOSS. Ohne Marke. Hunde kosten hier zwei Sickel Steuer.
+630|FAUCH.
+631|Drei Würste von Hagrid. Ein Netz. Und ein Plan. Der Plan ist: Wurst, dann Netz.
+632|Wurst hinlegen, [b]weggehen[/b], warten. Wenn der Hund frisst: [b]anschleichen[/b] ([b]%s[/b]) und mit [b]%s[/b] das Netz werfen. Wer rennt, verscheucht ihn.
+633|Durch die LÖCHER kommt er rein! Das Schloss ist ja löchriger als mein Mantel!
+634|Bretter. Nägel. Fertig ist die Sicherheit.
+635|Loch zunageln
+636|Nagle die [b]Löcher[/b] im Korridor zu: [b]%d/2[/b]
+637|So. Alles dicht. Hier kommt kein Hund mehr rein.
+638|Nein. KEIN Hund.
+639|MRAU!
+640|Was stierst du denn so? Da ist doch —
+641|Als er sich umdreht, ist der Korridor leer. Bis auf eine halbe Wurst. Mit Dank zurück.
+642|Löcher zugenagelt
+643|Handwerkerlohn
+644|Wurst hinlegen (%d/3)
+645|Leg eine [b]Wurst[/b] in den Korridor: [b]%d/3[/b]
+646|Geh mindestens [b]6 Schritte[/b] weg und warte.\n[font_size=16]Abstand: %d m[/font_size]
+647|Er kommt! [b]Still halten …[/b]
+648|NETZ!
+649|Er frisst! [b]Anschleichen[/b] und Netz werfen.\nMisstrauen  [color=#%s]%s[/color]
+650|Weg ist er. [b]Leiser![/b] Und nicht rennen.
+651|Tipp: erst schleichen (%s), DANN losgehen. Oder von hinten.
+652|HAB ICH DICH! … Das ist der Boden. Ich hab den Boden gefangen.
+653|FAAAUCH!
+654|Entschuldigung! ENTSCHULDIGUNG! Halt still, meine Süße, das ist nur ein Netz!
+655|Wer hat das Licht ausge— ach so.
+656|Der Hund setzt sich. Der Hund legt den Kopf schief. Man könnte schwören: Der Hund lacht.
+657|Das Ministerium hat Wachen geschickt. Seitdem gehen die Laternen aus. Und die gute Laune. Falls vorhanden.
+658|Mr. Filch! Sie wollen da raus? Allein? Da draußen sind Dementoren.
+659|Da draußen sind AUSGEGANGENE LATERNEN.
+660|Dementoren saugen jedes Glück aus Ihnen heraus. Denken Sie an etwas Schönes.
+661|Wie lang hab ich Zeit?
+662|Nehmen Sie Schokolade. Und bleiben Sie bei Ihrer Katze. Die schnurrt. Das hilft.
+663|Es wird [b]kalt[/b], wenn sie nah sind. Wärme: [b]brennende Laternen[/b], [b]Mrs. Norris[/b] dicht bei dir (stehen bleiben – sie schnurrt) und [b]Schokolade[/b].
+664|Laterne wieder anzünden
+665|Na also. Geht doch.
+666|Wer hat hier eigentlich vorher angezündet? Ach ja. ICH.
+667|Zwei Sickel Lampenöl. Zahlt das Ministerium.
+668|Und weg mit euch, ihr Vorhänge!
+669|Fertig. Und keiner sagt danke.
+670|Schokolade essen
+671|Zartbitter. Wie ich.
+672|Mhm. Vollmilch. Für Kinder. … Mhm.
+673|Ist da NUSS drin?!
+674|Prrrrrr
+675|Plötzlich fällt mir meine Schulzeit ein.
+676|Brr. Wie im Sommer 1964.
+677|Ich werd nie wieder fröhlich. … Moment. War ich das mal?
+678|Kalt. Wie Mutters Kuss.
+679|Der Vorhang da guckt mich an.
+680|Zünde die [b]Laternen[/b] am Weg wieder an: [b]%d/5[/b]\nKälte  [color=#%s]%s[/color]
+681|Der Dementor beugt sich vor. Er sucht nach der schönsten Erinnerung in Argus Filch.
+682|Er sucht.
+683|Er sucht immer noch.
+684|1959. Da gab’s mal Pudding.
+685|Der Dementor richtet sich auf. Er wirkt … niedergeschlagen.
+686|Ja, ja. So geht’s mir jeden Tag. Hopp, ab mit dir. Und Füße abtreten!
+687|Es werde Licht
+688|Kältezulage
+689|Umgekippt
+690|Mrs. Norris hat ihn am Mantel zurückgezogen. Den ganzen Weg. Rückwärts.
+691|Professor Lupin hat sich krankgemeldet. Wie jeden Monat. Komisch.
+692|DA! Der Streuner! Und diesmal hab ich KEINE Wurst!
+693|MRRRRR …
+694|Was heißt „nicht der“? Ist da noch einer?
+695|NOCH EINER! Und der ist ja noch HÄSSLICHER!
+696|Aus! SITZ! PLATZ! … Der hört nicht. Schlecht erzogen.
+697|Er ist zu stark. Aber der [b]Baum[/b] ist stärker: Lock ihn unter die [b]Peitschende Weide[/b]. Duckt er sich, springt er gleich – [b]zur Seite[/b]!
+698|JA! Guter Baum!
+699|Noch einen! Der steht ja noch!
+700|Lock den [b]Köter[/b] unter die [b]Peitschende Weide[/b]: [b]%d/3[/b] Treffer
+701|Ein Vogel. Ein sehr großer Vogel. Mit drei Leuten drauf.
+702|Ich hab nichts gesehen. DU hast nichts gesehen. Feierabend.
+703|Ich reise ab, Mr. Filch. Ich wollte Ihnen nur etwas zurückgeben. Es stammt, glaube ich, aus Ihrer Schublade.
+704|Das ist ein leeres Pergament.
+705|Tippen Sie es ruhig mal an.
+706|Womit denn. Mit dem FINGER?
+707|Auf dem Pergament erscheint:
+708|Die Herren Moony, Wurmschwanz, Tatze und Krone
+709|… möchten Mr. Filch mitteilen, dass sein Mopp mehr Freunde hat als er.\nMr. Tatze dankt außerdem für die Wurst. Sie war ausgezeichnet.
+710|WELCHE WURST?! Woher weiß ein PAPIER von der —
+711|Auf Wiedersehen, Mr. Filch.
+712|Der hat übrigens Kratzer im Gesicht. Hat bestimmt auch der Streuner erwischt. Armer Kerl.
+713|… Mrau.
+714|Jahr 3 überstanden
+715|Gefahrenzulage (wieder rückwirkend)
+716|Ende von Jahr 3
+717|[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=20]Nächstes Jahr kommen Gäste. Zwei ganze Schulen. Und ein Drache oder vier.\nWer das wohl alles aufwischt?[/font_size]
+## chapter7.gd
+718|Füße abtreten!
+719|Die Alterslinie
+720|Feuerwehr
+721|Der Weihnachtsball
+722|Das Labyrinth
+723|Jahr 4 · Kapitel 7
+724|Besuch
+725|Zwei fremde Schulen kommen für ein ganzes Jahr. Mit vierundzwanzig Paar Schuhen.
+726|Eine fliegende KUTSCHE! Mitten auf meinen RASEN!
+727|Und wisst ihr, was PFERDE machen? Ich weiß, was Pferde machen. Und wer es wegmacht.
+728|Und das da kommt aus dem SEE. Das ist NASS. Das ist von UNTEN nass.
+729|Genau, meine Süße. SCHLAMM.
+730|Unsere Gäste treten gleich ein, Argus. Seien Sie HÖFLICH.
+731|Ich bin höflich. Ich hab eine MATTE hingelegt.
+732|Und wer nicht abtritt, der wird höflich ANGEBRÜLLT.
+733|Steht ein Gast auf der [b]Matte[/b]: sofort [b]%s[/b] – „FÜSSE ABTRETEN!“ Wer durchrutscht, hinterlässt [b]Schlamm[/b], und den darfst du wischen.
+734|„FÜSSE ABTRETEN!“
+735|FÜSSE! ABTRETEN!
+736|SCHUHE! MATTE! JETZT!
+737|HALT! Sohle zeigen!
+738|Links! Rechts! UND NOCH MAL!
+739|Oh! Pardon!
+740|Quelle horreur!
+741|Da. Ist sauber.
+742|Bei uns macht das ein Hauself.
+743|Mon dieu, dieser Mann!
+744|Wir haben ein SCHIFF. Wir haben keine Füße.
+745|Zu SPÄT! Alles voll!
+746|MEIN BODEN!
+747|Der hat reingetreten! In WAS?!
+748|Lass keinen ohne [b]Füßeabtreten[/b] durch: [b]%d/%d[/b]\n[font_size=16]Durchgerutscht: %d[/font_size]
+749|Schlamm wegwischen
+750|Wisch den [b]Schlamm[/b] weg: [b]%d/%d[/b]
+751|Vierundzwanzig Schuhe. Ein ganzes Jahr. Das sind … VIELE.
+752|Zwölf Gäste, null Flecken. Das ist internationale Zusammenarbeit.
+753|Empfang der Gäste
+754|Empfangsdienst
+755|30. Oktober
+756|Wer unter siebzehn ist, kommt nicht an den Kelch. Sagt Dumbledore. Filch sagt: Das wollen wir mal sehen.
+757|Nur eine Linie, Argus. Kein Minderjähriger wird sie überschreiten.
+758|Eine LINIE. Auf dem BODEN. Und wer wischt die wieder weg?
+759|Halten Sie einfach die Stellung. Es könnte … lustig werden.
+760|Fang jeden ab, der zum Kelch schleicht ([b]%s[/b], nah dran). Wer die [b]Linie[/b] berührt, wird zurückgeschleudert – und hat einen Bart. Den darfst du dann rasieren.
+761|Ich … suche das Klo!
+762|Ich bin siebzehn! Fast! In vier Jahren!
+763|Alterungstrank! Einen Tropfen! Hat FAST geklappt!
+764|Er war’s! Ich bin nur der Schöne!
+765|Das ist für einen Freund!
+766|Ich wollte nur … Trevor … ist da reingehüpft?
+767|Mein Vater ist im Schulrat!
+768|Ich wollte ihn nur ANFASSEN!
+769|JETZT!
+770|HAB ICH DICH!
+771|Ausweis! Bart! Falte! NICHTS!
+772|Und WIE alt sind wir denn?!
+773|Ich hab einen BART?! … Steht mir.
+774|Halt die [b]Schüler[/b] vom Kelch fern: [b]%d/%d[/b]\n[font_size=16]Erwischt: %d · Bärte: %d[/font_size]
+775|Nur eine Kontrolle, Filch. IMMER WACHSAM!
+776|Abend, Professor. Endlich mal einer mit DISZIPLIN.
+777|Sie haben nichts gesehen.
+778|Ich sehe NIE was, Professor. Das sagt jeder.
+779|Mrs. Norris hat alles gesehen. Aber Mrs. Norris wird ja nie gefragt.
+780|Am nächsten Abend
+781|Der Kelch spuckt vier Namen aus
+782|Krum. Delacour. Diggory.\nUnd: Harry Potter.\n\n[i]Filch, aus der letzten Reihe: „DER HAT KEINEN ZETTEL!“[/i]
+783|%d Schummler erwischt
+784|24. November
+785|Die erste Aufgabe
+786|Vier Champions. Vier Drachen. Ein Eimer.
+787|Das ist ein DRACHE.
+788|Warum ist da ein DRACHE auf dem SPORTPLATZ?
+789|Ludo Bagman, Ministerium: „Keine Sorge! Wir haben jemanden für die Sicherheit!“
+790|Gut. Wen?
+791|Man drückt Filch einen Eimer in die Hand.
+792|Eimer am [b]Zuber[/b] füllen, zum [b]Feuer[/b], löschen. Der Drache dreht den Kopf zu dir, [b]holt Luft[/b] – dann [b]seitlich weg[/b]!
+793|Löschen!
+794|AUS! Und BLEIB aus!
+795|Tausend Jahre Holzbühne. Und dann DRACHEN.
+796|Wer hat das GENEHMIGT?!
+797|Ich bin HAUSMEISTER, kein Seemann!
+798|Noch eins! Wo kommt das alles her?! … Ach ja.
+799|Eimer füllen
+800|HEISS! HEISS! HEISS!
+801|Das Wasser ist VERDAMPFT!
+802|[b]%s[/b]\nGelöscht: [b]%d/6[/b]%s
+803|Zum Feuer!
+804|Eimer am Zuber füllen
+805|   [color=#c0392b][b]Er holt Luft![/b][/color]
+806|Zehntausend Zuschauer jubeln. Harry Potter hat ein goldenes Ei gestohlen. Auf einem Besen.
+807|Und wer hat SECHS FEUER gelöscht?! Hm?! Mit EINEM EIMER?!
+808|Das Protokoll vermerkt: „Hausmeister war anwesend.“
+809|… Und was ist DAS da hinter dem Drachen?
+810|Ich brauche einen größeren Eimer.
+811|Feuerwehr (Aushilfe)
+812|25. Dezember
+813|Dienstanweisung: Aufsicht. Kein Tanzen. Kein Trinken. Kein Lächeln. (Filch hat sie selbst geschrieben.)
+814|Sechs Paare. Null Abstand. Aber die BOWLE, die ist MEINE Verantwortung.
+815|Irgendwer kippt da was rein. Irgendwer IMMER.
+816|Bewach die [b]Bowle[/b]. Die meisten wollen nur trinken. Wer eine [b]Flasche[/b] zieht, wird erwischt ([b]%s[/b]) – [b]bevor[/b] er kippt.
+817|„FINGER WEG!“
+818|Das ist … Vitaminsaft!
+819|Hey! Der war TEUER!
+820|Nur ein Schlückchen Reife, Argus!
+821|Flasche beschlagnahmt
+822|Ich wollte nur TRINKEN!
+823|Bitte?!
+824|Ich beschwere mich!
+825|Prost, Hogwarts!
+826|Bewach die [b]Bowle[/b]: [b]%d/%d[/b]\n[font_size=16]Flaschen erwischt: %d · Umdrehungen: %d · Unschuldige angebrüllt: %d[/font_size]
+827|Professor Trelawney tanzt mit einem Ritter. Der Ritter ist LEER.
+828|Na gut. Ich hab nichts gesehen.
+829|Zwei Uhr nachts
+830|Alle sind weg. Das Grammophon spielt noch.
+831|Tja, meine Süße. Boden fegen. Tische rücken.
+832|… Was? Nein. Ich tanze nicht. Ich hab seit 1961 nicht mehr getanzt.
+833|… Nur ein Lied.
+834|Eins, zwei, drei …
+835|… und drehen!
+836|Du führst.
+837|Prrrr.
+838|Wir haben’s noch drauf, was?
+839|In der Tür steht Professor McGonagall. Sie sagt nichts. Sie macht die Tür ganz leise wieder zu.
+840|Ballaufsicht
+841|Weihnachtsgeld (diesmal echt)
+842|24. Juni
+843|Die dritte Aufgabe
+844|Ein Labyrinth. Sechs Meter hoch. Keiner hat Filch gefragt, wer die Hecken schneidet.
+845|Die Champions beginnen beim Signal der Kanone. Ich zähle bis drei. Mr. Filch, wenn ich „drei“ sage, dann –
+846|– dann zünden Sie.
+847|Sie haben „drei“ gesagt.
+848|… Nun denn.
+849|Eine Stunde später
+850|Rote Funken über den Hecken. Jemand muss die Leute wieder herausholen. Rate, wer.
+851|Ich hasse Hecken. Hecken sind Wälder, die sich für Wände halten.
+852|DU riechst sie? Brave Süße. Dann geh voraus.
+853|Mrs. Norris wittert die Verlorenen: [b]Pfotenabdrücke[/b] glimmen auf dem Weg zum Nächsten. Achtung vor den [b]Irrlichtern[/b] – sie saugen Puste und Leben.
+854|Fleur Delacour finden
+855|Viktor Krum wecken
+856|Den leeren Sockel ansehen
+857|Ein Irrlicht! Es KITZELT! Böse!
+858|Folge den [b]Pfoten[/b]: Finde [b]Fleur[/b] im Labyrinth.
+859|Einer noch. Finde [b]Krum[/b].
+860|Und wo ist der [b]Pokal[/b]? Ganz hinten, in der Mitte.
+861|Isch bin NISCHT verloren! Isch ’abe misch nur … ausgeru’t. Im Gebüsch.
+862|Raus hier. Und SCHUHE ABTRETEN.
+863|He. HE! Krum! Aufwachen!
+864|… Vo ist … Moody? Er hat …
+865|Professor Moody ist ein ANSTÄNDIGER Mann. Der tritt sich die Füße ab.
+866|Leer. Kein Pokal. Kein Potter. Kein Diggory.
+867|Was hast du? Du zitterst ja.
+868|Harry Potter kommt zurück. Er hält Cedric Diggory fest. Er lässt ihn nicht los.
+869|Die Musik spielt noch einen Moment weiter. Dann nicht mehr.
+870|Filch nimmt die Mütze ab, die er gar nicht aufhat.
+871|Schlamm. Den ganzen Korridor lang. Von einem, der aus dem Gras kam.
+872|Heute nicht. Heute bleibt das liegen.
+873|Er macht das Licht aus. Es ist die einzige Nacht in dreißig Jahren, in der der Boden schmutzig bleibt.
+874|Jahr 4 überstanden
+875|Gefahrenzulage
+876|Ende von Jahr 4
+877|[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=20]Nächstes Jahr schickt das Ministerium jemanden, der Regeln noch mehr liebt als Filch.\nSie trägt Rosa.[/font_size]
+## chapter8.gd
+878|Bildungserlasse
+879|Fährmann im Sumpf
+880|Das Feuerwerk
+881|Alles wieder ab
+882|Nr. 23
+883|Dolores Umbridge\nist ab sofort\nALLES.
+884|Nr. 24
+885|Gruppen von mehr als\nzwei Personen sind\nverboten. Das gilt auch\nfür Rüstungen.
+886|Nr. 26
+887|Lehrer sagen nur noch,\nwofür sie bezahlt werden.\nProfessor Binns darf\nschweigen.
+888|Nr. 27
+889|Wer den „Klitterer“\nliest, fliegt.\nWer damit den Ofen\nanzündet, auch.
+890|Nr. 29
+891|Auspeitschen ist wieder\nerlaubt. Formular 29-B,\ndreifach, mit\nPassbild der Peitsche.
+892|Nr. 31
+893|Jungen und Mädchen:\nzwanzig Zentimeter\nAbstand. Lineal liegt\nbeim Hausmeister.
+894|Nr. 45
+895|Lachen nur noch\nzwischen 14:00 und\n14:05 Uhr.
+896|Nr. 68
+897|Wer Erlass Nr. 24\nvorliest, ist eine\nGruppe.
+898|Bildungserlass 
+899|D. J. Umbridge
+900|AUA! Der Daumen!
+901|AU! Der ANDERE Daumen!
+902|Wer hat den Daumen DAHIN getan?!
+903|Himmel, Arm und ZWIRN!
+904|[center][font_size=26]%s   ·   Nagel %d/%d[/font_size]\n
+905|\n[font_size=22][b]%s[/b] drücken, wenn der Hammer im [color=#6fbf62]Grünen[/color] ist[/font_size][/center]
+906|Jahr 5 · Kapitel 8
+907|Rosa ist das neue Schwarz
+908|Das Ministerium schickt eine Großinquisitorin. Filch hat zum ersten Mal in seinem Leben das Gefühl, verstanden zu werden.
+909|Chrm, chrm. Mr. Filch! Ich höre, Sie … mögen Regeln?
+910|Mögen? Ich hab 437 selbst geschrieben. Die meisten über SCHUHE.
+911|Reizend. Dann hängen Sie doch bitte diese hier auf. Es werden … ein paar mehr.
+912|Mrrrr …
+913|Still, meine Süße. Die Dame hat FORMULARE.
+914|Geh zu den [b]Markierungen[/b] und häng die Erlasse auf. Der Hammer pendelt: Drück [b]%s[/b] im [b]grünen Feld[/b]. Sonst: Daumen.
+915|Erlass %s aufhängen
+916|Häng die [b]Bildungserlasse[/b] auf: [b]%d/5[/b]
+917|Erlass %s
+918|„Ist ab sofort ALLES.“ Klar formuliert. Gefällt mir.
+919|Mehr als zwei Personen … Mrs. Norris, du zählst als halbe.
+920|Wofür sie BEZAHLT werden? Dann sag ich ab jetzt gar nichts mehr.
+921|Ich les den „Klitterer“ nur wegen der Kreuzworträtsel. AB JETZT NICHT MEHR.
+922|Aus… peitschen … ist wieder … ERLAUBT.
+923|Entschuldigung. Ich hab was im Auge.
+924|Vorzüglich, Argus. Ich darf doch Argus sagen?
+925|Sie dürfen ALLES sagen. Steht in Nummer 23.
+926|Hihihi. Es gibt da Schüler, die sich … heimlich treffen. Finden Sie heraus, wo.
+927|Fünf Erlasse, %d Daumen
+928|Hammerzulage
+929|Jeden Mittwoch verschwinden achtundzwanzig Schüler. Alle an derselben Stelle.
+930|Wenn ICH hinterherschleiche, riechen die mich. Hering und Pflichtgefühl.
+931|Aber eine KATZE, die riecht keiner. Du bist dran, meine Süße.
+932|Beschatte die Schüler als [b]Mrs. Norris[/b]: nah genug, um sie nicht zu verlieren, aber [b]nicht zu nah[/b]. Drehen sie sich um: [b]stehen bleiben[/b]. Katzen, die stehen, sind nur Katzen.
+933|MRAU?!
+934|Wo eben noch Wand war, ist eine Tür. Drei Schüler schlüpfen hinein. Dann ist da wieder Wand.
+935|Mrs. Norris hat was gefunden: Sieh dir die [b]Wand[/b] an.
+936|Hier? Das ist eine LEERWAND.
+937|Eine sehr gute Wand. Solide. Hab ich 1981 selbst verputzt.
+938|Manchmal ist da eine Besenkammer. MEINE Besenkammer. Und wehe, da feiert einer drin.
+939|Nichts. Oder … Gelächter? Nein. Wände lachen nicht. Das ist verboten, außer zwischen 14:00 und 14:05.
+940|Der Wand drohen
+941|AUFMACHEN! IM NAMEN DES … der … der Frau in ROSA!
+942|Die Wand bleibt eine Wand.
+943|Pralinenschachtel aufheben
+944|Pralinen? Wer lässt denn PRALINEN liegen? „Für unseren lieben Hausmeister.“
+945|Na endlich. ENDLICH bemerkt das mal einer.
+946|MRAU! MRAAAU!
+947|Nein, das ist MEINE.
+948|Untersuch die [b]Wand[/b]: %s
+949|Drei Tage später
+950|Nasch-und-Schwänz-Leckereien
+951|Weasleys Zauberhafte Zauberscherze (in Gründung).\nNebenwirkungen: Pusteln. Überall. Wirklich ÜBERALL.
+952|Wand gefunden
+953|Psst! Habt ihr das gehört?
+954|Ist da wer?
+955|Ich glaub, uns folgt was.
+956|Wenn das Filch ist, sterb ich.
+957|Beschatte die [b]Schüler[/b] (Abstand %d m)%s\nVerdacht  [color=#%s]%s[/color]
+958|   [color=#c0392b][b]STEHEN BLEIBEN![/b][/color]
+959|   [b]Du verlierst sie![/b]
+960|„Das ist MRS. NORRIS! Weg hier!“
+961|Weg sind sie. Eine Woche später …
+962|Die Weasley-Zwillinge haben einen Korridor in ein Moor verwandelt. Umbridge kann ihn nicht wegzaubern. Der Unterricht findet trotzdem statt. Drüben.
+963|Ein SUMPF. In meinem KORRIDOR.
+964|Ich hab die Rohrkolben gezählt. Das sind neununddreißig Rohrkolben.
+965|Dann bringen Sie die Schüler eben hinüber, Argus!
+966|Ich bin HAUSMEISTER, nicht … Na schön. Zwei Sickel pro Nase. Die Katze fährt umsonst.
+967|Lenk das [b]Floß[/b] mit den [b]Lauftasten[/b] durch den Sumpf. Rammst du [b]Moosklumpen[/b], wird jemand nass – und zahlt nicht.
+968|Professor Flitwick entfernt den Sumpf später in drei Sekunden. Ein kleines Stück lässt er da. Mit Absperrkordel. Weil es, wie er sagt, „wirklich gute Magie“ war.
+969|Und ich PADDEL hier zwei WOCHEN?!
+970|Fährgeld
+971|Beeilen Sie sich! Mein Vater hat ein BOOT!
+972|Hier wohnen bestimmt Schlickschlupfe.
+973|Haben Sie eine Fährlizenz, Mr. Filch?
+974|IIIH! Mein Schuh!
+975|Das war kein Moos!
+976|Ich will mein Geld zurück!
+977|Da hat was GEBLUBBERT!
+978|Fahrt [b]%d/3[/b]: noch %d m\n[font_size=16]Nass geworden: %d×[/font_size]
+979|Fährgeld: [b]%d Sickel[/b]%s
+980| (Abzug für nasse Socken)
+981|Die ZAG-Prüfungen
+982|Zwei Weasleys haben beschlossen, die Schule zu verlassen. Mit Abgangszeugnis. Selbst gemacht. Aus Schwarzpulver.
+983|Feuerwerk. FEUERWERK! IM HOF! OHNE GENEHMIGUNG!
+984|Nicht sprengen, Filch! Nicht SPRENGEN! Dann werden es MEHR!
+985|… Sagen Sie das doch FRÜHER.
+986|Hau die Knaller mit dem [b]Mopp[/b] aus der Luft ([b]%s[/b], nah dran). Manche teilen sich. Mrs. Norris darf auch.
+987|ZWEI?! Das war doch EINER!
+988|Die VERMEHREN sich!
+989|Hört AUF damit!
+990|ZACK!
+991|Mein MANTEL brennt! Schon WIEDER!
+992|Erschlag die [b]Knaller[/b]: [b]%d/%d[/b]\n[font_size=16]In der Luft: %d[/font_size]
+993|Wir gehen nicht mehr zur Schule, Mr. Filch!
+994|Wir haben unser Talent woanders entdeckt! Winkelgasse 93!
+995|Ihr kriegt NACHSITZEN! Für IMMER!
+996|Und Peeves! Mach ihr das Leben schwer. Von uns.
+997|Peeves, der noch nie von einem Schüler einen Befehl angenommen hat, zieht den Hut.
+998|Fünf Jahre jag ich die. FÜNF JAHRE.
+999|Ich wein NICHT. Das ist der RAUCH.
+1000|Der Minister hat ihn mit eigenen Augen gesehen. Dumbledore ist zurück. Und Dolores Umbridge hatte im Wald eine … Meinungsverschiedenheit. Mit Zentauren.
+1001|Argus. Mir ist aufgefallen, dass die Wände … rosa Meinungen haben.
+1002|Ich kann sie abnehmen, Sir. Aber Nummer 29 …
+1003|Auch Nummer 29, Argus.
+1004|Darf ich sie wenigstens BEHALTEN? Fürs Büro? Überm Bett?
+1005|Wenn Sie alle acht in einer Minute abhaben: ja.
+1006|HALTEN SIE MEINE LATERNE.
+1007|ABREISSEN!
+1008|RUNTER!
+1009|Weg mit dir!
+1010|Nummer 45! HA! HAHA! Es ist 16 Uhr und ich LACHE!
+1011|Und TSCHÜSS!
+1012|Zack!
+1013|Reiß alle [b]Erlasse[/b] ab: [b]%d/%d[/b]\n[font_size=22]Zeit: [color=#%s][b]%d s[/b][/color] / 60 s[/font_size]
+1014|Neunundfünfzig! NEUNUNDFÜNFZIG! Sie gehört MIR!
+1015|Auspeitschen ist verboten. Aber LESEN darf ich’s.
+1016|Zu langsam. Früher hätt ich das in dreißig geschafft. Früher hatte ich auch zwei gute Knie.
+1017|ZENTAUREN?! WO?!
+1018|Hinter der Rüstung hervor kommt Professor McGonagall. Sie hat zwei halbe Kokosnüsse in der Hand.
+1019|Das bleibt unter uns, Argus.
+1020|Professor … DAS war die schönste Regelwidrigkeit, die ich je gesehen habe.
+1021|Jahr 5 überstanden
+1022|Entrosungs-Zulage
+1023|Ende von Jahr 5
+1024|[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=20]%sNächstes Jahr stehen Auroren am Tor, und Filch bekommt ein Gerät,\ndas „Geheimnisdetektor“ heißt. Er wird es an ALLEM benutzen.[/font_size]
+1025|Erlass Nr. 29 hängt jetzt über Filchs Bett. Gerahmt.\n
+## chapter9.gd
+1026|Der Geheimnisdetektor
+1027|Am Ohr zur Party
+1028|Die Nacht des Dunklen Mals
+1029|Rettich-Ohrringe
+1030|Die sind gegen Schlickschlupfe, Mr. Filch.
+1031|Ein RETTICH. Als OHRRING. Das ist nicht verboten. Das ist nur … traurig.
+1032|Mimbulus mimbeltonia
+1033|Bitte nicht dr– …
+1034|Es hat mich ANGESPUCKT. Der KOFFER hat mich ANGESPUCKT!
+1035|Liebestrank, als Hustensaft getarnt
+1036|Der gehört nicht mir! Der gehört … meiner Mutter!
+1037|HUSTENSAFT! Rosa! Mit HERZCHEN drauf!
+1038|Eine sehr hässliche Halskette
+1039|Das ist ein GESCHENK. Für … jemanden.
+1040|Verflucht, verboten, UND geschmacklos. Drei Verstöße!
+1041|Elf Bücher. Und ein zwölftes
+1042|Das zwölfte ist über die ersten elf.
+1043|Der Detektor hat GEWEINT. Ich hab ihn weinen gehört.
+1044|Jahr 6 · Kapitel 9
+1045|Vertrauen ist gut
+1046|Draußen verschwinden Leute. Drinnen bekommt Filch vom Ministerium einen Geheimnisdetektor. Er hat ihn schon Rainer genannt.
+1047|Wotcher, Filch! Einfach drüberhalten. Piept es, ist was faul.
+1048|Und wenn es NICHT piept?
+1049|Dann … ist nichts faul?
+1050|Das glauben Sie ja wohl selbst nicht.
+1051|Fahr mit den [b]Lauftasten[/b] über den Koffer. Je schneller [b]Rainer[/b] piept, desto näher. Mit [b]%s[/b] hineingreifen – du hast [b]drei Griffe[/b] pro Koffer.
+1052|Gefunden: [b]%s[/b]
+1053|Kann ich jetzt gehen?
+1054|War’s das?
+1055|Sie haben meine SOCKEN gelesen.
+1056|Und jetzt SIE, Professor Snape. Vorschrift.
+1057|Rainer piept nicht. Rainer schmilzt.
+1058|Der muss kaputt sein.
+1059|Mrrrrau.
+1060|Koffer kontrolliert: %d/%d
+1061|Kontrollzulage
+1062|[center][font_size=24]Koffer %d/%d   ·   Griffe: %s[/font_size]\n
+1063|[font_size=26]Rainer: [color=#%s]%s[/color][/font_size][/center]
+1064|20. Dezember
+1065|Professor Slughorn feiert. Alle sind eingeladen. Bis auf einen, und der schleicht im Hof herum.
+1066|Da schleicht was. Ich HÖR es schleichen. Teure Schuhe.
+1067|Nachts! Ohne Erlaubnis! Mit GEL im Haar!
+1068|Am Ohr packen
+1069|AU! Mein OHR!
+1070|Das wird mein Vater erfahren! Sobald er wieder Post kriegt!
+1071|Lassen Sie LOS, Sie Squib!
+1072|Fang den Eindringling und zieh ihn am [b]Ohr[/b] zum Ende des Korridors. Reißt er sich los: [b]%s hämmern[/b]. Rennen macht ihn wütender.
+1073|Zappel nicht! Das ist ein GUTES Ohr!
+1074|Je mehr du ziehst, desto LÄNGER wird’s!
+1075|Losgerissen! Hinterher!
+1076|Zieh Malfoy zum [b]Korridor-Ende[/b] (%d m)%s
+1077|\n[color=#c0392b][b]ER ZAPPELT! %s HÄMMERN![/b][/color] %s
+1078|Fang den [b]Eindringling[/b] im Hof (%d m)
+1079|Professor Slughorn! Den hier hab ich im Hof erwischt. Er sagt, er sei EINGELADEN.
+1080|Malfoy? Nun, äh … ach, es ist Weihnachten! Lassen Sie den Jungen los, Argus!
+1081|Loslassen. Immer LOSLASSEN. Wissen Sie, wie weit ich den gezogen hab?!
+1082|Ich begleite Mr. Malfoy hinaus.
+1083|Filch bekommt ein Pastetchen. Es ist das erste Mal, dass ihn jemand auf ein Fest einlädt. Er wickelt die Hälfte in eine Serviette, für Mrs. Norris.
+1084|Malfoy abgeliefert
+1085|Finderlohn (ein Pastetchen)
+1086|Sie sind im Schloss.
+1087|Ich seh’s. Das ist kein Feuerwerk.
+1088|Argus! Erstklässler sind noch im Hof! Ich halte den Turm!
+1089|Ich hab keinen Zauberstab, Professor. Ich hab einen MOPP.
+1090|Dann nehmen Sie den Mopp.
+1091|Hol die [b]Erstklässler[/b] aus dem Hof und führ sie zum [b]Büro am Korridor-Ende[/b]. Höchstens drei auf einmal. [b]Schleichen[/b], Laterne aus, nicht in den Blick der [b]Todesser[/b].
+1092|„Psst. Mitkommen.“
+1093|Mr. … Mr. Filch?
+1094|Sind Sie sauer?
+1095|Ich hab Angst.
+1096|Ich hab Schlamm an den Schuhen …
+1097|Leise. Hinter mir bleiben.
+1098|Heute kein Nachsitzen. LAUF.
+1099|Schuhe sind mir egal. Komm.
+1100|Ein Fluch! Na WARTE!
+1101|Erstklässler in Sicherheit: [b]%d/%d[/b]%s
+1102|\n[font_size=18]Bei dir: %d – bring sie zum Korridor-Ende[/font_size]
+1103|Am Fuß des Turms steht eine Menge. Niemand sagt etwas. Dann hebt einer den Zauberstab. Dann alle.
+1104|Ich hab keinen.
+1105|Er hebt die Laterne.
+1106| auf %.1f m
+1107|Der HAUSMEISTER?!
+1108|Lauf, Squib!
+1109|Crucio!
+1110|Hahaha!
+1111|Ein Morgen im Juni
+1112|Er hat sich den schwarzen Anzug angezogen. Er riecht nach Mottenkugeln. Heute sagt niemand etwas dazu.
+1113|Argus. Sie müssen das nicht machen. Ein Schwenk mit dem Stab, und die Stühle stehen.
+1114|Die stell ICH hin.
+1115|Stühle hinstellen
+1116|Stell die [b]Stühle[/b] hin.
+1117|Der eine wackelt. Den nehm ich.
+1118|Zweimal hat er mir das Gehalt erhöht. Einmal sogar mit Absicht.
+1119|So. Gerade. Er mochte es, wenn’s nicht ganz gerade war.
+1120|In der letzten Reihe steht ein Mann im Mottenkugelanzug und hält einen Mopp wie eine Fahne.
+1121|„Argus“, hat er immer gesagt. Nicht „Filch“. „Argus“.
+1122|Er hat mich nie gefragt, warum ich nicht zaubern kann. Er hat nur gefragt, ob ich einen Schlüssel brauche.
+1123|Jahr 6 überstanden
+1124|Ende von Jahr 6
+1125|[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=20]Nächstes Jahr heißt der Schulleiter Snape.\nUnd jemand muss den Schlüssel behalten.[/font_size]
+## chapter10.gd
+1126|Der Schlüssel
+1127|Schüler nicht im Bett!
+1128|Fegen
+1129|Neunzehn Jahre später
+1130|Jahr 7 · Kapitel 10
+1131|Was man sich wünscht
+1132|Snape ist Schulleiter. Die Carrows machen den Unterricht. Und Filch darf zum ersten Mal wirklich Schüler anketten. Er hat vierundzwanzig Jahre darauf gewartet.
+1133|Da sind sie. Die Ketten. Geölt. Poliert. Und in jeder Zelle ein Schüler.
+1134|Genau so hab ich’s mir immer vorgestellt.
+1135|In meiner Vorstellung haben sie nicht geweint.
+1136|Ich weiß, meine Süße. Ich weiß. … Wo ist der Schlüssel?
+1137|Schließ die [b]Zellen[/b] auf, während [b]Carrow[/b] dir den Rücken zeigt. Aufschließen dauert – [b]loslassen[/b], wenn das Quietschen zu laut wird oder Carrow kommt. Steh ganz normal da, dann bist du nur der Hausmeister.
+1138|Leise aufschließen
+1139|Mr. Filch …? Warum …?
+1140|Danke. Ich sag’s keinem.
+1141|Ich hab die Kette ganz gelassen, ehrlich!
+1142|Sie sind gar nicht … Sie sind NETT?!
+1143|Welche Zelle? Ich seh keine Zelle.
+1144|Füße abtreten beim Fliehen.
+1145|Sag das noch mal und ich schließ wieder ZU.
+1146|Südtür. Leise. Und SCHLURF nicht!
+1147|„WAS machst du da, Squib?“
+1148|Ich … ÖLE. Die Schlösser. Ganz trocken, die Schlösser.
+1149|Rostprüfung. Vorschrift 212.
+1150|Ich guck, ob sie noch weinen. Sie weinen noch. Alles bestens.
+1151|Es setzt einen Fluch. Einen kleinen. Zur Erinnerung.
+1152|Schließ die Zellen auf: [b]%d/4[/b]\nQuietschen  [color=#%s]%s[/color]\nVerdacht  [color=#%s]%s[/color]
+1153|Am nächsten Morgen fehlen vier Gefangene und ein Schlüssel. Filch meldet beides ordnungsgemäß. Auf Formular 12-C. Das hat er selbst erfunden.
+1154|Fluchtweg: unbekannt. Täter: unbekannt. Zustand der Ketten: AUSGEZEICHNET.
+1155|Schlüssel „verloren“
+1156|2. Mai, kurz vor Mitternacht
+1157|ALLE. Alle Schüler. Gleichzeitig. Filchs größter Fall.
+1158|[b]RENN[/b] zu Professor McGonagall! Das muss gemeldet werden!
+1159|SCHÜLER NICHT IM BETT!
+1160|SCHÜLER AUF DEM KORRIDOR!
+1161|ALLE! ES SIND ALLE!
+1162|ICH BRAUCHE MEHR FORMULARE!
+1163|[b]MELDUNG MACHEN![/b]
+1164|SCHÜLER NICHT IM BETT! SCHÜLER AUF DEM KORRIDOR!
+1165|Das SOLLEN sie, Sie Hornochse!
+1166|Verzeihung, Professor.
+1167|Wenn Sie etwas Nützliches tun wollen: Holen Sie PEEVES.
+1168|Fünfundzwanzig Jahre sag ich, Peeves muss WEG. Und jetzt soll ich ihn HOLEN?!
+1169|Und Argus? … Rücken Sie von der Wand weg.
+1170|PIERTOTUM LOCOMOTOR!
+1171|Den Spruch wollte ich schon IMMER mal sagen.
+1172|Ich hab die POLIERT. Letzten Dienstag. ALLE.
+1173|Peeves hört nicht auf dich. Hat er noch nie. Er verfolgt dich nur, wenn du ihn [b]ärgerst[/b]: Stell dich unter ihn und [b]beleidige[/b] ihn. Drei Mal.
+1174|Du KLOGEIST! Du … du KLEINER!
+1175|KLEINER?! Uuuuh, das sagt der MANN MIT DER KATZE!
+1176|Die Weasleys waren BESSER als du!
+1177|… Nimm das ZURÜCK, Filchi!
+1178|Die da draußen haben gesagt, du bist HARMLOS.
+1179|WER hat das gesagt?! WO?!
+1180|Ärgere [b]Peeves[/b]: [b]%d/3[/b]
+1181|Niemand nennt Peeves HARMLOS! Alraunen! Ich nehm ALRAUNEN!
+1182|Peeves.
+1183|… Ziel auf die Köpfe.
+1184|Es ist das Netteste, was er je zu ihm gesagt hat.
+1185|Peeves geholt (freiwillig!)
+1186|Die Schlacht um Hogwarts
+1187|Hinter Filch: die Tür zum Krankenflügel. Vor Filch: der lange Korridor. In Filchs Hand: der Mopp.
+1188|Die haben Zauberstäbe. Riesen. Spinnen.
+1189|Und ich hab … SCHMIERSEIFE.
+1190|Fünfundzwanzig Jahre lang hab ich „Vorsicht, frisch gewischt“ aufgestellt. HEUTE NICHT.
+1191|Wisch [b]Seifenpfützen[/b] ([b]%s[/b], höchstens %d). Wer hineinläuft, liegt. Wer durchkommt, kriegt den [b]Mopp[/b]: nah heran und zuschlagen. Drei dürfen durch, dann ist Schluss.
+1192|ZACK! Mit dem Mopp!
+1193|Seife wischen (%d übrig)
+1194|NICHT! IN MEINEM! KORRIDOR!
+1195|Das ist für die TREPPE!
+1196|Schuhe AUSZIEHEN!
+1197|Und das ist für die FUGEN! ZACK!
+1198|Aua! Das war mein MOPPARM!
+1199|[b]Einer ist durch![/b] (%d/3)
+1200|Zurück, Argus! Neu aufstellen!
+1201|Mehr SEIFE! Ich brauch mehr SEIFE!
+1202|Halt den [b]Korridor[/b]: [b]%d/%d[/b]\n[font_size=16]Durchgekommen: %d/3 · Pfützen: %d/%d[/font_size]
+1203|Sechzehn Todesser liegen in einem Korridor, der nach Zitrone riecht.
+1204|Und WEHE, es steht einer auf, bevor’s TROCKEN ist.
+1205|Dann ist es plötzlich still. Draußen wird es hell.
+1206|Wer hat hier GEWISCHT?!
+1207|AAAH! Mein STEISS!
+1208|Seife?! SEIFE?!
+1209|Ich hab noch … AUTSCH!
+1210|3. Mai, frühmorgens
+1211|Schau dir das an, meine Süße. Schau dir das AN.
+1212|Einer muss ja anfangen.
+1213|Soll ich helfen, Mr. Filch?
+1214|Der Staub glitzert. Das ist gut.
+1215|… Haben Sie noch einen Besen?
+1216|Das kann ich mit einem Schwenk erledigen, Argus. … Nein. Machen Sie nur.
+1217|Fegen. [b]%d/%d[/b]
+1218|In der Kammer. Den linken. Und NICHT schlurfen.
+1219|Mr. Filch?
+1220|Schuhe.
+1221|Was?
+1222|Deine SCHUHE, Potter. Seit sieben Jahren.
+1223|Harry Potter sieht nach unten. Dann tritt er sich auf der Matte, die da noch liegt, zwischen all den Steinen, ganz langsam die Füße ab. Beide.
+1224|Besser?
+1225|… Ja.
+1226|Ja. Besser.
+1227|Die Treppen sind wieder da, wo sie hingehören. Also überall. Mrs. Norris ist die Enkelin von Mrs. Norris. Sie heißt Mrs. Norris.
+1228|Ein Erstklässler. Neu. Eine Tasche voller Dinge aus einem Laden in der Winkelgasse 93.
+1229|Name.
+1230|„J-James. James Sirius Potter.“
+1231|Ich weiß, meine Süße.
+1232|ENDLICH.
+1233|STINKBOMBE! IN MEINEM KORRIDOR! STEHEN BLEIBEN!
+1234|[b]Ansehen:[/b] %d / 100   ·   [b]Konfisziert:[/b] %d   ·   [b]Sickel:[/b] %d\n\n[font_size=22]Er hatte nie einen Zauberstab.\nEr hatte einen Mopp, eine Laterne und eine Katze.\n\nBitte Füße abtreten.[/font_size]
