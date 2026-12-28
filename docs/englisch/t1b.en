@@ -1,0 +1,351 @@
+290|[Space] skip
+574|Hagrid's pumpkins
+575|Night patrol
+576|Troll alarm
+577|In the dungeons
+578|The staircase
+579|Girls' toilet
+580|Report
+581|The letter first. A green seal means trouble. And trouble gets read right away.
+582|Halloween
+583|End of October. The castle smells of pumpkin.\nThe caretaker's office smells of trouble.
+584|Halloween. The one evening of the year when the brats get up to even more nonsense than usual.
+585|And what's that on my desk? Green seal … That's from the governors.
+586|Read the [b]letter[/b] on your desk.
+587|Read the letter
+588|“Dear Mr. Filch, the Board of Governors has received a complaint about your cat.”
+589|“The animal has scratched my son Draco's cloak and follows students about as if it were a member of staff.”
+590|“At the end of the school year the Board will decide whether the animal may remain. Yours sincerely, Lucius Malfoy.”
+591|Whether she may … REMAIN?!
+592|Mrrr?
+593|Over my dead body, Malfoy. Over my scrawny old dead body.
+594|Don't you worry, my sweet. We've got till summer to find a way to change the governors' minds. Some way.
+595|[b]New goal:[/b] save Mrs. Norris – the Board of Governors must change its mind.
+596|But work first. Hagrid's waiting in the courtyard with his giant pumpkins. For the feast.
+597|Everything you have [b]confiscated[/b] is kept in your office. The [b]door[/b] (E) takes you back to the corridor.
+598|Go out to the [b]courtyard[/b], to Hagrid.
+599|Go to [b]Hagrid[/b] and his pumpkins.
+600|Evenin', Argus! Well, what d'yeh say? Beauties, eh? Watered 'em with a drop o' … er … growth fertiliser.
+601|Growth fertiliser. Of course. And who's going to haul them inside?
+602|I'd do it meself, but I've still gotta fetch the bats fer the Hall. Four of 'em by the corridor entrance, all righ'?
+603|Four pumpkins. My back thanks you, Hagrid.
+604|At the pile [b]E[/b]: take a pumpkin. At the spot [b]E[/b]: put it down. You're slower with a load – and you can't jump.
+605|Put the pumpkins by the corridor entrance [b](%d/4)[/b]
+606|Take a pumpkin
+607|Put the pumpkin down
+608|Four pumpkins. Straight. Clean. Woe betide anyone who touches them.
+609|Pumpkins in place
+610|CATCH!
+611|PUMPKIN SMASH! Oops, dropped it. By accident. On purpose.
+612|PEEVES! You are going to clean that — … he's gone. Of course he's gone.
+613|Mop up the [b]pumpkin mush[/b] (hold E).
+614|Pick the pumpkin up again
+615|That evening
+616|The Halloween Feast
+617|The students are sitting in the Great Hall. Nearly all of them.
+618|A feast. Which means the corridors are empty. And anyone creeping about out here is up to something.
+619|Lantern on, eyes open. Nobody gets away from me tonight.
+620|Students are slipping away from the feast. Stalk them and press [b]E[/b]. With your [b]lantern off (L)[/b] and [b]sneaking (C)[/b] they notice you later.
+621|Catch students creeping about at night [b](%d/%d)[/b]\n[font_size=16]Got away: %d[/font_size]
+622|Footprints … but there's nobody there. An INVISIBILITY CLOAK! These brats get cheekier every year.
+623|Invisible prowlers: follow the [b]footprints[/b], look at the [b]map (M)[/b] – or switch to [b]Mrs. Norris (Q)[/b], she can see them.
+624|Three in one go. Detention will be a feast. A better one than the one in there.
+625|=
+626|T-T-TROLL! In the d-d-dungeons! … T-thought you ought to know.
+627|A troll. In the dungeons. In MY dungeons. Where my good chains are hanging!
+628|Dumbledore's voice, magically magnified, echoes through the whole castle: “Prefects! Lead your Houses back to the dormitories at once!”
+629|And the strays still loitering out here? The caretaker rounds them up, naturally.
+630|Send the stray students to their [b]dormitories[/b] [b](%d/%d)[/b]\n[font_size=16]Three in the courtyard and corridor, three on the staircase[/font_size]
+631|Off to your dormitory! Now!
+632|Troll alarm! Run, you worm!
+633|In you go, and look sharp!
+634|Off my stairs! Dormitory!
+635|What are you standing about for? Troll! RUN!
+636|Off that landing and into bed!
+637|Yes, Mr. Filch!
+638|A TROLL?!
+639|Mum!
+640|The staircase moved!
+641|I'm gone!
+642|I can't get down from here!
+643|Send to the dormitory
+644|The students are marked on the [b]map (M)[/b] and in the world. The door in the corridor leads to the [b]staircase[/b].
+645|Right. All gone. And now I'm going to see what that beast is doing to my chains.
+646|Meow?
+647|Yes, I know trolls are dangerous. That's why we're going to be QUIET.
+648|Go to the [b]dungeon stairs[/b] in the corridor.
+649|There he is. Big, grey and … good grief, he stinks worse than Peeves' Dungbombs.
+650|My chain room is right at the back on the left, at the other end. I have to check whether he's been in there. Very quietly …
+651|Stay out of the troll's [b]red cone[/b]. Hide in the [b]cells[/b] and stay [b]crouched (C)[/b] in there: if you stand up, he hears you wheezing. With your [b]lantern off (L)[/b] he sees you less easily.
+652|Sneak to your [b]chain room[/b] without the troll seeing you.
+653|HRRROOAAAR!
+654|UAAH!
+655|WHAM. The troll caught you! Filch struggles to his feet at the dungeon entrance. Again – quieter.
+656|My chains! Unharmed. Well oiled. Thank goodness.
+657|Hang on. What's he doing …?
+658|He's breaking through MY door! Onto the staircase! He's heading up – to the students!
+659|After him, my sweet. Somebody has to write down everything he breaks.
+660|Follow the troll through the [b]staircase[/b] up to the [b]first floor[/b] (west gallery).
+661|Troll tracks. Up the stairs. And then across the … naturally.
+662|The moving staircases. They do as they please. Like everything in this castle.
+663|The [b]staircases swing[/b] back and forth between the landings – even while you're on them. If one is docked elsewhere, wait or take another way. While it swings, a [b]chain[/b] blocks the end.
+664|An almighty crash. Then silence.
+665|Mr. Filch. Good, you're here. The troll has been … dealt with.
+666|Dealt with. And who deals with THIS? The sinks! The cubicles! The door! That … SMELL!
+667|I would hurry, Argus. Troll bogeys dry quickly. And then they last for ever.
+668|I th-th-think I n-need to sit down …
+669|It was my fault, Professor. I wanted to get a closer look at it …
+670|Five points from Gryffindor. And now off to your dormitories. All three of you.
+671|(Three first-years. Against a mountain troll. And I get to clean up.)
+672|Clean up the girls' toilet: [b]mop troll bogeys (%d/%d)[/b] · [b]repair sinks (%d/%d)[/b] · [b]rehang the door (%d/1)[/b]
+673|Mop up troll bogeys
+674|Repair the sink
+675|Rehang the door
+676|[b]Hold E[/b]: mop, repair, rehang the door. The troll is asleep – don't worry.
+677|Clean. Except for the troll. He won't fit in my bucket.
+678|Come, my sweet. Time to knock off. And a report to the governors – so Malfoy sees who does the work in this castle.
+679|Cleaned the girls' toilet after a troll visit
+680|“Report to the Board of Governors. Halloween. One troll in the dungeons, damage to the staircase and the girls' toilet.”
+681|“Everything put right by the caretaker. With the help of his cat, who tracks down more students than the entire teaching staff.”
+682|“Outstanding: the dungeon door. Smashed to bits. To be rehung tomorrow morning. By the caretaker. Naturally.”
+683|That won't change Malfoy's mind. But it's a start.
+684|And if words aren't enough … there are other means. A few old recipes. A few … ingredients.
+685|End of Chapter 2
+686|Filch's Notebook
+687|Tasks
+688|Reputation & cat
+689|Stuff
+690|Punishment files
+691|Badges
+692|[J] or [Esc] to close
+693|Year 2 · The Chamber of Secrets
+694|Somebody is scrawling messages on Filch's wall. And somebody has done something to Mrs. Norris. That somebody will mop. Until he is old.
+695|Year 3 · The Prisoner of Azkaban
+696|A mass murderer has escaped, Dementors are freezing the courtyard and a big black dog has no tag. The last bit is the worst.
+697|Year 4 · The Triwizard Tournament
+698|Two foreign schools, four champions, a few dragons. And nobody, NOBODY wipes their feet.
+699|Year 5 · Umbridge
+700|Order at last. There are decrees, rubber stamps and the prospect of whips. So why does it feel so wrong?
+701|Year 6 · Trust is good
+702|Everyone is searched, everything is checked. Rainer beeps. Outside, people are vanishing, and young Malfoy has stopped sleeping.
+703|Year 7 · Students out of bed!
+704|The castle is still standing. So is the caretaker. The rest is cleaning.
+705|[font_size=24][b]Night of the Cat[/b][/font_size]\nFilch has a dragon cold. Tonight Mrs. Norris keeps the notebook. The entry consists of one paw print and one hair.\n\n
+706|[font_size=24][b]Poltergeist[/b][/font_size]\nPeeves has found Filch's notebook. Somebody has drawn moustaches all over it.\n\n
+707|[font_size=24][b]Night Shift[/b][/font_size]\nFrom 10 pm to 6 am. Catch students, mop, drive off Peeves. Order must not drop to zero.\n\n[font_size=22][b]Right now[/b][/font_size]\n%s
+708|[font_size=22][b]Right now[/b][/font_size]\n%s\n\n
+709|Nothing urgent. Time for side jobs – or a nap.
+710|[i]In between you may roam freely. Sleeping in the office (the bunk) switches between day and night.[/i]
+711|[font_size=24][b]Save Mrs. Norris![/b][/font_size]\n
+712|At the end of the school year the governors decide whether the cat has to go. Lucius Malfoy wants her gone.\n
+713|The plan: brew [b]forbidden potions[/b] and use them to … persuade the gentlemen on the Board.\n\n
+714|[b]Potions for the governors:[/b] %d of %d\n
+715|[b]Ingredients on you:[/b] %s\n
+716|[color=#2a6a2a][b]brewed[/b][/color]
+717|[i]Spider venom: lure the spider away with the lantern in the forest, Mrs. Norris fetches it. Troll tooth: from the troll. Slime: defeat Peeves. Unicorn hair: at night, cat only.[/i]\n
+718|A note signed “L”. Mrs. Norris should follow the hair-oil trail in the corridor.
+719|A letter from “Malfoy & Partner”: somebody is sawing at the pillars by night. Lie in wait in the corridor at night – lantern off, sneaking.
+720|Caught Lucius Malfoy sawing! Decide at the desk what happens to the evidence.
+721|Uncovered. Hogwarts stays standing. For now.
+722|[b]The conspiracy:[/b] %s\n\n
+723|[font_size=22][b]Mrs. Norris stays[/b][/font_size]\n[i]Official, stamped, framed. The governors still send inspectors.[/i]\n\n
+724|[font_size=22][b]Rescue points: %d of %d[/b][/font_size]\n[i]%s[/i]\n
+725|[b]Verdict: Mrs. Norris stays![/b]\n
+726|[b]Governors' hearing:[/b] day %d – %d day%s left\n
+727| (on probation)
+728|[font_size=16]Many paths lead to the rescue – you don't need all of them, just enough in total. A bit of everything done half-heartedly won't do.[/font_size]\n\n
+729|[b]Reputation[/b]\n
+730|Teachers     %s\n
+731|Students      %s\n
+732|Peeves      %s%s\n
+733|  (warns you about the inspection)
+734|Underworld   %s\n\n
+735|[b]Cat scales[/b] (since the last inspection)\n
+736|Out with Mrs. Norris: %d min · complaints: %d · good deeds: %d\n
+737|[i]The next inspection comes unannounced.[/i]%s\n\n
+738|  Limping right now: yes (lying down helps)
+739|[b]Mouse hunt:[/b] %d given as presents%s\n\n
+740| · can do: 
+741|[b]Cat reports[/b] (board in the office)\n
+742|None. Mrs. Norris is an angel. Officially.\n
+743|Day %d: %s%s\n
+744|  [color=#8a6a4a](reviewed)[/color]
+745|Sent: %d of %d\n
+746|\n[b]Where the rescue points come from[/b]\n
+747|Day %d: %s%d – %s\n
+748|[font_size=22][b]Stuff[/b][/font_size]\n\n
+749|[b]Sickles:[/b] %d\n
+750|[b]Standing:[/b] teachers %d · students %d\n
+751|[b]Confiscated (on the shelf):[/b] %d\n
+752|[b]Finds:[/b] %s\n
+753|[b]Day:[/b] %d (%s)\n
+754|Night
+755|Day
+756|[b]School reports:[/b]\n%s
+757|[b]Secret passages found:[/b] %d of %d\n
+758|[b]Crafted:[/b] %s\n
+759|nothing yet
+760| [color=#a02020](illegal!)[/color]
+761|\n[b]In your pocket:[/b]\n%s\n
+762|nothing suspicious
+763|[b]Lost property:[/b] %s (→ lost property box in the office)\n
+764|\n[b]Drawer in the office:[/b]\n%s\n
+765|[b]Door lock:[/b] %s\n
+766|Padlock
+767|Magic lock
+768|\n[b]Break-ins:[/b]\n
+769|Day %d: %s\n
+770|Every-Flavour Beans
+771|Forest herbs
+772|Pick-me-up
+773|Pumpkin
+774|Pumpkin juice
+775|Fish (in the bucket, smells)
+776|Tripwire (confiscated)
+777|\n[b]Other:[/b] %s\n
+778|[b]Lamp oil:[/b] %s%s\n
+779|  (Mum's oil can)
+780|[b]Family heirloom:[/b] %s\n
+781|The key goes to whoever doesn't mind cold and damp – and has a cat's nose.
+782|A key marked “A. F.” – it fits something in the office.
+783|\n[b]Collector's cards “Famous Squibs” (%d/%d):[/b]\n%s\n
+784|\n[i]Illegal things (stolen, forbidden) are taken off Filch if a teacher finds them on him. They're safe in the drawer – as long as nobody breaks in. Invisibility Cloak: key T.[/i]\n
+785|Main quest
+786|Save Mrs. Norris
+787|Corridor and courtyard
+788|Staircase and rooms
+789|Grounds
+790|Not possible right now
+791|Done today
+792|Track
+793|Save Mrs. Norris!
+794|Right now
+795|Potions for the governors (%d of 3)
+796|Brew them in the office cauldron. The main quest lists the ingredients you still need.
+797|Letters to the governors (%d of 6)
+798|a little, but easy
+799|Write them at the desk in the office.
+800|Prove the rat plague
+801|There are rats at the boathouse. Let them loose in the castle and Mrs. Norris can catch them in front of witnesses.
+802|Students' petition
+803| (%d of %d)
+804|Draw it up at the desk once the students halfway like you (reputation 50). Then collect signatures in the castle.
+805|Hagrid's expert opinion
+806| (he wants dragon's blood)
+807|Hagrid is an expert on animals. Says Hagrid. Knock on the door of his hut.
+808|Blackmail the governors
+809| (you have the file)
+810|a lot, or a lot of trouble
+811|Peeves sells a file once the underworld trusts you (reputation 40). The rest happens at the desk.
+812|“Save the Cat” campaign
+813|Start it at the desk once the students really like you (reputation 75).
+814|Rescue points: 
+815|Oil the armour
+816|Litter
+817|Stop tracking
+818|Pay: 
+819|\n\n[color=#6a4a2a][b]Place:[/b] %s[/color]
+820|You'll have to find that out yourself.
+821|Courtyard
+822|Corridor
+823|Astronomy Tower
+824|Oil the suits of armour
+825|2 Sickles per suit (daily)
+826|Oil the squeaky suits of armour in the corridor. Then they won't give you away at night.
+827|Pick up litter
+828|1 Sickle apiece
+829|By day cheeky students drop paper and sweet wrappers. Pick up, pocket, collect.
+830|Polish the trophies
+831|5 Sickles (daily)
+832|In the trophy room (staircase, 2nd landing, east door) four cabinets full of tarnished trophies are waiting.
+833|Duelling Club for Squibs
+834|4 Sickles per rank gained, golden bouncy ball
+835|Broom cupboard on the east landing: bouncy ball against the wall. Block, catch, throw back – and climb the Squib rankings. From a good combo on it becomes a real duel. In Filch's head.
+836|Lost property (Mrs. Norris only)
+837|Standing with students or teachers
+838|Every day somebody loses something in the castle. Only Mrs. Norris can smell it. Into the lost property box in the office – sometimes it makes a student happy, sometimes a teacher.
+839|Sweep the Quidditch stands
+840|8 Sickles (on match days)
+841|Every third day there's Quidditch. Afterwards: popcorn, pennants, lost teeth under the stands. Pitch gate at the east of the grounds.
+842|Ingredients in the Forbidden Forest
+843|Potion ingredients
+844|Herbs, spider venom and unicorn hair for the forbidden potions. Lure the spider away with the lantern, then Mrs. Norris fetches the venom. Only for the brave.
+845|Secret passage to Hogsmeade
+846|Shopping in the village
+847|Somewhere in the corridor there's said to be a passage to the village – Mrs. Norris can smell that sort of thing. In the village: Honeydukes, Zonko's (buys back confiscated goods!), the Three Broomsticks, the post office, Dervish & Banges.
+848|[i]O'Connell's Odorless Oil – for squeaky armour, shiny lamps and slicked-back hair.[/i] Filch uses it for all three.
+849|Siphoned off a drop for the little lantern.
+850|Armour oiled – no more squeaking
+851|Polish the trophies (%d/4)
+852|Kids today. Fingerprints on everything.
+853|I already polished this one in 1974.
+854|You can see yourself in it. Unfortunately.
+855|ME! A TROPHY POLISHER!
+856|The trophies are gleaming (until tomorrow)
+857|Read the notice (Duelling Club)
+858|“Duelling Club for Squibs – daily practice, broom cupboard. No wand required.”\nHandwritten: A. Filch, chairman.
+859|Start a bouncy-ball duel
+860|Golden bouncy ball
+861|Side jobs
+862|Cat reports
+863|Look at the cat reports
+864|Read the notice board
+865|Filing cabinet & lost property box
+866|Fold down the bed
+867|Sleep (until evening)
+868|Sleep (until morning)
+869|a toad named Trevor
+870|A first-year is weeping with joy. So is the toad, in a way.
+871|a Remembrall (glowing red)
+872|The owner had forgotten that he'd lost it.
+873|a Quidditch glove
+874|Hufflepuff's Keeper is saved.
+875|a love letter (hardly opened)
+876|The writer is grateful. And very red.
+877|a Potions essay
+878|Due today. That was close.
+879|Professor Flitwick's sheet music
+880|Flitwick squeaks with delight.
+881|McGonagall's reading glasses
+882|“Thank you, Argus.” A smile. Almost.
+883|Professor Sprout's gardening glove
+884|Smells of Mandrake. Sprout is delighted.
+885|a bag of sherbet lemons
+886|Dumbledore winks. That counts.
+887|Quirrell's turban pin
+888|Quirrell turns pale and hurries through his thanks. Odd.
+889|Bag
+890|Sniff … lost property!
+891|Mrs. Norris already has something in her mouth. The other one stays … no, she takes both. Cats.
+892|Found: [b]%s[/b]\n[font_size=18]Off to the lost property box in the office.[/font_size]
+893|Grab the growling book
+894|Swipe the phial
+895|Steal the sock
+896|Grab the file “Governors – private”
+897|Mrs. Norris has: [b]%s[/b]\n[font_size=18]Illegal! Teachers mustn't find that on Filch – into the drawer in the office with it.[/font_size]
+898|What's that under the sink …?
+899|Pick up the wood splinter
+900|[b]%s[/b]\n[font_size=18]Evidence from Halloween night. School property, strictly speaking – if a teacher sees it, it's gone. The man at the boathouse pays well.[/font_size]
+901|Lost property into the box: %s
+902|Stow everything from your pocket (%d kinds)
+903|Decorate the office … (%d of %d pieces)
+904|Decorate the castle … (%d of %d)
+905|What's that right at the back? An old letter …
+906|Brew a pick-me-up (3 forest herbs)
+907|Press a pumpkin in the cauldron (2 bottles of pumpkin juice)
+908|Fit a bolt and padlock to the cabinet (12 Sickles) – holds most of the time
+909|Flitwick's magic lock (30 Sickles) – stops EVERYONE, but only for %d days
+910|[b]In the drawer:[/b]\n
+911|\n\n[b]Lock on the cabinet:[/b] 
+912|Magic lock (%d days left)
+913|\n[b]Invisibility Cloak:[/b] %d uses left (key T)
+914|Filing cabinet “Confiscated & Highly Dangerous”
+915|A [b]pick-me-up[/b]. Smells of forest and despair. Filch drinks it when he's out of breath: 2 minutes without tiring.
+916|%d things locked away. No teacher will look here.
+917|Not enough Sickles.
+918|Cabinet lock
+919|HOLDS.
+920|Flitwick says it bites. Good.
+921|Zzz …
+922|A new day. New stains, new jobs.
+923|It is night. Time for the rounds.

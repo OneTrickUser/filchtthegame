@@ -75,7 +75,7 @@ def bogen(w, y0, y1, h, n=16):       # Kontur: links unten hoch, Spitzbogen, rec
     P = [(-w, y0), (-w, y1)]
     for i in range(1, n): t = i / n; P.append((-w + w * (1 - C(t * pi / 2)) ** .92, y1 + h * S(t * pi / 2) ** .9))
     P += [(0, y1 + h)]; return P + [(-x, y) for x, y in P[-2::-1]]
-G_ = bogen(.66, .42, 1.95, .62); bm = bmesh.new(); bm.faces.new([bm.verts.new(V(x, y, .045)) for x, y in G_]); bmesh.ops.triangulate(bm, faces=bm.faces); obj("gl", bm, "Spiegelglas")
+G_ = bogen(.66, .42, 1.95, .62)[::-1]; bm = bmesh.new(); bm.faces.new([bm.verts.new(V(x, y, .045)) for x, y in G_]); bmesh.ops.triangulate(bm, faces=bm.faces); obj("gl", bm, "Spiegelglas")
 bm = bmesh.new(); bm.faces.new([bm.verts.new(V(x * 1.12, y + (.02 if y > 1 else -.05), .0)) for x, y in G_]); bmesh.ops.triangulate(bm, faces=bm.faces); obj("rw", bm, HD)
 for w, r, z, m in ((.675, .024, .055, "Gold_Alt"), (.725, .042, .045, "Gold_Alt"), (.785, .020, .055, "Gold_Alt"), (.81, .030, .03, "Gold_Alt")):
     f = w - .66; T([(x, y, z) for x, y in bogen(w, .42 - f * .6, 1.95, .62 + f * 1.25)], r, m, 12)

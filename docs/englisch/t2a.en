@@ -1,0 +1,518 @@
+1|Christmas
+2|The Restricted Section
+3|Snape's stores
+4|Detention
+5|The first potion
+6|Recipe page (Calming Draught)
+7|Powdered horn (from Snape's stores)
+8|Twilight mushrooms
+9|Out to the grounds
+10|Into the castle (courtyard)
+11|To the grounds
+12|Snow on the grounds. Most of the brats have gone home.\nPeace at last. Time for a plan at last.
+13|Christmas. Two weeks without Dungbombs. Well. Without most of the Dungbombs.
+14|And the headmaster gave me ten Sickles as a Christmas bonus. Ten. For a whole year of mopping up sick.
+15|But enough moaning. Malfoy wants to be rid of you, my sweet. So let's brew the governors something … persuasive.
+16|A Calming Draught. One sip and even a Malfoy goes soft as butter. Three bottles – one for everybody who votes.
+17|The recipe is in a book in the Restricted Section. By day Madam Pince won't let me near it. By night … I'm the only one on guard.
+18|New: the [b]notebook (J)[/b] – main quest, side jobs, money. You pay with [b]Sickles[/b] and earn them with [b]side jobs[/b].
+19|Read the [b]notice board[/b] next to the door.
+20|Oil the armour, polish the trophies, pick up bits of paper. The usual. Except that this time there's money in it.
+21|And outside there are the grounds. Hagrid's hut, the lake, the forest. One might take a look. One doesn't have to.
+22|From now on the world is [b]open[/b]: the door in the [b]courtyard[/b] leads to the [b]grounds[/b]. Side jobs are optional.
+23|When you're ready: [b]sleep[/b] (folding bed in the office, back wall). At night you're off to the [b]library[/b].\n[font_size=16]Until then there's time for side jobs (J).[/font_size]
+24|Midnight. Time for the library. First floor, west gallery.
+25|Sneak into the [b]library[/b] (staircase → 1st floor → west gallery).
+26|A piercing SCREAM from the Restricted Section. A book is screaming – and it won't stop.
+27|Who's there?! I know somebody's there! A light in the Restricted Section …
+28|Stalk closer: [b]sneak (C)[/b], [b]lantern off (L)[/b]. If you run, you'll be heard.
+29|Check the [b]Restricted Section[/b].
+30|Footsteps! Somebody's running – and I can't see anyone. An Invisibility Cloak. AGAIN!
+31|Gone. Out of the door and gone. Just you wait. One day you'll trip over your own cloak.
+32|But look what the little thief left behind. The lamp is still warm. And the book …
+33|Pick up the [b]book[/b] in the Restricted Section.
+34|Pick up the book
+35|“Potions for the Hesitant and the Stubborn”. Page 394 … CALMING DRAUGHT.
+36|Ingredients: a pinch of powdered horn – Snape has some. Three twilight mushrooms from the edge of the Forbidden Forest. And a cauldron. Got one.
+37|I'll take that page with me. For the record: the thief in the cloak tore it out. Not me.
+38|A quiet approach
+39|The next morning
+40|The horn first. Snape has a storeroom in the dungeons. And Snape gives nothing away. Not even a smile.
+41|Snape wants [b]%d Sickles[/b]. Not enough? Side jobs – or wait until he turns his back …
+42|Stores – Prof. S. Snape
+43|Get [b]powdered horn[/b] from Snape's storeroom (dungeons).\n[font_size=16]Buy it (%d Sickles) or … borrow it.[/font_size]
+44|Talk to Snape
+45|Snape: “What do you want, Argus?”
+46|Buy powdered horn (%d Sickles – you have %d)
+47|Nothing. Just … looking.
+48|Powdered horn. What the caretaker needs that for, I don't even wish to know. And now get out of my dungeon.
+49|%d Sickles, Argus. Come back when you can count. Or when you have something to count.
+50|Looking is free. For now.
+51|Take the powdered horn (secretly)
+52|Who has been in here again …
+53|Got it. And nobody saw. If Snape asks: rats. Big rats.
+54|Stolen unnoticed
+55|%d Sickles for a bit of dust. Cut-throat. But I've got it.
+56|[b]Powdered horn[/b] pocketed. Still missing: twilight mushrooms.
+57|Argus. Your fingers. On MY shelf.
+58|I was … just dusting, Professor.
+59|Naturally. The price has just gone up. %d Sickles. And I shall be keeping an eye on you.
+60|Caught by Snape
+61|Get [b]powdered horn[/b] from Snape's storeroom (dungeons).\n[font_size=16]Buy it (%d Sickles) or … borrow it. Caught: %d×[/font_size]
+62|Mushrooms only grow at night. [b]Sleep[/b] (folding bed in the office, back wall), then to the courtyard.\n[font_size=16]Until then there's time for side jobs (J).[/font_size]
+63|And tonight of all nights I've got a detention to supervise. Four brats. Hagrid's taking them into the forest.
+64|Wonderful. So I'll end up at the forest's edge quite by chance. Where the mushrooms are.
+65|Collect the students in the [b]courtyard[/b].
+66|Well, who have we here. Detention. In the forest. At night.
+67|In the old days they'd have hung you by your thumbs in the dungeons. I've still got the chains. Well oiled.
+68|Into the forest?! That's servant stuff! When my father hears about this …
+69|Then let him write me a letter. I'll put it with the other one. Off we go, to Hagrid. And no stragglers.
+70|Take all four to [b]Hagrid's hut[/b]. Whoever runs off gets whistled back with [b]E[/b].
+71|Take the four to [b]Hagrid's hut[/b] (door in the courtyard → grounds).
+72|Oh! A Mooncalf print …
+73|I'm going back. This is beneath me.
+74|Whistle back!
+75|One's running off! After them and press [b]E[/b].
+76|Evenin', Argus. There they are. All four, very good.
+77|All four. One wanted to chase a Mooncalf, one wanted his daddy. I wish you every pleasure in the forest.
+78|The Malfoy boy? He's a bad'un and he'll stay a bad'un!
+79|Don' worry, I'll look after 'em. Fang's comin' too, me dog.
+80|I'll stay at the forest's edge. In case one comes running out screaming. I like the sound of it.
+81|And where do these twilight mushrooms grow? I need three.
+82|They hide, Argus. Under fallen logs, between rocks – an' there's always one right on top o' the old rock tower, where no deer can reach it.
+83|Climbing. At my age. Splendid.
+84|Pick the twilight mushroom
+85|Look for [b]twilight mushrooms[/b] at the edge of the forest (%d/3).\n[font_size=16]Under logs, between rocks, on top of the rock tower. They glow faintly.[/font_size]
+86|Three of them. Glowing like little lanterns. Into the cauldron they go.
+87|A scream comes from the forest. A rather high one. Sounds like a Malfoy.
+88|Ahh. Christmas.
+89|Yes, yes, all right …
+90|Back to the [b]office[/b] – to the [b]cauldron[/b].
+91|At the cauldron press [b]E[/b] → choose [b]Calming Draught[/b].
+92|Calming Draught
+93|Recipe page
+94|Powdered horn
+95|Brewed a Calming Draught for the governors
+96|The cauldron bubbles. First green, then pink, then a gentle, soothing light blue. It smells of camomile and wet cat.
+97|Mrrrow?
+98|No, my sweet. You're not the wet cat. That's the camomile.
+99|One bottle. Two to go. But the school year is long, and I know every nook of this castle.
+100|First potion brewed
+101|End of Chapter 3
+102|The snow is melting …
+103|Potions for the governors: 1 of 3\n\n[b]Standing:[/b] %d / 100   ·   [b]Sickles:[/b] %d
+104|Quiet please!
+105|Crib sheets
+106|The forbidden corridor
+107|The verdict
+108|The last train
+109|Summer holidays
+110|A free spring
+111|A long spring
+112|March. The snow is gone, the exams are far off, and the castle has a thousand corners.\nFilch has the key to all of them. Almost.
+113|The hearing is in June, my sweet. Until then we need potions, evidence and people who like us.
+114|Mrow.
+115|Yes. The bit about the people will be hard.
+116|And the castle won't clean itself either. I've written it all down.
+117|You now have [b]free time[/b]. All tasks are in the notebook ([b]%s[/b]): click one and choose [b]Track[/b], then an arrow shows you the way.
+118|Turn the calendar page (on to the exams)
+119|Turn ahead to June?
+120|Yes, bring on the exams
+121|No, I still have things to do
+122|After that the story continues.\n[b]Rescue points:[/b] %d of %d   ·   [b]Potions for the governors:[/b] %d of 3
+123|Third floor (forbidden)
+124|“No entry – by order of the headmaster.” Something is snoring behind it. Something big.
+125|Fluffy has moved out, but the trapdoor is still open. I'll deal with that later.
+126|Out of here
+127|Go to McGonagall
+128|Exams
+129|June. The sun is shining, the lake is glittering, and nobody is allowed outside.\nThe loveliest month of the year.
+130|Hear that, my sweet? Nothing. No bangs, no giggles. They're AFRAID. All of them. Of paper.
+131|Exam week. Once a year they suffer as much as I do. One should savour that.
+132|Professor McGonagall is waiting at the [b]classrooms[/b] (door in the corridor, opposite the dungeon stairs).
+133|Argus. Behind this door the fifth-years are sitting their Potions paper. One can hear every word from the corridor in there.
+134|I need an hour and a half of quiet. QUIET, Argus. No giggling, no squeaking, no Peeves.
+135|You want me to make sure nobody has any fun?
+136|You could put it that way.
+137|Professor. I have been preparing for this for twenty-five years.
+138|Potions
+139|Not until the exam is over.
+140|Every source of noise fills the bar by a fixed amount. Shut it off ([b]E[/b]) and its share is [b]gone at once[/b]. Only if the bar stays [b]completely full[/b] for a few seconds does McGonagall come out. The third time, it's over. [b]Mrs. Norris[/b] can hiss at them too.
+141|Ninety minutes. One could hear the quills scratching. And one student crying. Exemplary, Argus.
+142|The crying was the best part.
+143|Exam silence
+144|Silence bonus
+145|Noise
+146|[b]QUIET![/b]  %d minutes of exam left  ·  warnings: %d/3
+147|\n[color=#c0392b][b]TOO LOUD! McGonagall comes out in %d …[/b][/color]
+148|Giggling
+149|Armour
+150|Howler
+151|Runner
+152|Noise during the exam
+153|ARGUS! A student got such a fright he ate his cauldron! All over again from the start!
+154|The cauldron?
+155|The CONTENTS, Argus.
+156|ARGUS! QUIET!
+157|That was your SECOND warning!
+158|Transfiguration
+159|Charms
+160|History of Magic
+161|Defence Against the Dark Arts
+162|Hahaha! No! HAHAHA!
+163|And then he FELL into the cauldron!
+164|Pffffft!
+165|You've got ink on your nose! HEEHEE!
+166|S-sorry …
+167|We're being quiet!
+168|*gulp*
+169|… (quietly) heehee.
+170|Hiss
+171|“SHHHHH!”
+172|Oil the rattling armour
+173|Tear up the Howler
+174|“NO RUNNING!”
+175|Shoo Peeves away
+176|HOW DARE YOU!
+177|YOUR MOTHER AND I ARE DISAPPOINTED!
+178|ONE MORE TROLL AND YOU'RE COMING HOME!
+179|AND BRUSH YOUR TEETH!
+180|TOOOOT!
+181|EXAMS! EXAMS! EVERYBODY FAILS!
+182|Boom! Chak! Boom-chak!
+183|FILCHY! FILCHY! FILCHY!
+184|Missed, Filchy!
+185|OUT! Or I'll fetch the Bloody Baron!
+186|smells of lemon juice. Invisible ink?
+187|Invisible ink! With LEMON! The oldest trick in the world!
+188|“Potions, pages 1 to 340” – on one forearm. Respect for the handwriting.
+189|has ink behind his ear. A whole page of it
+190|Washed behind the ears? No. WRITTEN on them!
+191|The twelve uses of dragon's blood, tattooed behind the ear.
+192|has parchment in his shoe. It rustles
+193|Shoe off. … Merlin's beard, shoe back ON!
+194|In the shoe: a whole chapter of Transfiguration. And a cheese sandwich.
+195|has a quill that writes by itself. It's humming
+196|An Auto-Answer Quill! It writes all by ITSELF!
+197|The quill keeps writing: “Busted, busted, busted.”
+198|is chewing gum. With paper in it
+199|Open your mouth. That is … chewing gum with footnotes.
+200|History of Magic, flavour: peppermint.
+201|smells of fear. Lots of fear
+202|smells of Chocolate Frog
+203|smells of pumpkin juice and despair
+204|smells of owl
+205|smells of library. And three nights without sleep
+206|smells freshly washed. Suspicious? No, just rare
+207|has farted
+208|smells of cat. Has one himself. Traitor
+209|smells of toad
+210|smells of hair gel
+211|smells of lavender
+212|smells of rain and Quidditch
+213|smells of wet cloak
+214|smells of quill and sweat. Honestly earned
+215|smells of toothpaste
+216|I haven't done ANYTHING!
+217|That's my handkerchief!
+218|I'm only crying quietly!
+219|My father will hear about this!
+220|But I don't know anything! Look at my paper!
+221|The next exam is waiting. Talk to [b]McGonagall[/b] in the corridor.
+222|Today the whole school is sitting exams in the Great Hall. And somebody has opened a crib-sheet business in the toilets.
+223|Who?
+224|Two redheads. That's all the witness would say. He had feathers on his face.
+225|Five students are cheating: notes, ink, bewitched quills. Find them. But don't embarrass yourself, Argus: accusing the innocent disturbs the exam.
+226|Mrs. Norris smells a cheat through three layers of cloak. Don't you, my sweet?
+227|smells of four metres of parchment. All correct
+228|smells of Bang powder. But the paper is honest. Sadly
+229|smells exactly like the other one
+230|smells of toad. And fear. Mostly fear
+231|smells of shoe polish and ambition
+232|smells of trouble. But not today
+233|Sniff
+234|Confront  (%s)
+235|Confront
+236|Sniff at Quirrell
+237|(Garlic. And under the turban … ANOTHER ONE?!)
+238|Sh-sh-shoo! B-bad k-kitty!
+239|Two hours. Anyone who raises his head will hand it in.
+240|(whispers) Off you go, my sweet. Seek.
+241|Let [b]Mrs. Norris[/b] [b]sniff[/b] at the students. If she finds a cheat, she [b]growls[/b] and the student gets an [b]arrow[/b]. Then Filch confronts them.
+242|Cheats caught: [b]%d/5[/b]  ·  mistakes: %d/3\n[font_size=16]Sniffed: %d/%d  ·  %d minutes of exam left[/font_size]
+243|Exam disturbed
+244|Three crying innocents, Argus. Even I need a whole lesson for that. OUT.
+245|The nose … she had a cold!
+246|The next day: resit
+247|All five. I only had four. … Don't mention that to anybody.
+248|It was the cat, Professor.
+249|Then the cat won't mention it to anybody.
+250|Five cheats caught
+251|Mrs. Norris saved the exams
+252|Time's up. %d out of five. The rest will probably become ministers.
+253|Some cheats caught
+254|(%s. Honest.)
+255|MRRRR! (%s)
+256|Mrs. Norris has found a [b]cheat[/b]: “… %s”
+257|Drat.
+258|That's not mine!
+259|How did you KNOW?!
+260|The cat. It was the cat.
+261|Wrongly accused
+262|That same night
+263|Exams over, everyone in bed. And what do I hear? Drip. Drop.
+264|It's dripping. From ABOVE. From the third floor. It's warm. It's slimy. And it smells of … wet dog?
+265|Dumbledore suddenly left for London this evening. Nobody here to forbid me the third floor. And nobody drips into MY staircase.
+266|Check the [b]third floor[/b] (staircase, right at the top, south wall).
+267|A dog.
+268|Two dogs. … Three dogs.
+269|… ONE dog.
+270|And a harp that plays by itself. So that's what puts him to sleep. Pretty.
+271|And what's the beast doing? DROOLING. Five puddles. On my floor.
+272|[b]Sneak[/b]! Walking and running wake Fluffy. If he raises his head, [b]sniffing[/b], [b]stand still[/b]. Once wound up, the harp only plays for a short while: without music he sleeps badly.
+273|Wind up the harp%s
+274| (it has gone silent!)
+275|Mop up dog drool
+276|Shut the open trapdoor (there's a draught!)
+277|Mop up the [b]dog drool[/b] (%d/5)
+278|The [b]trapdoor[/b] in front of Fluffy's paws is open. Shut it, there's a draught.
+279|[b]Out of here.[/b] Quietly.
+280|Fluffy's sleep
+281|\n[color=#c0392b]The harp has gone silent. Wind it up again![/color]
+282|\n[font_size=16]The harp plays for another %d seconds.[/font_size]
+283|[color=#c0392b][b]HE'S SNIFFING! STAND STILL![/b][/color]
+284|Clean. Dry. Trapdoor shut. When Dumbledore comes back he won't even notice I was here.
+285|Knocking? No, nothing knocked. That's the pipes. In this castle it's ALWAYS the pipes.
+286|The third floor has stopped dripping
+287|Three heads, zero bites
+288|What sort of idiot leaves the hatch open? You could catch your death. Shut. And the bolt across.
+289|(muffled, from far below) Ron? Hermione? Did somebody just CLOSE the trapdoor up there?
+290|(muffled) Never mind, Harry. Come on. This is Devil's Snare, it doesn't like— AAAH!
+291|Pipes. Ancient pipes.
+292|OUT OUT OUT! … Trouser leg gone. Leg still on. Good trade.
+293|MRRROOOW!
+294|Three heads. SIX eyes. And none of them friendly.
+295|Quieter. Much quieter.
+296|He's slowly getting to know me. By the taste.
+297|In again. [b]Sneak![/b]
+298|=
+299|=
+300|=
+301|at his hut
+302|in the courtyard
+303|in the dungeons
+304|in the corridor (missing his toad)
+305|on the staircase, downstairs
+306|The last day of school
+307|“This afternoon, Great Hall: hearing in the matter of CAT (Norris, Mrs.). Bring witnesses. And a basket. – L. Malfoy”
+308|Today. It's TODAY.
+309|Mrrow?
+310|Don't you worry, my sweet. I'll fetch witnesses. SOMEBODY in this castle must like you. … Or owe me something.
+311|The more [b]witnesses[/b], the better. There are five candidates: [b]Hagrid[/b] (hut), [b]Fred & George[/b] (courtyard), [b]Snape[/b] (dungeons), [b]Neville[/b] (corridor), [b]Peeves[/b] (staircase). None are compulsory.
+312|To the hearing (McGonagall)
+313|McGonagall: “Are you ready, Argus?”
+314|Yes. Let's get it over with.
+315|Not yet. I still need witnesses.
+316|[b]Witnesses:[/b] %s\n[b]Evidence:[/b] %s
+317|Find [b]witnesses[/b] for Mrs. Norris (%d/5), then see [b]McGonagall[/b] in the corridor.\n[font_size=16]%s[/font_size]
+318|none yet
+319|Evidence: 
+320|Witness: 
+321|Soothing tea
+322|[b]%s[/b] will testify for Mrs. Norris!
+323|Ask Hagrid to testify
+324|Hagrid. You have to testify. For the cat.
+325|Fer Mrs. Norris? Course, Argus! She's a grand animal, she is! Hasn' … er … eaten anyone yet. Tha's somethin', innit.
+326|Say, were you on the third floor las' nigh'? Fluffy's got such a clean floor today. He was right confused.
+327|Who's Fluffy?
+328|I shouldn' have said that.
+329|Ask Fred & George
+330|You two. You owe me. About four hundred Dungbombs.
+331|Testify for the cat? US?
+332|In return we want the drawer back. “Confiscated and Highly Dangerous”.
+333|Just for one night.
+334|What does Filch do?
+335|One look inside. ONE. (3 things go missing)
+336|“And who else is going to CHASE you?”
+337|Forget it.
+338|Fred and George grin.
+339|A pleasure doing business with you, Mr. Filch.
+340|… That's the nicest thing you've ever said to us.
+341|Without Mrs. Norris it wouldn't even be sneaking. Just … walking.
+342|Ghastly. We're in.
+343|Ask Snape to testify
+344|A testimony. For a pet. And why should I?
+345|“Because she found the cheats. Not you.”
+346|“Because she hates Potter.”
+347|Put 10 Sickles on the table (you have %d)
+348|Back out of the room.
+349|Snape is waiting.
+350|You have a point. One. I shall come.
+351|Does she? … Interesting. An animal with judgement. I shall come.
+352|Snape's witness fee
+353|Bribery. How … official. I shall come.
+354|That is not ten, Argus. That is a button.
+355|Talk to Neville
+356|TREVOR! Mrs. Norris found him? And didn't … eat him?
+357|=
+358|I'll testify. I'm terribly scared of everyone in there. But I'll testify.
+359|M-Mr. Filch? Have you seen a toad? Trevor's gone. Again.
+360|A toad. In MY corridors.
+361|Your cat found him once before. More or less.
+362|Have you got Trevor yet? He croaks when he's scared. So, always.
+363|Only [b]Mrs. Norris[/b] can track down Trevor. He's sitting somewhere in the [b]corridor[/b] or the [b]courtyard[/b], croaking.
+364|Take the toad in your mouth (very gently)
+365|(Tastes of pond. Yuck.)
+366|Got Trevor. Back to [b]Neville[/b].
+367|Ask Peeves … nicely
+368|Filchy wants something! Filchy wants something! Say PLEASE, Filchy!
+369|(very quietly) Please.
+370|LOUDER! And with a curtsy!
+371|Peeves is holding his sides with laughter.
+372|Curtsy.
+373|“Or I'll get a DOG. They chase ghosts too.”
+374|Never.
+375|Argus Filch curtsies. Thirty-two portraits are watching. None will ever forget it.
+376|HAAAHAHAHA! For THAT I'll testify to anything!
+377|Did Filch just CURTSY?
+378|A … dog?
+379|Peevsie will testify. Peevsie will testify RIGHT NOW.
+380|Croooak.
+381|Point one. This animal is useless. It eats, it sheds, it stares.
+382|She doesn't stare. She MONITORS.
+383|She doesn't stare! She monitors! There's a difference!
+384|Which is?
+385|The salary!
+386|Evidence: five crib sheets, one nose
+387|FIVE cheats. In a single exam. All sniffed out by her!
+388|I can confirm that. The chewing gum had footnotes.
+389|Evidence: the rat plague
+390|Twelve rats! In one hour! In front of witnesses!
+391|Rats? HERE? I've just had a cheese roll …
+392|She only eats invoices.
+393|She only eats invoices. And mice. But she prefers invoices.
+394|Hem, hem. That explains the accounts.
+395|Hem, hem. The children are afraid of her. One student described her as “the devil on paws”.
+396|Afraid? That's called an EDUCATION.
+397|Afraid! Of course they're afraid! That's called an education!
+398|… There is something in that.
+399|Witness: Neville Longbottom
+400|Sh-she found Trevor. My toad. She carried him like … like an egg.
+401|I'm scared of everything. Of her a bit less than of you, Mr. Malfoy.
+402|Evidence: the students' petition
+403|Twelve signatures! One of them even with a real name!
+404|I added another four. One does have several first names.
+405|That student was Percy.
+406|That was Percy. Percy is afraid of blancmange too.
+407|Point three. There is no proof whatsoever that this creature is of any value.
+408|She's MINE. That's enough.
+409|She's MINE. Nothing here is worth more. Not even Dumbledore's bird.
+410|Hear, hear.
+411|Evidence: Hagrid's written opinion
+412|“A creature of great value to the school.” With a thumbprint!
+413|That is a very large thumb.
+414|Witness: Rubeus Hagrid
+415|The cat's all righ'. I know animals, I do. I got one with three— er. With three legs.
+416|Three legs?
+417|Heads. LEGS.
+418|Evidence: a memory from the Pensieve
+419|Dumbledore empties a phial into the basin. One sees rain. A bundle. And a man taking off his only coat.
+420|I … have something in my eye. Both eyes.
+421|Point four. The caretaker himself. Surly. Unwashed. If the cat goes, he had best go with her.
+422|Then YOU do the cleaning.
+423|There you are. Here's the mop. Second floor, boys' toilet. Enjoy yourself.
+424|Lucius Malfoy looks at the mop. The mop wins.
+425|Witness: Professor Snape
+426|Argus Filch is the only person in this building who has never once bothered me with a question.
+427|I wish it to stay that way. Sit down, Lucius.
+428|Witness: Professor McGonagall (standing 50+)
+429|Mr. Filch has done more for order this year than the entire Board of Governors. It was not a high hurdle.
+430|First, a nice cup of “tea” for everyone
+431|Tea? Camomile. Freshly br— steeped.
+432|Oh. Oh, how … nice. Have cats always had such soft ears?
+433|Finally. Without this cat Hogwarts would at last be a QUIET place.
+434|Let Mrs. Norris answer for herself
+435|It is a very good meow. There is nothing one could add to it, really.
+436|Witness: Peeves
+437|If kitty goes, Peevsie plays the TRUMPET! Every night! In MALFOY'S bedroom!
+438|That being knows my address?
+439|Peevsie knows ALL the addresses!
+440|Witnesses: Fred & George Weasley
+441|Quiet? Mr. Malfoy, that cat is the only reason the east toilet is still STANDING.
+442|We had plans. She had eyes.
+443|Quiet? With Quirrell?
+444|Quiet? That Quirrell talks to himself at night. In TWO voices!
+445|There has been a development there. He won't be coming back. For the most part.
+446|Crib sheets (at least 4 cheats)
+447|Soothing tea (cauldron in the office)
+448|McGonagall (standing 50)
+449|Sh-she found my toad! … That's all I wanted to say.
+450|I'll jus' say: good cat. Never bitten me. Well, not hard.
+451|I was asked to say something nice. … That was it.
+452|Let us keep the cat. It'd be too easy without her.
+453|We do have our pride.
+454|KITTY stays! MALFOY goes! Peevsie has VOTED! Three times!
+455|The Board of Governors
+456|versus Mrs. Norris (cat)
+457|I open the hearing. The basket is ready. We can make this quick.
+458|Oh, please don't, Lucius. I brought popcorn specially.
+459|The basket is READY? Before the verdict? Her name's already embroidered on it!
+460|Pure courtesy.
+461|The accused pleads … meow.
+462|Mow.
+463|Mood of the Board:  [color=#%s]%s[/color]\n★ = witness or evidence, most convincing
+464|\n[color=#7a6a55]You don't have: %s[/color]
+465|What does Filch say?
+466|ENOUGH! This is a hearing! And the whole Hall is laughing!
+467|I am not, Mr. Chairman. I never laugh.
+468|Do YOU find this funny, Dumbledore?
+469|This is mighty funny, Mr. Chairman of the Board of Governors.
+470|The Board withdraws to deliberate. For about four seconds.
+471|Three to nil. I accidentally voted for it myself. The cat … stays.
+472|Did you hear that, my sweet?! WE'RE STAYING! BOTH OF US!
+473|=
+474|And ten points to … hm. Which House are you in, by the way, Argus?
+475|Caretaker House.
+476|Ten points to Caretaker House!
+477|Acquitted!
+478|Mrs. Norris stays
+479|Lucius Malfoy leaves the Hall. Across a freshly mopped floor. You can hear it all the way down in the dungeons.
+480|Caretaker House wins
+481|Hem, hem. Probation. From now on the cat shall wear a BELL. So the children can hear her coming.
+482|A bell? Then she'll never be able to sne—
+483|They put the little bell on her. Mrs. Norris looks at it. Mrs. Norris eats it.
+484|Sounds nice. From the inside.
+485|Probation
+486|Mrs. Norris stays. For now.
+487|There's a soft jingle with every step. From somewhere around the stomach.
+488|Jingle money
+489|The cat by the name of Mrs. Norris leaves the castle. Today.
+490|NO! … Hang on. The cat BY THE NAME of Mrs. Norris?
+491|That's what it says here.
+492|Ten minutes later Argus Filch enters the Hall. With a completely different cat. It wears a small moustache made of mop.
+493|This is … Mister Norris. Her brother. Number eight.
+494|That's the SAME—
+495|Welcome to Hogwarts, Mister Norris! Sherbet lemon?
+496|Meow. (deep)
+497|Banished!
+498|… and back ten minutes later
+499|Mrs. Norris has left Hogwarts. Mister Norris has taken over her basket, her bowl and her mood.
+500|The trunks are packed. The carriages are waiting. Hogwarts empties.
+501|Stand at the [b]gate[/b] and make sure they really leave.
+502|Happy holidays, Mr. Filch!
+503|Bye, Mrs. Norris!
+504|Bye, MISTER Norris! *wink*
+505|Mr. Filch. We left you something.
+506|In your office. With a bow on.
+507|Will it explode?
+508|Only if you laugh.
+509|So you're safe.
+510|Gone. All gone. Two months without children.
+511|No dirt. No racket. No … anything.
+512|One of them said goodbye. To ME. Must have been a mistake.
+513|A box of Dungbombs. “So you don't get bored. F & G.”
+514|Outrageous. Confiscated.
+515|(very quietly) … Thanks.
+516|Far to the south, a light blue car rises above the clouds tonight. It's still a bit wobbly. But it's practising.
+517|Mrow?
+518|No, my sweet. A quiet year. Next year is going to be a very, very quiet year.

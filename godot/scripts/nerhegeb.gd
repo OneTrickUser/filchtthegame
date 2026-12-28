@@ -303,7 +303,7 @@ func _hinsehen() -> void:
 	g.filch.model.rotation.y = 0.0
 	await g.say([["dumbledore", "Morgen kommt er an einen anderen Ort. Ich bitte Sie, ihn nicht zu suchen."], ["filch", "Er kann zaubern, Professor. Der Junge. Er macht einfach „Lumos“, und es wird hell."],
 		["dumbledore", "Dieser Junge hatte einen Zauberstab, Argus. Aber hat er je eine Katze aus dem Regen geholt? Es tut nicht gut, wenn man über Träumen das Leben vergisst."]])
-	var w: int = await g.choose("Der Spiegel", ["Das Laken wieder drüberhängen", "Noch einen Blick. Einen einzigen."], "Der Junge hebt den Zauberstab. Er wartet.")
+	var w: int = await g.choose("Der Spiegel", ["Das Laken wieder drüberhängen", "Noch einen Blick. Einen einzigen."], "Der Junge hebt den Zauberstab. Er wartet.", false)
 	if w == 1:
 		g.cine_shot(Vector3(343.4, Y0 + 1.6, -11.4), Vector3(343.5, Y0 + 1.3, -8.5), 30.0)
 		await g.wait(2.2)

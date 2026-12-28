@@ -1,0 +1,555 @@
+1|“Lumos!”
+2|“Nox.”
+3|Lantern off, hanging on the belt
+4|Lantern on
+5|Lantern off
+6|You don't have a map yet.
+7|The map only shows Hogwarts. It has never heard of Hogsmeade.
+8|In the Forbidden Forest the map only shows trees. A great many trees.
+9|The map shows nothing for this area.
+10|Prologue
+11|Chapter 1 – The First Evening
+12|Chapter 2 – Halloween
+13|Chapter 3 – Christmas
+14|Chapter 4 – Exams
+15|Chapter 5 – Year 2: The Chamber
+16|Chapter 6 – Year 3: The Stray
+17|Chapter 7 – Year 4: The Goblet of Fire
+18|Chapter 8 – Year 5: The High Inquisitor
+19|Chapter 9 – Year 6: The Dark Mark
+20|Chapter 10 – Year 7: Sweeping Up
+21|Done
+22|Chapter 1
+23|Chapter 2
+24|Chapter 3
+25|Chapter 4
+26|Chapter 5
+27|Chapter 6
+28|Chapter 7
+29|Chapter 8
+30|Chapter 9
+31|Chapter 10
+32|Slot %d – empty
+33|Slot %d – %s, day %d · %s
+34|The First Day
+35|1973. A young Filch, an old caretaker and a trunk that meows.
+36|%d out of 100
+37|Tickets, Please!
+38|1992. Filch is the conductor on the Hogwarts Express. Eleven tickets, three fare dodgers, one roof.
+39|Staff Outing
+40|May 1992. Eight teachers in a Muggle cleaning museum. And Filch's first vacuum cleaner.
+41|Filch in Diagon Alley, with forty Galleons and no wand.
+42|Soapbox Derby
+43|1995. Downhill to Hogsmeade against Hagrid, Draco and a rocket-powered bathtub.
+44|Quidditch World Cup 1994. A hundred thousand wizards, five loos, one Filch.
+45|On Strike!
+46|February 1995. No money for vinegar, no Filch. The caretaker downs his mop.
+47|Objection!
+48|Mrs. Norris stands before the Wizengamot. Her lawyer has a mop.
+49|Curtain Up!
+50|February 1993. Lockhart performs his own life, Filch does thunder, fog and lights.
+51|Spring Cleaning
+52|March 1996. Eight murals and one piece of evidence wait beneath a thousand years of dirt.
+53|The New Boy
+54|November 1995. One gulp of Polyjuice Potion and Filch is eleven. First lesson: Charms.
+55|Substitute Teacher
+56|January 1996. All the teachers are ill. Professor Filch takes the class. Umbridge is watching.
+57|Radio Broom Cupboard
+58|Winter 1997. The Carrows are listening. And so is all of Hogwarts.
+59|Filch Home Alone
+60|Christmas Eve 1993. Everyone has forgotten Filch. Everyone but two burglars.
+61|New Year's Eve 1999
+62|Dinner for five, a bug that eats the year, and at midnight the number has to be right.
+63|The Successor
+64|June 2006. Filch is to retire. Six applicants, one bunch of keys, one last night.
+65|Dumbledore sends Filch to the seaside. He relaxes by tidying up.
+66|Filch is ill in bed. Mrs. Norris guards the castle alone.
+67|You are Peeves. Five minutes of mayhem, and Filch is after you.
+68|Endless mode. Catch, mop, hold out.
+69|Bonus stories and extras
+70|Not played yet
+71|Best: 
+72|TODAY %d+
+73|[center]%s\n[font_size=16][i]None of this touches your story save.[/i][/font_size][/center]
+74|Back
+75|Save game
+76|This saves your last checkpoint – with day, Sickles, reputation and belongings.
+77|Saved in slot %d.
+78|Load game
+79|This slot is empty.
+80|=
+81|=
+82|=
+83|=
+84|=
+85|Student with a Dungbomb
+86|=
+87|=
+88|Lottie Peppercorn
+89|=
+90|Greta Mossbrook
+91|=
+92|=
+93|Conrad Wexley
+94|Hannah Brimsby
+95|Otto Wellwater
+96|=
+97|=
+98|=
+99|=
+100|Wilma Stormhat
+101|=
+102|Oh, wonderful. Wet socks.
+103|And who mops that up again? ME.
+104|Cold. COLD!
+105|There are Sickles in here … no. A button.
+106|HISSSS!
+107|Peeves doesn't skip. Peeves TRIPS.
+108|A cat doesn't skip. She leaps.
+109|You don't skip a holiday. You endure it.
+110|Skip? Nobody skips the queue at Gringotts either.
+111|Skip? That's what people in the loo queue keep trying.
+112|Skip? He's RETIRED. He has time.
+113|Skip? A strike-breaker in our own ranks!
+114|Skiving? In MY lesson?!
+115|Skip? We're ON AIR!
+116|Skip? We PAID to get in! Eight pounds fifty!
+117|Skip? School? SKIVING?! That's DETENTION!
+118|Skip? The show is on! SHHH!
+119|Skip? You don't skip dirt. You CLEAN it.
+120|Skip? Those two out there are skipping over the wall right now.
+121|The only things to skip here are the bumps. With a run-up.
+122|Skip? This train does NOT stop at every station. You do.
+123|Objection! NOTHING gets skipped here.
+124|Skip the millennium? The bug wouldn't mind.
+125|Skip? On your FIRST day?! Pringle's already staring.
+126|Skip? This is a SHIFT. You don't skip a shift.
+127|Task skipped
+128|Skip your time off? Filch hasn't had any since 1973.
+129|Seven Years
+130|%s%d Standing%s
+131|%s%d Sickles%s
+132|Put %d confiscated item%s on the shelf. Safe and sound here.
+133|Ouch! Filch's knees crack alarmingly.
+134|Filch struggles back to his feet.
+135|Filch wakes up on his folding bed. %s is over.%s
+136|The night
+137|The day
+138|\n[font_size=18]Left with the healer (Madam Pomfrey): %d Sickles.[/font_size]
+139|\n[font_size=18]%d confiscated items are gone.[/font_size]
+140|Filch comes round in his office …
+141|\n[font_size=18]%d confiscated items he was carrying are gone.[/font_size]
+142|  (hold)
+143|The Bloody Baron
+144|Mrs. Norris (thinking)
+145|=
+146|Student
+147|Argus, eleven years old
+148|=
+149|A boy with glasses
+150|=
+151|The White King
+152|Moaning Myrtle
+153|Nearly Headless Nick
+154|The Fat Friar
+155|=
+156|=
+157|=
+158|=
+159|Hermione Granger
+160|=
+161|=
+162|Lucius Malfoy (Board of Governors)
+163|Letter from the governors
+164|=
+165|=
+166|=
+167|=
+168|=
+169|=
+170|=
+171|=
+172|Viktor Krum
+173|The Fat Lady
+174|=
+175|Tilly, head cook
+176|=
+177|=
+178|=
+179|Dolores Umbridge (Board of Governors)
+180|Horace Slughorn (Board of Governors)
+181|=
+182|=
+183|=
+184|=
+185|=
+186|=
+187|=
+188|=
+189|=
+190|=
+191|=
+192|=
+193|Peeves (painted)
+194|=
+195|=
+196|=
+197|From the wireless
+198|Norman Duster
+199|Gus Broome
+200|Tilly Butterbloom
+201|Oscar Cauldronflick
+202|Bea Poppyfield
+203|=
+204|The Sorting Hat
+205|=
+206|=
+207|=
+208|=
+209|=
+210|=
+211|Voice from the loo
+212|“Gred” Weasley
+213|The trolley witch
+214|Child
+215|The suits of armour
+216|Amelia Bones (presiding)
+217|Plate No. 7
+218|Mrs. Pickering (Seagull View Guest House)
+219|=
+220|=
+221|=
+222|=
+223|=
+224|=
+225|Bulgarian
+226|=
+227|=
+228|Hooded figure
+229|=
+230|=
+231|Goblin at the main counter
+232|=
+233|Tom (Leaky Cauldron)
+234|=
+235|Mr. Potage (cauldron shop)
+236|Mrs. Eeylop (Owl Emporium)
+237|Mrs. Skower (House of Cleanliness)
+238|Mr. Jigger (apothecary)
+239|=
+240|Witch from the Menagerie
+241|D. J. Prod (Kwikspell)
+242|Mr. Heinz Boggs (permanent guest)
+243|Dr. Granger (dentist)
+244|=
+246|Walk
+247|Mouse
+248|Camera (click the picture to capture the mouse)
+250|Run (costs breath)
+252|Sneak on/off
+254|Open / fold up the map
+256|Jump / pull yourself up ledges
+258|Use / mop / pick up (hold)
+260|Switch Filch ↔ Mrs. Norris
+261|Space / E / click
+262|Next line
+264|Lantern on / off / on the belt
+266|Notebook (main quest, side jobs, Sickles)
+268|Inventory: what do I have, is it enough for brewing or crafting?
+270|Finish the task at once
+271|Mouse wheel
+272|Camera distance
+273|=
+274|Pause (settings and key bindings are here too)
+275|Right stick
+276|Camera
+277|Sneak on/off · in menus: back
+278|Jump / pull yourself up ledges · in menus: select
+280|Spitball blower
+282|Cover eyes / ears
+283|Notebook (LB / RB to turn pages)
+285|Invisibility Cloak
+286|D-pad ↑
+288|=
+289|Space / E / click: next
+290|[Space] skip
+291|Health
+292|Standing
+293|Breath
+294|Confiscated: 0
+295|Sickles: 0
+296|[Q] Mrs. Norris · [C] sneak · [M] map · [L] lantern · [N] skip task · [Esc] pause
+297|Seven Years of Hogwarts
+298|New game
+299|Continue
+300|Level select
+301|Bonus: Cat, Peeves, Night Shift
+302|Settings
+303|Controls
+304|Quit
+305|An unofficial, non-commercial fan project.
+306|Next
+307|Save
+308|Last checkpoint
+309|Main menu
+310|Stuttering? [b]Esc[/b] → [b]Settings[/b] → Graphics [b]“%s”[/b] makes it run much smoother.
+311|=
+312|[%s] scent · [%s] jump · [%s] sneak · [%s] map · [%s] pause
+313|Space
+314|[%s] higher · [%s] lower · [%s] faster · [%s] water bomb · [%s] prank · [%s] pause
+315|=
+316|/mouse
+317|[%s] %s · [%s] sneak · [%s] map · [%s] lantern · [%s] skip task · [%s] pause
+318|A / X: next
+319|[%s] skip
+320|Teachers
+321|Confiscated: %d
+322|Confiscated: %d on you · %d in the office
+323|Sickles: %d  ·  [J] notebook
+325|Game
+326|Difficulty
+327|Damage, breath, detection. Can be changed at any time
+328|Graphics
+329|Quality
+330|Shadows, anti-aliasing, view distance
+331|Adjust 3D resolution automatically (against stutter)
+332|Volume
+333|Overall
+334|Music
+335|Sounds
+336|Voices
+337|Voice output (spoken lines)
+338|Mouse, stick & camera
+339|Sensitivity
+340|Invert Y axis
+341|Field of view
+342|Fullscreen
+343|=
+344|Show frame rate
+345|Text size
+346|Seasons follow the calendar (next start)
+347|Gamepad controls Mrs. Norris (player 2)
+348|Key bindings
+349|Restore defaults
+350|… press a key (Esc = cancel)
+351|Cancel
+352|My things
+353|Lint. And a thread.
+354|My things ▸
+355|◂ Fold up
+356|Low
+357|Medium
+358|High
+359|Easy-going
+360|Normal
+361|Strict
+362|Forward
+363|Backward
+364|Left
+365|Right
+366|Jump
+367|Use
+368|=
+369|Map
+370|Notebook
+371|Skip task
+372|Ctrl
+373|=
+374|=
+375|=
+376|Backspace
+377|Caps Lock
+378|[b]%s (hold)[/b]
+379|=
+380|[b]Menu[/b]
+381|[b]A[/b]
+382|[b]A[/b]
+385|Station
+386|Luggage
+387|Keys
+388|All aboard
+389|Arrival
+390|Platform 9¾
+391|London, on the first of September.\nEven a caretaker has to get to Hogwarts somehow.
+392|Same thing every year. Muggle station, Muggle crowds, Muggle pigeons.
+393|Meow.
+394|Quite right, my dear. Between platforms nine and ten. We simply walk through the wall. This time it'll work.
+395|Click the picture for the mouse camera · [b]WASD[/b] walk · [b]Shift[/b] run
+396|Go to the [b]barrier[/b] between platforms 9 and 10.
+397|=
+398|Ouch! … Of course. To a Squib, a wall is still a wall.
+399|Thirty years of service, and every year this wall again.
+400|Mr. Filch? Percy Weasley, Prefect. Professor McGonagall sent me.
+401|This way, please. And no dawdling, the train leaves on time!
+402|A Weasley. Of course it's a Weasley.
+403|Hold on to my sleeve. Eyes shut, straight ahead.
+404|Steam, owls, crowds. Platform 9¾.
+405|Welcome to the platform! Oh – looks like a luggage trolley has tipped over.
+406|Just climb over the trunks, Mr. Filch. One little hop!
+407|One little hop. At my age.
+408|Press [b]Space[/b] to [b]jump[/b]. With a bit of a run-up you'll clear the trunks.
+409|Jump over the fallen [b]trunks[/b] to Percy. [font_size=16](Space)[/font_size]
+410|There you are! See, easy.
+411|My knee begs to differ.
+412|Very good! Your trunk … is at the very top of that luggage heap back there, I'm afraid. The trolley fell over.
+413|Naturally it did. And who does the climbing? The caretaker.
+414|Climb the [b]luggage heap[/b] at the back of the platform and get your [b]trunk[/b].
+415|Take the trunk
+416|Too high to jump over: walk up to the edge and press [b]Space[/b] – Filch [b]pulls himself up[/b].
+417|You're carrying the trunk – it's heavy, so no running with it.
+418|Take the trunk to the train's [b]luggage van[/b].
+419|Load the trunk
+420|Where … where are my keys? I had them just now!
+421|Over there, behind the crates. They must have rolled through the gap.
+422|I'll never fit through there. But somebody else …
+423|Meow!
+424|Press [b]Q[/b] to control [b]Mrs. Norris[/b]. She fits through narrow gaps.
+425|Fetch the keys behind the crates with [b]Mrs. Norris[/b]. [font_size=16](Q)[/font_size]
+426|Grab the keys
+427|Bring the keys to [b]Filch[/b].
+428|Deliver the keys
+429|Good girl. What would I do without you.
+430|Prrr.
+431|Mr. Filch! See that boy up ahead? I think he's got a Dungbomb!
+432|On the train. On the first day. Oh, this will be a pleasure.
+433|If he sees you coming, he'll hide it. You'll have to sneak up on him.
+434|I am so conspicuously inconspicuous.
+435|Press [b]C[/b] to [b]sneak[/b] ([b]C[/b] again = stand up). Stay behind the trunks when he turns round. Then [b]E[/b]!
+436|Sneak up on the student and take the [b]Dungbomb[/b] off him.
+437|Caught you!
+438|Yikes – Filch! … I haven't got anything, honest!
+439|Grrr. He saw me. Again – quieter this time.
+440|Well, what have we here? A Dungbomb. Confiscated!
+441|But … that was for my brother!
+442|Then your brother can thank me in person. Off you go!
+443|Dungbomb confiscated
+444|The train is whistling!
+445|Board the [b]train[/b].
+446|The compartment right at the back is reserved for you, Mr. Filch. With a cat basket.
+447|Hmpf. Tell your brothers I've got my eye on them. On ALL of them.
+448|I … tell them that every year, Mr. Filch.
+449|Hours later
+450|The train stops. It has long been dark outside.
+451|Hogsmeade. The first-years cross the lake by boat, everyone else rides up in the carriages.
+452|Mr. Filch! I'm afraid the carriages are full. The teachers took the last one.
+453|Drive on, coachman!
+454|Of course they did. Then I'll walk. Like every year.
+455|It's not far at all! Just follow the path up to the castle gate.
+456|Not far. With my back, everything is far.
+457|What was THAT racket?
+458|Meow …
+459|Sounded expensive. And like work.
+460|Follow the path up to the [b]castle gate[/b].
+461|Out of the station yard and up the path. Shift runs – but Filch soon runs out of breath.
+462|[b]Splash![/b] Wet feet – back to the bank.
+463|[b]Hiss![/b] Mrs. Norris hates water.
+464|WAAH! … Of course. A tree. Today EVERYTHING is falling at my feet.
+465|Over it? With my knee? … Oh, very well. Same as the trunks.
+466|Jump over the log with [b]Space[/b] – a run-up ([b]Shift[/b]) makes it easier.
+467|Jump over the fallen [b]tree[/b]. [font_size=16](Space)[/font_size]
+468|Hurdle cleared
+469|Evening, Mr. Filch!
+470|Lovely night for a stroll!
+471|The Weasley twins. Naturally. Barely off the train and already at full gallop.
+472|What is it, my sweet? … They've dropped something.
+473|Pick up what the twins dropped.
+474|Pick up the parchment
+475|An empty piece of parchment. What would two Weasleys want with an empty …
+476|I'm warning you, parchment. I am the caretaker. Show me what you're hiding!
+477|The Messrs. Mapmakers present their compliments to Mr. Argus Filch
+478|and kindly beg him to keep his hooked nose out of other people's parchments.
+479|One gentleman adds: washing that hair wouldn't hurt either.
+480|A further gentleman finds the cat ugly.
+481|The CAT?! HOW DARE – … Hang on.
+482|Paths. Walls. The lake. This is a MAP. And there are footprints walking across it. With names!
+483|Mrrrow.
+484|“Fred Weasley”, “George Weasley” – right ahead of me, on the way to the gate. Got you.
+485|I'm keeping this. Confiscated!
+486|Strange parchment confiscated
+487|Press [b]M[/b] for the [b]map[/b]: it shows important people and your goal – you still have to walk there yourself.
+488|Look at the map with [b]M[/b].
+489|Keep going up the path to the [b]castle gate[/b].
+490|Where … where's the BRIDGE?! It held for thirty years!
+491|Mrrr.
+492|Only the pillars are left. And I HATE wet feet. Right: stone to stone, then.
+493|Jump across the [b]bridge pillars[/b]. Miss one and you're in the water and back on the bank.
+494|Cross the stream over what's left of the [b]bridge[/b]. [font_size=16](Space)[/font_size]
+495|With dry feet
+496|Go to the [b]castle gate[/b].
+497|Open the gate
+498|… I hate that wall.
+499|Whoops. The caretaker will fix it!
+500|Home. If you can call it that.
+501|Careful!
+502|Oops.
+503|Peeves' mayhem
+504|The armour
+505|The trail
+506|Caught!
+507|Knocking off
+508|Year 1
+509|The First Evening
+510|While the feast begins upstairs in the Great Hall,\none man's work begins.
+511|A new school year. Three hundred new reasons why my back hurts.
+512|And every one of those little brats has a wand. A WAND! And what have I got? A mop.
+513|Yes, my sweet. You and me. Like every year.
+514|[b]WASD[/b] walk · [b]Mouse[/b] camera · [b]Shift[/b] run · [b]C[/b] sneak on/off · [b]L[/b] lantern
+515|Do your evening round of the courtyard.
+516|I hate Dumbledore.
+517|And now: tuck in!
+518|Heeheeheehee!
+519|Oooooh! Filchy-Filch, the grumpy old zilch! Peevesy brought you a welcome present!
+520|PEEVES! Don't you dare —
+521|Dungbomb slime! Fresh and fragrant! Have fun mopping, caretaker dearie!
+522|One day … one day Dumbledore will throw you out. And on that day I shall DANCE.
+523|Very well. The mop. Yet again.
+524|Stand on a stain and [b]hold E[/b] to mop. Pick up leftover [b]Dungbombs[/b] by walking over them.
+525|Mop up Peeves' slime [b](%d/%d)[/b]
+526|Mop
+527|Clean. Until tomorrow morning. Then it all starts over.
+528|Courtyard cleaned
+529|Helmet
+530|Breastplate
+531|What was THAT? … That came from the corridor. From MY corridor!
+532|Check on the corridor.
+533|My armour! Freshly polished! I spent three hours buffing that!
+534|You're right. First tidy up. Then revenge.
+535|Put the suit of armour back together [b](%d/3)[/b]\n[font_size=16]Pick up the parts (E) and carry them to the plinth[/font_size]
+536|Attach %s
+537|Pick up %s
+538|Armour repaired
+539|There. Good as new.
+540|NO! Three hours! THREE HOURS I spent buffing that!
+541|Leave it. That was no accident. That smells like intent. And I already know whose.
+542|Meow! Meeeow!
+543|What is it, my sweet? …
+544|*sniff* … Dungbombs. Freshly set off. Out in the courtyard.
+545|That smells of … WEASLEY.
+546|Run, my dear. Find them. You're quieter than me. And prettier.
+547|Press [b]Q[/b] to control [b]Mrs. Norris[/b]. Students ignore the cat – but they hear Filch coming a mile off!
+548|Track down the twins in the courtyard with [b]Mrs. Norris[/b]. [font_size=16](Q)[/font_size]
+549|Look, George. The cat.
+550|Oh, her. She can't tell on us. Cats can't talk.
+551|I swear she runs straight to Filch every time.
+552|So? By the time the old codger gets here we'll be long done. He needs ten minutes for one staircase.
+553|… Meow.
+554|Switch to [b]Filch (Q)[/b]. Sneak with [b]C[/b] and stay out of the [b]yellow cone[/b]. Then [b]E[/b] to catch them!
+555|Sneak up on the twins and [b]catch them red-handed![/b]
+556|GOT YOU! Dungbombs! In the courtyard! On the FIRST NIGHT!
+557|Good evening, Mr. Filch. Smart coat today.
+558|New? Really brings out your eyes.
+559|Spare me! In the old days they hung students like you up by the ankles in the dungeons. I've still got the chains. Well oiled. Just in case …
+560|We're already looking forward to it.
+561|Detention! Both of you! Names?
+562|We're not Fred and George any more. We're Laurel and Hardy now.
+563|Detention, Laurel. Detention, Hardy. And this box here is CONFISCATED.
+564|Heeheehee! Well done, Filchy! But not a word to anyone – Peevesy has a REPUTATION to lose!
+565|And the Dungbombs stay confiscated all the same.
+566|Spoilsport! PFFFRRT!
+567|Weasley twins caught!
+568|Another day done, my sweet.
+569|You know … sometimes I watch them. One flick of the wand and all the dirt is gone. One flick.
+570|And I scrub for three hours.
+571|Yes. You're right. Without us this castle would sink into chaos. Even if nobody notices.
+572|End of Chapter 1
+573|[b]Standing:[/b] %d / 100   ·   [b]Confiscated:[/b] %d

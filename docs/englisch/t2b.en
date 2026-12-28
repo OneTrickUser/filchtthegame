@@ -1,0 +1,473 @@
+519|Acquitted – the cat stays
+520|Probation – the cat jingles
+521|Banished – long live Mister Norris
+522|End of Year 1
+523|Filch – Seven Years of Hogwarts
+524|[b]Your ending:[/b] %s  (1 of 3)\n\n[b]Standing:[/b] %d / 100   ·   [b]Confiscated:[/b] %d   ·   [b]Sickles:[/b] %d\n\n[font_size=20]The summer is yours: the castle stays open.   Esc → Pause / Main menu[/font_size]
+525|And now?
+526|Begin Year 2
+527|Summer holidays first (free play)
+528|The calendar on the desk is waiting. It has time.
+529|[b]Summer holidays![/b] When you're ready: the [b]calendar[/b] on the desk in the office.
+530|Turn the calendar page (begin Year 2)
+531|The caretaker's office
+532|The dungeons
+533|Grand Staircase
+534|First floor · girls' toilet
+535|The headmaster's office
+536|Library
+537|Broom cupboard · Duelling Club for Squibs
+538|First-years' dormitory
+539|The Room of Requirement
+540|The castle kitchen
+541|Below the trapdoor · giant chess
+542|Ministry of Magic · Courtroom Ten
+543|The High Inquisitor's office
+544|First-years' classroom
+545|A broom cupboard. Nothing else.
+546|Museum of Cleaning and Hygiene, Luton
+547|Backstage
+548|The Founders' Cloister
+549|The small dining room
+550|Common room · Gryffindor
+551|Common room · Ravenclaw
+552|Common room · Hufflepuff
+553|Common room · Slytherin
+554|The classrooms
+555|The trophy room
+556|An unused classroom
+557|The hospital wing
+558|No entry
+559|Out of order
+560|Caretaker
+561|Dungeons
+562|Staircase
+563|Enter the office
+564|To the corridor
+565|Down the dungeon stairs
+566|Locked. The key is with … the caretaker. Later.
+567|Up to the corridor
+568|To the staircase
+569|The heavy door is stuck.
+570|To the dungeons
+571|Shut from down here. And at night the dungeons belong to the rats. And to me.
+572|To the 1st floor
+573|To the staircase
+574|Open the broom cupboard
+575|Brooms. Buckets. A sandwich from 1971. Nothing else.
+576|Trophy room
+577|The trophy room. Polished yesterday. Not today. End of story.
+578|Third floor
+579|“No entry – by order of the headmaster.” Even for the caretaker. Outrageous.
+580|Locked. At night for lessons only. And for courting couples I'm about to catch.
+581|To the gallery
+582|Closed at night. Madam Pince would bind me with her own hands.
+583|Gargoyle: “Liquorice Wand!”
+584|The gargoyle doesn't budge. The headmaster is at the feast – and I don't know the new password yet.
+585|Confiscated · Highly Dangerous
+586|Office
+587|Quiet!
+588|Restricted Section
+589|Reading tables
+590|Headmaster
+591|Talk to %s
+592|=
+593|=
+594|Look into the Pensieve
+595|Ah, Argus. A sherbet lemon? No? You're missing out.
+596|I never miss a thing, Headmaster. That's why I'm here.
+597|Mrs. Norris looks splendid. I suspect the students see it differently.
+598|The students see nothing. They just see to it that they get away.
+599|I once again request permission to hang students from the ceiling by their ankles.
+600|And I once again decline, Argus. But your persistence is admirable.
+601|Do you like my robes? I feel they need a little more gold.
+602|MORE? And who's supposed to polish that?!
+603|Sherbet lemon?
+604|No. Thank you.
+605|A jelly banana … yummy.
+606|Headmaster, why does that hat up there on the shelf actually talk?
+607|That is a very good question – ten points to Gryffindor!
+608|I'm not in Gryffindor.
+609|Fawkes likes you, you know. He only bursts into flames around people he likes.
+610|He set fire to my broom last week.
+611|Yes. He likes you a LOT.
+612|Argus. You could have retired eleven years ago.
+613|And who'd do the mopping?
+614|… Nobody. Do stay.
+615|Dumbledore's portrait sends word: sherbet lemons, second drawer.
+616|He's haunting me.
+617|All of us, Argus. All of us.
+618|Declined. Except James Potter. I'll think about him.
+619|Mrs. Norris slept on my armchair.
+620|She has taste, Headmistress.
+621|I know. I slept next to her. On the other one. Not a word.
+622|The Hat says it very nearly put you in Hufflepuff back then.
+623|The Hat should shut its brim.
+624|He left you the sherbet lemons, Argus. All of them. Eleven crates.
+625|… I don't even like them.
+626|I know. So did he.
+627|Declined, Argus.
+628|Good. I just wanted somebody to say it.
+629|The bird is gone.
+630|Yes.
+631|He set fire to three of my brooms. Three.
+632|Do you miss him?
+633|… One of them was still good.
+634|You needn't mop this office every day.
+635|I do.
+636|Slime remover
+637|Mopping is 60 % faster.
+638|Bone tea
+639|Breath lasts longer, falls hurt only half as much.
+640|Sole wax
+641|Walk and run 6 % faster. Leaves a shine.
+642|Felt soles
+643|Filch is noticed more slowly while sneaking.
+644|Tool belt
+645|Repairs go twice as fast.
+646|Lantern mirror
+647|The lantern shines much further.
+648|Broken-in boots
+649|Walk and run 7 % faster.
+650|Spring insoles
+651|Walk and run 9 % faster. Only squeaks on the inside.
+652|Brew at the cauldron
+653|Craft at the workbench
+654|On the left the ingredients (have/need), on the right what they turn into.
+655|Better not
+656|Still missing: 
+657|Already got it. Two aren't better than one.
+658|I'm still missing something for that. There's enough lying about in this castle – or somebody will trade.
+659|Bloody squeaky shoes!
+660|%s done! %s
+661|Chain room – Private!
+662|Broom cupboard
+663|1st floor · girls' toilet
+664|3rd floor – No entry!
+665|Girls
+666|Castle
+667|Files
+668|Confiscated
+669|Chain room
+670|Stairs up
+671|Moving staircases
+672|1st floor (west gallery)
+673|East landing
+674|3rd floor (north gallery)
+675|To the dungeons
+676|Girls' toilet
+677|Passage
+693|Courtyard
+694|Terrace
+695|Garden
+696|Fountain
+697|Caretaker's office
+698|Stairs
+699|Hogwarts Castle · courtyard & corridors
+700|=
+701|Hagrid – gamekeeper
+702|Forbidden Forest
+703|I'm not going in there. Not without a lantern, not without a reason – and not before the next chapter.
+704|The Black Lake
+705| (frozen over)
+706|Quidditch pitch
+707|To the Quidditch pitch
+708|Locked. “Stands to be swept after the match – applications to the caretaker.” Well, that'd be me. Later.
+709|Hogsmeade Station
+710|To Hogsmeade
+711|Gate to Hogsmeade
+712|Shut. And Hagrid has the key. But somewhere in the castle there's said to be a passage to the village …
+713|Greenhouses
+714|Greenhouse
+715|Locked. Professor Sprout does the watering herself at night. There'll surely be something to fetch here soon.
+716|Owl droppings up to the ankles. Who cleans this? The caretaker. Some day. For money.
+717|The lake
+718|Castle doors
+719|Hagrid's hut
+720|Pumpkin patch
+721|→ Quidditch pitch
+722|↓ to Hogsmeade
+723|Whomping Willow
+724|The grounds
+725|Hogwarts Express
+726|Carriages
+727|Hogsmeade village
+728|Path to the castle
+729|Castle gate
+730|↑ to Hogwarts
+731|Stream
+732|Hogsmeade & the path up
+733|Hogwarts Express · departs 11 o'clock
+734|Platform 9  |  Platform 10
+735|King's Cross · platforms 9 – 11
+736|Tickets  →
+737|HOGWARTS EXPRESS
+738|LUGGAGE
+739|=
+740|From the corridor
+741|=
+742|=
+743|Argus, your cat is sitting on my cloak.
+744|Mrs. Norris sits where she likes.
+745|Anythin' off the TROLLEY, me dearies?!
+746|No running in the corridors!
+747|Hands off the armour!
+748|Wipe your feet! This has just been mopped!
+749|I've got my eye on you, laddie.
+750|That's your problem, my friend.
+751|After curfew you belong in bed!
+752|Who stuck chewing gum here?!
+753|Yes, Mr. Filch.
+754|We're going, we're going!
+755|S-sorry …
+756|I didn't do anything!
+757|*mutters* Old grouch …
+758|Won't happen again.
+759|Psst – Filch!
+760|Good evening, Mr. Filch …
+761|Quick, out of here.
+762|Just don't attract attention.
+763|He's in a foul mood again.
+764|Ham.
+765|Oi HELLO, a pig!
+766|Mate, I don't speak English!
+767|I think I just swallowed my tongue … that's not good.
+768|I poo fish.
+769|I've got my swimming badge.
+770|I haven't pooed for three years and I feel GREAT.
+771|Harry, giiirl! Your eyebrows!
+772|I like the wall. It's so nice and cold and stony.
+773|Raisins?!
+774|But ONLY NUTS!
+775|Heartfelt cake to you!
+776|Heeheehee … botty bums.
+777|Ron, you're useless! That's such a simple sentence!
+778|Your mum's a simple sentence!
+779|Good day, Amanda!
+780|Who the hell is Amanda?
+781|Theory of existence: is a thing there just because we see it?
+782|I mustn't think about stuff like that or my brain will burst.
+783|There are maggots in the plague boils!
+784|The maggots are doing fine, though.
+785|Pepsi first.
+786|Calm down and order yourself a Coke.
+787|Go, dragon, burn Harry, I WANT MEAT!
+788|I'll come up there and GIVE YOU MEAT!
+789|Good morning children, I'm Udo!
+790|It doesn't even say Udo!
+791|It doesn't even say eggs!
+792|I told you to shut your gob!
+793|Well, Filch, been snogging the cat again?
+794|Smells of wet caretaker in here.
+795|You just keep mopping, grandpa.
+796|Your cat has more friends than you.
+797|Mrs. Norris is your girlfriend, isn't she?
+798|Nice mop. D'you take that to bed too?
+799|Oi Filch, there's another stain back there. And there. And there.
+800|Catch me then, you old git!
+801|Caretaker Grouch, hurr hurr hurr.
+802|I'm soaked to my underpants.
+803|Impervius! … Impervius! … Oh, never mind.
+804|Herbology in this weather. Thanks, Sprout.
+805|Quick, inside! And whatever you do, don't wipe your feet.
+806|My owl refuses. Quite right too.
+807|My hair. MY HAIR.
+808|Ron? … You're not Ron.
+809|Can't see a thing. Is that you, Filch?
+810|Something touched me. Hopefully a bush.
+811|Perfect weather for skiving.
+812|Whoops, dropped something.
+813|Clean it up, Filch!
+814|For you, caretaker!
+815|*drops something* … What?
+816|Good evening, Argus.
+817|All quiet in the corridors, Argus?
+818|The floors are gleaming today, Argus.
+819|Ah, Mr. Filch. Thorough as ever.
+820|Argus, your cat was in the staff room again.
+821|Don't stay up too late, Argus.
+822|Have you seen Peeves today?
+823|Oh – good day.
+824|Is that the caretaker?
+825|Children, let the man through.
+826|Excuse me!
+827|Good evening, Mrs. Norris.
+828|On patrol, Mrs. Norris?
+829|Where's Argus, then?
+830|Is that his cat?
+831|That cat tells on everyone!
+832|Mrs. Norris … then he's not far.
+833|Here, kitty … better not.
+834|Hagrid? Isn't he that ugly, hairy fellow?
+835|You forgot “fat”.
+836|Albus, the boy has been here an hour and has already broken a broom.
+837|A promising start.
+838|Minerva, have you seen my socks?
+839|You're wearing them, Albus. On your hands.
+840|The third floor. Must you really TELL the children at dinner?
+841|Of course. Otherwise nobody would know where not to go.
+842|Sherbet lemon?
+843|No, thank you. Still not. Not for eleven years.
+844|Fifty points off. Was that too harsh?
+845|I'll just add some back at the end. Nobody will notice.
+846|Do you smell that? Freshly mopped.
+847|That's vinegar, Albus.
+848|Marvellous.
+849|We've got trunks, we've got trunks!
+850|Hand it over! That's on the LIST.
+851|What have we HERE?! Confiscated!
+852|Banned since 1973. By ME. Give it here.
+853|That goes in the drawer. And you right after it.
+854|Hey! That was EXPENSIVE!
+855|That's not even mine!
+856|My uncle works at the Ministry!
+857|Oh no …
+858|I FOUND that!
+859|Do I get it back at the end of the year?
+860|Confiscated: [b]%s[/b]
+861|Rummage through the school bags
+862|I beg your pardon?!
+863|I'm only visiting!
+864|Now look here!
+865|What?! I didn't do anything!
+866|I'm just standing here!
+867|Huh? Why me?
+868|He's bonkers …
+869|Caught a cheeky brat
+870|Students are complaining about the caretaker shouting at people for no reason.
+871|Tell off
+872|Take away %s
+873|Somebody complained about Mrs. Norris.
+874|Pick up the litter
+875|Litter picked up
+876|was in the litter (still good!)
+877|[b]E[/b] – catch!
+878| (Dungbomb!)
+879|Caught! Golden bouncy-ball reflexes
+880|Dungbomb intercepted
+881|Yuck! A Dungbomb. You can smell that all the way up the Astronomy Tower.
+883|Close the door
+884|Open the door
+885|%s\nfrom year %d
+886|[M] fold up the map
+887|[Left click] next
+888|The Messrs. Mapmakers are proud to present
+889|Task: 
+890|Mischief administered. Caretaker on duty.
+891|Here!
+892|that way
+893|Fountain in the courtyard
+894|It splashes. Under the open sky.
+895|There are three Sickles in it. Wishes. I've got one too: fewer wishes.
+896|Filch's office
+897|Someone important lives here.
+898|Home. Smells of herring and justice.
+899|The stairs in the corridor nobody takes by choice.
+900|Cold, wet, dark. The only place where a man can think in peace.
+901|Snape's storeroom
+902|You can furnish a cell, too.
+903|Everything's labelled. Even the things that move.
+904|Right at the top of the staircase
+905|Another flight of stairs. And another.
+906|From up here they all look the same. Small. And dirty.
+907|Where learning happens. Allegedly.
+908|Six doors, and behind each one somebody is pretending to have done the reading.
+909|The girls' toilet
+910|Out of order. Since 1943.
+911|Somebody's always crying here. Usually the girl. Sometimes the pipe.
+912|It gleams. If somebody polishes.
+913|A trophy for “Special Services to the School”. Still looking for my name.
+914|The unused classroom
+915|A door in the classroom corridor that always sticks.
+916|Desks on desks. A waste-paper basket upside down. And somebody's been here.
+917|It smells of soap. Proper soap.
+918|White sheets. All pulled STRAIGHT. That woman is dangerously good.
+919|The library
+920|Shh.
+921|Madam Pince and I get along. We never talk.
+922|A broom cupboard with a membership list.
+923|One member. One hundred per cent attendance.
+924|You have to say something sweet to a bird made of stone.
+925|A hundred ticking devices. And not one of them is a feather duster.
+926|Only those who are small and have four paws can get in.
+927|(They're snoring. One of them mentions Mrs. Norris. Good child.)
+928|Hidden places
+929|A pear that is ticklish.
+930|A hundred elves. And NOBODY ever told me it's warm in here.
+931|Walk past three times where there is nothing.
+932|A broom cupboard the SIZE of this. I think I need to sit down.
+933|The giant chess
+934|Pieces that are bigger than you.
+935|Thirty-two pieces. And every one has dust behind its ears.
+936|Gryffindor common room
+937|A lady guards it. She sings.
+938|Red. All red. And crumbs EVERYWHERE.
+939|Ravenclaw common room
+940|An eagle asks questions.
+941|Books on the floor! Sorted by colour, but on the FLOOR!
+942|Hufflepuff common room
+943|Knock on the right barrel.
+944|Cosy. Clean. They WIPED THEIR FEET. I'm not crying.
+945|Slytherin common room
+946|A bare wall, deep down below.
+947|Green light, leather armchairs, skulls. Somebody here has TASTE.
+948|No entry. So there's something there.
+949|It snores. Three times over.
+950|Outside
+951|The Astronomy Tower
+952|It doesn't get any higher.
+953|From up here the castle looks almost clean.
+954|Pumpkins. And something barking.
+955|He has no doormat. He doesn't even have a proper floor.
+956|The Whomping Willow
+957|A tree in a bad mood.
+958|We two understand each other. Neither of us likes children.
+959|The boathouse
+960|Where first-years get wet.
+961|Forty boats. And who dries them off? Exactly.
+962|The greenhouses
+963|Panes that mist up from the inside.
+964|I'm not cleaning those panes. Last time something wiped back.
+965|The Owlery
+966|You smell it before you see it.
+967|A hundred owls. And all of them taking aim.
+968|The Quidditch pitch
+969|Here children fall from the sky.
+970|Fourteen children on my brooms. MY brooms.
+971|The castle gate
+972|The way out.
+973|Two winged boars. That tells you everything about this school.
+974|The highest hill
+975|With a view of the lake.
+976|Pretty. … Woe betide anyone who heard that.
+977|The Forbidden Forest
+978|Forbidden is even in the name.
+979|Nobody mops here. You notice at once.
+980|The unicorn's clearing
+981|In the forest, where it is bright at night.
+982|Glitter. You NEVER get that out again.
+983|The spiders' nest
+984|Deep in the forest. Eight eyes. Times a hundred.
+985|Webs. Webs in every corner. Just like my office.
+986|[b]Place discovered:[/b] %s   [font_size=18]%d of %d[/font_size]
+987|%d places discovered
+988|Found every corner of the castle
+989|[font_size=22][b]Places discovered: %d of %d[/b][/font_size]\n[i]A caretaker knows every corner. Says he. What's missing is listed as a riddle.[/i]\n
+990|\n[font_size=20][b]%s[/b][/font_size]  [color=#7a5a20]%d of %d[/color]\n
+991|Pick-me-up (kicks in by itself when you're out of breath)
+992|Pumpkin juice (kicks in by itself when you're out of breath)
+993|Fish
+994|Tripwire
+995|Incriminating letter (signed, stupidly enough)
+996|Invisibility Cloak ([T] to put on)
+997|Sickles
+998|For the main quest.
+999|[b]Sickles:[/b] %d   ·   [b]Lamp oil:[/b] %d %%   ·   [b]Speed:[/b] +%d %%\n[i]Mouse over a picture: name.[/i]\n\n
+1000| (forbidden!)
+1001|In the coat pockets
+1002|In the office (shelf and drawer)
+1003|Empty. No state for a caretaker's office.
+1004|What can be made of it
+1005|[color=#2a6a2a][b]made[/b][/color]
+1006|[color=#2a6a2a][b]Enough! → %s in the office[/b][/color]
+1007|\n[i]Ingredients always count, whether they're in your pocket or in the office.[/i]
