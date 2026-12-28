@@ -21,6 +21,7 @@ const LISTE := [
 	["visite", "Sanfte Hände", "Vier verhexte Kinder verarztet. Freiwillig."],
 	["post", "Porto zahlt Empfänger", "Zehn verirrte Briefe zugestellt. Und einen elften."],
 	["glas3", "Grüner Daumen", "Gewächshaus drei versorgt. Alle Finger noch dran."],
+	["krug", "Nicht ein Tropfen", "Vier volle Krüge durchs ganze Schloss getragen. Alle vier kamen an."],
 	["buecher", "Nie überfällig", "Sechs Bücher zurückgebracht. Das letzte war das schwerste."],
 	["uhr", "Die Zeit läuft", "Die Turmuhr repariert. Sie geht jetzt genau so falsch, wie du es willst."],
 	["doppel", "Nur ein Kissen", "Du weißt, was aus dem Sofakissen geworden ist. McGonagall auch."],

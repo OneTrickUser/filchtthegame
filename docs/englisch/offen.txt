@@ -1,224 +1,52 @@
+## dorf.gd
+1|Vier Krüge fürs Kollegium abholen (Nebenjob)
 ## erfolge.gd
-1|Nie überfällig
-2|Sechs Bücher zurückgebracht. Das letzte war das schwerste.
-## ueberfaellig.gd
-3|„Eier, die man lieber nicht ausbrütet“
-4|Hagrid. Klopf an seiner Hütte.
-5|„Umgang mit Geistern. Ratgeber für Lebende“
-6|Mädchentoilette, erster Stock. Es wird dort gelesen. Von einer Toten.
-7|„Fünfzig Gerichte ohne Gemüse“
-8|Gregory Goyle. Er schläft auf einer Bank im Klassenflur.
-9|„Zwei rechts, zwei links. Stricken für Fortgeschrittene“
-10|Ausgeliehen 1944. Im Büro des Schulleiters.
-11|„Fliegen lernen in zwölf Lektionen“
-12|Hat alle zwölf Lektionen gelesen. Flattert unten im Treppenhaus. [b]Schleichen[/b], sonst fliegt es weg.
-13|„Auf Socken. Die Kunst, nicht da zu sein“
-14|Heute schleichst du schneller.
-15|„Eilen, ohne zu rennen“
-16|Heute bist du zu Fuß schneller.
-17|„Atmen. Ein Grundkurs“
-18|Heute hält die Puste viel länger.
-19|Rückgabe
-20|Ausleihe
-21|Überfällig
-22|Leihausweis und 20 Sickel
-23|Madam Pince sitzt in der Bibliothek hinter ihrer Theke und starrt auf ihre Kartei. Es fehlen Bücher. Tagsüber hingehen.
-24|Fünf Bücher sind überfällig, manche länger als Filch im Dienst ist.\n
-25|[color=#3f7d3a]zurückgegeben[/color]
-26|[color=#8a5a1a]in der Tasche, ab zur Theke[/color]
-27|\n\n• [b]„Zaubern für Späteinsteiger“[/b]\n   Ausgeliehen 1974. Du weißt genau, wo es liegt. Auf deinem [b]Schreibtisch[/b].
-28|\n\n• [b]„Zaubern für Späteinsteiger“[/b]\n   Bring es ihr. Es ist nur ein Buch.
-29|Überfällig (%d von 6)
-30|Ein Buch ausleihen
-31|hilft bis zum Schlafengehen
-32|Du hast einen Leihausweis. Madam Pince gibt dir jeden Tag ein Buch mit. Leise umblättern!
-33|Bücher zurückgeben
-34|Buch ausleihen
-35|Mit Madam Pince reden
-36|Hagrid nach dem Buch fragen
-37|Myrte nach dem Buch fragen
-38|Nach dem Strickbuch fragen
-39|[b]%s[/b]\nEingesteckt. %d von 5 Büchern.
-40|Alle fünf Bücher beisammen. Ab in die [b]Bibliothek[/b] zu Madam Pince.
-41|Ich hab doch gar nichts gesagt.
-42|Sie haben geatmet.
-43|Schöne Ruhe hier.
-44|Es ist das beste Gespräch, das die beiden je hatten.
-45|Ein Erstklässler hat mich gefragt, ob die Bücher auch als Film zu haben sind.
-46|Er putzt jetzt die Leiter. Von oben nach unten. Mit der Zahnbürste.
-47|Irma. Sie sind eine KÜNSTLERIN.
-48|Jemand hat eine Seite umgeknickt, Argus.
-49|Seite 112. Unten rechts.
-50|Ich hole die Ketten.
-51|Haben Sie auch was mit Happy End?
-52|Das Bestandsverzeichnis. Am Ende ist alles da.
-53|Ihre Katze sitzt auf „Vögel der britischen Inseln“.
-54|Sie liest.
-55|Sie SABBERT.
-56|Ich wollte nur …
-57|PSST.
-58|Sie schreibt etwas auf eine Karte und schiebt sie über die Theke.
-59|„Sie sprechen zu laut. Was wollen Sie.“ … Nachsehen, ob hier jemand kippelt.
-60|Niemand kippelt in meiner Bibliothek, Argus. Aber jemand STIEHLT.
-61|WAS? WER?
-62|Ausgeliehen und nicht zurückgebracht. Das ist Diebstahl mit Stempel. Fünf Bücher. Hier ist die Liste.
-63|„Goyle, Kochbuch.“ „Myrte.“ … „DUMBLEDORE?“
-64|Neunzehnhundertvierundvierzig. Ich habe ihm Eulen geschickt. Er schickt Zitronendrops zurück.
-65|Madam Pince. In diesem Schloss gibt es noch ZWEI Menschen mit Prinzipien.
-66|Ja. Und einer davon steht mir im Licht.
-67|[b]Neue Aufgabe:[/b] Überfällig. Die Liste steht im Notizbuch [J].
-68|Noch %d Bücher, Argus. Die Liste ist nicht als Lesezeichen gedacht.
-69|Ich höre keine Bücher. Ich höre nur Schritte.
-70|Es ist nur ein Buch, Argus.
-71|… Ja. Nur ein Buch.
-72|Der Einband ist angekohlt. Und hier hat jemand hineingebissen. Von INNEN.
-73|Der Tisch steht jetzt auf was anderem.
-74|Es ist NASS.
-75|Das sind Tränen. Größtenteils.
-76|Da liegt ein Schinkenbrot drin.
-77|Das ist das Lesezeichen.
-78|Siebenundvierzig Jahre. Und auf jeder Seite klebt ein Zitronendrops.
-79|Er sagt, das sind die Zinsen.
-80|Es zappelt.
-81|Zwei Gürtel drum und unten ins Regal. Neben die Pinguine.
-82|Zurückgegeben: %d von 5
-83|Das waren die fünf.
-84|Ordnung. Endlich. Dann streichen Sie die Liste durch.
-85|Es gibt noch eine Karte. Ganz hinten. Ausgeliehen im Herbst 1974.
-86|Der Kerl kriegt FÜNFZIG Peitschenhiebe! Wie heißt er?
-87|„Zaubern für Späteinsteiger.“
-88|… Ich … muss noch was wischen.
-89|Es eilt nicht, Argus. Das hat es nie.
-90|Das sechste Buch liegt auf [b]deinem eigenen Schreibtisch[/b].
-91|„Zaubern für Späteinsteiger“ nehmen
-92|Zwischen Seite 3 und 4 liegt eine getrocknete Blume. Weiter ist nie jemand gekommen.
-93|Lektion eins: „Spüren Sie die Magie in sich.“
-94|Ich hab siebzehn Jahre gespürt. Es war immer der Rücken.
-95|Komm. Wir bringen das hinter uns.
-96|Hier. Machen Sie schon. Siebzehn Jahre zu spät. Was kostet das?
-97|Geben Sie mir erst die Karte.
-98|Die Karte ist voller Stempel. Vorn, hinten und auf einem angeklebten Streifen.
-99|Verlängert im Dezember 1974. Im Januar. Im Februar. Zweihundertelf Mal.
-100|Ich hab nie was verlängert.
-101|Ich.
-102|Es war nie überfällig, Argus. Keinen einzigen Tag. Ich dachte, Sie wollen es vielleicht noch zu Ende lesen.
-103|„Zaubern für Späteinsteiger“
-104|Zurückgeben. Ein Jüngerer soll es haben.
-105|Noch einmal verlängern. Nur einen Monat.
-106|Sie hat den Stempel schon in der Hand. Sie wartet.
-107|Einen Monat noch. Vielleicht komm ich bis Seite fünf.
-108|Zweihundertzwölf.
-109|Seite vier war gar nicht so schwer
-110|Geben Sie's einem, der's braucht. Longbottom vielleicht.
-111|Ich lege es zurück. Mit der Blume.
-112|Speisen und Getränke sind in der Bibliothek streng verboten.
-113|Sie schenkt ein. Zwei Tassen.
-114|Und Tiere?
-115|Tiere auch.
-116|Sie ist kein Tier. Sie ist eine Kollegin.
-117|Zwei Stück Zucker, bitte.
-118|Danach sagte eine halbe Stunde lang niemand etwas. Es war wunderbar.
-119|Sechs Bücher, null Mahngebühren
-120|Madam Pince grüßt jetzt. Mit dem ganzen Kopf
-121|Madam Pince schreibt: „Die Katze ist leiser als jeder Schüler“
-122|[b]Leihausweis![/b] Bei Madam Pince gibt es jetzt jeden Tag ein Buch, das bis zum Schlafengehen hilft.
-123|Leihausweis Nr. 2: A. Filch
-124|Heute nichts
-125|„Bis morgen früh. Trocken, sauber und OHNE Pfotenabdrücke.“
-126|Bis morgen früh.
-127|Ich lese es im Gehen.
-128|Mit Bildern?
-129|Ich pass drauf auf wie auf meine Mopps.
-130|'n Buch? Was für'n Buch? Ich hab kein Buch.
-131|„Eier, die man lieber nicht ausbrütet.“
-132|Ach, DAS. Das les ich nich'. Da steht der Tisch drauf.
-133|Der TISCH?
-134|Der wackelt sonst. Is' genau die richtige Dicke. Tolles Buch. Wenn ich's rauszieh, brauch ich was anderes zum Drunterlegen.
-135|Was kommt unter Hagrids Tisch?
-136|Einer von seinen Felsenkeksen
-137|Filchs Hausordnung, Band 3
-138|Gar nichts. Dann wackelt er eben.
-139|Sechs Zentimeter dick. Stabil. Und niemand darf es vermissen.
-140|Mein KEKS? … Der passt! Der hält sogar besser!
-141|Der hält besser als der Tisch.
-142|Siehste. Und da sagen alle, die wären zu hart.
-143|Hagrids Tisch steht wieder gerade
-144|„Band 3: Verbotene Gangarten.“ Vierhundert Seiten. Die ersten zwei Bände sind besser.
-145|Danke, Argus! Da les ich abends drin. Wenn der Tisch grad nich' gebraucht wird.
-146|… Wirklich?
-147|Es ist der erste Leser, den er je hatte.
-148|Jemand liest die Hausordnung. Freiwillig
-149|In der Hütte kracht es. Dann rollt etwas. Dann bellt Fang.
-150|Das war die Suppe.
-151|Ich hab das Buch. Schönen Tag noch.
-152|Hagrids Suppe
-153|„Kapitel eins. Geister sind oft einsam.“ (schnief) Woher WISSEN die das?
-154|„Reden Sie nicht über das Wetter. Geister spüren es nicht.“ … Stimmt. Ich vermisse Schnupfen.
-155|„Erschrecken Sie nicht, wenn einer durch Sie hindurchgeht.“ Pfff. ICH erschrecke mich doch auch!
-156|„Fragen Sie NIEMALS, wie jemand gestorben ist.“ … Doch! Bitte! Fragen Sie!
-157|„Ende.“ … So hört es auf? Sie heiraten nicht mal?
-158|Das Buch. Her damit. Es ist seit 1957 überfällig.
-159|Ich bin aber noch nicht FERTIG!
-160|Seit fünfunddreißig Jahren?!
-161|Ich bin seit 1957 auf derselben SEITE! Ich kann nicht UMBLÄTTERN! Meine Finger gehen DURCH!
-162|Wenn mir jemand umblättern würde … nur die letzten fünf Seiten …
-163|Ich hab schon Schlimmeres umgedreht.
-164|Myrte liest vor. Umblättern [b][%s][/b] erst, wenn sie „[b]Weiter[/b]“ sagt.\n[font_size=17]Seite %d von %d[/font_size]
-165|ICH WAR NOCH NICHT FERTIG!
-166|DA STAND NOCH EIN HALBER SATZ!
-167|NIE lässt man mich AUSREDEN!
-168|… Weiter.
-169|WEITER! … Hallo? Mich hört ja nie einer.
-170|Fünfunddreißig Jahre. Und dann so ein blödes Ende.
-171|So ist das mit Enden.
-172|… Haben Sie noch eins? Eins mit einem Prinzen?
-173|Ich hab die Hausordnung.
-174|Kommt da ein Prinz vor?
-175|Unter „Verbotenes“.
-176|Sie blättern wie ein ELEFANT.
-177|Und du liest wie eine TOTE.
-178|Der war gut.
-179|Buch herausziehen (nur wenn er schnarcht)
-180|CHRRRRR …
-181|… hm?
-182|… Mama?
-183|… Pudding …
-184|… nicht die Zwei …
-185|HÄ?! … Das ist MEIN Kissen!
-186|Schlaf weiter. Du träumst. Ich bin ein … Schinken.
-187|… Schinken … CHRRR …
-188|Goyle sackt sechs Zentimeter tiefer. Er schnarcht weiter.
-189|„Fünfzig Gerichte ohne Gemüse.“ Da steckt ja noch ein Schinkenbrot drin.
-190|… Chrr … Nachtisch …
-191|Und ich dachte, der liest nicht. Er liest nicht. Er KLECKERT.
-192|Schulleiter. Es geht um „Zwei rechts, zwei links“.
-193|Ah. Ein Tanzkurs?
-194|Ein STRICKBUCH. Überfällig seit 1944.
-195|Ach du liebe Güte. War das nicht erst letzten Dienstag?
-196|Ich hänge seit damals in der Ferse fest, Argus. Man unterschätzt Fersen. 1945 kam mir dann etwas dazwischen.
-197|Was denn?
-198|Ein Duell. Es stand in der Zeitung.
-199|Siebenundvierzig Jahre Mahngebühren
-200|„Das macht einundsiebzig Galleonen.“
-201|„Geben Sie's her. Ich hab nichts gesehen.“
-202|„Soll ich Ihnen die Ferse zeigen?“
-203|Er hat die Nadeln noch in der Hand.
-204|Ich hätte hier elf Sickel, einen Knopf und eine sehr alte Socke.
-205|Ich nehme die Sickel.
-206|Eine kluge Wahl. Die Socke beißt.
-207|Mahngebühr (Anzahlung)
-208|Sie sind ein guter Mensch, Argus.
-209|Sagen Sie das nicht so laut.
-210|Dumbledore zwinkert
-211|Maschen halbieren. Hin, zurück, und jedes Mal eine abheben. So.
-212|Argus! Woher …?
-213|Wer, glauben Sie, stopft mir die Socken? Die KATZE?
-214|Siebenundvierzig Jahre. Und Sie brauchen elf Sekunden. Das ist die beste Magie, die ich diese Woche gesehen habe.
-215|Filch hat Dumbledore etwas beigebracht
-216|Buch schnappen!
-217|Anspringen!
-218|Hiergeblieben! Du bist ein BUCH!
-219|Bücher LIEGEN! Das ist ihre AUFGABE!
-220|Lektion dreizehn: LANDEN!
-221|Das Buch zappelt noch zweimal. Dann stellt es sich tot. Es hat in Lektion neun gelernt, wie das geht.
-222|HAB dich! Zuklappen! ZU! Gürtel drum!
+2|Nicht ein Tropfen
+3|Vier volle Krüge durchs ganze Schloss getragen. Alle vier kamen an.
+## kurier.gd
+4|Klassenflur, Verwandlung
+5|Stellen Sie es hin, Argus. Das ist Unterrichtsmaterial.
+6|Ich sehe, einen Teil haben Sie schon verwandelt.
+7|Ein leerer Krug. Sehr anschaulich. Was lernen wir daraus?
+8|Treppenhaus, vor dem Krankenflügel
+9|Nur zum Desinfizieren. Von innen.
+10|Ein halber Krug? Dann desinfiziere ich eben nur links.
+11|Den Krug können Sie gleich wieder mitnehmen. Und Ihre Hände WASCHEN!
+12|Kerker, ganz hinten im Dunkeln
+13|… Sie waren nie hier.
+14|… Sie waren hier. Leider.
+15|Das. Ist. Glas.
+16|vor seiner Hütte
+17|RANDVOLL! Argus, du bist 'n Engel! 'n ekliger, aber 'n Engel!
+18|Da fehlt ja die Hälfte. Hat's wenigstens geschmeckt?
+19|Is' leer. … Macht nix. Ich sammel die.
+20|Vier aus dem Kollegium haben in den [b]Drei Besen[/b] Butterbier bestellt. Heimlich. Rosmerta füllt die Krüge bis zum Rand, und Filch trägt sie durch den Geheimgang ins Schloss. [b]Nicht rennen, nicht springen, nicht scharf abbiegen![/b]\n
+21|[color=#3f7d3a]abgeliefert[/color]
+22|%s · noch %d %%
+23|Vier Krüge, keine Fragen
+24|bis 12 Sickel (täglich)
+25|Ich hab keine Hand frei.
+26|Argus! Gut, dass Sie da sind. Vier Krüge, für oben. Schon bezahlt.
+27|Für oben? Für WEN?
+28|Eine Dame mit Hut, eine Dame mit Haube, ein Herr in Schwarz und ein sehr großer Herr.
+29|Das KOLLEGIUM trinkt? IM DIENST?
+30|Es ist Butterbier, Argus. Davon wird höchstens eine Hauselfe betrunken.
+31|Alkohol ist auf dem Schulgelände … was kriege ich dafür?
+32|Trinkgeld. Pro Krug. Je nachdem, wie viel noch drin ist.
+33|Vier Krüge, wie immer. Und wie immer: Sie waren nie hier.
+34|Randvoll, Argus. Tragen Sie sie wie ein rohes Ei. Wie VIER rohe Eier.
+35|Der Herr in Schwarz hat gestern zwei Knuts Trinkgeld geschickt. Rahmen Sie die ein.
+36|Krug abstellen (%s)
+37|Vier volle Krüge. [b]Langsam gehen oder schleichen.[/b] Rennen, Springen und scharfe Kurven kosten Bier.
+38|[b]Butterbier austragen[/b]
+39|Es SCHWAPPT!
+40|Langsam, Argus. LANGSAM.
+41|Das wisch ich nachher selber auf. Natürlich.
+42|Nicht auf den Boden! Der ist FRISCH!
+43|Vier Krüge. Nicht EIN Tropfen.
+44|Gut. Ein Tropfen. Aber den hast DU aufgeleckt.
+45|Das Kollegium ist heute auffällig gut gelaunt
+46|Das meiste ist angekommen. Der Rest ist jetzt Bohnerwachs.
+47|Das Kollegium drückt ein Auge zu
+48|Ich hab das Bier durchs ganze Schloss getragen. Und das Schloss hat es getrunken.
+49|Trinkgeld

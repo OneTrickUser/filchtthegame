@@ -105,6 +105,8 @@ func _build(d: Dictionary) -> void:
 	qm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	qm.albedo_color = Color(1.0, 0.85, 0.4)
+	qm.albedo_texture = Station.puff_tex()
+	qm.billboard_keep_scale = true
 	q.material = qm
 	sp.draw_pass_1 = q
 	sp.position = Vector3(0, 0.9 if d.kind != "trapdoor" else 0.3, 0.3)

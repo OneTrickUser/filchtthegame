@@ -488,10 +488,12 @@ func add_torch(pos: Vector3, shadow := false, side := 0.0) -> void:
 	pm.color_ramp = gt
 	sp.process_material = pm
 	var em := QuadMesh.new()
-	em.size = Vector2(0.025, 0.025)
+	em.size = Vector2(0.034, 0.034)
 	var emm := StandardMaterial3D.new()
 	emm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	emm.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	emm.albedo_texture = Station.puff_tex()          # rund und weich statt viereckig
+	emm.billboard_keep_scale = true
 	emm.vertex_color_use_as_albedo = true
 	emm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	em.material = emm

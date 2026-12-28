@@ -27,6 +27,7 @@ var want_run := false
 var sneaking := false
 var climb := {}
 var carried: Node3D = null
+var trag_flott := false              # trägt etwas, darf damit aber rennen (Butterbier)
 var frozen := false
 var sitzt := false             # auf Stuhl, Liege …: keine Physik, nur die Haltung
 var t := 0.0
@@ -164,7 +165,7 @@ func _physics_process(dt: float) -> void:
 	var target := 0.0
 	if input_dir.length() > 0.05 and not frozen:
 		target = sneak_speed if sneaking else (run_speed if want_run else walk_speed)
-		if carried:
+		if carried and not trag_flott:
 			target = minf(target, walk_speed * 0.85)
 		target *= speed_mul * (schleich_plus if sneaking else tempo_plus)
 	target *= wasser_mul
@@ -443,6 +444,7 @@ func carry(n: Node3D, offset := Vector3(0, 1.05, 0.38)) -> void:
 func drop_carried() -> Node3D:
 	var n := carried
 	carried = null
+	trag_flott = false
 	if n and n.get_parent():
 		n.get_parent().remove_child(n)
 	return n

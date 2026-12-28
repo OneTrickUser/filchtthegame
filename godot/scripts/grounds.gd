@@ -437,6 +437,8 @@ func _hut() -> void:
 	qm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	qm.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	qm.albedo_color = Color(0.6, 0.6, 0.62, 0.25)
+	qm.albedo_texture = Station.puff_tex()
+	qm.billboard_keep_scale = true
 	q.material = qm
 	smoke.draw_pass_1 = q
 	smoke.position = kamin

@@ -347,7 +347,7 @@ func _shop(nm: String) -> void:
 			elif c == 1:
 				await g.say([["filch", "Kauknallbonbons. Nasenbeißende Teetassen. Stinkbomben im Zwölferpack. Das ist kein Laden. Das ist ein WAFFENLAGER."]])
 		"Drei Besen":
-			var c: int = await g.choose("Drei Besen", ["Butterbier (2 Sickel)", "Mit Madam Rosmerta plaudern"], "Warm. Laut. Ein Zwerg singt. Schlecht.")
+			var c: int = await g.choose("Drei Besen", ["Butterbier (2 Sickel)", "Mit Madam Rosmerta plaudern"] + (["Vier Krüge fürs Kollegium abholen (Nebenjob)"] if fr.ki and fr.ki.zu_haben() else []), "Warm. Laut. Ein Zwerg singt. Schlecht.")
 			if c == 0 and _pay(2):
 				g.stamina = 1.0
 				if fr.kk:
@@ -355,6 +355,8 @@ func _shop(nm: String) -> void:
 				g.ui.toast("Butterbier! Puste voll, eine Minute lang hält sie doppelt so lange.", 2.4)
 			elif c == 1:
 				await g.say([["rosmerta", _gossip()]])
+			elif c == 2:
+				await fr.ki.abholen()
 		"Eulenpost":
 			if int(g.chapter) >= 5:
 				g.ui.toast("Die Eulen haben von der Dienstpost gehört. Sie haben sich krankgemeldet. Alle hundert.", 2.8)

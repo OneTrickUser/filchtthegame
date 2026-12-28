@@ -358,7 +358,7 @@ func _ready() -> void:
 	toast_lbl.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04))
 	toast_lbl.add_theme_stylebox_override("normal", _schleier())
 	toast_lbl.visible = false
-	place(toast_lbl, Control.PRESET_CENTER, -440, -196, 440, -150)
+	place(toast_lbl, Control.PRESET_CENTER, -440, -286, 440, -240)          # über der Sprechblase der Figur
 	full.add_child(toast_lbl)
 	sub_lbl = rich(26, Color(1, 0.97, 0.9))
 	sub_lbl.add_theme_constant_override("outline_size", 9)
