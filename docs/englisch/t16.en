@@ -1,0 +1,103 @@
+1|Good Name
+2|Four teachers have signed for Mrs Norris. Of their own free will. Almost.
+3|Classroom corridor, outside the Transfiguration classroom
+4|Catch five teacups that used to be mice.
+5|Argus. My first-years were meant to turn mice into teacups today.
+6|They are teacups. They just haven't stopped RUNNING.
+7|Through MY corridor?!
+8|Bring me all five and I shall write your cat a character reference. An honest one.
+9|And do NOT eat them.
+10|Four, five. One of them still has whiskers. No points for Longbottom.
+11|Your signature, Argus. Mine, that is. For your cat.
+12|What are you putting in it, then?
+13|The truth. Don't worry. It is surprisingly short.
+14|“The cat is strict, punctual and sheds hair. I see nothing objectionable in that.” Signed, McGonagall.
+15|Classroom corridor, outside the Charms classroom
+16|Get four things down from the ceiling that nobody can charm back down.
+17|Argus! Just look how beautifully they FLOAT!
+18|Who hung that lot up there?
+19|The first-years! All of them! For the very first time!
+20|Only … they don't know how to get it down again. And I can't reach, not even with the books.
+21|Wizards. The whole lot of you. And in the end you need a man with a BROOMSTICK.
+22|The globe! Neville's toad bucket! My favourite book! And Seamus's sock!
+23|You can keep that one.
+24|A reference for the cat? With pleasure! Hold me up a moment, I need the table.
+25|Filch holds Professor Flitwick up. Neither of them will ever speak of it.
+26|“She has mistaken me for a mouse twice. And let me go again both times. That is what I call character!” Signed, Flitwick.
+27|In the dungeons, right at the back by the chain chamber
+28|Put out five torches in the dungeons. It's too bright for him.
+29|Professor.
+30|Do you notice anything.
+31|No?
+32|Precisely. One can SEE. Seven torches have been burning here since Easter. The students have begun to find their way to my lessons.
+33|Put out five. Then we shall discuss your … cat.
+34|Professor? Are you still there?
+35|Behind you.
+36|WAAH!
+37|At last. It is a DUNGEON again.
+38|Professor Snape signs. In the dark. Without looking. It is still the finest handwriting in the entire castle.
+39|“She does not talk.” … That is the whole letter. Signed, Snape.
+40|Grand Staircase, third floor, outside the Astronomy Tower
+41|Her prophecy has to come true. All three parts of it.
+42|I have been EXPECTING you.
+43|I mop here every day.
+44|Today the Eye spoke to me. A dark cat shall cross my path! Porcelain shall SHATTER! And a man without a wand shall speak the truth!
+45|I see. And when?
+46|(sniffles) That's what they all say. Eleven years I've been predicting. It's just that nothing ever HAPPENS.
+47|… I could do you a cat.
+48|All THREE! In ONE day! I am a SEER!
+49|Uncanny. Really uncanny. Sign here.
+50|I saw that COMING!
+51|“I have foreseen her death. Nine times. She has missed it on every occasion.” Signed, Trelawney.
+52|“I find your tower very cosy.”
+53|“It smells of sherry up here.”
+54|“I believe every word you say.”
+55|Four teachers would put in a good word for Mrs Norris, in black and white. But the only thing you get for free at this school is pumpkin juice: each of them has a wish. The references will be read out at the hearing.\n
+56|[color=#3f7d3a]has signed[/color]
+57|The Character References (%d of %d)
+58|Rescue points per signature, 12 Sickles at the end
+59|[b]Signature:[/b] %s
+60|A good word for Mrs Norris
+61|Four signatures. Four teachers. And all four of them think you're GOOD.
+62|Nobody ever signed that for me.
+63|References complete
+64|Four teachers vouch for Mrs Norris
+65|Not a single one yet, Argus? They are small, white and have a handle.
+66|There are still %d missing. I can hear them rattling.
+67|They're still floating! Stand right underneath, and then up with the broom!
+68|I can still see your face, Filch. It is therefore too bright.
+69|The Eye still sees it ahead: %s
+70|A dark cat. Passing very close to me!
+71|Porcelain shattering! Very near by …
+72|Catch the teacup
+73|Teacups: %d of 5%s
+74|\n[font_size=18]Back to Professor McGonagall.[/font_size]
+75|Got you. Handle and all.
+76|Hold STILL, you're CROCKERY!
+77|It BIT me. A TEACUP!
+78|People used to drink tea out of these.
+79|Knock it down with the broomstick
+80|Brought down: %d of %d%s
+81|\n[font_size=18]Back to Professor Flitwick.[/font_size]
+82|Wingardium BROOMSTICK.
+83|Down you come. That's a CEILING, not a shelf.
+84|No wand. Falls down all the same.
+85|Put out the torch
+86|Torches out: %d of 5%s
+87|\n[font_size=18]Back to Professor Snape. If you can find him.[/font_size]
+88|Nineteen years I've been lighting these. And NOW it's too bright.
+89|At least you can't see the dirt in the dark.
+90|Knock the cup over “by accident”
+91|A CAT! As dark as the NIGHT!
+92|PORCELAIN! It SHATTERS!
+93|Prophecy: %d of 3 fulfilled%s
+94|\n[font_size=18]Only the truth is missing now. Talk to her.[/font_size]
+95|A man without a wand speaks the truth …
+96|Professor Trelawney covers her ears. With her fingers spread.
+97|It smells of SHERRY up here. Always.
+98|… The TRUTH! He has SPOKEN it!
+99|That was … kind. But it was not the truth. I can sense such things.
+100|All right. Another way, then.
+101|Before we begin: an envelope was pushed under my door. It smells of herring.
+102|This is … highly irregular.
+103|FOUR teachers?! My son hasn't had ONE signature all year!

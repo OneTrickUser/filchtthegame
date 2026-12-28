@@ -26,6 +26,7 @@ const SPEAKERS := {
 	"hagrid": ["Rubeus Hagrid", Color(0.75, 0.55, 0.35)],
 	"quirrell": ["Professor Quirrell", Color(0.7, 0.55, 0.75)],
 	"mcgonagall": ["Professor McGonagall", Color(0.45, 0.7, 0.45)],
+	"trelawney": ["Professor Trelawney", Color(0.75, 0.62, 0.85)],
 	"snape": ["Professor Snape", Color(0.6, 0.6, 0.65)],
 	"hermine": ["Hermine Granger", Color(0.9, 0.6, 0.45)],
 	"dumbledore": ["Albus Dumbledore", Color(0.75, 0.7, 0.95)],

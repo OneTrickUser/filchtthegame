@@ -25,6 +25,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   - **Großputz unter der Falltür** (nach Fluffy, später im freien Spiel nachholbar): sechs Kammern mit je eigener Aufgabe. Teufelsschlinge im Dunkeln in den Trog locken, eigene Schlüssel anklimpern und fangen,
     Schachfiguren stapeln, um den schlafenden Troll herum wischen (hört er auf zu schnarchen: stillhalten), Snapes Flaschenrätsel (jedes Mal neu, immer lösbar), Spiegelsaal kehren. `scripts/grossputz.gd`
   - **Die Akte Norris** (Frühjahr, tagsüber, Tisch im Treppenhaus): sieben Vorwürfe gegen die Katze mit Beweisen aus dem ganzen Schloss widerlegen; was gestrichen ist, fehlt Malfoy in der Verhandlung. `scripts/akte.gd`
+  - **Der Leumund** (Frühjahr, tagsüber): McGonagall, Flitwick, Snape und Trelawney unterschreiben für die Katze, wenn Filch ihnen je einen Wunsch erfüllt. Dumbledore liest die Zeugnisse vor Gericht vor. `scripts/leumund.gd`
   - **Visite im Krankenflügel**, **Eulerei ausmisten**, **Verirrte Post**, **Gewächshaus drei**, **Baumpflege an der Weide**, **Norbert**, **Spiegel Nerhegeb**, **Quirrells Turban** (Weihnachten), **Hausbesuche** in allen vier Häusern
   - **Entdeckte Orte**: 34 Winkel im Schloss und draußen, eigene Seite im Notizbuch, Belohnung bei 10, 20 und allen
 - **Sprache:** Deutsch oder Englisch (Hauptmenü unten oder Optionen), Umschalten startet das Spiel neu; Spielstände gelten für beide

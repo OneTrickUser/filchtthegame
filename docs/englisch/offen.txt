@@ -1,157 +1,105 @@
 ## erfolge.gd
-1|Aktenvernichter
-2|Die Akte Norris: sieben Vorwürfe, sieben Gegenbeweise, null übrig.
-## ui.gd
-3|Protokollant Kniffel
-## akte.gd
-4|Haare auf Amtskleidung
-5|„Hat am 3. Oktober den Umhang von Professor McGonagall vollgehaart. Getigert! Zeuge: D. Malfoy.“
-6|Vor McGonagalls Klassenzimmer im Klassenflur liegt ihre Kleiderbürste.
-7|Getigerte Haare aus McGonagalls Bürste
-8|Haare in der Kleiderbürste ansehen
-9|Haare. Getigert. Aber Mrs. Norris ist GRAU. Staubgrau. Wie mein guter Lappen.
-10|Und im Schloss gibt's nur EINE getigerte Katze. Die liest morgens Zeitung und gibt Hausaufgaben auf.
-11|Getigert. Die Angeklagte ist … grau. Ja, wem gehören die denn dann?
-12|Professor McGonagall.
-13|Professor McGonagall hat ihren EIGENEN Umhang vollgehaart?
-14|Im Frühjahr ist es besonders schlimm. Sprechen Sie sie bloß nicht drauf an.
-15|Verstümmelung eines Haustiers
-16|„Hat der Ratte von Ronald Weasley einen Zeh abgebissen. Zeuge: Malfoy, D.“
-17|Madam Pomfrey führt über JEDEN eine Karteikarte. Auch über Ratten. Im Krankenflügel nachsehen.
-18|Karteikarte „Krätze (Ratte)“
-19|Die Kartei durchblättern
-20|„Krätze. Ratte. Vorn rechts fehlt ein Zeh. SEIT 1981. Alter: zwölf Jahre.“
-21|Zwölf. Für eine Ratte. Ratten werden DREI. Wenn sie Mrs. Norris nicht treffen.
-22|Komisches Tier. Da müsste mal einer nachsehen. … Ich nicht. Ich hab zu tun.
-23|Seit 1981? Da war der Zeuge noch im Kinderwagen. Und diese Ratte ist ZWÖLF?
-24|Das kommt Ihnen auch komisch vor, ja?
-25|Sehr. Das sollte man melden.
-26|Und wem?
-27|… Mir. Aber ich mache hier nur Katzen.
-28|Milchdiebstahl
-29|„Trinkt nachts die Milch der Slytherins aus. Alle neun Gläser. Zeuge: Dr. Aco Malfoy.“
-30|Im Kerker, vor der kahlen Wand der Slytherins, stehen noch die Gläser.
-31|Milchglas mit einem sehr breiten Mund daran
-32|Das Milchglas untersuchen
-33|Ein Milchglas. Leer. Und am Rand …
-34|Lippen. Breite Lippen. Mit Kekskrümeln. Und Fingerabdrücke, so groß wie Untertassen.
-35|Hinter der Wand rülpst jemand. Ein zweiter Jemand kichert.
-36|Crabbe. Goyle. Neun Gläser. Die zwei könnte man MELKEN.
-37|Der Abdruck ist elf Zentimeter breit.
-38|Der Mund der Katze ist zwei.
-39|Und hier steht mit Bleistift: „Finger weg, Goyle“.
-40|Das hat Crabbe geschrieben. Sein erster ganzer Satz.
-41|Nächtliches Jaulen
-42|„Jault um Mitternacht auf dem Astronomieturm. Unerträglich. Schief. Zeuge: ein besorgter Vater aus Wiltshire.“
-43|Professor Sinistra schreibt auf dem Astronomieturm jede Nacht alles ins Beobachtungsbuch.
-44|Seite aus Sinistras Beobachtungsbuch
-45|Im Beobachtungsbuch lesen
-46|„23:50 Uhr. Jupiter klar. Unten im Hof Gesang. Männlich. Schief. Ein Lied über einen Mopp.“
-47|Der Hof hat eben eine gute AKUSTIK.
-48|„Männlich. Ein Lied über einen Mopp.“ Wer singt denn nachts im Hof von einem MOPP?
-49|Keine Ahnung.
-50|Sie werden rot.
-51|Das ist RHEUMA.
-52|Ich notiere: Täter unbekannt. Textkenntnis verdächtig.
-53|Sachbeschädigung an einer Wand
-54|„Hat die Wand im dritten Stock zerkratzt. TIEF. Zeuge: Draco M., Name geändert.“
-55|An der Wand neben der Tür „Betreten verboten“ im Treppenhaus. Zollstock nicht vergessen.
-56|Zollstock-Messung: vierzehn Zentimeter
-57|Kratzspuren ausmessen
-58|Vier Kratzer. Abstand von einer Kralle zur nächsten …
-59|… vierzehn Zentimeter. In zwei Meter Höhe.
-60|Zeig mal die Pfote. … Einer. Mit gutem Willen.
-61|Hinter der Tür schnauft etwas. Dreimal gleichzeitig.
-62|Das war der WIND. Komm.
-63|Vierzehn Zentimeter. Bei dieser Kralle wäre die Katze … Moment … sechs Meter lang.
-64|Ohne Schwanz.
-65|Und wer IST dann hinter dieser Tür?
-66|Der Wind.
-67|Der Wind hat KRALLEN?
-68|Das ist SCHOTTLAND.
-69|Verpetzen von Schülern
-70|„Hat allein in diesem Jahr 312 Schüler verpetzt. Zeugen: alle 312.“
-71|Das stimmt sogar. Aber es gibt da ein Papier in Filchs Büro, im Aktenschrank unter N.
-72|Arbeitsvertrag von Mrs. Norris
-73|Unter „N“ nachsehen
-74|N … Nachttopf … Nasenbluten … NORRIS. Da ist er.
-75|„Arbeitsvertrag. Stelle: Katze. Aufgabe: Schüler MELDEN. Lohn: Hering. Unterschrift: ein Pfotenabdruck. Gezeichnet: A. Dumbledore.“
-76|Dreihundertzwölf. Ich bin so STOLZ auf dich.
-77|Sie ist ANGESTELLT?
-78|Mit Vertrag. Und Hering.
-79|Dann ist das kein Vergehen. Das ist … eine Spitzenleistung. Dreihundertzwölf! Ich schaffe vierzig im Jahr.
-80|Sie haben ja auch nur zwei Beine.
-81|Bedrohung eines Hundes
-82|„Hat den Hund des Wildhüters so erschreckt, dass er seitdem nicht mehr allein schläft. Zeuge: D. M.“
-83|Bei Hagrids Hütte liegt Fangs Decke. Eine Decke lügt nicht.
-84|Fangs Decke mit zwei Kuhlen
-85|Fangs Decke ansehen
-86|Fangs Decke. Voll Sabber. Und in der Mitte eine Kuhle. RIESIG.
-87|Und daneben … noch eine Kuhle. Ganz klein. Mit grauen Haaren.
-88|Du … und der HUND?
-89|Mrr. (sieht woandershin)
-90|… Na ja. Er ist ja auch warm.
-91|Zwei Kuhlen. Nebeneinander. Er schläft nicht mehr allein, weil …
-92|WEHE, das erfährt wer.
-93|(schnieft) Ich habe da etwas im Auge.
-94|Staub. Überall Staub. Ich wisch gleich.
-95|Und was hat das damit zu tun?
-96|… Nichts?
-97|Ich notiere: „Hausmeister verwirrt.“
-98|Das ist ein schöner Beweis. Für etwas anderes.
-99|Man kann's ja mal probieren.
-100|Das kommt in die Akte. Unter „Sonstiges“. Der Ordner ist schon voll.
-101|Ja, ja. Der ANDERE Beweis.
-102|Im Treppenhaus sitzt ein Protokollant vom Schulbeirat und schreibt auf, was Mrs. Norris angeblich alles getan hat. Lies die Akte, finde Gegenbeweise und leg sie ihm vor. In der Verhandlung steht dann nichts mehr drin.
-103|\n\n[b]Noch in der Akte:[/b]
-104|[color=#3f7d3a]Beweis in der Tasche[/color]
-105|\n\n[i]Die Akte ist leer. Der Protokollant auch.[/i]
-106|Die Akte Norris
-107|Rettungspunkte je Vorwurf, am Ende 15 Sickel
-108|Protokollant
-109|Mit dem Protokollanten reden
-110|Beweis vorlegen
-111|Schulbeirat: Beschwerden über Katzen hier
-112|Beweis: [b]%s[/b]\n[font_size=18]%s[/font_size]
-113|Alle Beweise beisammen. Ab ins Treppenhaus.
-114|Leg ihn dem Protokollanten im Treppenhaus vor.
-115|Name, Haus, Beschwerde über die Katze?
-116|Filch. Hausmeister. KEINE.
-117|Keine Beschwerde? Dafür habe ich gar kein Formular.
-118|Protokollant Kniffel, Schulbeirat. Herr Malfoy wünscht eine Akte. Für die Verhandlung im Juni. Ich sitze hier, bis sie voll ist.
-119|Und, ist sie voll?
-120|Sieben Vorwürfe. Sehr saubere Handschrift. Immer dieselbe, übrigens.
-121|Her damit.
-122|Einsicht ist erlaubt. Und wer Gegenbeweise hat, darf sie vorlegen. Das macht nur nie jemand. Ich hatte so gehofft, dass es mal jemand macht.
-123|Gegenbeweise liegen im ganzen Schloss. Wo, steht im [b]Notizbuch (J)[/b] unter „Mrs. Norris retten“.
-124|Einen Beweis vorlegen (%d dabei)
-125|Die Akte noch einmal lesen
-126|Später.
-127|Protokollant Kniffel leckt seine Feder an.
-128|Noch in der Akte: %d von %d Vorwürfen
-129|Welcher Vorwurf?
-130|Doch nicht.
-131|Und welcher Beweis dagegen?
-132|Keiner.
-133|[b]Gestrichen:[/b] %s
-134|Ein Vorwurf weniger in der Akte
-135|[s]%s[/s]  [color=#3f7d3a]gestrichen[/color]\n
-136|Akte Norris, Mrs. (Katze)
-137|Zuklappen
-138|Das war der letzte. Die Akte ist … leer.
-139|Vierzehn Jahre bin ich dabei. Es war noch NIE eine leer.
-140|Dürfte ich … also, rein amtlich … einmal streicheln?
-141|Protokollant Kniffel streichelt. Einmal. Von vorn nach hinten. Dann niest er so laut, dass im vierten Stock ein Porträt umfällt.
-142|HATSCHI! … Katzenhaare. Grau. Ich hatte GAR nicht gewusst, dass ich … HA…
-143|Raus hier. Bevor das noch in die Akte kommt.
-144|Akte Norris geschlossen
-145|Die Akte gegen Mrs. Norris ist leer
-146|Ich habe hier eine AKTE. Sieben Vorwürfe. Amtlich protokolliert. Erstens:
-147|Lucius Malfoy schlägt die Akte auf. Er blättert. Er blättert zurück. Er dreht sie um und schüttelt sie.
-148|… Die ist LEER.
-149|Bis auf das Katzenhaar.
-150|Getigert. Das … dürfte meins sein.
-151|Was für eine angenehm kurze Lektüre.
-152|Ich habe hier eine AKTE. Sieben Vorwürfe. Das heißt … es waren sieben. Hier ist etwas durchgestrichen.
-153|Amtlich durchgestrichen. Mit Stempel.
-154|Hem, hem. Mit einem sehr hübschen Stempel.
+1|Guter Ruf
+2|Vier Lehrer haben für Mrs. Norris unterschrieben. Freiwillig. Fast.
+## leumund.gd
+3|Klassenflur, vor dem Klassenzimmer für Verwandlung
+4|Fünf Tassen einfangen, die einmal Mäuse waren.
+5|Argus. Meine Erstklässler sollten heute Mäuse in Teetassen verwandeln.
+6|Es sind Tassen. Sie LAUFEN nur noch.
+7|Durch MEINEN Flur?!
+8|Bringen Sie mir alle fünf, und ich schreibe Ihrer Katze ein Leumundszeugnis. Ein ehrliches.
+9|Und NICHT fressen.
+10|Vier, fünf. Eine hat noch Schnurrhaare. Null Punkte für Longbottom.
+11|Ihre Unterschrift, Argus. Also meine. Für Ihre Katze.
+12|Was schreiben Sie denn da rein?
+13|Die Wahrheit. Keine Sorge. Sie ist erstaunlich kurz.
+14|„Die Katze ist streng, pünktlich und haart. Ich sehe darin nichts Verwerfliches.“ Gezeichnet, McGonagall.
+15|Klassenflur, vor dem Klassenzimmer für Zauberkunst
+16|Vier Sachen von der Decke holen, die niemand mehr herunterzaubern kann.
+17|Argus! Schauen Sie nur, wie schön sie SCHWEBEN!
+18|Wer hat das da hochgehängt?
+19|Die Erstklässler! Alle! Zum ersten Mal!
+20|Nur … sie wissen nicht, wie man es wieder herunterholt. Und ich komme selbst mit den Büchern nicht dran.
+21|Zauberer. Alle zusammen. Und am Ende braucht ihr einen mit einem BESENSTIEL.
+22|Der Globus! Nevilles Krötenkübel! Mein Lieblingsbuch! Und die Socke von Seamus!
+23|Die können Sie behalten.
+24|Ein Zeugnis für die Katze? Aber mit Vergnügen! Halten Sie mich mal hoch, ich brauche den Tisch.
+25|Filch hält Professor Flitwick hoch. Keiner von beiden wird je darüber sprechen.
+26|„Sie hat mich zweimal für eine Maus gehalten. Und beide Male wieder losgelassen. Das nenne ich Charakter!“ Gezeichnet, Flitwick.
+27|Im Kerker, ganz hinten bei der Kettenkammer
+28|Fünf Fackeln im Kerker löschen. Es ist ihm zu hell.
+29|Professor.
+30|Fällt Ihnen etwas auf.
+31|Nein?
+32|Genau. Man SIEHT etwas. Seit Ostern brennen hier sieben Fackeln. Die Schüler finden neuerdings den Weg zu meinem Unterricht.
+33|Löschen Sie fünf. Dann reden wir über Ihre … Katze.
+34|Professor? Sind Sie noch da?
+35|Hinter Ihnen.
+36|WAH!
+37|Endlich. Es ist wieder ein KERKER.
+38|Professor Snape unterschreibt. Im Dunkeln. Ohne hinzusehen. Es ist trotzdem die schönste Schrift im ganzen Schloss.
+39|„Sie redet nicht.“ … Das ist der ganze Brief. Gezeichnet, Snape.
+40|Treppenhaus, dritter Stock, vor dem Astronomieturm
+41|Ihre Weissagung muss eintreffen. Alle drei Teile.
+42|Ich habe Sie ERWARTET.
+43|Ich wische hier jeden Tag.
+44|Heute sprach das Auge zu mir. Eine dunkle Katze kreuzt meinen Weg! Porzellan ZERSPRINGT! Und ein Mann ohne Stab spricht die Wahrheit!
+45|Aha. Und wann?
+46|(schnieft) Das sagen sie alle. Seit elf Jahren sage ich voraus. Es trifft nur nie etwas EIN.
+47|… Eine Katze hätte ich da.
+48|Alle DREI! An EINEM Tag! Ich bin eine SEHERIN!
+49|Unheimlich. Ganz unheimlich. Unterschreiben Sie hier.
+50|Das habe ich KOMMEN sehen!
+51|„Ich habe ihren Tod vorausgesehen. Neunmal. Sie hat ihn jedes Mal versäumt.“ Gezeichnet, Trelawney.
+52|„Ich finde Ihren Turm sehr gemütlich.“
+53|„Es riecht bei Ihnen nach Sherry.“
+54|„Ich glaube an jedes Ihrer Worte.“
+55|Vier Lehrer würden ein gutes Wort für Mrs. Norris einlegen, schwarz auf weiß. Aber umsonst ist an dieser Schule nur der Kürbissaft: Jeder hat einen Wunsch. In der Verhandlung werden die Zeugnisse vorgelesen.\n
+56|[color=#3f7d3a]hat unterschrieben[/color]
+57|Der Leumund (%d von %d)
+58|Rettungspunkte je Unterschrift, 12 Sickel am Ende
+59|[b]Unterschrift:[/b] %s
+60|Ein gutes Wort für Mrs. Norris
+61|Vier Unterschriften. Vier Lehrer. Und alle vier finden dich GUT.
+62|Bei mir hat das damals keiner unterschrieben.
+63|Leumund beisammen
+64|Vier Lehrer stehen für Mrs. Norris ein
+65|Noch keine einzige, Argus? Sie sind klein, weiß und haben einen Henkel.
+66|Es fehlen noch %d. Ich höre sie klappern.
+67|Sie schweben noch! Stellen Sie sich genau darunter, und dann hoch mit dem Besen!
+68|Ich sehe noch Ihr Gesicht, Filch. Es ist also zu hell.
+69|Das Auge sieht es noch vor sich: %s
+70|Eine dunkle Katze. Ganz nah an mir vorbei!
+71|Porzellan zerspringt! Ganz in der Nähe …
+72|Tasse fangen
+73|Tassen: %d von 5%s
+74|\n[font_size=18]Zurück zu Professor McGonagall.[/font_size]
+75|Hab ich dich. Henkel und alles.
+76|Halt STILL, du bist GESCHIRR!
+77|Die hat mich GEBISSEN. Eine TASSE!
+78|Früher hat man aus so was Tee getrunken.
+79|Mit dem Besenstiel herunterholen
+80|Heruntergeholt: %d von %d%s
+81|\n[font_size=18]Zurück zu Professor Flitwick.[/font_size]
+82|Wingardium BESENSTIEL.
+83|Runter da. Das ist eine DECKE, kein Regal.
+84|Kein Zauberstab. Trotzdem fällt's.
+85|Fackel löschen
+86|Fackeln aus: %d von 5%s
+87|\n[font_size=18]Zurück zu Professor Snape. Falls du ihn findest.[/font_size]
+88|Neunzehn Jahre zünde ich die an. Und JETZT ist es zu hell.
+89|Im Dunkeln sieht man wenigstens den Dreck nicht.
+90|Tasse „aus Versehen“ herunterstoßen
+91|Eine KATZE! Dunkel wie die NACHT!
+92|PORZELLAN! Es ZERSPRINGT!
+93|Weissagung: %d von 3 eingetroffen%s
+94|\n[font_size=18]Jetzt fehlt nur noch die Wahrheit. Rede mit ihr.[/font_size]
+95|Ein Mann ohne Stab spricht die Wahrheit …
+96|Professor Trelawney hält sich die Ohren zu. Mit gespreizten Fingern.
+97|Es riecht bei Ihnen nach SHERRY. Immer.
+98|… Die WAHRHEIT! Er hat sie GESPROCHEN!
+99|Das war … nett. Aber es war nicht die Wahrheit. Ich spüre so etwas.
+100|Na gut. Dann eben anders.
+101|Bevor wir beginnen: Mir wurde ein Umschlag unter der Tür durchgeschoben. Er riecht nach Hering.
+102|Das ist … höchst unüblich.
+103|VIER Lehrer?! Mein Sohn hat in diesem Jahr nicht EINE Unterschrift bekommen!

@@ -1107,7 +1107,10 @@ func _verhandlung() -> void:
 	var ak := Akte.gericht(g)                   # die Akte Norris: was gestrichen ist, fehlt der Anklage
 	if not ak.is_empty():
 		await _szene(leute, ak)
-	var punkte: float = float(g.ruf.wege.get("akte", {}).get("weg", []).size()) * 2.0 + minf(45.0, float(g.ruf.rettung) * 0.45) + (25.0 if g.ruf.verdict_done() else 0.0)
+	var lm := Leumund.gericht(g)                # der Leumund: Zeugnisse der Lehrer
+	if not lm.is_empty():
+		await _szene(leute, lm)
+	var punkte: float = float(g.ruf.wege.get("norrisakte", {}).get("weg", []).size()) * 2.0 + float(g.ruf.wege.get("leumund", {}).get("unter", []).size()) * 2.5 + minf(45.0, float(g.ruf.rettung) * 0.45) + (25.0 if g.ruf.verdict_done() else 0.0)
 	var dran := {}                              # wer schon ausgesagt hat
 	for a in _anklage():
 		await _szene(leute, a.v)

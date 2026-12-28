@@ -1333,7 +1333,7 @@ func _build_stairs() -> void:
 		var c: Vector3 = ins
 		solid(c.x - 2.0, c.x + 2.0, c.z - 2.0, c.z + 2.0, c.y - 0.4, c.y, M.slab)
 		solid(c.x - 0.6, c.x + 0.6, c.z - 0.6, c.z + 0.6, 0.0, c.y - 0.4, null)
-		pr("Tragsaeule", Vector3(c.x, 0, c.z), 0.0, { "size": Vector3(2.5, c.y - 0.4, 2.5) })
+		pr("Tragsaeule", Vector3(c.x, 0, c.z), 0.0, { "size": Vector3(2.5, c.y - 0.4, 2.5), "mat": { "Stein_Saeule": M.stone, "Stein_Dunkel": M.stone_dark, "Stein_Trim": M.trim, "Stein_Grob": M.stone } })
 		_kante(c.x - 2.0, c.x + 2.0, c.z - 2.0, c.z + 2.0, c.y)
 	_kante(33.0, 38.0, -10.0, 24.0, 5.0)
 	_kante(33.0, 38.0, 11.5, 19.5, 10.0)

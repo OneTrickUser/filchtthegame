@@ -29,7 +29,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] B4 Stinkbomben-Schleim weniger durchsichtig.
 - [x] B5 „Rauch“ an herumliegenden Sachen weg; weniger Sachen, besser verteilt.
 - [ ] B6 Geräusch Rüstungsteil einsetzen: zu laut und unpassend; wird überall benutzt → bessere, verschiedene Geräusche. Alle Effekte etwas leiser.
-- [ ] B7 Treppenhaus-Bilder: weniger reine Köpfe; Landschaften, Szenen mit Personen, Abwechslung.
+- [x] B7 Treppenhaus-Bilder: weniger reine Köpfe; Landschaften, Szenen mit Personen, Abwechslung.
 - [ ] B8 Eingang zu Dumbledores Büro: Bild überlappt mit der Tür; soll viel eindrucksvoller sein.
 - [ ] B9 Troll bricht durch die Wand: oben mehr Wand mitnehmen oder er bückt sich.
 - [x] B10 Lampen stehen auf dem Weg draußen → an den Rand.
@@ -41,7 +41,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] C3 Inventar auf I: was habe ich dabei, reicht es zum Basteln/Brauen.
 - [ ] C4 Laterne ganz weggesteckt: hängt aus an der Hüfte (auch beim Koffertragen).
 - [x] C5 Geister aus den Büchern fliegen ab und zu durch die Wände.
-- [ ] C6 Treppenhaus höher und verwinkelter, aber kein Krampf; Zugang zu den Hausräumen (einbrechen).
+- [x] C6 Treppenhaus höher und verwinkelter, aber kein Krampf; Zugang zu den Hausräumen (einbrechen).
 - [ ] C7 Spiegelbild in den Spiegeln.
 - [x] C8 Truhen öffnen: Geld, Sachen, Tränke (nicht zu stark).
 - [ ] C9 Englische Fassung, Sprachauswahl im Menü.

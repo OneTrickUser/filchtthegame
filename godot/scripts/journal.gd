@@ -391,6 +391,7 @@ func _ort(id: String):
 		"glas3": return Gewaechshaus.AUSSEN
 		"turban": return Turban.MITTE
 		"akte": return g.freeroam.ak.ziel()
+		"leumund": return g.freeroam.lm.ziel()
 		"putz": return g.freeroam.gp.eingang()
 		"post": return null
 		"spiegel": return Nerhegeb.DAVOR

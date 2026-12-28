@@ -1,6 +1,6 @@
 # „Die Akte Norris“ (freies Frühjahr im ersten Jahr, tagsüber): Ein Protokollant des Schulbeirats sitzt im Treppenhaus und sammelt Vorwürfe gegen Mrs. Norris.
 # Filch liest die Akte, sucht im Schloss und draußen nach Gegenbeweisen und legt sie ihm vor. Passt der Beweis, wird der Vorwurf gestrichen.
-# Vor Gericht schlägt Lucius Malfoy dann eine Akte auf, in der nichts mehr steht. ruf.wege.akte = { an, fund: [], weg: [], falsch }
+# Vor Gericht schlägt Lucius Malfoy dann eine Akte auf, in der nichts mehr steht. ruf.wege.norrisakte = { an, fund: [], weg: [], falsch }
 class_name Akte
 extends Node3D
 
@@ -57,15 +57,15 @@ func setup(game, f) -> void:
 	name = "Akte"
 
 func buch() -> Dictionary:
-	if not g.ruf.wege.has("akte"):
-		g.ruf.wege["akte"] = { "an": 0, "fund": [], "weg": [], "falsch": 0 }
-	return g.ruf.wege["akte"]
+	if not g.ruf.wege.has("norrisakte"):
+		g.ruf.wege["norrisakte"] = { "an": 0, "fund": [], "weg": [], "falsch": 0 }
+	return g.ruf.wege["norrisakte"]
 
 func zeit() -> bool:
 	return int(g.chapter) == 4 and g.frei_phase and an != null
 
 func fertig() -> bool:
-	return g.ruf.wege.has("akte") and buch().weg.size() >= IDS.size()
+	return g.ruf.wege.has("norrisakte") and buch().weg.size() >= IDS.size()
 
 func offen() -> Array:                                   # Vorwürfe, zu denen der Beweis noch fehlt
 	return IDS.filter(func(k): return not k in buch().fund)
@@ -265,7 +265,7 @@ func _schluss() -> void:
 
 # In der Verhandlung: Lucius schlägt die Akte auf
 static func gericht(g_) -> Array:
-	var n: int = g_.ruf.wege.get("akte", {}).get("weg", []).size()
+	var n: int = g_.ruf.wege.get("norrisakte", {}).get("weg", []).size()
 	if n >= IDS.size():
 		return [["lucius", "Ich habe hier eine AKTE. Sieben Vorwürfe. Amtlich protokolliert. Erstens:"], ["erzaehler", "Lucius Malfoy schlägt die Akte auf. Er blättert. Er blättert zurück. Er dreht sie um und schüttelt sie."], ["lucius", "… Die ist LEER."],
 			["filch", "Bis auf das Katzenhaar."], ["mcgonagall", "Getigert. Das … dürfte meins sein."], ["dumbledore", "Was für eine angenehm kurze Lektüre."]]
