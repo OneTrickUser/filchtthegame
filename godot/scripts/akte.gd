@@ -144,7 +144,7 @@ func _tisch() -> void:
 	if not has_meta("wand"):
 		set_meta("wand", true)
 		g.castle.add_box_collider({ "minX": TISCH.x - 0.42, "maxX": TISCH.x + 0.42, "minZ": TISCH.z - 1.1, "maxZ": TISCH.z + 1.1, "top": Annex.Y0 + 0.78, "bottom": Annex.Y0 }, true, 5)
-		an.sign_text("Schulbeirat: Beschwerden über Katzen hier", Vector3(8.06, 2.5, TISCH.z), PI / 2, 26)
+		an.sign_text("Schulbeirat:\nBeschwerden über Katzen hier", Vector3(8.06, 1.72, TISCH.z), PI / 2, 24)
 
 func _ding(k: String) -> void:
 	var p := _platz(k)

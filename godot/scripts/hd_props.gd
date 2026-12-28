@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["spitzen", "doppel", "falle", "gewaechs", "eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["spitzen", "niffler", "doppel", "falle", "gewaechs", "eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -86,6 +86,24 @@ static func _schotten() -> ImageTexture:              # rot-grünes Schottenkaro
 			im.set_pixel(x, y, a if (x + y) % 4 < 2 else b)
 	im.generate_mipmaps()
 	return ImageTexture.create_from_image(im)
+
+static func _niffler(nm: String) -> Material:                # Fell aus 14 Schalen, darunter dunkle Haut
+	var erst: ShaderMaterial = null
+	var letzt: ShaderMaterial = null
+	for i in 15 if nm == "Niffler_Fell" else 1:
+		var m := ShaderMaterial.new()
+		m.shader = load("res://shaders/wildtier.gdshader")
+		m.set_shader_parameter("art", { "Niffler_Fell": 2, "Niffler_Haut": 3, "Niffler_Kralle": 3, "Niffler_Auge": 4 }[nm])
+		m.set_shader_parameter("bein", Vector4(0.085, 0.080, -0.110, 0.0))
+		m.set_shader_parameter("hals", Vector3(0.14, 0.075, 0.05))
+		m.set_shader_parameter("fell", 0.021)
+		m.set_shader_parameter("schale", i / 14.0)
+		if letzt:
+			letzt.next_pass = m
+		else:
+			erst = m
+		letzt = m
+	return erst
 
 static func material(nm: String) -> Material:
 	if _mat.has(nm):
@@ -219,6 +237,9 @@ static func material(nm: String) -> Material:
 			"Holz_Lack": m = _p(Color(0.045, 0.028, 0.022), "medieval_wood", 1.2, 0.5, 0.4); m.clearcoat_enabled = true; m.clearcoat = 0.5
 			"Glas_Kutsche": m = _s(Color(0.03, 0.03, 0.04), 0.05); m.emission_enabled = true; m.emission = Color(0.9, 0.5, 0.2); m.emission_energy_multiplier = 0.12
 			"Glas_Fern": m = _e(Color(0.5, 0.35, 0.15), Color(1.0, 0.66, 0.3), 2.6)
+			"Niffler_Fell", "Niffler_Haut", "Niffler_Auge", "Niffler_Kralle": m = _niffler(nm)
+			"Email_Rot": m = _s(Color(0.40, 0.02, 0.03), 0.15)
+			"Smaragd": m = _s(Color(0.0, 0.16, 0.06), 0.04); m.metallic_specular = 0.9; m.emission_enabled = true; m.emission = Color(0.0, 0.05, 0.02)
 			"Emaille": m = _s(Color(0.86, 0.84, 0.77), 0.28)
 			"Kupfer_Rohr": m = _p(Color(0.78, 0.42, 0.26), "rusty_metal_02", 3.0, 0.34, 0.16); m.metallic = 1.0
 			"Kupfer_Dunkel": m = _p(Color(0.40, 0.22, 0.14), "rusty_metal_02", 3.0, 0.5, 0.3); m.metallic = 0.9

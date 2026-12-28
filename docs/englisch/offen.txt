@@ -1,111 +1,111 @@
 ## erfolge.gd
-1|Nur ein Kissen
-2|Du weißt, was aus dem Sofakissen geworden ist. McGonagall auch.
-## doppelkatze.gd
-3|Miauen
-4|Dreckig sein
-5|Böse gucken
-6|Fred und George Weasley winken im Klassenflur, ganz hinten um die Ecke. Sie haben „eine Idee wegen der Verhandlung“. Das kann nur schiefgehen. Aber für WEN?
-7|Ein Sofakissen soll für Mrs. Norris vor Gericht. Vorher muss es noch lernen, eine Katze zu sein. Eine BÖSE.\n
-8|[color=#3f7d3a]kann sie[/color]
-9|Mrs. Norris [Q] muss es ihr vormachen
-10|drei Handvoll Staub aus Filchs Notreserve unter den Rüstungen
-11|Filch macht es ihr an Percy Weasley vor
-12|Das Kissen ist bereit. Den Rest sieht man in der Verhandlung.
-13|Verpfiffen. Die Zwillinge putzen jetzt eine Woche lang Pokale. Das Kissen liegt wieder auf McGonagalls Sessel.
-14|Der Doppelgänger
-15| (%d von 3)
-16|Eine zweite Katze vor Gericht. Oder ein gutes Gewissen.
-17|Mit den Zwillingen reden
-18|Kissen mit Staub einreiben
-19|Vormachen: Miau
-20|Herr Filch! Wir haben von der Verhandlung gehört.
-21|Und wir müssen Ihnen etwas sagen: Wir HASSEN Ihre Katze.
-22|Danke. Und jetzt weg vom Teppich.
-23|Aber WIR hassen sie. Seit drei Jahren. Da steckt ARBEIT drin.
-24|Da kommt nicht einfach irgendein Malfoy und schickt sie weg.
-25|Also haben wir eine zweite gemacht. George, zeig ihm das Kissen.
-26|Hinter George sitzt eine Katze. Sie ist kariert. Sie hat Troddeln. Sie freut sich.
-27|… Das ist ein SOFAKISSEN.
-28|Das ist Mrs. Norris. Für Leute, die nicht genau hinsehen.
-29|Die geht vor Gericht. Die echte bleibt im Warmen. Na?
-30|Na? Haben Sie es sich überlegt?
-31|Das Kissen wird langsam wieder flach.
-32|Eine falsche Mrs. Norris vor Gericht?
-33|Na gut. Aber sie muss BÖSER gucken.
-34|Ich denke darüber nach.
-35|Zusammen mit den ZWILLINGEN. Seit drei Jahren putzt du hinter ihnen her.
-36|Na gut. Aber SO geht die nirgendwo hin. Die ist SAUBER. Und sie lächelt!
-37|Die falsche Mrs. Norris wedelt mit dem Schwanz und bellt.
-38|Und sie BELLT.
-39|Drei kleine Macken.
-40|Das Miauen, der Dreck und der Blick. Sie sind der Fachmann.
-41|Mit Dreck kenne ich mich aus. Ich habe Reserven.
-42|[b]Der Doppelgänger:[/b] drei Lektionen, eine davon für Mrs. Norris [Q]
-43|Sie bellt immer noch. Das muss ihr eine echte Katze zeigen.
-44|Sie ist zu sauber. Man riecht noch das Waschpulver.
-45|Sie guckt so lieb. Zeigen Sie ihr mal, wie man Percy anguckt.
-46|Ich weiß, was ich tue.
-47|Das sagen wir auch immer.
-48|Verwandlung auf dem FLUR! Mit einem KISSEN! Das melde ich!
-49|Wir wollten HELFEN!
-50|Das macht es ja so verdächtig. PROFESSOR McGONAGALL!
-51|Ein Sofakissen, Mr. Weasley? Mit Schnurrhaaren, Schwanz und … ist das ein HERZSCHLAG?
-52|… Ja?
-53|Das ist Stoff aus dem sechsten Jahr. Zwanzig Punkte für Gryffindor. Und eine Woche Pokale putzen.
-54|Zwanzig PUNKTE?!
-55|Und mein Kissen, bitte. Ich habe drei Tage lang unbequem gesessen.
-56|Die Zwillinge gemeldet
-57|Der Hausmeister hält sich an die Regeln
-58|Notreserve: Staub einstecken
-59|Staub: %d von 3%s
-60|\n[font_size=18]Jetzt ab damit auf das Kissen.[/font_size]
-61|Den hebe ich seit 1981 auf. Für schlechte Zeiten.
-62|Guter Staub. Trocken. Der hat noch Dippet gekannt.
-63|Unter jeder Rüstung ein bisschen. Man muss vorsorgen.
-64|Percy böse angucken
-65|WUFF!
-66|Mi… wuff?
-67|Miauen sitzt. Mrs. Norris sieht das Kissen an wie einen Fleck.
-68|So. JETZT sieht sie aus, als würde sie hier arbeiten.
-69|Dreckig ist sie. Vorschriftsmäßig.
-70|Ist etwas, Mr. Filch?
-71|Ich habe NICHTS gemacht. Ich bin VERTRAUENSSCHÜLER!
-72|Hören Sie auf damit. Meine Ohren werden rot.
-73|SCHON GUT! Ich habe im Bett gelesen! Nach ZEHN! Mit LICHT!
-74|Was denn gelesen?
-75|… Die Hausordnung.
-76|Die falsche Mrs. Norris hat genau zugesehen. Ihre Augen werden schmal. George bekommt eine Gänsehaut.
-77|Der Blick sitzt.
-78|Lektionen: %d von 3
-79|Alle drei Lektionen geschafft. Zurück zu den Zwillingen.
-80|Perfekt. Wer guckt sie sich zur Probe an?
-81|Jemand, der sich mit Katzen nicht auskennt.
-82|Was tun Sie hier zu dritt, meine Herren?
-83|Hinter ihnen steht Professor McGonagall. Sie verwandelt sich gelegentlich in eine Katze. Beruflich.
-84|… Oh nein.
-85|Das ist Mrs. Norris. Sie ist heute … gepolstert.
-86|Es ist ein Sofakissen, Professor.
-87|McGonagall sieht das Kissen an. Das Kissen sieht McGonagall an. Böse.
-88|Argus. Sie hat TRODDELN.
-89|Winterfell.
-90|Ich weiß. Es ist MEIN Sofakissen.
-91|Geliehen!
-92|Im Dunkeln!
-93|Ich sollte jetzt sehr streng werden. Und wissen Sie, wofür ich keine Zeit habe? Für Lucius Malfoy.
-94|Ich habe hier also nichts gesehen. Nur ein … ausgesprochen unfreundliches Kissen.
-95|Die falsche Mrs. Norris sagt auch „Mrau.“ Einen Augenblick lang ist niemand sicher, welche es war.
-96|Sie kommt von allein in die Halle, wenn es so weit ist.
-97|Der Zauber hält bestimmt. Meistens. Ungefähr.
-98|Eine zweite Mrs. Norris, nur für den Notfall
-99|Die Tür geht auf. Herein kommt Mrs. Norris. Mrs. Norris sieht ihr dabei zu.
-100|ZWEI?!
-101|Ich … sehe nur eine, Herr Schulbeiratsvorsitzender. Sie sollten vielleicht mehr schlafen.
-102|Die zweite springt auf den Richtertisch, rollt sich vor Lucius Malfoy zusammen und schnurrt.
-103|Welche … welche davon ist die ANGEKLAGTE?
-104|Nun, Lucius. Eine von beiden mag Sie. Das ist dann wohl die falsche.
-105|Hem, hem. Diese hier ist ganz reizend. Freispruch!
-106|Es macht leise PUFF.
-107|Ich streichle … ein KISSEN.
-108|Ach. DA ist es.
-109|Der Vorsitzende hat gerade ein Sofakissen freigesprochen. Fürs Protokoll!
+1|Klein, schwarz, watschelt
+2|Den Dieb des Ehrenpokals gefangen. Kopfüber.
+## akte.gd
+3|Schulbeirat:\nBeschwerden über Katzen hier
+## werwars.gd
+4|im Klassenflur
+5|unten im Treppenhaus
+6|Im Pokalzimmer fehlt der Ehrenpokal des Schulbeirats. Lucius Malfoy weiß schon, wer es war: die KATZE. Filch weiß es besser. Er weiß nur noch nicht, was.
+7|Drei Spuren im Pokalzimmer. Was passt NICHT zu Mrs. Norris?\n\n%sKratzer an der Vitrine\n%sAbdrücke im Staub (das muss Mrs. Norris [Q] selbst vergleichen)\n%sein Haarbüschel am Regal
+8|Der Pokal ist nicht das Einzige, was fehlt. Drei Schüler vermissen auch etwas:\n
+9|Klein, schwarz, watschelt und nimmt nur, was glänzt. Und im Pokalzimmer kriecht auf einmal Hagrid unter den Vitrinen herum. Zufall?
+10|Ein Niffler! So geht's:\n\n1. Mrs. Norris [Q] vor sein [b]Loch[/b] in der Wand setzen.\n2. Mit Filch den [b]Köder[/b] polieren.\n3. Weg vom Köder, [C] schleichen, stillhalten.\n4. Wenn er am Pokal ist: zupacken. Er wird zum Loch rennen.
+11|Es war ein Niffler. Und in seinem Beutel lag der Siegelring von Lucius Malfoy. Darüber wird in der Verhandlung noch zu reden sein.
+12|Wer war es wirklich?
+13| (%d von 5)
+14|15 Sickel und ein Beweis gegen Malfoy
+15|Leeren Platz ansehen
+16|Kratzer untersuchen
+17|Pfote danebenlegen
+18|Haarbüschel untersuchen
+19|Abdrücke im Staub ansehen
+20|Zum Vergleichen brauch ich eine ECHTE Pfote. Meine Süße? [Q]
+21|Hagrid ansprechen
+22|Köder polieren, bis er blitzt
+23|Ehrenpokal des Schulbeirats\ngestiftet von L. Malfoy
+24|Der Ehrenpokal. WEG. Und da klebt ein Zettel.
+25|„Die Katze war es. Man hat sie gesehen. Der Fall kommt zu den Akten. Hogwarts, den 3. – L. Malfoy“
+26|Den Dritten? Heute ist der VIERTE. Und gestern Abend hab ich ihn noch poliert.
+27|Ich weiß, meine Süße. Du klaust keine Pokale. Du haarst nur rein.
+28|Wer war es dann WIRKLICH? Irgendwer hat hier Spuren gelassen. Das tun sie immer. Ich wische sie ja weg.
+29|[b]Wer war es wirklich?[/b]\n[font_size=18]Drei Spuren sichern: Kratzer, Abdrücke, Haare.[/font_size]
+30|Vier Krallen. Dick wie Löffelstiele.
+31|Meine Süße kratzt FEINER. Das kann ich beweisen. Ich hab's auf beiden Armen.
+32|Mrs. Norris legt ihre Pfote neben den Abdruck. Er ist dreimal so breit. Sie sieht beleidigt aus.
+33|Passt nicht. Und die Zehen zeigen nach AUSSEN. Der läuft wie eine Ente.
+34|Schwarz. Weich. Riecht nach Erde und … nach Kleingeld.
+35|Mrs. Norris ist grau. Und sie riecht nach Mrs. Norris.
+36|Spuren: %d von 3
+37|Dicke Krallen, Entenfüße, schwarzes Fell. Das war KEINE Katze. Das war auch kein Schüler. Bei Goyle bin ich mir nicht sicher.
+38|Apropos. Seit gestern jammern hier drei Leute, dass ihnen etwas fehlt. Die hör ich mir an.
+39|[b]Drei Zeugen:[/b] Goyle (Kerker), Hermine Granger (Klassenflur), Cedric Diggory (Treppenhaus)
+40|%s befragen
+41|Name, Haus, was fehlt?
+42|Meine Gürtelschnalle. Gold. Die Hose rutscht.
+43|Das SEHE ich. Wer war das?
+44|Ein Monster. SO groß!
+45|Goyle hebt beide Arme. Die Hose nutzt die Gelegenheit.
+46|Zeig das noch mal. Ohne Arme.
+47|… So groß wie ein Schuh. Aber es hat GEGUCKT.
+48|Mein silbernes Lesezeichen! Es lag IM Buch, Mr. Filch. Auf Seite 394.
+49|Ein kleines Tier. Schwarz. Es hat eine Schnauze wie ein Schnabel, und es watschelt. Es hat das Buch danach wieder ZUGEKLAPPT.
+50|Ein Dieb mit Manieren.
+51|Es steht bestimmt in der Bibliothek, was das ist! Ich könnte …
+52|Guten Tag, Mr. Filch! Schön, dass Sie sich kümmern.
+53|… Was soll das? Warum bist du NETT?
+54|Die Taschenuhr von meinem Dad ist weg. Da war so ein kleines Ding. Es hat sie sich in den BAUCH gesteckt.
+55|Gefressen?
+56|Nein, eingesteckt. Wie in eine Tasche. Und dann war es ins Pokalzimmer unterwegs. Es hat gestrahlt vor Glück.
+57|Zeugen: %d von 3
+58|Klein. Schwarz. Watschelt. Nimmt nur, was glänzt, und steckt es sich in den Bauch.
+59|Bei so etwas gibt es in diesem Schloss genau EINEN, den man fragen muss. Und der ist leicht zu finden. Man folgt dem Schuldbewusstsein.
+60|[b]Jemand Großes[/b] kriecht im Pokalzimmer unter den Vitrinen herum.
+61|Suchen Sie etwas?
+62|Ich? Nö. Nur meine … äh … Handschuhe.
+63|Haben Ihre Handschuhe zufällig schwarzes Fell und einen Schnabel?
+64|… Sin' warme Handschuhe.
+65|HAGRID.
+66|'n Niffler, na gut! Der is' mir aus'm Kasten. Ganz lieber Kerl! Der will nur alles haben, was glitzert.
+67|Meine Katze soll verurteilt werden. Für IHREN Handschuh.
+68|Oh. Oh nein. Die arme Katz.
+69|Passen Se auf: Der hat hier irgendwo 'n Loch. Setzen Se die Katze davor. Dann was Blankes hinstellen, blitzblank, und mucksmäuschenstill sein.
+70|Blitzblank kann ich. Mucksmäuschenstill kann ich auch. Wo waren Sie bloß mein ganzes Leben?
+71|… Nebenan?
+72|[b]Der Niffler:[/b] Mrs. Norris [Q] vor sein Loch setzen, dann mit Filch den Köder polieren. Schleichen [C] und warten.
+73|Blitzblank. Fast zu schade für einen Dieb.
+74|Da kann man sich drin rasieren. Wenn man will.
+75|Noch mal polieren. Ich beschwer mich nicht.
+76|Der Niffler traut sich nicht. Weg vom Köder, [C] schleichen oder stillstehen.
+77|Er hat dich gehört!
+78|[i]schmatz[/i]
+79|Der Köder ist weg! Beim nächsten Mal zupacken, solange er am Pokal ist.
+80|Mrs. Norris versperrt das Loch! Jetzt zupacken!
+81|Er ist an Mrs. Norris vorbeigeschlüpft. Noch mal!
+82|Er hat mich ANGELÄCHELT. Frechheit.
+83|Aus dem Beutel gefallen
+84|Er rennt zum Loch!
+85|Er rennt zum Loch! Da müsste Mrs. Norris [Q] sitzen …
+86|Gürtelschnalle. Lesezeichen. Taschenuhr. Percys Abzeichen. Und da ist der POKAL!
+87|Der Niffler hängt kopfüber und macht ein unschuldiges Gesicht. Es klimpert noch einmal.
+88|Und ein … Siegelring? „L. M.“
+89|Was macht der Ring vom Schulbeiratsvorsitzenden NACHTS in meinem Pokalzimmer?
+90|Du hast recht, meine Süße. Der wollte den Pokal selber holen und dir in die Schuhe schieben. Den Zettel hatte er schon fertig. Und dann war der Kleine hier SCHNELLER.
+91|Den Ring heb ich auf. Für die Verhandlung.
+92|Da is' er ja! Hat er sich benommen?
+93|Er hat ein Schloss ausgeraubt.
+94|Is' halt fleißig. Komm her, mein Kleiner. … Gib die Knöpfe wieder her. GIB SE HER.
+95|Finderlohn: Schnalle, Lesezeichen, Uhr, Abzeichen, Pokal
+96|Es war ein Niffler. Und Malfoys Ring war auch da
+97|Der Hausmeister hat etwas ZURÜCKGEGEBEN
+98|Und der Ehrenpokal des Schulbeirats! GESTOHLEN! Von DIESER KATZE!
+99|Ihre Anzeige ist vom Dritten. Der Pokal war aber erst am VIERTEN weg.
+100|… Ich bin ein vorausschauender Mensch.
+101|Und das hier lag auch dabei. Ein Siegelring. „L. M.“ Nachts. In MEINEM Pokalzimmer.
+102|Den habe ich dort … verloren. Beim … Staubwischen.
+103|Aus Hagrids Mantel klettert etwas Kleines, Schwarzes auf den Richtertisch. Es nimmt den Ring. Dann nimmt es Malfoys Manschettenknöpfe.
+104|Das … das ist MEIN … NEHMEN SIE ES WEG!
+105|Hem, hem. Meine BROSCHE!
+106|'tschuldigung. Der is' noch in der Ausbildung.
+107|Ein gründlicher Zeuge. Er nimmt es sehr genau. Genau genommen nimmt er alles.
+108|DAS ist der Dieb. Und meine Katze hat ihn GESTELLT. Fürs Protokoll!

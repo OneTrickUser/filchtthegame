@@ -392,6 +392,7 @@ func _ort(id: String):
 		"turban": return Turban.MITTE
 		"akte": return g.freeroam.ak.ziel()
 		"doppel": return g.freeroam.dk.ziel()
+		"werwars": return g.freeroam.ww.ziel()
 		"leumund": return g.freeroam.lm.ziel()
 		"putz": return g.freeroam.gp.eingang()
 		"post": return null

@@ -23,7 +23,6 @@ var tempo_t := 0.0
 # Niffler
 var nf: Node3D
 var nf_leib: Node3D
-var nf_pf: Array = []
 var nf_weg: Array = []
 var nf_v := 0.0
 var nf_gang := 0.0
@@ -189,14 +188,8 @@ func _process(dt: float) -> void:
 func _niffler() -> void:
 	gepackt = 0
 	nf = _dazu(Node3D.new(), HOF[randi() % HOF.size()])
-	nf_leib = HdProps.make("Niffler_Leib", Vector3.ZERO)
+	nf_leib = HdProps.make("Niffler", Vector3.ZERO)
 	nf.add_child(nf_leib)
-	nf_pf = []
-	for i in 4:
-		var h := i > 1
-		var p := HdProps.make("Niffler_Hinten" if h else "Niffler_Vorn", Vector3((-0.052 if i % 2 == 0 else 0.052), 0.07, -0.10 if h else 0.06))
-		nf.add_child(p)
-		nf_pf.append(p)
 	nf.scale = Vector3.ONE * 1.25
 	nf_weg = []
 	nf_ruhe = 6.0
@@ -292,12 +285,9 @@ func _niffler_tick(dt: float) -> void:
 	nf_gang += dt * (4.0 + nf_v * 5.0)
 	var k := clampf(nf_v / 3.0, 0.0, 1.0)
 	var graebt: bool = k < 0.1 and nf_starr <= 0.0
-	for i in 4:
-		var vorn := i < 2
-		var x := sin(nf_gang + [0.0, PI, PI, 0.0][i]) * 0.8 * k
-		if graebt and vorn:
-			x = sin(nf_gang * 2.6 + i * PI) * 0.7 - 0.3
-		(nf_pf[i] as Node3D).rotation.x = x
+	(nf_leib as MeshInstance3D).set_instance_shader_parameter("phase", nf_gang * 2.6 if graebt else nf_gang)
+	(nf_leib as MeshInstance3D).set_instance_shader_parameter("gang", 0.35 if graebt else 0.8 * k)
+	(nf_leib as MeshInstance3D).set_instance_shader_parameter("kopf", Vector2(-0.45 + 0.2 * sin(nf_gang * 2.6) if graebt else 0.0, 0.0))
 	nf_leib.position.y = absf(sin(nf_gang)) * 0.02 * k
 	nf_leib.rotation = Vector3((0.16 + 0.04 * sin(nf_gang * 2.6)) if graebt else 0.05 * sin(nf_gang * 2.0) * k, 0, sin(nf_gang) * 0.13 * k)
 

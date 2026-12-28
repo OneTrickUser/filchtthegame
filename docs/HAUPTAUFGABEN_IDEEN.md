@@ -7,7 +7,7 @@ Hier Ideen, wie sie noch größer wird, und je eine Hauptaufgabe für die späte
 | | Idee | Was man tut |
 |---|---|---|
 | A | **Die Akte Norris** (fertig, in v6) | Malfoy sammelt Beweise GEGEN die Katze. Filch findet die Akte Blatt für Blatt im Schloss, bevor die Verhandlung kommt. Was er findet, fehlt der Anklage. |
-| B | **Wer war es wirklich?** | Etwas im Schloss geht kaputt, die Katze wird beschuldigt. Spuren vergleichen, Verdächtige verhören, den echten Täter stellen. |
+| B | **Wer war es wirklich?** (fertig, in v6) | Etwas im Schloss geht kaputt, die Katze wird beschuldigt. Spuren vergleichen, Verdächtige verhören, den echten Täter stellen. |
 | C | **Der Leumund** (fertig, in v6) | Jeder Lehrer hat einen Wunsch. Wer seinen erfüllt bekommt, unterschreibt für die Katze. Mehr Unterschriften = mildere Richter. |
 | D | **Der Doppelgänger** (fertig, in v6) | Fred und George wollen eine falsche Mrs. Norris vor Gericht schicken. Mitmachen oder verpfeifen, beides hat Folgen. |
 | E | **Das erste Mal** | Rückblenden (1973 ff.): wie Filch die Katze fand. Spielbar, kurz, zwischen den Kapiteln. |
@@ -22,4 +22,4 @@ Hier Ideen, wie sie noch größer wird, und je eine Hauptaufgabe für die späte
 | 6 | **Was macht Malfoy im siebten Stock?** Nachtwachen, ein Schrank, der verschwindet, und niemand hört dem Hausmeister zu. |
 | 7 | **Das Schloss verteidigen.** Fallen, Rüstungen, Geheimgänge: alles, was man in sieben Jahren gelernt hat, wird gebraucht. |
 
-**A, C und D sind in v6 schon drin.** Als Nächstes würde ich **1 B** (Wer war es wirklich?) und für Jahr 2 **die Ermittlung zur versteinerten Katze** bauen. Sag mir einfach, was dir gefällt.
+**A bis D sind in v6 schon drin.** Als Nächstes würde ich für Jahr 2 **die Ermittlung zur versteinerten Katze** bauen. Sag mir einfach, was dir gefällt.

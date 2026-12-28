@@ -1,6 +1,8 @@
 // Hase und Fuchs: Fellfarbe nach Körperstelle, Beine, Kopf und Schwanz bewegt der Shader
 shader_type spatial;
-uniform int art = 0;                      // 0 Hase, 1 Fuchs
+uniform int art = 0;                      // 0 Hase, 1 Fuchs, 2 Niffler (Fell), 3 Niffler (Haut), 4 Niffler (Auge)
+uniform float schale = 0.0;               // Fellschalen (next_pass): 0 Haut … 1 Haarspitze
+uniform float fell = 0.0;                 // Haarlänge
 uniform vec4 bein = vec4(0.17, 0.09, -0.12, 0.0);      // Hüfthöhe, z vorn, z hinten
 uniform vec3 hals = vec3(0.23, 0.13, 0.07);            // y, z, Übergang
 instance uniform float phase = 0.0;
@@ -28,6 +30,11 @@ void vertex() {
 	u.zy = dreh(-kopf.x * k) * u.zy; u.xz = dreh(-kopf.y * k) * u.xz;
 	v = u + vec3(0.0, hals.x, hals.y);
 	if (art == 1) { float s = smoothstep(-0.28, -0.7, p0.z); v.x += s * 0.07 * sin(TIME * 2.3 + p0.z * 5.0 + phase * 0.5); v.y += s * gang * 0.16; }
+	if (schale > 0.0) {                     // Haare: nach außen und nach hinten gekämmt, im Gesicht und an den Pfoten kurz
+		float l = fell * mix(1.0, 0.35, smoothstep(0.10, 0.17, p0.z)) * smoothstep(0.012, 0.06, p0.y);
+		vec3 zug = vec3(0.0, -0.5, -1.0); zug -= NORMAL * dot(zug, NORMAL);
+		v += NORMAL * l * schale * 0.8 + zug * l * schale * schale * 0.8;
+	}
 	VERTEX = v;
 }
 void fragment() {
@@ -45,7 +52,22 @@ void fragment() {
 		c = mix(c, vec3(0.50, 0.45, 0.38), max(smoothstep(-0.1, -0.7, n0.y) * step(0.05, p0.y), smoothstep(-0.215, -0.235, p0.z)));
 		c = mix(c, vec3(0.02), smoothstep(0.425, 0.44, p0.y));
 	}
-	ALBEDO = c; ROUGHNESS = 0.95; SPECULAR = 0.12;
+	ROUGHNESS = 0.95; SPECULAR = 0.12;
 	RIM = 0.35; RIM_TINT = 0.8;
-	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(vec3(n3(p0 * 210.0), n3(p0 * 210.0 + 9.0), n3(p0 * 210.0 + 17.0)) - 0.5, 0.0)).xyz * 0.45);
+	if (art == 2) {
+		c = mix(vec3(0.012, 0.011, 0.014), vec3(0.060, 0.052, 0.055), r) * (0.45 + 0.9 * schale);
+		c = mix(c, vec3(0.10, 0.085, 0.08) * (0.5 + 0.7 * schale), smoothstep(0.0, -0.8, n0.y) * 0.6);
+		SPECULAR = 0.3; ROUGHNESS = 0.7;
+		if (schale > 0.0) {
+			float h = h3(floor(p0 * 1000.0)); float b = n3(p0 * 190.0);
+			if (h * 0.75 + b * 0.4 < schale * 0.9) { discard; }
+		}
+	} else if (art == 3) {
+		c = mix(vec3(0.20, 0.12, 0.115), vec3(0.34, 0.21, 0.19), r) * mix(1.0, 0.75, smoothstep(0.24, 0.26, p0.z));
+		ROUGHNESS = 0.38; SPECULAR = 0.5; RIM = 0.1;
+	} else if (art == 4) {
+		c = vec3(0.006); ROUGHNESS = 0.05; SPECULAR = 0.7; RIM = 0.0;
+	}
+	ALBEDO = c;
+	NORMAL = normalize(NORMAL + (VIEW_MATRIX * vec4(vec3(n3(p0 * 210.0), n3(p0 * 210.0 + 9.0), n3(p0 * 210.0 + 17.0)) - 0.5, 0.0)).xyz * (art >= 3 ? 0.06 : 0.45));
 }

@@ -1134,6 +1134,7 @@ func _verhandlung() -> void:
 			dran[l[0]] = true
 		await _szene(leute, wahl[3])
 		g.audio.play("success" if wahl[1] >= 12 else ("pickup" if wahl[1] >= 6 else "fail"), -8.0)
+	punkte += await WerWars.gericht(g, hall, leute, _szene)
 	if Doppelkatze.dabei(g):                     # die falsche Mrs. Norris hat ihren Auftritt
 		await Doppelkatze.gericht(g, hall, leute, _szene)
 		punkte += 9.0

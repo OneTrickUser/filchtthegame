@@ -1,0 +1,108 @@
+1|Small, black, waddles
+2|Caught the thief of the trophy of honour. Upside down.
+3|Board of Governors:\nComplaints about cats here
+4|in the classroom corridor
+5|at the bottom of the staircase
+6|The Governors' trophy of honour is missing from the Trophy Room. Lucius Malfoy already knows who did it: the CAT. Filch knows better. He just doesn't know what yet.
+7|Three clues in the Trophy Room. What does NOT fit Mrs Norris?\n\n%sScratches on the display case\n%sPrints in the dust (Mrs Norris [Q] has to compare those herself)\n%sa tuft of hair by the shelf
+8|The trophy isn't the only thing missing. Three students have lost something too:\n
+9|Small, black, waddles and only takes things that glitter. And all of a sudden Hagrid is crawling about under the display cases in the Trophy Room. Coincidence?
+10|A Niffler! Here's how:\n\n1. Put Mrs Norris [Q] in front of its [b]hole[/b] in the wall.\n2. Polish the [b]bait[/b] with Filch.\n3. Move away from the bait, sneak [C], keep still.\n4. When it reaches the trophy: grab it. It will run for the hole.
+11|It was a Niffler. And in its pouch was Lucius Malfoy's signet ring. That will have to be discussed at the hearing.
+12|Whodunnit, Really?
+13| (%d of 5)
+14|15 Sickles and a piece of evidence against Malfoy
+15|Look at the empty space
+16|Examine the scratches
+17|Put a paw next to it
+18|Examine the tuft of hair
+19|Look at the prints in the dust
+20|I need a REAL paw to compare. My sweet? [Q]
+21|Talk to Hagrid
+22|Polish the bait until it gleams
+23|Governors' Trophy of Honour\ndonated by L. Malfoy
+24|The trophy of honour. GONE. And there's a note stuck here.
+25|“It was the cat. It was seen. The case goes on file. Hogwarts, the 3rd. – L. Malfoy”
+26|The third? Today is the FOURTH. And I was still polishing it last night.
+27|I know, my sweet. You don't steal trophies. You just shed in them.
+28|So who REALLY did it? Somebody left traces here. They always do. I'm the one who mops them up.
+29|[b]Whodunnit, really?[/b]\n[font_size=18]Secure three clues: scratches, prints, hair.[/font_size]
+30|Four claws. As thick as spoon handles.
+31|My sweet scratches much FINER. I can prove it. I've got it on both arms.
+32|Mrs Norris puts her paw next to the print. It is three times as wide. She looks insulted.
+33|Doesn't fit. And the toes point OUTWARDS. It walks like a duck.
+34|Black. Soft. Smells of earth and … of small change.
+35|Mrs Norris is grey. And she smells of Mrs Norris.
+36|Clues: %d of 3
+37|Thick claws, duck feet, black fur. That was NO cat. It was no student either. Though with Goyle I'm not sure.
+38|Speaking of which. Since yesterday three people have been moaning that they've lost something. I'll hear them out.
+39|[b]Three witnesses:[/b] Goyle (dungeons), Hermione Granger (classroom corridor), Cedric Diggory (staircase)
+40|Question %s
+41|Name, house, what's missing?
+42|My belt buckle. Gold. Trousers keep slipping.
+43|I can SEE that. Who was it?
+44|A monster. THIS big!
+45|Goyle raises both arms. His trousers seize the opportunity.
+46|Show me again. Without the arms.
+47|… As big as a shoe. But it LOOKED at me.
+48|My silver bookmark! It was IN the book, Mr Filch. On page 394.
+49|A little animal. Black. It has a snout like a beak, and it waddles. It even CLOSED the book again afterwards.
+50|A thief with manners.
+51|The library is bound to have something on what it is! I could …
+52|Good afternoon, Mr Filch! It's nice of you to look into this.
+53|… What's this? Why are you being NICE?
+54|My dad's pocket watch is gone. There was this little thing. It stuffed it into its BELLY.
+55|Ate it?
+56|No, put it away. Like in a pocket. And then it was off to the Trophy Room. It was beaming with joy.
+57|Witnesses: %d of 3
+58|Small. Black. Waddles. Only takes what glitters, and tucks it into its belly.
+59|For something like that there is exactly ONE person in this castle to ask. And he's easy to find. You just follow the guilty conscience.
+60|[b]Somebody big[/b] is crawling about under the display cases in the Trophy Room.
+61|Looking for something?
+62|Me? Nah. Jus' me … er … gloves.
+63|Do your gloves happen to have black fur and a beak?
+64|… They're warm gloves.
+65|HAGRID.
+66|A Niffler, all righ'! Got out o' his crate. Lovely little feller! Jus' wants ter have everythin' tha' glitters.
+67|My cat is about to be convicted. Because of YOUR glove.
+68|Oh. Oh no. The poor cat.
+69|Listen: he's got a hole in here somewhere. Put yer cat in front of it. Then set out summat shiny, spick an' span, an' be as quiet as a mouse.
+70|Spick and span I can do. Quiet as a mouse I can do too. Where have you been all my life?
+71|… Next door?
+72|[b]The Niffler:[/b] put Mrs Norris [Q] in front of its hole, then polish the bait with Filch. Sneak [C] and wait.
+73|Spotless. Almost too good for a thief.
+74|You could shave in that. If you wanted to.
+75|Polish it again. I'm not complaining.
+76|The Niffler doesn't dare. Move away from the bait, sneak [C] or stand still.
+77|It heard you!
+78|[i]smack[/i]
+79|The bait is gone! Next time, grab it while it's at the trophy.
+80|Mrs Norris is blocking the hole! Grab it now!
+81|It slipped past Mrs Norris. Once more!
+82|It SMILED at me. The cheek.
+83|Fell out of the pouch
+84|It's running for the hole!
+85|It's running for the hole! That's where Mrs Norris [Q] should be sitting …
+86|Belt buckle. Bookmark. Pocket watch. Percy's badge. And there's the TROPHY!
+87|The Niffler hangs upside down and puts on an innocent face. Something jingles once more.
+88|And a … signet ring? “L. M.”
+89|What is the Chairman's ring doing in my Trophy Room AT NIGHT?
+90|You're right, my sweet. He wanted to take the trophy himself and pin it on you. He had the note all ready. And then the little one here was FASTER.
+91|I'm keeping the ring. For the hearing.
+92|There he is! Did he behave himself?
+93|He robbed a castle.
+94|He's a hard worker, tha's all. Come 'ere, little feller. … Give the buttons back. GIVE 'EM BACK.
+95|Finder's reward: buckle, bookmark, watch, badge, trophy
+96|It was a Niffler. And Malfoy's ring was there too
+97|The caretaker GAVE something BACK
+98|And the Governors' trophy of honour! STOLEN! By THIS CAT!
+99|Your report is dated the third. But the trophy wasn't gone until the FOURTH.
+100|… I am a man of foresight.
+101|And this was with it. A signet ring. “L. M.” At night. In MY Trophy Room.
+102|I must have … lost it there. While … dusting.
+103|Something small and black climbs out of Hagrid's coat onto the judges' table. It takes the ring. Then it takes Malfoy's cufflinks.
+104|That … that is MY … GET IT AWAY FROM ME!
+105|Hem, hem. My BROOCH!
+106|S-sorry. He's still in trainin'.
+107|A thorough witness. He takes everything into account. In fact, he takes everything.
+108|THAT is the thief. And my cat CORNERED him. For the record!

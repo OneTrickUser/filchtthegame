@@ -27,6 +27,7 @@ Mit Godot selbst: Godot 4.4.1 (Standard, nicht .NET) → *Importieren* → Ordne
   - **Die Akte Norris** (Frühjahr, tagsüber, Tisch im Treppenhaus): sieben Vorwürfe gegen die Katze mit Beweisen aus dem ganzen Schloss widerlegen; was gestrichen ist, fehlt Malfoy in der Verhandlung. `scripts/akte.gd`
   - **Der Leumund** (Frühjahr, tagsüber): McGonagall, Flitwick, Snape und Trelawney unterschreiben für die Katze, wenn Filch ihnen je einen Wunsch erfüllt. Dumbledore liest die Zeugnisse vor Gericht vor. `scripts/leumund.gd`
   - **Der Doppelgänger** (Frühjahr, tagsüber): Ein verzaubertes Sofakissen lernt in drei Lektionen, Mrs. Norris zu sein, und tritt vor Gericht auf. Oder man verpfeift die Zwillinge. `scripts/doppelkatze.gd`
+  - **Wer war es wirklich?** (Frühjahr, tagsüber): Der Ehrenpokal ist weg, Malfoy zeigt die Katze an. Drei Spuren, drei Zeugen, Hagrid und ein Niffler, den man nur zusammen mit Mrs. Norris fängt. `scripts/werwars.gd`
   - **Visite im Krankenflügel**, **Eulerei ausmisten**, **Verirrte Post**, **Gewächshaus drei**, **Baumpflege an der Weide**, **Norbert**, **Spiegel Nerhegeb**, **Quirrells Turban** (Weihnachten), **Hausbesuche** in allen vier Häusern
   - **Entdeckte Orte**: 34 Winkel im Schloss und draußen, eigene Seite im Notizbuch, Belohnung bei 10, 20 und allen
 - **Sprache:** Deutsch oder Englisch (Hauptmenü unten oder Optionen), Umschalten startet das Spiel neu; Spielstände gelten für beide
