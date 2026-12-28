@@ -260,13 +260,16 @@ func _process(dt: float) -> void:
 		var n: Node3D = k.n
 		var w: float = smoothstep(0.0, 1.0, wach)
 		var ziel: Vector3 = k.ruhe
-		n.position = k.pos + Vector3((0.0 if absf(k.pos.x) < 0.2 else signf(k.pos.x)) * 0.34 * w, 0.012 * sin(t * 1.25 + k.ph) + (0.62 + 0.22 * sin(k.ph * 1.3) + 0.06 * sin(t * 7.0 + k.ph)) * w, -0.15 * w)
+		var mitte: bool = absf(k.pos.x - HUND.x) < 0.2
+		n.position = k.pos + Vector3((0.0 if mitte else signf(k.pos.x - HUND.x)) * 0.40 * w, 0.012 * sin(t * 1.25 + k.ph) + (0.62 + 0.22 * sin(k.ph * 1.3) + 0.06 * sin(t * 7.0 + k.ph)) * w, -0.15 * w)
 		var zuck: float = unruhe * 0.09 * sin(t * 3.0 + k.ph) * smoothstep(0.35, 0.9, sin(t * 0.8 + k.ph))
+		if mitte:                                  # der mittlere Kopf ragt über die beiden anderen
+			n.position.y += 0.26 * w
 		if w > 0.0:
 			var opfer: Node3D = g.cat if k.ph > 4.0 and g.cat.global_position.distance_to(HUND) < 16.0 else g.filch
 			var d: Vector3 = opfer.global_position + Vector3.UP * 1.0 - n.global_position
 			var blick := Vector3(-atan2(d.y, Vector2(d.x, d.z).length()) * 0.8, atan2(d.x, d.z) + 0.18 * sin(t * 2.3 + k.ph), 0.28 * sin(t * 1.7 + k.ph * 2.0))
-			blick.y = ziel.y + clampf(wrapf(blick.y - ziel.y, -PI, PI), -0.55, 0.55)     # nicht durch den Nachbarkopf drehen
+			blick.y = ziel.y + clampf(wrapf(blick.y - ziel.y, -PI, PI), -0.30 if mitte else -0.48, 0.30 if mitte else 0.48)     # nicht durch den Nachbarkopf drehen
 			ziel = ziel.lerp(blick, w)
 		var sch: float = k.get("sch", 0.0)
 		sch = move_toward(sch, 1.0 if schnuppert > 0.0 and koepfe[_schn_kopf] == k else 0.0, dt * 2.2)
