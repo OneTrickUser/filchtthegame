@@ -114,3 +114,17 @@ vertretung.gd|“|”
 rundfunk.gd|„|“
 rundfunk.gd|“|”
 *|„%s“|“%s”
+angeln.gd|Flaschenpost|Message in a bottle|: \[$
+angeln.gd|Erinnermich|Remembrall|: \[$
+angeln.gd|Grindeloh|Grindylow|: \[$
+angeln.gd|Nachttopf|Chamber pot|: \[$
+angeln.gd|Globus|Globe|: \[$
+funde.gd|Stinkbombe|Dungbomb|: \[$
+funde.gd|Einmachglas|Preserving jar|: \[$
+kueche.gd|Eintopf|Stew|: \[$
+ruf.gd|Stinkbombe|Dungbomb|"name": $
+schmuck.gd|Grammophon|Gramophone|("label": |choose\()$
+baumpflege.gd|Baumpflege|Tree care|sickel\(10, $
+einkaufstag.gd|Leute|People|(else |set_map\()$
+rohrbruch.gd|Rohrbruch|Burst pipe|(card\(|rest, )$
+torwache.gd|Torwache|Gate duty|("title": |card\(|lohn, |1\.5\), )$

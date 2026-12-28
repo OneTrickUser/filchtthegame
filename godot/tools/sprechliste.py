@@ -22,7 +22,7 @@ def ort(t):
 EIGEN = {"Die Fahrkarten, bitte!", "SCHWARZFAHRER!", "DANN DIE FLUGKARTEN!!!", "Was Süßes gefällig, mein Lieber?", "EINSPRUCH!", "FREISPRUCH! In allen neun Leben!", "Das war … mein MAGEN.", "Ich hasse Dumbledore.", "… Ich hasse diese Wand.",
          "Das hätt ich jetz' nich' sagen sollen.", "ICH. HAB. ALLES. GESEHEN.", "Meine Katze. MEINE KATZE! Was habt ihr mit Mrs. Norris gemacht?!", "ARGUS.", "Master hat Dobby eine Socke gegeben! Dobby ist FREI!", "SCHÜLER NICHT IM BETT! SCHÜLER AUF DEM KORRIDOR!"}
 # Anspielungen, die im Spiel nur als Text stehen
-STUMM = [("Argus Filch", "Sweet, ein Bausparvertrag!", "Freies Spiel: Einbruch"), ("„Madame“ (Schwarzmarkt)", "Was möchtest du?", "Schwarzmarkt"), ("„Madame“ (Schwarzmarkt)", "Ist das an deinem Gürtel ein Kelch aus purem Gold?", "Schwarzmarkt"),
+STUMM = [("Albus Dumbledore", "Das ist mächtig komisch, Herr Schulbeiratsvorsitzender.", "Kapitel 4: Verhandlung"), ("Argus Filch", "Sweet, ein Bausparvertrag!", "Freies Spiel: Einbruch"), ("„Madame“ (Schwarzmarkt)", "Was möchtest du?", "Schwarzmarkt"), ("„Madame“ (Schwarzmarkt)", "Ist das an deinem Gürtel ein Kelch aus purem Gold?", "Schwarzmarkt"),
          ("Der Fette Mönch", "Keine Sorge, ich bin nicht tot – ich rieche nur so!", "Freies Spiel"), ("Albus Dumbledore (Megafon)", "RUHE BITTE, ICH KANN NICHT VERSTEHEN, WAS LUPIN SAGT!", "Freies Spiel"),
          ("Argus Filch", "Nachsitzen, Tim. Nachsitzen, Struppi. Und die Kiste hier wird BESCHLAGNAHMT.", "Kapitel 1")]
 IDEE = [("Severus Snape", "Hehehe, ihr habt Pimmel gesagt."), ("Schüler", "Barkeeper, noch ne Colaaa!"), ("Schüler", "FruCHTgemÜse"), ("Schüler", "Soup Soup Soup"), ("Wütende Menge", "Wir sind unzufrieden!"), ("Argus Filch", "ICH! Als HAUSMEISTER!"),

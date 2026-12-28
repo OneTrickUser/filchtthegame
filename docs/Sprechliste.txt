@@ -71,7 +71,7 @@ Süßigkeiten-Hexe (Imbisswagen): Was Süßes gefällig, mein Lieber?
 Süßigkeiten-Hexe (Imbisswagen): Wollt ihr Kinder WOAS ZUM NOASCHEN?!
 
 
-2) ALLE COLDMIRROR- / „SCHLIMMES ENDE“-ZEILEN (68)
+2) ALLE COLDMIRROR- / „SCHLIMMES ENDE“-ZEILEN (69)
 
 Minerva McGonagall: Hagrid? Ist das nicht dieser hässliche, haarige Kerl?
 Albus Dumbledore: Sie haben „fett“ vergessen.
@@ -127,6 +127,7 @@ Schüler C (Junge): Da steht gar nicht Udo!
 Schüler B (Junge): Da steht gar nicht Eier!
 Schüler A (Junge): Ich hab gesagt, du sollst die Schnauze halten!
 Argus Filch: STEMPELN, STEMPELN! DU SCHEISS FORMULAR, ICH STEMPEL DICH TOT!
+Albus Dumbledore: Das ist mächtig komisch, Herr Schulbeiratsvorsitzender.   [ja, nur Text]
 Argus Filch: Sweet, ein Bausparvertrag!   [ja, nur Text]
 „Madame“ (Schwarzmarkt): Was möchtest du?   [ja, nur Text]
 „Madame“ (Schwarzmarkt): Ist das an deinem Gürtel ein Kelch aus purem Gold?   [ja, nur Text]

@@ -3,7 +3,7 @@
 class_name HdProps
 extends RefCounted
 
-const LIBS := ["falle", "gewaechs", "eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
+const LIBS := ["spitzen", "falle", "gewaechs", "eulerei", "wiese", "kranken", "geschichten", "pokale", "truhe", "haus4", "nachfolger", "portal", "streik", "radio", "museum", "moebel", "zug", "haus", "halle", "innen", "land", "tiere", "kram", "tuer", "rest", "neu", "hund", "jahr2", "jahr3", "jahr4", "jahr5", "jahr6", "vorfall", "fest", "wunsch", "seebad", "angel", "tuev", "kueche", "jahr73", "rohre", "schach", "turm", "gasse", "wagen", "motorrad", "zelt", "silvester", "gericht", "chor", "express", "kisten", "buehne"]
 # Materialname → [Art, Farbe, Werte] (Muster klebt am Objekt)
 const MAT := {
 	"Holz": ["wood_dark", Color(0.33, 0.2, 0.115), {"scale": 1.4}],
@@ -42,10 +42,10 @@ const MAT := {
 	"Holz_Tuer": ["beam", Color(0.27, 0.17, 0.1), {"scale": 1.2}],
 	"Stoff_Haus": ["velvet", Color(0.36, 0.045, 0.05), {"scale": 1.6}],
 	"Stoff_Violett": ["velvet", Color(0.16, 0.05, 0.2), {"scale": 1.6}],
-	"Schloss_Wand": ["block", Color(0.35, 0.33, 0.3), {"scale": 0.27, "normal_strength": 1.3}],
-	"Schloss_Trim": ["trim", Color(0.42, 0.4, 0.36), {"scale": 0.5}],
+	"Schloss_Wand": ["block", Color(0.41, 0.365, 0.3), {"scale": 0.27, "normal_strength": 1.3}],
+	"Schloss_Trim": ["trim", Color(0.52, 0.47, 0.385), {"scale": 0.5}],
 	"Turmboden": ["flag", Color(0.36, 0.34, 0.31), {"scale": 0.5}],
-	"Schloss_Dach": ["roof", Color(0.15, 0.17, 0.23), {"scale": 0.3, "normal_strength": 1.4}],
+	"Schloss_Dach": ["roof", Color(0.1, 0.165, 0.2), {"scale": 0.3, "normal_strength": 1.4}],
 	"Fels_Gross": ["rock", Color(0.26, 0.25, 0.25), {"scale": 0.12, "normal_strength": 1.6}],
 	"Rinde_Kiefer": ["bark_pine", Color(0.25, 0.19, 0.14), {}],
 	"Laden_Rosa": ["wood_dark", Color(0.42, 0.13, 0.17), {"scale": 1.4, "rough_mul": 0.7}],

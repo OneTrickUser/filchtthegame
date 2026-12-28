@@ -301,7 +301,7 @@ func _schloss() -> void:
 	root.add_child(s)
 	s.rotation.y = PI
 	s.position = Vector3(0, Y[start] - 0.1, 14.0)
-	for n in ["Schloss_Mitte", "Schloss_Tor_Turm", "Schloss_Portal", "Schloss_Fluegel", "Schloss_Ecktuerme", "Schloss_Hinten", "Schloss_Fels", "Schloss_Zeiger"]:
+	for n in ["Schloss_Mitte", "Schloss_Tor_Turm", "Schloss_Portal", "Schloss_Fluegel", "Schloss_Ecktuerme", "Schloss_Hinten", "Schloss_Spitzen", "Schloss_Fels", "Schloss_Zeiger"]:
 		s.add_child(HdProps.make(n, Vector3.ZERO, 0.0))
 	for sd in [-1.0, 1.0]:
 		_setz("Torpfeiler", start + 22, sd * 6.6, 0.0)

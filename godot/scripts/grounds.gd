@@ -334,7 +334,7 @@ func _ground() -> void:
 # ---------------- Schlossfassade ----------------
 func _castle_front() -> void:
 	# Modelle aus tools/build_land.py (stehen schon in Weltkoordinaten); hier nur Kollision und Licht
-	for n in ["Schloss_Mitte", "Schloss_Tor_Turm", "Schloss_Portal", "Schloss_Fluegel", "Schloss_Ecktuerme", "Schloss_Hinten", "Schloss_Fels"]:
+	for n in ["Schloss_Mitte", "Schloss_Tor_Turm", "Schloss_Portal", "Schloss_Fluegel", "Schloss_Ecktuerme", "Schloss_Hinten", "Schloss_Spitzen", "Schloss_Fels"]:
 		pr(n, v(0, 0, 0))
 	pr("Astro_Turm", v(40, 66, -86))                       # begehbar: scripts/sternwarte.gd
 	pr("Astro_Treppenkopf", v(40, 66, -90.6))
@@ -373,6 +373,10 @@ func _castle_front() -> void:
 	for i in 4:
 		var bx: float = [-19.9, -11.9, 11.9, 19.9][i]
 		pr("Hallenbanner_" + ["g", "s", "r", "h"][i], v(bx, 19.0, -45.86), 0.0, { "scale": 1.5 }, false)
+	# Efeu an der Fassade: [Sorte, x, Höhe, z, Größe]; zwischen den Strebepfeilern, dicht an den Ecken
+	for e in [["A", -34.2, 0.0, -45.98, 2.5], ["B", -26.0, 0.0, -45.98, 1.9], ["A", -9.2, 0.0, -45.98, 2.2], ["B", 9.0, 0.0, -45.98, 2.6], ["A", 26.2, 0.0, -45.98, 2.8], ["B", 34.4, 0.0, -45.98, 2.1], ["A", 18.0, 0.0, -45.98, 1.5],
+			["A", -66.5, 0.0, -49.98, 1.9], ["B", -51.2, 0.0, -49.98, 2.3], ["A", 53.5, 0.0, -49.98, 2.2], ["B", 68.6, 0.0, -49.98, 1.7], ["A", 88.6, 0.0, -49.98, 2.1]]:
+		add_child(HdPlants.make("Efeu_" + e[0], v(e[1], e[2], e[3]), 0.0, e[4], { "snow": 0.3 } if W > 0.0 else {}))
 	st.label("Hogwarts", v(0, 13.4, -45.2), 90, Color(0.9, 0.78, 0.45), 0.0, 8)
 
 # ---------------- Laternen ----------------
