@@ -241,7 +241,7 @@ func _buesche() -> void:
 				gr.castle.add_box_collider({ "minX": p.x - h, "maxX": p.x + h, "minZ": p.y - h, "maxZ": p.y + h, "top": Grounds.Y + y + 0.9 * s, "bottom": Grounds.Y - 0.2 }, true, 5)
 	for nm in l:
 		if not l[nm].is_empty():
-			add_child(HdPlants.many(nm, l[nm]))
+			add_child(HdPlants.many(nm, l[nm], { "bright": 1.35, "through": 0.75, "innen": 0.75 }))
 	var m := _mat(Vector2(80.0, 100.0), Vector2(-2, -1), 0.0)
 	_viele(self, "Ginster_Blueten", m, gelb, 100.0)
 

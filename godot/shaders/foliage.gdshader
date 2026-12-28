@@ -11,6 +11,7 @@ uniform float wind = 1.0;
 uniform float snow = 0.0;
 uniform float edge_fade = 0.3;
 uniform float through = 0.35;
+uniform float innen = 0.45;          // Helligkeit der Blätter im Inneren
 varying vec3 wp;
 varying vec3 col;
 varying float up;
@@ -39,7 +40,7 @@ void fragment() {
 	vec3 a = c.rgb * tint * bright;
 	a *= mix(1.0 - variation, 1.0 + variation, col.b);
 	a = mix(a, a * vec3(1.12, 0.98, 0.75), col.b * variation);
-	a *= mix(0.45, 1.0, col.g);
+	a *= mix(innen, 1.0, col.g);
 	float s = 0.0;
 	if (snow > 0.0) {
 		s = snow * smoothstep(0.05, 0.6, up + (c.g - 0.25) * 0.8 + col.b * 0.3 - 0.1) * smoothstep(0.35, 0.8, col.g);
@@ -48,7 +49,7 @@ void fragment() {
 	ALBEDO = a;
 	ROUGHNESS = mix(0.72, 0.85, s);
 	SPECULAR = 0.25;
-	AO = col.g;
+	AO = mix(clamp((innen - 0.45) * 2.0, 0.0, 1.0), 1.0, col.g);
 	AO_LIGHT_AFFECT = 0.35;
 	NORMAL_MAP = texture(tex_n, UV).xyz;
 	NORMAL_MAP_DEPTH = 0.55;

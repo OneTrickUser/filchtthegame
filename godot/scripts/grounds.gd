@@ -146,7 +146,7 @@ func licht(p: Vector3, col: Color, e: float, r: float) -> OmniLight3D:
 
 func put_sign(text: String, p: Vector3, rot_y: float, size := 40) -> void:
 	pr("Schild", p, rot_y)
-	var l := st.label(text, p + Vector3(sin(rot_y), 0, cos(rot_y)) * 0.036, size, Color(0.78, 0.7, 0.52), rot_y)
+	var l := st.label(text, p + Vector3(sin(rot_y), 0, cos(rot_y)) * 0.036, size, Color(0.10, 0.055, 0.025), rot_y)
 	l.pixel_size = minf(0.0032, 1.42 / maxf(1.0, l.font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)) if l.font else 0.0032
 
 # Platzhalter: Ort ist schon da, Inhalt kommt später
@@ -868,7 +868,7 @@ func _details() -> void:
 	for e in [[6.4, 3.4], [3.4, 6.4], [5.2, 5.2]]:       # Felshügel
 		castle.add_box_collider({ "minX": ow.x - e[0], "maxX": ow.x + e[0], "minZ": ow.y - e[1], "maxZ": ow.y + e[1], "top": Y + 0.75, "bottom": Y }, true, 5)
 	castle.add_box_collider({ "minX": ow.x - 3.6, "maxX": ow.x + 3.6, "minZ": ow.y - 3.6, "maxZ": ow.y + 3.6, "top": Y + 15.0, "bottom": Y }, true, 5)
-	put_sign("Eulerei", v(ow.x + 4.5, 1.6, ow.y + 5.0), PI / 4, 32)
+	put_sign("Eulerei", v(ow.x + 6.4, 1.6, ow.y + 3.0), PI / 4, 32)
 	# Bootshaus mit Steg am See
 	var bh := Vector2(64.0, 66.0)
 	solid(bh.x - 4.0, bh.x + 4.0, bh.y - 3.0, bh.y + 3.0, 0, 3.0, null)

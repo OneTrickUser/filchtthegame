@@ -80,6 +80,8 @@ func spawn() -> void:
 				break
 	if weg.size() < 5:
 		weg = [MITTE]
+	for i in range(weg.size() - 2, 0, -1):          # denselben Weg zurück: der Kreis ist durch Beete nicht überall frei
+		weg.append(weg[i])
 	quir = g.make_npc("g_quirrell", weg[0], 0.0, "teacher")
 	quir.set_map("Professor Quirrell", false)
 	quir.look_range = 5.0
@@ -220,11 +222,11 @@ func _fertig() -> void:
 	if not is_instance_valid(quir):
 		return
 	quir.face_point(g.filch.global_position)
-	if treffer <= 3:
+	if treffer <= 5:
 		await g.say([["quirrell", "D-danke, Mr. Filch. So t-trocken war mein H-Hinterkopf seit September nicht mehr."], ["turban", "(dumpf) Der Hausmeister. Interessant. Wir könnten so einen brauchen."], ["filch", "WAS haben Sie gesagt?"], ["quirrell", "Sch-schöne W-Weihnachten! B-Bauch! Alles B-Bauch!"]])
 	else:
 		await g.say([["quirrell", "%d T-Treffer. Das ist w-weniger als g-gestern." % treffer], ["turban", "(dumpf) Töte ihn."], ["filch", "Bitte?"], ["quirrell", "„T-Tröste ihn“! Hat mein B-Bauch gesagt. S-sie haben sich b-bemüht!"], ["filch", "Der Bauch sitzt aber HOCH, Professor."]])
-	g.add_sickel(6 if treffer <= 3 else 3, "Quirrells Dank. Riecht nach Knoblauch")
+	g.add_sickel(6 if treffer <= 5 else 3, "Quirrells Dank. Riecht nach Knoblauch")
 	# die Zwillinge kichern hinter der Säule
 	var ort := MITTE
 	for i in 60:
