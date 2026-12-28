@@ -44,7 +44,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] C6 Treppenhaus höher und verwinkelter, aber kein Krampf; Zugang zu den Hausräumen (einbrechen).
 - [ ] C7 Spiegelbild in den Spiegeln.
 - [x] C8 Truhen öffnen: Geld, Sachen, Tränke (nicht zu stark).
-- [ ] C9 Englische Fassung, Sprachauswahl im Menü.
+- [x] C9 Englische Fassung, Sprachauswahl im Menü.
 - [x] C10 Büro: beim Zurückkommen ab und zu (~1/10) ein Einbruch, etwas kaputt oder geklaut. Schutz (z. B. Flitwicks Zauberschloss) hilft sicher, hält aber nicht ewig.
 - [x] C11 Download: alle gesprochenen Zeilen und alle „coldmirror“/„Schlimmes Ende“-Zeilen, je mit Name und Text. Den User ab und zu daran erinnern.
 
