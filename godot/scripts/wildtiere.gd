@@ -50,7 +50,7 @@ static func _tier(nm: String) -> MeshInstance3D:
 		_mat[nm] = m
 	if nm in ["Hase", "Fuchs"]:
 		for i in mi.mesh.get_surface_count():
-			if mi.mesh.surface_get_material(i).resource_name.begins_with("Fell") or i == 0:
+			if i == 0:
 				mi.set_surface_override_material(i, _mat[nm])
 			else:
 				mi.set_surface_override_material(i, HdProps.material("Tierauge"))

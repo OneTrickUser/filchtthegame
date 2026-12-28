@@ -372,7 +372,7 @@ func nacht(v: float) -> void:
 		(l[0] as OmniLight3D).light_energy = l[1] * v
 	for i in stadion.mesh.get_surface_count():
 		var m := stadion.get_active_material(i) as StandardMaterial3D
-		if m and m.emission_enabled and stadion.mesh.surface_get_material(i).resource_name == "Stadiongold":
+		if m and m.emission_enabled and stadion.mesh.surface_get_material(i) == HdProps.material("Stadiongold"):
 			m.emission_energy_multiplier = 0.06 + 0.55 * v
 
 func map_info() -> Dictionary:

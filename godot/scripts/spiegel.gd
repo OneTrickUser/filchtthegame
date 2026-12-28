@@ -42,8 +42,7 @@ static func bauen(eltern: Node3D, glas: Array, yaw := 0.0) -> Spiegel:
 	s.mat.set_shader_parameter("dreh", s.dreh.inverse())
 	for mi: MeshInstance3D in glas:
 		for i in mi.mesh.get_surface_count():
-			var m := mi.mesh.surface_get_material(i)
-			if m and m.resource_name == "Spiegelglas":
+			if mi.mesh.surface_get_material(i) == HdProps.material("Spiegelglas"):
 				mi.set_surface_override_material(i, s.mat)
 	return s
 
