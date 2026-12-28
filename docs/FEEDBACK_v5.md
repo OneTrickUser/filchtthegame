@@ -80,7 +80,7 @@ Gespielt auf GTX 980 Ti, „Hoch“, 3D 70 %, 145 FPS. `[ ]` offen, `[x]` erledi
 - [x] E4 Blutschrift: anderer Ort als der eine Korridor, weitläufiger.
 - [x] E5 Schlange taucht zwischendurch auf: warum wird Filch nicht versteinert/getötet? Logik klären.
 - [x] E6 Tempo-Verbesserungen, die Filch basteln kann.
-- [ ] E7 Jahr 2 zu kurz; jedes Schuljahr braucht eine Hauptaufgabe (Jahr 1: Mrs. Norris retten). Ideenliste schicken, mit dem User absprechen.
+- [x] E7 Jahr 2 zu kurz; jedes Schuljahr braucht eine Hauptaufgabe (Jahr 1: Mrs. Norris retten). Ideenliste schicken, mit dem User absprechen.
 - [x] E8 Verhandlung: Tränke nicht nötig/nicht erkannt → deutlicher zeigen.
 
 ## F Fragen des Users (beantworten)
