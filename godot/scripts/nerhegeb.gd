@@ -145,7 +145,7 @@ func _wunsch_an() -> void:
 		ol.light_energy = l[1]
 		ol.omni_range = l[2]
 		wunsch.add_child(ol)
-	var boden := func(_x, _z, _y): return VERS.y + Y0
+	var boden := func(_x, _z, _y): return 0.0        # Höhe innerhalb der Bühne (wunsch steht schon auf VERS)
 	junge = _wer("n_argus", DAVOR, 0.0, boden)
 	var stab := HdProps.make("Zauberstab", Vector3.ZERO)
 	junge.in_hand(stab)
